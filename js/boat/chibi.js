@@ -531,7 +531,7 @@ function chibiPose(H, name, t) {
     H.torso.rotation.x = -0.08;
     H.head.rotation.set(0.05, 0, -0.05 * S(w));
   } else if (name === 'wave') {
-    A[1].rotation.set(0.35, 0, (H.mouth ? 1.42 : 1.75) + 0.08 * S(t * 7));
+    A[1].rotation.set(0.35, 0, (H.burly ? 1.7 : H.mouth ? 1.42 : 1.75) + 0.08 * S(t * 7));
     E[1].rotation.set(0, 0, (H.mouth ? 0.7 : 0.95) + 0.4 * S(t * 7));
     H.head.rotation.z = -0.08;
     H.smile.visible = true;
