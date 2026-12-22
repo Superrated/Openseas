@@ -1,0 +1,318 @@
+// =====================================================================
+//  PERF RECORDER (DEV): play normally while it records every frame, then copy or share a short report.
+//   - how long each frame really took (what you see), and how much of that was the game's own code
+//   - in the slow frames: which parts of the game were busy, and what was going on (an island being
+//     built, a new shader, the sea you were in, speed, the screen's sharpness)
+//   - long tasks the browser saw outside the game's frames (timers, sound, the page itself)
+//  DEV → Performance → Record. A small red REC badge shows; tap it to stop early.
+// =====================================================================
+const PREC = { on: false, rep: '', wrapped: null };
+const PREC_NAMES = [
+  'sailUpdate', 'applyMood', 'targetMood', 'weatherUpdate', 'gateUpdate', 'labStep', 'labSwap', 'islandsUpdate',
+  'ambUpdate', 'flotUpdate', 'shipsUpdate', 'fogReveal', 'sxTick', 'encUpdate', 'audioTick', 'feelTick',
+  'farUpdate', 'chartUpdate', 'sightsTick', 'specialsTick', 'momentUpdate', 'lineTick', 'triggers'
+];
+function precTickName(f, i) {
+  const s = String(f);
+  const m = s.match(/^function\s+([\w$]+)/);
+  if (m) return m[1];
+  // an arrow: the first function it calls is usually the best name
+  const c = s.match(/([a-zA-Z_$][\w$]{3,})\s*\(/g);
+  const skip = /^(if|for|while|return|typeof|Math|smooth|clamp|lerp|function|find|findIndex|filter|forEach|map|some|every|push|includes|set|get|max|min|abs|sin|cos|hypot|sqrt|floor|round|toggle|contains|String|Number|Object|Array)\s*\($/;
+  if (c) for (const x of c) if (!skip.test(x.replace(/^.*\./, ''))) return '~' + x.replace(/\s*\($/, '') + '#' + i;
+  return '~tick#' + i;
+}
+function precStart(secs) {
+  if (PREC.on) return;
+  const R = (PREC.R = { secs, t0: performance.now(), fr: [], cur: null, long: [], last: 0 });
+  const W = (PREC.wrapped = { names: [], ticks: SEA_TICKS.slice(), render: renderer.render, frame });
+  const time = (k, f) =>
+    function () {
+      const a = performance.now();
+      try {
+        return f.apply(this, arguments);
+      } finally {
+        if (R.cur) R.cur.p[k] = (R.cur.p[k] || 0) + performance.now() - a;
+      }
+    };
+  for (const n of PREC_NAMES)
+    if (typeof window[n] === 'function') {
+      W.names.push([n, window[n]]);
+      window[n] = time(n, window[n]);
+    }
+  for (let i = 0; i < SEA_TICKS.length; i++) SEA_TICKS[i] = time(precTickName(W.ticks[i], i), W.ticks[i]);
+  renderer.render = time('render', W.render);
+  const lab = () => (typeof LABQ !== 'undefined' && LABQ.job ? LABQ.job.lab || 'island' : '');
+  frame = function (now) {
+    const a = performance.now(),
+      gap = R.last ? a - R.last : 16.7,
+      last0 = last; // (a refresh the 60 cap skips leaves 'last' alone: not a frame, not recorded)
+    const inf = renderer.info,
+      pr0 = inf.programs ? inf.programs.length : 0,
+      g0 = inf.memory.geometries,
+      t0 = inf.memory.textures,
+      L = lab();
+    R.cur = { p: {} };
+    try {
+      return W.frame(now);
+    } finally {
+      const js = performance.now() - a,
+        c = R.cur;
+      R.cur = null;
+      if (last === last0) return;
+      R.last = a;
+      const f = { gap, js, p: c.p };
+      const np = (inf.programs ? inf.programs.length : 0) - pr0,
+        ng = inf.memory.geometries - g0,
+        nt = inf.memory.textures - t0;
+      if (np) f.shader = np;
+      if (ng > 0) f.geo = ng;
+      if (nt > 0) f.tex = nt;
+      if (L) f.lab = L;
+      f.calls = inf.render.calls;
+      f.tris = inf.render.triangles;
+      if (typeof B !== 'undefined') f.v = B.speed || 0;
+      f.at = ((a - R.t0) / 1000).toFixed(1);
+      f.pr = typeof DYN !== 'undefined' ? DYN.pr : 0;
+      if (gap > 25 || js > 8) {
+        f.sea = typeof seaAt === 'function' && typeof B !== 'undefined' ? precSea() : '';
+        f.menu = typeof MENU !== 'undefined' && (MENU.title || MENU.paused);
+        f.dock = typeof DOCK !== 'undefined' && DOCK.on;
+      }
+      R.fr.push(f);
+      const el = $('precB');
+      if (el) el.firstChild.textContent = 'REC ' + Math.max(0, Math.ceil(R.secs - (a - R.t0) / 1000)) + 's';
+      if (a - R.t0 > R.secs * 1000) setTimeout(precStop, 0);
+    }
+  };
+  // long tasks outside the frames (the browser reports them when it can: Chrome on Android does)
+  try {
+    R.obs = new PerformanceObserver(l => {
+      for (const e of l.getEntries()) R.long.push([((e.startTime - R.t0) / 1000).toFixed(1), Math.round(e.duration)]);
+    });
+    R.obs.observe({ type: 'longtask', buffered: false });
+  } catch (e) {}
+  PREC.on = true;
+  if (typeof DEV !== 'undefined' && DEV.open) {
+    DEV.open = false;
+    const p = $('dev');
+    if (p) p.classList.remove('open');
+  }
+  let b = $('precB');
+  if (!b) {
+    b = document.createElement('button');
+    b.id = 'precB';
+    b.style.cssText =
+      'position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 64px);z-index:60;font:bold 13px ui-monospace,monospace;color:#fff;background:#c0392b;border:0;border-radius:14px;padding:6px 11px;box-shadow:0 2px 6px #0006';
+    b.append(document.createTextNode('REC'), Object.assign(document.createElement('span'), { textContent: ' · stop' }));
+    b.onclick = () => precStop();
+    document.body.append(b);
+  }
+  b.style.display = 'block';
+  hint('Recording performance for ' + secs + ' s. Just play. Tap REC to stop early.');
+}
+function precCtxs() {
+  const s = new Set();
+  for (const c of [typeof SX !== 'undefined' && SX.C, typeof AU !== 'undefined' && AU.C]) if (c) s.add(c);
+  return [...s];
+}
+function precSea() {
+  try {
+    const s = seaAt(B.x, B.z);
+    return typeof s === 'object' && s ? s.name || s.id || '' : String(s);
+  } catch (e) {
+    return '';
+  }
+}
+function precStop() {
+  if (!PREC.on) return;
+  PREC.on = false;
+  const W = PREC.wrapped,
+    R = PREC.R;
+  for (const [n, f] of W.names) window[n] = f;
+  for (let i = 0; i < W.ticks.length && i < SEA_TICKS.length; i++) SEA_TICKS[i] = W.ticks[i];
+  renderer.render = W.render;
+  frame = W.frame;
+  try {
+    R.obs && R.obs.disconnect();
+  } catch (e) {}
+  const b = $('precB');
+  if (b) b.style.display = 'none';
+  PREC.rep = precReport(R);
+  try {
+    localStorage.setItem('openseas.perfrep', PREC.rep);
+  } catch (e) {}
+  precShow();
+}
+function precReport(R) {
+  const fr = R.fr.slice(5); // (the first few frames are the wrappers settling in)
+  if (fr.length < 30) return 'Too short: play for a bit longer.';
+  const q = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))];
+  const gaps = fr.map(f => f.gap).sort((a, b) => a - b),
+    js = fr.map(f => f.js).sort((a, b) => a - b);
+  const dur = fr.reduce((s, f) => s + f.gap, 0) / 1000;
+  const n = fr.length,
+    fps = n / dur;
+  // what the screen probably runs at (the shortest steady gap)
+  const hz = Math.round(1000 / q(gaps, 0.1));
+  const budget = typeof FCAP !== 'undefined' && FCAP.on && FCAP.hi ? 1000 / 60 : 1000 / Math.max(30, Math.min(144, hz));
+  const missed = fr.filter(f => f.gap > budget * 1.35).length;
+  const big = fr.filter(f => f.gap > 50).length;
+  const L = [];
+  L.push('OPEN SEAS PERF REPORT · ' + ($('ver') ? $('ver').textContent.replace(/.*·\s*/, '') : '') + ' · ' + new Date().toISOString().slice(0, 16));
+  L.push(
+    'device: ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110) +
+      ' | dpr ' + devicePixelRatio + ' | screen ' + innerWidth + 'x' + innerHeight +
+      ' | sharpness ' + (typeof DYN !== 'undefined' ? DYN.pr : '?') +
+      ' | cap ' + (typeof FCAP !== 'undefined' && FCAP.on ? (FCAP.hi ? '60 (active)' : '60 (screen too slow to need it)') : 'off') +
+      ' | cores ' + (navigator.hardwareConcurrency || '?') + (navigator.deviceMemory ? ' | mem ' + navigator.deviceMemory + 'GB' : '')
+  );
+  L.push(
+    'sound: ' +
+      (precCtxs().map(c => c.state + ' ' + c.sampleRate + 'Hz lat ' + Math.round((c.baseLatency || 0) * 1000) + '/' + Math.round((c.outputLatency || 0) * 1000) + 'ms').join(', ') || 'none') +
+      (PREC.soundOff ? ' (stopped by DEV)' : '')
+  );
+  L.push(
+    'run: ' + dur.toFixed(1) + ' s, ' + n + ' frames, avg ' + fps.toFixed(1) + ' fps, screen ~' + hz + ' Hz'
+  );
+  L.push(
+    'frame gap ms: med ' + q(gaps, 0.5).toFixed(1) + ' p90 ' + q(gaps, 0.9).toFixed(1) + ' p99 ' + q(gaps, 0.99).toFixed(1) +
+      ' max ' + gaps[n - 1].toFixed(0) + ' | missed ' + missed + ' (' + ((100 * missed) / n).toFixed(1) + '%) | over 50ms: ' + big
+  );
+  L.push(
+    'game code ms: med ' + q(js, 0.5).toFixed(2) + ' p90 ' + q(js, 0.9).toFixed(2) + ' p99 ' + q(js, 0.99).toFixed(2) + ' max ' + js[n - 1].toFixed(0)
+  );
+  // slow frames where the game's own code was short: the GPU or the browser was the hold-up
+  const slow = fr.filter(f => f.gap > budget * 1.35);
+  const gpuish = slow.filter(f => f.js < budget * 0.5).length;
+  L.push('missed frames with little game code (GPU / browser / GC): ' + gpuish + ' of ' + slow.length);
+  const avgCalls = fr.reduce((s, f) => s + f.calls, 0) / n,
+    avgTris = fr.reduce((s, f) => s + f.tris, 0) / n;
+  L.push('draw calls avg ' + avgCalls.toFixed(0) + ', triangles avg ' + (avgTris / 1000).toFixed(0) + 'k');
+  // gap histogram
+  const bins = [10, 18, 25, 34, 50, 100, 1e9],
+    lab = ['<10', '10-18', '18-25', '25-34', '34-50', '50-100', '100+'],
+    h = bins.map(() => 0);
+  for (const g of gaps) h[bins.findIndex(b => g < b)]++;
+  L.push('gap histogram: ' + lab.map((l, i) => l + ':' + h[i]).join(' '));
+  // parts: average per frame, and the share in the slow frames
+  const avg = {},
+    inSlow = {};
+  for (const f of fr) for (const k in f.p) avg[k] = (avg[k] || 0) + f.p[k] / n;
+  for (const f of slow) for (const k in f.p) inSlow[k] = (inSlow[k] || 0) + f.p[k];
+  L.push(
+    'avg ms/frame: ' + Object.entries(avg).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ' ' + v.toFixed(2)).join(', ')
+  );
+  L.push(
+    'busy in missed frames (ms total): ' + Object.entries(inSlow).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ' ' + v.toFixed(0)).join(', ')
+  );
+  const lb = fr.filter(f => f.lab),
+    sh = fr.filter(f => f.shader);
+  L.push(
+    'island building: ' + lb.length + ' frames, of which missed ' + lb.filter(f => f.gap > budget * 1.35).length +
+      ' | new shaders in ' + sh.length + ' frames (missed ' + sh.filter(f => f.gap > budget * 1.35).length + ')'
+  );
+  if (R.long.length)
+    L.push('long tasks (s@ms): ' + R.long.slice(0, 30).map(([t, d]) => t + '@' + d).join(' '));
+  else L.push('long tasks: none reported');
+  // the worst frames, with what was going on
+  L.push('worst frames (t s | gap | code | top parts | context):');
+  for (const f of fr.slice().sort((a, b) => b.gap - a.gap).slice(0, 15)) {
+    const parts = Object.entries(f.p).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => k + ' ' + v.toFixed(1)).join(', ');
+    const ctx = [
+      f.sea,
+      f.lab ? 'build "' + f.lab + '"' : '',
+      f.shader ? f.shader + ' new shader' : '',
+      f.geo ? '+' + f.geo + ' geo' : '',
+      f.tex ? '+' + f.tex + ' tex' : '',
+      f.menu ? 'menu' : '',
+      f.dock ? 'docked' : '',
+      'v ' + (f.v || 0).toFixed(1),
+      'pr ' + f.pr,
+      f.calls + ' calls'
+    ].filter(Boolean).join(', ');
+    L.push(' ' + (f.at || '?') + ' | ' + f.gap.toFixed(0) + ' | ' + f.js.toFixed(1) + ' | ' + parts + ' | ' + ctx);
+  }
+  // a timeline: fps per 5 seconds, so a bad patch shows where it was
+  const tl = [];
+  let acc = 0,
+    k = 0,
+    miss = 0;
+  for (const f of fr) {
+    acc += f.gap;
+    k++;
+    if (f.gap > budget * 1.35) miss++;
+    if (acc >= 5000) {
+      tl.push(Math.round((k * 1000) / acc) + (miss ? '/' + miss : ''));
+      acc = k = miss = 0;
+    }
+  }
+  L.push('fps per 5 s (/missed): ' + tl.join(' '));
+  return L.join('\n');
+}
+function precShow() {
+  let o = $('precO');
+  if (!o) {
+    o = document.createElement('div');
+    o.id = 'precO';
+    o.style.cssText =
+      'position:fixed;inset:0;z-index:70;background:#0b141ccc;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 12px 14px;gap:8px;font:13px Georgia,serif;color:#e8eef2';
+    o.innerHTML =
+      '<b style="font-size:16px">Performance report</b><div style="opacity:.8">Copy it and paste it to Claude.</div>' +
+      '<textarea readonly style="flex:1;width:100%;box-sizing:border-box;background:#14202b;color:#dfe8ee;border:1px solid #33475a;border-radius:8px;padding:8px;font:11px ui-monospace,monospace;white-space:pre"></textarea>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"></div>';
+    const row = o.lastChild;
+    const btn = (t, fn) => {
+      const b = document.createElement('button');
+      b.textContent = t;
+      b.style.cssText = 'flex:1;font:15px Georgia,serif;color:#fff;background:#2a3a4a;border:1px solid #46607a;border-radius:10px;padding:11px 8px';
+      b.onclick = fn;
+      row.append(b);
+      return b;
+    };
+    const cp = btn('Copy', async () => {
+      const ta = o.querySelector('textarea');
+      try {
+        await navigator.clipboard.writeText(PREC.rep);
+      } catch (e) {
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+      }
+      cp.textContent = 'Copied ✓';
+      setTimeout(() => (cp.textContent = 'Copy'), 1500);
+    });
+    if (navigator.share)
+      btn('Share', () => navigator.share({ title: 'Open Seas perf report', text: PREC.rep }).catch(() => {}));
+    btn('Close', () => (o.style.display = 'none'));
+    document.body.append(o);
+  }
+  o.querySelector('textarea').value = PREC.rep;
+  o.style.display = 'flex';
+}
+if (typeof DEV !== 'undefined')
+  DEV.sections.unshift([
+    'Performance',
+    [
+      ['Record 30 s', () => precStart(30)],
+      ['Record 2 min', () => precStart(120)],
+      ['Record 5 min', () => precStart(300)],
+      ['Sound engine on/off (test)', () => {
+        const cs = precCtxs();
+        if (!cs.length) return hint('No sound running yet.');
+        const off = cs.some(c => c.state === 'running');
+        PREC.soundOff = off;
+        for (const c of cs) (off ? c.suspend() : c.resume()).catch(() => {});
+        hint('Sound engine ' + (off ? 'stopped (silent, nothing running)' : 'running again'));
+      }],
+      ['60 fps cap on/off', () => {
+        FCAP.on = !FCAP.on;
+        hint('Frame cap: ' + (FCAP.on ? 'steady 60' : 'off (as fast as the screen)'));
+      }],
+      ['Show last report', () => {
+        if (!PREC.rep) try { PREC.rep = localStorage.getItem('openseas.perfrep') || ''; } catch (e) {}
+        if (PREC.rep) precShow();
+        else hint('No report yet: record one first.');
+      }]
+    ]
+  ]);

@@ -1,0 +1,759 @@
+// =====================================================================
+//  THE ENDING (docs/story.md, "The ending")
+//   1. Free the Wren: ram the cracks in the ice round the Frozen Ship, climb aboard, sail her.
+//   2. Vane's chase to the Maelstrom, in three stretches: open water, the ice field, the williwaws.
+//      Caught: "Not again. Not this time." and back to the start of that stretch.
+//   3. The Maelstrom: a spiral in past the wrecks of every loop, then the eye: still, silent, starry.
+//      Pip on the water: "You came back again, Papa." Vane right behind. Then into the dark at the centre.
+//   4. You are the wind: bring the Wren home to Zoutmond, Vane and Pip at the helm. Credits.
+//   5. After: sail on as Pip, in the Wren. At Zoutmond she writes her name in the book. And one wrong detail.
+// =====================================================================
+saveDefaults({ story: { wren: 0, end: 0, book: 0 } });
+const END = { g: new THREE.Group(), floes: [], wrecks: [], ph: null };
+scene.add(END.g);
+const frozenShip = () => (typeof WON !== 'undefined' ? WON.list.find(w => w.reg === 'frost') : null);
+
+// ---------- sailing the Wren ----------
+function wrenBoard() {
+  if (END.boarded) return;
+  END.boarded = true;
+  const hid = meshyParts('boat', boat, false);
+  if (boat.userData.meshyG) hid.push(boat.userData.meshyG);
+  for (const c of hid) {
+    c.userData.wrenVis = c.visible;
+    c.visible = false;
+  }
+  END.hid = hid;
+  const W = wrenMesh(false);
+  // her own mast stays out of it: the game's rig does the sailing
+  W.children[0].scale.set(0.62, 0.62, 0.62);
+  W.position.set(0, 0.25, 0.3);
+  W.userData.meshyKeep = true;
+  boat.add(W);
+  END.wren = W;
+}
+// she is bigger and faster than the little boat
+{
+  const _k = boatSpeedK;
+  boatSpeedK = function () {
+    return _k.apply(this, arguments) * (LOG.story.wren ? 1.15 : 1);
+  };
+}
+// the father on deck, or (after the end) grown-up Pip
+function endHero() {
+  const H = B.hero && B.hero.g;
+  if (!H) return;
+  const gone = LOG.story.end || END.ph === 'wind';
+  H.visible = !gone;
+  if (gone && !END.pip) {
+    END.pip = pipFigure(true);
+    END.pip.position.set(0.2, 0.55, 1.6);
+    END.pip.userData.meshyKeep = true;
+    boat.add(END.pip);
+  }
+  if (END.pip) END.pip.visible = !!gone;
+}
+function vaneFigure() {
+  const g = new THREE.Group();
+  g.add(
+    seaMesh(G => {
+      G.frustum(0, 0, 0, 0.36, 0.22, 1.25, 7, hex('#5c6166'));
+      G.frustum(0, 1.25, 0, 0.13, 0.12, 0.22, 6, hex('#e9c6a2'));
+      G.frustum(0, 1.47, 0, 0.18, 0.14, 0.26, 7, hex('#e9c6a2'));
+      G.frustum(0, 1.6, 0.04, 0.2, 0.1, 0.18, 7, hex('#b9b6b0'));
+    })
+  );
+  g.userData.meshyKeep = true;
+  return g;
+}
+
+// ---------- 1. free the Wren ----------
+function frostStart(e) {
+  const W = frozenShip();
+  if (!W) return say('', 'The Frozen Ship is out on the ice somewhere. (It isn’t on your chart yet.)');
+  END.ph = 'go';
+  if (typeof markSet === 'function') markSet(W.x, W.z, 'The Wren');
+  say('', 'Out onto the ice, to the ship. Sigrun’s dog follows you to the end of the quay and won’t go further.');
+}
+function iceBegin() {
+  const W = frozenShip();
+  END.ph = 'ice';
+  GD.on = 'frost';
+  END.g.clear();
+  END.cracks = [];
+  const a0 = Math.atan2(B.x - W.x, B.z - W.z);
+  for (let k = 0; k < 5; k++) {
+    const a = a0 + (k - 2) * 0.55,
+      x = W.x + Math.sin(a) * 24,
+      z = W.z + Math.cos(a) * 24;
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(9, 1.2),
+      new THREE.MeshBasicMaterial({ color: 0x9fe6ff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide })
+    );
+    m.rotation.set(-Math.PI / 2, 0, a + Math.PI / 2);
+    END.g.add(m);
+    END.cracks.push({ x, z, m, done: false });
+  }
+  evBegin('frost', 'The Wren', 'Ram the glowing cracks in the ice, fast, to break her free.', 'find');
+  say('', 'Close up she is perfect. The paint, the ropes coiled the way you coil them. The little bird on her bow. Your hands are shaking.');
+}
+function iceTick(dt) {
+  const left = END.cracks.filter(c => !c.done).length;
+  gdHud('The ice · ' + (5 - left) + ' of 5 cracks broken', (5 - left) / 5, '#9fe6ff');
+  for (const c of END.cracks) {
+    if (c.done) continue;
+    c.m.position.set(c.x, seaY(c.x, c.z) + 0.2, c.z);
+    c.m.material.opacity = 0.5 + 0.4 * Math.abs(Math.sin(time * 3 + c.x));
+    if (Math.hypot(c.x - B.x, c.z - B.z) < 7) {
+      if ((B.speed || 0) > 2.2) {
+        c.done = true;
+        END.g.remove(c.m);
+        thud(1);
+        splash(c.x, c.z, 0.5);
+        hullWear(3, 'ice');
+        ping(520 + 80 * (5 - left));
+        B.speed *= 0.4;
+        if (left === 1) return iceFree();
+        say('', ['A crack runs out across the ice like a shout.', 'The ice groans.', 'She shifts. Just a little.', 'One more.'][4 - left]);
+      } else if (!c.told) {
+        c.told = 1;
+        say('', 'Not like that. Back off, and hit it at speed.');
+      }
+    }
+  }
+}
+function iceFree() {
+  const W = frozenShip();
+  W.freed = true;
+  W.col = [];
+  if (typeof STACKS !== 'undefined') for (let i = STACKS.length - 1; i >= 0; i--) if (STACKS[i].o && STACKS[i].o.s > 10 && Math.hypot(STACKS[i].o.x - W.x, STACKS[i].o.z - W.z) < 30) STACKS.splice(i, 1);
+  gdHud(null);
+  evDone('frost', true, 'She’s free.');
+  // aboard her now; your little boat goes home on its own
+  LOG.story.wren = 1;
+  saveLog();
+  const a0 = Math.atan2(B.x - W.x, B.z - W.z);
+  B.x = W.x;
+  B.z = W.z;
+  wrenBoard();
+  vaneBehind(380);
+  const V = END.vane;
+  cutPlay(
+    [
+      {
+        from: cutOrbit(W.x, W.z, 46, 14, a0, a0 + 0.8),
+        to: cutOrbit(W.x, W.z, 30, 8, a0 + 0.4, a0 + 1.3),
+        look: () => cutAt(W.x, W.z, 3),
+        lines: ['The ice lets go of her all at once, with a sound like a held breath let out.']
+      },
+      {
+        from: () => cutAt(B.x + Math.sin(B.h) * 6, B.z + Math.cos(B.h) * 6, 3.2),
+        to: () => cutAt(B.x + Math.sin(B.h) * 4, B.z + Math.cos(B.h) * 4, 2.6),
+        look: () => cutAt(B.x - Math.sin(B.h) * 12, B.z - Math.cos(B.h) * 12, 1.5),
+        lines: [
+          'You climb aboard. The tiller is cold. It fits your hand exactly.',
+          'You cast your little boat off and let the current take her back to Frostgard. She knows the way. So does this one.'
+        ]
+      },
+      {
+        from: () => cutAt(B.x, B.z, 14),
+        to: () => cutAt(B.x + (B.x - V.x) * 0.05, B.z + (B.z - V.z) * 0.05, 6),
+        look: () => cutAt(V.x, V.z, 6),
+        lines: ['Then, from the edge of the ice: a horn. A grey flagship, every sail set. Admiral Vane has seen her old boat sail again.']
+      }
+    ],
+    () => chaseBegin()
+  );
+}
+SEA_TICKS.push(() => {
+  const W = frozenShip();
+  if (W && (W.freed || LOG.story.wren)) {
+    W.freed = true;
+    W.col = [];
+    for (const c of W.g.children) c.visible = false;
+  }
+});
+
+// ---------- 2. Vane's chase ----------
+function chaseBegin() {
+  const m = MZ();
+  END.ph = 'chase';
+  GD.on = 'frost';
+  END.g.clear();
+  END.floes = [];
+  LOG.open = SEA_ORDER.length; // the Maelstrom opens: there is nowhere else to go
+  saveLog();
+  END.S = { x: B.x, z: B.z };
+  END.M = { x: m.x, z: m.z, r: m.r };
+  END.D0 = Math.hypot(m.x - B.x, m.z - B.z);
+  END.st = 0;
+  END.cp = [{ x: B.x, z: B.z, h: B.h }];
+  END.will = 10;
+  END.wcd = 0;
+  END.gun = 8;
+  vaneBehind(380);
+  if (typeof markSet === 'function') markSet(m.x, m.z, 'The Maelstrom');
+  evBegin('chase', 'Admiral Vane', 'Outrun her to the Maelstrom. She’s faster on open water: use every shift of wind.', 'danger');
+  sayNow('Admiral Vane', '“NOT HER. You don’t get to take HER too.”');
+}
+function vaneBehind(r) {
+  if (!END.vane) {
+    END.vane = { m: storyFlagship() };
+    END.vane.fig = vaneFigure();
+    END.vane.fig.position.set(0, 0.7, 4.5);
+    END.vane.m.add(END.vane.fig);
+  }
+  const a = B.h + Math.PI;
+  END.vane.x = B.x - Math.sin(a) * r;
+  END.vane.z = B.z - Math.cos(a) * r;
+  END.vane.h = B.h;
+  END.vane.v = 3;
+}
+function chaseTick(dt) {
+  const V = END.vane,
+    M = END.M,
+    dM = Math.hypot(M.x - B.x, M.z - B.z),
+    f = clamp(1 - dM / END.D0, 0, 1);
+  const st = f < 0.33 ? 0 : f < 0.66 ? 1 : 2;
+  if (st > END.st) {
+    END.st = st;
+    END.cp[st] = { x: B.x, z: B.z, h: B.h };
+    if (st === 1) say('', 'The ice field. Weave through the floes: her flagship is too big, she has to go round.');
+    if (st === 2) say('', 'The last stretch. The wind comes down off the ice in fists. Williwaws. Like that night. Reef when they come.');
+  }
+  // Vane steers straight for you
+  const dx = B.x - V.x,
+    dz = B.z - V.z,
+    d = Math.hypot(dx, dz),
+    toB = Math.atan2(-dx, -dz);
+  V.h += clamp(wrapA(toB - V.h), -0.4 * dt, 0.4 * dt);
+  const top = (D.sail.speed || 8) * Math.max(0.45, WIND.ws) * boatSpeedK();
+  const k = [0.93, 0.7, 0.88][END.st] * (d > 500 ? 1.2 : d < 120 ? 0.85 : 1);
+  V.v += (top * k - V.v) * Math.min(1, dt * 0.4);
+  V.x -= Math.sin(V.h) * V.v * dt;
+  V.z -= Math.cos(V.h) * V.v * dt;
+  V.m.position.set(V.x, seaY(V.x, V.z) - 0.3, V.z);
+  V.m.rotation.set(0.04 * Math.sin(time), V.h, 0.08);
+  gdHud(['Open water', 'The ice field', 'The williwaws'][END.st] + ' · Vane ' + Math.round(d) + ' m · ' + (dM / 1000).toFixed(1) + ' km to go', f, d < 100 ? '#e04a2a' : '#9fc8ff');
+  // her bow gun
+  END.gun -= dt;
+  if (END.gun < 0 && d < 220 && d > 30 && Math.abs(wrapA(toB - V.h)) < 0.2) {
+    END.gun = 10;
+    const tx = B.x,
+      tz = B.z;
+    thud(0.6);
+    setTimeout(() => {
+      splash(tx, tz, 0.4);
+      if (Math.hypot(B.x - tx, B.z - tz) < 6) {
+        hullWear(7, 'cannon');
+        thud(0.9);
+      }
+    }, 1400);
+    if (!END.toldGun) {
+      END.toldGun = 1;
+      say('', 'Her bow gun. She means it. Keep off her bow.');
+    }
+  }
+  // the ice field: floes ahead of you
+  if (END.st === 1 && END.floes.length < 28 && Math.random() < dt * 2.2) {
+    const a = B.h + (Math.random() - 0.5) * 1.6,
+      r = 70 + Math.random() * 90,
+      x = B.x - Math.sin(a) * r,
+      z = B.z - Math.cos(a) * r,
+      s = 4 + Math.random() * 7;
+    const m = seaMesh(G => G.frustum(0, -0.5, 0, s, s * 0.85, 1.4, 6, hex('#e6f2f6')));
+    m.rotation.y = Math.random() * TAU;
+    END.g.add(m);
+    END.floes.push({ x, z, s, m });
+  }
+  for (const F of END.floes.slice()) {
+    F.m.position.set(F.x, seaY(F.x, F.z) * 0.5, F.z);
+    const dd = Math.hypot(F.x - B.x, F.z - B.z);
+    if (dd < F.s + 1.2 && (F.cd || 0) < time) {
+      F.cd = time + 2;
+      B.speed *= 0.4;
+      hullWear(2, 'ice');
+      thud(0.7);
+    }
+    if (dd > 400 || END.st !== 1) {
+      END.g.remove(F.m);
+      END.floes.splice(END.floes.indexOf(F), 1);
+    }
+  }
+  // the williwaws: a warning, then the knock-down
+  if (END.st === 2) {
+    END.will -= dt;
+    if (END.will < 0 && !END.wcd) {
+      END.wcd = 3.2;
+      sayNow('', 'Williwaw! It’s coming down off the ice. Reef, now!');
+      if (typeof thunder === 'function') thunder(0.4, 0);
+    }
+    if (END.wcd) {
+      END.wcd -= dt;
+      if (END.wcd <= 0) {
+        END.wcd = 0;
+        END.will = 12 + Math.random() * 6;
+        if (!B.reef && typeof capsize === 'function') {
+          capsize('williwaw');
+          say('', 'It knocks her flat, just like that night. Get her up. GET HER UP.');
+        } else {
+          B.speed *= 0.8;
+          say('', 'Reefed. She heels hard, and rides it out. This time.');
+        }
+      }
+    }
+  }
+  // caught
+  if (d < 16) {
+    GD.on = null;
+    gdHud(null);
+    gdFade('Her flagship comes alongside. She looks straight at you. “Not again. Not this time.”', () => {
+      const P = END.cp[END.st] || END.cp[0];
+      B.x = P.x;
+      B.z = P.z;
+      B.h = P.h;
+      B.speed = 0;
+      if (typeof CAP !== 'undefined') CAP.t = 0;
+      END.floes.forEach(F => END.g.remove(F.m));
+      END.floes = [];
+      vaneBehind(380);
+      GD.on = 'frost';
+      say('', 'Again. From the start of the ' + ['open water', 'ice field', 'williwaws'][END.st] + '.');
+    }, 2400);
+    return;
+  }
+  // the Maelstrom
+  if (dM < M.r) maelBegin();
+}
+
+// ---------- 3. the Maelstrom, and the eye ----------
+function maelBegin() {
+  END.ph = 'mael';
+  GD.on = 'frost';
+  LOG.guard.frost = (LOG.food && LOG.food.day) || 1;
+  saveLog();
+  gdHud(null);
+  evDone('chase', true, 'You reached the Maelstrom.');
+  END.g.clear();
+  END.floes = [];
+  END.music = D.look.music;
+  const M = END.M;
+  END.eye = M.r * 0.22;
+  // the wrecks of every loop, round the spiral: older and older toward the eye
+  END.wrecks = [];
+  for (let k = 0; k < 34; k++) {
+    const f = k / 34,
+      r = M.r * (0.95 - 0.68 * f),
+      a = f * TAU * 2.4 + Math.atan2(B.x - M.x, B.z - M.z),
+      x = M.x + Math.sin(a) * r,
+      z = M.z + Math.cos(a) * r;
+    const age = f;
+    const m = seaMesh(G => {
+      G.box(0, -0.4, 0, 1.9, 0.9, 5.4, hex(age < 0.5 ? '#6b4a30' : age < 0.8 ? '#4a4a38' : '#2f3a33'), 0);
+      G.frustum(0, 0.1, -0.2, 0.08, 0.05, 5.5 * (1 - 0.6 * age), 5, hex('#2a2420'));
+    });
+    m.rotation.order = 'YXZ';
+    m.rotation.set(0.2 * age, Math.random() * TAU, 0.3 + 0.6 * age);
+    END.g.add(m);
+    END.wrecks.push({ x, z, m, age });
+  }
+  // Pip on the water, by the dark at the centre
+  const ba = Math.atan2(B.x - M.x, B.z - M.z);
+  END.pipAt = { x: M.x + Math.sin(ba) * 30, z: M.z + Math.cos(ba) * 30 };
+  END.pipG = pipFigure();
+  const glow = gdGlow(0x9fd8ff, 3);
+  glow.position.y = 0.7;
+  END.pipG.add(glow);
+  END.g.add(END.pipG);
+  END.hole = new THREE.Mesh(new THREE.CircleGeometry(11, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  END.hole.rotation.x = -Math.PI / 2;
+  END.g.add(END.hole);
+  END.met = 0;
+  END.rum = 0;
+  eyeBuild();
+  say('', 'You let go of the chase and the Maelstrom takes you. Round, and in. Past boats. So many boats.');
+}
+// the eye: a sky full of stars, the same stars on the still water, and the dark at the centre
+function eyeBuild() {
+  const M = END.M,
+    E = (END.eyeG = new THREE.Group());
+  const pts = (n, f) => {
+    const p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) f(p, i * 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    return g;
+  };
+  const sky = new THREE.Points(
+    pts(900, (p, i) => {
+      const a = Math.random() * TAU,
+        e = Math.acos(Math.random() * 0.9);
+      p[i] = Math.sin(e) * Math.cos(a) * 900;
+      p[i + 1] = Math.cos(e) * 900 * 0.6 + 40;
+      p[i + 2] = Math.sin(e) * Math.sin(a) * 900;
+    }),
+    new THREE.PointsMaterial({ color: 0xf2f4ff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false })
+  );
+  const sea = new THREE.Points(
+    pts(500, (p, i) => {
+      const a = Math.random() * TAU,
+        r = Math.sqrt(Math.random()) * END.eye * 1.1;
+      p[i] = Math.cos(a) * r;
+      p[i + 1] = 0.25;
+      p[i + 2] = Math.sin(a) * r;
+    }),
+    new THREE.PointsMaterial({ color: 0xc8d4ff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false, fog: false })
+  );
+  E.add(sky, sea);
+  // the dark at the centre: a still black mouth, a pale rim, rings of light drawn slowly down into it
+  const hole = new THREE.Group();
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(11, 40), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
+  mouth.rotation.x = -Math.PI / 2;
+  hole.add(mouth);
+  const rim = new THREE.Mesh(
+    new THREE.RingGeometry(10.6, 12.5, 48),
+    new THREE.MeshBasicMaterial({ color: 0x9fc0ff, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })
+  );
+  rim.rotation.x = -Math.PI / 2;
+  rim.position.y = 0.05;
+  hole.add(rim);
+  const rings = [];
+  for (let k = 0; k < 4; k++) {
+    const r = new THREE.Mesh(
+      new THREE.RingGeometry(0.97, 1, 64),
+      new THREE.MeshBasicMaterial({ color: 0xd8e4ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false })
+    );
+    r.rotation.x = -Math.PI / 2;
+    r.position.y = 0.08;
+    r.userData.ph = k / 4;
+    hole.add(r);
+    rings.push(r);
+  }
+  E.add(hole);
+  E.userData = { sky, sea, hole, rim, rings };
+  E.position.set(M.x, 0, M.z);
+  END.g.add(E);
+  if (END.hole) END.hole.visible = false;
+}
+function eyeTick(dt, d) {
+  const E = END.eyeG;
+  if (!E) return 0;
+  const U = E.userData,
+    k = smooth(END.eye * 1.6, END.eye * 0.85, d);
+  U.sky.material.opacity = k;
+  U.sea.material.opacity = 0.75 * k;
+  U.sky.position.set(B.x - END.M.x, 0, B.z - END.M.z); // the sky goes with you
+  U.hole.position.y = seaY(END.M.x, END.M.z) + 0.05;
+  U.sea.position.y = U.hole.position.y - 0.2;
+  U.rim.material.opacity = 0.35 + 0.2 * Math.sin(time * 1.3);
+  for (const r of U.rings) {
+    const f = (time * 0.07 + r.userData.ph) % 1; // drawn in from far out to the rim, slowly
+    r.scale.setScalar(12 + (1 - f) * 60);
+    r.material.opacity = 0.35 * Math.sin(f * Math.PI) * k;
+  }
+  U.hole.rotation.y += dt * 0.05;
+  // the water goes still as a mirror
+  if (k > 0.01 && typeof setSeaState === 'function') setSeaState(WV.state * (1 - 0.97 * k), D.sail.wave * MC.wave * (1 - 0.95 * k));
+  return k;
+}
+function maelTick(dt) {
+  if (!END.vane) vaneBehind(300);
+  const M = END.M,
+    d = Math.hypot(M.x - B.x, M.z - B.z),
+    inEye = d < END.eye;
+  for (const W of END.wrecks) W.m.position.set(W.x, seaY(W.x, W.z) - 0.6 - W.age * 1.2, W.z);
+  if (!END.toldWreck) {
+    const w = END.wrecks.find(W => Math.hypot(W.x - B.x, W.z - B.z) < 40);
+    if (w) {
+      END.toldWreck = 1;
+      say('', 'Every wreck is a little boat like yours. The same lines. The same bird on the bow. Each one older than the last. A hundred of you went this way.');
+    }
+  }
+  // noise grows to the eye, then nothing
+  END.rum -= dt;
+  if (!inEye && END.rum < 0) {
+    END.rum = 2.5 * clamp(d / M.r, 0.25, 1);
+    thunder(0.5 * (1 - d / M.r) + 0.2, 0);
+  }
+  END.hole.position.set(M.x, seaY(M.x, M.z) + 0.05, M.z);
+  eyeTick(dt, d);
+  END.pipG.position.set(END.pipAt.x, seaY(END.pipAt.x, END.pipAt.z) + 0.05, END.pipAt.z);
+  END.pipG.rotation.y = Math.atan2(-(B.x - END.pipAt.x), -(B.z - END.pipAt.z)) + Math.PI;
+  END.pipG.visible = d < M.r * 0.5;
+  if (inEye) {
+    D.look.music = 0.0001;
+    WX.tod = 0.95;
+    gdWash('radial-gradient(ellipse at 50% 30%, rgba(150,170,255,.45), rgba(8,12,34,.95))', 0.7);
+    if (!END.toldEye) {
+      END.toldEye = 1;
+      say('', 'And then, silence. The water in the eye is flat as a mirror, and full of stars.');
+    }
+  }
+  if (!END.met && Math.hypot(END.pipAt.x - B.x, END.pipAt.z - B.z) < 16) {
+    END.met = 1;
+    B.speed = 0;
+    // Vane breaks through right behind, her flagship wrecked by the spiral
+    const a = Math.atan2(B.x - M.x, B.z - M.z);
+    END.vane.x = M.x + Math.sin(a) * (END.eye * 0.8);
+    END.vane.z = M.z + Math.cos(a) * (END.eye * 0.8);
+    END.vane.m.position.set(END.vane.x, seaY(END.vane.x, END.vane.z) - 1.2, END.vane.z);
+    END.vane.m.rotation.set(0.15, a + Math.PI, 0.35);
+    const P = END.pipAt,
+      V = END.vane,
+      toB = Math.atan2(B.x - P.x, B.z - P.z),
+      pf = (d, y, o) => cutAt(P.x + Math.sin(toB + (o || 0)) * d, P.z + Math.cos(toB + (o || 0)) * d, y);
+    setTimeout(() => pipSong({ v: 0.06, phrases: 2, step: 0.42 }), 9000);
+    cutPlay(
+      [
+        {
+          from: pf(11, 2.4, 1.25),
+          to: pf(3.4, 1.1, 0.95),
+          look: () => cutAt(P.x, P.z, 0.75),
+          lines: [
+            'A girl is standing on the water. Barefoot. Exactly as she was. There is light moving inside her, like the sea when the sun is under it.',
+            'She looks up at you and smiles. Then the sea speaks to you, for the first time in a hundred voyages.',
+            '“You came back again, Papa.”'
+          ]
+        },
+        {
+          from: pf(-4, 2, 0),
+          to: pf(-6, 4, 0.3),
+          look: () => cutAt(V.x, V.z, 4),
+          lines: ['Behind you, the spiral tears open and a grey flagship breaks through, masts gone, sails in rags. Vane at the rail.']
+        },
+        {
+          from: () => cutAt(V.x + (P.x - V.x) * 0.15, V.z + (P.z - V.z) * 0.15, 5),
+          to: () => cutAt(V.x + (P.x - V.x) * 0.3, V.z + (P.z - V.z) * 0.3, 3),
+          look: () => cutAt(P.x, P.z, 1),
+          lines: ['She sees Pip. All the anger goes out of her at once, like a lamp blown out. She says the name, very quietly, the way you say it to a sleeping child.']
+        },
+        {
+          from: cutOrbit(P.x, P.z, 45, 26, toB, toB + 1.1),
+          to: cutOrbit(P.x, P.z, 60, 40, toB + 0.4, toB + 1.6),
+          look: () => cutAt(P.x, P.z, 0),
+          lines: ['For one moment there are three of you, on a sea full of stars. Nobody says anything. Nobody has to.']
+        },
+        {
+          from: pf(5, 1.6, Math.PI),
+          to: pf(8, 2.2, Math.PI),
+          look: () => cutAt(M.x, M.z, -2),
+          lines: ['Then Pip looks at the dark at the centre of the eye. And then at you. And you understand what the Crown is for.']
+        }
+      ],
+      () => {
+        END.met = 2;
+        say('', 'The dark at the centre. Full sail. Into it.');
+        evBanner('The eye', 'Sail into the dark at the centre, at full speed.', 'calm', 6);
+      }
+    );
+  }
+  if (END.met === 2 && d < 10) finalDive();
+}
+{
+  // in the eye the spiral lets you go
+  const _sm = specMael;
+  specMael = function () {
+    if (END.ph === 'mael' && END.M && Math.hypot(END.M.x - B.x, END.M.z - B.z) < END.eye * 1.3) return;
+    if (GD.on && GD.on !== 'frost') return; // a guardian's own waters: no pull (the dream drifts near the Maelstrom)
+    return _sm.apply(this, arguments);
+  };
+}
+function finalDive() {
+  END.met = 3;
+  const M = END.M;
+  cutPlay(
+    [
+      {
+        from: () => cutAt(B.x + Math.sin(B.h) * 14, B.z + Math.cos(B.h) * 14, 10),
+        to: () => cutAt(M.x + 2, M.z + 2, -14),
+        look: () => cutAt(M.x, M.z, -40),
+        lines: ['Down. The stars go over your head like a closing door.']
+      }
+    ],
+    () =>
+      storyScene(
+        [
+          'The Crown is waiting at the bottom of the dark. It is very small. It is not gold. It is made of the sea.',
+          'Everyone thought it gave you the sea. It doesn’t. It gives you to the sea. That is why she kept you from it. You were never ready to give. Only to take.',
+          'You put it on.',
+          'And Pip, above you, on the water, says your name. The one nobody has said in twenty years.',
+          'And you let go.'
+        ],
+        windBegin,
+        'white'
+      )
+  );
+}
+
+// ---------- 4. you are the wind ----------
+function windBegin() {
+  END.ph = 'wind';
+  END.g.clear();
+  END.wrecks = [];
+  gdWash(null, 0);
+  if (END.vane) {
+    scene.remove(END.vane.m);
+    END.vane = null;
+  }
+  const q = ISL.find(i => i.o.name === 'Zoutmond');
+  const w = gdWater(q.o.x, q.o.z, q.o.r + 1300, q.o.r + 1700, -6, 120) || { x: q.o.x + 1500, z: q.o.z };
+  B.x = w.x;
+  B.z = w.z;
+  B.h = Math.atan2(-(q.o.x - B.x), -(q.o.z - B.z));
+  B.speed = 3;
+  WX.tod = 0.3;
+  if (END.music !== undefined) D.look.music = END.music;
+  END.vaneFig = vaneFigure();
+  END.vaneFig.position.set(-0.4, 0.55, 2.2);
+  boat.add(END.vaneFig);
+  endHero();
+  if (typeof markSet === 'function') markSet(q.o.x, q.o.z, 'Home');
+  if (typeof musicLift === 'function') musicLift(2);
+  setTimeout(() => pipSong({ v: 0.08, step: 0.46, low: true }), 1500);
+  cutPlay(
+    [
+      {
+        from: () => cutAt(B.x + 120, B.z + 160, 140),
+        to: () => cutAt(B.x + Math.sin(B.h) * 40, B.z + Math.cos(B.h) * 40, 26),
+        look: () => cutAt(B.x, B.z, 2),
+        lines: [
+          lineFrom('tale.wind', {}, 0) || 'And the sea, as she does, let go of what she had held so long.',
+          'Below you, the Wren, with two women at the helm. One of them is very young.'
+        ]
+      }
+    ],
+    () => say('', 'You are the wind now. Fill her sails. Bring them home.')
+  );
+}
+function windTick(dt) {
+  DREAD.pullT = 1.6; // high above them
+  endHero();
+  const q = ISL.find(i => i.o.name === 'Zoutmond');
+  if (Math.hypot(q.o.x - B.x, q.o.z - B.z) < q.o.r + 230 && !END.cred) {
+    END.cred = 1;
+    credits();
+  }
+}
+{
+  const _rw = raceWind;
+  raceWind = function () {
+    _rw.apply(this, arguments);
+    // you are the wind: it always blows them the way you steer
+    if (END.ph === 'chase' && END.M) {
+      // a fair wind on the quarter for the run south: shifts and gusts on top
+      const run = Math.atan2(-(END.M.x - END.S.x), -(END.M.z - END.S.z)),
+        sh = typeof WSH !== 'undefined' ? WSH.cur : 0;
+      WIND.wf = run + Math.PI * 0.6 + sh;
+      WIND.ws = Math.max(WIND.ws, END.st === 2 ? 0.8 : 0.65);
+    }
+    if (END.ph === 'wind') {
+      WIND.wf = B.h + Math.PI * 0.82;
+      WIND.ws = Math.max(WIND.ws, 0.75);
+    } else if (LOG.story.end) WIND.ws = Math.max(WIND.ws, 0.3); // after: the wind is a little kinder
+  };
+}
+function credits() {
+  pipSong({ v: 0.08, step: 0.5, low: true, oct: -1 });
+  const q = ISL.find(i => i.o.name === 'Zoutmond'),
+    a0 = Math.atan2(B.x - q.o.x, B.z - q.o.z);
+  cutPlay(
+    [
+      {
+        from: cutOrbit(q.o.x, q.o.z, q.o.r + 160, 30, a0, a0 + 0.5),
+        to: cutOrbit(q.o.x, q.o.z, q.o.r + 260, 90, a0 + 0.3, a0 + 1.4),
+        look: () => cutAt(q.o.x, q.o.z, 0),
+        lines: [
+          'And so the Wren came home to Zoutmond on a calm morning, two women at the helm, and the wind behind them all the way.',
+          'That was my father.',
+          'I am Pip. I was eight when the sea took me, and I was the sea for twenty years, and he sailed to me a hundred times before he was ready.',
+          'He is the wind now. He is very good at it. He always was the fastest.'
+        ]
+      },
+      {
+        from: cutOrbit(q.o.x, q.o.z, q.o.r + 300, 120, a0 + 1.4, a0 + 1.9),
+        to: cutOrbit(q.o.x, q.o.z, q.o.r + 420, 200, a0 + 1.6, a0 + 2.4),
+        look: () => cutAt(q.o.x, q.o.z, 0),
+        hold: 2,
+        lines: ['<b>OPEN SEAS</b><br>made by Wim', 'Thank you for sailing.']
+      }
+    ],
+    () => {
+      END.ph = null;
+      GD.on = null;
+      LOG.story.end = (LOG.food && LOG.food.day) || 1;
+      saveLog();
+      if (END.vaneFig) END.vaneFig.visible = false;
+      endHero();
+      placeEl.textContent = 'The Wide Water is yours, Pip';
+      placeEl.style.opacity = 1;
+      placeT = 6;
+      setTimeout(() => say('', 'Sail on. The bounties, the races, the treasure: all still out there. And the wind is kind today.'), 5000);
+    }
+  );
+}
+// ---------- 5. the book ----------
+HB_ARRIVE.push(e => {
+  if (e.o.name !== 'Zoutmond' || !LOG.story.end || LOG.story.book) return;
+  LOG.story.book = 1;
+  saveLog();
+  setTimeout(() => pipSong({ v: 0.05, phrases: 4, step: 0.4 }), 3000);
+  setTimeout(
+    () =>
+      storyScene([
+        'The harbourmaster turns the book round for her. Page after page in her father’s hand: a hundred lines, the same day, the same boat, out.',
+        'Below them, carefully, she writes her own. <i>Pip. The Wren. Home.</i>',
+        'She closes the book. The loop is over.',
+        'She doesn’t see it, when the book falls open again in the wind: under her line, the ink still wet, a new one. Tomorrow’s date. Empty.'
+      ]),
+    1200
+  );
+});
+{
+  // the book after the end: her line, and the one under it
+  const _sb = storyBook;
+  storyBook = function (e) {
+    _sb.apply(this, arguments);
+    if (!LOG.story.book || e.o.name !== 'Zoutmond') return;
+    const bk = $('pnlB').querySelector('.book');
+    if (!bk) return;
+    const day = (LOG.food && LOG.food.day) || 1;
+    const cap = bk.nextElementSibling;
+    if (cap) cap.textContent = 'Her line under his hundred. And under hers, in no hand at all, a line for tomorrow. Empty.';
+    bk.insertAdjacentHTML(
+      'beforeend',
+      '<div class="bkRow"><i>day ' + day + '</i><span style="' + STORY_HAND + '">Pip. The Wren. Home.</span></div><div class="bkRow"><i>day ' + (day + 1) + '</i><span></span></div>'
+    );
+  };
+}
+
+// ---------- every frame ----------
+SEA_TICKS.push(dt => {
+  if (LOG.story.wren && !END.boarded) wrenBoard();
+  if (LOG.story.end) endHero();
+  if (END.ph === 'go' && !GD.on) {
+    const W = frozenShip();
+    if (W && Math.hypot(W.x - B.x, W.z - B.z) < 75) iceBegin();
+  }
+});
+GUARD_DEFS.frost = {
+  title: 'The Wren, and Vane',
+  icon: '&#10052;',
+  sub: 'break her out of the ice · then outrun Vane to the Maelstrom',
+  note: 'Free the Wren from the ice · then outrun Vane',
+  mapmaker: '“No more pages. Past the Reach there’s only the turning water, and the boat in the ice. You know which boat.”',
+  start: frostStart,
+  tick: dt => {
+    if (END.ph === 'ice') iceTick(dt);
+    else if (END.ph === 'chase') chaseTick(dt);
+    else if (END.ph === 'mael') maelTick(dt);
+    else if (END.ph === 'wind') windTick(dt);
+  }
+};
+// the old "heart of the Maelstrom" card only when the story's end has been seen
+{
+  const _pe = progEnding;
+  progEnding = function () {
+    if (LOG.story.end) return _pe.apply(this, arguments);
+  };
+}
+gdOld();

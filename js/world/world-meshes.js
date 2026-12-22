@@ -1,0 +1,110 @@
+// ---------- the world: meshes kept in step with the data ----------
+// far islands are drawn at the size their storybook version will be, so they do not jump when they swap
+const worldG = new THREE.Group();
+scene.add(worldG);
+const cache = new Map();
+let ISL = [],
+  ROCKS = [],
+  BUOYS = [],
+  STACKS = [];
+function ensureIsl(o) {
+  const dr = rng((o.seed | 0) + 4321),
+    v = [dr(), dr(), dr(), dr(), dr(), dr()];
+  if (o.bay === undefined) o.bay = v[0] < 0.45 ? +(0.3 + v[1] * 0.6).toFixed(2) : 0;
+  if (o.lake === undefined)
+    o.lake =
+      v[2] < 0.35 && o.shape !== 'atoll' && o.shape !== 'volcano' && o.h > 12
+        ? +(0.5 + v[3] * 0.5).toFixed(2)
+        : 0;
+  if (o.peaks === undefined)
+    o.peaks = o.shape === 'volcano' || o.shape === 'atoll' ? 0 : Math.floor(v[4] * 3);
+  if (o.hue === undefined) o.hue = +((v[5] - 0.5) * 0.08).toFixed(3);
+  if (o.lm === undefined) o.lm = 10;
+  if (o.lmSeed === undefined) o.lmSeed = 0;
+}
+const keyOf = o =>
+  o.t === 'island'
+    ? [
+        STYLE,
+        o.seed,
+        o.shape,
+        o.r,
+        o.h,
+        o.rough,
+        o.cliff,
+        o.trees,
+        o.pal,
+        o.feat,
+        o.bay,
+        o.lake,
+        o.peaks,
+        o.hue,
+        o.lm,
+        o.lmSeed
+      ].join('|')
+    : o.t === 'rock'
+      ? 'r' + STYLE + o.s
+      : 'b' + STYLE;
+function syncWorld() {
+  STYLE = ['toon', 'paint', 'poster'].indexOf(D.look.style);
+  if (STYLE < 0) STYLE = 0;
+  SU.uStyle.value = STYLE;
+  $('vig').style.opacity = STYLE === 1 ? 1 : STYLE === 2 ? 0 : 0.7;
+  const seen = new Set();
+  ISL = [];
+  ROCKS = [];
+  BUOYS = [];
+  for (const o of D.objs) {
+    if (o.t !== 'island' && o.t !== 'rock' && o.t !== 'buoy') continue;
+    seen.add(o.id);
+    if (o.t === 'island') ensureIsl(o);
+    const k = keyOf(o);
+    let e = cache.get(o.id);
+    if (!e || e.k !== k) {
+      if (e) dispose(e);
+      e = o.t === 'island' ? buildIsland(o) : o.t === 'rock' ? buildRock(o) : buildBuoy(o);
+      e.k = k;
+      if (o.t === 'island' && D.look.lab !== false) {
+        const kk = (clamp(Math.round(o.r * 0.62), 40, 95) / o.r) * 1.08;
+        for (const ch of e.g.children) ch.scale.setScalar(kk);
+        const f0 = e.f;
+        e.f = (x, z) => f0(x / kk, z / kk) * kk;
+        e.lms = (e.lms || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
+        e.stacks = (e.stacks || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
+      }
+      cache.set(o.id, e);
+      worldG.add(e.g);
+    }
+    e.o = o;
+    e.g.position.set(o.x, 0, o.z);
+    (o.t === 'island' ? ISL : o.t === 'rock' ? ROCKS : BUOYS).push(e);
+  }
+  for (const [id, e] of cache)
+    if (!seen.has(id)) {
+      dispose(e);
+      cache.delete(id);
+    }
+  STACKS = [];
+  for (const e of ISL)
+    for (const q of e.stacks || []) STACKS.push({ o: { x: e.o.x + q.x, z: e.o.z + q.z, s: q.r / 1.35 } });
+  mapIslCache.clear();
+}
+function dispose(e) {
+  worldG.remove(e.g);
+  e.g.traverse(m => {
+    if (m.geometry && !m.isSprite) m.geometry.dispose();
+  });
+}
+// height of the land at a world point (below 0 = under water, -99 = open sea)
+function groundH(x, z) {
+  let h = -99;
+  for (const e of ISL) {
+    const dx = x - e.o.x,
+      dz = z - e.o.z;
+    if (dx * dx + dz * dz < e.o.r * e.o.r * 2.6) {
+      const y = e.f(dx, dz);
+      if (y > h) h = y;
+    }
+  }
+  return h;
+}

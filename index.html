@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Seas</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="css/game.css">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+#wc #w_c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#wc .ui{position:fixed;display:flex;gap:6px;z-index:5}
+#wc #w_tools{right:10px;top:10px;flex-direction:column}
+#wc .ui button{min-width:42px;height:42px;border-radius:21px;border:1.5px solid #3b2c1e;background:rgba(236,222,189,.92);color:#3b2c1e;font:17px 'IM Fell English',Georgia,serif;padding:0 12px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#wc #w_card{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(92vw,460px);background:#efe2c2;border:1.5px solid #3b2c1e;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.35),inset 0 0 0 4px #efe2c2,inset 0 0 0 5px rgba(59,44,30,.5);padding:16px 18px 14px;display:none;z-index:6}
+#wc #w_card h2{margin:0;font:400 24px 'IM Fell English SC',Georgia,serif;letter-spacing:.06em}
+#wc #w_card .sub{font-style:italic;font-size:14px;opacity:.75;margin:2px 0 8px}
+#wc #w_card p{margin:6px 0 0;font-size:16px;line-height:1.4}
+#wc #w_card .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;color:#3b2c1e;width:36px;height:36px}
+#wc #w_legend{position:fixed;inset:0;background:rgba(30,22,14,.55);display:none;z-index:7;align-items:center;justify-content:center}
+#wc #w_legend .in{width:min(94vw,560px);max-height:86vh;overflow:auto;background:#efe2c2;border:1.5px solid #3b2c1e;border-radius:4px;padding:18px 20px;box-shadow:0 8px 30px rgba(0,0,0,.4);touch-action:pan-y;-webkit-user-select:text;user-select:text}
+#wc #w_legend h2{margin:0 0 4px;font:400 26px 'IM Fell English SC',Georgia,serif;letter-spacing:.06em;text-align:center}
+#wc #w_legend .r{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(59,44,30,.3)}
+#wc #w_legend .r b{font:400 18px 'IM Fell English SC',Georgia,serif;letter-spacing:.05em}
+#wc #w_legend .r i{display:block;font-size:14px;opacity:.75}
+#wc #w_legend .r span{display:block;font-size:15px;line-height:1.4;margin-top:3px}
+#wc #w_legend textarea{width:100%;height:90px;margin-top:8px;font:11px ui-monospace,monospace;background:#f7eedb;border:1px solid #3b2c1e;box-sizing:border-box}
+#wc #w_hint{position:fixed;left:0;right:0;bottom:12px;text-align:center;font-style:italic;font-size:14px;color:#efe2c2;text-shadow:0 1px 3px #000;pointer-events:none;transition:opacity 1.5s}
+#wc{position:fixed;inset:0;z-index:35;background:#2a2118;display:none;font-family:'IM Fell English',Georgia,serif;color:#2b2016;touch-action:none}
+#wc.open{display:block}
+#wc #w_c{position:absolute}
+#wc #w_ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#wc #w_card{z-index:3}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vig"></div>
+<div id="boot"><div class="bt">Open Seas</div><div class="bb"><i id="bootBar"></i></div><div class="bs" id="bootSay">setting the sails…</div></div>
+<svg id="wind" viewBox="-32 -32 64 64" aria-hidden="true">
+  <circle r="29" fill="rgba(13,28,43,.3)" stroke="rgba(246,239,224,.55)" stroke-width="1.2"/>
+  <path d="M0 -11 L5 9 L0 6 L-5 9Z" fill="rgba(246,239,224,.85)"/>
+  <g id="windArrow"><path id="windTip" d="M0 -15 L-6 -27 L6 -27Z" fill="#e7b667"/></g>
+  <line id="gm1" x1="0" y1="-20" x2="0" y2="-30" stroke="#7fe08a" stroke-width="4.5" stroke-linecap="round"/>
+  <line id="gm2" x1="0" y1="-20" x2="0" y2="-30" stroke="#7fe08a" stroke-width="4.5" stroke-linecap="round"/>
+  <g id="tgtG" style="display:none"><circle cx="0" cy="-29" r="4" fill="#e2573f" stroke="#fff" stroke-width="1"/></g>
+</svg>
+<div id="place"></div>
+<div id="line"></div>
+<div id="hint">drag left side to steer &middot; drag right side to look around</div>
+<div id="ver">OPEN SEAS &middot; v2.03</div>
+<div id="joy"><i></i></div>
+<div id="spd"></div>
+<div id="coin" title="Your purse. Tap it to call the next sea encounter."></div>
+<div id="enc"></div>
+<div id="tideL"></div>
+<div id="qhud"></div>
+<div id="pnl"><div class="pc"><div id="pnlB"></div><button id="pnlX">Close</button></div></div>
+<div id="tmap"><div class="tm"><canvas id="tmapC" width="420" height="420"></canvas><button id="tmapX">Fold the map away</button></div></div>
+<div id="trim"><i id="trZ"></i><b id="trM"></b><span style="top:-3px">EASE</span><span style="bottom:-3px">TRIM IN</span></div>
+<div id="flash"></div>
+<div id="sheet"></div>
+<div id="chart">
+  <canvas id="cc"></canvas>
+  <div id="ctop"><span>YOUR CHART &middot; WEATHER</span><span><button id="cJour">Finds</button> <button id="cWorld">World</button> <button id="cBoat">&#8982; boat</button> <button id="cX">&times;</button></span></div>
+  <div id="cbar">
+    <div class="r"><span id="cfl" style="flex:0 0 88px">now</span><input id="cfc" type="range" min="0" max="600" step="15" value="0"></div>
+    <div id="cstat"></div>
+  </div>
+</div>
+<button class="rb" id="bEdit">Edit</button>
+<button class="rb" id="bChart">Chart</button>
+<button class="rb" id="bShore">Go ashore</button>
+<button class="rb" id="bReef">Reef</button>
+<button class="rb" id="bAnchor" title="Anchor">&#9875;</button>
+
+<div id="ed">
+  <div id="tabs">
+    <button data-t="map" class="on">Map</button><button data-t="sail">Sail</button><button data-t="wx">Weather</button><button data-t="look">Look</button><button data-t="story">Story</button><button data-t="lines">Lines</button><button data-t="data">Data</button><button id="edX">&times;</button>
+  </div>
+  <div class="pane on" id="p-map">
+    <canvas id="map"></canvas>
+    <div class="bar" id="addBar"></div>
+    <div id="props"></div>
+    <h4>Island generator</h4>
+    <div id="gen"></div>
+  </div>
+  <div class="pane" id="p-sail"></div>
+  <div class="pane" id="p-wx"></div>
+  <div class="pane" id="p-look"></div>
+  <div class="pane" id="p-story"></div>
+  <div class="pane" id="p-lines"></div>
+  <div class="pane" id="p-data"></div>
+</div>
+
+<div id="wc"><canvas id="w_c"></canvas><canvas id="w_ov"></canvas>
+<div id="w_tools" class="ui"><button id="w_zin">+</button><button id="w_zout">&minus;</button><button id="w_fit">&#9711;</button><button id="w_leg">&#9776;</button><button id="w_jour" title="Finds">&#10022;</button><button id="w_wx" title="Weather">&#9729;</button><button id="w_close">&times;</button></div>
+<div id="w_card"><button class="x" id="w_cx">&times;</button><h2 id="w_ct"></h2><div class="sub" id="w_cs"></div><p id="w_cp"></p><button id="w_mk" style="margin-top:8px;height:36px;border-radius:18px;border:1.5px solid #3b2c1e;background:#e2d0a6;font:15px 'IM Fell English',serif;padding:0 14px">&#9873; Set my mark here</button></div>
+<div id="w_legend"><div class="in">
+  <h2>The Wide Water</h2>
+  <div style="text-align:center;font-style:italic;opacity:.8">Seven seas, seven tempers. Every one of them alive.</div>
+  <div id="w_lgList"></div>
+  <div class="r"><b>World data</b><i>Islands, regions and positions, for building the game sea from this chart</i><textarea id="w_json" readonly></textarea><button id="w_cpy" style="margin-top:6px;height:36px;border-radius:18px;border:1.5px solid #3b2c1e;background:#e2d0a6;font:15px 'IM Fell English',serif;padding:0 14px">Copy</button> <span id="w_cpm" style="font-style:italic;font-size:14px"></span></div>
+  <div style="text-align:center;margin-top:14px"><button id="w_lgX" style="height:38px;border-radius:19px;border:1.5px solid #3b2c1e;background:#e2d0a6;font:16px 'IM Fell English',serif;padding:0 20px">Back to the chart</button></div>
+</div></div>
+<div id="w_hint">tap the sea to set a mark &middot; tap a name &middot; pinch to zoom</div>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+// Open Sea loads as plain scripts that share one global scope, in this order. To add a feature: write js/<area>/<name>.js
+// and add it to the list (after anything it needs at load time). Everything a feature saves goes through saveDefaults().
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+window.THREE=THREE;
+const FILES=["core/dom-calm.js", "core/test-hook.js", "ui/world-chart.js", "core/intro.js", "core/helpers.js", "core/save.js", "core/data.js", "core/tuning.js", "world/world-data.js", "render/renderer.js", "render/sea.js", "render/merge-static.js", "render/sky.js", "render/lowpoly.js", "islands/geo-kit.js", "islands/far-islands.js", "islands/far-island-mesh.js", "islands/landmarks.js", "islands/lab-islands.js", "islands/lab-streaming.js", "world/world-meshes.js", "boat/boat.js", "boat/figure-kit.js", "boat/hero.js", "boat/boat-model.js", "weather/wind.js", "weather/weather.js", "core/input.js", "audio/sound.js", "audio/music.js", "ui/text.js", "boat/sailing.js", "play/buoy-runs.js", "play/races.js", "life/sea-life.js", "play/encounters.js", "play/trade.js", "play/quests.js", "play/dialogue.js", "world/seas-and-gates.js", "world/sea-ambience.js", "boat/capsize.js", "discovery/finds.js", "discovery/chart-fog.js", "discovery/gossip.js", "discovery/moments.js", "discovery/journal.js",   "play/fishing.js", "play/economy.js", "play/waymark.js", "play/dread.js", "world/sea-specials.js", "play/sea-sights.js", "play/dev.js", "play/hero-life.js", "play/progress.js", "boat/ships.js", "play/spyglass.js", "play/home.js", "play/onboard.js", "play/harbour.js", "core/models.js", "editor/editor.js", "ui/weather-chart.js", "ui/menus.js", "audio/soundscape.js", "sea/sea-kit.js", "render/warmup.js", "sea/seamanship.js", "sea/sea-events.js", "sea/fishing-plus.js", "sea/sea-weather.js", "sea/navigation.js", "sea/cargo.js", "sea/pirates-plus.js", "sea/sea-spray.js", "sea/director.js", "sea/treasure.js", "boat/oars.js", "boat/hull.js", "boat/sail-feel.js", "sea/sea-look.js", "sea/sea-events2.js", "sea/sea-events3.js", "sea/event-ui.js", "play/wave-warn.js", "play/regatta.js", "ui/house-style.js", "ui/hud-tidy.js", "ui/hud-simple.js", "play/dock.js", "play/jobs.js", "play/purse.js", "play/packet.js", "play/harbourmaster.js", "sea/sea-places.js", "sea/sea-wonders.js", "sea/sea-routes.js", "sea/frost-run.js", "sea/sea-traffic.js", "play/event-lab.js", "play/sea-pay.js", "audio/sound-places.js", "core/meshy.js", "play/story.js", "play/guardians.js", "play/guardians2.js", "play/ending.js", "play/dev-story.js", "play/echoes.js", "ui/calm.js", "ui/cutscene.js", "play/unlocks.js", "play/course.js", "play/crossing.js", "play/story-pages.js", "play/quick-save.js", "render/sea-character.js", "ui/guide-small.js", "boat/sail-boost.js", "boat/swell.js", "boat/speed-feel.js", "audio/feel-sound.js", "render/looks.js", "ui/boot-flow.js", "play/perf-rec.js", "core/main-loop.js"];
+// all files download at once (async=false keeps them running in this order), and the bar on the boot screen fills as they come in
+{ let n=0; const bar=document.getElementById('bootBar');
+  await Promise.all(FILES.map(f=>new Promise((ok,fail)=>{ const el=document.createElement('script'); el.src='js/'+f; el.async=false; el.onload=()=>{ n++; if(bar) bar.style.width=Math.round(70*n/FILES.length)+'%'; ok(); }; el.onerror=()=>{ console.error('could not load',f); fail(f); }; document.body.append(el); }))); }
+</script>
+</body>
+</html>

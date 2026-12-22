@@ -1,0 +1,41 @@
+// ---------- gossip: what people say about the other islands (the words are in data/lines.txt, gossip.*) ----------
+// pick an island worth hearing about (one you haven't visited, close by), mark it on your chart, and return the line
+function gossipLine(e) {
+  const others = ISL.filter(q => q !== e && q.o.land !== false),
+    r = Math.random;
+  const pool = others.filter(
+      q => !LOG.visited[q.o.name] && (typeof seaOpen !== 'function' || seaOpen(q.o.reg))
+    ),
+    list = (pool.length ? pool : others).sort(
+      (a, b) => Math.hypot(a.o.x - e.o.x, a.o.z - e.o.z) - Math.hypot(b.o.x - e.o.x, b.o.z - e.o.z)
+    );
+  const q = list[Math.floor(r() * Math.min(3, list.length))];
+  if (!q) return null;
+  const dx = q.o.x - e.o.x,
+    dz = q.o.z - e.o.z,
+    V = {
+      island: e.o.name,
+      other: q.o.name,
+      dir: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][
+        Math.round(((Math.atan2(dx, -dz) / TAU + 1) % 1) * 8) % 8
+      ]
+    };
+  const kinds = [q.o.feat === 'ruin' ? 'gossip.empty' : 'gossip.help', 'gossip.find', 'gossip.strange'];
+  if ((q.o.seed | 0) % 3 !== 1) kinds.push('gossip.chest');
+  const t = lineFrom(kinds[Math.floor(r() * kinds.length)], V) || lineFrom('gossip.strange', V);
+  if (!t) return null;
+  LOG.rumor[q.o.name] = 1;
+  LOG.seen[q.o.name] = 1;
+  saveLog();
+  return t;
+}
+function gossipOnLand(e) {
+  if (!e) return;
+  LOG.visited[e.o.name] = 1;
+  saveLog();
+  if (e.lab && e.lab.name && e.lab.name.life !== 'Inhabited') return; // nobody here to talk to
+  const P = (e.lab && e.lab.people) || [],
+    names = LINES.sec['names.' + e.o.reg] || ['Someone'],
+    t = gossipLine(e);
+  if (t) say(names[Math.floor(Math.random() * names.length)], t);
+}

@@ -1,0 +1,674 @@
+// =====================================================================
+//  THE GUARDIANS, part two (docs/story.md):
+//   THE FIRE UNDER (the Ember Sea): the eruption run to the Ember Arch, and what is carved on it.
+//     Then the shock: the sea pulls you down early, and you wake at Zoutmond, morning, day one. You keep
+//     everything; the world is a little wrong now (LOG.story.act = 1).
+//   THE DREAM OF PIP (the Sleeping Sea): dead calm. Row, and follow her humming through three memories
+//     to the Wren, as she was. No failing: row the wrong way and the humming fades and the fog closes in.
+//  The Wren and Pip as models live here too (wrenMesh, pipFigure): the ending uses them.
+// =====================================================================
+// ---------- the Wren, and Pip (code models; Meshy slots 'wren' and 'pip' replace them) ----------
+function wrenMesh(sails) {
+  const g = new THREE.Group();
+  g.add(
+    seaMesh(G => {
+      G.box(0, -0.35, 0, 2.7, 1.3, 9, hex('#7a4e2c'), 0);
+      G.box(0, 0.35, 0, 2.8, 0.12, 9.1, hex('#e8dcc0'), 0);
+      G.box(0, 0.55, 2.2, 1.8, 0.6, 2.2, hex('#8a5a34'), 0);
+      G.frustum(0, 0.3, -0.8, 0.12, 0.08, 10.5, 6, hex('#3b2c1e'));
+      G.frustum(0, 0.6, -4.3, 0.06, 0.04, 2.6, 4, hex('#3b2c1e'));
+    })
+  );
+  // the little bird on her bow
+  const bird = new THREE.Mesh(new THREE.CircleGeometry(0.42, 5), toon(0xc8643a, { side: THREE.DoubleSide }));
+  for (const s of [-1, 1]) {
+    const b = bird.clone();
+    b.position.set(s * 1.42, 0.05, -3.4);
+    b.rotation.y = (s * Math.PI) / 2;
+    g.add(b);
+  }
+  if (sails !== false) {
+    const sail = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 7.5), toon(0xe9e1cc, { side: THREE.DoubleSide }));
+    sail.position.set(0, 4.8, 0.2);
+    sail.rotation.y = Math.PI / 2;
+    g.add(sail);
+    g.userData.sail = sail;
+  }
+  g.rotation.order = 'YXZ';
+  if (typeof meshyTrack === 'function') meshyTrack('wren', g);
+  return g;
+}
+function pipFigure(grown) {
+  const g = new THREE.Group();
+  const s = grown ? 1.35 : 1;
+  g.add(
+    seaMesh(G => {
+      G.frustum(0, 0, 0, 0.32 * s, 0.14 * s, 0.75 * s, 7, hex(grown ? '#4f6d8a' : '#f2f0ea'));
+      G.frustum(0, 0.75 * s, 0, 0.12 * s, 0.11 * s, 0.25 * s, 6, hex('#f3c9a0'));
+      G.frustum(0, 1.0 * s, 0, 0.17 * s, 0.13 * s, 0.24 * s, 7, hex('#f3c9a0'));
+      G.frustum(0, 1.12 * s, 0.03, 0.19 * s, 0.1 * s, 0.2 * s, 7, hex('#6a3f22'));
+      G.frustum(0, 0.85 * s, 0.12, 0.08 * s, 0.03 * s, 0.38 * s, 5, hex('#6a3f22'));
+    })
+  );
+  g.rotation.order = 'YXZ';
+  if (typeof meshyTrack === 'function') meshyTrack('pip', g);
+  return g;
+}
+// a full-screen wash of colour over the world (fire, fog, the dream)
+function gdWash(col, k) {
+  let w = $('gdWash');
+  if (!w) {
+    w = document.createElement('div');
+    w.id = 'gdWash';
+    w.style.cssText = 'position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:multiply';
+    document.body.append(w);
+  }
+  if (col) w.style.background = col;
+  w.style.opacity = clamp(k, 0, 1);
+}
+
+// =====================================================================
+//  THE FIRE UNDER
+// =====================================================================
+const EMB = { g: new THREE.Group(), armed: false, bombs: [], vents: [], flows: [], boats: [] };
+scene.add(EMB.g);
+const emberArch = () => (typeof WON !== 'undefined' ? WON.list.find(w => w.reg === 'ember') : null);
+// open water all the way from here to the Arch? (no island across the straight line)
+function emberClear(x, z) {
+  const A = emberArch();
+  if (!A) return false;
+  const ax = A.x - x,
+    az = A.z - z,
+    L2 = ax * ax + az * az || 1;
+  for (const e of ISL) {
+    if (e.o.land === false) continue;
+    const u = clamp(((e.o.x - x) * ax + (e.o.z - z) * az) / L2, 0, 1);
+    if (Math.hypot(x + ax * u - e.o.x, z + az * u - e.o.z) < e.o.r + 45) return false;
+  }
+  return true;
+}
+function emberStart(e) {
+  const A = emberArch();
+  if (!A) {
+    say('', 'The Arch is somewhere out in the smoke. (It isn’t on your chart yet.)');
+    return;
+  }
+  EMB.armed = true;
+  if (typeof markSet === 'function') markSet(A.x, A.z, 'The Ember Arch');
+  say('', 'Steer for the Arch. The ground under Kaminos hums like a struck bell. It won’t wait long.');
+}
+function emberGo() {
+  const A = emberArch();
+  EMB.armed = false;
+  EMB.g.clear();
+  EMB.bombs = [];
+  EMB.vents = [];
+  EMB.flows = [];
+  EMB.boats = [];
+  EMB.A = A;
+  EMB.D0 = Math.hypot(A.x - B.x, A.z - B.z);
+  EMB.ash = -260; // how far along the run the ash wall is (you: 0 at the start)
+  EMB.surge = 0;
+  EMB.bt = 2;
+  EMB.flowT = 18;
+  EMB.flash = 0;
+  EMB.music = D.look.music;
+  EMB.quiet = false;
+  EMB.dir = Math.atan2(A.x - B.x, A.z - B.z); // the run's direction (x, z)
+  EMB.sx = B.x;
+  EMB.sz = B.z;
+  // steam vents along the way, a little off the straight line
+  const ux = Math.sin(EMB.dir),
+    uz = Math.cos(EMB.dir);
+  for (let d = 220; d < EMB.D0 - 150; d += 230) {
+    const o = (Math.random() < 0.5 ? -1 : 1) * (18 + Math.random() * 30),
+      x = B.x + ux * d + uz * o,
+      z = B.z + uz * d - ux * o;
+    if (groundH(x, z) > -3) continue;
+    const m = gdGlow(0xffffff, 12);
+    m.material.blending = THREE.NormalBlending;
+    m.material.opacity = 0.7;
+    EMB.g.add(m);
+    EMB.vents.push({ x, z, m, used: false });
+  }
+  // the burning boats of old loops, drifting by
+  for (let k = 0; k < 7; k++) {
+    const d = 150 + k * (EMB.D0 / 8),
+      o = (k % 2 ? 1 : -1) * (40 + Math.random() * 60),
+      x = B.x + ux * d + uz * o,
+      z = B.z + uz * d - ux * o;
+    if (groundH(x, z) > -3) continue;
+    const b = seaMesh(G => {
+      G.box(0, -0.3, 0, 1.9, 0.9, 5.4, hex('#2a1d16'), 0);
+      G.frustum(0, 0.2, -0.2, 0.08, 0.05, 5.5, 5, hex('#1a1210'));
+    });
+    const f = gdGlow(0xff6a1a, 9);
+    f.position.y = 2.5;
+    b.add(f);
+    b.rotation.order = 'YXZ';
+    EMB.g.add(b);
+    EMB.boats.push({ x, z, m: b, f, h: Math.random() * TAU });
+  }
+  // the ash wall: dark billows across the run, behind you
+  EMB.wall = new THREE.Group();
+  for (let k = -6; k <= 6; k++) {
+    const s = gdGlow(0x2a2522, 70);
+    s.material.blending = THREE.NormalBlending;
+    s.material.opacity = 0.92;
+    s.position.set(k * 30, 25 + Math.random() * 15, 0);
+    EMB.wall.add(s);
+  }
+  EMB.g.add(EMB.wall);
+  GD.on = 'ember';
+  thunder(1.2, 1);
+  sayNow('', 'The mountain splits open behind you with a sound like the sky tearing. Run for the Arch!');
+  evBegin('ember', 'The Fire Under', 'Reach the Arch. Steer out of the red rings, ride the steam vents, keep ahead of the ash.', 'danger');
+}
+function emberAlong() {
+  return (B.x - EMB.sx) * Math.sin(EMB.dir) + (B.z - EMB.sz) * Math.cos(EMB.dir);
+}
+function emberTick(dt) {
+  const A = EMB.A,
+    dA = Math.hypot(A.x - B.x, A.z - B.z),
+    p = emberAlong(),
+    ux = Math.sin(EMB.dir),
+    uz = Math.cos(EMB.dir);
+  // the ash: it comes in surges
+  EMB.surge -= dt;
+  if (EMB.surge < -14) EMB.surge = 6;
+  const v = EMB.surge > 0 ? 12.5 : 8;
+  EMB.ash += v * dt;
+  if (EMB.ash < p - 280) EMB.ash = p - 280; // never too far behind
+  const gap = p - EMB.ash;
+  const wx = EMB.sx + ux * EMB.ash,
+    wz = EMB.sz + uz * EMB.ash;
+  EMB.wall.position.set(wx, 0, wz);
+  EMB.wall.rotation.y = EMB.dir + Math.PI / 2;
+  for (const s of EMB.wall.children) s.material.opacity = 0.75 + 0.2 * Math.sin(time * 0.7 + s.position.x);
+  // the world burns: sky and sea redden; near the Arch the light goes out and the sound with it
+  const near = smooth(380, 120, dA);
+  gdWash(
+    'radial-gradient(ellipse at 50% 40%, rgba(255,140,60,.55), rgba(120,20,0,.9))',
+    0.35 + 0.25 * smooth(300, 40, gap) - 0.25 * near + 0.3 * EMB.flash
+  );
+  EMB.flash *= Math.exp(-dt * 4);
+  if (near > 0.5 && !EMB.quiet) {
+    EMB.quiet = true;
+    D.look.music = 0.0001;
+    say('', '');
+  }
+  gdHud(EMB.surge > 0 ? 'The ash is surging!' : 'The ash · ' + Math.max(0, Math.round(gap)) + ' m behind', clamp(1 - gap / 300, 0, 1), gap < 80 ? '#e04a2a' : '#c9962c');
+  if (EMB.surge > 5.9 && !EMB.quiet) say('', 'The ash wall surges. Go!');
+  // lava bombs: a red ring where it will land, then the bomb
+  EMB.bt -= dt;
+  if (EMB.bt < 0 && !EMB.quiet) {
+    EMB.bt = 2.8 + Math.random() * 1.8;
+    const lead = (B.speed || 3) * 2.2,
+      tx = B.x - Math.sin(B.h) * lead + (Math.random() - 0.5) * 44,
+      tz = B.z - Math.cos(B.h) * lead + (Math.random() - 0.5) * 44;
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(5.5, 7, 24),
+      new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    EMB.g.add(ring);
+    const ball = gdGlow(0xff8a3a, 4);
+    EMB.g.add(ball);
+    EMB.bombs.push({ x: tx, z: tz, t: 0, T: 2.3, ring, ball });
+  }
+  for (const b of EMB.bombs.slice()) {
+    b.t += dt;
+    const f = b.t / b.T;
+    b.ring.position.set(b.x, seaY(b.x, b.z) + 0.15, b.z);
+    b.ring.material.opacity = 0.4 + 0.5 * Math.abs(Math.sin(time * 8));
+    b.ball.position.set(b.x, 3 + 120 * (1 - f), b.z);
+    if (f >= 1) {
+      EMB.g.remove(b.ring);
+      EMB.g.remove(b.ball);
+      EMB.bombs.splice(EMB.bombs.indexOf(b), 1);
+      splash(b.x, b.z, 0.6);
+      EMB.flash = 1;
+      if (Math.hypot(B.x - b.x, B.z - b.z) < 7.5) {
+        hullWear(6, 'lava');
+        thud(1);
+        say('', 'A bomb lands on the deck and rolls off hissing. The planks smoke.');
+      } else thud(0.4);
+    }
+  }
+  // steam vents: a lift that feels just right
+  for (const s of EMB.vents) {
+    s.m.position.set(s.x, seaY(s.x, s.z) + 6 + 2 * Math.sin(time * 2 + s.x), s.z);
+    s.m.scale.setScalar(s.used ? 6 : 12 + 2 * Math.sin(time * 3 + s.z));
+    if (!s.used && Math.hypot(s.x - B.x, s.z - B.z) < 11) {
+      s.used = true;
+      B.speed = Math.min((B.speed || 0) + 4.5, 14);
+      for (const [n, dl] of [
+        [72, 0],
+        [76, 90],
+        [79, 180]
+      ])
+        setTimeout(() => hum(n, 0, 0.09, 0.9), dl);
+      EMB.ash -= 25;
+      if (!EMB.toldVent) {
+        EMB.toldVent = 1;
+        say('', 'The steam takes the sail and throws you forward. Ride every vent you can.');
+      }
+    }
+  }
+  // lava flows pour into the sea across your way, leaving one gap
+  EMB.flowT -= dt;
+  if (EMB.flowT < 0 && dA > 400 && !EMB.quiet) {
+    EMB.flowT = 26;
+    const d = 130,
+      cx = B.x + ux * d,
+      cz = B.z + uz * d,
+      side = Math.random() < 0.5 ? -1 : 1;
+    const len = 70,
+      off = side * 22; // the flow covers one side; the gap is on the other
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(len, 1.2, 7),
+      new THREE.MeshBasicMaterial({ color: 0xff5a1a })
+    );
+    const x = cx + uz * off,
+      z = cz - ux * off;
+    m.position.set(x, 0.2, z);
+    m.rotation.y = EMB.dir + Math.PI / 2;
+    EMB.g.add(m);
+    EMB.flows.push({ x, z, len, m, a: EMB.dir + Math.PI / 2, t: 0 });
+    say('', 'Lava pours into the sea ahead, hissing, and cuts across your way. Find the gap!');
+  }
+  for (const F of EMB.flows) {
+    F.t += dt;
+    F.m.material.color.setHSL(0.04 + 0.02 * Math.sin(time * 3), 1, 0.5);
+    // distance from the boat to the flow's line
+    const ca = Math.cos(F.a),
+      sa = Math.sin(F.a),
+      rx = B.x - F.x,
+      rz = B.z - F.z;
+    const along = rx * ca - rz * sa,
+      across = rx * sa + rz * ca;
+    if (Math.abs(along) < F.len / 2 && Math.abs(across) < 5 && (F.hitCd || 0) < time) {
+      F.hitCd = time + 2;
+      hullWear(8, 'lava');
+      B.speed *= 0.3;
+      thud(1);
+      sayNow('', 'Into the lava! The hull screams and steams.');
+    }
+  }
+  // the burning boats drift
+  for (const b of EMB.boats) {
+    b.m.position.set(b.x, seaY(b.x, b.z) - 0.5, b.z);
+    b.m.rotation.set(0.1, b.h, 0.25);
+    b.f.scale.setScalar(8 + 2 * Math.sin(time * 6 + b.x));
+    if (!EMB.toldBoats && Math.hypot(b.x - B.x, b.z - B.z) < 70) {
+      EMB.toldBoats = 1;
+      say('', 'Burning boats drift past. Small ones. Like yours. Exactly like yours.');
+    }
+  }
+  // caught by the ash
+  if (gap <= 0) return emberLost();
+  // the Arch
+  if (dA < 55) return emberReveal();
+}
+function emberEnd() {
+  GD.on = null;
+  gdHud(null);
+  gdWash(null, 0);
+  if (EMB.music !== undefined) D.look.music = EMB.music;
+  EMB.g.clear();
+  EMB.bombs = [];
+  EMB.vents = [];
+  EMB.flows = [];
+  EMB.boats = [];
+}
+function emberLost() {
+  emberEnd();
+  evDone('ember', false, 'The ash caught you.');
+  gdFade('', () => {
+    gdToHarbour(MAIN.ember);
+    WX.tod = 0.3;
+    EMB.armed = true; // the mountain will go again as soon as you head for the Arch
+    if (typeof markSet === 'function' && emberArch()) markSet(emberArch().x, emberArch().z, 'The Ember Arch');
+    say('', 'You wake at ' + MAIN.ember + '. The mountain is quiet again, smoking. When you’re ready, steer for the Arch again.');
+  }, 3600);
+}
+// ---------- the reveal, and the reset ----------
+function storyScene(lines, done, cls) {
+  let s = $('storyScene');
+  if (!s) {
+    s = document.createElement('div');
+    s.id = 'storyScene';
+    document.body.append(s);
+  }
+  s.className = cls || '';
+  let i = 0;
+  const show = () => {
+    if (i >= lines.length) {
+      s.style.opacity = 0;
+      s.style.pointerEvents = 'none';
+      setTimeout(() => done && done(), 900);
+      return;
+    }
+    s.innerHTML = '<p>' + lines[i] + '</p><span>tap</span>';
+    s.style.opacity = 1;
+    s.style.pointerEvents = 'auto';
+    i++;
+  };
+  s.onclick = show;
+  show();
+}
+{
+  const st = document.createElement('style');
+  st.textContent =
+    "#storyScene{position:fixed;inset:0;z-index:72;background:rgba(5,6,10,.93);color:#efe6d0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px;opacity:0;transition:opacity .9s;pointer-events:none;text-align:center;font:italic 19px/1.55 'IM Fell English',Georgia,serif}" +
+    '#storyScene p{max-width:460px;margin:0}#storyScene span{position:absolute;bottom:40px;font:12px system-ui;opacity:.45;font-style:normal;letter-spacing:.1em}' +
+    '#storyScene.white{background:rgba(248,246,240,.97);color:#2b2118}#storyScene.dawn{background:linear-gradient(#1b2a44,#d9a87a)}' +
+    '#storyScene b{font-style:normal;letter-spacing:.3em;font-weight:normal}';
+  document.head.append(st);
+}
+function emberReveal() {
+  emberEnd();
+  evDone('ember', true, 'You reached the Arch.');
+  LOG.story.vane.ember = 1;
+  B.speed = 0;
+  const A = EMB.A || emberArch(),
+    r = A.g ? A.g.rotation.y : 0;
+  // the Arch's own axes: across (between its legs) and through (in front / behind)
+  const ax = [Math.cos(r), -Math.sin(r)],
+    fz = [Math.sin(r), Math.cos(r)],
+    side = (B.x - A.x) * fz[0] + (B.z - A.z) * fz[1] >= 0 ? 1 : -1,
+    F = (d, y, a) => cutAt(A.x + fz[0] * d * side + ax[0] * (a || 0), A.z + fz[1] * d * side + ax[1] * (a || 0), y);
+  // Vane's grey sail, leaving on the far side
+  const V = storyFlagship(),
+    vx = A.x - fz[0] * 170 * side,
+    vz = A.z - fz[1] * 170 * side;
+  V.position.set(vx, seaY(vx, vz) - 0.3, vz);
+  V.rotation.y = Math.atan2(fz[0] * side, fz[1] * side);
+  const behind = [B.x + Math.sin(B.h) * 24, seaY(B.x, B.z) + 10, B.z + Math.cos(B.h) * 24];
+  cutPlay(
+    [
+      { from: behind, to: F(48, 9), look: F(0, 16), lines: ['Under the Arch the fire is far away and the sea is very still.'] },
+      {
+        from: F(24, 3, -10),
+        to: F(15, 5, -12),
+        look: F(5, 9, -14),
+        lines: [
+          'Cut deep into the black stone, under twenty years of soot, a boat’s name: <b>WREN</b>.',
+          'Below it, scratched small with a nail, in a child’s letters: <b>PIP + PAPA</b>.',
+          'And under that, in your own hand, fresher than the rest, as if you cut it yesterday: <b>AGAIN.</b>'
+        ]
+      },
+      {
+        from: F(30, 30),
+        to: F(60, 70),
+        look: F(-200, 5),
+        lines: ['And you remember. The Reach. The storm. Her mother shouting at you to turn back. The sail you would not reef. Her small hand, and then not her hand.']
+      },
+      {
+        from: F(40, 5),
+        to: F(30, 6),
+        look: () => [vx, seaY(vx, vz) + 6, vz],
+        lines: ['On the far side of the Arch, a grey sail is leaving. Admiral Vane was here before you. She has read it too. She has read it a hundred times.']
+      },
+      {
+        from: cutOrbit(B.x, B.z, 30, 10, B.h, B.h + 2.5),
+        to: cutOrbit(B.x, B.z, 60, 55, B.h, B.h + 2.5),
+        look: () => cutAt(B.x, B.z, 0),
+        ease: false,
+        lines: ['Then the sea turns under you. Not a wave. The whole sea, turning, like a sleeper rolling over. And it pulls you down.']
+      }
+    ],
+    () => {
+      scene.remove(V);
+      emberReset();
+    }
+  );
+}
+function emberReset() {
+  setTimeout(() => pipSong({ v: 0.04, phrases: 2, step: 0.44, pan: -0.4 }), 1200);
+  LOG.guard.ember = (LOG.food && LOG.food.day) || 1;
+  LOG.story.act = 1;
+  LOG.open = Math.max(LOG.open, SEA_ORDER.indexOf('sleep') + 1);
+  saveLog();
+  if (typeof markClear === 'function') markClear();
+  storyScene(['Water. Dark. Turning. Somewhere very far off, a child is humming.', 'And then, the way it always does, the morning.'], () => {
+    gdToHarbour('Zoutmond');
+    WX.tod = 0.27;
+    const q = ISL.find(i => i.o.name === 'Zoutmond');
+    const out = [q.o.x + (B.x - q.o.x) * 4, 0, q.o.z + (B.z - q.o.z) * 4];
+    cutPlay(
+      [
+        {
+          from: [out[0], seaY(out[0], out[2]) + 40, out[2]],
+          to: [B.x + (B.x - q.o.x) * 0.4, seaY(B.x, B.z) + 9, B.z + (B.z - q.o.z) * 0.4],
+          look: () => cutAt(q.o.x, q.o.z, 4),
+          lines: [
+            'Zoutmond, early. The sea is calm.',
+            'Your boat is tied up where it always is. Everything you had, you still have. Everything else is a little wrong.'
+          ]
+        }
+      ],
+      () => {
+        if (typeof openHarbour === 'function') openHarbour(q);
+        setTimeout(
+          () => say('', 'On the quay, under a stone: a page of the chart. The Sleeping Sea. In your hand. And on the horizon, already, a grey sail, waiting.'),
+          2500
+        );
+      }
+    );
+  });
+}
+SEA_TICKS.push(dt => {
+  if (!EMB.armed || GD.on) return;
+  const A = emberArch();
+  if (!A) return;
+  const d = Math.hypot(A.x - B.x, A.z - B.z);
+  // (not with an island between you and the Arch: the run starts once the way is open water)
+  if (d < 1650 && d > 450 && seaAt(B.x, B.z) === 'ember' && emberClear(B.x, B.z)) emberGo();
+});
+GUARD_DEFS.ember = {
+  title: 'The Fire Under',
+  icon: '&#9650;',
+  sub: 'the mountain is waking · run for the Ember Arch',
+  note: 'The Fire Under · run the eruption to the Ember Arch',
+  mapmaker: '“The next page? It’s carved on the Arch, they say. Not drawn. Carved. And the mountain’s about to go. If you’re going, go now.”',
+  start: emberStart,
+  tick: emberTick
+};
+
+// =====================================================================
+//  THE DREAM OF PIP
+// =====================================================================
+const DRM = { g: new THREE.Group(), pts: [], i: 0, isl: [] };
+scene.add(DRM.g);
+const DREAM_MEM = [
+  'Pip at the bow, arms out wide, singing into the wind. “Faster, Papa! Faster!” And you go faster, because she asked.',
+  'Pip on her tummy on the deck, crayons everywhere. A boat with a bird on it. “That’s us. That’s you. You’re the big one.”',
+  'A birthday on deck. Eight candles on a lopsided cake. Her mother laughing, younger, no grey coat. Pip blows, and the wind blows with her.'
+];
+function dreamStart(e) {
+  gdFade('The wind lies down. The sea goes glass. You take the oars, and the dream comes up around you like mist.', () => {
+    DRM.g.clear();
+    DRM.pts = [];
+    DRM.isl = [];
+    let x = B.x,
+      z = B.z,
+      a = B.h;
+    for (let k = 0; k < 4; k++) {
+      let p = null;
+      for (let t = 0; t < 30 && !p; t++) {
+        const aa = a + (Math.random() - 0.5) * (t < 10 ? 1.6 : 4),
+          r = 170 + Math.random() * 40,
+          px = x - Math.sin(aa) * r,
+          pz = z - Math.cos(aa) * r;
+        if (groundH(px, pz) < -4 && gateDepth(px, pz) < -300) p = { x: px, z: pz, a: aa };
+      }
+      if (!p) p = { x: x - Math.sin(a) * 180, z: z - Math.cos(a) * 180, a };
+      DRM.pts.push(p);
+      x = p.x;
+      z = p.z;
+      a = p.a;
+    }
+    // dream islands that move when you aren't looking
+    for (let k = 0; k < 6; k++) {
+      const m = seaMesh(G => {
+        G.frustum(0, -3, 0, 9 + Math.random() * 6, 3, 6, 7, hex('#6d8a6a'));
+        G.frustum(0, 3, 0, 2.5, 0.4, 5, 6, hex('#4e6a4c'));
+      });
+      DRM.g.add(m);
+      DRM.isl.push({ m, x: B.x, z: B.z, hid: true });
+    }
+    DRM.i = 0;
+    DRM.best = 1e9;
+    DRM.fog = 0;
+    DRM.nt = 0;
+    DRM.note = 0;
+    DRM.mem = null;
+    DRM.wren = null;
+    GD.on = 'sleep';
+    LOG.story.vane.sleep = 1;
+    evBegin('sleep', 'The Dream of Pip', 'Take the oars (bottom left). Follow the humming: it’s louder the way you should go.', 'calm');
+  });
+}
+function dreamTick(dt) {
+  WIND.ws = Math.min(WIND.ws, 0.04);
+  WX.tod = clamp(WX.tod, 0.78, 0.85); // a long dusk that doesn't end
+  // in the dream the oars pull well
+  // the dream carries you gently; the oars carry you faster
+  B.speed = Math.max(B.speed || 0, typeof ROW !== 'undefined' && ROW.on ? 3.2 : 1.6);
+  const P = DRM.pts[DRM.i];
+  if (!P) return;
+  const d = Math.hypot(P.x - B.x, P.z - B.z),
+    toP = Math.atan2(-(P.x - B.x), -(P.z - B.z)),
+    off = Math.abs(wrapA(toP - B.h));
+  // lose your way: the humming fades and the fog closes in
+  DRM.best = Math.min(DRM.best, d);
+  const lost = (off > 1.8 && (B.speed || 0) > 0.5) || d > DRM.best + 120;
+  DRM.fog = clamp(DRM.fog + (lost ? dt / 8 : -dt / 3), 0, 1);
+  gdWash('radial-gradient(ellipse at 50% 45%, rgba(200,210,235,.15), rgba(150,165,200,.95))', 0.18 + 0.75 * DRM.fog);
+  gdHud(null);
+  // her humming, from where she is
+  DRM.nt -= dt;
+  if (DRM.nt < 0) {
+    DRM.nt = 0.36;
+    const v = 0.1 * (1 - 0.85 * DRM.fog) * clamp(1.3 - d / 260, 0.3, 1);
+    pipStep(DRM.note++, gdPan(P.x, P.z), v, 0.36);
+  }
+  if (DRM.fog > 0.95 && !DRM.toldLost) {
+    DRM.toldLost = 1;
+    say('', 'You can’t hear her any more. Turn back. Find the humming.');
+  }
+  if (DRM.fog < 0.2) DRM.toldLost = 0;
+  // islands that move when you aren't looking
+  const fx = -Math.sin(B.h + (typeof cam !== 'undefined' ? cam.yo || 0 : 0)),
+    fz = -Math.cos(B.h + (typeof cam !== 'undefined' ? cam.yo || 0 : 0));
+  for (const I of DRM.isl) {
+    const rx = I.x - B.x,
+      rz = I.z - B.z,
+      r = Math.hypot(rx, rz) || 1,
+      behind = (rx * fx + rz * fz) / r < -0.3;
+    if (I.hid || (behind && Math.random() < dt * 0.5)) {
+      for (let t = 0; t < 8; t++) {
+        const a = Math.random() * TAU,
+          rr = 120 + Math.random() * 260,
+          x = B.x + Math.cos(a) * rr,
+          z = B.z + Math.sin(a) * rr;
+        const ax = x - B.x,
+          az = z - B.z;
+        if ((ax * fx + az * fz) / rr < -0.2 && Math.hypot(x - P.x, z - P.z) > 50) {
+          I.x = x;
+          I.z = z;
+          I.hid = false;
+          break;
+        }
+      }
+    }
+    I.m.position.set(I.x, -1 + 0.3 * Math.sin(time * 0.3 + I.x), I.z);
+  }
+  // the memory rises
+  if (DRM.i < 3 && d < 26 && !DRM.mem) {
+    DRM.mem = { t: 0, deck: seaMesh(G => G.box(0, 0, 0, 5, 0.3, 3.5, hex('#a07850'), 0)), pip: pipFigure() };
+    DRM.mem.deck.position.set(P.x, -2, P.z);
+    DRM.mem.pip.position.set(P.x, -2, P.z);
+    DRM.g.add(DRM.mem.deck, DRM.mem.pip);
+    evShow('tale', '<i>' + DREAM_MEM[DRM.i] + '</i>', 9);
+    if (DRM.i === 2) setTimeout(() => say('', 'Somewhere far off in the dream, a woman’s voice is calling. “Pip! Pip!” It sounds like it has been calling for a very long time.'), 9500);
+  }
+  if (DRM.mem) {
+    const M = DRM.mem;
+    M.t += dt;
+    const y = M.t < 9 ? Math.min(0.3, -2 + M.t * 0.8) : 0.3 - (M.t - 9) * 0.6;
+    M.deck.position.y = seaY(P.x, P.z) + y - 0.1;
+    M.pip.position.y = seaY(P.x, P.z) + y + 0.1;
+    M.pip.rotation.y = Math.atan2(-(B.x - P.x), -(B.z - P.z)) + Math.PI;
+    if (M.t > 13) {
+      DRM.g.remove(M.deck, M.pip);
+      DRM.mem = null;
+      DRM.i++;
+      DRM.best = 1e9;
+      if (DRM.i === 3) {
+        const W = DRM.pts[3];
+        DRM.wren = wrenMesh(false);
+        DRM.g.add(DRM.wren);
+        DRM.wren.position.set(W.x, seaY(W.x, W.z) - 0.3, W.z);
+        DRM.wren.rotation.y = Math.random() * TAU;
+        const lamp = gdGlow(0xffd68a, 3);
+        lamp.position.set(0, 2.2, 3);
+        DRM.wren.add(lamp);
+      }
+    }
+  }
+  if (DRM.wren) {
+    const W = DRM.pts[3];
+    DRM.wren.position.y = seaY(W.x, W.z) - 0.3;
+    if (d < 18) dreamWin();
+  }
+}
+function dreamWin() {
+  evDone('sleep', true, '');
+  const W = DRM.pts[3],
+    a0 = Math.atan2(B.x - W.x, B.z - W.z);
+  cutPlay(
+    [
+      {
+        from: cutOrbit(W.x, W.z, 22, 6, a0, a0 + 0.9),
+        to: cutOrbit(W.x, W.z, 13, 3.5, a0 + 0.3, a0 + 1.4),
+        look: () => cutAt(W.x, W.z, 1.2),
+        lines: [
+          'The Wren, as she was. Her paint new, her ropes coiled the way you always coiled them.',
+          'On the deck, a small blanket, still warm. A crayon, rolling gently with the swell.',
+          'The humming stops mid-note, the way a child stops when she falls asleep.'
+        ]
+      }
+    ],
+    () => {
+      gdWash(null, 0);
+      DRM.g.clear();
+      gdWin('sleep', 'The dream lets go of you, gently. The wind comes back, and it smells of morning.', '');
+    }
+  );
+}
+GUARD_DEFS.sleep = {
+  title: 'The Dream of Pip',
+  icon: '&#9790;',
+  sub: 'row out into the calm, and follow the humming',
+  note: 'The Dream of Pip · row, and follow the humming',
+  mapmaker: '“The next page is out on the water. Not on paper. Go out into the calm, take your oars, and listen. You’ll know what for.”',
+  start: dreamStart,
+  tick: dreamTick
+};
+gdOld();
+// in the dream there is no wind at all (the race wind hook runs before the boat sails)
+{
+  const _rw = raceWind;
+  raceWind = function () {
+    _rw.apply(this, arguments);
+    if (GD.on === 'sleep') WIND.ws = Math.min(WIND.ws, 0.03);
+    // the eruption makes its own wind: hot air pouring off the mountain, toward the Arch
+    if (GD.on === 'ember' && EMB.A) {
+      const run = Math.atan2(-Math.sin(EMB.dir), -Math.cos(EMB.dir));
+      WIND.wf = run + Math.PI * 0.78;
+      WIND.ws = Math.max(WIND.ws, 0.7);
+    }
+  };
+}

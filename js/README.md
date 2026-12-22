@@ -1,0 +1,78 @@
+# Open Sea – how the code is laid out
+
+`index.html` holds the page (buttons, panels) and a small loader. The loader imports three.js once
+(as `THREE`) and then loads every file in `FILES`, in order, as plain scripts that share one global scope.
+A file can use anything defined by files before it at load time, and anything at all once the game is running.
+
+## Folders
+| folder | what lives there |
+|---|---|
+| `core/` | helpers, the save game, game data and the editor's world data, input, the main loop |
+| `world/` | The Wide Water in the game: islands from the chart, which sea you are in, the weather walls, world meshes |
+| `render/` | renderer and scene, the sea shader, the sky, the low-poly look |
+| `islands/` | the far (light) island models, landmarks, the storybook islands (`lab-islands.js`, generated from Island Lab) and their streaming near the boat |
+| `boat/` | the boat model, the main character, sailing physics, capsizing |
+| `weather/` | wind, gusts, weather systems, rain, storms |
+| `audio/` | wind and water sound, the soundtrack |
+| `play/` | encounters, trade and the economy, quests, races, fishing, fear, sights, the dev menu, going ashore |
+| `discovery/` | finds and the low-tide chest, the chart that fills in, gossip, moments, the finds journal |
+| `life/` | dolphins, whale, birds, flotsam, rainbow |
+| `editor/` | the in-game editor |
+| `ui/` | the world chart (The Wide Water), the weather chart, text on screen |
+
+## Every file, in loading order
+| file | what it does |
+|---|---|
+| `ui/world-chart.js` | the big chart of The Wide Water: tap to set a mark, "You are here"; also gives the game the world data |
+| `core/intro.js`, `core/helpers.js` | the title card; small maths helpers |
+| `core/save.js` | the save game (`LOG`), its defaults and its upgrade steps |
+| `core/data.js` | the editor's world data |
+| `core/tuning.js` | **the feel numbers in one place**: how often encounters, sights, cogs, wisps and great waves come, fish spoil days, heartbeat volume |
+| `world/world-data.js` | the islands from the chart (1 chart unit = 3 m of sea), the seas, defaults for sail, look and weather |
+| `render/renderer.js`, `render/sea.js`, `render/sky.js` | renderer and materials, the sea shader, the sky |
+| `render/lowpoly.js` | **the low-poly look**: flat facets, each its own shade, no ink outlines, for every material |
+| `islands/*` | far island models, landmarks, the storybook islands from Island Lab (`lab-islands.js`, generated) and building them near the boat |
+| `world/world-meshes.js` | puts islands, rocks and buoys in the scene; the ground height for collisions |
+| `boat/boat.js`, `boat/boat-model.js` | sail shapes; the boat |
+| `boat/hero.js` | **the main character**: a lanky young sailor (cap, scarf, logbook); one rig for the boat and for walking |
+| `weather/*` | wind, gusts, weather systems, rain, lightning, the waterspout |
+| `core/input.js`, `audio/*` | touch and keys; sound and the soundtrack |
+| `ui/text.js` | lines on screen: `say()` waits its turn, `sayNow()` is for danger |
+| `boat/sailing.js`, `boat/capsize.js` | how she sails, collisions, capsizing |
+| `play/buoy-runs.js`, `play/races.js` | buoy runs and races (rival boats) |
+| `life/sea-life.js` | dolphins, the whale, birds, floating things |
+| `play/encounters.js` | pirates, cargo, whirlpool, the kraken, a bottle with a map |
+| `play/trade.js`, `play/economy.js` | markets; prices that react, fish that spoils, salting and smoking, the shipwright |
+| `play/quests.js`, `play/dialogue.js` | island quests; what islanders say (from `data/lines.txt`) |
+| `world/seas-and-gates.js`, `world/sea-ambience.js` | which sea you are in, the weather walls; how each sea looks |
+| `world/sea-specials.js` | **one special thing per sea** (cogs, wisps, salvage, foghorn, vents, dreamfish, ice, the Maelstrom's pull) |
+| `discovery/*` | finds, the low-tide chest, the chart that fills in, gossip, moments, the journal |
+| `play/ashore.js`, `play/walker.js` | going ashore and walking |
+| `play/fishing.js` | the rod, bites, food once a day |
+| `play/waymark.js` | your mark: the beacon and the on-screen pin |
+| `play/dread.js` | **fear**: lightning reveals, the heartbeat, the drone, the great wave, spray, camera shake and slow motion |
+| `play/sea-sights.js` | **between the islands**: shoals, lone fishers, drifting crates |
+| `play/dev.js` | **the DEV menu**: start any event, go anywhere, set the time, cheats, save backup, the rating gallery |
+| `play/hero-life.js` | **what the main character does**: looks, leans, hunches, writes, stargazes, his few words |
+| `editor/editor.js`, `ui/weather-chart.js` | the in-game editor; the weather chart |
+| `core/main-loop.js` | every frame: calls everything above |
+
+`data/lines.txt` holds every line anyone says; edit it, or use the editor's Lines tab.
+
+## Better models later (`core/models.js`, `assets/`)
+The people are built in code (`boat/figure-kit.js`). To replace them with real 3D models: put a rigged `.glb` in `assets/`, then fill in `MODELS.hero` or add to `MODELS.people` in `js/core/models.js` (file, height, clip names). Nothing else changes; if a file fails to load the built-in figures stay.
+
+## Adding a feature
+1. Write `js/<folder>/<name>.js`.
+2. Add it to `FILES` in `index.html`, after anything it needs while loading.
+3. If it needs to run every frame, call its update from `core/main-loop.js`.
+4. If it saves anything, declare it next to the code: `saveDefaults({myFeature:{...}})`.
+
+## The save game (`core/save.js`)
+- One record, `LOG`, stored as `opensea.save`, with a version number.
+- `saveDefaults({...})` fills in missing fields only; it never overwrites saved values, and fields that no code declares any more are kept untouched.
+- When the *shape* of saved data has to change, add `saveMigration(n, fn)` with the next number and raise `SAVE.v`. Old saves run every newer step once, in order; a backup is kept as `opensea.save.bak` first.
+- The world you edit in the editor is stored separately (`opensea.v1`) with its own version (`dv`) and upgrade steps in `core/data.js` / `world/world-data.js`.
+
+## Storybook islands
+`islands/lab-islands.js` is generated from the Island Lab artifact by a build script; change islands in Island Lab, then regenerate.

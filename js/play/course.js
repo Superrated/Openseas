@@ -1,0 +1,264 @@
+// =====================================================================
+//  THE PRACTICE COURSE, AND AN EASY FIRST QUARTER OF AN HOUR
+//  Right after "take her out", the guide lays three buoys round the boat, set by the wind:
+//    1  across the wind (a reach): the fastest way; keep the sail marker in the green
+//    2  into the wind: you can't sail straight at it; zig-zag, and tack through it
+//    3  with the wind behind you: ease right out, and sail into a gust (a dark, ruffled patch)
+//    4  back across the wind while a squall rolls over: rain and a hard breeze; reef, or ease out
+//  The wind holds steady while you do it (until the squall). It talks you through it as you go.
+//  Easing in: for the first 15 minutes of a new voyage the sea is quieter: fewer sightings, events and
+//  ships, and nothing at all in the first two minutes or while you sail the course.
+// =====================================================================
+saveDefaults({ course: 0 });
+const CRS = { on: false, g: new THREE.Group(), b: [], i: 0, wf: 0, t: 0, fb: {} };
+scene.add(CRS.g);
+const crsAt = (x, z, h, d) => ({ x: x - Math.sin(h) * d, z: z - Math.cos(h) * d });
+const crsWater = (a, b) => {
+  for (let k = 0; k <= 10; k++) {
+    const x = a.x + ((b.x - a.x) * k) / 10,
+      z = a.z + ((b.z - a.z) * k) / 10;
+    if (groundH(x, z) > -3 || gateDepth(x, z) > -200) return false;
+  }
+  return true;
+};
+function crsBuoy(n) {
+  const g = new THREE.Group();
+  g.add(
+    seaMesh(G => {
+      G.frustum(0, -0.4, 0, 1.0, 0.8, 1.6, 8, hex('#d8432a'));
+      G.frustum(0, 1.2, 0, 0.8, 0.55, 1.2, 8, hex('#f2ede2'));
+      G.frustum(0, 2.4, 0, 0.55, 0.15, 1.1, 8, hex('#d8432a'));
+    })
+  );
+  const glow = gdGlow(0xffd68a, 7);
+  glow.position.y = 3.6;
+  g.add(glow);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(9, 10.2, 40),
+    new THREE.MeshBasicMaterial({ color: 0xffd68a, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  g.add(ring);
+  g.userData = { glow, ring, n };
+  CRS.g.add(g);
+  return g;
+}
+// lay the course round the boat, by the wind; null if there's no room here
+function crsLay() {
+  const wf = WIND.wf;
+  for (const turn of [0, 0.35, -0.35, 0.7, -0.7])
+    for (const side of [1, -1]) {
+      const w = wf + turn,
+        S = { x: B.x, z: B.z },
+        b1 = crsAt(S.x, S.z, w + (side * Math.PI) / 2, 190),
+        b2 = crsAt(b1.x, b1.z, w, 210),
+        b3 = crsAt(b2.x, b2.z, w + Math.PI + side * 0.35, 330),
+        b4 = crsAt(b3.x, b3.z, w - (side * Math.PI) / 2, 150);
+      if (crsWater(S, b1) && crsWater(b1, b2) && crsWater(b2, b3))
+        return { wf: w, pts: crsWater(b3, b4) ? [b1, b2, b3, b4] : [b1, b2, b3] }; // (the squall leg when there's room)
+    }
+  return null;
+}
+function courseStart() {
+  const L = crsLay();
+  if (!L) return false;
+  CRS.g.clear();
+  CRS.wf = L.wf;
+  CRS.b = L.pts.map((p, k) => Object.assign({ m: crsBuoy(k + 1) }, p));
+  CRS.i = 0;
+  CRS.on = true;
+  CRS.t = 0;
+  CRS.fb = {};
+  courseMark();
+  courseText();
+  return true;
+}
+function courseMark() {
+  const P = CRS.b[CRS.i];
+  if (P && typeof markSet === 'function') markSet(P.x, P.z, 'Practice buoy ' + (CRS.i + 1));
+}
+const crsN = () => CRS.b.length || 3;
+const CRS_TXT = [
+  () =>
+    '<b>Buoy 1 of ' + crsN() + ':</b> wind from the side. Keep the sail bar green.',
+  () =>
+    '<b>Buoy 2 of ' + crsN() + ':</b> into the wind. Zig-zag; each turn is a <b>tack</b>.',
+  () =>
+    '<b>Buoy 3 of ' + crsN() + ':</b> wind behind. Sail into a dark patch: a <b>gust</b>.',
+  () =>
+    '<b>Last buoy:</b> a <b>squall</b>! Rain and hard wind. Tap <b>Reef</b> to make the sail smaller, or ease out when she leans hard.'
+];
+function courseText() {
+  const el = $('obCard');
+  const t = CRS_TXT[CRS.i] ? CRS_TXT[CRS.i]() : '';
+  if (el && el.classList.contains('on')) el.querySelector('.obT').innerHTML = t;
+  else if (t) evShow('calm', t, 9);
+}
+function courseEnd(done) {
+  CRS.on = false;
+  CRS.g.clear();
+  if (LOG.mark && /Practice buoy/.test(LOG.mark.name || '')) markClear();
+  if (done) {
+    if (LOG.course !== 1) coins(20, 'the practice course');
+    LOG.course = 1;
+    saveLogSoon();
+    placeEl.textContent = 'Course sailed';
+    placeEl.style.opacity = 1;
+    placeT = 3;
+    ping(784);
+    setTimeout(() => ping(1047), 140);
+    say(
+      '',
+      CRS.b.length > 3
+        ? 'That’s the whole of it: across, up, down the wind, and through a squall. The rest is just more sea.'
+        : 'That’s the whole of it: across, up, and down the wind. The rest is just more sea.'
+    );
+  }
+}
+// the wind holds steady (and fair) while you sail it
+{
+  const _rw = raceWind;
+  raceWind = function () {
+    _rw.apply(this, arguments);
+    if (CRS.on) {
+      WIND.wf = CRS.wf;
+      // (the squall leg blows harder, building up over a few seconds as it arrives)
+      if (CRS.i === 3) {
+        const k = smooth(0, 6, CRS.t - (CRS.legT || 0));
+        WIND.ws = clamp(WIND.ws, 0.5 + 0.45 * k, 0.7 + 0.45 * k); // (no knock-downs while the course is out: see sailing.js)
+      } else WIND.ws = clamp(WIND.ws, 0.5, 0.7);
+    }
+  };
+}
+SEA_TICKS.push(dt => {
+  if (!CRS.on) return;
+  CRS.t += dt;
+  for (const P of CRS.b) {
+    const U = P.m.userData,
+      cur = CRS.b[CRS.i] === P;
+    P.m.position.set(P.x, seaY(P.x, P.z) - 0.3, P.z);
+    P.m.rotation.z = 0.06 * Math.sin(time * 1.3 + P.x);
+    U.glow.visible = cur;
+    U.ring.visible = cur;
+    U.ring.material.opacity = 0.3 + 0.25 * Math.sin(time * 3);
+  }
+  const P = CRS.b[CRS.i];
+  if (!P) return;
+  const rel = Math.abs(wrapA(B.h - WIND.wf)),
+    NG = D.sail.nogo;
+  // talk them through it, once each
+  const once = (k, f) => {
+    if (!CRS.fb[k]) {
+      CRS.fb[k] = 1;
+      f();
+    }
+  };
+  if (CRS.i === 0) {
+    CRS.green = (B.trimK || 0) > 0.8 ? (CRS.green || 0) + dt : 0;
+    if (CRS.green > 2) once('green', () => seaPop('In the green: that’s it!', 'gold'));
+    if ((B.luffT || 0) > 0.6) once('luff', () => hint('the sail is flapping: slide down to pull it in'));
+  }
+  if (CRS.i === 1) {
+    CRS.close = rel < NG && (B.speed || 0) < 2.5 ? (CRS.close || 0) + dt : 0;
+    if (CRS.close > 3) once('nogo', () => sayNow('', 'Too close to the wind: the sail can’t fill. Turn away a little, about half a right angle, until it does.'));
+  }
+  if (CRS.i === 2) {
+    if ((B.gB || 0) > 0.5) once('gust', () => seaPop('Gust! Feel that?', 'gold'));
+    // make sure there's a gust to find
+    if (!CRS.gustAt && CRS.t - (CRS.legT || 0) > 3 && typeof GUST !== 'undefined') {
+      CRS.gustAt = 1;
+      const g = GUST.find(q => !q.on) || GUST[0];
+      const wx = Math.sin(WIND.wf),
+        wz = Math.cos(WIND.wf);
+      g.on = 1;
+      g.life = 3;
+      g.T = 40;
+      g.r = 46;
+      g.x = B.x - wx * 30 - Math.sin(B.h) * 70;
+      g.z = B.z - wz * 30 - Math.cos(B.h) * 70;
+    }
+  }
+  if (CRS.i === 3) {
+    if (B.reef) once('reefed', () => seaPop('Reefed: she stands up straighter', 'gold'));
+    else if ((B.over || 0) > 0.35) once('lean', () => hint('she’s leaning hard · tap Reef, or ease the sail out'));
+  }
+  // at the buoy
+  // (the squall leg: rain hides things, so after two and a half minutes the buoy counts as found)
+  const lastLong = CRS.i === 3 && CRS.t - (CRS.legT || 0) > 150;
+  if (Math.hypot(P.x - B.x, P.z - B.z) < 16 || lastLong) {
+    P.m.visible = false;
+    ping(880);
+    CRS.i++;
+    CRS.legT = CRS.t;
+    if (CRS.i >= CRS.b.length) return courseEnd(true);
+    if (CRS.i === 1 && !CRS.fb.tackOK) seaPop('Buoy 1!', 'gold');
+    // the squall: it rolls in from upwind over the last leg, a small one, and passes after the course
+    if (CRS.i === 3 && typeof spawnCell === 'function') {
+      spawnCell('squall', B.x - Math.sin(WIND.wf) * 140, B.z - Math.cos(WIND.wf) * 140, 0.55);
+      sayNow('', 'Look upwind: dark water and rain coming. A squall. Nothing to fear, but she’ll feel it.');
+      // (and the Reef button is out for it, pulsing)
+      if (typeof OB !== 'undefined') {
+        OB.reefTold = true;
+        if (typeof obApply === 'function') obApply();
+        if (typeof obPulse === 'function') setTimeout(() => obPulse(['#bReef']), 400);
+      }
+    }
+    courseMark();
+    courseText();
+  }
+  // wandered far off: put the course away (it can be sailed again from Zoutmond)
+  if (Math.hypot(P.x - B.x, P.z - B.z) > 900) {
+    courseEnd(false);
+    if (LOG.course === 0) LOG.course = -1;
+    say('', 'You leave the practice buoys behind. The rest you’ll learn at sea.');
+  }
+});
+// a word when a tack comes off during the upwind leg
+{
+  const _sa = seamAdd;
+  seamAdd = function (n, word) {
+    if (CRS.on && CRS.i === 1 && /tack/i.test(word || '') && !CRS.fb.tacked) {
+      CRS.fb.tacked = 1;
+      setTimeout(() => CRS.on && CRS.i === 1 && say('', 'That’s a tack. Keep zig-zagging, tack by tack, up to the buoy.'), 1500);
+    }
+    return _sa.apply(this, arguments);
+  };
+}
+// the guide: the course is its second step
+if (typeof OB_STEPS !== 'undefined') {
+  OB_STEPS.splice(1, 0, {
+    id: 'course',
+    unlock: [],
+    text: () => (CRS.on ? CRS_TXT[CRS.i] ? CRS_TXT[CRS.i]() : '' : '<b>Practice:</b> follow the glowing buoys.'),
+    done: () => LOG.course !== 0
+  });
+  if (LOG.ob > OB_STEPS.length) LOG.ob = OB_STEPS.length;
+}
+SEA_TICKS.push(() => {
+  // lay it out when the guide gets to it
+  const k = typeof OB_STEPS !== 'undefined' ? OB_STEPS.findIndex(s => s.id === 'course') : -1;
+  if (k >= 0 && LOG.ob === k && LOG.course === 0 && !CRS.on && !(typeof CUT !== 'undefined' && CUT.on)) {
+    if (!courseStart()) {
+      CRS.tries = (CRS.tries || 0) + 1;
+      if (CRS.tries > 300) LOG.course = -1; // nowhere to lay it: skip it
+    } else setTimeout(courseText, 100);
+  }
+});
+// (no harbour row to sail it again: the course is only the first lesson)
+
+// ---------- easing in: a quieter sea for the first quarter of an hour ----------
+SEA_TICKS.push(dt => {
+  if (typeof DIR === 'undefined') return;
+  const clock = LOG.clock || 0,
+    early = (LOG.open || 1) === 1 && clock < 900;
+  DIR.minGap = early ? 40 + 90 * (1 - clock / 900) : 40;
+  DIR.maxGap = early ? 260 : 110;
+  // nothing at all in the first two minutes, or while the course is out
+  if ((early && clock < 120) || CRS.on) {
+    if (typeof ENC !== 'undefined' && ENC.cool < 6) ENC.cool = 6;
+    if (typeof SIGHT !== 'undefined' && SIGHT.cd < 6) SIGHT.cd = 6;
+    if (typeof SEV !== 'undefined' && SEV.cd < 6) SEV.cd = 6;
+    if (typeof COG !== 'undefined' && !COG.on && COG.cd < 6) COG.cd = 6;
+  }
+  if (typeof TRF !== 'undefined' && early && TRF.cd < 0.5 && (TRF.ships.length >= 1 || clock < 120 || CRS.on)) TRF.cd = 40;
+});

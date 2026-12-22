@@ -1,0 +1,291 @@
+// =====================================================================
+//  THE HULL, REFITS AND THE DANGERS OF THE NIGHT
+//  - The hull wears: bumps, reefs, drifting logs and ice, capsizes, and a little every minute at sea.
+//    Above 60% you do not notice. Below that she gets slower, and under 25% she leaks.
+//    Any harbour with a market repairs her (coins per percent).
+//  - Refits at a shipwright, three levels each: copper bottom (speed), a bigger rudder (turning),
+//    a bigger crew (row longer), a reinforced bow (the hull wears less).
+//  - At night the reefs are hard to see (unless you have the Witch lantern) and logs drift in the dark.
+//    In the Frost sea, ice floes do the same by day. Night fish pay much better.
+// =====================================================================
+saveDefaults({ hull: 100, refit: { copper: 0, rudder: 0, crew: 0, bow: 0 }, hullStats: { repaired: 0 } });
+const REFITS = [
+  { id: 'copper', name: 'Copper bottom', does: '+2.5% speed a level' },
+  { id: 'rudder', name: 'A bigger rudder', does: 'she turns quicker' },
+  { id: 'crew', name: 'More hands', does: 'they row 40% longer a level' },
+  { id: 'bow', name: 'A reinforced bow', does: 'the hull wears 20% less a level' },
+  {
+    id: 'ice',
+    name: 'Ice sheathing',
+    does: 'ice, logs and frozen seas wear the hull 30% less a level · the ice closes in slower'
+  }
+];
+const REFIT_COST = [140, 320, 600];
+const refitLv = id => (LOG.refit && LOG.refit[id]) | 0;
+const HULL = { told: {}, deb: [], debT: 20, scrape0: 0, g: new THREE.Group() };
+scene.add(HULL.g);
+function hullWear(n, why) {
+  if (!(n > 0)) return;
+  const k = 1 - 0.2 * refitLv('bow');
+  const was = LOG.hull;
+  LOG.hull = Math.max(0, LOG.hull - n * k);
+  saveLogSoon();
+  // the boat gets slower below 60%: say so plainly, every time it crosses a step down
+  for (const [s, txt] of [
+    [60, 'The hull is tired: she is slower now. Have her repaired at a harbour.'],
+    [40, 'The hull is worn: she is a good deal slower. Repair her at the next harbour.']
+  ])
+    if (was >= s && LOG.hull < s) say('', txt + ' (hull ' + Math.round(LOG.hull) + '%)');
+  if (was >= 25 && LOG.hull < 25) {
+    say('', 'She is taking water. Get her to a harbour and have the hull seen to.');
+  }
+}
+// how fast she can be: the relic keel, the copper bottom, and a tired hull
+function hullK() {
+  const h = LOG.hull;
+  return h >= 60 ? 1 : 0.72 + (0.28 * Math.max(0, h - 5)) / 55;
+}
+function boatSpeedK() {
+  return (hasFit('ember') ? 1.04 : 1) * (1 + 0.025 * refitLv('copper')) * hullK();
+}
+// ---------- what wears her ----------
+{
+  const _bp = bump;
+  bump = function () {
+    // a real knock (at speed) wears the hull; nudging and grinding along a shore barely does
+    const v = B.speed,
+      hit = B.hitCd < 0 && v > 1.2;
+    const r = _bp.apply(this, arguments);
+    if (hit) {
+      const real = v > 3.5 && (HULL.lastBump || -9) < time - 4;
+      HULL.lastBump = time;
+      hullWear((hasFit('frost') ? 0.5 : 1) * (real ? 2 : 0.3) * BAL.bump, 'bump');
+    }
+    return r;
+  };
+}
+{
+  const _cz = capsize;
+  capsize = function (why) {
+    const was = CAP.t;
+    const r = _cz.apply(this, arguments);
+    if (was <= 0 && CAP.t > 0) hullWear(15, 'capsize');
+    return r;
+  };
+}
+SEA_TICKS.push(dt => {
+  if (!B.anchor && B.speed > 1) hullWear((dt * 0.3) / 60, 'sea');
+  // a reef scrape (navigation.js sets its cooldown when she hits)
+  if (typeof NAV !== 'undefined') {
+    if (NAV.scrapeCd > HULL.scrape0 + 1) hullWear(hasFit('murk') ? 2 : 6, 'reef');
+    HULL.scrape0 = NAV.scrapeCd;
+  }
+  if (LOG.hull < 25 && !B.anchor)
+    seaPill('&#9888; <b>Taking water</b> · hull ' + Math.round(LOG.hull) + '% · repair at a harbour');
+  // the rudder refit: she answers the helm quicker
+  const rl = refitLv('rudder');
+  if (rl && CAP.t <= 0) B.h += B.hv * dt * 0.1 * rl;
+});
+// ---------- the night: reefs you cannot see, and logs in the dark ----------
+const isNight = () => DARK > 0.45;
+SEA_TICKS.push(() => {
+  if (typeof NAV === 'undefined') return;
+  const n = isNight(),
+    lamp = hasFit('witch') || (typeof lightNear === 'function' && lightNear());
+  for (const R of NAV.reefs) {
+    if (!R.g.visible) continue;
+    for (const h of R.heads) {
+      const m = h.p.material;
+      if (m.op0 === undefined) m.op0 = m.opacity;
+      m.opacity = n ? (lamp ? Math.max(0.85, m.op0) : m.op0 * 0.22) : m.op0;
+      if (n && !lamp) h.f.material.opacity *= 0.3;
+    }
+  }
+});
+function debMake(ice) {
+  const m = ice
+    ? seaMesh(G => {
+        G.box(
+          0,
+          0,
+          0,
+          3.2 + Math.random() * 2,
+          0.5,
+          2.6 + Math.random() * 2,
+          hex('#e8f2f6'),
+          Math.random() * 3
+        );
+      })
+    : seaMesh(G => {
+        G.box(0, 0, 0, 0.6, 0.5, 4.5 + Math.random() * 2, hex('#3a2a1e'), 0.1);
+        G.box(0.5, 0.05, 1.2, 1.4, 0.3, 0.3, hex('#2e2018'), 0.6);
+      });
+  // a log is dark wood on dark water: a pale ring of foam round it (unlit, so the night can't hide it)
+  if (!ice) {
+    const ring = new THREE.Mesh(
+      DEB_RING.g || (DEB_RING.g = new THREE.RingGeometry(2.2, 3.1, 20).rotateX(-Math.PI / 2)),
+      DEB_RING.m ||
+        (DEB_RING.m = new THREE.MeshBasicMaterial({ color: 0xdfe9ee, transparent: true, opacity: 0.55, depthWrite: false }))
+    );
+    ring.position.y = 0.22;
+    ring.scale.z = 1.9;
+    m.add(ring);
+  }
+  HULL.g.add(m);
+  return m;
+}
+const DEB_RING = {};
+SEA_TICKS.push(dt => {
+  const ice = SPEC && SPEC.sea === 'frost',
+    on = (isNight() || ice) && !B.anchor && B.speed > 2 && !ENC.cur;
+  HULL.debT -= dt;
+  if (on && HULL.debT < 0 && HULL.deb.length < 3) {
+    HULL.debT = (ice ? 22 : 45) + Math.random() * (ice ? 25 : 35); // (logs a little less often than they were)
+    const p = openWater(70, 120, B.h + Math.PI, 0.35, 30);
+    if (p) {
+      const m = debMake(ice);
+      m.rotation.y = Math.random() * TAU;
+      HULL.deb.push({ m, x: p.x, z: p.z, t: 0, ice });
+      if (!HULL.told[ice ? 'ice' : 'log']) {
+        HULL.told[ice ? 'ice' : 'log'] = 1;
+        hint(
+          ice ? 'ice floes drift here · they hurt the hull' : 'logs drift in the dark · watch the water ahead'
+        );
+      }
+    }
+  }
+  for (let i = HULL.deb.length - 1; i >= 0; i--) {
+    const D = HULL.deb[i];
+    D.t += dt;
+    const y = seaY(D.x, D.z);
+    D.m.position.set(D.x, y - (D.ice ? 0.15 : 0.25), D.z);
+    D.m.rotation.z = 0.08 * Math.sin(time * 0.9 + i);
+    const d = dist2(D.x, D.z);
+    if (d < (D.ice ? 3.6 : 3) && B.speed > 1.5 && CAP.t <= 0) {
+      const v = B.speed;
+      bump();
+      if (hasFit('frost') && D.ice) B.speed = Math.max(B.speed, v * 0.75);
+      hullWear(D.ice ? (hasFit('frost') ? 1 : 5) : 3, 'debris');
+      say(
+        '',
+        D.ice ? 'Ice grinds along the hull.' : 'A heavy thump under the bow: a drifting log in the dark.'
+      );
+      D.t = 999;
+    }
+    if (D.t > 70 || d > 260) {
+      HULL.g.remove(D.m);
+      D.m.geometry.dispose();
+      HULL.deb.splice(i, 1);
+    }
+  }
+});
+// night fish are worth the risk
+for (const f of FISH.list)
+  if (f.when === 'night') {
+    f.price = Math.round(f.price * 1.8);
+    BASEP[f.id] = f.price;
+  }
+// ---------- repairs on the harbour card ----------
+const repairCost = () => Math.ceil((100 - LOG.hull) * 1.6);
+// repairs, on the harbour card of any inhabited island
+hbAddRows(60, (e, L) => {
+  if (!(L && L.name && L.name.life === 'Inhabited' && LOG.hull < 99.5)) return null;
+  const c = repairCost(),
+    can = Math.min(100 - LOG.hull, Math.floor(LOG.coins / 1.6));
+  const b = hbRow(
+    '&#9874;',
+    'Repair the hull',
+    'hull ' +
+      Math.round(LOG.hull) +
+      '% · ' +
+      (can >= 100 - LOG.hull
+        ? c + ' coins'
+        : can > 0
+          ? 'you can pay for ' + Math.floor(can) + '%'
+          : 'you cannot pay for it'),
+    () => {
+      const pay = Math.ceil(can * 1.6);
+      coins(-pay, 'repairs');
+      LOG.hull = Math.min(100, LOG.hull + can);
+      LOG.hullStats.repaired += pay;
+      saveLog();
+      ping(620);
+      say('', 'The carpenters go over her seams. Hull ' + Math.round(LOG.hull) + '%.');
+      openHarbour(e);
+    },
+    can < 1
+  );
+  if (LOG.hull < 60) b.classList.add('gold');
+  return b;
+});
+// ---------- refits at the shipwright ----------
+SHOP_SECTIONS.push(function (e, box, redo) {
+  try {
+    // before the shipwright opens (the first sea), the yard at Zoutmond already sheathes hulls in copper:
+    // something worth saving for in the Kingdoms. The other refits wait for the shipwright in the next sea.
+    const early = !shipwrightOpen() && e.o.main && e.o.reg === 'king';
+    // the Frozen Reach's harbours all fit ice sheathing (it's what they know best)
+    const icy = e.o.reg === 'frost' && !e.o.main;
+    if (!(shipwrightOpen() && e.o.main) && !early && !icy) return;
+    const d = document.createElement('div');
+    d.className = 'th';
+    d.textContent =
+      (early ? 'The yard · copper only, for now' : 'Refits') + ' · hull ' + Math.round(LOG.hull) + '%';
+    box.append(d);
+    for (const F of early
+      ? REFITS.filter(f => f.id === 'copper')
+      : icy
+        ? REFITS.filter(f => f.id === 'ice')
+        : REFITS) {
+      const l = refitLv(F.id),
+        c = REFIT_COST[l],
+        row = document.createElement('div');
+      row.className = 'tr';
+      row.innerHTML =
+        '<span><b>' +
+        F.name +
+        '</b> ' +
+        '●'.repeat(l) +
+        '○'.repeat(3 - l) +
+        '<br><span class="sub">' +
+        F.does +
+        '</span></span><i>' +
+        (l < 3 ? c + 'c' : '') +
+        '</i>';
+      const b = document.createElement('button');
+      b.textContent = l < 3 ? 'Refit' : 'Done';
+      b.disabled = l >= 3 || LOG.coins < c;
+      b.onclick = () => {
+        coins(-c, 'a refit');
+        LOG.refit[F.id] = l + 1;
+        saveLog();
+        ping(700);
+        say('The shipwright', F.name + (l ? ' (better still)' : '') + '. She will feel it.');
+        redo();
+      };
+      row.append(b);
+      box.append(row);
+    }
+    if (early) {
+      const n = document.createElement('div');
+      n.className = 'sub';
+      n.style.margin = '2px 0 8px';
+      n.textContent =
+        'A bigger rudder, more hands, a reinforced bow: the shipwright in the next sea does those.';
+      box.append(n);
+    }
+  } catch (err) {
+    console.error(err);
+  }
+  return;
+});
+
+// ---------- ice sheathing: copper and oak over the bow, against ice and drift ----------
+{
+  const _hw = hullWear;
+  hullWear = function (n, why) {
+    const lv = refitLv('ice');
+    if (lv && /debris|ice|calv|frost/i.test(why || '')) n *= 1 - 0.3 * lv;
+    return _hw.call(this, n, why);
+  };
+}

@@ -1,0 +1,597 @@
+# =====================================================================
+#  OPEN SEA – WHAT PEOPLE SAY
+#  Edit anything here. A line in [square brackets] starts a section; every line under it is one thing that
+#  can be said (one is picked; each islander keeps their own). Lines starting with # are notes, blank lines
+#  are skipped. You can also edit this in the game: EDIT > Lines (your changes are kept on your phone).
+#
+#  Words in {curly brackets} are filled in by the game:
+#   {island} this island   {sea} the sea you are in   {other} another island   {dir} which way it lies
+#   {good} something this market sells   {want} something this market wants   {giver} who gives the quest
+#
+#  Section names: greet.<sea> or greet.any for islanders; names.<sea> for their names; market.*; quest.*;
+#  quest.<exact quest title> to rewrite a quest's text; gossip.*; fish.*; story.* for the main story (later).
+# =====================================================================
+
+[names.king]
+Anke
+Bram
+Femke
+Joost
+Lieve
+Maarten
+Rosalie
+Wout
+
+[names.witch]
+Old Bet
+Morwen
+Tansy
+Corvin
+Hazel
+Mother Ash
+
+[names.drown]
+Serafina
+Matteo
+Livia
+Old Tomas
+Chiara
+
+[names.murk]
+Brenna
+Ciaran
+Una
+Old Fergal
+Saoirse
+
+[names.ember]
+Nikos
+Eleni
+Stavros
+Ilias
+Daphne
+
+[names.sleep]
+Mira
+Soren
+Hush-the-elder
+Ilse
+Nell
+
+[names.frost]
+Sigrun
+Halvard
+Ragna
+Eskil
+Tove
+
+[greet.any]
+Morning. Or whatever it is out there.
+You came in on that little boat? Brave or daft.
+Mind the steps, they're slick when it rains. It always rains.
+We don't get many visitors to {island}. You're welcome all the same.
+The fish were biting at dawn. They always are, when you're not there.
+If you're trading, the market's up the path. If you're lost, so are we.
+Your face is familiar. Have you been here before?
+Watch the sky in the west. It talks before the weather does.
+
+[greet.king]
+Welcome to {island}. Everything in the Kingdoms is for sale, except the weather.
+The harbourmaster writes every boat in his book. Spell your name clearly, he's fussy about it.
+Zoutmond is where every voyage starts. Most of them come back.
+Sail far enough and the sea gets strange. Sail home and it gets dull. Pick one.
+
+[greet.witch]
+Don't take the lanterns off the water. They're not yours.
+Mother Ash says the sea here keeps what you owe it.
+Wipe your feet. The mud here remembers.
+Strangers bring luck or trouble. We'll know by tonight.
+
+[greet.drown]
+Hear that? The bells. The town is still down there, under us.
+We moor our boats to church spires here. Don't laugh.
+My grandmother lived on that street, where the water is green.
+The tide takes a little more every year. We stay anyway.
+
+[greet.murk]
+You found us in this fog? Then you were meant to.
+Don't follow lights you can't explain. Or do. I'm not your mother.
+The lighthouse keepers don't sleep. Nobody knows how.
+Speak quietly. Sound carries strangely in the Murk.
+
+[greet.ember]
+Hot today. It's always hot today.
+Mind the vents. The sea boils where the mountain breathes.
+The forge never goes out. If it does, run.
+Smoke in your hair, salt on your lips. Welcome to the Ember Sea.
+
+[greet.sleep]
+Shh. Speak softly here.
+The sea is resting. We try not to wake it.
+Every few minutes the water rises, like breathing. You'll get used to it.
+Time goes slower on {island}. Stay for tea, it'll still be morning.
+
+[greet.frost]
+Close the door, you're letting the warm out.
+The ice moved again last night. It always does when strangers come.
+We hunt whales, fish cod, and tell lies by the fire. Sit down.
+Your fingers will freeze to the sheets out there. Wear gloves.
+
+[market.hello]
+Fresh this morning. Mostly.
+Take a look. Fair prices, mostly.
+Buying or selling? Either way, don't haggle with my wife.
+You've a good hold on that boat. Fill it up.
+We'll take {want} off your hands, if you've got any.
+
+[market.buy]
+A fine choice.
+That'll keep.
+Mind you don't drop it in the sea.
+Pleasure doing business.
+
+[market.sell]
+I'll give you a fair price. Fair for me.
+We needed that. Thank you.
+Bring more of that, I'll buy it.
+Not bad. Not great. Here.
+
+[market.fish]
+Fresh fish! I'll take that.
+Where did you catch this one? Never mind, don't tell me.
+
+[market.smoke]
+Into the smokehouse it goes. Smells like home.
+Smoked, it'll outlast us both.
+
+[market.full]
+Your hold's full, friend. Sell something first.
+
+[market.poor]
+You can't afford it. Come back with more coins.
+
+[quest.offer]
+I could use a hand, if you've got a moment.
+You look like someone who gets things done.
+There's something you could do for me.
+
+[quest.busy]
+Finish what you're doing first. I'll still be here.
+You've your hands full. Come back after.
+
+[quest.thanks]
+I won't forget this.
+You did it! Tell everyone.
+Thank you. Truly.
+
+[quest.done]
+You've already helped us. Have a rest.
+Still talking about what you did, round here.
+
+# Quest texts: write a section with the exact quest title to change what the giver says.
+[quest.The runaway kite]
+Our kite snapped its string and blew out to sea. A gull saw it caught on a sea stack. Sail close and pick it off the rock.
+
+[quest.Oil for the lamp]
+The lamp drinks a barrel a week and the supply boat is three days late. Bring 2 barrels of lamp oil from any market before the lamp goes dark.
+
+[quest.A full hold]
+Nobody has brought {want} in a month. Buy 3 {want} cheap at another market and sell them here before the next fair.
+
+[quest.The big one]
+There is a fish out there the size of a rowing boat. Follow the diving gulls and you will find where it feeds. Mark the spot for me, and I'll give you my old rod. It's better than yours.
+
+[gossip.chest]
+They say there's a chest on the sandbar off {other}, out to the {dir}. Only when the tide is right out.
+
+[gossip.find]
+My cousin lost something on {other}, out to the {dir}. Never went back for it.
+
+[gossip.help]
+They could use a hand on {other}, out to the {dir}, I hear.
+
+[gossip.empty]
+Nobody lives on {other} now. Lights there some nights, all the same.
+
+[gossip.strange]
+Strange things wash up on {other}. Go and see for yourself.
+
+[fish.hungry]
+Nothing left to eat. You'll sail slower until you do. Fish, or buy food at a market.
+
+[fish.ate]
+You eat at last. Strength comes back to your arms.
+
+[fish.salted]
+You rub salt into {n} fish. It will keep now.
+
+[fish.spoiled]
+{n} fish went bad in the night. Over the side they go.
+
+# The shipwright opens once the second sea is open, in the big harbours only.
+[shipwright.unlock]
+Word comes on the wind: the shipwrights in the big harbours will fit upgrades now. A bigger hold, a better rod, a net.
+
+[shipwright.hello]
+Tell me what she needs. I'll tell you what it costs.
+Good boat, that. Could be better.
+
+[shipwright.done]
+Done. She sails the same, only better.
+There. Don't let anyone tell you I rushed it.
+
+# ---- one special thing per sea, and the sights between the islands ----
+[cog.hail]
+Come alongside, quick. We have a tide to catch.
+Trading? Throw us a line and be smart about it.
+
+[witch.wisp]
+A cold green light bobs on the water ahead. Then another, beyond it.
+
+[witch.chest]
+The last light sinks, and something knocks against the hull: a little chest on a rope.
+
+[drown.salvage]
+Between the drowned stones at the foot of the tower, something the sea gave back.
+
+[murk.compass]
+The compass needle swings and will not settle. Listen instead: a foghorn calls from somewhere.
+
+[frost.ice]
+Ice is creeping across the water toward the hull. Keep her moving!
+
+[sights.fisher]
+Quiet out here. Just how I like it.
+Saw a light out past the rocks last night. Didn't go and look.
+The fish know weather before we do. They're down deep today.
+You're a long way from home. Aren't we all.
+
+# ---- the main character: he says very little, like lines in a logbook ----
+[me.whale]
+...huh. A whale.
+She's not in any hurry. Neither am I.
+
+[me.island]
+Land.
+I'll write that one down.
+Never seen it from this side.
+
+[me.cog]
+Traders. They always look busy.
+
+[me.fisher]
+Someone else out here. Good.
+
+[me.shoal]
+The gulls know something.
+
+[me.kraken]
+...no. No no no.
+Don't look at it. Don't look at it.
+
+[me.storm]
+Hold on.
+Wind's turning.
+Easy, old girl. Easy.
+
+[me.night]
+More stars than water.
+I'll never count them all.
+
+[me.calm]
+Time for the log.
+Nothing happened today. I'll write it down anyway.
+
+[me.fish]
+There we go.
+Supper.
+
+# ---------------------------------------------------------------------
+#  THE HARBOURMASTER – he meets your boat in every inhabited harbour.
+#  harbour.story.<sea>: told in order, one per visit, the first lines of the story (rewrite freely).
+#  harbour.tip.<sea> / harbour.tip.any: lore and hints.  The others are said when they apply:
+#  {hull} = your hull %, {n} = how many islands the mapmaker still wants.
+# ---------------------------------------------------------------------
+[harbour.story.king]
+Sign the book, then. Every boat that ties up goes in the book. (He turns it round.) Oh. You already have. Today's date, your hand. Must've signed it already. You look tired.
+(He knocks his pipe out on the rail.) Twenty years back a boat called the Wren tied up where you are now. Fastest thing on the water. Her captain wanted the middle of the Wide Water, and he never could sit still.
+He had a little girl aboard. Sang from sunup to sundown, same little tune. You don't forget a voice like that. (He looks at you a moment too long.) Anyway.
+The mapmaker sells you pages the Wren's captain drew. He only copies them. Kind old soul. Don't let him talk you into tea, you'll be there till dark.
+
+[harbour.story.witch]
+The Wren came through on a night with no wind. The girl leaned over the side and sang to the wisps, and they followed her like ducklings. (The cat on the counter watches you, unblinking.)
+The Lantern Witch keeps the lights out on the reefs. She doesn't hurt folk. She tests them. Two trails, one true. Hers is the one that sings.
+Funny. Puss never lets a stranger near. She's sat on your feet since you walked in.
+
+[harbour.story.drown]
+A diver brought up a ship's log from the spires. The Wren's. Want to see? (She squints from the page to you and back.) That's your hand, near enough. Near enough.
+The Bell-Ringer tolls and the tide comes up. Nobody's ever seen him, only the rope. Ring his four bells before the water's over the arches, and he'll let you by.
+The girl rang one of those bells, the Wren's year. Rang it with her whole arm and laughed. Folk here still say the tide came in kinder after.
+
+[harbour.story.murk]
+The Wren went out to the Reach that winter. Three aboard: him, the Admiral, and the girl. One boat came back, with one woman on it. She hasn't spoken his name since.
+There's a black ship in the fog that hunts anything with sails. Faster than you downwind. Not upwind, mind. And it doesn't know the shallows like we do. (He taps his stick on the chart, twice, where the rocks are.)
+Folk say the black ship has a name under all that paint. Nobody's been close enough to read it and come back.
+
+[harbour.story.ember]
+Someone carved a name on the Arch. Long ago. Or yesterday. The stone can't decide.
+The mountain's waking. If you're going to the Arch, go now, and don't stop for anything burning. Not even the boats. Especially not the boats.
+These hands? Got them pulling a little boat off the lava, years back. Empty, she was. Just like yours. (He goes very quiet.) Just like yours.
+
+[harbour.story.sleep]
+(She is humming. She stops when she sees you.) Hm? Oh, that tune. Don't know where I got it. Everyone here hums it. A little girl's song, I think. Do you know it? You look like you know it.
+On the Sleeping Sea the wind stops and the dreams start. Take your oars. Row towards what you hear, not what you see. The islands move here, when nobody's looking.
+I dreamed of you last night. You were younger, and laughing, and there was a child on your shoulders. Silly, isn't it. We've never met.
+
+[harbour.story.frost]
+She's still out there, your boat. The ice never let her go. (She doesn't say which boat. She doesn't have to.)
+That night there was a williwaw out on the Reach. The Admiral begged him to turn back. He kept sail up. I heard her scream from here. Twenty years, and I still hear it.
+Break her out if you must. But the Admiral's waiting at the edge of the ice, and she's had twenty years to think about what she'll do.
+
+[harbour.story.mael]
+(no harbour here)
+
+# After the reset at the Ember Arch: what the harbourmasters you met before say now, one per visit.
+[harbour.after.king]
+(He lights his pipe and doesn't look up.) Book's there. Your line's in it. So's yesterday's. And the day before's. Fair winds. Same as always.
+A man came in yesterday with your face, and sailed out with it. (He puffs.) Or that was you. My memory's going.
+That little girl's song. I keep hearing it in the gulls. You'd think I'd be sick of it by now. (He isn't.)
+
+[harbour.after.witch]
+(The cat isn't on the counter. Its bowl is still full.) She went out on the reefs last night and didn't come back. Cats do that. Don't they.
+The Witch let you by, did she? She does that. Then she waits for you to come round again.
+
+[harbour.after.drown]
+(She squints at you a long time.) You were here this morning. And last week. And... no. Sorry. The light's bad in here.
+The diver went down for the Wren's log again. Came up with two. Same hand. Different years.
+
+[harbour.after.murk]
+(He taps his stick on the chart. Then again. Then he stops.) The black ship's gone quiet. First time in twenty years. Now the fog's just fog. I don't like it.
+
+[harbour.after.ember]
+The Arch has a new word on it. Did you see? (He holds up his hands.) Wasn't me. These hands don't carve any more.
+
+[harbour.tip.any]
+Watch the sky in the west. It talks before the weather does.
+Reef the sail before the squall, not during. Ask any wet sailor.
+Sail close to the wind and you'll go nowhere fast. Ease off a little, she'll thank you.
+Out of wind? Take the oars. Slow, but it gets you home.
+Fish bite best at dawn and dusk, and better still in the dark, if you dare it.
+If the sea suddenly goes quiet and the gulls fly off, look behind you. That's how the great waves come.
+A dry hold sells better. Salt your fish before they spoil.
+Pirates fire a warning shot first. Run downwind, they're slow when they turn.
+
+[harbour.tip.king]
+Admiral Vane races every captain who wants the King's charter. Sharp on a beat, she is, but she's slow through a tack.
+The Kingdoms are the gentlest water you'll ever sail. Learn the boat here.
+
+[harbour.tip.witch]
+Green lights on the water at night? Follow them if you're brave. Most come back richer. Most.
+The witches sometimes brew at sea. Stop by a cauldron, it might put wind in your sail.
+
+[harbour.tip.drown]
+Keep off the spires at low tide. Half of them are just under the water.
+Wrecks round here still have things worth salvaging, if you've got the gear.
+
+[harbour.tip.murk]
+In the Murk, trust your chart, not your eyes. The fog lies.
+Sound your fog bell and listen. Sometimes something answers.
+
+[harbour.tip.ember]
+Ash on the water means the mountain's restless. Don't linger downwind of it.
+Pumice floats. If you see a raft of it, a mountain's just woken up nearby.
+
+[harbour.tip.sleep]
+Whales sleep on the surface here. Don't run into one, they don't forgive easily.
+Calms last long on the Sleeping Sea. Bring oars, and patience.
+
+[harbour.tip.frost]
+Ice calves off the bergs without warning. Give them a wide berth.
+Your hull doesn't like the cold. Copper sheathing helps, if you can afford it.
+
+[harbour.hull]
+Your hull's at {hull}% and taking water. Any yard will patch it, before the next blow does it for you.
+That boat's leaking like a basket. {hull}%, I'd say. Get it seen to.
+
+[harbour.night]
+Sailing at night? Light your lantern, or the reefs will find you before you find them.
+Dark's coming in. Rest here if you can; the sea's harder at night, and the fish bolder.
+
+[harbour.boss.king.wait]
+Admiral Vane won't race a nobody. Do {n} more jobs in these waters first: a cargo run, an islander's errand. Then she'll know your name.
+
+[harbour.boss.king]
+The mapmaker's next page needs the King's charter, and Admiral Vane has it. Beat her in the Royal Regatta at Zoutmond.
+
+[harbour.mapmaker]
+The mapmaker wants {n} of this sea on his page before he'll draw the next. Go and see them.
+
+[harbour.hunt]
+You've got the whole of an old chart now, haven't you? Read the riddle on it, then go dig.
+
+[harbour.pieces]
+Torn bits of old charts turn up in bottles, wrecks and under race buoys. Three of them make a map to something good.
+
+[bottle.note]
+"If you find this, the sea runs downhill. Follow it. W."
+"Day 40. The compass points the same way, whatever I do. Into the middle."
+"Whoever reads this: the mapmaker's pages are mine. Finish them for me. Or don't. Go home."
+"Wish you were here. Actually, don't be. Turn back."
+A child's drawing of a boat and a spiral. Signed: "for Papa, at sea".
+"Grain prices are up at Zoutmond. Sell your barley there, not here."
+"The whales know the way. Keep them company."
+"Copper on your hull and you'll outrun any pirate. Mostly."
+
+[lighthouse.names]
+Gull Rock
+The Old Light
+North Light
+Keeper's Rock
+Saint Wren's Light
+Black Stack Light
+The Lantern
+Fairway Rock
+The Widow's Light
+Cormorant Rock
+High Tower
+The Last Lamp
+Skerry Light
+The Needle
+Storm Point
+Grey Mare Light
+
+[lighthouse.story]
+"Twenty years I've written down every boat that passes. The Wren is in here. Page one hundred and four. And on page one hundred and five. And one hundred and six..."
+"He came by at dusk and asked me which way the water runs. I told him: towards the middle. All of it."
+"Some nights I see a light out past the last islands. Not a ship's. Steadier. Like a lighthouse with no rock under it."
+
+[lighthouse.news]
+"Whales went by at first light, heading out to deep water."
+"A black sail, two days back, hunting the trade routes. Keep your eyes open."
+"The fish are running thick off the shoals this week."
+"Storm's coming, I'd say. The gulls are all sitting on my rock."
+
+[wonder.king]
+Carved into the palm, worn almost smooth: a boat, and a spiral, and the words "he went on". Someone has left a coin in every crease.
+
+[wonder.witch]
+A green light burns in the top window, though nobody has climbed the stair in a hundred years. Scratched by the door: "W. was here. Downhill, always downhill."
+
+[wonder.drown]
+The bell still rings when the swell is right. Under the lip, cut fresh into the bronze: a little bird. A wren.
+
+[wonder.murk]
+The name is burned off the stern. In the captain's cabin, a chart with one line on it, running straight into the fog. Straight to the middle.
+
+[wonder.ember]
+The rock is warm to the touch. Pressed into the ash on the arch's foot, a boot print, and beside it, a burned-out lantern.
+
+[wonder.sleep]
+Something this big once swam here. Between two ribs, a sailor's hammock still hangs, and a carved board: "Rested here. Dreamed of the eye of the sea."
+
+[wonder.frost]
+Inside the ice: a little ship, perfect, with a wren painted on her bow. Her sails are set. Her crew is not aboard.
+
+[wonder.mael]
+The last thing before the turning water. Carved round the pillar, a spiral of names: hundreds of sailors. The newest, near the top: the Wren's.
+
+[stream.names]
+King's Run
+Witches' Race
+Drowned Road
+Grey Road
+Fire Race
+Slow River
+Cold Run
+Last Road
+
+[story.prologue]
+(not written yet)
+
+[story.reveal]
+(not written yet)
+
+[story.ending]
+(not written yet)
+
+[harbour.boss.witch]
+The Lantern Witch walks the reefs after dark. Pick the wisp that sings, not the one that shines brightest.
+
+[harbour.boss.drown]
+Four bells in the spires, and the tide rising with every toll. Plan your way round before you ring the first.
+
+[harbour.boss.murk]
+The black ship's out there. Run upwind, and lead it onto the shallows. It's never learned them.
+
+[harbour.boss.ember]
+The mountain's going. The Arch is the only way through. Ride the steam, keep clear of the red rings.
+
+[harbour.boss.sleep]
+No wind out there now, only the dream. Row, and follow the humming.
+
+[harbour.boss.frost]
+Your boat's out there in the ice. Ram the cracks, not the ice.
+
+[tale.king]
+And so he set out from Zoutmond, as he always did, on a morning so calm the sea seemed to be holding its breath.
+
+[tale.witch]
+And so he came to the Witch Waters, where the lights walk at night, and where, they say, a little girl once sang the wisps home.
+
+[tale.drown]
+Then the Drowned Spires, the old city the sea took back. He did not know why the bells made his chest ache. Not yet.
+
+[tale.murk]
+Into the Murk he went, where the fog keeps what it likes, and gives back only what it must.
+
+[tale.ember]
+And at last the Ember Sea, where the mountain keeps its fires lit, and where the stone remembers what the sailor had forgotten.
+
+[tale.sleep]
+Then the Sleeping Sea, where the wind lies down to rest, and the dreams come up from below like bubbles.
+
+[tale.frost]
+And so he came, the hundredth time, to the Frozen Reach. The ice knew him. The ice had always known him.
+
+[tale.mael]
+And the sea, as she does, turned slowly round its secret, and drew him in.
+
+[tale.wind]
+And the sea, as she does, let go of what she had held so long, and took what she was given instead.
+
+[tale.drawing]
+The sea, as she does, gives back small things. A bottle. A drawing. A child's hand, pressing hard with the crayon.
+
+[slip.early]
+Same as last time? (They blink.) Sorry. Don't know why I said that.
+Back already? (They frown.) No, wait. You've never been here.
+You'll want the north channel, like before. (A pause.) Like... before what?
+The little one not with you today? (They look confused.) I thought there was a little one.
+
+[slip.deep]
+You always stop here. Every time. Every single time.
+I've seen this morning before. Have you?
+Don't go north. You never listen. (They don't seem to know they spoke.)
+My gran used to say a sailor comes through who never gets older. (They stare at you a long time.)
+We keep a candle for the Wren. Every year. Every year it's the same year.
+
+[vane.log.ember]
+At the Ember Arch, before you. She had read it too.
+
+[vane.log.sleep]
+Her voice in the dream, calling Pip's name.
+
+[vane.log.frost]
+The chase. Three kilometres of ice, and her behind you all the way.
+
+# ---------- the first crossing into each sea: one planned moment halfway (play/story-pages.js) ----------
+# each line is one beat of the moment, in order
+
+[cross.witch]
+Halfway across, a sail comes up over the horizon. Grey. Big. A warship's.
+She turns, slowly, until she is sailing the same course as you.
+Admiral Vane. You have never met her. You know her name anyway.
+
+[cross.drown]
+The water ahead is flat and empty. Then a wake cuts across it.
+Fresh, white, a small boat's wake. The shape of yours.
+There is no boat at the head of it.
+
+[cross.murk]
+Something glints on the water ahead, out here where nothing should be. Glass.
+
+[cross.ember]
+Far off, a little boat keeps pace with you. The same sail. The same red at the head of it.
+
+[cross.sleep]
+The wind drops, just for a moment. Out of nowhere, very faint, someone is humming.
+You know the tune. You have always known it.
+
+[cross.frost]
+The cold comes first. Then, a long way ahead, a grey sail against the ice. Waiting. She always waits.
+
+[book.king]
+Old Bertel is on the quay, pipe going, his big book open on a bollard.
+He writes down every boat that ties up. He has done it for forty years.
+You lean over to see. Your boat is already in it. Today's date. Your line.
+In a hand that looks a lot like yours.
