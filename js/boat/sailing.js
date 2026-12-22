@@ -538,8 +538,8 @@ function sailUpdate(dt, held) {
       }
       const ga = time - a[3],
         gb = time - b[3],
-        wa = Math.min(3.4, 0.45 + 0.75 * ga) * (0.35 + 0.65 * a[4]),
-        wb = Math.min(3.4, 0.45 + 0.75 * gb) * (0.35 + 0.65 * b[4]),
+        wa = Math.min(2.9, 0.5 + 0.6 * ga) * (0.35 + 0.65 * a[4]),
+        wb = Math.min(2.9, 0.5 + 0.6 * gb) * (0.35 + 0.65 * b[4]),
         ax = Math.cos(a[2]) * wa,
         az = -Math.sin(a[2]) * wa,
         bx = Math.cos(b[2]) * wb,

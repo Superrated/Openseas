@@ -536,7 +536,6 @@ const WK = { n: 46, pts: [], t: 0, life: 9.5, dt: 0.21 }; // (a longer wake: 46 
     })
   );
   // each corner knows: how far across the wake it is (-1..1), its age (0..1), its place along the track, its strength.
-  // The foam picture is worn away by age: solid churn at the stern, cells further back, then a few last threads
   g.setAttribute('aWk', new THREE.Float32BufferAttribute(new Float32Array(WK.n * 48), 4));
   WK.m.material.onBeforeCompile = sh => {
     sh.uniforms.uFoamT = { value: FOAM_TEX };
@@ -547,11 +546,11 @@ const WK = { n: 46, pts: [], t: 0, life: 9.5, dt: 0.21 }; // (a longer wake: 46 
         '#include <color_fragment>',
         `#include <color_fragment>
   { vec3 T=texture2D(uFoamT,vWp*0.16).rgb, U=texture2D(uFoamT,vWp*0.31+0.4).rgb; float a=vWk.y, l=abs(vWk.x);
-    float rag=l+0.36*(T.b-0.5)+0.2*(U.b-0.5);   // (a ragged edge, not a ruled one)
-    float arm=smoothstep(0.42,0.7,rag)*smoothstep(0.98,0.8,rag)*(1.0-smoothstep(0.05,0.9,a)), mid=smoothstep(0.8,0.1,rag)*(1.0-smoothstep(0.02,0.26,a));
-    float body=max(arm*0.8,mid); float cell=min(T.r*1.25,U.r*0.9+0.1);
-    float k=smoothstep(cell-0.02,cell+0.04,body*(0.3+0.45*(1.0-smoothstep(0.0,0.1,a)))*(0.35+1.1*U.b));
-    diffuseColor.a*=k*vWk.w*(1.0-0.5*smoothstep(0.1,0.8,a))*1.45; }`
+    float rag=l+0.13*(T.b-0.5)+0.08*(U.b-0.5);   // (a slightly ragged edge)
+    // two clean arms of foam, a little froth between them close behind her; with age they break into dashes and go
+    float arm=smoothstep(0.66,0.7,rag)*smoothstep(0.97,0.93,rag), mid=smoothstep(0.62,0.56,rag)*smoothstep(0.2+1.9*a,0.27+1.9*a,U.b*0.75+T.b*0.25-0.12)*(1.0-smoothstep(0.06,0.17,a));
+    float gone=smoothstep(0.12+0.95*a,0.18+0.95*a,0.55*T.b+0.45*U.b);
+    diffuseColor.a*=max(arm*gone,mid*0.75)*vWk.w*(1.0-0.45*a)*1.25; }`
       );
   };
   WK.m.frustumCulled = false;
