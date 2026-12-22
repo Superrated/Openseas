@@ -85,9 +85,10 @@ function ringsUpdate(dt) {
 // splashes: every droplet is one copy of the same little ball, all drawn in one go (one draw call)
 const SPL = [],
   SPL_MAX = 160,
+  // (each is a flat puff of white water that always faces you)
   SPLI = new THREE.InstancedMesh(
-    new THREE.IcosahedronGeometry(1, 1),
-    toon(0xf6f3ea, { transparent: true, opacity: 0.9 }),
+    new THREE.PlaneGeometry(2.6, 2.6),
+    new THREE.MeshBasicMaterial({ map: PUFF_TEX, transparent: true, depthWrite: false }),
     SPL_MAX
   ),
   _splM = new THREE.Matrix4(),
@@ -98,17 +99,19 @@ SPLI.count = 0;
 SPLI.frustumCulled = false;
 // each copy fades on its own: an alpha per copy, read in the material's shader
 SPLI.geometry.setAttribute('aAlpha', new THREE.InstancedBufferAttribute(new Float32Array(SPL_MAX), 1));
-SPLI.material.opacity = 0.9;
 SPLI.material.onBeforeCompile = sh => {
   sh.vertexShader =
     'attribute float aAlpha;\nvarying float vSplA;\n' +
-    sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vSplA = aAlpha;');
+    sh.vertexShader.replace(
+      '#include <project_vertex>',
+      `vSplA = aAlpha;
+  vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+  { float an = instanceMatrix[3].x * 3.0 + instanceMatrix[3].z * 2.0, sc = instanceMatrix[0].x; mvPosition.xy += mat2(cos(an), sin(an), -sin(an), cos(an)) * position.xy * sc; }
+  gl_Position = projectionMatrix * mvPosition;`
+    );
   sh.fragmentShader =
     'varying float vSplA;\n' +
-    sh.fragmentShader.replace(
-      '#include <color_fragment>',
-      '#include <color_fragment>\n  diffuseColor.a *= vSplA;'
-    );
+    sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.a *= vSplA;');
 };
 scene.add(SPLI);
 function splash(x, z, r) {
@@ -125,7 +128,7 @@ function splash(x, z, r) {
       t: 0,
       x: x + Math.cos(a) * r * 0.4,
       z: z + Math.sin(a) * r * 0.4,
-      vy: 6 + Math.random() * 7,
+      vy: r < 0.5 ? 2.2 + Math.random() * 2.6 : 5 + Math.random() * 8,
       s: Math.min(0.6 + Math.random() * r * 0.18, 0.12 + r * 0.9) // little splashes (spray) stay little
     });
   }
@@ -145,9 +148,10 @@ function splashUpdate(dt) {
     _splP.set(s.x, y, s.z);
     _splS.set(k, k, k);
     _splM.compose(_splP, _splQ, _splS);
-    SPLI.geometry.attributes.aAlpha.array[n] = 1 - s.t / 1.3;
+    SPLI.geometry.attributes.aAlpha.array[n] = Math.min(1, 1.5 * (1 - s.t / 1.3));
     SPLI.setMatrixAt(n++, _splM);
   }
+  SPLI.material.color.copy(MC.tint);
   SPLI.count = n;
   SPLI.visible = n > 0;
   if (n) {

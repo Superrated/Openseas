@@ -49,11 +49,25 @@ function squallK() {
 }
 function squallMake() {
   const g = new THREE.Group();
+  // streaks of rain that fade out at the top and the sides, so the veil has no edge
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 64;
+  const x = c.getContext('2d'),
+    im = x.createImageData(256, 64);
+  for (let i = 0; i < 256; i++) {
+    const n = 0.6 + 0.25 * Math.sin(i * 0.31) * Math.sin(i * 0.083 + 1) + 0.15 * Math.sin(i * 1.7),
+      side = smooth(0, 60, i) * smooth(255, 195, i);
+    for (let j = 0; j < 64; j++) im.data.set([255, 255, 255, 255 * n * side * smooth(0, 42, j)], (j * 256 + i) * 4);
+  }
+  x.putImageData(im, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
   for (let i = 0; i < 2; i++) {
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(1400, 90),
       new THREE.MeshBasicMaterial({
         color: 0x8e9aa4,
+        map: tex,
         transparent: true,
         opacity: 0,
         depthWrite: false,
@@ -136,7 +150,7 @@ function seaLookTick(dt) {
     const m = MZ();
     SU.uMz.value.set(m.x, m.z, m.r);
   }
-  const night = smooth(0.3, 0.65, DARK);
+  const night = smooth(0.35, 0.8, MC.stars || 0); // (real night only: a dark storm at noon must not glow)
   SU.uGlow.value = night;
   SU.uBoat.value.set(B.x, B.z, Math.min(1, B.speed / 6));
   // the wake glows at night

@@ -17,7 +17,8 @@ const WSPR = { n: MOBILE ? 150 : 260, emit: 0, q: [], acc: 0, sacc: 0, geo: null
     g,
     new THREE.PointsMaterial({
       color: 0xf6f8f6,
-      size: MOBILE ? 0.9 : 0.7,
+      map: DROP_TEX,
+      size: MOBILE ? 0.5 : 0.45,
       transparent: true,
       opacity: 0.75,
       depthWrite: false

@@ -1,0 +1,101 @@
+// =====================================================================
+//  FRESH KIT: the little textures the water, the wake and the spray are drawn with. Made once, at load.
+//   FOAM_TEX   a tiling web of foam cells.  r = distance to the nearest cell edge, g = the same, finer, b = soft blotches
+//   PUFF_TEX   a lumpy white puff of spray, pale blue on its shaded side
+//   DROP_TEX   a round drop (points are square unless they get a picture)
+//  Reading a texture costs a phone far less than working the same pattern out for every pixel.
+// =====================================================================
+const FOAM_TEX = (() => {
+  const S = 256,
+    data = new Uint8Array(S * S * 4);
+  let sd = 77;
+  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  // cells on a jittered grid that wraps round, so the picture tiles
+  const edge = n => {
+    const px = [],
+      out = new Float32Array(S * S);
+    for (let i = 0; i < n * n; i++) px.push([rnd() * 0.86 + 0.07, rnd() * 0.86 + 0.07]);
+    for (let y = 0; y < S; y++)
+      for (let x = 0; x < S; x++) {
+        const u = (x / S) * n,
+          v = (y / S) * n,
+          iu = Math.floor(u),
+          iv = Math.floor(v);
+        let a = 9,
+          b = 9;
+        for (let j = -1; j <= 1; j++)
+          for (let i = -1; i <= 1; i++) {
+            const c = px[((iv + j + n) % n) * n + ((iu + i + n) % n)],
+              d = Math.hypot(iu + i + c[0] - u, iv + j + c[1] - v);
+            if (d < a) {
+              b = a;
+              a = d;
+            } else if (d < b) b = d;
+          }
+        out[y * S + x] = b - a;
+      }
+    return out;
+  };
+  const soft = n => {
+    const g = [];
+    for (let i = 0; i < n * n; i++) g.push(rnd());
+    const s = t => t * t * (3 - 2 * t);
+    return (x, y) => {
+      const u = (x / S) * n,
+        v = (y / S) * n,
+        i = Math.floor(u),
+        j = Math.floor(v),
+        fu = s(u - i),
+        fv = s(v - j),
+        q = (a, b) => g[((j + b) % n) * n + ((i + a) % n)];
+      return (q(0, 0) * (1 - fu) + q(1, 0) * fu) * (1 - fv) + (q(0, 1) * (1 - fu) + q(1, 1) * fu) * fv;
+    };
+  };
+  const A = edge(7),
+    F = edge(17),
+    s1 = soft(5),
+    s2 = soft(12);
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const i = y * S + x;
+      data[i * 4] = Math.min(255, A[i] * 255);
+      data[i * 4 + 1] = Math.min(255, F[i] * 255);
+      data[i * 4 + 2] = (0.65 * s1(x, y) + 0.35 * s2(x, y)) * 255;
+      data[i * 4 + 3] = 255;
+    }
+  const t = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+})();
+const PUFF_TEX = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 96;
+  const x = c.getContext('2d');
+  const lumps = [[48, 52, 25], [29, 57, 16], [67, 58, 17], [38, 34, 17], [59, 35, 16], [48, 70, 16]];
+  for (const [dy, col] of [[4, '#b9d8e2'], [-2, '#ffffff']])
+    for (const [px, py, r] of lumps) {
+      x.fillStyle = col;
+      x.beginPath();
+      x.arc(px, py + dy, dy > 0 ? r : r - 2.5, 0, 7);
+      x.fill();
+    }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+})();
+const DROP_TEX = (() => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const x = c.getContext('2d'),
+    g = x.createRadialGradient(16, 16, 0, 16, 16, 15);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.62, 'rgba(255,255,255,1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+})();

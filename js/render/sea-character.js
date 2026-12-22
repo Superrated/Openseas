@@ -189,7 +189,7 @@ const SEACH_P = (() => {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Points(
     g,
-    new THREE.PointsMaterial({ size: 0.35, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, fog: true })
+    new THREE.PointsMaterial({ map: DROP_TEX, size: 0.35, sizeAttenuation: true, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, fog: true })
   );
   m.frustumCulled = false;
   m.visible = false;

@@ -16,7 +16,8 @@ const KU = {
   uPale: { value: 0 },
   uOver: { value: 0 },
   uFlash: { value: new THREE.Vector4(0, 1, 0, 0) },
-  uStyle: SU.uStyle
+  uStyle: SU.uStyle,
+  uSunC: SU.uSunC
 };
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(3000, 32, 16),
@@ -26,7 +27,7 @@ const sky = new THREE.Mesh(
     depthWrite: false,
     fog: false,
     vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; varying vec3 vD;
+    fragmentShader: `uniform vec3 uSunC; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; varying vec3 vD;
     float hsh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hsh(i),hsh(i+vec2(1.0,0.0)),f.x),mix(hsh(i+vec2(0.0,1.0)),hsh(i+vec2(1.0,1.0)),f.x),f.y); }
     float fb(vec2 p){ return vn(p)*0.55+vn(p*2.1+3.0)*0.3+vn(p*4.3+7.0)*0.15; }
@@ -36,18 +37,30 @@ const sky = new THREE.Mesh(
       // the sun: a flat disc with two stepped rings of light
       // (at night the same spot is the moon: a small cool disc with one thin halo, no rings)
       if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSunA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSunA*1.9)); } else
-      if(uStyle<0.5){ c+=vec3(1.0,0.86,0.62)*(0.10*step(0.955,s)+0.10*step(0.985,s))*uSunA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSunA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSunA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSunA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSunA); }
+      if(uStyle<0.5){ c+=uSunC*(0.05*step(0.955,s)+0.09*step(0.985,s)+0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSunA; c=mix(c,mix(uSunC,vec3(1.0),0.6),smoothstep(0.9982,0.9985,s)*uSunA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSunA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSunA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSunA); }
       // clouds: flat shapes drifting down the wind, lit on the sun side, shaded underneath
-      if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float cv=fb(qs)+0.10*fb(qs*3.1+11.0);
+      if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float cv=fb(qs)+0.10*fb(qs*3.1+11.0)+0.06*(abs(2.0*vn(qs*5.3+4.0)-1.0)-0.4);
         float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
         float lit=uStyle>1.5?1.0:smoothstep(0.65-cov*0.6,0.65+ce-cov*0.6,fb(qs+uSun.xz*0.07)+0.10*fb(qs*3.1+11.0)+0.05*(d.y-0.2));
-        vec3 light=mix(uHor,vec3(1.0),(0.62-0.5*uStars)*clamp(1.0-1.7*cov,0.06,1.0))+vec3(1.0,0.7,0.45)*0.18*pow(max(s,0.0),6.0)*uSunA; vec3 shade=mix(uHor,uTop,0.3)*(1.0-0.35*uStars)*(1.0-1.2*max(cov,0.0)); shade+=uGlow.rgb*uGlow.a*0.55;
+        vec3 light=mix(uHor,vec3(1.0),(0.62-0.5*uStars)*clamp(1.0-1.7*cov,0.06,1.0))*mix(vec3(1.0),uSunC,0.6)+uSunC*0.16*pow(max(s,0.0),6.0)*uSunA; vec3 shade=mix(uHor,uTop,0.3)*(1.0-0.35*uStars)*(1.0-1.2*max(cov,0.0)); shade+=uGlow.rgb*uGlow.a*0.55;
         c=mix(c,mix(shade,light,lit),m*0.92); }
+      // a bank of tall fair-weather cloud standing on the horizon: three rows of round heads, each lit from the sun's
+      // side, their feet lost in the haze (circles, not noise: rounder, and cheaper to work out)
+      if(d.y>0.0&&d.y<0.26&&uStorm<0.9&&uStyle<1.5){ float u=atan(d.z,d.x)/6.2831853+0.5+uT*0.00012; float hit=0.0, l2=0.0, dep=0.0;
+        vec2 rg=normalize(d.xz+vec2(1e-4)), sr=normalize(uSun.xz+vec2(1e-4)); float sx=clamp((sr.y*rg.x-sr.x*rg.y)*2.0,-1.0,1.0);
+        for(int L=0;L<3;L++){ float fl=float(L), N=L==0?56.0:(L==1?84.0:128.0); float w=6.2831853/N, cu=u*N, ci=floor(cu);
+          for(int k=-1;k<=1;k++){ float id=ci+float(k), wi=mod(id,N), hs=hsh(vec2(wi,fl*17.0+3.0)), hb=hsh(vec2(wi+9.0,fl*5.0)); float a=(wi+0.5)/N*6.2831853;
+            float cl=smoothstep(0.05,0.95,0.42*sin(a*3.0+1.0)+0.34*sin(a*5.0+4.2)+0.24*sin(a*11.0+fl)+0.14); if(cl<0.02) continue;
+            float r=w*(0.7+0.5*hb)*sqrt(cl), cy=cl*(0.135-0.042*fl)*(0.5+0.5*hs); vec2 q=vec2((cu-id-0.5-0.3*(hb-0.5))*w,d.y-cy);
+            float inside=q.y>0.0?length(q)-r:abs(q.x)-r; float m2=smoothstep(0.0015,-0.0015,inside);
+            if(m2>0.0){ vec2 o=q-vec2(sx*0.3,0.34)*r; float lt=smoothstep(0.86*r+0.002,0.86*r-0.002,length(o)); float md2=smoothstep(1.35*r+0.002,1.35*r-0.002,length(o)); l2=mix(l2,0.62*lt+0.38*md2,m2); hit=max(hit,m2); } } }
+        if(hit>0.0){ vec3 lc=mix(uHor,mix(vec3(1.0),uSunC,0.5),0.94-0.78*uStars), sc=mix(uHor,uTop,0.36); vec3 bc=mix(sc,lc,l2); bc=mix(uHor,bc,smoothstep(0.0,0.1,d.y)*0.95);
+          c=mix(c,bc,hit*(1.0-uStorm)*(1.0-0.8*uStars)*(1.0-smoothstep(0.35,0.6,uCover+uOver))); } }
       // a storm: a rolling deck of bruised cloud with paler rims, a broken strip of light under it on the
       // horizon (warm toward the sun, cold green-white elsewhere), rain hanging in shafts, lightning inside
       if(uStorm>0.02){ float S=uStorm; vec2 rg=normalize(d.xz+vec2(1e-4)); float sd=0.5+0.5*dot(rg,normalize(uSun.xz+vec2(1e-4)));
         if(d.y>-0.02){ vec2 p=d.xz/(max(d.y,0.0)+0.12)*0.8+uWd*uT*0.02; float n1=fb(p*0.7); float n2=fb(p*1.9+n1*1.4+vec2(5.0,1.0)); float rid=1.0-abs(2.0*n2-1.0);
-          vec3 base=mix(uTop,vec3(0.035,0.05,0.07),0.55); vec3 rim=mix(uHor,vec3(0.42,0.48,0.52),0.45)*(0.8+0.5*sd);
+          vec3 base=mix(uTop,vec3(0.035,0.05,0.07),0.55); vec3 rim=mix(uHor,vec3(0.10,0.15,0.18),0.5)*(0.5+0.5*sd);
           float lift=smoothstep(0.3,0.95,rid); if(uStyle<0.5) lift=floor(lift*3.0+0.5)/3.0;
           vec3 cc=mix(base,rim,lift*0.85)*(0.75+0.5*n1)*vec3(0.9,1.0,0.97);
           c=mix(c,cc,S*0.88*smoothstep(0.035,0.16,d.y)); }

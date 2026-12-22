@@ -424,6 +424,7 @@ const SD = { n: MOBILE ? 90 : 160, q: [] };
   SD.m = new THREE.Points(
     g,
     new THREE.PointsMaterial({
+      map: DROP_TEX,
       color: 0xe9eef0,
       size: 0.22,
       sizeAttenuation: true,
@@ -644,7 +645,7 @@ const RC = (() => {
     vertexShader:
       'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader:
-      'uniform float uO; uniform vec3 uC; uniform float uT; varying vec2 vU; void main(){ float x=vU.x; float edge=smoothstep(0.0,0.25,x)*smoothstep(1.0,0.75,x); float streak=0.75+0.25*sin(x*60.0+vU.y*8.0+uT*3.0)*sin(x*23.0-uT); float v=smoothstep(0.0,0.35,vU.y)*smoothstep(1.0,0.75,vU.y)*0.6+smoothstep(0.35,0.0,vU.y)*0.9; gl_FragColor=vec4(uC,uO*edge*streak*clamp(v+0.2,0.0,1.0)); }'
+      'uniform float uO; uniform vec3 uC; uniform float uT; varying vec2 vU; void main(){ float x=vU.x; float edge=smoothstep(0.0,0.25,x)*smoothstep(1.0,0.75,x); float streak=0.75+0.25*sin(x*60.0+vU.y*8.0+uT*3.0)*sin(x*23.0-uT); float v=smoothstep(0.0,0.35,vU.y)*smoothstep(1.0,0.75,vU.y)*0.6+smoothstep(0.35,0.0,vU.y)*0.9; gl_FragColor=vec4(uC,uO*edge*edge*streak*clamp(v+0.2,0.0,1.0)*smoothstep(1.0,0.15,vU.y)); }'
   });
   const list = [];
   const NC = typeof MOBILE !== 'undefined' && MOBILE ? 4 : 7; // (fewer on phones: each veil is drawn over every pixel it covers)

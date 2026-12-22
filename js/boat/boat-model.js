@@ -424,6 +424,7 @@ scene.add(boat);
   boat.add(B.lamp);
   B.glow = new THREE.Sprite(glowMat.clone());
   B.glow.position.copy(B.lamp.position);
+  B.glow.material.depthTest = false; // (the glow lies over the sail instead of being cut off by it)
   boat.add(B.glow);
   const st = rows[NS][M];
   const rud = flat(
@@ -484,7 +485,7 @@ const SP = { n: 48, q: [], acc: 0 };
   for (let i = 0; i < SP.n; i++) SP.q.push({ l: 0, x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0 });
   SP.m = new THREE.Points(
     g,
-    new THREE.PointsMaterial({ color: 0xf7f1e3, size: 0.2, sizeAttenuation: true, fog: true })
+    new THREE.PointsMaterial({ color: 0xffffff, map: DROP_TEX, transparent: true, depthWrite: false, size: 0.17, sizeAttenuation: true, fog: true })
   );
   SP.m.frustumCulled = false;
   scene.add(SP.m);
@@ -534,6 +535,25 @@ const WK = { n: 46, pts: [], t: 0, life: 9.5, dt: 0.21 }; // (a longer wake: 46 
       side: THREE.DoubleSide
     })
   );
+  // each corner knows: how far across the wake it is (-1..1), its age (0..1), its place along the track, its strength.
+  // The foam picture is worn away by age: solid churn at the stern, cells further back, then a few last threads
+  g.setAttribute('aWk', new THREE.Float32BufferAttribute(new Float32Array(WK.n * 48), 4));
+  WK.m.material.onBeforeCompile = sh => {
+    sh.uniforms.uFoamT = { value: FOAM_TEX };
+    sh.vertexShader = 'attribute vec4 aWk; varying vec4 vWk; varying vec2 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWk=aWk; vWp=position.xz;');
+    sh.fragmentShader =
+      'uniform sampler2D uFoamT; varying vec4 vWk; varying vec2 vWp;\n' +
+      sh.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+  { vec3 T=texture2D(uFoamT,vWp*0.16).rgb, U=texture2D(uFoamT,vWp*0.31+0.4).rgb; float a=vWk.y, l=abs(vWk.x);
+    float rag=l+0.36*(T.b-0.5)+0.2*(U.b-0.5);   // (a ragged edge, not a ruled one)
+    float arm=smoothstep(0.42,0.7,rag)*smoothstep(0.98,0.8,rag)*(1.0-smoothstep(0.05,0.9,a)), mid=smoothstep(0.8,0.1,rag)*(1.0-smoothstep(0.02,0.26,a));
+    float body=max(arm*0.8,mid); float cell=min(T.r*1.25,U.r*0.9+0.1);
+    float k=smoothstep(cell-0.02,cell+0.04,body*(0.3+0.45*(1.0-smoothstep(0.0,0.1,a)))*(0.35+1.1*U.b));
+    diffuseColor.a*=k*vWk.w*(1.0-0.5*smoothstep(0.1,0.8,a))*1.45; }`
+      );
+  };
   WK.m.frustumCulled = false;
   scene.add(WK.m);
 }

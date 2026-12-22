@@ -119,7 +119,7 @@ function applyMood(dt) {
   sunL.color.copy(MC.tint);
   ambL.color.copy(MC.tint);
   renderer.setClearColor(MC.fog);
-  B.lamp.scale.setScalar(1 + 2.2 * Math.max(MC.stars, 1 - MC.tint.g));
+  B.lamp.scale.setScalar(1 + 0.5 * Math.max(MC.stars, 1 - MC.tint.g));
 }
 
 // every sea has its own water and air: the colours of the mood are pulled toward the sea's own, keeping their brightness (so night stays night)

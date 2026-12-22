@@ -30,6 +30,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `core/tuning.js` | **the feel numbers in one place**: how often encounters, sights, cogs, wisps and great waves come, fish spoil days, heartbeat volume |
 | `world/world-data.js` | the islands from the chart (1 chart unit = 3 m of sea), the seas, defaults for sail, look and weather |
 | `render/renderer.js`, `render/sea.js`, `render/sky.js` | renderer and materials, the sea shader, the sky |
+| `render/fresh-kit.js`, `render/fresh-look.js` | the foam, puff and drop textures; **colour and light on top of the moods** (fair-weather colour, golden hour, storm gloom, sunlight colour) |
 | `render/lowpoly.js` | **the low-poly look**: flat facets, each its own shade, no ink outlines, for every material |
 | `islands/*` | far island models, landmarks, the storybook islands from Island Lab (`lab-islands.js`, generated) and building them near the boat |
 | `world/world-meshes.js` | puts islands, rocks and buoys in the scene; the ground height for collisions |

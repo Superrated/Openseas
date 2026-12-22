@@ -431,7 +431,7 @@ function sailUpdate(dt, held) {
   }
   B.till.rotation.y = B.lean * 0.5;
   B.glow.scale.setScalar(0.9 + 4.5 * DARK);
-  B.glow.material.opacity = 0.25 + 0.75 * DARK;
+  B.glow.material.opacity = 0.2 + 0.42 * DARK;
   // spray
   {
     const hard = Math.max(0, B.speed - 4) / 5;
@@ -524,40 +524,45 @@ function sailUpdate(dt, held) {
       const a = WK.pts[i];
       H[i] = a ? seaYq(a[0], a[1]) + 0.06 : 0;
     }
-    let q = 0;
+    const W = WK.m.geometry.attributes.aWk,
+      V = W.array;
+    let q = 0,
+      w = 0;
     for (let i = 0; i < WK.n; i++) {
       const a = WK.pts[i],
         b = WK.pts[i + 1];
       if (!a || !b) {
         for (let k = 0; k < 36; k++) A[q++] = 0;
+        for (let k = 0; k < 48; k++) V[w++] = 0;
         continue;
       }
-      const wa = (0.45 + 0.5 * (time - a[3])) * a[4] * Math.max(0, 1 - (time - a[3]) / WK.life),
-        wb = (0.45 + 0.5 * (time - b[3])) * b[4] * Math.max(0, 1 - (time - b[3]) / WK.life),
-        ax = Math.cos(a[2]),
-        az = -Math.sin(a[2]),
-        bx = Math.cos(b[2]),
-        bz = -Math.sin(b[2]),
-        ha = H[i],
-        hb = H[i + 1];
-      for (let sd = -1; sd <= 1; sd += 2) {
-        // corners: 0 a-inner, 1 a-outer, 2 b-inner, 3 b-outer; drawn as 0,1,2 and 1,3,2
-        const x0 = a[0] + sd * ax * wa * 0.7,
-          z0 = a[1] + sd * az * wa * 0.7,
-          x1 = a[0] + sd * ax * wa,
-          z1 = a[1] + sd * az * wa,
-          x2 = b[0] + sd * bx * wb * 0.7,
-          z2 = b[1] + sd * bz * wb * 0.7,
-          x3 = b[0] + sd * bx * wb,
-          z3 = b[1] + sd * bz * wb;
-        A[q++] = x0; A[q++] = ha; A[q++] = z0;
-        A[q++] = x1; A[q++] = ha; A[q++] = z1;
-        A[q++] = x2; A[q++] = hb; A[q++] = z2;
-        A[q++] = x1; A[q++] = ha; A[q++] = z1;
-        A[q++] = x3; A[q++] = hb; A[q++] = z3;
-        A[q++] = x2; A[q++] = hb; A[q++] = z2;
-      }
+      const ga = time - a[3],
+        gb = time - b[3],
+        wa = Math.min(3.4, 0.45 + 0.75 * ga) * (0.35 + 0.65 * a[4]),
+        wb = Math.min(3.4, 0.45 + 0.75 * gb) * (0.35 + 0.65 * b[4]),
+        ax = Math.cos(a[2]) * wa,
+        az = -Math.sin(a[2]) * wa,
+        bx = Math.cos(b[2]) * wb,
+        bz = -Math.sin(b[2]) * wb,
+        ea = Math.min(1, ga / WK.life),
+        eb = Math.min(1, gb / WK.life),
+        sa = Math.min(1, a[4] * 1.3),
+        sb = Math.min(1, b[4] * 1.3);
+      for (let sd = -1; sd <= 1; sd += 2)
+        // from the middle of the track (0) out to its edge (sd): two triangles
+        for (let k = 0; k < 6; k++) {
+          const back = k === 2 || k === 4 || k === 5,
+            out = k === 1 || k === 3 || k === 4 ? sd : 0;
+          A[q++] = back ? b[0] + out * bx : a[0] + out * ax;
+          A[q++] = (back ? H[i + 1] : H[i]) + 0.05;
+          A[q++] = back ? b[1] + out * bz : a[1] + out * az;
+          V[w++] = out;
+          V[w++] = back ? eb : ea;
+          V[w++] = 0;
+          V[w++] = back ? sb : sa;
+        }
     }
+    W.needsUpdate = true;
     P.needsUpdate = true;
   }
 }
