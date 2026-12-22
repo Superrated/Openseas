@@ -1,5 +1,5 @@
 // =====================================================================
-//  THE MAIN CHARACTER: a chibi old sea dog. Big head, small body, big fists: ginger beard, heavy brows, a scar,
+//  THE MAIN CHARACTER: a chibi old sea dog. Big head, small body, big fists: heavy brows, a scar,
 //  a battered captain's cap, a striped shirt with rolled sleeves, a leather waistcoat, a red neckerchief, sea boots.
 //  One skinned mesh on a skeleton (25 bones); the small parts of the face are separate, so he can blink, frown and grin.
 //  The bones have the same names as the figure in hero.js, so everything in play/hero-life.js moves him.
@@ -9,8 +9,9 @@
 const CHIBI_C = {
   skin: '#e3a377',
   skinD: '#c97f58',
-  beard: '#b8531f',
-  beardD: '#933e16',
+  beard: '#4a2f22',
+  face: 'short',
+  hair: 'crop',
   cap: '#26365c',
   capD: '#18233f',
   peak: '#14161c',
@@ -27,6 +28,15 @@ const CHIBI_C = {
   white: '#fffaf0',
   ink: '#1d1512',
   scar: '#f3c6a8'
+};
+// the looks to choose from
+const CHIBI_STYLES = {
+  A: { face: 'short', hair: 'crop', beard: '#4a2f22' },
+  B: { face: 'stubble', hair: 'messy', beard: '#3b2a24' },
+  C: { face: 'handlebar', hair: 'crop', beard: '#2a2322' },
+  D: { face: 'chops', hair: 'tail', beard: '#a34a1e' },
+  E: { face: 'point', hair: 'long', beard: '#c99a4e' },
+  F: { face: 'short', hair: 'swept', beard: '#a9aaa8' }
 };
 function chibiSailor(cc) {
   const C = Object.assign({}, CHIBI_C, cc || {}),
@@ -302,19 +312,96 @@ function chibiSailor(cc) {
     g.translate(-0.275, 0.85, 0.005);
     put(M, g, C.gold, H.head);
   }
-  // hair at the back and the sides
-  put(M, egg([0, 0.945, -0.045], [0.252, 0.18, 0.205], { n: 18, m: 12, box: 0.1 }), C.beardD, H.head);
-  for (const k of [-1, 1]) put(M, egg([k * 0.222, 0.965, 0.06], [0.034, 0.095, 0.05], { n: 10, m: 8 }), C.beard, H.head);
-  // the beard: one great spade of it, with locks at its edge, and a moustache over
-  put(M, egg([0, 0.79, 0.045], [0.232, 0.135, 0.195], { n: 20, m: 12, box: 0.1 }), C.beard, H.head);
-  for (let q = 0; q < 7; q++) {
-    const a = (q - 3) * 0.42,
-      mid = 1 - Math.abs(q - 3) / 3;
-    put(M, egg([Math.sin(a) * 0.185, 0.705 - 0.045 * mid, 0.05 + Math.cos(a) * 0.145], [0.052, 0.075, 0.045], { n: 10, m: 8, rot: [0.25 * Math.cos(a), 0, Math.sin(a) * 0.45] }), q % 2 ? C.beardD : C.beard, H.head);
+  // hair and beard: C.hair and C.face pick the style (see CHIBI_STYLES)
+  const dark = '#' + new THREE.Color(C.beard).multiplyScalar(0.72).getHexString(),
+    shade = '#' + new THREE.Color(C.skin).lerp(new THREE.Color(C.beard), 0.42).getHexString(),
+    // a lock: a tapering tube along a curve
+    lock = (pts, r, o) => {
+      o = o || {};
+      const cv = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))),
+        n = o.n || 9,
+        m = 9,
+        g = new THREE.TubeGeometry(cv, n, r, m, false),
+        P = g.attributes.position;
+      for (let i = 0; i <= n; i++) {
+        const c = cv.getPointAt(i / n),
+          u = i / n,
+          k = o.ends ? Math.max(0.03, Math.pow(Math.sin(Math.PI * (0.1 + 0.9 * u)), 0.6)) : Math.max(0.03, Math.pow(1 - u, o.p || 0.55));
+        for (let j = 0; j <= m; j++) {
+          const q = i * (m + 1) + j;
+          V.fromBufferAttribute(P, q).sub(c).multiplyScalar(k).add(c);
+          P.setXYZ(q, V.x, V.y, V.z);
+        }
+      }
+      g.computeVertexNormals();
+      return g;
+    },
+    both = f => [-1, 1].forEach(f);
+  // a close crop: back and sides, cut in clean above the ears
+  if (C.hair !== 'none') {
+    put(M, egg([0, 0.985, -0.038], [0.251, 0.135, 0.206], { n: 20, m: 12, box: 0.12 }), C.hair === 'crop' ? shade : dark, H.head);
+    both(k => put(M, egg([k * 0.232, 0.985, 0.05], [0.022, 0.07, 0.036], { n: 10, m: 8, box: 0.2 }), C.beard, H.head));
   }
-  for (const k of [-1, 1]) {
-    put(M, egg([k * 0.062, 0.862, 0.232], [0.074, 0.032, 0.036], { n: 12, m: 8, rot: [0, k * 0.35, -k * 0.28] }), C.beardD, H.head);
-    put(M, egg([k * 0.135, 0.835, 0.2], [0.036, 0.022, 0.024], { n: 10, m: 6, rot: [0, k * 0.6, k * 0.35] }), C.beardD, H.head);
+  if (C.hair === 'messy' || C.hair === 'swept') {
+    // tufts pushing out from under the cap, flicked up at the tips
+    const N = 9;
+    for (let q = 0; q < N; q++) {
+      const a = Math.PI * (0.42 + (1.16 * q) / (N - 1)),
+        x = Math.sin(a),
+        z = Math.cos(a),
+        d = C.hair === 'swept' ? 0.11 : 0.07 + 0.025 * (q % 2),
+        low = C.hair === 'swept' ? 0.9 : 0.915 - 0.025 * (q % 2);
+      put(M, lock([[x * 0.225, 1.04, z * 0.215 - 0.01], [x * 0.262, 0.965, z * 0.25 - 0.012], [x * (0.27 + d * 0.35), low, z * (0.255 + d * 0.35) - 0.015], [x * (0.27 + d), low - 0.005, z * (0.255 + d) - 0.015]], 0.052), q % 2 ? dark : C.beard, H.head);
+    }
+  }
+  if (C.hair === 'long') {
+    const N = 11;
+    for (let q = 0; q < N; q++) {
+      const a = Math.PI * (0.45 + (1.1 * q) / (N - 1)),
+        x = Math.sin(a),
+        z = Math.cos(a),
+        e = q % 2;
+      put(M, lock([[x * 0.22, 1.04, z * 0.21], [x * 0.262, 0.93, z * 0.25 - 0.01], [x * 0.265, 0.8, z * 0.255 - 0.02], [x * 0.285, 0.69 + 0.02 * e, z * 0.275 - 0.03]], 0.062, { p: 0.42 }), e ? dark : C.beard, H.head);
+    }
+  }
+  if (C.hair === 'tail') {
+    put(M, egg([0, 0.915, -0.13], [0.19, 0.085, 0.105], { n: 14, m: 10 }), dark, H.head);
+    put(M, egg([0, 0.872, -0.245], [0.042, 0.032, 0.032], { n: 10, m: 8 }), C.scarf, H.head);
+    put(M, lock([[0, 0.865, -0.25], [0, 0.82, -0.31], [0.015, 0.74, -0.325], [0.03, 0.67, -0.3]], 0.05, { ends: 1 }), C.beard, H.head);
+  }
+  const f = C.face,
+    mouth = (y, w) => put(M, lock([[-w, y - 0.008, 0.2], [-w * 0.3, y + 0.002, 0.214], [w * 0.5, y, 0.212], [w * 1.1, y + 0.012, 0.196]], 0.0085, { ends: 1 }), C.ink, H.head),
+    chin = c => put(M, egg([0, 0.745, 0.145], [0.075, 0.042, 0.06], { n: 14, m: 10 }), c, H.head);
+  if (f === 'stubble') {
+    // a few days without a razor
+    put(M, egg([0, 0.808, 0.056], [0.2185, 0.12, 0.158], { n: 20, m: 12, box: 0.12 }), shade, H.head);
+    chin(shade);
+    put(M, egg([0, 0.822, 0.196], [0.072, 0.024, 0.02], { n: 12, m: 8 }), C.skinD, H.head);
+    mouth(0.823, 0.055);
+  }
+  if (f === 'short' || f === 'point') {
+    // trimmed close along the jaw, the mouth showing under a neat moustache
+    put(M, egg([0, 0.8, 0.06], [0.2235, 0.118, 0.162], { n: 22, m: 14, box: 0.12 }), C.beard, H.head);
+    both(k => put(M, lock([[k * 0.235, 0.98, 0.05], [k * 0.236, 0.9, 0.055], [k * 0.222, 0.82, 0.07]], 0.03, { ends: 1 }), C.beard, H.head));
+    put(M, egg([0, 0.83, 0.204], [0.06, 0.021, 0.02], { n: 12, m: 8 }), C.skinD, H.head);
+    mouth(0.831, 0.045);
+    both(k => put(M, lock([[0, 0.868, 0.222], [k * 0.05, 0.868, 0.222], [k * 0.095, 0.84, 0.2], [k * 0.115, 0.8, 0.178]], 0.026, { p: 0.4 }), dark, H.head));
+    if (f === 'short') put(M, egg([0, 0.735, 0.14], [0.09, 0.05, 0.075], { n: 14, m: 10 }), C.beard, H.head);
+    else {
+      // drawn to a point and bound with a brass ring
+      put(M, lock([[0, 0.76, 0.12], [0, 0.7, 0.19], [0, 0.62, 0.225], [0, 0.53, 0.235], [0, 0.47, 0.225]], 0.095, { p: 0.75, n: 12 }), C.beard, H.head);
+      const g = new THREE.TorusGeometry(0.047, 0.014, 8, 16);
+      g.rotateX(Math.PI / 2 - 0.12);
+      g.translate(0, 0.585, 0.231);
+      put(M, g, C.gold, H.head);
+    }
+  }
+  if (f === 'handlebar' || f === 'chops') {
+    chin(C.skin);
+    mouth(0.812, 0.05);
+    // a moustache to be proud of
+    both(k => put(M, lock(f === 'handlebar' ? [[k * 0.004, 0.862, 0.235], [k * 0.07, 0.85, 0.235], [k * 0.14, 0.83, 0.205], [k * 0.195, 0.855, 0.175], [k * 0.2, 0.905, 0.17]] : [[k * 0.004, 0.862, 0.232], [k * 0.07, 0.852, 0.23], [k * 0.135, 0.83, 0.2], [k * 0.2, 0.825, 0.13]], f === 'handlebar' ? 0.036 : 0.034, f === 'handlebar' ? { p: 0.6, n: 14 } : { p: 0.15 }), C.beard, H.head));
+    if (f === 'chops') both(k => put(M, lock([[k * 0.23, 0.99, 0.05], [k * 0.245, 0.91, 0.055], [k * 0.238, 0.83, 0.075], [k * 0.2, 0.79, 0.12]], 0.05, { ends: 1 }), C.beard, H.head));
   }
   // a nose that has met a boom or two
   put(M, egg([0.004, 0.908, 0.242], [0.048, 0.042, 0.046], { n: 12, m: 10 }), C.skinD, H.head);
@@ -387,7 +474,7 @@ function chibiSailor(cc) {
   H.lids = [];
   for (const k of [-1, 1]) {
     const b = piece(H.head, hb, [k * 0.098, 1.004, 0.226], a => {
-      a(egg([k * 0.098, 1.004, 0.226], [0.07, 0.024, 0.028], { n: 12, m: 8, box: 0.15, rot: [0, k * 0.3, k * 0.24] }), C.beardD);
+      a(egg([k * 0.098, 1.004, 0.226], [0.07, 0.024, 0.028], { n: 12, m: 8, box: 0.15, rot: [0, k * 0.3, k * 0.24] }), dark);
     });
     b.userData.y0 = b.position.y;
     H.brows.push(b);
@@ -426,7 +513,7 @@ function chibiPose(H, name, t) {
     br = S(t * 1.9);
   for (const b of [H.body, H.hips, H.torso, H.neck, H.head, ...A, ...E, ...H.hands, ...L, ...K]) b.rotation.set(0, 0, 0);
   H.body.position.set(0, 0, 0);
-  H.hips.position.y = 0.3;
+  H.hips.position.y = H.hipY || 0.3;
   H.torso.scale.set(1 + 0.012 * br, 1, 1 + 0.018 * br);
   H.smile.visible = false;
   let frown = 0.12;
@@ -444,8 +531,8 @@ function chibiPose(H, name, t) {
     H.torso.rotation.x = -0.08;
     H.head.rotation.set(0.05, 0, -0.05 * S(w));
   } else if (name === 'wave') {
-    A[1].rotation.set(0.25, 0, 1.75 + 0.08 * S(t * 7));
-    E[1].rotation.set(0, 0, 0.95 + 0.4 * S(t * 7));
+    A[1].rotation.set(0.35, 0, (H.mouth ? 1.42 : 1.75) + 0.08 * S(t * 7));
+    E[1].rotation.set(0, 0, (H.mouth ? 0.7 : 0.95) + 0.4 * S(t * 7));
     H.head.rotation.z = -0.08;
     H.smile.visible = true;
     frown = -0.1;
@@ -462,7 +549,7 @@ function chibiPose(H, name, t) {
     each(A, (b, i, k) => b.rotation.set(1.55 - 0.5 * (i ? p : 1 - p), 0, -k * 0.16));
     each(E, (b, i) => (b.rotation.x = 0.15 + 1.15 * (i ? p : 1 - p)));
     H.torso.rotation.set(0.24 + 0.1 * S(h * 2), 0.28 * S(h), 0);
-    H.hips.position.y = 0.27;
+    H.hips.position.y = (H.hipY || 0.3) - 0.03;
     each(L, (b, i) => (b.rotation.x = i ? 0.5 : -0.3));
     each(K, (b, i) => (b.rotation.x = i ? -0.55 : -0.25));
     H.head.rotation.set(-0.1, -0.2 * S(h), 0);
@@ -486,10 +573,14 @@ function chibiPose(H, name, t) {
     E[0].rotation.x = 0.5;
   }
   each(H.brows, (b, i, k) => {
-    b.rotation.z = -k * 0 + k * frown;
+    b.rotation.z = k * (H.mouth ? frown * 0.6 : frown);
     b.position.y = b.userData.y0 - 0.014 * Math.max(0, frown) + 0.05 * Math.max(0, -frown);
   });
   const bl = t % 3.7;
-  each(H.lids, l => (l.scale.y = bl < 0.14 ? 1 : 0.22));
+  each(H.lids, l => {
+    l.scale.y = bl < 0.14 ? 1 : l.userData.shut ? 0.05 : 0.22;
+    if (l.userData.shut) l.visible = bl < 0.14; // (the second sailor's lids are only there while they are shut)
+  });
+  if (H.mouth) H.mouth.visible = !H.smile.visible;
   each(H.scarf, (b, i) => b.rotation.set(0.1 + 0.12 * S(t * 3 - i * 0.7), 0, 0.12 * S(t * 2.3 - i * 0.6)));
 }
