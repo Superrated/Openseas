@@ -311,26 +311,19 @@ function flotUpdate(dt) {
 }
 // a rainbow in the sky when the rain has just passed and the sun is out
 const RBW = (() => {
-  const g = new THREE.TorusGeometry(900, 40, 3, 64, Math.PI),
-    col = [],
-    P = g.attributes.position;
-  for (let i = 0; i < P.count; i++) {
-    const r = Math.hypot(P.getX(i), P.getY(i)),
-      t = clamp((r - 860) / 80, 0, 1),
-      c = new THREE.Color().setHSL(0.85 * (1 - t), 0.85, 0.65);
-    col.push(c.r, c.g, c.b);
-  }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const g = new THREE.RingGeometry(850, 925, 72, 1, 0, Math.PI);
+  // seven soft bands, red outside, with nothing hard at either edge (and it melts into the air near the water)
   const m = new THREE.Mesh(
     g,
-    new THREE.MeshBasicMaterial({
-      vertexColors: true,
+    new THREE.ShaderMaterial({
       transparent: true,
-      opacity: 0,
       depthWrite: false,
       fog: false,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      uniforms: { uO: { value: 0 } },
+      vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader:
+        'uniform float uO; varying vec3 vP; void main(){ float t=clamp((length(vP.xy)-850.0)/75.0,0.0,1.0); vec3 c=clamp(abs(fract((1.0-t)*0.78+vec3(0.0,0.6667,0.3333))*6.0-3.0)-1.0,0.0,1.0); c=mix(vec3(1.0),c,0.62); float a=smoothstep(0.0,0.3,t)*smoothstep(1.0,0.7,t)*smoothstep(150.0,420.0,vP.y); gl_FragColor=vec4(c,a*uO); }'
     })
   );
   m.frustumCulled = false;
@@ -350,7 +343,7 @@ function rainbowUpdate(dt) {
     a = Math.atan2(-sun.x, -sun.z);
   R.m.position.set(camera.position.x + Math.sin(a) * 1400, -180, camera.position.z + Math.cos(a) * 1400);
   R.m.rotation.set(0, a, 0);
-  R.m.material.opacity = 0.32 * R.k;
+  R.m.material.uniforms.uO.value = 0.42 * R.k;
 }
 const DOL = { k: 0, t: 0, list: [] };
 {

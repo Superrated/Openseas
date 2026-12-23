@@ -112,7 +112,7 @@ body.titleOn .rb,body.titleOn #coin,body.titleOn #rankB,body.titleOn #qhud,body.
   const b = document.createElement('button');
   b.className = 'rb';
   b.id = 'bMenu';
-  b.innerHTML = '&#9776;';
+  b.innerHTML = ik('menu');
   document.body.append(b);
   b.onclick = () => menuPause(true);
 }

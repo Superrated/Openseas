@@ -350,10 +350,10 @@ function wonFind(W) {
     const [x, y] = P(W.x, W.z);
     c.save();
     c.fillStyle = LOG.wonders[W.reg] ? '#b8892c' : '#5a4632';
-    c.font = 'bold ' + 15 * dpr + 'px Georgia, serif';
+    c.font = 'bold ' + 15 * dpr + 'px "IM Fell English",Georgia,serif';
     c.textAlign = 'center';
     c.fillText('✦', x, y + 5 * dpr);
-    c.font = 'italic ' + 11 * dpr + 'px Georgia, serif';
+    c.font = 'italic ' + 11 * dpr + 'px "IM Fell English",Georgia,serif';
     c.fillText(W.name, x, y + 18 * dpr);
     c.restore();
   }

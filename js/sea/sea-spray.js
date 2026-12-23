@@ -24,6 +24,7 @@ const WSPR = { n: MOBILE ? 150 : 260, emit: 0, q: [], acc: 0, sacc: 0, geo: null
       depthWrite: false
     })
   );
+  dotCap(m.material, 0.013);
   m.frustumCulled = false;
   scene.add(m);
   WSPR.geo = g;

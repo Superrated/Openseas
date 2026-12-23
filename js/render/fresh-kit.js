@@ -99,3 +99,24 @@ const DROP_TEX = (() => {
   x.fillRect(0, 0, 32, 32);
   return new THREE.CanvasTexture(c);
 })();
+
+// a beam of light runs out: bright at the lamp, nothing at the far end (dark vertices, the material adds light)
+function beamFade(g, len) {
+  const P = g.attributes.position,
+    C = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) {
+    const k = Math.pow(Math.max(0, 1 - P.getX(i) / len), 1.4);
+    C.fill(k, i * 3, i * 3 + 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+  return g;
+}
+
+// flakes and drops: one that drifts right past the lens stays a flake, it doesn't become a ball
+function dotCap(m, k) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize=min(gl_PointSize,scale*' + (k || 0.011).toFixed(4) + ');\n  #include <logdepthbuf_vertex>');
+  };
+  m.customProgramCacheKey = () => 'dot' + (k || 0.011);
+  return m;
+}

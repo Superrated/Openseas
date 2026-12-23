@@ -115,20 +115,20 @@ Object.assign(SU, {
 });
 const seaMat = new THREE.ShaderMaterial({
   uniforms: SU,
-  vertexShader: `${GLW} uniform vec4 uIsl[8]; varying vec3 vW; varying vec2 vP0; varying float vCal;
+  vertexShader: `${GLW} uniform vec4 uIsl[8]; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal;
     void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p0=w.xz; float sl=0.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0){ sl=max(sl,smoothstep(1.55,0.98,length(p0-I.xy)/I.z)); } }
       float cal=1.0-0.82*sl, dist=length(p0-uCamP.xz); vec3 o=vec3(0.0);
       for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float f=1.0-smoothstep(5.0,10.0,dist*K.z/6.2832); float ph=K.z*dot(K.xy,p0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph); o.xz-=K.xy*(A.y*g*s*f); o.y+=A.x*g*cos(ph)*f; }
-      o+=rogOff(p0); w.xyz+=o*cal; vW=w.xyz; vP0=p0; vCal=cal; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      o+=rogOff(p0); w.xyz+=o*cal; vW=w.xyz; vP0=p0; vCal=cal; vR=w.xyz-uCamP; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `${GLW} uniform float uPoly; uniform float uAmp; uniform float uStorm; uniform float uWs; uniform float uLines; uniform float uFogD; uniform float uStyle; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform vec3 uP4; uniform vec3 uFogC; uniform vec2 uWd; uniform vec3 uSun; uniform float uSunA;
-    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; varying vec3 vW; varying vec2 vP0; varying float vCal;
+    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal;
     void main(){ vec2 p=vW.xz; float d=length(p-uCamP.xz);
       // the exact shape of the water here: slope, how pinched the crest is, height. Worked out per pixel, so it is smooth however coarse the mesh
       vec2 s2=vec2(0.0); float pin=0.0, hh=0.0, dist0=length(vP0-uCamP.xz);
       for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float f=1.0-smoothstep(5.0,10.0,dist0*K.z/6.2832); float ph=K.z*dot(K.xy,vP0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph), c0=cos(ph); s2+=K.xy*(K.z*A.x*g*s*f); pin+=K.z*A.y*g*c0*f; hh+=A.x*g*c0*f; }
       vec3 RG=vec3(0.0); float rgx=0.0, rgz=0.0; if(uRog.w>0.01){ RG=rogInfo(vP0); rgx=(rogInfo(vP0+vec2(1.5,0.0)).z-rogInfo(vP0-vec2(1.5,0.0)).z)/3.0; rgz=(rogInfo(vP0+vec2(0.0,1.5)).z-rogInfo(vP0-vec2(0.0,1.5)).z)/3.0; s2-=vec2(rgx,rgz); }
       s2*=vCal; pin*=vCal; hh*=vCal; float sl=(1.0-vCal)/0.82;
-      vec3 n=normalize(vec3(s2.x,1.0-pin,s2.y)); if(uPoly>0.5){ vec3 fn=normalize(cross(dFdx(vW),dFdy(vW))); if(fn.y<0.0) fn=-fn; n=normalize(mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d)))); } float h=hh/max(uAmp,0.01);
+      vec3 n=normalize(vec3(s2.x,1.0-pin,s2.y)); if(uPoly>0.5){ vec3 fn=normalize(cross(dFdx(vR),dFdy(vR))); if(fn.y<0.0) fn=-fn; n=normalize(mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d))*mix(0.3,1.0,smoothstep(4.0,18.0,d))*(1.0-smoothstep(14.0,34.0,uCamP.y)))); } float h=hh/max(uAmp,0.01);
       vec3 L=normalize(vec3(uSun.x,max(uSun.y,0.4),uSun.z)); vec3 vd=normalize(vW-uCamP); float fres=pow(1.0-max(dot(n,-vd),0.0),3.0);
       float calmK=smoothstep(0.25,1.4,uAmp); float t=clamp(0.46+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(n,L)-L.y)*mix(0.55,1.0,calmK)+0.42*h*mix(0.3,1.0,calmK),0.0,1.0); { float rp=sin(vP0.x*0.9+uT*1.7+sin(vP0.y*0.7)*2.0)*sin(vP0.y*1.1-uT*1.3+sin(vP0.x*0.5)*1.6); t=clamp(t+0.035*rp*(1.0-smoothstep(25.0,110.0,d)),0.0,1.0); }
       float fw=fwidth(t)*0.9+0.003; vec3 deep=mix(uP0,uP1,0.4); vec3 c;
@@ -177,11 +177,11 @@ const seaMat = new THREE.ShaderMaterial({
       // in a storm the wind tears the foam into long streaks
       // a fresh breeze lays long foam streaks down the wind too, not only a storm
       float stK=max(uStorm,0.55*smoothstep(0.7,1.25,uWs));
-      if(stK>0.02){ float sk=smoothstep(0.86,0.97,sin(wa.y*0.8+sin(wa.x*0.045+uT*0.2)*2.4))*smoothstep(0.2,0.8,sin(wa.x*0.11-uT*0.45+wa.y*0.3)*0.5+0.5); c=mix(c,uP4,sk*stK*0.62*(1.0-sl)); }
+      if(stK>0.02){ float wob=sin(wa.x*0.9+wa.y*2.1)*0.5+sin(wa.x*2.3-wa.y*1.3)*0.3; float sv=sin(wa.y*0.8+sin(wa.x*0.045+uT*0.2)*2.4+0.10*wob); float len=sin(wa.x*0.11-uT*0.45+wa.y*0.3)*0.5+0.5; float th=mix(0.995,0.955,len)+0.012*wob; float sw=fwidth(sv)+0.002; float sk=smoothstep(th-sw,th+sw,sv)*smoothstep(0.25,0.5,len+0.12*wob)*smoothstep(5.0,20.0,d); c=mix(c,uP4,sk*stK*0.62*(1.0-sl)); }
       // a flat calm: the water goes glassy and holds the sky
       { float calm=1.0-smoothstep(0.08,0.3,uWs); if(calm>0.01){ c=mix(c,mix(uP3,uFogC,0.5),calm*0.35*(0.35+0.65*fres)); } }
       // each sea's own water
-      if(uSeaK.x>0.01){ vec2 sc=vP0*0.35; vec2 si=floor(sc); float hs=fract(sin(dot(si,vec2(27.1,61.7)))*43758.5); vec2 sp=fract(sc)-0.5-0.3*vec2(fract(hs*5.3)-0.5,fract(hs*9.1)-0.5); float fl=1.0-smoothstep(0.1,0.15,length(sp)*(0.8+hs)); c=mix(c,uP4*0.97,fl*step(0.55,hs)*uSeaK.x*0.8*(1.0-sl)); }
+      if(uSeaK.x>0.01){ vec2 sc=vP0*0.35; vec2 si=floor(sc); float hs=fract(sin(dot(si,vec2(27.1,61.7)))*43758.5); vec2 sp=fract(sc)-0.5-0.3*vec2(fract(hs*5.3)-0.5,fract(hs*9.1)-0.5); float fl=1.0-smoothstep(0.1,0.15,length(sp)*(0.8+hs)); c=mix(c,uP4*0.97,fl*step(0.55,hs)*uSeaK.x*0.8*(1.0-sl)*(1.0-smoothstep(35.0,95.0,length(vR)))); }
       if(uSeaK.y>0.01){ c=mix(c,c*vec3(1.25,0.85,0.7)+vec3(0.08,0.02,0.0),uSeaK.y*0.45*(1.0-smoothstep(0.1,0.5,t))); }
       if(uSeaK.z>0.01){ float oil=sin(vP0.x*0.05+sin(vP0.y*0.04+uT*0.05)*3.0)*sin(vP0.y*0.06+uT*0.03); vec3 ir=0.5+0.5*cos(6.2832*(oil*0.6+vec3(0.0,0.33,0.67))); c=mix(c,c*0.8,uSeaK.z*0.35); c=mix(c,ir*0.6+c*0.4,uSeaK.z*0.22*(0.3+fres)*smoothstep(0.2,0.9,abs(oil))); }
       if(uSeaK.w>0.01){ vec2 rq=p-uMz.xy; float sw=sin(atan(rq.y,rq.x)*3.0+length(rq)*0.025-uT*0.6); c=mix(c,uP4,uSeaK.w*0.4*smoothstep(0.9,0.98,sw)*(1.0-sl)); }
@@ -198,10 +198,10 @@ const seaMat = new THREE.ShaderMaterial({
         if(d<140.0){ vec2 jc=vP0*0.06; vec2 ji=floor(jc); float hj=fract(sin(dot(ji,vec2(12.7,47.1)))*43758.5); if(hj>0.82){ vec2 jp=ji+0.5+0.3*vec2(sin(uT*0.2+hj*9.0),cos(uT*0.17+hj*7.0)); float jl=length(jc-jp); c+=vec3(0.4,0.7,1.0)*(1.0-smoothstep(0.03,0.09,jl))*(0.6+0.4*sin(uT*1.5+hj*20.0))*uGlow*0.7*(1.0-smoothstep(60.0,140.0,d)); } } }
       // currents: pale dashes sliding the way the water goes
       if(d<400.0) for(int i=0;i<4;i++){ vec4 K=uCu[i]; if(K.z>0.0){ vec2 q=p-K.xy; float k=smoothstep(1.0,0.6,length(q)/K.z); if(k>0.0){ vec2 dd=uCuD[i]; float al=dot(q,dd), ac=dot(q,vec2(-dd.y,dd.x));
-        float st=1.0-smoothstep(0.03,0.07,abs(fract(ac*0.09)-0.5)); float da=smoothstep(0.35,0.5,fract(al*0.045-uT*K.w*0.12+floor(ac*0.09)*0.37)); c=mix(c,uP3,st*da*k*0.7*nr+st*da*k*0.2); } } }
+        float ln=fract(al*0.045-uT*K.w*0.12+floor(ac*0.09)*0.37); float th=0.045*sqrt(max(0.0,sin(3.1416*clamp((ln-0.35)/0.6,0.0,1.0)))); float ax=abs(fract(ac*0.09)-0.5+0.012*sin(al*0.5)), aw=fwidth(ac)*0.09+0.004; float st=(1.0-smoothstep(th-aw,th+aw,ax))*step(0.004,th); float da=smoothstep(4.0,16.0,d); c=mix(c,uP3,st*da*k*0.7*nr+st*da*k*0.2); } } }
       // the sun on the water: a bright road, broken into glints
       if(uSunA>0.01){ float sp=dot(reflect(vd,normalize(vec3(n.x*0.6,1.0,n.z*0.6))),uSun);
-        if(uStyle<0.5){ c=mix(c,uP3,smoothstep(0.95,0.999,sp)*0.25*uSunA); c=mix(c,uP4,step(0.9965,sp+0.002*fz)*step(0.2,fz)*0.85*uSunA*(1.0-0.6*sl)); }
+        if(uStyle<0.5){ c=mix(c,uP3,smoothstep(0.95,0.999,sp)*0.25*uSunA); c=mix(c,uP4,smoothstep(-fwidth(sp),fwidth(sp),sp+0.002*fz-0.9965)*smoothstep(0.15,0.3,fz)*0.85*uSunA*(1.0-0.6*sl)*smoothstep(5.0,14.0,d)); }
         else if(uStyle<1.5){ c+=vec3(1.0,0.9,0.7)*(0.35*pow(max(sp,0.0),60.0)+0.9*pow(max(sp,0.0),900.0))*uSunA; }
         else { c=mix(c,uP4,step(0.992,sp+0.004*fz)*uSunA); } }
       // the boat's own shadow on the water: sail, mast, hull and him (boat/boat-build.js)

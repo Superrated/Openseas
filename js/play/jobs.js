@@ -222,7 +222,7 @@ setInterval(() => {
     const N = hbNews(e),
       any = N.jobs || N.search || N.map;
     const want =
-      'Dock · ' + Math.round(landing.d) + ' m' + (any ? ' <span class="dockStar">&#10022;</span>' : '');
+      'Dock · ' + Math.round(landing.d) + ' m' + (any ? ' <span class="dockStar">' + ik('star') + '</span>' : '');
     if (b.innerHTML !== want) b.innerHTML = want;
   } catch (err) {}
 }, 400);

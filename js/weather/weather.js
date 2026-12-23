@@ -434,6 +434,7 @@ const SD = { n: MOBILE ? 90 : 160, q: [] };
       depthWrite: false
     })
   );
+  dotCap(SD.m.material);
   SD.m.frustumCulled = false;
   SD.m.visible = false;
   scene.add(SD.m);
@@ -646,7 +647,7 @@ const RC = (() => {
     vertexShader:
       'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader:
-      'uniform float uO; uniform vec3 uC; uniform float uT; varying vec2 vU; void main(){ float x=vU.x; float edge=smoothstep(0.0,0.25,x)*smoothstep(1.0,0.75,x); float streak=0.75+0.25*sin(x*60.0+vU.y*8.0+uT*3.0)*sin(x*23.0-uT); float v=smoothstep(0.0,0.35,vU.y)*smoothstep(1.0,0.75,vU.y)*0.6+smoothstep(0.35,0.0,vU.y)*0.9; gl_FragColor=vec4(uC,uO*edge*edge*streak*clamp(v+0.2,0.0,1.0)*smoothstep(1.0,0.15,vU.y)); }'
+      'uniform float uO; uniform vec3 uC; uniform float uT; varying vec2 vU; void main(){ float x=vU.x; float edge=smoothstep(0.0,0.25,x)*smoothstep(1.0,0.75,x); float sx=x+vU.y*0.10; float streak=0.84+0.10*sin(sx*37.0+uT*0.7+sin(sx*11.0)*2.0)+0.06*sin(sx*83.0-uT); float top=0.72+0.16*sin(x*7.0+2.0)+0.08*sin(x*17.0); gl_FragColor=vec4(uC,uO*edge*streak*smoothstep(top,top*0.35,vU.y)*0.85);\n#include <colorspace_fragment>\n}'
   });
   const list = [];
   const NC = typeof MOBILE !== 'undefined' && MOBILE ? 4 : 7; // (fewer on phones: each veil is drawn over every pixel it covers)

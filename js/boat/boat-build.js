@@ -390,12 +390,12 @@ const BLIGHT = {
     m.userData.noPoly = true;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, CAPT.u);
-      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vCapW=(modelMatrix*vec4(transformed,1.0)).xyz;');
+      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapR;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vCapW=(modelMatrix*vec4(transformed,1.0)).xyz; vCapR=mat3(modelMatrix)*transformed; // (vCapR: without the place on the map, so the facets stay clean far from its middle)');
       sh.fragmentShader = sh.fragmentShader
-        .replace('void main() {', CAPT.head + '\nvarying vec3 vCapW;\nvoid main() {')
+        .replace('void main() {', CAPT.head + '\nvarying vec3 vCapW; varying vec3 vCapR;\nvoid main() {')
         .replace(
           '#include <opaque_fragment>',
-          `{ vec3 N=normalize(cross(dFdx(vCapW),dFdy(vCapW))); vec3 V=normalize(cameraPosition-vCapW); if(dot(N,V)<0.0) N=-N;
+          `{ vec3 N=normalize(cross(dFdx(vCapR),dFdy(vCapR))); vec3 V=normalize(cameraPosition-vCapW); if(dot(N,V)<0.0) N=-N;
     float nl=dot(N,uSunW), thr=bigShadow(vCapW+N*${sail ? '0.03' : '(0.02+0.05*(1.0-abs(nl)))'}+uSunW*${sail ? '0.09' : '0.045'});
     ${
       sail
@@ -430,7 +430,7 @@ const BLIGHT = {
     if (B.lamp) {
       B.lamp.getWorldPosition(u.uLmpP.value);
       const out = typeof TER !== 'undefined' ? TER.lamp : 1;
-      u.uLmpK.value = (0.08 + 1.05 * smooth(0.25, 0.8, Math.max(DARK, typeof TER !== 'undefined' ? TER.k * 0.95 : 0))) * out * (0.93 + 0.07 * Math.sin(time * 11) * Math.sin(time * 4.7));
+      u.uLmpK.value = (1.13 * smooth(0.5, 0.9, Math.max(DARK, typeof TER !== 'undefined' ? TER.k * 0.95 : 0))) * out * (0.93 + 0.07 * Math.sin(time * 11) * Math.sin(time * 4.7));
       B.lamp.visible = out > 0.05;
       B.glow.visible = out > 0.05;
     }

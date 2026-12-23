@@ -37,7 +37,7 @@ const _cu = coinUI;
 coinUI = function () {
   _cu();
   const n = holdN();
-  if (n) coinEl.innerHTML += ' &nbsp;<span style="color:#6a5a44">&#9638; ' + n + '/' + HOLD_MAX + '</span>';
+  if (n) coinEl.innerHTML += ' &nbsp;<span class="hold">hold ' + n + '/' + HOLD_MAX + '</span>';
 };
 // where you are: the island you stand on, and what is near you there
 function islandAt(x, z) {

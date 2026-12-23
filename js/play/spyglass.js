@@ -10,7 +10,7 @@ const SPY = { on: false, k: 0, flashT: 0 };
   const b = document.createElement('button');
   b.className = 'rb';
   b.id = 'bSpy';
-  b.innerHTML = '&#9678;';
+  b.innerHTML = ik('spy');
   b.title = 'Spyglass';
   document.body.append(b);
   b.onclick = () => spyToggle();

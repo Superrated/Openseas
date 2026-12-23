@@ -15,7 +15,7 @@ function hbRow(icon, title, sub, fn, dis) {
   b.disabled = !!dis;
   b.innerHTML =
     '<span class="hi">' +
-    icon +
+    inkText(icon) +
     '</span><span class="ht"><b>' +
     title +
     '</b>' +

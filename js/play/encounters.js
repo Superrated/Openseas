@@ -8,7 +8,7 @@ const coinEl = $('coin'),
   encEl = $('enc');
 
 function coinUI() {
-  coinEl.innerHTML = '&#9673; <b>' + LOG.coins + '</b>';
+  coinEl.innerHTML = ik('coin') + ' <b>' + LOG.coins + '</b>';
 }
 function coins(n, why) {
   LOG.coins = Math.max(0, LOG.coins + n);
@@ -180,7 +180,7 @@ const spotFrom = (dist, spread, base) => {
   return null;
 };
 function encHUD(t) {
-  encEl.innerHTML = t;
+  if (encEl._h !== t) encEl.innerHTML = inkText((encEl._h = t)); // (only when it changes)
   encEl.style.opacity = t ? 1 : 0;
 }
 function encStart(k) {
@@ -940,7 +940,7 @@ function showMap(e, q, x, z, hint) {
   c.beginPath();
   c.arc(cx + q.x * s, cy + q.z * s, 5, 0, TAU);
   c.fill();
-  c.font = 'italic 15px Georgia';
+  c.font = 'italic 15px "IM Fell English",Georgia,serif';
   c.fillText(q.name.replace(/^(a|an|the)\s+/i, ''), cx + q.x * s + 8, cy + q.z * s - 6);
   const X = cx + (x - e.o.x) * s,
     Y = cy + (z - e.o.z) * s;
@@ -953,10 +953,10 @@ function showMap(e, q, x, z, hint) {
   c.lineTo(X - 8, Y + 8);
   c.stroke();
   c.fillStyle = '#4a3420';
-  c.font = 'bold 20px Georgia';
+  c.font = '20px "IM Fell English",Georgia,serif';
   c.textAlign = 'center';
   c.fillText(e.o.name, W / 2, 34);
-  c.font = 'italic 14px Georgia';
+  c.font = 'italic 14px "IM Fell English",Georgia,serif';
   c.fillText(hint, W / 2, H - 20);
   c.textAlign = 'left';
   c.save();
@@ -969,7 +969,7 @@ function showMap(e, q, x, z, hint) {
   c.moveTo(-18, 0);
   c.lineTo(18, 0);
   c.stroke();
-  c.font = 'bold 12px Georgia';
+  c.font = 'bold 12px "IM Fell English",Georgia,serif';
   c.fillText('N', -4, -21);
   c.restore();
   $('tmap').style.display = 'flex';

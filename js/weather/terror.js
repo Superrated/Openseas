@@ -42,7 +42,7 @@ function terWallMake() {
     side: THREE.DoubleSide,
     transparent: true,
     extensions: { derivatives: true },
-    vertexShader: `uniform float uH,uD,uA,uCurl,uBrk,uT; uniform vec3 uB; varying vec3 vW; varying vec2 vQ; varying float vE;
+    vertexShader: `uniform float uH,uD,uA,uCurl,uBrk,uT; uniform vec3 uB; varying vec3 vW; varying vec3 vR; varying vec2 vQ; varying float vE;
       float hs(float n){ return fract(sin(n)*43758.5453); }
       float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); float n=i.x+i.y*57.0; return mix(mix(hs(n),hs(n+1.0),f.x),mix(hs(n+57.0),hs(n+58.0),f.x),f.y); }
       void main(){ float u=position.x, v=position.y;
@@ -57,12 +57,12 @@ function terWallMake() {
         // the water is dragged up the face in ropes
         float rp=ns(vec2(u*46.0,v*5.0-uT*0.9))+0.6*ns(vec2(u*17.0+4.0,v*3.0-uT*0.5))-0.8; x+=rp*0.045*(0.3+f)*(1.0-0.4*t); y+=t*0.05*(ns(vec2(u*60.0,uT*1.7))-0.5);
         float a=uA+u*1.55, r=uD+(1.0-cos(u*1.3))*uD*0.1-x*H;
-        vec3 w=vec3(uB.x+sin(a)*r,-3.0+y*H,uB.z+cos(a)*r); vW=w; vQ=vec2(u,v); vE=env;
+        vec3 w=vec3(uB.x+sin(a)*r,-3.0+y*H,uB.z+cos(a)*r); vW=w; vR=vec3(sin(a)*r,y*H,cos(a)*r); vQ=vec2(u,v); vE=env;
         gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0); }`,
-    fragmentShader: `uniform vec3 uC1,uC2,uFo,uFogC,uLmpP; uniform float uLmpK,uT,uFl,uH,uBrk,uCurl; varying vec3 vW; varying vec2 vQ; varying float vE;
+    fragmentShader: `uniform vec3 uC1,uC2,uFo,uFogC,uLmpP; uniform float uLmpK,uT,uFl,uH,uBrk,uCurl; varying vec3 vR; varying vec3 vW; varying vec2 vQ; varying float vE;
       float hs(float n){ return fract(sin(n)*43758.5453); }
       float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); float n=i.x+i.y*57.0; return mix(mix(hs(n),hs(n+1.0),f.x),mix(hs(n+57.0),hs(n+58.0),f.x),f.y); }
-      void main(){ vec3 N=normalize(cross(dFdx(vW),dFdy(vW))); vec3 V=normalize(cameraPosition-vW); if(dot(N,V)<0.0) N=-N;
+      void main(){ vec3 N=normalize(cross(dFdx(vR),dFdy(vR))); vec3 V=normalize(cameraPosition-vW); if(dot(N,V)<0.0) N=-N;
         float v=vQ.y; float d=length(cameraPosition-vW);
         float rib=ns(vec2(vQ.x*46.0,v*5.0-uT*0.9)); vec3 c=mix(uC1*0.3,uC1*1.25,clamp(N.y*0.8+0.1+0.45*rib*rib,0.0,1.0)); c=mix(c,uC2*0.8,0.5*smoothstep(0.62,0.7,rib)*v);
         // near the top it is thin, and what light there is comes through it

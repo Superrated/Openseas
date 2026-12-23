@@ -1136,12 +1136,14 @@ function buildIsland(o) {
   });
   extra.forEach(q => {
     if (q.t === 'beam') {
-      const bg = new THREE.CylinderGeometry(0.4, 7, 110, 10, 1, true);
+      const bg = new THREE.CylinderGeometry(0.4, 7, 110, 12, 6, true);
       bg.rotateZ(Math.PI / 2);
       bg.translate(56, 0, 0);
+      beamFade(bg, 111);
       const m = new THREE.Mesh(
         bg,
         new THREE.MeshBasicMaterial({
+          vertexColors: true,
           color: 0xfff0b0,
           transparent: true,
           opacity: 0,

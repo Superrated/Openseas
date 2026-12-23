@@ -41,11 +41,11 @@ const sky = new THREE.Mesh(
       float uSA=uSunA*(1.0-uTer); if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSA*1.9)); } else
       if(uStyle<0.5){ c+=vec3(1.0,0.86,0.62)*(0.10*step(0.955,s)+0.10*step(0.985,s))*uSA*(1.0-0.5*uGoldK)+uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
       // clouds: flat shapes drifting down the wind, lit on the sun side, shaded underneath
-      if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float cv=fb(qs)+0.10*fb(qs*3.1+11.0);
+      float cm=0.0; if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float cv=fb(qs)+0.10*fb(qs*3.1+11.0);
         float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
         float lit=uStyle>1.5?1.0:smoothstep(0.65-cov*0.6,0.65+ce-cov*0.6,fb(qs+uSun.xz*0.07)+0.10*fb(qs*3.1+11.0)+0.05*(d.y-0.2));
         vec3 light=mix(uHor,vec3(1.0),(0.62-0.5*uStars)*clamp(1.0-1.7*cov,0.06,1.0))*mix(vec3(1.0),uSunC,0.6*uGoldK)+vec3(1.0,0.7,0.45)*0.18*pow(max(s,0.0),6.0)*uSunA; vec3 shade=mix(uHor,uTop,0.3)*(1.0-0.35*uStars)*(1.0-1.2*max(cov,0.0)); shade+=uGlow.rgb*uGlow.a*0.55;
-        c=mix(c,mix(shade,light,lit),m*0.92); }
+        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); c=mix(c,mix(shade,light,lit),m*0.92); cm=m; }   // (at night the clouds are blue, and the stars are behind them)
       // a storm: a rolling deck of bruised cloud with paler rims, a broken strip of light under it on the
       // horizon (warm toward the sun, cold green-white elsewhere), rain hanging in shafts, lightning inside
       if(uStorm>0.02){ float S=uStorm; vec2 rg=normalize(d.xz+vec2(1e-4)); float sd=0.5+0.5*dot(rg,normalize(uSun.xz+vec2(1e-4)));
@@ -65,12 +65,12 @@ const sky = new THREE.Mesh(
       // hanging in the day sky (the Witch Waters), a sun gone to a pale coin in the fog (the Murk), the northern lights
       if(uGlow.a>0.01){ c+=uGlow.rgb*uGlow.a*0.4*exp(-max(d.y,0.0)*9.0)*smoothstep(-0.02,0.01,d.y); }
       if(uDayMoon>0.01){ vec3 md=normalize(vec3(-0.55,0.24,0.62)); float sm=dot(d,md); float disc=smoothstep(0.99905,0.99925,sm);
-        float cr=fb(d.xz*260.0+3.0); c+=vec3(0.75,0.78,0.9)*0.08*smoothstep(0.985,0.999,sm)*uDayMoon; c=mix(c,vec3(0.93,0.93,0.97)*(0.86+0.14*cr),disc*uDayMoon*0.85); }
+        vec3 mu=normalize(cross(vec3(0.0,1.0,0.0),md)), mv=cross(md,mu); vec2 mq=vec2(dot(d,mu),dot(d,mv)); float cr=smoothstep(0.42,0.5,fb(mq*70.0+vec2(3.0,8.0))); c+=vec3(0.75,0.78,0.9)*0.08*smoothstep(0.985,0.999,sm)*uDayMoon; c=mix(c,vec3(0.93,0.93,0.97)*(0.86+0.14*cr),disc*uDayMoon*0.85); }
       if(uPale>0.01){ float sd2=smoothstep(0.9955,0.9975,s)*(1.0-uTer); c=mix(c,vec3(0.97,0.95,0.9),sd2*uPale*0.8); c+=vec3(0.9,0.88,0.82)*0.12*pow(max(s,0.0),40.0)*uPale*(1.0-uTer); }
       if(uAur>0.01&&d.y>0.06){ vec2 rg=normalize(d.xz+vec2(1e-4)); float band=fb(vec2(rg.x*3.0+uT*0.02,rg.y*3.0-uT*0.015)+d.y*1.5); float cur=1.0-abs(2.0*fb(rg*5.0+vec2(uT*0.05,d.y*0.8))-1.0);
         float a=pow(cur,5.0)*smoothstep(0.38,0.7,band)*smoothstep(0.06,0.2,d.y)*smoothstep(0.75,0.35,d.y);
         vec3 ac=mix(vec3(0.15,1.0,0.55),vec3(0.75,0.3,1.0),smoothstep(0.25,0.6,d.y)); c+=ac*a*uAur*(0.7+0.3*sin(uT*0.7+rg.x*6.0)); }
-      if(uStars>0.01&&d.y>0.02){ vec2 q2=d.xz/(d.y+0.35)*70.0; vec2 ce=floor(q2); float hs=hsh(ce); c+=vec3(0.9,0.93,1.0)*step(0.975,hs)*(1.0-smoothstep(0.08,0.3,length(fract(q2)-0.5)))*uStars*(0.7+0.3*sin(uT*2.0+hs*40.0)); }
+      if(uStars>0.01&&d.y>0.02){ vec2 q2=d.xz/(d.y+0.35)*70.0; vec2 ce=floor(q2); float hs=hsh(ce); c+=vec3(0.9,0.93,1.0)*step(0.975,hs)*(1.0-smoothstep(0.08,0.3,length(fract(q2)-0.5)))*uStars*(1.0-cm)*(0.7+0.3*sin(uT*2.0+hs*40.0)); }
       gl_FragColor=vec4(c,1.0);
       #include <colorspace_fragment>
     }`

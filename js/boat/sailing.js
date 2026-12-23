@@ -407,7 +407,7 @@ function sailUpdate(dt, held) {
   }
   B.till.rotation.y = B.lean * 0.5;
   B.glow.scale.setScalar(0.9 + 4.5 * DARK);
-  B.glow.material.opacity = 0.2 + 0.42 * DARK;
+  B.glow.material.opacity = 0.62 * smooth(0.2, 0.75, Math.max(DARK, typeof TER !== 'undefined' ? TER.k : 0)); // (a lamp by day has no halo)
   // spray
   {
     const hard = Math.max(0, B.speed - 4) / 5;
@@ -469,7 +469,7 @@ function sailUpdate(dt, held) {
         // (one height per end of the dash, and the same four corner arrays every time)
         for (let v = 0; v < 4; v++) {
           const dd = v < 2 ? d0 : d1,
-            s = v % 2 ? 1 : -1;
+            s = (v % 2 ? 1 : -1) * (v < 2 ? 1 : 0.35) * smooth(4, 10, Math.hypot(B.x + dx * dd - camera.position.x, B.z + dz * dd - camera.position.z));
           c[v][0] = B.x + dx * dd + px2 * s;
           c[v][1] = v < 2 ? y0 : y1;
           c[v][2] = B.z + dz * dd + pz2 * s;

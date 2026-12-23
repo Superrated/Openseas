@@ -759,7 +759,7 @@ function galMesh() {
   c.height = 64;
   const x = c.getContext('2d');
   x.fillStyle = '#d8cfb8';
-  x.font = 'bold 46px Georgia,serif';
+  x.font = 'bold 46px "IM Fell English",Georgia,serif';
   x.textAlign = 'center';
   x.fillText('W R E N', 128, 48);
   const name = new THREE.Mesh(

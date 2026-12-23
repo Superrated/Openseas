@@ -75,7 +75,7 @@ const FSH = {
   const b = document.createElement('button');
   b.className = 'rb';
   b.id = 'bFish';
-  b.innerHTML = '&#127907;';
+  b.innerHTML = ik('hook');
   document.body.append(b);
   FSH.el = b;
   b.onclick = () => fishTap();
@@ -192,7 +192,7 @@ function fishUpdate(dt) {
     return;
   }
   if (FSH.state === 'off') {
-    b.innerHTML = '&#127907;';
+    if (!b.querySelector('.ik')) b.innerHTML = ik('hook'); // (only when it changes)
     b.classList.remove('strike');
     return;
   }

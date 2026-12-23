@@ -227,7 +227,7 @@ function rivalDress(g, rig, col, sailCol) {
   x.fillStyle = 'rgba(255,255,255,0)';
   x.fillRect(0, 0, 64, 64);
   x.fillStyle = '#' + new THREE.Color(col === 0x262428 ? 0xc0392b : col).getHexString();
-  x.font = 'bold 44px Georgia';
+  x.font = 'bold 44px "IM Fell English",Georgia,serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(String(n), 32, 34);

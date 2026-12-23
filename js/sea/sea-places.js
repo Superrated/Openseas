@@ -112,6 +112,7 @@ function plLighthouse(id) {
     })
   );
   beam.position.y = 17;
+  beam.visible = false; // (until it is night and he has oil)
   g.add(beam);
   g.userData = { lamp, beam };
   g.visible = false;
@@ -215,8 +216,9 @@ SEA_TICKS.push(dt => {
       const lit = lhLit(P),
         U = P.m.userData;
       U.lamp.material.opacity = night ? (lit ? 1 : 0.55) : 0.35;
-      U.beam.visible = night && lit;
-      U.beam.material.opacity = 0.16 * Math.min(1, DARK * 1.5);
+      const bk = lit ? smooth(0.45, 0.85, DARK) : 0;
+      U.beam.visible = bk > 0.02;
+      U.beam.material.opacity = 0.16 * bk;
       U.beam.rotation.y = time * 0.6;
     }
     // collisions: the rock is solid (a stack the sailing already steers off)

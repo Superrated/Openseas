@@ -404,7 +404,7 @@ function frame(now) {
   }
   {
     const dg = ((D.sail.nogo + 0.1) * 180) / Math.PI,
-      col = B.lock ? '#fff3a8' : '#7fe08a',
+      col = B.lock ? '#d9962a' : '#6b9a4e',
       w = B.lock ? 6.5 : 4.5;
     gm1.setAttribute('transform', `rotate(${dg.toFixed(1)})`);
     gm2.setAttribute('transform', `rotate(${(-dg).toFixed(1)})`);
@@ -429,7 +429,7 @@ function frame(now) {
   );
   windTip.setAttribute(
     'fill',
-    B.grv > 0.5 ? '#fff3c4' : Math.abs(wrapA(B.h - WIND.wf)) < D.sail.nogo ? '#e2573f' : '#e7b667'
+    B.grv > 0.5 ? '#d9962a' : Math.abs(wrapA(B.h - WIND.wf)) < D.sail.nogo ? '#9a2e1f' : '#7a5c34'
   );
   if (!TEST.noRender) {
     captainLight();

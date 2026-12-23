@@ -32,7 +32,7 @@ function polyPatch(sh) {
     .replace('void main() {', 'varying vec3 vPolyW;\nvoid main() {')
     .replace(
       '#include <project_vertex>',
-      '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=(modelMatrix*vec4(transformed,1.0)).xyz;\n  #endif'
+      '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif'
     );
   sh.fragmentShader = sh.fragmentShader
     .replace('void main() {', 'varying vec3 vPolyW;\nvoid main() {')

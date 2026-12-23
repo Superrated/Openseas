@@ -236,7 +236,7 @@ const SP = { n: 48, q: [], acc: 0 };
   for (let i = 0; i < SP.n; i++) SP.q.push({ l: 0, x: 0, y: -50, z: 0, vx: 0, vy: 0, vz: 0 });
   SP.m = new THREE.Points(
     g,
-    new THREE.PointsMaterial({ color: 0xffffff, map: DROP_TEX, transparent: true, depthWrite: false, size: 0.17, sizeAttenuation: true, fog: true })
+    dotCap(new THREE.PointsMaterial({ color: 0xffffff, map: DROP_TEX, transparent: true, depthWrite: false, size: 0.17, sizeAttenuation: true, fog: true }))
   );
   SP.m.frustumCulled = false;
   scene.add(SP.m);

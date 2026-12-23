@@ -125,8 +125,16 @@ scene.add(LOOK_STAR);
 const LGULL = { n: 5, list: [], c: null };
 {
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(LGULL.n * 36), 3));
-  LGULL.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xf4f4f0, side: THREE.DoubleSide }));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(LGULL.n * 90), 3));
+  // ten small facets a bird: a body with a tail, and two wings of two parts. Pale, with a grey back edge and dark tips
+  const W = [1, 1, 0.9, 0.9, 1, 0.82, 0.82, 1, 0.6, 0.82, 0.5, 0.2],
+    C = [];
+  for (let i = 0; i < LGULL.n; i++) {
+    for (const b of [1, 0.92, 0.92, 0.78, 0.78, 0.7]) C.push(b, b, b);
+    for (let sd = 0; sd < 2; sd++) for (const b of W) C.push(b, b, b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  LGULL.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xf4f4f0, vertexColors: true, side: THREE.DoubleSide }));
   LGULL.m.frustumCulled = false;
   LGULL.m.visible = false;
   scene.add(LGULL.m);
@@ -352,20 +360,24 @@ SEA_TICKS.push(dt => {
         const gy = y + 1.2 * Math.sin(G.ph * 0.23),
           flap = 0.35 * Math.sin(G.ph) * (Math.sin(G.ph * 0.11) > 0.2 ? 1 : 0.15) + 0.12, // flap, then glide
           w = 0.8 * (S.size || 1);
+        // (a place on the bird: r to the side, u up, f ahead)
+        const pt = (r, u, f) => {
+          P[q++] = G.x + rx * r + fx * f;
+          P[q++] = gy + u;
+          P[q++] = G.z + rz * r + fz * f;
+        };
+        // body and tail
+        pt(0, 0.02, 0.42 * w); pt(0.085 * w, 0, 0); pt(-0.085 * w, 0, 0);
+        pt(0.085 * w, 0, 0); pt(-0.085 * w, 0, 0); pt(0, 0.01, -0.46 * w);
         for (const s of [-1, 1]) {
-          // a wing in two parts, like a flat M: the inner half lifts with the flap, the outer half sweeps back
-          const ex = G.x + rx * w * 0.5 * s,
-            ey = gy + flap * w * 0.7,
-            ez = G.z + rz * w * 0.5 * s,
-            tx2 = G.x + rx * w * 1.15 * s - fx * 0.32,
-            ty = gy + flap * w * 0.35 - 0.05,
-            tz2 = G.z + rz * w * 1.15 * s - fz * 0.32;
-          P[q++] = G.x + fx * 0.28; P[q++] = gy; P[q++] = G.z + fz * 0.28;
-          P[q++] = ex + fx * 0.14; P[q++] = ey; P[q++] = ez + fz * 0.14;
-          P[q++] = G.x - fx * 0.22; P[q++] = gy; P[q++] = G.z - fz * 0.22;
-          P[q++] = ex + fx * 0.14; P[q++] = ey; P[q++] = ez + fz * 0.14;
-          P[q++] = tx2; P[q++] = ty; P[q++] = tz2;
-          P[q++] = ex - fx * 0.12; P[q++] = ey; P[q++] = ez - fz * 0.12;
+          const u1 = flap * w * 0.75,
+            u2 = flap * w * 0.3 - 0.03;
+          // the arm
+          pt(0.05 * w * s, 0, 0.2 * w); pt(0.55 * w * s, u1, 0.3 * w); pt(0.05 * w * s, 0, -0.14 * w);
+          pt(0.05 * w * s, 0, -0.14 * w); pt(0.55 * w * s, u1, 0.3 * w); pt(0.55 * w * s, u1, 0.04 * w);
+          // the hand, swept back to a point
+          pt(0.55 * w * s, u1, 0.04 * w); pt(0.55 * w * s, u1, 0.3 * w); pt(0.95 * w * s, (u1 + u2) / 2, 0.1 * w);
+          pt(0.55 * w * s, u1, 0.04 * w); pt(0.95 * w * s, (u1 + u2) / 2, 0.1 * w); pt(1.3 * w * s, u2, -0.24 * w);
         }
       });
       LGULL.m.geometry.attributes.position.needsUpdate = true;

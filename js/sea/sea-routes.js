@@ -270,7 +270,7 @@ if (typeof HM_TIPS !== 'undefined')
     }
     const m = S.pts[Math.floor(S.pts.length / 2)],
       [mx, my] = P(m.x, m.z);
-    c.font = 'italic ' + 11 * dpr + 'px Georgia, serif';
+    c.font = 'italic ' + 11 * dpr + 'px "IM Fell English",Georgia,serif';
     c.textAlign = 'center';
     c.fillText(S.name, mx, my - 9 * dpr);
     c.restore();

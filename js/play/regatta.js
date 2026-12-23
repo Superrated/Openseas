@@ -316,7 +316,7 @@ function regTick(dt) {
     lat = Math.abs((B.x - C.S.x) * C.px + (B.z - C.S.z) * C.pz);
   if (REG.st === 'toLine') {
     const d = Math.hypot(B.x - C.S.x, B.z - C.S.z);
-    seaPill('&#9873; <b>The Royal Regatta</b> · sail to the start line · ' + Math.round(d) + ' m');
+    seaPill('&#9872; <b>The Royal Regatta</b> · sail to the start line · ' + Math.round(d) + ' m');
     if (d < 110) {
       REG.st = 'count';
       REG.cd = 10;
@@ -328,7 +328,7 @@ function regTick(dt) {
     const s0 = Math.ceil(REG.cd);
     REG.cd -= dt;
     seaPill(
-      '&#9873; <b>Start in ' +
+      '&#9872; <b>Start in ' +
         Math.max(0, Math.ceil(REG.cd)) +
         '</b> · stay behind the line' +
         (q > 0 && lat < 40 ? ' · <b>you are over!</b>' : '')
@@ -343,7 +343,7 @@ function regTick(dt) {
       }
       thunder(0.5, 0.1);
       ping(880);
-      seaPill('&#9873; <b>Go!</b>');
+      seaPill('&#9872; <b>Go!</b>');
       say('', 'The gun! Downwind to the first mark: her cutter is quick off the wind. Hang on to her.');
       REG.gap0 = regRemain(B.x, B.z, 0) - regRemain(REG.v.x, REG.v.z, 0);
       if (typeof markSet === 'function') markSet(REG.legs[0].x, REG.legs[0].z, REG.legs[0].name);
@@ -392,7 +392,7 @@ function regTick(dt) {
       gap = Math.round(mine - hers);
     const legN = Math.min(3, REG.i + 1);
     seaPill(
-      '&#9873; <b>Leg ' +
+      '&#9872; <b>Leg ' +
         legN +
         ' of 3</b> · ' +
         (leg ? leg.name + ' ' + Math.round(Math.hypot(leg.x - B.x, leg.z - B.z)) + ' m' : '') +
@@ -545,7 +545,7 @@ hbAddRows(22, e => {
     if (mis)
       want.push(VANE_NEED - mis + '/' + VANE_NEED + ' jobs done (cargo runs, island jobs)');
     return hbRow(
-      '&#9873;',
+      '&#9872;',
       'The Royal Regatta',
       'Admiral Vane only races proven sailors: ' + want.join(' · '),
       () => {},
@@ -553,7 +553,7 @@ hbAddRows(22, e => {
     );
   }
   const b = hbRow(
-    '&#9873;',
+    '&#9872;',
     LOG.vane.won ? 'Rematch: the Royal Regatta' : 'The Royal Regatta: race Admiral Vane',
     LOG.vane.won
       ? LOG.vane.best

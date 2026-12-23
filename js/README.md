@@ -33,6 +33,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `render/renderer.js`, `render/sea.js`, `render/sky.js` | renderer and materials, the sea shader, the sky |
 | `weather/terror.js` | **the great storm**: the light goes out, the wall of water (`terSurge`), the lantern that dies (`terLampOut`), the look behind (`terLook`) |
 | `ui/cutscene.js` | **the cinema**: `cutPlay(shots)` with lenses, slow motion, tilt, hand-held shake, colour, silence and sound (`cineSfx`); helpers to frame faces (`cutFace`) and ships (`cutOn`) |
+| `ui/icons.js`, `ui/house-style.js` | **the look of the interface**: one hand-drawn icon set, and one set of colours, type and shapes (the last block in house-style.js wins over everything) |
 | `render/fresh-kit.js`, `render/fresh-look.js` | the foam, puff and drop textures; **colour and light on top of the moods** (golden hour, storm gloom, sunlight colour) |
 | `render/lowpoly.js` | **the low-poly look**: flat facets, each its own shade, no ink outlines, for every material |
 | `islands/*` | far island models, landmarks, the storybook islands from Island Lab (`lab-islands.js`, generated) and building them near the boat |

@@ -55,7 +55,7 @@ function seaPill(html) {
     p.style.opacity = 0;
     return;
   }
-  if (p.innerHTML !== html) p.innerHTML = html;
+  if (p._h !== html) p.innerHTML = inkText((p._h = html));
   p.style.opacity = 1;
   _pillT = 0.3;
 }

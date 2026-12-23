@@ -5702,8 +5702,9 @@ const LAB = (() => {
       }
       HG.add(T.mesh());
       const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.6, 7, 60, 16, 1, true).rotateZ(Math.PI / 2).translate(30, 0, 0),
+        beamFade(new THREE.CylinderGeometry(0.6, 7, 60, 16, 6, true).rotateZ(Math.PI / 2).translate(30, 0, 0), 60),
         new THREE.MeshBasicMaterial({
+          vertexColors: true,
           color: 0xfff0b0,
           transparent: true,
           opacity: 0.12,
@@ -13029,7 +13030,11 @@ const LAB = (() => {
     if (anim.sails) anim.sails.rotation.z = time * 0.6;
     if (anim.beam) {
       anim.beam.rotation.y = time * 0.7;
-      anim.beam.children.forEach(m => (m.material.opacity = 0.06 + 0.2 * dark));
+      {
+        const k = smooth(0.45, 0.85, dark); // (a beam is for the night: in a pale fog by day it was a white wedge)
+        anim.beam.visible = k > 0.02;
+        anim.beam.children.forEach(m => (m.material.opacity = 0.3 * k));
+      }
     }
     if (anim.win) {
       const dk = smooth(0.25, 0.75, dark);

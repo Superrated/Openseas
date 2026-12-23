@@ -431,9 +431,9 @@ function emberReveal() {
         x.fillStyle = '#0d0807';
         x.fillText(t, 256, y);
       };
-      cut('WREN', 'bold 150px Georgia,serif', 170);
+      cut('WREN', 'bold 150px "IM Fell English",Georgia,serif', 170);
       cut('PIP + PAPA', "52px 'Comic Sans MS',cursive", 270);
-      cut('AGAIN.', 'bold 104px Georgia,serif', 430);
+      cut('AGAIN.', 'bold 104px "IM Fell English",Georgia,serif', 430);
       carve = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 3.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
       const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
       if (n.dot(ray.ray.direction) > 0) n.negate();

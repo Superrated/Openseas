@@ -177,8 +177,8 @@ function seaLookTick(dt) {
         z = B.z + Math.cos(a) * r;
       if (groundH(x, z) < -1) {
         const m = new THREE.Mesh(
-          new THREE.SphereGeometry(1.4, 7, 5),
-          new THREE.MeshBasicMaterial({ color: 0xf2ece6, transparent: true, opacity: 0, depthWrite: false })
+          SL.steamG || (SL.steamG = new THREE.PlaneGeometry(3.4, 3.4)),
+          new THREE.MeshBasicMaterial({ map: PUFF_TEX, color: 0xf6ece4, transparent: true, opacity: 0, depthWrite: false })
         );
         SL.g.add(m);
         SL.steam.push({ m, x, z, t: 0 });
@@ -190,10 +190,11 @@ function seaLookTick(dt) {
     s.t += dt;
     s.m.position.set(s.x + s.t * 0.4, seaY(s.x, s.z) + 0.5 + s.t * 1.1, s.z);
     s.m.scale.setScalar(1 + s.t * 0.7);
+    s.m.quaternion.copy(camera.quaternion);
+    s.m.rotateZ(s.x * 7 + s.t * 0.12);
     s.m.material.opacity = 0.32 * Math.sin(Math.min(1, s.t / 4) * Math.PI);
     if (s.t > 4) {
       SL.g.remove(s.m);
-      s.m.geometry.dispose();
       s.m.material.dispose();
       SL.steam.splice(i, 1);
     }

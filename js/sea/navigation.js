@@ -114,11 +114,21 @@ function navLight(L) {
   if (L.g) return;
   if (!NAVL.lamp) {
     NAVL.lamp = new THREE.SphereGeometry(0.9, 10, 8);
-    NAVL.cone = new THREE.ConeGeometry(14, 150, 16, 1, true).translate(0, -75, 0);
+    NAVL.cone = new THREE.ConeGeometry(14, 150, 16, 6, true).translate(0, -75, 0);
+    {
+      // (it runs out: bright at the lamp, nothing at the far end)
+      const P = NAVL.cone.attributes.position,
+        C = new Float32Array(P.count * 3);
+      for (let i = 0; i < P.count; i++) C.fill(Math.pow(1 + P.getY(i) / 150, 1.5), i * 3, i * 3 + 3);
+      NAVL.cone.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    }
+    NAVL.post = new THREE.CylinderGeometry(0.16, 0.3, 14, 6).translate(0, -7.6, 0);
+    NAVL.pm = toon(0x4a3a30);
     NAVL.lm = new THREE.MeshBasicMaterial({ color: 0xfff0b0 });
     // front faces only (half the pixels of a two-sided cone), a touch brighter to look the same
     NAVL.cm = new THREE.MeshBasicMaterial({
       color: 0xfff2c0,
+      vertexColors: true,
       transparent: true,
       opacity: 0.2,
       blending: THREE.AdditiveBlending,
@@ -126,7 +136,7 @@ function navLight(L) {
     });
   }
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(NAVL.lamp, NAVL.lm));
+  g.add(new THREE.Mesh(NAVL.lamp, NAVL.lm), new THREE.Mesh(NAVL.post, NAVL.pm)); // (a lamp on a post, not a light in the air)
   for (const s of [0, Math.PI]) {
     const c = new THREE.Mesh(NAVL.cone, NAVL.cm);
     c.rotation.set(0, s, Math.PI / 2 - 0.06);
@@ -163,6 +173,7 @@ SEA_TICKS.push(dt => {
     if (ISL.length && time > 2.5) navMake();
     return;
   }
+  if (NAVL.cm) NAVL.cm.opacity = 0.04 + 0.24 * smooth(0.45, 0.85, DARK); // (by day only a breath of it: in pale fog it was a white wedge)
   // fog
   for (const b of NAV.banks) {
     const d = Math.hypot(b.x - B.x, b.z - B.z);
