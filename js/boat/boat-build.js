@@ -182,7 +182,7 @@ function boatBuild(station) {
   const b0 = P(0, 1, 1, 0),
     bow = { y: b0[1], z: b0[2] };
   {
-    const line = [[0, bow.y + 0.3, bow.z - 0.12], [0, bow.y + 0.12, bow.z - 0.1]];
+    const line = [[0, bow.y + 0.06, bow.z - 0.1], [0, bow.y, bow.z - 0.09]];
     for (const t of [0.85, 0.65, 0.45, 0.25, 0]) {
       const p = P(0, t, 1, 0);
       line.push([0, p[1], p[2] - 0.03]);
@@ -193,8 +193,8 @@ function boatBuild(station) {
     }
     beam(line, v => [lerp(0.085, 0.06, v), lerp(0.1, 0.07, v)], 4, C.dark, [1, 0, 0]);
     // the stem head: a squared post with a brass cap
-    block(0.2, 0.2, 0.2, 0, bow.y + 0.36, bow.z - 0.12, C.darkL, 0, 0.035);
-    turned([[0, 0.12], [0.03, 0.135], [0.08, 0.12], [0.12, 0.05]], 4, 0, bow.y + 0.44, bow.z - 0.12, C.gold);
+    block(0.22, 0.12, 0.2, 0, bow.y - 0.01, bow.z - 0.11, C.darkL, 0, 0.03);
+    turned([[0, 0.12], [0.03, 0.135], [0.05, 0.12], [0.07, 0.05]], 4, 0, bow.y + 0.04, bow.z - 0.11, C.gold);
   }
   // ---------- decks and floor: a planked floor well above the water, a foredeck ----------
   const FY = 0.43,
@@ -339,14 +339,16 @@ function boatBuild(station) {
     rp([0, s1[1] - 0.03, s1[2] + 0.05], [0, P(0, 0.4, 1, 0)[1], P(0, 0.4, 1, 0)[2] - 0.05]);
   }
   // the lantern's post and cage (the flame itself is B.lamp)
-  const lz = bow.z + 0.34,
-    ly = bow.y + 0.62;
-  Km.beam([[0, bow.y - 0.05, lz], [0, ly - 0.17, lz]], 0.035, 4, C.iron);
-  Km.turned([[-0.19, 0.06], [-0.16, 0.115], [-0.13, 0.115]], 6, 0, ly, lz, C.gold);
-  Km.turned([[0.13, 0.13], [0.16, 0.125], [0.23, 0.05], [0.27, 0.035], [0.29, 0.01]], 6, 0, ly, lz, C.gold);
+  // on the starboard quarter, just behind the stern board: clear of the front sail, and out of reach of the boom
+  const lx = 0.6,
+    lz = st[2] + 0.27,
+    ly = top + 0.5;
+  Km.beam([[lx, top - 0.22, st[2] + 0.05], [lx, top - 0.02, lz], [lx, ly - 0.17, lz]], 0.035, 4, C.iron, [1, 0, 0]);
+  Km.turned([[-0.19, 0.06], [-0.16, 0.115], [-0.13, 0.115]], 6, lx, ly, lz, C.gold);
+  Km.turned([[0.13, 0.13], [0.16, 0.125], [0.23, 0.05], [0.27, 0.035], [0.29, 0.01]], 6, lx, ly, lz, C.gold);
   for (let q = 0; q < 3; q++) {
     const a = ((q + 0.5) / 3) * TAU;
-    Km.beam([[Math.sin(a) * 0.105, ly - 0.14, lz + Math.cos(a) * 0.105], [Math.sin(a) * 0.105, ly + 0.14, lz + Math.cos(a) * 0.105]], 0.012, 4, C.iron);
+    Km.beam([[lx + Math.sin(a) * 0.105, ly - 0.14, lz + Math.cos(a) * 0.105], [lx + Math.sin(a) * 0.105, ly + 0.14, lz + Math.cos(a) * 0.105]], 0.012, 4, C.iron);
   }
   const body = K.mesh(BLIGHT.mat()),
     mast = Km.mesh(BLIGHT.mat());
@@ -380,7 +382,7 @@ function boatBuild(station) {
   Kt.beam([[0, 0, 0.12], [0, 0.03, -0.5], [0, 0.0, -1.08]], v => lerp(0.055, 0.036, v), 6, C.darkL);
   Kt.beam([[0, 0.0, -1.06], [0, 0, -1.1], [0, 0, -1.2], [0, 0, -1.24]], v => 0.03 + 0.03 * Math.sin(v * Math.PI), 6, C.gold);
   const till = Kt.mesh(BLIGHT.mat());
-  return { body, mast, boom, till, oars, row, bow, lamp: [0, ly, lz], till0: [0, top + 0.12, st[2] + 0.12] };
+  return { body, mast, boom, till, oars, row, bow, lamp: [lx, ly, lz], till0: [0, top + 0.12, st[2] + 0.12] };
 }
 
 // =====================================================================
