@@ -472,9 +472,10 @@ function specMael(dt) {
     dx = m.x - B.x,
     dz = m.z - B.z,
     d = Math.hypot(dx, dz),
-    R = m.r * 6;
+    // (it used to reach right into the Sleeping Sea and drag even an anchored boat along: there it only tugs close by)
+    R = m.r * (SPEC.sea === 'mael' || (typeof END !== 'undefined' && END.ph) ? 6 : 2.2);
   if (d > R || d < 1) return;
-  const k = smooth(R, m.r * 1.2, d),
+  const k = smooth(R, m.r * 1.2, d) * (B.anchor ? 0.05 : 1),
     ux = dx / d,
     uz = dz / d;
   pushBoat((ux * 0.8 + uz * 2.2) * k * dt * 2.2, (uz * 0.8 - ux * 2.2) * k * dt * 2.2);
