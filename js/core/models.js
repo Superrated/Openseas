@@ -13,7 +13,7 @@
 // =====================================================================
 const MODELS = {
   // people: "Animated Men / Women Characters" by Quaternius (quaternius.com), CC0 - free for any use, credit not required
-  hero: null, // (the main character is built in code: boat/fisher.js)
+  hero: null, // (the main character is built in code: boat/captain.js)
   people: [
     { file: 'assets/people/Male_LongSleeve.json', height: 1.72, idle: 'Idle', extra: ['Clapping'] },
     { file: 'assets/people/Male_Shirt.json', height: 1.7, idle: 'Idle' },
