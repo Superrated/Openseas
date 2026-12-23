@@ -10,14 +10,10 @@ const RACE = {
   g: new THREE.Group(),
 };
 scene.add(RACE.g);
-const POSTG = (() => {
-  const G = new Geo();
-  G.frustum(0, -0.7, 0, 0.55, 0.62, 0.8, 8, hex('#e8792b'));
-  G.frustum(0, 0.1, 0, 0.62, 0.2, 0.7, 8, hex('#efe8d8'));
-  G.frustum(0, 0.7, 0, 0.07, 0.05, 5.2, 5, hex('#3a3632'));
-  const m = G.mesh();
-  return m.geometry;
-})();
+const postMake = () =>
+  prop(3, (K, C) => {
+    placed(K, { s: 0.82, y: -0.05 }, () => pBuoy(K, { col: '#e8792b', top: 'post', h: 7.1 }));
+  });
 const FLAGG = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute([0, 5.9, 0, 0, 4.5, 0, 2.1, 5.2, 0], 3));
@@ -76,7 +72,7 @@ function newCourse() {
     if (!ok) continue;
     gs.forEach((g, k) => {
       g.posts = [-1, 1].map(sd => {
-        const m = new THREE.Mesh(POSTG, landMat);
+        const m = postMake();
         m.position.set(g.x + g.px * g.W * sd, 0, g.z + g.pz * g.W * sd);
         RACE.g.add(m);
         const f = new THREE.Mesh(
@@ -98,14 +94,12 @@ function newCourse() {
   RACE.cool = 6;
   return false;
 }
-function mkRival(col, sailCol) {
+// kind: 'racer' (left out), 'pirate' (the black hull), 'cog' (a trader): hull, deck and crew from boat/prop-kit.js; the sails are live
+function mkRival(col, sailCol, kind) {
+  kind = kind || (col === 0x262428 ? 'pirate' : 'racer');
   const g = new THREE.Group();
   g.rotation.order = 'YXZ';
-  g.add(new THREE.Mesh(B.hullGeo, toon(col, { side: THREE.FrontSide })));
-  g.add(new THREE.Mesh(B.hullGeo, toon(0x8a6a48, { side: THREE.BackSide })));
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 6.6, 5), toon(0x4a3524));
-  mast.position.set(0, 3.5, -0.5);
-  g.add(mast);
+  g.add(propRacer(kind, col, sailCol));
   const rig = new THREE.Group();
   rig.position.set(0, 0.3, -0.5);
   g.add(rig);
@@ -129,77 +123,16 @@ function mkRival(col, sailCol) {
   pen.position.set(0, 6.85, -0.5);
   g.add(pen);
   g.userData.pen = pen;
-  rivalDress(g, rig, col, sailCol);
+  rivalDress(g, rig, col, sailCol, kind);
   g.scale.setScalar(1.15);
   scene.add(g);
   return { g, rig };
 }
-// the rivals, dressed properly: a planked deck, a boom, a coloured sheer stripe, a numbered sail, and a sailor at the tiller in team colours
+// what hangs in the rig: the boom, and a number on the sail (a skull, on a black one)
 let _rivalNo = 0;
-function rivalDress(g, rig, col, sailCol) {
-  const wood = toon(0xa07a52),
-    dark = toon(0x5a4030),
-    team = toon(new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.2).getHex()),
-    skin = toon(0xe6b592);
-  {
-    const sh = new THREE.Shape();
-    const N = 14,
-      pts = [];
-    for (let i = 0; i <= N; i++) {
-      const u = i / N,
-        b =
-          1.0 *
-          (u <= 0.55 ? Math.pow(Math.sin(((Math.PI / 2) * u) / 0.55), 0.72) : 1 - 0.3 * smooth(0.55, 1, u)),
-        z = -2.6 + 4.6 * u;
-      pts.push([b * 0.92, z]);
-    }
-    sh.moveTo(0, pts[0][1]);
-    for (const q of pts) sh.lineTo(q[0], q[1]);
-    for (let i = pts.length - 1; i >= 0; i--) sh.lineTo(-pts[i][0], pts[i][1]);
-    const dg = new THREE.ShapeGeometry(sh);
-    dg.rotateX(Math.PI / 2);
-    const deck = new THREE.Mesh(dg, wood);
-    deck.position.y = 0.84;
-    g.add(deck);
-    for (let k = -3; k <= 3; k++) {
-      const l = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.01, 3.6), dark);
-      l.position.set(k * 0.26, 0.85, 0.1);
-      g.add(l);
-    }
-  }
-  // a sheer stripe in the team colour along both sides
-  for (const sd of [-1, 1]) {
-    const st = new THREE.Mesh(
-      new THREE.BoxGeometry(0.04, 0.12, 3.9),
-      toon(col === 0x262428 ? 0xc0392b : 0xf2e6c8)
-    );
-    st.position.set(sd * 1.0, 0.95, 0.15);
-    st.rotation.y = -sd * 0.05;
-    g.add(st);
-  }
-  const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.6, 5), dark);
-  boom.rotation.x = Math.PI / 2;
-  boom.position.set(0, 1.15, 1.3);
-  rig.add(boom);
-  // the sailor: another young sailor like you, in the team's colours (same rig as the main character, boat/hero.js)
-  {
-    const hx = c => '#' + new THREE.Color(c).getHexString(),
-      H = heroBuild({
-        cap: hx(col === 0x262428 ? 0x2a2a2e : col),
-        jacket: sailCol === 0xf6eedb ? '#8a3a2e' : '#3a4a5a',
-        scarfB: hx(sailCol),
-        hair: ['#2a2226', '#7a4a2a', '#c88a3a'][Math.floor(Math.random() * 3)],
-        iris: ['#2f5f8a', '#3f6f3a', '#5a3a20'][Math.floor(Math.random() * 3)]
-      });
-    heroSit(H);
-    H.g.scale.setScalar(0.85);
-    H.g.position.set(0.32, 0.72, 0.95);
-    H.arms[1].rotation.set(-0.75, 0, -0.15);
-    H.elbows[1].rotation.x = 0.25;
-    H.arms[0].rotation.set(0.2, 0, 0.12);
-    g.add(H.g);
-    g.userData.hero = H;
-  }
+function rivalDress(g, rig, col, sailCol, kind) {
+  rig.add(prop(2, (K, C) => K.beam([[0, 0.86, -0.02], [0, 0.94, 2.62]], [0.065, 0.065], 6, kind === 'pirate' ? '#3d2c22' : C.woodM)));
+  if (kind === 'cog') return;
   // a big number on the sail
   const n = (++_rivalNo % 9) + 1,
     cv = document.createElement('canvas');
@@ -211,9 +144,21 @@ function rivalDress(g, rig, col, sailCol) {
   x.font = 'bold 44px "IM Fell English",Georgia,serif';
   x.textAlign = 'center';
   x.textBaseline = 'middle';
-  x.fillText(String(n), 32, 34);
+  if (kind === 'pirate') {
+    x.fillStyle = '#e6dcc6';
+    x.beginPath();
+    x.moveTo(14, 26), x.lineTo(20, 10), x.lineTo(44, 10), x.lineTo(50, 26), x.lineTo(46, 38), x.lineTo(42, 40), x.lineTo(42, 48), x.lineTo(22, 48), x.lineTo(22, 40), x.lineTo(18, 38);
+    x.fill();
+    x.strokeStyle = '#e6dcc6';
+    x.lineWidth = 5;
+    x.beginPath();
+    x.moveTo(8, 46), x.lineTo(56, 60), x.moveTo(56, 46), x.lineTo(8, 60);
+    x.stroke();
+    x.fillStyle = '#2a2628';
+    x.fillRect(22, 22, 8, 9), x.fillRect(34, 22, 8, 9), x.fillRect(30, 34, 4, 5);
+  } else x.fillText(String(n), 32, 34);
   const num = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.9, 0.9),
+    new THREE.PlaneGeometry(kind === 'pirate' ? 1.35 : 0.9, kind === 'pirate' ? 1.35 : 0.9),
     new THREE.MeshBasicMaterial({
       map: new THREE.CanvasTexture(cv),
       transparent: true,

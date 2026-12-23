@@ -87,35 +87,30 @@ function taskPlaces(s) {
 // ---------- how they look ----------
 function taskMesh(s, extra) {
   const g = new THREE.Group();
-  const wood = hex('#4a3626'),
-    iron = hex('#2b2a2c'),
-    stone = hex('#6d6a66');
-  const base = seaMesh(G => {
+  const base = prop(140, (K, C) => {
     if (s === 'witch') {
-      G.frustum(0, -0.7, 0, 1.3, 1.0, 1.3, 8, wood);
-      G.box(0, 0.4, 0, 0.2, 4, 0.2, wood, 0);
-      G.box(0.5, 4.2, 0, 1.2, 0.14, 0.14, wood, 0);
-      for (const [x, z] of [[-0.32, -0.32], [0.32, -0.32], [-0.32, 0.32], [0.32, 0.32]]) G.box(1.0 + x, 2.85, z, 0.07, 1.05, 0.07, iron, 0);
-      G.box(1.0, 3.85, 0, 0.8, 0.1, 0.8, iron, 0);
-      G.box(1.0, 2.8, 0, 0.8, 0.1, 0.8, iron, 0);
+      pBuoy(K, { col: '#5a4a6a', band: '#9a8f6a', top: 'none', h: 0.9 });
+      K.beam([[0, 0.7, 0], [0.05, 2.6, 0], [0.1, 4.2, 0], [0.55, 4.75, 0], [1.05, 4.5, 0]], u => 0.16 - 0.06 * u, 6, C.dark);
+      K.turned([[4.0, 0.05], [4.45, 0.05]], 5, 1.02, 0, 0, C.iron);
+      for (const q of [0, 1, 2, 3]) placed(K, { x: 1.0, ry: q * 1.571 + 0.785 }, () => K.block(0.08, 1.05, 0.08, 0, 3.35, 0.42, C.iron, 0, 0.02));
+      K.turned([[2.72, 0.42], [2.78, 0.56], [2.86, 0.5]], 6, 1.0, 0, 0, C.iron);
+      K.turned([[3.84, 0.56], [3.92, 0.6], [4.2, 0.16]], 6, 1.0, 0, 0, C.iron);
     } else if (s === 'drown') {
-      G.frustum(0, -3, 0, 2.6, 2.0, 5.2, 6, hex('#8f8a78'));
-      G.box(1.5, 2.0, 0.6, 1.1, 1.6, 0.8, hex('#7d7867'), 0.4);
-      G.box(-1.2, 2.0, -0.8, 0.9, 1.0, 1.2, hex('#7d7867'), 0.1);
-    } else if (s === 'murk') {
-      G.frustum(0, -0.8, 0, 1.6, 1.1, 1.5, 8, hex('#7a3a2c'));
-      for (const a of [0, 1, 2, 3]) G.box(Math.cos(a * 1.571) * 0.7, 0.6, Math.sin(a * 1.571) * 0.7, 0.12, 2.8, 0.12, iron, 0);
-      G.frustum(0, 1.5, 0, 0.55, 0.3, 0.8, 9, hex('#b08a3a'));
-      G.frustum(0, 3.3, 0, 1.1, 0.1, 0.7, 4, iron);
-    } else if (s === 'ember' && extra) {
-      G.frustum(0, -1.6, 0, 5.2, 4.2, 2.0, 9, hex('#241d1d'));
-      G.frustum(0, 0.3, 0, 3.4, 3.2, 0.12, 9, hex('#ff7a2a'));
+      pRock(K, 0, 0, [[-3, 3.0], [0.2, 2.4], [1.9, 1.9], [2.3, 1.4]], 8, 0.24, (i, k) => (i === 0 ? C.wet : k % 2 ? '#a39c88' : '#8f8a78'), { jy: 0.3 });
+      placed(K, { x: 0.9, y: 2.2, z: 0.4, rz: -0.16 }, () => K.turned([[0, 0.5], [0.2, 0.42], [1.5, 0.36], [1.7, 0.48]], 8, 0, 0, 0, C.stoneL));
+      pChest(K, -0.8, 2.6, -0.5, 0.8, 0.6);
+      for (const [x, z] of [[1.9, -1.0], [-1.8, 1.0]]) K.turned([[0.1, 0.6], [0.4, 0.5], [0.6, 0.1]], 6, x, 0, z, C.moss);
+    } else if (s === 'murk') placed(K, { s: 1.35 }, () => pBuoy(K, { col: '#8a4434', top: 'bell' }));
+    else if (s === 'ember' && extra) {
+      pRock(K, 0, 0, [[-1.8, 6.0], [0.3, 4.9], [0.9, 4.2], [0.7, 3.4], [0.2, 3.2]], 10, 0.2, (i, k) => (i > 2 ? '#8a3a20' : k % 2 ? '#3a3031' : '#4a3d3b'), { jy: 0.3 });
+      K.turned([[0.3, 3.3], [0.42, 2.0], [0.46, 0.1]], 9, 0, 0, 0, '#ff7a2a');
+      K.turned([[0.44, 1.7], [0.52, 0.9], [0.55, 0.1]], 7, 0.3, 0, 0.2, '#ffc04a');
     } else if (s === 'ember' || s === 'frost') {
-      const r = s === 'frost' ? hex('#c9dbe2') : stone;
-      G.frustum(0, -2.6, 0, 3.6, 2.4, 3.4, 7, r);
-      G.frustum(0, 0.7, 0, 1.5, 1.1, 2.6, 7, s === 'frost' ? hex('#9fb6c0') : hex('#4b4543'));
-      G.frustum(0, 3.2, 0, 0.9, 1.5, 0.9, 8, iron);
-      if (s === 'frost') for (const a of [0, 1.05, 2.1]) G.box(0, 3.85, 0, 2.0, 0.24, 0.24, wood, a);
+      const ice = s === 'frost';
+      pRock(K, 0, 0, [[-2.8, 4.2], [0.2, 3.3], [1.1, 2.4], [1.3, 1.6]], 8, 0.26, ice ? (i, k) => (i === 0 ? C.iceDD : k % 3 ? C.ice : C.iceD) : pStone('#2e2828', '#5a4f4b', '#6e605a'), { jy: 0.3 });
+      for (let v = 0; v < 3; v++) for (let q = 0; q < 6; q++) placed(K, { ry: (q / 6) * TAU + v * 0.5 }, () => K.block(1.1, 0.72, 0.7, 0, 1.55 + v * 0.74, 0.95 - v * 0.1, (q + v) % 2 ? (ice ? '#b3c8d2' : C.stone) : ice ? '#93abb8' : C.stoneD, 0, 0.1));
+      K.turned([[3.3, 0.7], [3.5, 1.1], [4.1, 1.5], [4.2, 1.5], [4.0, 1.1]], 8, 0, 0, 0, C.iron);
+      for (const a of [0, 1.05, 2.1]) placed(K, { ry: a, y: 4.05 }, () => K.beam([[-1.1, 0, 0], [1.1, 0.06, 0]], [0.16, 0.16], 6, a ? C.wood : C.dark));
     }
   });
   g.add(base);

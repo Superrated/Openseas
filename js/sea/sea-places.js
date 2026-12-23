@@ -73,24 +73,7 @@ function plBuild() {
 // ---------- how they look ----------
 function plLighthouse(id) {
   const g = new THREE.Group();
-  const rock = seaMesh(G => {
-    const C = hex('#7c7a74'),
-      D = hex('#5f5d58');
-    G.frustum(0, -3, 0, 13, 9, 4.2, 7, C);
-    G.frustum(0, 1.2, 0, 9, 6.5, 1.6, 7, D);
-    G.box(7, -0.4, 3, 4, 2.4, 3.5, C, 0.6);
-    G.box(-6, -0.2, -5, 3.5, 2.2, 3, D, 1.1);
-    // a little jetty and the keeper's hut
-    G.box(0, 0.6, 9.5, 2.2, 0.25, 7, hex('#7a5a3a'), 0);
-    G.box(4.2, 3.4, -1.5, 3.6, 2.6, 3.2, hex('#d8cfbf'), 0);
-    G.box(4.2, 5.1, -1.5, 4.0, 0.6, 3.6, hex('#5a3a2a'), 0);
-    // the tower: white, two red bands
-    G.frustum(0, 2.4, 0, 2.6, 1.9, 13, 10, hex('#efeae0'));
-    G.frustum(0, 6.2, 0, 2.47, 2.35, 2.2, 10, hex('#b8402a'));
-    G.frustum(0, 11.2, 0, 2.2, 2.08, 2.2, 10, hex('#b8402a'));
-    G.frustum(0, 15.4, 0, 2.5, 2.5, 0.4, 10, hex('#2b2b2b'));
-    G.frustum(0, 18.4, 0, 2.2, 0.2, 1.6, 10, hex('#b8402a'));
-  });
+  const rock = propLighthouse();
   g.add(rock);
   // the lantern room: glows at night (brighter when he has oil)
   const lamp = new THREE.Mesh(
@@ -121,32 +104,14 @@ function plLighthouse(id) {
 }
 function plMarketMesh() {
   const g = new THREE.Group();
-  const cols = ['#c0392b', '#e0a83a', '#2f7a8a', '#7a4a8a', '#3f8a4c', '#d86a2a'];
-  const m = seaMesh(G => {
-    // boats and rafts lashed in a ring, awnings in every colour, a tall pole with flags in the middle
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * TAU,
-        x = Math.cos(a) * 12,
-        z = Math.sin(a) * 12,
-        rot = -a;
-      G.box(x, -0.3, z, 3.2, 1.0, 8, hex(i % 2 ? '#6a4a32' : '#7a5a3a'), rot);
-      G.box(x, 2.0, z, 3.4, 0.15, 4, hex(cols[i % cols.length]), rot);
-      G.box(x + Math.cos(a) * 1.4, 1.0, z + Math.sin(a) * 1.4, 0.12, 2, 0.12, hex('#3a2a20'), rot);
-      G.box(x - Math.cos(a) * 1.4, 1.0, z - Math.sin(a) * 1.4, 0.12, 2, 0.12, hex('#3a2a20'), rot);
-      G.box(x * 0.55, -0.15, z * 0.55, 3, 0.35, 3, hex('#8a6a48'), rot); // a raft between
-      G.box(x * 0.55, 0.45, z * 0.55, 0.9, 0.9, 0.9, hex('#a8743e'), rot + 0.4); // crates
-    }
-    G.box(0, -0.1, 0, 9, 0.4, 9, hex('#8a6a48'), 0.3);
-    G.frustum(0, 0, 0, 0.18, 0.12, 13, 6, hex('#3a2a20'));
-    for (let k = 0; k < 6; k++) G.box(0.9, 11.6 - k * 1.1, 0, 1.8, 0.7, 0.04, hex(cols[k]), 0);
-  });
+  const m = propMarket();
   g.add(m);
   // lanterns strung round it, lit at night
   const lan = new THREE.Group();
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * TAU,
       q = new THREE.Mesh(
-        new THREE.SphereGeometry(0.35, 6, 4),
+        new THREE.CylinderGeometry(0.2, 0.3, 0.55, 6),
         new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.3 })
       );
     q.position.set(Math.cos(a) * 9, 3.2 + 0.4 * Math.sin(i * 1.7), Math.sin(a) * 9);

@@ -26,25 +26,13 @@ const SEV_KINDS = {
     spawn() {
       const p = openWater(150, 260, B.h + Math.PI, 1.6);
       if (!p) return null;
-      const m = seaMesh(G => {
-        const W = hex('#5a4030'),
-          D = hex('#3e2c20');
-        G.box(0, -0.6, 0, 2.6, 1.6, 7, W, 0);
-        G.box(0, 0.3, 1.5, 2.4, 0.25, 3.6, D, 0);
-        G.frustum(0, 0, 0.8, 0.14, 0.11, 5.5, 6, D);
-        G.box(0.2, 3.4, 0.8, 3.6, 0.08, 0.08, D, 0);
-        for (let k = 0; k < 3; k++) G.box(-1 + k, 0.1, -2.6 + k * 0.4, 0.6, 0.5, 0.6, hex('#7a5a3a'), k);
-      });
-      m.rotation.set(0.25, Math.random() * TAU, 0.55);
+      const m = propWreck();
+      m.rotation.set(0.12, Math.random() * TAU, 0.34);
       SEV.g.add(m);
       // planks and a barrel adrift round her
       const deb = [];
       for (let k = 0; k < 5; k++) {
-        const q = seaMesh(G =>
-          k === 4
-            ? G.frustum(0, -0.4, 0, 0.45, 0.45, 0.9, 8, hex('#7a5a3a'))
-            : G.box(0, 0, 0, 0.5, 0.18, 2.4 + Math.random(), hex(k % 2 ? '#5a4030' : '#6e5038'), 0)
-        );
+        const q = k === 4 ? propBarrel(1) : propPlank(k);
         SEV.g.add(q);
         const a = Math.random() * TAU,
           r = 6 + Math.random() * 9;
@@ -53,7 +41,7 @@ const SEV_KINDS = {
       return { m, deb, x: p.x, z: p.z, life: 260, prog: 0 };
     },
     tick(S, dt) {
-      S.m.position.set(S.x, seaY(S.x, S.z) - 0.9, S.z);
+      S.m.position.set(S.x, seaY(S.x, S.z) - 0.3, S.z);
       for (const q of S.deb || []) {
         const x = S.x + q.ox + Math.sin(time * 0.1 + q.r) * 2,
           z = S.z + q.oz;
@@ -141,18 +129,7 @@ const SEV_KINDS = {
         x = B.x + Math.sin(a) * 60,
         z = B.z + Math.cos(a) * 60;
       if (groundH(x, z) > -4) return null;
-      const m = seaMesh(G => {
-        const H = hex('#6a3a2a');
-        G.box(0, -0.2, 0, 1.9, 1.0, 6, H, 0);
-        G.box(0, 0.35, 0, 2.0, 0.12, 6.1, hex('#d8c08a'), 0);
-        G.frustum(0, 0.3, 0.6, 0.1, 0.08, 7, 6, hex('#4a3020'));
-      });
-      const sail = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.6, 5.4),
-        toon(0xb0563a, { side: THREE.DoubleSide })
-      );
-      sail.position.set(0, 4.2, 0.2);
-      m.add(sail);
+      const m = propBoat('sloop', '#7a3f2c', 0xc06a45, { pen: '#d9a640' });
       SEV.g.add(m);
       say(
         '',
@@ -294,11 +271,7 @@ const SEV_KINDS = {
       if (!unseen.length) return null;
       const p = openWater(160, 240, B.h + Math.PI, 1.2);
       if (!p) return null;
-      const m = seaMesh(G => {
-        G.frustum(0, -0.5, 0, 0.9, 0.5, 1.4, 8, hex('#c0392b'));
-        G.frustum(0, 0.9, 0, 0.12, 0.12, 1.6, 5, hex('#3a2a20'));
-        G.frustum(0, 2.2, 0, 0.45, 0.2, 0.6, 8, hex('#c9a040'));
-      });
+      const m = prop(8, K => pBuoy(K, { col: PROP_C.red, top: 'bell' }));
       SEV.g.add(m);
       const T = unseen.sort(
         (a, b) => Math.hypot(a.o.x - p.x, a.o.z - p.z) - Math.hypot(b.o.x - p.x, b.o.z - p.z)

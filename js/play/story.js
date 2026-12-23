@@ -117,11 +117,7 @@ function pipArt(s, w) {
   );
 }
 function bottleMake() {
-  const m = seaMesh(G => {
-    G.frustum(0, 0, 0, 0.16, 0.16, 0.5, 6, hex('#5fa27a'));
-    G.frustum(0, 0.5, 0, 0.16, 0.07, 0.18, 6, hex('#5fa27a'));
-    G.frustum(0, 0.68, 0, 0.07, 0.07, 0.12, 6, hex('#b88a56'));
-  });
+  const m = propBottle(0.62);
   const glint = new THREE.Mesh(
     new THREE.PlaneGeometry(1.4, 1.4),
     new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.5, depthWrite: false })

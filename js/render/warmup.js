@@ -33,7 +33,7 @@ function shaderWarm() {
   // things that are only built the first time they're needed: build them now, hidden
   try {
     if (typeof COG !== 'undefined' && !COG.g && typeof mkRival === 'function') {
-      const r = mkRival(0x6a3a24, 0xe9dcc0);
+      const r = mkRival(0x6a3a24, 0xe9dcc0, 'cog');
       COG.g = r.g;
       COG.rig = r.rig;
       COG.g.scale.setScalar(1.9);

@@ -30,195 +30,251 @@ function wPart(g, geo, mat, x, y, z, rx, ry, rz) {
 }
 const wGlow = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op || 0.9 });
 // each returns { g, solid: [[dx, dz, radius]...] }
+// (stone, bone and ice from boat/prop-kit.js: one mesh each, what glows or swings apart from it)
 function wonHand() {
-  const g = new THREE.Group(),
-    S = wm(0x9a9284),
-    M = wm(0x6f7d4f);
-  wPart(g, new THREE.BoxGeometry(16, 6, 14), S, 0, 1, 0, 0.1, 0, 0.05);
-  wPart(g, new THREE.BoxGeometry(16.5, 1.2, 14.5), M, 0, 3.6, 0, 0.1, 0, 0.05);
-  [-6, -2, 2, 6].forEach((x, i) =>
-    wPart(
-      g,
-      new THREE.CylinderGeometry(1.5, 1.9, 16 + (i === 1 || i === 2 ? 5 : 0), 7),
-      S,
-      x,
-      11 + (i === 1 || i === 2 ? 2.5 : 0),
-      -4,
-      -0.12,
-      0,
-      x * 0.012
-    )
-  );
-  wPart(g, new THREE.CylinderGeometry(1.7, 2.2, 12, 7), S, 9, 6, 4, 0, 0, -0.7);
-  wPart(g, new THREE.CylinderGeometry(2.6, 3.4, 10, 8), S, 0, -2, 9, 0.5, 0, 0); // the wrist, going under
+  const g = new THREE.Group();
+  g.add(prop(101, (K, C) => {
+    const S = '#a39a8a', D = '#857d70', L = '#bdb4a3';
+    // the wrist and the palm, rising out of the sea; the fingers half closed, as if he had just let go of something
+    K.beam([[0, -7, 8], [0, -2, 6.5], [0, 2.5, 3.5]], [6.2, 4.2], 9, D, [1, 0, 0]);
+    K.skin([[1, 7.0, 4.4, 2.6], [4, 8.6, 4.6, 1.2], [8, 9.2, 4.2, -0.6], [11.5, 8.6, 3.4, -1.8]].map(q => [...Array(10)].map((_, k) => {
+      const a = ((k + 0.5) / 10) * TAU, c = Math.cos(a), n = Math.sin(a);
+      return [Math.sign(n) * Math.pow(Math.abs(n), 0.75) * q[1] * (0.97 + 0.06 * K.rnd()), q[0] + (K.rnd() - 0.5) * 0.4, q[3] + Math.sign(c) * Math.pow(Math.abs(c), 0.8) * q[2]];
+    })), (r, k) => ((r + k) % 3 ? S : L));
+    [[-6.6, 13, 0.2], [-2.3, 17, 0.06], [2.2, 16, -0.05], [6.4, 12.5, -0.2]].forEach(([x, l, sp], f) => {
+      const b = 11, P = [[x, b - 1.5, -1.6], [x - sp * 3, b + l * 0.36, -2.6], [x - sp * 6, b + l * 0.68, -1.2], [x - sp * 7, b + l * 0.86, 1.8], [x - sp * 7, b + l * 0.84, 4.2]];
+      if (f === 3) P.splice(3, 2); // (the little finger has broken off)
+      for (let q = 0; q < P.length - 1; q++) {
+        const r = 2.05 - 0.24 * q;
+        K.beam([P[q], P[q + 1]], u => r * (1.04 - 0.1 * u), 8, q % 2 ? L : S);
+        K.turned([[-0.5, r * 0.8], [0, r * 1.12], [0.5, r * 0.8]], 8, P[q + 1][0], P[q + 1][1], P[q + 1][2], D);
+      }
+      if (f !== 3) K.block(1.9, 1.5, 0.4, P[P.length - 1][0], P[P.length - 1][1] + 1.0, P[P.length - 1][2] - 0.3, L, 0, 0.3);
+    });
+    K.beam([[7.6, 5.5, 1.5], [11.4, 8.5, 2.4], [12.2, 12.4, 3.4]], u => 2.5 - 0.7 * u, 8, S);
+    K.turned([[-0.7, 1.7], [0, 2.35], [0.7, 1.7]], 8, 11.4, 8.5, 2.4, D);
+    // the king's ring, and the sea's own jewels
+    placed(K, { x: -2.35, y: 15.2, z: -2.3, rx: -0.12 }, () => {
+      K.turned([[-0.5, 2.2], [-0.45, 2.5], [0.45, 2.5], [0.5, 2.2]], 10, 0, 0, 0, C.gold);
+      K.block(1.7, 1.7, 1.1, 0, 0, -2.7, C.redD, 0, 0.45);
+    });
+    for (const [x, y, z, r] of [[-7.5, 6, 3.4, 1.8], [4, 11.6, 0.6, 2.2], [8.2, 3.5, 3.6, 1.6], [-3, 11.8, -0.6, 1.7], [1, 6, 5.2, 1.9]]) K.turned([[-0.4, r], [0.3, r * 0.85], [0.7, r * 0.25]], 7, x, y, z, C.moss);
+    for (let q = 0; q < 9; q++) {
+      const a = (q / 9) * TAU, x = Math.sin(a) * 7.8, z = 2 + Math.cos(a) * 5.6;
+      K.quad([x - 0.5, 4.6, z], [x + 0.5, 4.6, z], [x + 0.7, 1.2, z * 1.1], [x - 0.2, 0.2, z * 1.1], q % 2 ? '#4f5f2c' : '#667536');
+    }
+  }));
   return { g, solid: [[0, 0, 11]] };
 }
 function wonSpire() {
   const g = new THREE.Group(),
-    S = wm(0x4a4256),
     T = new THREE.Group();
-  wPart(T, new THREE.CylinderGeometry(4, 6.5, 44, 8), S, 0, 18, 0);
-  wPart(T, new THREE.ConeGeometry(7.5, 14, 8), wm(0x2f2238), 0, 47, 0);
-  for (let k = 0; k < 4; k++)
-    wPart(
-      T,
-      new THREE.BoxGeometry(1.4, 2.6, 0.4),
-      wGlow(0x8dff9a),
-      Math.sin(k * 1.6) * 4.6,
-      12 + k * 8,
-      Math.cos(k * 1.6) * 4.6,
-      0,
-      k * 1.6,
-      0
-    );
-  T.rotation.z = 0.22;
+  T.add(prop(102, (K, C) => {
+    const A = '#5d5270', D = '#473e58', L = '#766a8c', R = '#8a3f5a', R2 = '#a14e68';
+    // the tower: courses of big stones, a waist, a crooked upper floor on brackets
+    const cs = [[-6, 6.8], [2, 6.0], [9, 5.2], [17, 4.6], [26, 4.2], [32, 4.4]];
+    for (let q = 0; q < cs.length - 1; q++) {
+      const m = 2, P = [...Array(m + 1)].map((_, i) => [cs[q][0] + ((cs[q + 1][0] - cs[q][0]) * i) / m, cs[q][1] + ((cs[q + 1][1] - cs[q][1]) * i) / m]);
+      K.skin(P.map((p, i) => [...Array(10)].map((_, k) => { const a = (k / 10) * TAU, r = p[1] * (1 + (K.rnd() - 0.5) * 0.05); return [Math.sin(a) * r, p[0], Math.cos(a) * r]; })), (i, k) => ((i + k + q) % 4 === 0 ? L : (i + k) % 2 ? A : D));
+      K.turned([[cs[q + 1][0] - 0.4, cs[q + 1][1] + 0.1], [cs[q + 1][0] - 0.3, cs[q + 1][1] + 0.5], [cs[q + 1][0] + 0.3, cs[q + 1][1] + 0.5], [cs[q + 1][0] + 0.4, cs[q + 1][1]]], 10, 0, 0, 0, D);
+    }
+    for (let q = 0; q < 8; q++) placed(K, { ry: (q / 8) * TAU }, () => K.beam([[0, 30, 4.2], [0, 32.6, 6.4]], [0.35, 0.35], 4, C.dark, [1, 0, 0]));
+    K.turned([[32.6, 6.5], [32.9, 6.8], [38.6, 6.3], [38.9, 6.6]], 8, 0, 0, 0, '#c9b795');
+    for (let q = 0; q < 8; q++) placed(K, { ry: ((q + 0.5) / 8) * TAU }, () => K.block(0.5, 6.2, 0.4, 0, 35.7, 6.55, C.dark, 0, 0.1));
+    // the hat of a roof, bent over at the top
+    const roof = [[0, 38.4, 0, 8.4], [0.2, 41, 0, 6.2], [0.9, 45, 0.3, 4.1], [2.4, 49.5, 0.6, 2.4], [5.0, 53, 0.6, 1.2], [7.6, 53.6, 0.3, 0.2]];
+    K.skin(roof.map(q => [...Array(8)].map((_, k) => [q[0] + Math.sin((k / 8) * TAU) * q[3], q[1] - (q[0] > 2 ? Math.sin((k / 8) * TAU) * q[3] * 0.5 : 0), q[2] + Math.cos((k / 8) * TAU) * q[3]])), (i, k) => ((i + k) % 2 ? R : R2));
+    // a second, tiny tower grown out of its side, and stairs that go nowhere
+    placed(K, { x: 6.2, y: 20 }, () => {
+      K.turned([[-4, 0.3], [-1, 2.0], [4, 1.9], [4.2, 2.4]], 8, 0, 0, 0, L);
+      K.turned([[4.1, 2.7], [6, 1.6], [9.4, 0.1]], 8, 0, 0, 0, R);
+    });
+    for (let q = 0; q < 16; q++) placed(K, { ry: -q * 0.3 }, () => K.block(1.3, 0.4, 2.0, 0, 1.2 + q * 0.75, 6.6 - q * 0.09, q % 2 ? L : A, 0, 0.1));
+    for (let q = 0; q < 7; q++) placed(K, { ry: q * 0.95 + 0.3 }, () => K.beam([[0, -1, 6.6], [0.8, 7 + q, 5.9], [0, 12 + 1.6 * q, 5.2]], u => 0.3 * (1 - 0.7 * u), 5, '#4f6a3a'));
+  }));
+  // the lit windows
+  for (let k = 0; k < 4; k++) wPart(T, new THREE.BoxGeometry(1.5, 2.8, 0.5), wGlow(0x8dff9a), Math.sin(k * 1.6) * (5.3 - k * 0.35), 11 + k * 6.2, Math.cos(k * 1.6) * (5.3 - k * 0.35), 0, k * 1.6, 0);
+  for (let k = 0; k < 4; k++) wPart(T, new THREE.BoxGeometry(1.8, 2.4, 0.5), wGlow(0x8dff9a), Math.sin(k * 1.571 + 0.0) * 6.2, 35.7, Math.cos(k * 1.571) * 6.2, 0, k * 1.571, 0);
+  T.rotation.z = 0.17;
   g.add(T);
-  wPart(g, new THREE.CylinderGeometry(10, 12, 5, 8), wm(0x3c3a40), 0, -1.5, 0);
+  g.add(prop(112, (K, C) => {
+    pRock(K, 0, 0, [[-5, 13], [0.6, 11.4], [2.4, 9.2], [3.2, 6]], 10, 0.24, (i, k) => (i === 0 ? '#2b2933' : i === 2 ? '#5d6e3c' : k % 2 ? '#4d4858' : '#5b5568'), { jy: 0.8 });
+    // a dead tree with lanterns, on the shore
+    K.beam([[8.6, 1, 3], [9, 4.6, 3.3], [10.4, 7.6, 3]], u => 0.6 - 0.35 * u, 6, C.dark);
+    for (const [x, y, z] of [[11.8, 6.6, 4.6], [8.2, 8.4, 2], [11.6, 8.6, 1.6]]) {
+      K.beam([[9.6, 6, 3.2], [x, y, z]], u => 0.24 - 0.16 * u, 5, C.dark);
+      shipLamp(K, x, y - 0.75, z, 2.4, '#b6ffbe');
+    }
+  }));
   return { g, solid: [[0, 0, 10]], glow: T.children.filter(c => c.material.type === 'MeshBasicMaterial') };
 }
 function wonBell() {
-  const g = new THREE.Group(),
-    S = wm(0x8c8576);
-  wPart(g, new THREE.BoxGeometry(14, 30, 14), S, 0, 8, 0);
-  for (const [x, z, ry] of [
-    [0, 7.1, 0],
-    [0, -7.1, 0],
-    [7.1, 0, Math.PI / 2],
-    [-7.1, 0, Math.PI / 2]
-  ])
-    wPart(g, new THREE.BoxGeometry(6, 9, 0.4), wm(0x1d2230), x, 17, z, 0, ry, 0);
-  wPart(g, new THREE.ConeGeometry(10.5, 10, 4), wm(0x4f6a66), 0, 28, 0, 0, Math.PI / 4, 0);
-  const bell = wPart(g, new THREE.CylinderGeometry(1.6, 3.4, 5, 10), wm(0xb08a3a), 0, 16.5, 0);
+  const g = new THREE.Group();
+  g.add(prop(103, (K, C) => {
+    const A = '#a0978a', D = '#7f776b', L = '#bab1a2';
+    // a church tower up to its shoulders in the sea: big blocks at the corners, plain wall between, arches for the bell
+    K.block(13, 24, 13, 0, 0, 0, A, 0, 0.3);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let q = 0; q < 11; q++) K.block(q % 2 ? 3.2 : 2.3, 2.1, q % 2 ? 2.3 : 3.2, sx * 6.1, -9 + q * 2.15, sz * 6.1, q < 5 ? D : q % 3 ? L : A, 0, 0.18);
+    K.block(15.4, 1.1, 15.4, 0, 12.4, 0, L, 0, 0.25);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.block(3.4, 10, 3.4, sx * 5.1, 17.8, sz * 5.1, A, 0, 0.3);
+    for (let q = 0; q < 4; q++) placed(K, { ry: (q * Math.PI) / 2 }, () => {
+      for (const s of [-1, 1]) K.beam([[s * 3.4, 19.6, 5.3], [s * 2.3, 21.9, 5.3], [0, 23.0, 5.3]], [0.75, 1.3], 4, L, [0, 0, 1]);
+      K.block(7, 1.4, 2.9, 0, 23.6, 5.2, A, 0, 0.2);
+      K.block(2.4, 4.4, 0.5, 0, 6.6, 6.5, C.slate, 0, 0.2);
+      for (const s of [-1, 1]) K.block(0.7, 5.2, 0.9, s * 1.5, 6.6, 6.6, L, 0, 0.15);
+      K.block(1.4, 0.5, 1.1, 0, 14.0, 6.4, D, 0, 0.1);
+    });
+    K.block(15.8, 1.2, 15.8, 0, 24.7, 0, L, 0, 0.3);
+    // the roof: slates gone at one corner, a crooked cross
+    for (let q = 0; q < 4; q++) placed(K, { ry: (q * Math.PI) / 2 }, () => {
+      for (let v = 0; v < 5; v++) {
+        const w = u => 8.3 * (1 - u / 5.4), y0 = 25.2 + v * 2.5, y1 = y0 + 2.7;
+        if (q === 1 && v === 1) continue;
+        K.quad([-w(v), y0, w(v)], [w(v), y0, w(v)], [w(v + 1), y1, w(v + 1)], [-w(v + 1), y1, w(v + 1)], (v + q) % 2 ? '#5b7f7a' : '#4d6d6a');
+        K.quad([-w(v), y0, w(v)], [w(v), y0, w(v)], [w(v), y0 - 0.45, w(v) - 0.2], [-w(v), y0 - 0.45, w(v) - 0.2], '#3f5a58');
+      }
+      if (q === 1) for (const x of [-4, -1.2, 1.8, 4.4]) K.beam([[x, 27.2, 6.9], [x * 0.78, 30.6, 5.2]], [0.24, 0.24], 4, C.dark);
+    });
+    placed(K, { y: 38, rz: 0.14 }, () => {
+      K.block(0.5, 4.4, 0.5, 0, 1.6, 0, C.gold, 0, 0.1);
+      K.block(2.4, 0.5, 0.5, 0, 2.5, 0, C.gold, 0, 0.1);
+    });
+    // weed to the tide line, and the top of the nave roof showing behind
+    for (let q = 0; q < 16; q++) placed(K, { ry: Math.floor(q / 4) * 1.5708 }, () => {
+      const x = -5 + (q % 4) * 3.3;
+      K.quad([x - 0.8, 2.6 + K.rnd(), 6.75], [x + 0.8, 2.4 + K.rnd(), 6.75], [x + 0.6, -0.6, 7.3], [x - 0.6, -0.8, 7.3], q % 2 ? '#51612f' : '#6b7a3a');
+    });
+    for (let q = 0; q < 6; q++) for (const s of [-1, 1]) if (q !== 3 || s > 0) K.quad([0, 1.9, -7.4 - q * 2.5], [0, 1.9, -9.7 - q * 2.5], [s * 5, -2, -9.7 - q * 2.5], [s * 5, -2, -7.4 - q * 2.5], (q + s) % 2 ? '#5b7f7a' : '#48655f');
+  }));
+  const bell = new THREE.Group(),
+    b = propBell();
+  b.scale.setScalar(3.1);
+  b.position.y = 3.2;
+  bell.add(b);
+  bell.position.set(0, 17.6, 0);
+  g.add(bell);
   return { g, solid: [[0, 0, 10.5]], bell };
 }
 function wonGalleon() {
   const g = new THREE.Group(),
-    H = wm(0x24201f),
-    W = new THREE.Group();
-  wPart(W, new THREE.BoxGeometry(14, 11, 54), H, 0, 0, 0);
-  wPart(W, new THREE.BoxGeometry(14.5, 6, 12), H, 0, 7, 20);
-  for (const z of [-14, 2, 16])
-    wPart(
-      W,
-      new THREE.CylinderGeometry(0.6, 0.8, 30 - Math.abs(z) * 0.4, 6),
-      wm(0x3a2e28),
-      0,
-      18,
-      z,
-      0.12,
-      0,
-      0
-    );
-  wPart(
-    W,
-    new THREE.PlaneGeometry(12, 9),
-    new THREE.MeshToonMaterial({
-      color: 0x4a4440,
-      side: THREE.DoubleSide,
-      gradientMap: FK.mat().gradientMap
-    }),
-    0.6,
-    22,
-    2,
-    0,
-    Math.PI / 2,
-    0.3
-  );
-  W.rotation.set(0.12, 0.6, 0.32);
-  W.position.y = -1.5;
-  g.add(W);
-  const lamp = wPart(g, new THREE.SphereGeometry(0.8, 8, 6), wGlow(0x9fd3c7, 0.7), 0, 9, 24);
-  return {
-    g,
-    solid: [
-      [0, 0, 13],
-      [8, 17, 9],
-      [-8, -17, 9]
-    ],
-    glow: [lamp]
-  };
+    W = galleonShip(); // (the same black ship you meet later, boat/ship-build.js: here she lies on the rocks, bigger, because you see her from far off)
+  W.scale.setScalar(2.2);
+  // (from far off a black outline is all there is to see of her)
+  const F = prop(5, K => farBoat(K, { L: 20, b: 3.6, hull: '#2c282b', deckC: '#3a322e', masts: [[0, -5, 17, 0.3], [0, 1, 19, 0.32], [0, 6.5, 14, 0.26]], sails: [-5, 1, 6.5].flatMap((z, q) => [[[-3.4, 14 - q, z - 0.5], [3.4, 14 - q, z - 0.5], [4, 9, z - 1], [-3.2, 9.6, z - 1], '#38332f'], [[-4, 8.4, z - 0.5], [4, 8.4, z - 0.5], [4.2, 4.6, z - 1], [-3.8, 5.2, z - 1], '#332e2b']]) }));
+  F.scale.setScalar(2.2);
+  const Q = propLOD(W, F, 420);
+  Q.rotation.set(0.12, 0.6, 0.32);
+  Q.position.y = -2.5;
+  g.add(Q);
+  g.add(prop(104, K => {
+    for (const [x, z, s] of [[10, 14, 5], [-9, -12, 4.4], [-12, 6, 3.6], [6, -16, 3.4]]) placed(K, { x, z }, () => propRockInto(K, s, true));
+  }));
+  const lamp = wPart(g, new THREE.CylinderGeometry(0.6, 0.8, 1.7, 6), wGlow(0x9fd3c7, 0.7), 0, 9, 24);
+  return { g, solid: [[0, 0, 13], [8, 17, 9], [-8, -17, 9]], glow: [lamp] };
 }
 function wonArch() {
-  const g = new THREE.Group(),
-    S = wm(0x3a3330);
-  wPart(g, new THREE.CylinderGeometry(5, 7, 30, 7), S, -14, 12, 0, 0, 0, 0.12);
-  wPart(g, new THREE.CylinderGeometry(5, 7, 30, 7), S, 14, 12, 0, 0, 0, -0.12);
-  wPart(g, new THREE.BoxGeometry(38, 7, 11), S, 0, 28, 0);
+  const g = new THREE.Group();
+  g.add(prop(105, K => {
+    const A = '#4a403c', D = '#352d2b', L = '#5f534d', H = '#7a4a38';
+    const col = (i, k) => (i === 0 ? D : (i * 2 + k) % 5 === 0 ? H : (i + k) % 3 ? A : L);
+    for (const s of [-1, 1]) {
+      pRock(K, s * 15, 0, [[-6, 9], [1, 7.6], [6, 6.0, -s * 0.4], [12, 5.2, -s * 1.0], [18, 5.0, -s * 1.8], [24, 5.6, -s * 2.8], [29, 6.4, -s * 4.0]], 8, 0.24, col, { jy: 1.0 });
+      pRock(K, s * 21, 4 * s, [[-5, 4.6], [1.5, 3.4], [6, 2.2], [8, 0.6]], 6, 0.35, col);
+      pRock(K, s * 13, -8, [[-5, 4], [2, 2.8], [4.4, 0.9]], 6, 0.35, col);
+    }
+    // the span: great wedges leaning on each other, thinnest in the middle
+    [[-13, 27.5, 4.4, 5.0, 0.3], [-8.2, 30.0, 4.0, 4.6, 0.2], [-3, 31.4, 3.4, 4.2, 0.07], [2.4, 31.5, 3.3, 4.2, -0.05], [7.6, 30.2, 3.9, 4.6, -0.18], [12.8, 27.6, 4.5, 5.0, -0.3]].forEach(([x, y, h, d, r], q) => placed(K, { x, y, rz: r }, () => K.block(5.9, h * 1.8, d * 2.1, 0, 0, 0, q % 2 ? A : L, 0, 1.0)));
+    for (const [x, y, h] of [[-9, 34.4, 4.5], [-2, 35.0, 6.5], [5.6, 34.6, 3.6], [11, 32.4, 5]]) pRock(K, x, 0.6, [[y - 2, 1.7], [y + h * 0.5, 1.0, 0.3], [y + h, 0.12, 0.6]], 5, 0.3, col, { jy: 0.2 });
+    for (const [x, l] of [[-6, 5], [-1.5, 3.4], [3.8, 6], [8, 3]]) K.beam([[x, 27.6, 0], [x + 0.2, 27.6 - l, 0.2]], u => 0.9 * (1 - u) + 0.05, 5, D);
+  }));
   const cr = [];
-  for (let k = 0; k < 6; k++)
-    cr.push(
-      wPart(
-        g,
-        new THREE.BoxGeometry(0.5, 7, 0.3),
-        wGlow(0xff7a2a),
-        (k < 3 ? -14 : 14) + (k % 3) * 1.6 - 1.6,
-        6 + k * 3,
-        5.8,
-        0,
-        0,
-        0.3
-      )
-    );
-  return {
-    g,
-    solid: [
-      [-14, 0, 7.5],
-      [14, 0, 7.5]
-    ],
-    glow: cr
-  };
+  for (let k = 0; k < 6; k++) {
+    const s = k < 3 ? -1 : 1, q = k % 3,
+      m = prop(130 + k, K => K.beam([[0, -3.4, 0], [0.7, -1.2, 0.1], [-0.4, 0.8, 0], [0.5, 3.4, -0.1]], u => 0.12 + 0.3 * Math.sin(Math.PI * u), 4, '#ffffff'));
+    cr.push(wPart(g, m.geometry, wGlow(0xff7a2a), s * (15 - q * 0.9) + (q - 1) * 2.6, 6 + q * 6.4, [6.4, 5.4, 5.2][q], 0, 0, s * 0.12));
+  }
+  return { g, solid: [[-14, 0, 7.5], [14, 0, 7.5]], glow: cr };
 }
 function wonRibs() {
-  const g = new THREE.Group(),
-    Bo = wm(0xe6dfcf);
-  for (let k = 0; k < 8; k++) {
-    const r = 12 - Math.abs(k - 3.5) * 1.3;
-    wPart(g, new THREE.TorusGeometry(r, 0.8, 5, 14, Math.PI), Bo, 0, -1, -28 + k * 7, 0, 0, 0);
-  }
-  wPart(g, new THREE.CylinderGeometry(1.2, 1.2, 56, 6), Bo, 0, 10, -4, Math.PI / 2, 0, 0);
-  wPart(g, new THREE.BoxGeometry(7, 5, 10), Bo, 0, 3, 26, -0.3, 0, 0); // the skull
-  return {
-    g,
-    solid: [
-      [0, -10, 7],
-      [0, 10, 7]
-    ]
-  };
+  const g = new THREE.Group();
+  g.add(prop(106, (K, C) => {
+    const spine = z => 11.6 - Math.pow((z + 6) / 26, 2) * 5;
+    for (let k = 0; k < 9; k++) {
+      const z = -30 + k * 6.4, r = 12.5 - Math.abs(k - 4) * 1.25, y = spine(z);
+      for (const s of [-1, 1]) {
+        const brk = (k === 2 && s > 0) || (k === 6 && s < 0);
+        const P = [[s * 0.8, y, z], [s * r * 0.62, y + 0.6, z + 0.4], [s * r, y * 0.52, z + 0.9], [s * r * 0.98, 0, z + 1.2], [s * r * 0.7, -4, z + 1.2]];
+        K.beam(brk ? P.slice(0, 3) : P, u => 1.15 - 0.42 * u, 6, k % 2 ? C.bone : '#d9cfb8', [0, 0, 1]);
+      }
+      // the backbone, one bone at a time
+      K.block(2.7, 2.2, 3.6, 0, y + 0.2, z, k % 2 ? C.bone : C.boneD, 0, 0.55);
+      K.beam([[0, y + 1, z], [0, y + 4.2 - Math.abs(k - 4) * 0.35, z + 1.4]], u => 0.8 - 0.55 * u, 5, C.bone);
+      if (k < 8) K.block(1.9, 1.5, 2.6, 0, (y + spine(z + 6.4)) / 2 + 0.1, z + 3.2, C.boneD, 0, 0.4);
+    }
+    // the skull, chin in the water: a long face, deep eyes, a row of teeth
+    placed(K, { y: 4.6, z: 31, rx: 0.12 }, () => {
+      K.skin([[-6, 3.0, 2.6, 0.6], [-3, 5.4, 4.6, 0.8], [1, 5.6, 4.6, 0.4], [5, 4.0, 3.0, -0.6], [10, 2.7, 1.9, -1.8], [12.4, 1.3, 0.9, -2.4]].map(q => [...Array(9)].map((_, k) => { const a = ((k + 0.5) / 9) * TAU; return [Math.sin(a) * q[1], q[3] + Math.cos(a) * q[2], q[0]]; })), (i, k) => ((i + k) % 3 ? C.bone : '#d9cfb8'));
+      for (const s of [-1, 1]) {
+        K.block(1.5, 2.3, 2.7, s * 4.7, 1.0, 1.6, '#3b3732', s * 0.25, 0.6);
+        K.beam([[s * 3.2, 3.6, -0.6], [s * 5.7, 2.9, 1.4], [s * 4.6, 1.2, 4.2]], [0.7, 0.7], 5, C.boneD);
+        K.beam([[s * 4.2, -2.2, -2], [s * 4.0, -4.6, 3], [s * 1.6, -4.2, 11]], u => 1.0 - 0.4 * u, 6, C.boneD);
+        for (let q = 0; q < 6; q++) K.beam([[s * (3.6 - q * 0.42), -2.2, 4 + q * 1.3], [s * (3.5 - q * 0.42), -3.7, 4.1 + q * 1.3]], u => 0.34 * (1 - u) + 0.04, 5, C.white);
+      }
+    });
+    // sand drifted against it, and grass on the sand
+    pRock(K, 0, 6, [[-3, 14], [0.2, 10.5], [1.2, 6], [1.6, 2]], 11, 0.2, '#e3d3a4', { jy: 0.3, sz: 1.7 });
+    for (let q = 0; q < 14; q++) {
+      const a = K.rnd() * TAU, r = K.rnd() * 6, x = Math.sin(a) * r, z = 6 + Math.cos(a) * r * 1.6;
+      for (const o of [-1, 0, 1]) K.tri([x + o * 0.3 - 0.12, 1.0, z], [x + o * 0.3 + 0.12, 1.0, z], [x + o * 0.75, 2.5, z + 0.3], '#93a35a');
+    }
+  }));
+  return { g, solid: [[0, -10, 7], [0, 10, 7]] };
 }
 function wonFrozen() {
-  const g = new THREE.Group(),
-    I = wm(0xd8ecf2),
-    ice = wPart(g, new THREE.IcosahedronGeometry(1, 1), I, 0, 4, 0);
-  ice.scale.set(22, 16, 16);
+  const g = new THREE.Group();
+  const ice = prop(107, (K, C) => {
+    const col = (i, k) => (i === 0 ? C.iceDD : (i + k) % 4 === 0 ? C.iceD : (i * 3 + k) % 5 === 0 ? '#cfe6ee' : C.ice);
+    pRock(K, -3, 0, [[-7, 17], [0.4, 19.5], [3, 17.4], [8, 14.6, -1], [13, 10.4, -2.4], [18, 6.0, -3], [23, 1.0, -2.6]], 10, 0.26, col, { jy: 1.4, sz: 0.86, tw: 0.2 });
+    pRock(K, 9, -9, [[-6, 9.5], [0.4, 9], [7, 6.4], [12, 3.2, 0.8], [15, 0.6, 1.2]], 8, 0.3, col, { jy: 1.0 });
+    pRock(K, 9, 15, [[-5, 6.5], [0.3, 6.2], [3.2, 4.4], [5, 1]], 8, 0.3, col, { jy: 0.6 });
+    pRock(K, 18, -2, [[-5, 5.5], [0.3, 5.2], [2, 3.8], [3.4, 0.9]], 7, 0.3, col, { jy: 0.4 });
+    pRock(K, 20, 10, [[-5, 5], [0.3, 4.6], [1.6, 3], [2.4, 0.8]], 7, 0.3, col, { jy: 0.4 });
+    for (let q = 0; q < 12; q++) {
+      const x = 2 + q * 1.05, l = 1.4 + K.rnd() * 2.6;
+      K.beam([[x, 9.4 - q * 0.42, 11 - q * 0.2], [x, 9.4 - q * 0.42 - l, 11.1 - q * 0.2]], u => 0.36 * (1 - u) + 0.02, 5, q % 2 ? C.iceD : C.ice);
+    }
+  });
+  g.add(ice);
   // the Wren herself (boat/ship-build.js), held in the side of it, bow up; big, because you see her from far off
   const W = wrenShip('ice');
   W.scale.setScalar(3);
   W.position.set(13, 5.5, 7);
   W.rotation.set(0.2, 0.45, -0.22);
   g.add(W);
-  for (const [x, y, z, r] of [[8, 3, 14, 6], [17, 1.5, -1, 5], [19, 0.5, 10, 4.5], [6, 6, -6, 9]]) wPart(g, new THREE.IcosahedronGeometry(r, 0), I, x, y, z, 0.3 * x, z, 0);
   return { g, solid: [[0, 0, 20]] };
 }
 function wonPillar() {
-  const g = new THREE.Group(),
-    S = wm(0x6d6a74);
-  wPart(g, new THREE.CylinderGeometry(4.5, 5.5, 52, 10), S, 0, 22, 0);
-  wPart(g, new THREE.BoxGeometry(12, 3, 12), S, 0, 49, 0, 0, 0.3, 0.12);
+  const g = new THREE.Group();
+  g.add(prop(108, (K, C) => {
+    const A = '#7f7b8a', D = '#5f5b6a', L = '#9c98a8';
+    // a fluted drum on drum, each a little out of line with the last
+    let y = -5;
+    for (let q = 0; q < 8; q++) {
+      const h = 6.6, r = 5.7 - q * 0.16, ox = (K.rnd() - 0.5) * 0.7, oz = (K.rnd() - 0.5) * 0.7, n = 16;
+      placed(K, { x: ox, z: oz, ry: K.rnd() }, () => K.skin([[y, 0.96], [y + 0.4, 1], [y + h - 0.4, 0.98], [y + h, 0.94]].map(p => [...Array(n)].map((_, k) => { const a = (k / n) * TAU, rr = r * p[1] * (k % 2 ? 0.9 : 1.03); return [Math.sin(a) * rr, p[0], Math.cos(a) * rr]; })), (i, k) => (k % 4 === q % 4 ? L : k % 2 ? D : A)));
+      y += h;
+    }
+    placed(K, { y, rz: 0.1 }, () => {
+      K.turned([[0, 4.6], [1.6, 6.4], [2.2, 6.6]], 16, 0, 0, 0, L);
+      K.block(14, 2.2, 14, 0, 3.2, 0, A, 0.3, 0.35);
+      for (const [x, z] of [[-1, -1], [1, 1], [1, -1]]) placed(K, { ry: 0.3 }, () => K.turned([[1.0, 0.9], [1.9, 1.7], [2.8, 0.9]], 8, x * 5.9, 0, z * 5.9, D));
+      K.block(6, 1.6, 9, -2.5, 5.0, 0.5, D, 0.5, 0.4);
+    });
+    pRock(K, 0, 0, [[-6, 10.5], [0.3, 9], [1.6, 7.6], [2.2, 6]], 10, 0.24, (i, k) => (i === 0 ? '#343140' : k % 2 ? D : A), { jy: 0.6 });
+    for (const [x, z, r] of [[11, 4, 0.5], [-9, -8, 1.2], [-10, 6, 2.2]]) placed(K, { x, z, y: 0.4, ry: r, rz: 1.45 }, () => K.skin([[-3, 1], [3, 0.97]].map(p => [...Array(12)].map((_, k) => { const a = (k / 12) * TAU, rr = 3.4 * p[1] * (k % 2 ? 0.9 : 1.03); return [Math.sin(a) * rr, p[0], Math.cos(a) * rr]; })), (i, k) => (k % 2 ? D : A)));
+  }));
   const rings = [];
-  for (let k = 0; k < 3; k++)
-    rings.push(
-      wPart(
-        g,
-        new THREE.TorusGeometry(6.5 + k, 0.25, 4, 24),
-        wGlow(0x9fc8ff, 0.6),
-        0,
-        12 + k * 13,
-        0,
-        Math.PI / 2,
-        0,
-        0
-      )
-    );
+  for (let k = 0; k < 3; k++) rings.push(wPart(g, new THREE.TorusGeometry(7.6 + k, 0.28, 4, 20), wGlow(0x9fc8ff, 0.6), 0, 12 + k * 13, 0, Math.PI / 2, 0, 0));
   return { g, solid: [[0, 0, 7]], glow: rings };
 }
 

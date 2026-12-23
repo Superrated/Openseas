@@ -13,12 +13,7 @@ function lootSpawn(x, z, own) {
   if (!LOOT.m) LOOT.m = toon(0x7a5232);
   for (let k = 0; k < (own ? own.length : 4); k++) {
     const g = new THREE.Group();
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.2, 10), LOOT.m);
-    b.rotation.z = Math.PI / 2;
-    g.add(b);
-    const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.57, 0.06, 4, 14), toon(0x2a2a2a));
-    hoop.rotation.y = Math.PI / 2;
-    g.add(hoop);
+    g.add(propBarrel(1));
     const a = (k / (own ? own.length : 4)) * TAU + Math.random();
     const rr = (own ? 13 : 5) + k * 3,
       lx = x + Math.cos(a) * rr,

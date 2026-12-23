@@ -231,22 +231,10 @@ function encStart(k) {
         const x = p.x + Math.cos(a) * d,
           z = p.z + Math.sin(a) * d;
         if (!waterOK(x, z)) continue;
-        const G = new Geo(),
-          bar = Math.random() < 0.4;
-        if (bar) {
-          G.frustum(0, -0.5, 0, 0.5, 0.5, 1.1, 9, hex('#8a5a32'));
-          G.frustum(0, -0.3, 0, 0.53, 0.53, 0.08, 9, hex('#2a2626'));
-          G.frustum(0, 0.35, 0, 0.53, 0.53, 0.08, 9, hex('#2a2626'));
-        } else {
-          G.box(0, -0.45, 0, 1.1, 0.9, 1.1, hex('#a8743e'));
-          G.box(0, 0.46, 0, 1.0, 0.05, 1.0, hex('#c8945e'));
-        }
-        G.frustum(0, 0.45, 0, 0.04, 0.04, 1.6, 4, hex('#3a3632'));
-        G.frustum(0, 2.0, 0, 0.22, 0, 0.35, 6, hex('#e8792b'));
-        // one strongbox among them: a gold band round it, worth the most
-        const box = !E.items.some(q => q.box) && !bar;
-        if (box) G.box(0, 0, 0, 1.16, 0.22, 1.16, hex('#e0b341'));
-        const m = G.mesh();
+        const bar = Math.random() < 0.4,
+          // one strongbox among them: gold bands round it, worth the most
+          box = !E.items.some(q => q.box) && !bar,
+          m = propCargo(i, bar ? 'barrel' : box ? 'strong' : 'crate');
         ENC.g.add(m);
         E.items.push({ m, x, z, r: Math.random() * TAU, live: true, box });
       }
@@ -300,13 +288,7 @@ function encStart(k) {
     const p = spotFrom(55, 0.6, B.h);
     if (!p) ok = false;
     else {
-      const G = new Geo();
-      G.frustum(0, -0.5, 0, 0.32, 0.32, 0.9, 9, hex('#4f8a5a'));
-      G.frustum(0, 0.4, 0, 0.32, 0.12, 0.3, 9, hex('#4f8a5a'));
-      G.frustum(0, 0.7, 0, 0.12, 0.12, 0.25, 8, hex('#4f8a5a'));
-      G.frustum(0, 0.95, 0, 0.11, 0.1, 0.18, 8, hex('#a8743e'));
-      G.frustum(0, -0.3, 0, 0.2, 0.2, 0.65, 8, hex('#efe3c0'));
-      const m = G.mesh();
+      const m = propBottle(1);
       ENC.g.add(m);
       const gl = new THREE.Mesh(
         new THREE.RingGeometry(1.6, 2, 24).rotateX(-Math.PI / 2),
@@ -381,35 +363,20 @@ function encEnd(win, text, reward) {
 }
 const fmtS = t => Math.max(0, Math.ceil(t)) + ' s';
 // a kraken arm: a curling chain of segments with pale suckers, rising out of the sea and slamming down
+const KRJ = []; // (the joints are cut once; every arm shares them)
 function krakenArm(x, z, face) {
   const g = new THREE.Group(),
-    segs = [],
-    M1 = KRM.skin,
-    M2 = KRM.sucker,
-    M3 = KRM.belly;
+    segs = [];
   let parent = g;
   for (let i = 0; i < 13; i++) {
-    const r0 = 1.25 * (1 - i / 13) + 0.1,
-      len = 1.15;
-    const sg = new THREE.Group();
+    const len = 1.15,
+      R = k => 1.3 * (1 - k / 13) + 0.1,
+      sg = new THREE.Group();
     sg.position.y = i ? len : 0;
     parent.add(sg);
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.9, r0, len, 9), M1);
-    c.position.y = len / 2;
-    sg.add(c);
-    const b = new THREE.Mesh(
-      new THREE.CylinderGeometry(r0 * 0.55, r0 * 0.62, len * 1.02, 6, 1, false, -0.9, 1.8),
-      M3
-    );
-    b.position.set(0, len / 2, 0.02);
-    sg.add(b);
-    for (const yy of [0.3, 0.75]) {
-      const su = new THREE.Mesh(KRM.sg, M2);
-      su.scale.setScalar(r0 * 0.32);
-      su.position.set(0, len * yy, r0 * 0.78);
-      su.rotation.x = Math.PI / 2;
-      sg.add(su);
-    }
+    if (!KRJ[i]) (KRJ[i] = i === 12 ? propKrakenTip(R(12), len) : propKrakenJoint(i, R(i), R(i + 1), len)).geometry.userData.keep = true;
+    sg.add(new THREE.Mesh(KRJ[i].geometry, KRJ[i].material));
+    sg.children[0].userData.noPoly = true;
     segs.push(sg);
     parent = sg;
   }
@@ -418,41 +385,22 @@ function krakenArm(x, z, face) {
   ENC.g.add(g);
   return { g, segs, t: 0, x, z };
 }
-const KRM = {
-  skin: toon(0x3a1830),
-  sucker: toon(0xe2b2c2),
-  belly: toon(0x8a4a62),
-  sg: new THREE.TorusGeometry(1, 0.45, 5, 10),
-  eye: new THREE.MeshBasicMaterial({ color: 0xf2c23a }),
-  pupil: new THREE.MeshBasicMaterial({ color: 0x080406 })
-};
-// the kraken's head: a dark dome that surfaces now and then beside you, and one great eye that turns to look at you
+// the head: two eyes under a heavy brow; the lids close together
 function krakenHead() {
-  const g = new THREE.Group();
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(7, 9, 5, 0, TAU, 0, Math.PI / 2), KRM.skin);
-  dome.scale.set(1.25, 0.75, 1);
-  g.add(dome);
-  for (let k = 0; k < 9; k++) {
-    const w = new THREE.Mesh(new THREE.SphereGeometry(0.6 + Math.random() * 0.7, 6, 5), KRM.belly);
-    const a = Math.random() * TAU,
-      r = 2 + Math.random() * 5;
-    w.position.set(
-      Math.cos(a) * r * 1.2,
-      Math.sqrt(Math.max(0, 1 - (r / 7) ** 2)) * 5.2 * 0.75 - 0.2,
-      Math.sin(a) * r
-    );
-    g.add(w);
+  const g = new THREE.Group(),
+    eye = new THREE.Group(),
+    lid = new THREE.Group();
+  g.add(propKrakenHead());
+  for (const s of [-1, 1]) {
+    const e = propKrakenEye(),
+      l = propKrakenLid();
+    e.position.x = l.position.x = s * 3.1;
+    e.rotation.y = l.rotation.y = s * 0.24;
+    eye.add(e);
+    lid.add(l);
   }
-  const eye = new THREE.Group();
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(1.5, 9, 7), KRM.eye);
-  eye.add(ball);
-  const slit = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.2, 0.3), KRM.pupil);
-  slit.position.z = 1.35;
-  eye.add(slit);
-  const lid = new THREE.Mesh(new THREE.SphereGeometry(1.62, 9, 5, 0, TAU, 0, Math.PI * 0.42), KRM.skin);
-  lid.rotation.x = -0.5;
   eye.add(lid);
-  eye.position.set(0, 2.4, 6.1);
+  eye.position.set(0, 2.5, 5.5);
   g.add(eye);
   g.userData.eye = eye;
   g.userData.lid = lid;

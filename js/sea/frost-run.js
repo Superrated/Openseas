@@ -26,15 +26,10 @@ function frEnds() {
   return (FR.ends = [L[0], L[L.length - 1]]);
 }
 // ---------- icebergs ----------
-const BERG_MAT = new THREE.MeshToonMaterial({ color: 0xe4f2f7, gradientMap: FK.mat().gradientMap });
-const BERG_MAT2 = new THREE.MeshToonMaterial({ color: 0x9fd0dc, gradientMap: FK.mat().gradientMap });
 function bergMake() {
   const g = new THREE.Group(),
-    top = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 0), BERG_MAT),
-    foot = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.5, 7), BERG_MAT2);
-  top.position.y = 0.25;
-  foot.position.y = -0.1;
-  g.add(top, foot);
+    top = propBerg(1 + ((Math.random() * 1e6) | 0), 1, 1.25, Math.random() < 0.5);
+  g.add(top);
   g.userData.top = top;
   scene.add(g);
   return g;
@@ -51,7 +46,7 @@ function bergPlace(b, ahead) {
     !ISL.some(e => Math.hypot(e.o.x - b.x, e.o.z - b.z) < e.o.r + 60);
   b.m.visible = b.ok;
   b.m.scale.set(b.r, b.r * (0.5 + Math.random() * 0.5), b.r * (0.7 + Math.random() * 0.4));
-  b.m.userData.top.rotation.set(Math.random(), Math.random() * TAU, Math.random() * 0.4);
+  b.m.userData.top.rotation.set(Math.random() * 0.2, Math.random() * TAU, Math.random() * 0.2);
   b.hitT = 0;
 }
 // ---------- the northern lights ----------

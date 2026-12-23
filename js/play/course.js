@@ -29,11 +29,7 @@ const crsWater = (a, b) => {
 };
 function crsBuoy(n) {
   const g = new THREE.Group();
-  const body = seaMesh(G => {
-    G.frustum(0, -0.4, 0, 1.0, 0.8, 1.6, 8, hex('#d8432a'));
-    G.frustum(0, 1.2, 0, 0.8, 0.55, 1.2, 8, hex('#f2ede2'));
-    G.frustum(0, 2.4, 0, 0.55, 0.15, 1.1, 8, hex('#d8432a'));
-  });
+  const body = prop(4, K => pBuoy(K, { col: PROP_C.red, top: 'cone' }));
   g.add(body);
   const glow = gdGlow(0xffd68a, 7);
   glow.position.y = 3.6;

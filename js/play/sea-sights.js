@@ -95,17 +95,8 @@ FISH_CAST.push(() => {
 // ---------- the lone fisher ----------
 const FISHER = { g: null };
 function fisherMake() {
-  const G = new Geo(),
-    W = hex('#8a6a48'),
-    D = hex('#5a4030');
-  G.box(0, -0.3, 0, 1.3, 0.6, 3.2, W, 0);
-  G.box(0, 0.25, 0, 1.4, 0.08, 3.3, D, 0);
-  G.box(0, 0.1, 0.4, 1.2, 0.1, 0.3, D, 0);
-  G.frustum(0, 0.3, 0.4, 0.28, 0.24, 0.75, 8, hex('#c0392b'));
-  G.frustum(0, 1.05, 0.4, 0.2, 0.2, 0.32, 8, hex('#e6b592'));
-  G.frustum(0, 1.35, 0.4, 0.36, 0.04, 0.22, 8, hex('#e3c25a'));
   const g = new THREE.Group();
-  g.add(G.mesh());
+  g.add(propFisher());
   const rod = new THREE.Mesh(
     new THREE.CylinderGeometry(0.02, 0.03, 3.4, 4),
     new THREE.MeshBasicMaterial({ color: 0x6a4a2a })

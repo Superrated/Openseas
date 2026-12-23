@@ -43,63 +43,62 @@ function blBuild() {
     n = blStep();
   if (!p || (BL.g && BL.built === n)) return;
   if (BL.g) scene.remove(BL.g);
-  const g = new THREE.Group(),
-    white = hex('#efeae0'),
-    blue = hex('#2f5f8a'),
-    wood = hex('#7a5a3a'),
-    dark = hex('#2b2b2b'),
-    old = hex('#a59f92');
+  const g = new THREE.Group();
   g.add(
-    seaMesh(G => {
-      G.frustum(0, -5, 0, 15, 10.5, 6.6, 8, hex('#7c7a74'));
-      G.frustum(0, 1.5, 0, 10.5, 8, 1.7, 8, hex('#69665f'));
-      G.box(8.5, -0.4, 4, 5, 2.8, 4, hex('#5f5d58'), 0.6);
-      G.box(-8, -0.2, -6, 4, 2.4, 3.4, hex('#5f5d58'), 1.1);
+    prop(120, (K, C) => {
+      const old = '#b3ab9b';
+      pRock(K, 0, 0, [[-5, 15.5], [0.4, 12.6], [1.8, 11], [2.8, 8.8], [3.0, 7.0]], 11, 0.17, (i, k) => (i === 0 ? C.wet : i === 3 ? C.moss : k % 3 === i % 3 ? C.stoneL : C.stone), { jy: 0.7 });
+      pRock(K, 10.2, 4.8, [[-4, 4], [0.6, 3], [2.2, 1.7], [2.6, 0.5]], 7, 0.3, pStone());
+      pRock(K, -9.6, -7, [[-4, 3.6], [0.8, 2.6], [1.9, 1.3], [2.1, 0.4]], 6, 0.3, pStone());
+      const stones = (L, c) => L.forEach(([x, y, z, w, h, d, r], q) => K.block(w, h, d, x, y, z, q % 2 ? c : pShade(c, 1.12), r, Math.min(w, h, d) * 0.16));
       if (n < 1) {
-        // what is left of it
-        G.frustum(0, 2.8, 0, 3.4, 3.1, 3.4, 10, old);
-        G.box(1.6, 5.9, 0.6, 2.2, 2.6, 1.4, old, 0.4);
-        G.box(-4.6, 3.1, 2.4, 2.2, 1.3, 1.6, old, 0.8);
-        G.box(4.2, 3, -3.2, 1.8, 1.1, 2.2, old, 0.2);
-        G.box(-2.2, 2.9, -5, 1.4, 0.9, 1.4, old, 1.3);
+        // what is left of it: a ring of wall, broken off in steps, and its stones in the grass
+        for (let q = 0; q < 14; q++) {
+          const a = (q / 14) * TAU, top = [4, 4, 3, 3, 2, 1, 1, 2, 2, 3, 3, 4, 5, 5][q];
+          for (let v = 0; v < top; v++) placed(K, { ry: a + (v % 2) * 0.1 }, () => K.block(1.55, 0.92, 1.0, 0, 3.4 + v * 0.95, 3.3, (q + v) % 3 ? old : C.stone, 0, 0.12));
+        }
+        stones([[-5.4, 3.4, 2.8, 1.7, 1.0, 1.3, 0.8], [4.9, 3.3, -3.6, 1.6, 0.9, 1.7, 0.2], [-2.6, 3.3, -5.6, 1.3, 0.8, 1.2, 1.3], [5.6, 3.3, 1.6, 1.2, 0.8, 1.0, 0.5], [0.5, 3.3, 0.6, 1.3, 0.8, 1.2, 0.9]], old);
+        for (const [x, z] of [[1.4, -0.8], [-1.6, 1.0], [6.6, -0.6]]) for (const o of [-1, 0, 1]) K.tri([x + o * 0.2 - 0.1, 3.0, z], [x + o * 0.2 + 0.1, 3.0, z], [x + o * 0.5, 4.3, z + 0.2], '#8fa05a');
         return;
       }
       // step 1: a jetty, a clean foot, scaffolding
-      G.box(0, 0.7, 11.5, 2.6, 0.3, 9, wood, 0);
-      for (const x of [-1.1, 1.1]) for (const z of [9, 12.4, 15.4]) G.box(x, -2.8, z, 0.24, 3.6, 0.24, wood, 0);
-      G.frustum(0, 2.8, 0, 3.7, 3.4, 4, 12, white);
+      pJetty(K, 0, 0.9, 7.6, 9.6, 2.6);
+      for (let i = 0; i < 6; i++) K.block(1.9, 0.4, 0.66, 0, 1.2 + i * 0.36, 8.6 - i * 0.66, C.stoneL, 0, 0.07);
+      K.turned([[2.6, 4.3], [3.3, 4.2], [3.5, 3.7]], 14, 0, 0, 0, C.stone);
       if (n === 1) {
-        for (const a of [0, 1, 2, 3]) G.box(Math.cos(a * 1.571 + 0.78) * 4.8, 2.9, Math.sin(a * 1.571 + 0.78) * 4.8, 0.2, 7.4, 0.2, wood, 0);
-        for (const y of [5.4, 8.6]) for (const a of [0, 1.571]) for (const s of [-1, 1]) G.box(a ? 0 : s * 3.4, y, a ? s * 3.4 : 0, a ? 7 : 0.2, 0.2, a ? 0.2 : 7, wood, 0);
-        G.box(5, 3.2, 3.4, 2, 0.9, 1.4, old, 0.3);
+        pTower(K, 0, 0, 3.4, 6.8, 3.6, 3.4, 14, C.white);
+        for (let a = 0; a < 6; a++) placed(K, { ry: (a / 6) * TAU }, () => K.beam([[0, 2.7, 4.9], [0, 6, 4.8], [0, 10.4, 4.7]], [0.15, 0.15], 6, C.wood));
+        for (const y of [5.6, 8.8]) for (let a = 0; a < 6; a++) placed(K, { ry: ((a + 0.5) / 6) * TAU }, () => {
+          K.block(5.2, 0.16, 1.0, 0, y, 4.1, a % 2 ? C.woodL : C.wood, 0, 0.04);
+          K.beam([[-2.4, y - 2.6, 4.25], [2.4, y - 0.2, 4.25]], [0.08, 0.08], 5, C.woodM);
+        });
+        stones([[5.6, 3.5, 3.6, 1.4, 0.8, 1.1, 0.3], [6.4, 3.5, 2.4, 1.4, 0.8, 1.1, 0.5], [6.0, 4.3, 3.0, 1.4, 0.8, 1.1, 0.1]], C.stoneL);
+        pSailor(K, 1.6, 9.4, 4.2, { coat: C.ochre, hat: 'cap', hatC: '#6a5a4a', ry: Math.PI });
         return;
       }
       // step 2: the tower, white and blue
-      G.frustum(0, 6.8, 0, 3.4, 2.3, 17, 12, white);
-      G.frustum(0, 10.4, 0, 3.2, 3.02, 2.6, 12, blue);
-      G.frustum(0, 17, 0, 2.78, 2.62, 2.6, 12, blue);
-      G.box(0, 3.1, 3.5, 1.3, 2.4, 0.5, wood, 0);
-      for (const [y, r] of [[9, 3.35], [15.4, 2.9], [21, 2.6]]) G.box(0, y, r, 0.7, 1.1, 0.3, dark, 0);
-      G.frustum(0, 23.8, 0, 3.1, 3.1, 0.5, 12, dark);
+      pTower(K, 0, 0, 3.4, 23.6, 3.55, 2.35, 14, C.white, [[8.6, 11.6, C.blue], [15.6, 18.6, C.blue]]);
+      K.block(1.6, 2.6, 0.6, 0, 4.7, 3.45, C.woodM, 0, 0.1);
+      K.block(2.1, 0.4, 0.8, 0, 6.2, 3.45, C.stoneL, 0, 0.1);
+      for (const [y, r] of [[13.4, 2.98], [20.8, 2.55]]) K.block(0.8, 1.2, 0.4, 0, y, r, C.slate, 0, 0.06);
+      K.turned([[23.3, 2.4], [23.7, 3.1], [24.2, 3.3], [24.3, 1.8]], 14, 0, 0, 0, C.slate);
       if (n < 3) return;
       // step 3: the lantern room
-      for (let a = 0; a < 12; a++) G.box(Math.cos(a * 0.5236) * 2.9, 24.8, Math.sin(a * 0.5236) * 2.9, 0.1, 1.1, 0.1, dark, 0);
-      G.frustum(0, 27.4, 0, 2.5, 0.25, 2, 12, blue);
-      G.frustum(0, 29.3, 0, 0.1, 0.06, 1.6, 5, dark);
+      for (let a = 0; a < 12; a++) placed(K, { ry: (a / 12) * TAU }, () => K.block(0.12, 1.0, 0.12, 0, 24.8, 3.05, C.iron, 0, 0.02));
+      K.turned([[25.2, 2.98], [25.2, 3.14], [25.34, 3.14], [25.34, 2.98]], 14, 0, 0, 0, C.iron);
+      for (let a = 0; a < 7; a++) placed(K, { ry: (a / 7) * TAU }, () => K.block(0.16, 3.1, 0.16, 0, 25.9, 1.78, C.iron, 0, 0.03));
+      K.turned([[27.3, 2.5], [27.6, 2.56], [28.8, 1.1], [29.3, 0.36], [29.6, 0.42], [30.0, 0.08]], 14, 0, 0, 0, C.blue);
       if (n < 4) return;
       // step 4: the keeper's house, and the bell in its frame
-      G.box(5.8, 2.8, -2.4, 4.6, 3, 4, hex('#d8cfbf'), 0);
-      G.box(5.8, 5.8, -2.4, 5.2, 0.9, 4.6, hex('#8a3a2a'), 0);
-      G.box(5.8, 6.7, -2.4, 3.4, 0.7, 4.4, hex('#8a3a2a'), 0);
-      G.box(7.3, 6.6, -3.4, 0.7, 1.8, 0.7, old, 0);
-      for (const x of [-6.9, -4.7]) G.box(x, 2.9, 2.6, 0.22, 3.4, 0.22, wood, 0);
-      G.box(-5.8, 6.1, 2.6, 2.6, 0.24, 0.3, wood, 0);
-      G.frustum(-5.8, 4.7, 2.6, 0.75, 0.4, 1.1, 9, hex('#d9a640'));
+      pHouse(K, 6.1, 2.8, -2.4, 4.6, 2.9, 4.2, { roof: '#a3492f', ry: 0.12 });
+      for (const x of [-7.1, -4.7]) K.beam([[x, 2.7, 2.8], [x + (x < -6 ? 0.25 : -0.25), 6.6, 2.8]], [0.18, 0.18], 6, C.wood);
+      K.block(3.2, 0.36, 0.42, -5.9, 6.7, 2.8, C.woodM, 0, 0.08);
+      placed(K, { x: -5.9, y: 6.4, z: 2.8, s: 0.8 }, () => K.turned([[-1.75, 1.02], [-1.65, 1.12], [-1.5, 0.98], [-0.9, 0.62], [-0.45, 0.5], [-0.2, 0.32], [0.1, 0.12]], 10, 0, 0, 0, C.gold));
       if (n < 5) return;
       // step 5: a garden in the lee, and a wren for a weathervane
-      for (const [x, z, c] of [[3.4, 5.6, '#5f8a4a'], [4.8, 4.6, '#6f9a5a'], [2.2, 6.6, '#c0392b'], [5.8, 3.4, '#e3b840'], [4, 6.4, '#e9e1cc']]) G.box(x, 3.0, z, 0.9, 0.7, 0.9, hex(c), x);
-      G.box(0, 31, 0, 0.12, 0.5, 1.5, hex('#d9a640'), 0);
-      G.box(0, 31.35, 0.75, 0.16, 0.5, 0.42, hex('#d9a640'), 0);
+      for (const [x, z, c] of [[3.6, 5.8, '#6b8f4e'], [5.0, 4.8, '#7fa35c'], [2.4, 6.9, C.red], [6.1, 3.5, C.gold], [4.3, 6.8, C.white], [7.0, 4.4, '#6b8f4e'], [3.0, 5.0, '#c56a8a']]) K.turned([[-0.2, 0.42], [0.25, 0.56], [0.62, 0.36], [0.8, 0.06]], 7, x, 3.0, z, c);
+      placed(K, { y: 31.1, s: 1.1 }, () => shipWren((P, c, t) => K.plate(P, (a, b, q) => [(q * (0.05 + t)) / 1, b, a], C.gold), 1.0));
+      K.beam([[0, 29.9, 0], [0, 30.8, 0]], [0.07, 0.07], 5, C.iron);
     })
   );
   if (n >= 3) {

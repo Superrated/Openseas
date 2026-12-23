@@ -20,11 +20,9 @@ function markBuild() {
   if (!WMK.g) {
     const g = new THREE.Group();
     // a red spar buoy with a pennant (it used to be a pillar of light)
-    const buoy = seaMesh(G => {
-      G.frustum(0, -0.7, 0, 1.0, 1.15, 0.9, 8, hex('#c0392b'));
-      G.frustum(0, 0.2, 0, 1.15, 0.4, 1.0, 8, hex('#efe8d8'));
-      G.frustum(0, 1.1, 0, 0.13, 0.09, 6.4, 5, hex('#3a2c20'));
-      G.frustum(0, 7.4, 0, 0.2, 0.05, 0.4, 5, hex('#d9a640'));
+    const buoy = prop(7, (K, C) => {
+      pBuoy(K, { col: C.red, top: 'post', h: 7.3 });
+      K.turned([[0.5, 0.2], [2.2, 0.12], [2.25, 0.17], [2.4, 0.17], [2.45, 0.1]], 7, 0, 0, 0, C.dark);
     });
     const flag = new THREE.Mesh(
       new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 7.3, 0, 0, 5.3, 0, 3.2, 6.3, 0], 3)),

@@ -12,6 +12,8 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node ui.js out/game out hud,jobs,settings` | the screens (leave the list out for all; add `wide` for a computer) |
 | `node isl.js out/game out` | the main harbour of every sea |
 | `node intro.js 5 pics` | a robot plays a new voyage: hands off, round the course, to the quay (`out/intro_*.png`) |
+| `node assets.js out/game out/assets.jpg wreck,kraken` | a photo of every model, with its cost (leave the list out for all) |
+| `node encounters.js out/game pirates,kraken` | encounters in the running game |
 | `node water.js out/game new noon,storm` | the sea in 14 lights and seas, without the screen's buttons (`out/new_*.png`) |
 | `node water-cost.js <old> <new>` | the old and the new sea shader in the same picture, turn about: what each costs |
 | `node cuts.js out/game out noon ember,cred,reg` | cutscenes: ice ember eye dive wind cred gal ground witch vane wake book reg dream |

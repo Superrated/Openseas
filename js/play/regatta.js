@@ -65,11 +65,7 @@ function regCourse() {
 }
 const TEST_ISL = n => ISL.find(e => e.o.name === n);
 function regBuoy(col, big) {
-  return seaMesh(G => {
-    G.frustum(0, -0.6, 0, big ? 1.1 : 0.8, big ? 0.7 : 0.5, 2.2, 8, hex(col));
-    G.box(0, 1.6, 0, 0.12, 2.6, 0.12, hex('#3b2c1e'), 0);
-    G.box(0.45, 2.6, 0, 0.8, 0.5, 0.05, hex('#e9c46a'), 0);
-  });
+  return prop(6, K => placed(K, { s: big ? 1.15 : 0.9 }, () => pBuoy(K, { col, top: 'flag', flag: PROP_C.gold, h: 3.7 })));
 }
 function regBuild(C) {
   REG.g.clear();

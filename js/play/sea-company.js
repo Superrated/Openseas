@@ -80,32 +80,49 @@ function passTick(dt) {
 const KEEP = { witch: 'A toy boat', drown: 'A little bell', murk: 'A red mitten', ember: 'A slate with sums', sleep: 'A tin whistle', frost: 'A yellow hat' };
 const KEEPS = { m: null, x: 0, z: 0, sea: '', cd: 0 };
 const KEEP_MESH = {
-  witch: G => {
-    G.box(0, 0, 0, 0.5, 0.3, 1.3, hex('#8a5a34'), 0);
-    G.frustum(0, 0.2, 0, 0.04, 0.03, 1.1, 5, hex('#3b2c1e'));
-    G.box(0.22, 0.75, 0, 0.42, 0.6, 0.03, hex('#f1e6cc'), 0.3);
-    G.box(0.22, 1.02, 0, 0.3, 0.1, 0.05, hex('#c0392b'), 0.3);
+  // a toy boat with a red pennant
+  witch: (K, C) => placed(K, { s: 0.42, y: 0.12 }, () => {
+    pHull(K, { L: 3.4, b: 0.75, d: 0.3, free: 0.42, sheer: 0.3, hull: C.blue, stripe: C.cream, deck: 0.2, NS: 6, boards: 3 });
+    K.beam([[0, 0.2, -0.2], [0, 3.0, -0.2]], [0.08, 0.06], 6, C.dark);
+    shipSail(K, [0.02, 2.8, -0.12], [0.02, 2.7, 0.0], [0.2, 0.7, 1.4], [0.02, 0.7, -0.1], 3, 3, [0.3, 0, 0], C.sail);
+    pRag(K, 0, 2.95, -0.16, 0.8, 0.4, C.red, 1);
+  }),
+  // a little brass bell with a ribbon
+  drown: (K, C) => {
+    placed(K, { s: 0.42, y: 0.75, rz: 0.2 }, () => K.turned([[-1.75, 1.02], [-1.65, 1.12], [-1.5, 0.98], [-0.9, 0.62], [-0.45, 0.5], [-0.2, 0.32], [0.1, 0.12]], 9, 0, 0, 0, C.gold));
+    pRag(K, -0.1, 0.84, 0.02, 0.6, 0.18, C.redD, 1);
   },
-  drown: G => {
-    G.frustum(0, 0, 0, 0.42, 0.2, 0.55, 9, hex('#d9a640'));
-    G.box(0, 0.62, 0, 0.5, 0.08, 0.1, hex('#b8402b'), 0.4);
+  // a child's mitten
+  murk: (K, C) => {
+    K.skin([[-0.42, 0.2, 0.12], [-0.1, 0.27, 0.15], [0.25, 0.25, 0.15]].map(q => [...Array(7)].map((_, k) => [Math.sin((k / 7) * TAU) * q[1], 0.16 + Math.cos((k / 7) * TAU) * q[2], q[0]])), (i, k) => ((i + k) % 3 ? C.red : pShade(C.red, 1.15)));
+    K.beam([[0.18, 0.16, 0.1], [0.42, 0.16, -0.14]], u => 0.12 - 0.02 * u, 6, C.red);
+    K.block(0.56, 0.36, 0.2, 0, 0.16, 0.34, C.cream, 0, 0.07);
   },
-  murk: G => {
-    G.box(0, 0.1, 0, 0.42, 0.22, 0.7, hex('#c0392b'), 0.2);
-    G.box(0.3, 0.1, 0.05, 0.18, 0.18, 0.34, hex('#c0392b'), 0.7);
-    G.box(0, 0.12, 0.38, 0.46, 0.26, 0.14, hex('#f1e6cc'), 0.2);
+  // a slate in a wooden frame
+  ember: (K, C) => {
+    K.block(0.96, 0.07, 0.66, 0, 0.14, 0, '#333942', 0, 0.02);
+    for (const s of [-1, 1]) {
+      K.block(1.16, 0.14, 0.13, 0, 0.15, s * 0.36, C.woodL, 0, 0.04);
+      K.block(0.13, 0.14, 0.62, s * 0.52, 0.15, 0, C.wood, 0, 0.04);
+    }
+    // sums, in chalk: 7 + 5 = 12
+    const y = 0.185, ch = L => L.forEach(([x0, z0, x1, z1]) => K.beam([[x0, y, z0], [x1, y, z1]], [0.016, 0.01], 4, C.white));
+    ch([[-0.38, -0.16, -0.24, -0.16], [-0.24, -0.16, -0.32, 0.04], [-0.17, -0.06, -0.05, -0.06], [-0.11, -0.12, -0.11, 0.0], [0.14, -0.16, 0.03, -0.16], [0.03, -0.16, 0.03, -0.07], [0.03, -0.07, 0.13, -0.05], [0.13, -0.05, 0.11, 0.04], [0.11, 0.04, 0.02, 0.04]]);
+    ch([[0.2, -0.09, 0.3, -0.09], [0.2, -0.03, 0.3, -0.03], [-0.3, 0.12, -0.3, 0.25], [-0.2, 0.13, -0.1, 0.13], [-0.1, 0.13, -0.2, 0.25], [-0.2, 0.25, -0.09, 0.25], [0.05, 0.2, 0.34, 0.17]]);
   },
-  ember: G => {
-    G.box(0, 0.1, 0, 1.1, 0.1, 0.8, hex('#8a5a34'), 0);
-    G.box(0, 0.16, 0, 0.92, 0.06, 0.62, hex('#2b3038'), 0);
+  // a tin whistle: six holes, a blue mouthpiece, a loop of string
+  sleep: (K, C) => {
+    K.beam([[0, 0.14, -0.62], [0, 0.14, 0.42]], u => 0.075 + 0.02 * u, 8, '#c9ced2');
+    K.beam([[0, 0.14, 0.4], [0, 0.15, 0.78]], u => [0.13 - 0.05 * u, 0.12 - 0.07 * u], 8, '#3f6f8a');
+    K.block(0.1, 0.05, 0.12, 0, 0.245, 0.5, '#22303a', 0, 0.01);
+    for (let q = 0; q < 6; q++) K.block(0.06, 0.03, 0.06, 0, 0.225, -0.5 + q * 0.13, '#3a4046', 0.7, 0.008);
+    for (const z of [-0.6, 0.34]) K.beam([[0, 0.14, z - 0.025], [0, 0.14, z + 0.025]], [0.115, 0.115], 8, '#e4e7ea');
+    K.beam([[0.08, 0.12, -0.55], [0.32, 0.03, -0.42], [0.42, 0.02, -0.1], [0.22, 0.03, 0.12], [0.08, 0.1, 0.2]], [0.02, 0.02], 4, C.red);
   },
-  sleep: G => {
-    G.box(0, 0.1, 0, 0.12, 0.12, 1.3, hex('#c9ccd0'), 0.4);
-    G.box(0.22, 0.12, 0.5, 0.16, 0.16, 0.3, hex('#3f6f8a'), 0.4);
-  },
-  frost: G => {
-    G.frustum(0, 0, 0, 0.72, 0.62, 0.12, 10, hex('#e0a83a'));
-    G.frustum(0, 0.1, 0, 0.44, 0.26, 0.42, 10, hex('#e9b84a'));
+  // a sou'wester, child's size
+  frost: (K, C) => {
+    K.skin([[0.0, 0.62, 0.92, 0.14], [0.06, 0.6, 0.88, 0.13], [0.1, 0.38, 0.42, 0], [0.34, 0.34, 0.38, 0], [0.52, 0.18, 0.2, 0], [0.56, 0.03, 0.03, 0]].map(q => [...Array(9)].map((_, k) => [Math.sin((k / 9) * TAU) * q[1], q[0], q[3] + Math.cos((k / 9) * TAU) * q[2]])), (i, k) => ((i + k) % 3 ? C.gold : '#e0a83a'));
+    K.beam([[-0.3, 0.05, 0.1], [-0.5, 0.02, 0.6], [-0.36, 0.02, 0.9]], [0.03, 0.03], 4, C.navy);
   }
 };
 function keepDrop(sea) {
@@ -116,7 +133,7 @@ function keepDrop(sea) {
       z = B.z - Math.cos(a) * r;
     if (groundH(x, z) > -3) continue;
     keepGone();
-    const m = seaMesh(KEEP_MESH[sea]);
+    const m = prop(150, KEEP_MESH[sea]);
     m.scale.setScalar(1.7); // (small things, drawn big enough to see from a boat)
     const gl = gdGlow(0xffe9a8, 5);
     gl.position.y = 0.6;

@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.202**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.203**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -37,6 +37,14 @@ Update this file when something here stops being true. *(Contains story spoilers
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the
   screen while sailing**: lessons are a small strip at the top.
 
+**House style for models** (the captain and his boat set it; `boat/prop-kit.js` has the parts)
+1. Built from big flat facets with planed edges, everything a little too thick. No plain boxes, no smooth balls, no single planes for sails.
+2. Colours from `PROP_C` only; each facet is a hair lighter or darker by itself. Wet dark foot, pale shoulders on stone and ice.
+3. One mesh per thing, `BLIGHT.mat()` for the light. Only what moves by itself is apart.
+4. One small detail that tells a story: a patch, a net, a lamp, somebody on deck.
+5. Over about 1,000 triangles, or seen from far: give it a plain far version with `propLOD(near, far, metres)`.
+Look at the lot with `node tests/assets.js` before and after.
+
 **Play**
 - At sea only: islands are menus, no walking on land.
 - Storms should be frightening (the wall of water never sinks you, though).
@@ -50,7 +58,11 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.202)
+## What changed last (v2.19 – v2.203)
+- **v2.203, all sea models redone in one style** (`boat/prop-kit.js`): trading ships, fishing boats, smugglers, the royal cutter, rivals, pirates,
+  the cog, wreck, sloop to tow, ferry, barge, fisher, cargo, bottle, buoys, rocks, ice, driftwood, kraken, keeper's lighthouse, floating
+  market, the old light (all six stages), bell arches, the sea tasks' things, the keepsakes, the eight wonders. Far versions by themselves
+  (`propLOD`). About the same triangles as the boxes they replace, and fewer drawing commands (a pirate: 24 → 7).
 - **v2.202:** the water a little calmer (Wim: "a bit too busy"): half the small chop, about half the foam.
 - **v2.201, the first voyage:** you start at the quay with the bow to the first buoy and the wind from the side (she used to face the quay
   and got stuck there). The practice course is a loop that ends in front of Zoutmond; then the guide has you dock (`crsHome` in

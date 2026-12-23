@@ -102,11 +102,7 @@ const RULE_DO = {
   },
   tow(dt) {
     if (!RUL.m) {
-      RUL.m = seaMesh(G => {
-        G.box(0, -0.5, 0, 3.4, 1.3, 8.4, hex('#5a4632'), 0);
-        G.box(0, 0.3, 0, 3.7, 0.24, 8.7, hex('#7a5f44'), 0);
-        for (const [x, z, s] of [[-0.7, -2.2, 1.5], [0.8, -0.8, 1.7], [-0.6, 0.9, 1.6], [0.7, 2.4, 1.4]]) G.box(x, 1.1, z, s, 1.3, s * 0.9, hex(x > 0 ? '#b9b2a4' : '#a8a194'), x);
-      });
+      RUL.m = propBarge();
       RUL.m.rotation.order = 'YXZ';
       RUL.rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x3b2c1e }));
       RUL.rope.frustumCulled = false;

@@ -1234,69 +1234,25 @@ function buildIsland(o) {
   return { g, f, lamps, stacks, vill, lms: LMS };
 }
 function buildRock(o) {
-  const G = new Geo(),
-    rg = rng((o.id || 1) * 7919),
-    s = o.s || 3,
-    c1 = hex('#6a655e'),
-    c2 = hex('#514d47'),
-    wet = hex('#2f2d2b');
-  G.frustum(0, -2.5, 0, s * 1.3, s * 0.55, 2.5 + s * 1.1, 7, c1, { rot: rg() * TAU, sx: 1 + rg() * 0.35 });
-  G.frustum(0, -2.5, 0, s * 1.38, s * 1.16, 3.0, 7, wet, { rot: rg() * TAU, sx: 1 + rg() * 0.3 });
-  for (let k = 0; k < 3; k++) {
-    const a = rg() * TAU,
-      d = s * (0.75 + rg() * 0.5),
-      r = s * (0.4 + rg() * 0.3);
-    G.frustum(
-      Math.cos(a) * d,
-      -2.5,
-      Math.sin(a) * d,
-      r * 1.3,
-      r * 0.5,
-      2.6 + s * (0.3 + rg() * 0.5),
-      5 + (k & 1),
-      c2,
-      { rot: rg() * TAU, sx: 1 + rg() * 0.3 }
-    );
-    G.frustum(Math.cos(a) * d, -2.5, Math.sin(a) * d, r * 1.4, r * 1.2, 2.95, 6, wet, { rot: rg() * TAU });
-  }
-  G.frustum(0, s * 1.1 - 0.05, 0, s * 0.5, s * 0.3, 0.12, 7, hex('#b9b5ab'), { rot: rg() * TAU });
-  if (s >= 2.8 && rg() < 0.6) {
-    const ry = rg() * TAU,
-      sc = hex('#7d6f62');
-    G.frustum(0, s * 1.1, 0, 0.5, 0.28, 0.46, 6, sc, { sx: 2.5, sz: 1, ry });
-    G.frustum(Math.cos(ry) * 1.05, s * 1.1 + 0.2, Math.sin(ry) * 1.05, 0.3, 0.2, 0.5, 6, sc, { ry });
-    G.frustum(-Math.cos(ry) * 1.3, s * 1.1 + 0.05, -Math.sin(ry) * 1.3, 0.34, 0.05, 0.2, 4, sc, {
-      sx: 1.2,
-      ry
-    });
-  }
-  const g = new THREE.Group();
-  g.add(G.mesh());
+  const s = o.s || 3,
+    seed = ((o.id || 1) * 7919) % 2147483646,
+    m = prop(seed, K => {
+      const D = propRockInto(K, s);
+      if (s >= 2.8 && K.rnd() < 0.6) pSeal(K, D[0], D[1], D[2], K.rnd() * TAU);
+    }),
+    g = new THREE.Group();
+  g.add(propLOD(m, propRockFar(seed, s), 260));
   return { g };
 }
 function buildBuoy(o) {
-  const G = new Geo(),
-    green = ((o && o.id) || 0) % 2 === 0,
-    C = hex(green ? '#2f7a55' : '#b5412f'),
-    W = hex('#efe8d8'),
-    DK = hex('#333333');
-  G.frustum(0, -0.7, 0, 0.5, 0.85, 0.8, 8, C);
-  G.frustum(0, 0.1, 0, 0.85, 0.85, 0.22, 8, W);
-  G.frustum(0, 0.32, 0, 0.85, 0.55, 0.4, 8, C);
-  for (let k = 0; k < 4; k++) {
-    const a = (k / 4) * TAU + 0.4;
-    G.box(Math.cos(a) * 0.4, 0.7, Math.sin(a) * 0.4, 0.06, 1.9, 0.06, DK, a);
-  }
-  G.frustum(0, 2.5, 0, 0.38, 0.3, 0.14, 8, DK);
-  G.frustum(0, 1.3, 0, 0.2, 0.26, 0.4, 6, hex('#c9a24a'));
-  G.frustum(0, 2.64, 0, 0.12, 0.12, 0.3, 6, W);
+  const green = ((o && o.id) || 0) % 2 === 0;
   const g = new THREE.Group();
-  g.add(G.mesh());
+  g.add(prop(10, K => pBuoy(K, { col: green ? '#2f7a55' : PROP_C.red, top: 'cage' })));
   const l = new THREE.Mesh(
     new THREE.SphereGeometry(0.17, 6, 4),
     new THREE.MeshBasicMaterial({ color: green ? 0x9dffb0 : 0xffd27a, fog: false })
   );
-  l.position.y = 3.05;
+  l.position.y = 2.72;
   g.add(l);
   return { g, l };
 }

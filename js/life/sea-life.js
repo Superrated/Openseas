@@ -214,40 +214,30 @@ function flockUpdate(dt) {
 }
 // things afloat: driftwood, an old crate, kelp, a glass float. They ride the waves and drift in the current
 const FLOT = (() => {
-  const list = [],
-    mk = G => {
-      const m = G.mesh();
-      m.rotation.order = 'YXZ';
-      scene.add(m);
-      return m;
-    };
+  const list = [];
   for (let i = 0; i < 16; i++) {
-    const G = new Geo(),
-      t = i % 4;
-    if (t === 0) {
-      G.frustum(0, 0, 0, 0.22, 0.18, 3.2, 6, hex('#8d7356'), { rot: 0 });
-      G.frustum(0.2, 1.1, 0, 0.1, 0.06, 0.9, 4, hex('#7a6248'));
-    } else if (t === 1) {
-      G.box(0, -0.3, 0, 1.1, 0.9, 1.1, hex('#a07d4f'), 0.3);
-      G.box(0, 0.62, 0, 1.15, 0.06, 1.15, hex('#7f6040'), 0.3);
-    } else if (t === 2) {
-      for (let k = 0; k < 5; k++) {
-        const a = k * 1.3;
-        G.tri(
-          [0, 0.05, 0],
-          [Math.cos(a) * 2.2, 0.05, Math.sin(a) * 2.2],
-          [Math.cos(a + 0.25) * 1.6, 0.05, Math.sin(a + 0.25) * 1.6],
-          hex('#5f6a2e'),
-          [0, -9, 0]
-        );
-      }
-      G.frustum(0, -0.05, 0, 0.3, 0.2, 0.25, 6, hex('#7a7a3a'));
-    } else {
-      G.frustum(0, -0.2, 0, 0.55, 0.0, 0.75, 8, hex('#5fa39a'));
-      G.frustum(0, -0.2, 0, 0.55, 0.0, -0.55, 8, hex('#4b8a82'));
-    }
-    const m = mk(G);
-    if (t !== 0) m.rotation.x = 0;
+    const t = i % 4,
+      m = [
+        () => propLog(),
+        () => prop(2 + i, K => pCrate(K, 0, 0, 0, 1.15, { ry: 0.3 })),
+        // a raft of weed with its little floats
+        () => prop(2 + i, (K, C) => {
+          for (let k = 0; k < 7; k++) placed(K, { ry: (k * TAU) / 7 + K.rnd() * 0.5 }, () => {
+            const l = 1.4 + K.rnd() * 1.1;
+            K.quad([0, 0.08, 0], [0.32, 0.12, l * 0.5], [0.05, 0.04, l], [-0.28, 0.1, l * 0.55], k % 2 ? '#5f6a2e' : '#7d8638');
+            K.turned([[-0.1, 0.04], [0, 0.12], [0.1, 0.04]], 5, 0.16, 0.14, l * 0.6, '#a39a4a');
+          });
+          K.turned([[-0.1, 0.4], [0.12, 0.34], [0.24, 0.08]], 7, 0, 0.05, 0, '#6d7434');
+        }),
+        // a glass float in its net
+        () => prop(2 + i, (K, C) => {
+          K.turned([[-0.58, 0.12], [-0.38, 0.44], [0, 0.6], [0.38, 0.44], [0.58, 0.12]], 9, 0, 0.1, 0, '#6fb5a8');
+          for (let k = 0; k < 3; k++) placed(K, { y: 0.1, ry: (k * Math.PI) / 3 }, () => K.beam([...Array(9)].map((_, q) => [Math.sin((q / 8) * TAU) * 0.62, Math.cos((q / 8) * TAU) * 0.62, 0]), [0.035, 0.035], 4, C.rope, [0, 0, 1]));
+          K.turned([[-0.04, 0.6], [0.04, 0.64], [0.08, 0.6]], 9, 0, 0.1, 0, C.rope);
+        })
+      ][t]();
+    m.rotation.order = 'YXZ';
+    scene.add(m);
     list.push({ m, t, x: 0, z: 0, s: 0, live: false });
   }
   return list;

@@ -194,22 +194,22 @@ SEV_KINDS.tow = {
     const T = mk[Math.floor(Math.random() * Math.min(3, mk.length))].e,
       p = openWater(150, 240, fwdA(), 1.8, 120);
     if (!p) return null;
-    const m = seaMesh(G => {
-      const H = hex('#5d6b4a');
-      G.box(0, -0.2, 0, 1.9, 1.0, 6, H, 0);
-      G.box(0, 0.35, 0, 2.0, 0.12, 6.1, hex('#d8c08a'), 0);
-      G.frustum(0, 0.3, 0.6, 0.1, 0.09, 2.2, 6, hex('#4a3020'));
-      G.box(0.9, 0.6, -1.2, 0.08, 0.08, 4.5, hex('#4a3020'), 0.5);
+    const m = prop(27, (K, C) => {
+      pHull(K, { L: 6.4, b: 1.12, d: 0.55, free: 0.74, sheer: 0.55, hull: '#5d7a5a', bottom: '#8a3f2e', stripe: C.cream, deck: 0.42 });
+      // the stump of her mast, splintered; the rest lies over the side in its own sail
+      K.beam([[0, 0.4, 0.6], [0.03, 1.7, 0.6]], [0.13, 0.12], 7, C.wood);
+      for (const a of [0, 1, 2, 3]) K.beam([[-0.09 + a * 0.06, 1.6, 0.6], [-0.16 + a * 0.1, 2.0 + 0.16 * (a % 2), 0.6]], u => 0.05 * (1 - u) + 0.006, 4, C.woodL);
+      K.beam([[0.25, 1.05, 1.6], [1.1, 0.85, -0.6], [2.4, 0.1, -3.4]], u => 0.12 - 0.04 * u, 7, C.wood);
+      shipSail(K, [0.45, 1.12, 1.1], [1.9, 0.6, -2.2], [3.0, -0.12, -1.4], [1.9, -0.1, 1.5], 4, 4, [0, 0.3, 0], i => (i % 2 ? C.sail : C.sailD));
+      pSailor(K, -0.35, 0.72, -0.7, { coat: C.ochre, hat: 'cap', hatC: C.navy, beard: '#7a5a3a', arm: s => [s * 0.5, 1.35, -0.05] }); // (waving both arms)
+      pSailor(K, 0.1, 0.72, 2.2, { coat: '#6a7a86', hat: 'scarf', hatC: C.red });
+      pBarrel(K, -0.5, 0.9, 1.5, 0.66, { lie: 1, ry: 1 });
     });
-    const sail = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.6), toon(0xe8dcc0, { side: THREE.DoubleSide }));
-    sail.position.set(1.2, 0.9, -1);
-    sail.rotation.set(-1.2, 0.4, 0);
-    m.add(sail);
     const flag = new THREE.Mesh(
       new THREE.PlaneGeometry(0.9, 0.6),
       toon(0xc0392b, { side: THREE.DoubleSide })
     );
-    flag.position.set(0.45, 2.3, 0.6);
+    flag.position.set(0.48, 2.35, 0.6);
     m.add(flag);
     const rope = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
@@ -354,10 +354,7 @@ SEV_KINDS.lights = {
       SEV.g.add(m);
       O.push({ m, ph: k * 1.7, o: k * 5 });
     }
-    const chest = seaMesh(G => {
-      G.box(0, 0, 0, 1.2, 0.8, 0.8, hex('#6a4a2a'), 0);
-      G.box(0, 0.45, 0, 1.25, 0.2, 0.85, hex('#c9a040'), 0);
-    });
+    const chest = prop(28, K => pChest(K, 0, 0.1, 0, 1, 0));
     chest.visible = false;
     SEV.g.add(chest);
     if (typeof chime === 'function') chime([57, 60, 64, 63], 0.35, 0.05);

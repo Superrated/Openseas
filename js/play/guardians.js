@@ -302,9 +302,7 @@ function gdGlow(col, s) {
   return m;
 }
 function gdRock(x, z, s) {
-  const m = seaMesh(G => {
-    G.frustum(0, -2, 0, 1.6 * s, 0.5 * s, 3.4 * s, 5, hex('#2c2a2f'));
-  });
+  const m = propRock(1 + ((Math.random() * 1e6) | 0), 1.75 * s, true);
   m.rotation.y = Math.random() * TAU;
   m.position.set(x, 0, z);
   m.userData = { x, z, r: 2.2 * s };
@@ -594,19 +592,8 @@ const BELLS = { g: new THREE.Group(), list: [], T: 0 };
 scene.add(BELLS.g);
 function bellArch(x, z, close) {
   const g = new THREE.Group();
-  g.add(
-    seaMesh(G => {
-      G.box(-3.6, 3, 0, 1.4, 12, 1.6, hex('#6e6a62'), 0);
-      G.box(3.6, 3, 0, 1.4, 12, 1.6, hex('#6e6a62'), 0);
-      G.box(0, 9.3, 0, 8.8, 1.1, 1.8, hex('#5d5a53'), 0);
-      G.frustum(-3.6, 9.8, 0, 0.9, 0.05, 2.2, 4, hex('#4f4c46'));
-      G.frustum(3.6, 9.8, 0, 0.9, 0.05, 2.2, 4, hex('#4f4c46'));
-    })
-  );
-  const bell = seaMesh(G => {
-    G.frustum(0, -1.6, 0, 1.0, 0.45, 1.4, 8, hex('#b8862f'));
-    G.frustum(0, -0.25, 0, 0.45, 0.2, 0.3, 8, hex('#9c6f25'));
-  });
+  g.add(propArch());
+  const bell = propBell();
   bell.position.set(0, 8.7, 0);
   g.add(bell);
   const glow = gdGlow(0xffd68a, 6);

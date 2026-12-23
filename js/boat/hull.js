@@ -103,23 +103,7 @@ SEA_TICKS.push(() => {
   }
 });
 function debMake(ice) {
-  const m = ice
-    ? seaMesh(G => {
-        G.box(
-          0,
-          0,
-          0,
-          3.2 + Math.random() * 2,
-          0.5,
-          2.6 + Math.random() * 2,
-          hex('#e8f2f6'),
-          Math.random() * 3
-        );
-      })
-    : seaMesh(G => {
-        G.box(0, 0, 0, 0.6, 0.5, 4.5 + Math.random() * 2, hex('#3a2a1e'), 0.1);
-        G.box(0.5, 0.05, 1.2, 1.4, 0.3, 0.3, hex('#2e2018'), 0.6);
-      });
+  const m = ice ? propFloe() : propLog();
   // a log is dark wood on dark water: a pale ring of foam round it (unlit, so the night can't hide it)
   if (!ice) {
     const ring = new THREE.Mesh(

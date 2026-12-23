@@ -61,17 +61,9 @@ function leadMove(S, dt, gx, gz, near, far, fast) {
   }
   return { dG, dB, h: Math.atan2(gx - S.x, gz - S.z) };
 }
-function boatMesh(hull, sail) {
-  const m = seaMesh(G => {
-    G.box(0, -0.2, 0, 1.9, 1.0, 6, hex(hull), 0);
-    G.box(0, 0.35, 0, 2.0, 0.12, 6.1, hex('#d8c08a'), 0);
-    G.frustum(0, 0.3, 0.6, 0.1, 0.08, 7, 6, hex('#4a3020'));
-  });
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5), toon(sail, { side: THREE.DoubleSide }));
-  s.position.set(0, 4.1, 0.2);
-  m.add(s);
-  return m;
-}
+// (kind: sloop cog smack cutter lugger, see boat/prop-kit.js; left out, the colour of the hull says which)
+const BOAT_KIND = { '#e9eef0': 'cutter', '#262428': 'lugger', '#5a3a28': 'cog', '#6a3a24': 'cog', '#1c1c20': 'lugger', '#2f5a7a': 'smack', '#8a3a2a': 'smack', '#5a6a3a': 'smack', '#5a6268': 'cog' };
+const boatMesh = (hull, sail, kind) => propBoat(kind || BOAT_KIND[hull] || 'sloop', hull, sail, hull === '#5a6268' ? { stripe: '#7f8a90' } : hull === '#e9eef0' ? {} : { stripe: '#b9583e' });
 // ---------- Kingdoms: the royal toll cutter ----------
 SEV_KINDS.toll = {
   w: 3,
@@ -167,11 +159,7 @@ SEV_KINDS.cauldron = {
   spawn() {
     const p = openWater(130, 200, B.h + Math.PI, 1.4, 80);
     if (!p) return null;
-    const m = seaMesh(G => {
-      G.box(0, -0.1, 0, 4, 0.4, 4, hex('#5a4630'), 0.3);
-      G.frustum(0, 0.2, 0, 0.9, 1.1, 1.1, 10, hex('#22262a'));
-      G.frustum(1.2, 0.2, 1, 0.3, 0.2, 1.6, 6, hex('#3a2a40'));
-    });
+    const m = propCauldron();
     const brew = new THREE.Mesh(
       new THREE.CircleGeometry(0.85, 14).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: 0x7dff8a, fog: false })
@@ -237,15 +225,12 @@ SEV_KINDS.ferry = {
     if (!p) return null;
     const g = waterAhead(p.x, p.z, 380, 520, Math.random() * TAU, TAU);
     if (!g) return null;
-    const m = seaMesh(G => {
-      G.box(0, -0.2, 0, 2.6, 0.9, 7, hex('#3c4650'), 0);
-      G.box(0, 0.5, -0.5, 2.2, 1, 3, hex('#2c343c'), 0);
-    });
+    const m = propFerry();
     const lamp = new THREE.Mesh(
       new THREE.SphereGeometry(0.3, 8, 6),
       new THREE.MeshBasicMaterial({ color: 0xffe39a, fog: false })
     );
-    lamp.position.set(0, 2.2, 2.6);
+    lamp.position.set(0, 2.55, 2.6);
     m.add(lamp);
     const mo = seaRing(5, 7, 0xc8e8ff, 0);
     SEV.g.add(m, mo);
@@ -411,7 +396,7 @@ SEV_KINDS.erupt = {
         for (let k = 0; k < 3; k++) {
           const p = openWater(50, 130, undefined, 0, 30);
           if (p) {
-            const m = seaMesh(G => G.box(0, 0, 0, 1.4, 0.6, 1.2, hex('#bfb6a8'), k));
+            const m = prop(60 + k, (K, C) => pRock(K, 0, 0, [[-0.4, 0.7], [0, 0.85], [0.35, 0.4]], 6, 0.35, (i, q) => (q % 2 ? C.stoneL : '#d2cabb'), { jy: 0.1 }));
             SEV.g.add(m);
             S.pum.push({ x: p.x, z: p.z, m });
           }
@@ -447,10 +432,13 @@ SEV_KINDS.mirage = {
   spawn() {
     const p = openWater(300, 380, B.h + Math.PI, 0.8, 140);
     if (!p) return null;
-    const m = seaMesh(G => {
-      G.frustum(0, -1, 0, 22, 8, 9, 10, hex('#c9e8d8'));
-      G.frustum(0, 7, 0, 6, 0.5, 8, 8, hex('#9fd8c0'));
-      G.frustum(5, 7, 3, 2, 0.3, 6, 6, hex('#e8d0f0'));
+    const m = prop(47, (K, C) => {
+      pRock(K, 0, 0, [[-1.5, 23], [1.5, 20], [4, 15], [6.5, 9], [8, 6]], 11, 0.2, (i, k) => (i < 1 ? '#f1e2c0' : k % 3 ? '#a9dcc0' : '#c9ecd6'), { jy: 0.8 });
+      pRock(K, 0, 0, [[7, 6.5], [11, 4.2], [15.5, 0.4]], 8, 0.25, (i, k) => (k % 2 ? '#8fcdb6' : '#b4e2cf'), { jy: 0.6 });
+      for (const [x, z, h] of [[6, 3, 7], [-7, 4, 6], [9, -4, 5]]) {
+        K.beam([[x, 4, z], [x + 0.6, 4 + h * 0.6, z], [x + 1.6, 4 + h, z]], u => 0.4 - 0.2 * u, 6, '#c9a0c0');
+        for (let q = 0; q < 6; q++) placed(K, { x: x + 1.6, y: 4 + h, z, ry: (q * TAU) / 6 }, () => K.quad([0, 0, 0], [0.5, 0.5, 1.5], [0, -0.4, 3.2], [-0.5, 0.5, 1.5], q % 2 ? '#e8c6ea' : '#d3b2e0'));
+      }
     });
     m.traverse(o => {
       if (o.material) {
@@ -507,10 +495,7 @@ SEV_KINDS.calve = {
     const side = Math.random() < 0.5 ? 1 : -1,
       p = openWater(130, 170, B.h + Math.PI + side * 1.4, 0.5, 60);
     if (!p) return null;
-    const m = seaMesh(G => {
-      G.frustum(0, -3, 0, 14, 6, 16, 7, hex('#eef6fa'));
-      G.frustum(4, 8, 2, 4, 1, 9, 5, hex('#dbeef6'));
-    });
+    const m = propBerg(44, 13, 17, true);
     const w = seaRing(0.92, 1, 0xffffff, 0);
     SEV.g.add(m, w);
     say('', 'A huge iceberg off your beam groans like a ship’s timbers. It is going to calve.');

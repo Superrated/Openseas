@@ -86,7 +86,7 @@ function cogStart() {
       z = B.z + Math.cos(a) * d;
     if (groundH(x, z) > -4) return;
     if (!COG.g) {
-      const r = mkRival(0x6a3a24, 0xe9dcc0);
+      const r = mkRival(0x6a3a24, 0xe9dcc0, 'cog');
       COG.g = r.g;
       COG.rig = r.rig;
       COG.g.scale.setScalar(1.9);
