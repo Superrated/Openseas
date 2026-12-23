@@ -131,32 +131,83 @@ function rtBuild() {
 }
 // ---------- kelp: a carpet of dark blades on the water (built only when you're near) ----------
 const KELP_MAT = new THREE.MeshToonMaterial({
-  color: 0x6b7a2e,
+  vertexColors: true,
   side: THREE.DoubleSide,
   gradientMap: FK.mat().gradientMap
 });
+// every blade rides the same waves as the water it lies on (worked out on the graphics chip)
+const kelpRide = pad => sh => {
+  Object.assign(sh.uniforms, { uWk: SU.uWk, uWa: SU.uWa, uT: SU.uT });
+  sh.vertexShader =
+    'uniform vec4 uWk[6]; uniform vec2 uWa[6]; uniform float uT;\n' +
+    sh.vertexShader.replace(
+      '#include <project_vertex>',
+      `#include <project_vertex>
+      vec4 kw=vec4(transformed,1.0);
+      #ifdef USE_INSTANCING
+        kw=instanceMatrix*kw;
+      #endif
+      kw=modelMatrix*kw; float kh=0.0; for(int i=0;i<5;i++) kh+=uWa[i].x*cos(uWk[i].z*dot(uWk[i].xy,kw.xz)-uWk[i].w*uT);
+      kw.y+=kh+${pad ? '0.02' : '0.14'}; mvPosition=viewMatrix*kw; gl_Position=projectionMatrix*mvPosition;`
+    );
+};
+KELP_MAT.onBeforeCompile = kelpRide(false);
+KELP_MAT.customProgramCacheKey = () => 'kelp';
+// one long wavy blade, broad in the middle, pale at the tip
+const KELP_GEO = (() => {
+  const P = [],
+    C = [],
+    dark = new THREE.Color('#2f3d1c'),
+    tip = new THREE.Color('#8a8f3a'),
+    n = 4,
+    at = (k, sd) => {
+      const t = k / n,
+        w = 0.34 * Math.sin(Math.PI * (0.12 + 0.88 * t)) + 0.02,
+        c = dark.clone().lerp(tip, t * t);
+      P.push(0.35 * Math.sin(t * 5) + sd * w, 0, (t - 0.5) * 5);
+      C.push(c.r, c.g, c.b);
+    };
+  for (let k = 0; k < n; k++) {
+    at(k, -1), at(k + 1, -1), at(k, 1);
+    at(k, 1), at(k + 1, -1), at(k + 1, 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  return g;
+})();
 function kelpMesh(K) {
   const n = 700,
-    geo = new THREE.PlaneGeometry(0.9, 5).rotateX(-Math.PI / 2),
-    m = new THREE.InstancedMesh(geo, KELP_MAT, n),
+    m = new THREE.InstancedMesh(KELP_GEO, KELP_MAT, n),
     o = new THREE.Object3D();
   let s = (K.x * 13 + K.z * 7) | 0;
   const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+  // in clumps, all combed roughly the same way by the current
+  const lay = r() * TAU,
+    clumps = [...Array(46)].map(() => {
+      const a = r() * TAU,
+        d = Math.sqrt(r()) * K.r * 0.94;
+      return [Math.cos(a) * d, Math.sin(a) * d, 3 + r() * 6, lay + (r() - 0.5) * 0.9];
+    });
   for (let i = 0; i < n; i++) {
-    const a = r() * TAU,
-      d = Math.sqrt(r()) * K.r;
-    o.position.set(Math.cos(a) * d, 0, Math.sin(a) * d);
-    o.rotation.set(0, r() * TAU, 0);
-    o.scale.setScalar(1 + r() * 1.4);
+    const c = clumps[i % clumps.length],
+      a = r() * TAU,
+      d = Math.sqrt(r()) * c[2];
+    o.position.set(c[0] + Math.cos(a) * d, r() * 0.06, c[1] + Math.sin(a) * d);
+    o.rotation.set(0, c[3] + (r() - 0.5) * 0.8, 0);
+    o.scale.setScalar(0.8 + r() * 1.1);
     o.updateMatrix();
     m.setMatrixAt(i, o.matrix);
   }
   m.frustumCulled = false;
   // the dark patch of weed under the blades, so the field reads from afar
   const pad = new THREE.Mesh(
-    new THREE.CircleGeometry(K.r, 28).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0x2c4320, transparent: true, opacity: 0.38, depthWrite: false })
+    new THREE.RingGeometry(0.1, K.r, 36, 12).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: 0x20351c, transparent: true, opacity: 0.34, depthWrite: false })
   );
+  pad.material.onBeforeCompile = kelpRide(true);
+  pad.material.customProgramCacheKey = () => 'kelppad';
   pad.position.y = -0.05;
   pad.renderOrder = 2;
   m.add(pad);
@@ -196,7 +247,7 @@ SEA_TICKS.push(dt => {
     if (d < 900 && !K.m) K.m = kelpMesh(K);
     if (K.m) {
       K.m.visible = d < 900;
-      K.m.position.set(K.x, seaY(K.x, K.z) + 0.15, K.z);
+      K.m.position.set(K.x, 0, K.z);
     }
   }
   const K = inKelp(B.x, B.z);

@@ -119,7 +119,7 @@ function labSwap(e, on, built, msUsed, frozen) {
           dz = q.z / l;
         B.x = e.o.x + dx * (l + 42);
         B.z = e.o.z + dz * (l + 42);
-        B.h = Math.atan2(dx, dz);
+        B.h = Math.atan2(-dx, -dz); // (bow to the open sea: the first practice buoy lies straight ahead, play/course.js)
         B.speed = 0;
         LOG.zStart = 1;
         saveLog();

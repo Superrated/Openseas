@@ -104,12 +104,12 @@ OB_STEPS.splice(
     id: 'sail',
     unlock: [],
     text: () =>
-      '<b>Take her out.</b> ' +
-      (typeof MOBILE !== 'undefined' && MOBILE ? 'Drag left side to steer.' : 'A / D to steer.') +
-      ' Sail bar: keep it green.',
+      '<b>Sail to the red buoy</b> straight ahead. ' +
+      (typeof MOBILE !== 'undefined' && MOBILE ? 'Drag the left side of the screen to steer.' : 'A / D to steer.'),
     done: () => {
       const z = ISL.find(e => e.o.name === 'Zoutmond');
       // (you start a little way off the quay: this asks for a real sail, away from it)
+      if (CRS.on && CRS.atHome) return CRS.i > 0 || (OB.doneT > 7 && Math.hypot(CRS.b[0].x - B.x, CRS.b[0].z - B.z) < 115);
       return OB.sailT > 25 || (z && Math.hypot(z.o.x - B.x, z.o.z - B.z) > z.o.r + 340);
     }
   },
@@ -117,7 +117,9 @@ OB_STEPS.splice(
     id: 'dock',
     unlock: [],
     text: () =>
-      '<b>Find an island.</b> Sail close, tap <b>Dock</b>.',
+      LOG.mark && LOG.mark.name === 'Zoutmond harbour'
+        ? '<b>Bring her in.</b> Sail to the quay of Zoutmond and tap <b>Dock</b>.'
+        : '<b>Find an island.</b> Sail close, tap <b>Dock</b>.',
     done: () => Object.keys(LOG.visited || {}).length >= 1
   },
   {

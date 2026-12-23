@@ -51,7 +51,13 @@ const SU = {
   uRogD: { value: new THREE.Vector4(1, 0, 26, 150) },
   uSet: { value: 0.15 },
   uRain: { value: 0 },
-  uSunC: { value: new THREE.Color(1, 0.95, 0.85) }
+  uSunC: { value: new THREE.Color(1, 0.95, 0.85) },
+  uWv: { value: WAVE_TEX },
+  uL: { value: new THREE.Vector3(0, 1, 0) },
+  uGlass: { value: new THREE.Color() },
+  uDeep: { value: new THREE.Color() },
+  uTd: { value: new THREE.Vector2(0, 1) },
+  uSkT: { value: new THREE.Color(0.3, 0.5, 0.8) } // the sky overhead (render/sky.js ties it to the sky's own colour)
 };
 // two of the trains always run a little off the wind, so a storm (which feeds them) is a confused, crossing sea.
 // (The angles never change while you sail: turning a wave train moves the water everywhere at once, which made the sea jump.)
@@ -61,6 +67,7 @@ function setWaveDirs() {
   if (WV.dirKey === key) return;
   WV.dirKey = key;
   const bw = (-D.sail.windDir * Math.PI) / 180;
+  SU.uTd.value.set(Math.sin(bw), Math.cos(bw));
   for (let i = 0; i < NW; i++) {
     const an = bw + WOFF[i] + WCROSS[i];
     WV.dx[i] = Math.sin(an);
@@ -115,37 +122,46 @@ Object.assign(SU, {
 });
 const seaMat = new THREE.ShaderMaterial({
   uniforms: SU,
-  vertexShader: `${GLW} uniform vec4 uIsl[8]; uniform vec2 uWd; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv;
+  vertexShader: `${GLW} uniform vec4 uIsl[8]; uniform vec2 uWd; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; uniform vec3 uL; uniform vec4 uGu[3]; uniform vec4 uCu[4];
     void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p0=w.xz; float sl=0.0, dI=9.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0){ float q=length(p0-I.xy)/I.z; dI=min(dI,q); sl=max(sl,smoothstep(1.55,0.98,q)); } }
       vec2 cq=(p0-uWd*uT*5.0)*0.0035; vSl=vec2(dI,sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5));
+      // is there a gust or a current about here? (then the pixels look; most of the time they needn't)
+      vFx=vec2(0.0); for(int i=0;i<3;i++) if(uGu[i].w>0.001&&length(p0-uGu[i].xy)<uGu[i].z*1.4+30.0) vFx.x=1.0; for(int i=0;i<4;i++) if(uCu[i].z>0.0&&length(p0-uCu[i].xy)<uCu[i].z+30.0) vFx.y=1.0;
       float cal=1.0-0.82*sl, dist=length(p0-uCamP.xz); vec3 o=vec3(0.0); vWv=vec4(0.0);
       for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float fq=dist*K.z/6.2832; if(fq>=10.0) continue; float f=1.0-smoothstep(5.0,10.0,fq); float ph=K.z*dot(K.xy,p0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph); o.xz-=K.xy*(A.y*g*s*f); float c0=cos(ph); o.y+=A.x*g*c0*f;
         // (the four long swells are smooth enough to hand on from corner to corner: only the two short ones are worked out per pixel)
         if(i<4){ vWv.xy+=K.xy*(K.z*A.x*g*s*f); vWv.z+=K.z*A.y*g*c0*f; vWv.w+=A.x*g*c0*f; } }
-      o+=rogOff(p0); w.xyz+=o*cal; vW=w.xyz; vP0=p0; vCal=cal; vR=w.xyz-uCamP; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      o+=rogOff(p0); w.xyz+=o*cal; vW=w.xyz; vP0=p0; vCal=cal; vR=w.xyz-uCamP; vTo=dot(normalize(vR.xz+1e-4),normalize(uL.xz+1e-4)); gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `${GLW} uniform float uPoly; uniform float uAmp; uniform float uStorm; uniform float uWs; uniform float uLines; uniform float uFogD; uniform float uStyle; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform vec3 uP4; uniform vec3 uFogC; uniform vec2 uWd; uniform vec3 uSun; uniform float uSunA;
-    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv;
+    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
     void main(){ vec2 p=vW.xz; float d=length(p-uCamP.xz);
-      // the exact shape of the water here: slope, how pinched the crest is, height. Worked out per pixel, so it is smooth however coarse the mesh
-      vec2 s2=vWv.xy; float pin=vWv.z, hh=vWv.w, dist0=length(vP0-uCamP.xz);
-      for(int i=4;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float fq=dist0*K.z/6.2832; if(fq>=10.0) break; float f=1.0-smoothstep(5.0,10.0,fq); float ph=K.z*dot(K.xy,vP0)-K.w*uT; float s=sin(ph), c0=cos(ph); s2+=K.xy*(K.z*A.x*s*f); pin+=K.z*A.y*c0*f; hh+=A.x*c0*f; }
+      // the shape of the water here: the long swells handed on from the corners, the flat facet itself, and the wind's chop from a
+      // texture (two looks, small and large: far cheaper than sums of sines, and it never flickers far away)
+      vec2 wa=vec2(dot(vP0,uTd),dot(vP0,vec2(-uTd.y,uTd.x)));   // (down and across the big waves: a direction that never turns. Tied to the wind of the moment, the whole pattern would slide when it shifts)
+      vec4 T1=texture2D(uWv,vec2(wa.y*0.046,wa.x*0.062-uT*0.075)), T2=texture2D(uWv,vec2(wa.y*0.0083+wa.x*0.0021+0.37,wa.x*0.0117-uT*0.0165));
+      vec2 s2=vWv.xy; float pin=vWv.z, hh=vWv.w;
       vec3 RG=vec3(0.0); float rgx=0.0, rgz=0.0; if(uRog.w>0.01){ RG=rogInfo(vP0); rgx=(rogInfo(vP0+vec2(1.5,0.0)).z-rogInfo(vP0-vec2(1.5,0.0)).z)/3.0; rgz=(rogInfo(vP0+vec2(0.0,1.5)).z-rogInfo(vP0-vec2(0.0,1.5)).z)/3.0; s2-=vec2(rgx,rgz); }
       s2*=vCal; pin*=vCal; hh*=vCal; float sl=(1.0-vCal)/0.82;
-      vec3 n=normalize(vec3(s2.x,1.0-pin,s2.y)); if(uPoly>0.5){ vec3 fn=normalize(cross(dFdx(vR),dFdy(vR))); if(fn.y<0.0) fn=-fn; n=normalize(mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d))*mix(0.3,1.0,smoothstep(4.0,18.0,d))*(1.0-smoothstep(14.0,34.0,uCamP.y)))); } float h=hh/max(uAmp,0.01);
-      vec3 L=normalize(vec3(uSun.x,max(uSun.y,0.4),uSun.z)); vec3 vd=normalize(vW-uCamP); float fres=pow(1.0-max(dot(n,-vd),0.0),3.0);
-      float calmK=smoothstep(0.25,1.4,uAmp); float t=clamp(0.46+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(n,L)-L.y)*mix(0.55,1.0,calmK)+0.42*h*mix(0.3,1.0,calmK),0.0,1.0); if(d<110.0){ float rp=sin(vP0.x*0.9+uT*1.7+sin(vP0.y*0.7)*2.0)*sin(vP0.y*1.1-uT*1.3+sin(vP0.x*0.5)*1.6); t=clamp(t+0.035*rp*(1.0-smoothstep(25.0,110.0,d)),0.0,1.0); }
-      float fw=fwidth(t)*0.9+0.003; vec3 deep=mix(uP0,uP1,0.4); vec3 c;
-      if(uStyle<0.5){            // toon: four clean tones, a thin inked edge between them
-        c=mix(deep,uP1,smoothstep(0.24-fw,0.24+fw,t)); c=mix(c,uP2,smoothstep(0.5-fw,0.5+fw,t)); c=mix(c,uP3,smoothstep(0.74-fw,0.74+fw,t));
-        float ed=min(min(abs(t-0.24),abs(t-0.5)),abs(t-0.74)); c=mix(c,c*0.72,(1.0-smoothstep(0.0,fw*1.6,ed))*uLines*0.55*(1.0-smoothstep(60.0,260.0,d)));
-        c=mix(c,mix(uFogC,uP3,0.25),fres*0.34);
+      float wK=0.35+0.65*max(smoothstep(0.08,0.75,uWs),uStorm), nz=T2.b*2.2-1.0, fz=T1.b*2.2-1.0;
+      vec2 rs=((T1.rg-0.5)*0.36+(T2.rg-0.5)*0.42)*wK*(1.0-0.45*sl), rp=uTd*rs.y+vec2(-uTd.y,uTd.x)*rs.x;   // the chop's slope, in the world
+      vec3 n=vec3(s2.x,1.0-pin,s2.y); if(uPoly>0.5&&d<400.0){ vec3 fn=normalize(cross(dFdx(vR),dFdy(vR))); if(fn.y<0.0) fn=-fn; n=mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d))*mix(0.3,1.0,smoothstep(4.0,18.0,d))*(1.0-smoothstep(14.0,34.0,uCamP.y))); }
+      float h=hh/max(uAmp,0.01); vec3 nr0=normalize(n-vec3(rp.x,0.0,rp.y));
+      vec3 vd=normalize(vW-uCamP); float fr=1.0-max(dot(nr0,-vd),0.0), fres=fr*fr*fr*fr;
+      float calmK=smoothstep(0.25,1.4,uAmp);
+      float t=clamp(0.40+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(nr0,uL)-uL.y)*mix(0.7,1.05,calmK)+0.44*h*mix(0.3,1.0,calmK)+0.16*nz*wK,0.0,1.0);
+      float fw=fwidth(t)*0.8+0.004; vec3 c;
+      if(uStyle<0.5){            // toon: clean tones, cut by the chop into brush strokes
+        c=mix(uDeep,uP1,smoothstep(0.22-fw,0.22+fw,t)); c=mix(c,mix(uP1,uP2,0.75),smoothstep(0.42-fw,0.42+fw,t)); c=mix(c,mix(uP2,uGlass,0.45),smoothstep(0.62-fw,0.62+fw,t)); c=mix(c,mix(uP3,uGlass,0.5),smoothstep(0.82-fw,0.82+fw,t));
+        // the sky lies on every slope that leans away: near by in clean patches, far off as one sheen
+        float rq=fres+0.10*fz, fp=0.02+0.0012*d, near=1.0-smoothstep(60.0,240.0,d); float rk=mix(fres*0.62,0.17*smoothstep(0.22-fp,0.22+fp,rq)+0.24*smoothstep(0.55-fp,0.55+fp,rq),near);
+        c=mix(c,mix(uFogC,uSkT,0.3+0.35*near),rk);
       } else if(uStyle<1.5){     // painterly: one soft gradient, light glowing through the crests, the sky lying on the water
-        c=mix(deep,uP1,smoothstep(0.05,0.35,t)); c=mix(c,uP2,smoothstep(0.3,0.62,t)); c=mix(c,uP3,smoothstep(0.58,0.95,t));
-        c=mix(c,uP3*1.08+vec3(0.0,0.05,0.03),smoothstep(0.25,0.95,h)*0.3); c=mix(c,uFogC,fres*0.6);
+        c=mix(uDeep,uP1,smoothstep(0.05,0.35,t)); c=mix(c,uP2,smoothstep(0.3,0.62,t)); c=mix(c,uP3,smoothstep(0.58,0.95,t));
+        c=mix(c,uGlass,smoothstep(0.25,0.95,h)*0.3); c=mix(c,uFogC,fres*0.6);
       } else {                   // poster: two flat colours and one accent, hard edges
-        c=mix(uP1,uP2,smoothstep(0.47-fw,0.47+fw,t)); c=mix(c,uP3,smoothstep(0.8-fw,0.8+fw,t)); c=mix(c,deep,1.0-smoothstep(0.16-fw,0.16+fw,t)); }
-      // light shining through the thin tops of the waves when you look towards the sun
-      { vec2 lh=normalize(vec2(L.x,L.z)+1e-4), vh=normalize(vd.xz+1e-4); float sss=pow(max(dot(vh,lh),0.0),3.0)*smoothstep(0.25,0.9,h)*uSunA*(1.0-smoothstep(150.0,500.0,d)); c=mix(c,uP3*1.06+vec3(0.0,0.07,0.05),sss*0.32); }
+        c=mix(uP1,uP2,smoothstep(0.47-fw,0.47+fw,t)); c=mix(c,uP3,smoothstep(0.8-fw,0.8+fw,t)); c=mix(c,uDeep,1.0-smoothstep(0.16-fw,0.16+fw,t)); }
+      // light shining through the thin tops of the waves: a little everywhere, a lot when you look towards the sun
+      { float to=max(vTo,0.0); float top=smoothstep(0.2,0.8,h+0.22*fz)*(1.0-smoothstep(160.0,520.0,d)); c=mix(c,uGlass*(0.95+0.25*to*uSunA),top*(0.16+0.5*to*to*uSunA)*calmK); }
       // a storm: cold dark green troughs, whiter crests
       if(uStorm>0.02){ c=mix(c,c*vec3(0.6,0.76,0.72),uStorm*0.5*(1.0-smoothstep(0.15,0.65,t))); c=mix(c,uP4,uStorm*0.22*smoothstep(0.55,1.0,h)); }
       // the great wave: a dark glassy face, light glowing through near the top, a white lip curling over
@@ -166,21 +182,20 @@ const seaMat = new THREE.ShaderMaterial({
       // cloud shadows drifting across the water with the wind
       c*=1.0-0.13*smoothstep(0.35,0.42,vSl.y)*uSunA;
       float nr=1.0-smoothstep(50.0,190.0,d);
-      // whitecaps: foam breaks out where a crest pinches, and drifts in the wind
-      vec2 wa=vec2(dot(vP0,uWd),dot(vP0,vec2(-uWd.y,uWd.x)));
+      // whitecaps: foam breaks out where a crest pinches, torn by the wind, with a thin lace left behind it
       // (far off, in the haze, it is skipped: the fog would hide it anyway)
-      float nz=0.0, fz=0.0, foam=0.0, lace=0.0;
-      if(d<450.0){ float farF=1.0-smoothstep(300.0,450.0,d);
-        nz=sin(wa.x*0.16-uT*0.35+sin(wa.y*0.31)*1.6)*sin(wa.y*0.34+sin(wa.x*0.11-uT*0.3)*1.9);
-        fz=sin(wa.x*1.3+sin(wa.y*0.9+uT*0.4)*1.7)*sin(wa.y*1.7-uT*0.7+sin(wa.x*0.6)*1.4);
-        float jj=(1.0-pin)+0.10*nz+0.05*fz; float fe=uStyle>0.5&&uStyle<1.5?0.09:0.012;
-        float ft=0.5+0.16*uStorm-0.12*smoothstep(0.4,1.0,uStorm)+0.07*smoothstep(0.55,1.15,uWs)-0.09*(1.0-smoothstep(0.12,0.4,uWs)); foam=(1.0-smoothstep(ft-fe,ft+fe,jj))*(1.0-sl)*farF;
-        lace=(1.0-smoothstep(ft+0.1-fe,ft+0.1+fe*2.0,jj+0.22*fz))*smoothstep(-0.2,0.5,h)*(1.0-sl)*0.55*farF; }   // thin lacy foam left behind the crest
-      c=mix(c,uP4,max(foam,lace)*(1.0-0.6*uSeaK.z));
+      float foam=0.0, lace=0.0;
+      if(d<450.0){ float farF=1.0-smoothstep(300.0,450.0,d), tear=T1.a-0.5, fe=uStyle>0.5&&uStyle<1.5?0.09:0.016;
+        float jj=(1.0-pin)-0.11*nz-0.05*fz-0.24*tear;
+        float ft=0.53+0.16*uStorm-0.12*smoothstep(0.4,1.0,uStorm)+0.07*smoothstep(0.55,1.15,uWs)-0.09*(1.0-smoothstep(0.12,0.4,uWs)); foam=(1.0-smoothstep(ft-fe,ft+fe,jj))*(1.0-sl)*farF;
+        // the wind's own little caps, on top of the chop: more of them the harder it blows
+        float cap=T2.b+0.6*(T1.b-0.5)+0.75*tear, ct=mix(1.14,0.86,smoothstep(0.35,1.15,uWs)); foam=max(foam,smoothstep(ct-0.012,ct+0.012+0.0006*d,cap)*(1.0-sl)*farF);
+        lace=max((1.0-smoothstep(ft+0.10-fe,ft+0.10+fe*2.0,jj-0.30*tear))*smoothstep(-0.2,0.5,h),smoothstep(ct-0.13,ct-0.10,cap)*smoothstep(0.52,0.62,T1.a))*(1.0-sl)*0.5*farF; }
+      c=mix(c,mix(uP4,uP3,0.22*step(T1.b,0.52)),max(foam,lace)*(1.0-0.6*uSeaK.z));
       // in a storm the wind tears the foam into long streaks
       // a fresh breeze lays long foam streaks down the wind too, not only a storm
       float stK=max(uStorm,0.55*smoothstep(0.7,1.25,uWs));
-      if(stK>0.02){ float wob=sin(wa.x*0.9+wa.y*2.1)*0.5+sin(wa.x*2.3-wa.y*1.3)*0.3; float sv=sin(wa.y*0.8+sin(wa.x*0.045+uT*0.2)*2.4+0.10*wob); float len=sin(wa.x*0.11-uT*0.45+wa.y*0.3)*0.5+0.5; float th=mix(0.995,0.955,len)+0.012*wob; float sw=fwidth(sv)+0.002; float sk=smoothstep(th-sw,th+sw,sv)*smoothstep(0.25,0.5,len+0.12*wob)*smoothstep(5.0,20.0,d); c=mix(c,uP4,sk*stK*0.62*(1.0-sl)); }
+      if(stK>0.02){ float sv=texture2D(uWv,vec2(wa.y*0.05+0.006*wa.x,wa.x*0.0032-uT*0.012)).b+0.10*(T1.a-0.5); float sk=smoothstep(0.735,0.765,sv)*smoothstep(5.0,20.0,d); c=mix(c,uP4,sk*stK*0.5*(1.0-sl)); }
       // a flat calm: the water goes glassy and holds the sky
       { float calm=1.0-smoothstep(0.08,0.3,uWs); if(calm>0.01){ c=mix(c,mix(uP3,uFogC,0.5),calm*0.35*(0.35+0.65*fres)); } }
       // each sea's own water
@@ -191,7 +206,7 @@ const seaMat = new THREE.ShaderMaterial({
       // a squall: a dark band of rough water marching down the wind
       if(uSq.w>0.01){ float q=dot(p-uSq.xy,uSqD); float band=smoothstep(uSq.z,uSq.z*0.55,abs(q)); float edge=1.0-smoothstep(0.0,25.0,abs(q-uSq.z*0.75)); c=mix(c,c*vec3(0.6,0.66,0.7),band*uSq.w*0.65); c=mix(c,uP4,edge*uSq.w*0.35*smoothstep(0.3,0.9,sin(dot(p,vec2(-uSqD.y,uSqD.x))*0.3+uT*3.0)*0.5+0.5)); }
       // gusts: a dark ruffled patch coming down the wind, with a ragged edge and a darker heart; now and then a short pale ripple
-      for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
+      if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
         gl+=0.10*sin(p.x*0.13+uT*0.5+sin(p.y*0.09)*2.2)+0.07*sin(p.y*0.21-uT*0.7+sin(p.x*0.12)*1.8)+0.03*fz;
         float ga=smoothstep(1.0,0.95,gl)*G.w, gb=smoothstep(0.66,0.6,gl+0.05*nz)*G.w;
         c=mix(c,c*vec3(0.42,0.54,0.68),ga*0.85); c=mix(c,c*vec3(0.70,0.79,0.87),gb*0.75);
@@ -201,15 +216,15 @@ const seaMat = new THREE.ShaderMaterial({
         float bd=length(p-uBoat.xy); if(bd<14.0){ vec2 gq=p*2.6, gi=floor(gq); float hb=fract(sin(dot(gi,vec2(41.3,17.9)))*43758.5); float gr=length(fract(gq)-0.5-0.28*vec2(sin(hb*91.0),cos(hb*57.0))); c+=gc*step(0.8,hb)*(1.0-smoothstep(0.05,0.2,gr))*(0.5+0.5*sin(uT*6.0+hb*40.0))*uGlow*uBoat.z*smoothstep(14.0,2.0,bd)*0.9; }
         if(d<140.0){ vec2 jc=vP0*0.06; vec2 ji=floor(jc); float hj=fract(sin(dot(ji,vec2(12.7,47.1)))*43758.5); if(hj>0.82){ vec2 jp=ji+0.5+0.3*vec2(sin(uT*0.2+hj*9.0),cos(uT*0.17+hj*7.0)); float jl=length(jc-jp); c+=vec3(0.4,0.7,1.0)*(1.0-smoothstep(0.03,0.09,jl))*(0.6+0.4*sin(uT*1.5+hj*20.0))*uGlow*0.7*(1.0-smoothstep(60.0,140.0,d)); } } }
       // currents: pale dashes sliding the way the water goes
-      if(d<400.0) for(int i=0;i<4;i++){ vec4 K=uCu[i]; if(K.z>0.0){ vec2 q=p-K.xy; float k=smoothstep(1.0,0.6,length(q)/K.z); if(k>0.0){ vec2 dd=uCuD[i]; float al=dot(q,dd), ac=dot(q,vec2(-dd.y,dd.x));
+      if(vFx.y>0.0&&d<400.0) for(int i=0;i<4;i++){ vec4 K=uCu[i]; if(K.z>0.0){ vec2 q=p-K.xy; float k=smoothstep(1.0,0.6,length(q)/K.z); if(k>0.0){ vec2 dd=uCuD[i]; float al=dot(q,dd), ac=dot(q,vec2(-dd.y,dd.x));
         float ln=fract(al*0.045-uT*K.w*0.12+floor(ac*0.09)*0.37); float th=0.045*sqrt(max(0.0,sin(3.1416*clamp((ln-0.35)/0.6,0.0,1.0)))); float ax=abs(fract(ac*0.09)-0.5+0.012*sin(al*0.5)), aw=fwidth(ac)*0.09+0.004; float st=(1.0-smoothstep(th-aw,th+aw,ax))*step(0.004,th); float da=smoothstep(4.0,16.0,d); c=mix(c,uP3,st*da*k*0.7*nr+st*da*k*0.2); } } }
-      // the sun on the water: a bright road, broken into glints
-      if(uSunA>0.01){ float sp=dot(reflect(vd,normalize(vec3(n.x*0.6,1.0,n.z*0.6))),uSun);
-        if(uStyle<0.5){ c=mix(c,uP3,smoothstep(0.95,0.999,sp)*0.25*uSunA); c=mix(c,uP4,smoothstep(-fwidth(sp),fwidth(sp),sp+0.002*fz-0.9965)*smoothstep(0.15,0.3,fz)*0.85*uSunA*(1.0-0.6*sl)*smoothstep(5.0,14.0,d)); }
+      // the sun on the water: a wide warm road, broken into glints by the chop
+      if(uSunA>0.01&&d>8.0){ float sg=uSunA*smoothstep(8.0,46.0,d); vec3 sn=normalize(vec3(n.x*0.45-rp.x*1.5,1.0,n.z*0.45-rp.y*1.5)); float sp=dot(reflect(vd,sn),uSun);
+        if(uStyle<0.5){ float wm=smoothstep(0.90,0.995,sp), gt=smoothstep(0.984,0.988+fwidth(sp),sp+0.004*fz); c=mix(c,mix(uP3,uSunC,0.6),wm*0.34*sg); c=mix(c,mix(uP4,uSunC,0.35)*1.06,gt*(0.75+0.25*step(0.55,T1.b))*0.92*sg*(1.0-0.6*sl)); }
         else if(uStyle<1.5){ c+=vec3(1.0,0.9,0.7)*(0.35*pow(max(sp,0.0),60.0)+0.9*pow(max(sp,0.0),900.0))*uSunA; }
         else { c=mix(c,uP4,step(0.992,sp+0.004*fz)*uSunA); } }
       // the boat's own shadow on the water: sail, mast, hull and him (boat/boat-build.js)
-      if(d<90.0){ float bs=bigShadow(vW); c*=mix(vec3(0.62,0.7,0.79),vec3(1.0),1.0-(1.0-bs)*uSunK*(1.0-smoothstep(40.0,90.0,d))); }
+      if(d<90.0&&abs(p.x-uBoat.x)+abs(p.y-uBoat.y)<70.0){ float bs=bigShadow(vW); c*=mix(vec3(0.62,0.7,0.79),vec3(1.0),1.0-(1.0-bs)*uSunK*(1.0-smoothstep(40.0,90.0,d))); }
       // the lantern's pool of light on the water
       if(uLmpK>0.02&&d<60.0){ float lq=length(vW-uLmpP); vec3 lv=(uLmpP-vW)/max(lq,0.1); float gl=pow(max(dot(reflect(vd,n),lv),0.0),5.0); c+=vec3(1.0,0.56,0.22)*uLmpK*(0.03+0.30*max(dot(n,lv),0.0)+1.0*gl)*exp(-lq*0.16)/(1.0+0.05*lq*lq); }
       // far water pales into the air
@@ -232,6 +247,18 @@ const sea = (() => {
   }
   const m = new THREE.Mesh(g, seaMat);
   m.frustumCulled = false;
+  // what is the same for every pixel is worked out here, once a picture
+  m.onBeforeRender = () => {
+    const s = SU.uSun.value,
+      p4 = SU.uP4.value,
+      sh = SU.uShal.value,
+      p3 = SU.uP3.value,
+      day = Math.min(1, 0.22 + 2.2 * (0.3 * p3.r + 0.6 * p3.g + 0.1 * p3.b)); // (no glow in the dark or under a storm)
+    SU.uL.value.set(s.x, Math.max(s.y, 0.4), s.z).normalize();
+    // the glass of a thin wave top with the light behind it, and the deep of a trough
+    SU.uGlass.value.setRGB(sh.r * (0.35 + 0.75 * p4.r), sh.g * (0.35 + 0.75 * p4.g), sh.b * (0.35 + 0.75 * p4.b)).multiplyScalar(day).lerp(p3, 0.45);
+    SU.uDeep.value.copy(SU.uP0.value).lerp(SU.uP1.value, 0.25).multiplyScalar(0.9);
+  };
   scene.add(m);
   return m;
 })();

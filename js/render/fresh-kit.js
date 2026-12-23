@@ -1,6 +1,7 @@
 // =====================================================================
 //  FRESH KIT: the little textures the water, the wake and the spray are drawn with. Made once, at load.
 //   FOAM_TEX   a tiling web of foam cells.  r = distance to the nearest cell edge, g = the same, finer, b = soft blotches
+//   WAVE_TEX   wind chop that tiles (x along the crests, y down the wind). r, g = slope, b = height, a = torn foam
 //   PUFF_TEX   a lumpy white puff of spray, pale blue on its shaded side
 //   DROP_TEX   a round drop (points are square unless they get a picture)
 //  Reading a texture costs a phone far less than working the same pattern out for every pixel.
@@ -67,6 +68,52 @@ const FOAM_TEX = (() => {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+})();
+const WAVE_TEX = (() => {
+  const S = 256,
+    H = new Float32Array(S * S),
+    F = FOAM_TEX.image.data,
+    data = new Uint8Array(S * S * 4);
+  let sd = 4211;
+  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  // short-crested waves: mostly down the wind, a few askew; whole numbers of waves, so it tiles
+  const W = [];
+  for (const [ky, n] of [[2, 3], [3, 4], [5, 4], [8, 4], [13, 3]])
+    for (let i = 0; i < n; i++) W.push([Math.round((rnd() * 2 - 1) * ky * 0.75), ky + Math.round(rnd() * 2 - 1) * (ky > 3 ? 1 : 0), rnd() * 6.2832, 1 / Math.pow(ky, 0.95)]);
+  const sn = new Float32Array(S);
+  for (let i = 0; i < S; i++) sn[i] = Math.sin((i / S) * 6.283185);
+  let lo = 1e9,
+    hi = -1e9;
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      let h = 0;
+      for (const w of W) {
+        const s = 0.5 + 0.5 * sn[(((w[0] * x + w[1] * y + (w[2] / 6.2832) * S) | 0) + S * 64) % S];
+        h += w[3] * s * s; // (squared: narrow tops, wide hollows)
+      }
+      H[y * S + x] = h;
+      lo = Math.min(lo, h);
+      hi = Math.max(hi, h);
+    }
+  for (let i = 0; i < S * S; i++) H[i] = (H[i] - lo) / (hi - lo);
+  const c = v => Math.max(0, Math.min(255, Math.round(v)));
+  for (let y = 0; y < S; y++)
+    for (let x = 0; x < S; x++) {
+      const i = y * S + x,
+        gx = H[y * S + ((x + 1) % S)] - H[y * S + ((x + S - 1) % S)],
+        gy = H[((y + 1) % S) * S + x] - H[((y + S - 1) % S) * S + x];
+      data[i * 4] = c(128 + gx * 1400);
+      data[i * 4 + 1] = c(128 + gy * 1400);
+      data[i * 4 + 2] = c(H[i] * 255);
+      data[i * 4 + 3] = c(0.5 * F[i * 4 + 2] + 0.35 * (255 - F[i * 4]) + 0.25 * (255 - F[i * 4 + 1]) - 10);
+    }
+  const t = new THREE.DataTexture(data, S, S, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapNearestFilter; // (half the reading of the smoothest kind; on moving water nobody sees it)
   t.generateMipmaps = true;
   t.needsUpdate = true;
   return t;

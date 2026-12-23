@@ -21,6 +21,7 @@ const KU = {
   uSunC: SU.uSunC,
   uGoldK: { value: 0 }
 };
+SU.uSkT = KU.uTop; // (the water mirrors the sky above it)
 // the clouds' noise, worked out once: every texel holds the four corners of its square, so a cloud needs one look instead of
 // four sums with a sine in them (a cloud pixel asks for this twelve times and more)
 {
@@ -67,7 +68,8 @@ const sky = new THREE.Mesh(
         float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
         float lit=uStyle>1.5?1.0:smoothstep(0.65-cov*0.6,0.65+ce-cov*0.6,fb(qs+uSun.xz*0.07)+fine+0.05*(d.y-0.2));
         vec3 light=mix(uHor,vec3(1.0),(0.62-0.5*uStars)*clamp(1.0-1.7*cov,0.06,1.0))*mix(vec3(1.0),uSunC,0.6*uGoldK)+vec3(1.0,0.7,0.45)*0.18*pow(max(s,0.0),6.0)*uSunA; vec3 shade=mix(uHor,uTop,0.3)*(1.0-0.35*uStars)*(1.0-1.2*max(cov,0.0)); shade+=uGlow.rgb*uGlow.a*0.55;
-        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); c=mix(c,mix(shade,light,lit),m*0.92*ck); cm=m; } }   // (at night the clouds are blue, and the stars are behind them)
+        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); vec3 cc0=mix(shade,light,lit); float rim=smoothstep(0.655-cov,0.622-cov,cv)*(0.12+0.88*max(s,0.0)*max(s,0.0))*uSunA*(1.0-0.7*uStars); cc0=mix(cc0,mix(vec3(1.0),uSunC,0.7)*1.04,rim*0.75);   // (a bright rim, brightest near the sun)
+        c=mix(c,cc0,m*0.92*ck); cm=m; } }   // (at night the clouds are blue, and the stars are behind them)
       // a storm: a rolling deck of bruised cloud with paler rims, a broken strip of light under it on the
       // horizon (warm toward the sun, cold green-white elsewhere), rain hanging in shafts, lightning inside
       if(uStorm>0.02){ float S=uStorm; vec2 rg=normalize(d.xz+vec2(1e-4)); float sd=0.5+0.5*dot(rg,normalize(uSun.xz+vec2(1e-4)));

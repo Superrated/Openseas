@@ -254,7 +254,7 @@ if (typeof cogStart === 'function') {
   const _mt = markTick;
   markTick = function (dt) {
     const M = LOG.mark;
-    if (M) {
+    if (M && !/^(Practice buoy|Zoutmond harbour)/.test(M.name || '')) {
       const e = ISL.find(q => Math.hypot(q.o.x - M.x, q.o.z - M.z) < q.o.r + 30);
       if (e && Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 70) {
         say('', 'You have reached ' + (M.name || e.o.name) + '.');

@@ -95,8 +95,11 @@ function castOff() {
   HBR.e = null;
   if (B.anchor) toggleAnchor();
   // head for open water: of sixteen directions, the one where the sea is deepest a little way off (not just 'away from the middle': in a harbour that can be a quay)
+  // (and with nothing tall where the camera will hang, behind her: it could end up inside the lighthouse)
   let best = null,
-    bd = 1e9;
+    bd = 1e9,
+    bs = 1e9;
+  const lms = (e && e.lms) || [];
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * TAU,
       fx = -Math.sin(a),
@@ -105,7 +108,11 @@ function castOff() {
     for (const r of [6, 12, 20, 30]) {
       worst = Math.max(worst, groundH(B.x + fx * r, B.z + fz * r));
     }
-    if (worst < bd) {
+    let score = worst + (e ? (0.4 * (fx * (e.o.x - B.x) + fz * (e.o.z - B.z))) / Math.max(1, Math.hypot(e.o.x - B.x, e.o.z - B.z)) : 0);
+    for (const r of [7, 13, 19])
+      if (lms.some(q => q.r && Math.hypot(e.o.x + q.x - (B.x - fx * r), e.o.z + q.z - (B.z - fz * r)) < q.r + 2.5)) score += 3;
+    if (worst < -1 && score < bs) {
+      bs = score;
       bd = worst;
       best = a;
     }

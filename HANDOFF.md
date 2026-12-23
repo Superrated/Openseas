@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.200**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.201**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -50,7 +50,16 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.200)
+## What changed last (v2.19 – v2.201)
+- **v2.201, the first voyage:** you start at the quay with the bow to the first buoy and the wind from the side (she used to face the quay
+  and got stuck there). The practice course is a loop that ends in front of Zoutmond; then the guide has you dock (`crsHome` in
+  `play/course.js`). About a minute and a half for a robot. No race gates and no story page until you've tied up once. Casting off never puts the camera in the
+  lighthouse any more (`castOff` in `play/dock.js`).
+- **v2.201, the water:** redrawn (`render/sea.js`). The chop, the foam's torn edges and the glints come from one small texture made at
+  load (`WAVE_TEX` in `render/fresh-kit.js`) instead of sums of sines; tones are cut into brush strokes, light glows through the wave
+  tops, the sky lies on slopes that lean away, a wide road of glints under the sun, whitecaps with the wind. Same cost as before
+  (0 to +3% in software, where textures are at their dearest). Clouds have a bright rim toward the sun; kelp rides the waves.
+  The pattern hangs on `uTd`, a direction that never turns: tied to the wind of the moment it would slide across the sea.
 - **v2.197:** one set of buoys at a time: no race start gate before or during the practice course, the regatta and other story
   moments (`raceWaiting` in `play/races.js`, `lessonAhead` in `play/course.js`); the compass follows your own mark before a waiting
   race; no mark buoy on top of a practice buoy. v2.198: the lesson text no longer shows twice.
@@ -78,7 +87,7 @@ The A56 on v2.194 (High): **56 fps, 9% missed**, and two thirds of the missed fr
 graphics chip or the browser. So v2.195 went on there:
 - near an island up to 350,000 triangles were drawn; islands are now cut in squares (`meshCells` in `render/merge-static.js`):
   what is behind you is skipped, tiny triangles are left off from afar (`cellFar`), villagers only show within 120 m
-- the sea works out its four long swells per corner instead of per pixel; the storm sky does less high up
+- the sea works out its swells per corner instead of per pixel; the storm sky does less high up
 - the picture is opaque (no mixing with the page); changing sharpness no longer rebuilds the buffers twice
 - High starts at the sharpness this phone held last time (`openseas.sharp.high`), and may go down to 1.5 (`HI_LO`)
 - **DEV → Performance → Find the slow part**: switches the sea, sky, islands, boat, buttons, sharpness and sound off in turn and
@@ -105,6 +114,7 @@ Keep in mind: never ask the page for sizes (`getBoundingClientRect`, `getCompute
 HUD only when a value really changes.
 
 ## Open points
+- [ ] v2.201: does the new water stay smooth on the A56 (Record 2 min)? Does a real first-time player find the way round the course?
 - [ ] Is the gold trim line easy to hold with a thumb?
 - [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
       bells; both were made easier after that and not timed again.

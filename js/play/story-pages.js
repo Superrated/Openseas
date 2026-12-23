@@ -68,7 +68,8 @@ storyTale = function (key) {
 // (never two pages close together: a tale waits until the last page is a good while behind you)
 const PAGE_GAP = 150;
 SEA_TICKS.push(() => {
-  if (!SPG.tales.length || SPG.on || storyMoment() || (typeof HBR !== 'undefined' && HBR.e)) return;
+  if (!SPG.tales.length || SPG.on || storyMoment() || lessonAhead() || // (not while the guide brings you in: the first tale is for when you sail out again)
+     (typeof HBR !== 'undefined' && HBR.e)) return;
   if (SPG.last !== undefined && time - SPG.last < PAGE_GAP) return;
   storyPage(SPG.tales.shift());
 });
