@@ -315,18 +315,25 @@ function gdRock(x, z, s) {
 const WITCH = { g: new THREE.Group(), N: 10 };
 scene.add(WITCH.g);
 function witchFigure() {
-  const g = new THREE.Group();
-  g.add(
-    seaMesh(G => {
-      G.box(0, -0.1, 0, 2.6, 0.35, 3.6, hex('#1d1b1a'), 0);
-      for (let i = -1; i <= 1; i++) G.box(i * 0.8, 0.12, 0, 0.5, 0.12, 3.8, hex('#26221f'), 0);
-      G.frustum(0, 0.2, 0, 0.55, 0.12, 2.3, 7, hex('#7d8086')); // the veil, to the deck
-      G.frustum(0, 2.4, 0, 0.26, 0.05, 0.5, 7, hex('#8a8d93'));
-      G.frustum(0.6, 0.2, 0.3, 0.04, 0.04, 3.4, 4, hex('#3a3027')); // her pole
-    })
-  );
+  const g = new THREE.Group(),
+    K = facetKit(31),
+    w = ['#4a4036', '#574a3c', '#3f3830'];
+  // her raft: seven black logs, lashed, with reeds and three small lights along the edge
+  for (let i = -3; i <= 3; i++) K.beam([[i * 0.38, 0, -1.8 + 0.2 * Math.abs(i) + 0.1 * (i % 2)], [i * 0.38, 0.03, 0], [i * 0.38, 0, 1.85 - 0.15 * Math.abs(i)]], 0.2, 7, w[(i + 3) % 3]);
+  for (const z of [-1.1, 1.15]) K.beam([[-1.35, 0.2, z], [1.35, 0.2, z]], [0.07, 0.05], 4, '#6a5a44');
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * TAU,
+      x = Math.sin(a) * 1.35,
+      z = Math.cos(a) * 1.75,
+      h = 0.5 + 0.5 * K.rnd();
+    K.beam([[x, 0.05, z], [x * 1.06, 0.05 + h * 0.6, z * 1.05], [x * 1.16, 0.05 + h, z * 1.13]], v => 0.028 * (1 - v) + 0.004, 4, i % 3 ? '#6f8a52' : '#8a7a50');
+  }
+  g.add(K.mesh(BLIGHT.mat()));
+  const f = castFigure('witch');
+  f.position.y = 0.2;
+  g.add(f);
+  g.userData.fig = f;
   const L = gdGlow(0x7fffa0, 3.2);
-  L.position.set(-0.55, 2.0, -0.4);
   g.add(L);
   g.userData.lamp = L;
   WITCH.g.add(g);
@@ -426,6 +433,13 @@ function witchTick(dt) {
     WITCH.fig.position.set(WITCH.fx, seaY(WITCH.fx, WITCH.fz) - 0.1, WITCH.fz);
     WITCH.fig.rotation.set(0.04 * Math.sin(time), Math.atan2(-(B.x - WITCH.fx), -(B.z - WITCH.fz)) + Math.PI, 0);
     const lp = WITCH.fig.userData.lamp;
+    // the glow hangs where her lantern hangs
+    {
+      const H = WITCH.fig.userData.fig.userData.H;
+      H.flame.getWorldPosition(lp.position);
+      WITCH.fig.worldToLocal(lp.position);
+      castLook(WITCH.fig.userData.fig, { x: B.x, y: B.y + 1.5, z: B.z });
+    }
     lp.material.opacity = 0.25 + 0.75 * WITCH.L;
     lp.scale.setScalar(2 + 2.5 * WITCH.L + 0.3 * Math.sin(time * 5));
   }

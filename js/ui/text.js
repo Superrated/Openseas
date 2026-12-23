@@ -26,6 +26,7 @@ function lineTick(dt) {
     } else if (LQ.length && (LQ[0][2] || !(typeof EVUI !== 'undefined' && EVUI.t > 0.3))) {
       // (a card on screen and a line under it is two things to read at once: the line waits its turn)
       const [who, text] = LQ.shift();
+      if (typeof castSpeaks === 'function') castSpeaks(who, text);
       lineEl.textContent = '';
       if (who) {
         const s = document.createElement('small');

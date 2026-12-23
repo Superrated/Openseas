@@ -47,23 +47,19 @@ function endHero() {
   const gone = LOG.story.end || END.ph === 'wind';
   H.visible = !gone;
   if (gone && !END.pip) {
-    END.pip = pipFigure(true);
-    END.pip.position.set(0.2, 0.55, 1.6);
+    END.pip = pipFigure('pipgrown');
+    END.pip.position.set(0.22, 0.96, 1.45);
+    END.pip.rotation.y = Math.PI;
+    castAct(END.pip, 'helm');
     END.pip.userData.meshyKeep = true;
     boat.add(END.pip);
   }
   if (END.pip) END.pip.visible = !!gone;
+  // (the Wren's deck, or the floor of the little boat)
+  for (const f of [END.pip, END.vaneFig]) if (f) f.position.y = END.wren ? 0.96 : 0.43;
 }
 function vaneFigure() {
-  const g = new THREE.Group();
-  g.add(
-    seaMesh(G => {
-      G.frustum(0, 0, 0, 0.36, 0.22, 1.25, 7, hex('#5c6166'));
-      G.frustum(0, 1.25, 0, 0.13, 0.12, 0.22, 6, hex('#e9c6a2'));
-      G.frustum(0, 1.47, 0, 0.18, 0.14, 0.26, 7, hex('#e9c6a2'));
-      G.frustum(0, 1.6, 0.04, 0.2, 0.1, 0.18, 7, hex('#b9b6b0'));
-    })
-  );
+  const g = castFigure('vane');
   g.userData.meshyKeep = true;
   return g;
 }
@@ -201,7 +197,9 @@ function vaneBehind(r) {
   if (!END.vane) {
     END.vane = { m: storyFlagship() };
     END.vane.fig = vaneFigure();
-    END.vane.fig.position.set(0, 0.7, 4.5);
+    END.vane.fig.position.set(1.2, 1.6, 3.5); // on the quarterdeck, at the rail
+    END.vane.fig.rotation.y = Math.PI;
+    castAct(END.vane.fig, 'hold');
     END.vane.m.add(END.vane.fig);
   }
   const a = B.h + Math.PI;
@@ -235,6 +233,7 @@ function chaseTick(dt) {
   V.z -= Math.cos(V.h) * V.v * dt;
   V.m.position.set(V.x, seaY(V.x, V.z) - 0.3, V.z);
   V.m.rotation.set(0.04 * Math.sin(time), V.h, 0.08);
+  castLook(V.fig, { x: B.x, y: B.y + 1, z: B.z });
   gdHud(['Open water', 'The ice field', 'The williwaws'][END.st] + ' · Vane ' + Math.round(d) + ' m · ' + (dM / 1000).toFixed(1) + ' km to go', f, d < 100 ? '#e04a2a' : '#9fc8ff');
   // her bow gun
   END.gun -= dt;
@@ -243,7 +242,9 @@ function chaseTick(dt) {
     const tx = B.x,
       tz = B.z;
     thud(0.6);
+    castAct(V.fig, 'point', 2.6);
     setTimeout(() => {
+      castAct(V.fig, 'hold');
       splash(tx, tz, 0.4);
       if (Math.hypot(B.x - tx, B.z - tz) < 6) {
         hullWear(7, 'cannon');
@@ -361,7 +362,7 @@ function maelBegin() {
   // Pip on the water, by the dark at the centre
   const ba = Math.atan2(B.x - M.x, B.z - M.z);
   END.pipAt = { x: M.x + Math.sin(ba) * 30, z: M.z + Math.cos(ba) * 30 };
-  END.pipG = pipFigure();
+  END.pipG = pipFigure('pipsea');
   const glow = gdGlow(0x9fd8ff, 3);
   glow.position.y = 0.7;
   END.pipG.add(glow);
@@ -481,6 +482,7 @@ function maelTick(dt) {
   END.pipG.position.set(END.pipAt.x, seaY(END.pipAt.x, END.pipAt.z) + 0.05, END.pipAt.z);
   END.pipG.rotation.y = Math.atan2(-(B.x - END.pipAt.x), -(B.z - END.pipAt.z)) + Math.PI;
   END.pipG.visible = d < M.r * 0.5;
+  castLook(END.pipG, { x: B.x, y: B.y + 1.2, z: B.z });
   if (inEye) {
     D.look.music = 0.0001;
     WX.tod = 0.95;
@@ -499,6 +501,7 @@ function maelTick(dt) {
     END.vane.z = M.z + Math.cos(a) * (END.eye * 0.8);
     END.vane.m.position.set(END.vane.x, seaY(END.vane.x, END.vane.z) - 1.2, END.vane.z);
     END.vane.m.rotation.set(0.15, a + Math.PI, 0.35);
+    castLook(END.vane.fig, { x: END.pipAt.x, y: 1, z: END.pipAt.z });
     const P = END.pipAt,
       V = END.vane,
       toB = Math.atan2(B.x - P.x, B.z - P.z),
@@ -507,7 +510,7 @@ function maelTick(dt) {
     cutPlay(
       [
         {
-          from: pf(11, 2.4, 1.25),
+          from: () => (castAct(END.pipG, 'idle'), pf(11, 2.4, 1.25)),
           to: pf(3.4, 1.1, 0.95),
           look: () => cutAt(P.x, P.z, 0.75),
           lines: [
@@ -517,13 +520,13 @@ function maelTick(dt) {
           ]
         },
         {
-          from: pf(-4, 2, 0),
-          to: pf(-6, 4, 0.3),
-          look: () => cutAt(V.x, V.z, 4),
+          from: () => (castAct(V.fig, 'hold'), pf(-4, 2, 0)),
+          to: () => cutAt(V.x + (P.x - V.x) * 0.4, V.z + (P.z - V.z) * 0.4, 3.6),
+          look: () => cutAt(V.x, V.z, 3),
           lines: ['Behind you, the spiral tears open and a grey flagship breaks through, masts gone, sails in rags. Vane at the rail.']
         },
         {
-          from: () => cutAt(V.x + (P.x - V.x) * 0.15, V.z + (P.z - V.z) * 0.15, 5),
+          from: () => (castAct(V.fig, 'sad'), castAct(END.pipG, 'reach'), cutAt(V.x + (P.x - V.x) * 0.15, V.z + (P.z - V.z) * 0.15, 5)),
           to: () => cutAt(V.x + (P.x - V.x) * 0.3, V.z + (P.z - V.z) * 0.3, 3),
           look: () => cutAt(P.x, P.z, 1),
           lines: ['She sees Pip. All the anger goes out of her at once, like a lamp blown out. She says the name, very quietly, the way you say it to a sleeping child.']
@@ -535,7 +538,7 @@ function maelTick(dt) {
           lines: ['For one moment there are three of you, on a sea full of stars. Nobody says anything. Nobody has to.']
         },
         {
-          from: pf(5, 1.6, Math.PI),
+          from: () => (castAct(END.pipG, 'idle'), pf(5, 1.6, Math.PI)),
           to: pf(8, 2.2, Math.PI),
           look: () => cutAt(M.x, M.z, -2),
           lines: ['Then Pip looks at the dark at the centre of the eye. And then at you. And you understand what the Crown is for.']
@@ -605,7 +608,9 @@ function windBegin() {
   WX.tod = 0.3;
   if (END.music !== undefined) D.look.music = END.music;
   END.vaneFig = vaneFigure();
-  END.vaneFig.position.set(-0.4, 0.55, 2.2);
+  END.vaneFig.position.set(-0.28, 0.96, 2.05);
+  END.vaneFig.rotation.y = Math.PI;
+  castAct(END.vaneFig, 'hold');
   boat.add(END.vaneFig);
   endHero();
   if (typeof markSet === 'function') markSet(q.o.x, q.o.z, 'Home');

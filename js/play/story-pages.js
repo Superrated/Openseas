@@ -206,88 +206,76 @@ HB_ARRIVE.push(e => {
 });
 
 // ---------- the harbourmasters on the quay ----------
-const HMF = { m: null, e: null, prop: null, t: 0 };
-function hmfMake(habit, seed) {
-  let s = seed;
-  const rg = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  const g = new THREE.Group();
-  const old = habit === 'pipe' || habit === 'humming' || habit === 'stick';
-  // (FK.person takes the age from its first random number: old for some, grown-up for the rest)
-  let first = true;
-  const p = FK.person(() => (first ? ((first = false), old ? 0.92 : 0.5) : rg()), { v: 0 });
-  g.add(FK.smoothMesh(p));
-  const dark = new THREE.MeshToonMaterial({ color: 0x2d2620 });
-  const add = (geo, mat, x, y, z) => {
-    const m = new THREE.Mesh(geo, mat);
-    m.position.set(x, y, z);
-    g.add(m);
-    return m;
-  };
-  if (habit === 'pipe') {
-    add(new THREE.CylinderGeometry(0.035, 0.03, 0.09, 6), dark, 0.06, 1.5, 0.2);
-    add(new THREE.CylinderGeometry(0.008, 0.008, 0.14, 4), dark, 0.03, 1.47, 0.14).rotation.x = Math.PI / 2;
-    HMF.smoke = [0, 1, 2].map(i => {
-      const m = add(new THREE.SphereGeometry(0.05, 6, 4), new THREE.MeshBasicMaterial({ color: 0xdedad2, transparent: true, opacity: 0.5, depthWrite: false }), 0.06, 1.6, 0.2);
-      m.userData.ph = i / 3;
-      return m;
-    });
-  } else if (habit === 'cat') {
-    const c = new THREE.MeshToonMaterial({ color: 0x3a3532 });
-    add(new THREE.BoxGeometry(0.16, 0.16, 0.36), c, 0.45, 0.12, 0.15);
-    add(new THREE.BoxGeometry(0.14, 0.13, 0.12), c, 0.45, 0.24, 0.36);
-    add(new THREE.CylinderGeometry(0.02, 0.02, 0.32, 4), c, 0.45, 0.32, -0.06).rotation.x = -0.6;
-  } else if (habit === 'stick') {
-    add(new THREE.CylinderGeometry(0.025, 0.025, 1.25, 6), new THREE.MeshToonMaterial({ color: 0x6b4a30 }), 0.32, 0.62, 0.12).rotation.z = 0.08;
-  } else if (habit === 'dog') {
-    const c = new THREE.MeshToonMaterial({ color: 0xc9b8a0 });
-    add(new THREE.BoxGeometry(0.24, 0.26, 0.6), c, -0.55, 0.3, 0.1);
-    add(new THREE.BoxGeometry(0.2, 0.2, 0.24), c, -0.55, 0.5, 0.45);
-    for (const [x, z] of [[-0.64, 0.3], [-0.46, 0.3], [-0.64, -0.1], [-0.46, -0.1]]) add(new THREE.BoxGeometry(0.06, 0.2, 0.06), c, x, 0.1, z);
-  } else if (habit === 'burnt hands') {
-    const c = new THREE.MeshToonMaterial({ color: 0x8a3a2a });
-    add(new THREE.SphereGeometry(0.06, 6, 4), c, 0.25, 0.9, 0.1);
-    add(new THREE.SphereGeometry(0.06, 6, 4), c, -0.25, 0.9, 0.1);
-  } else if (habit === 'squint') {
-    // a hand up against the glare, looking out to sea
-    add(new THREE.BoxGeometry(0.06, 0.06, 0.16), new THREE.MeshToonMaterial({ color: 0xd9a57f }), 0.02, 1.68, 0.12);
-  }
-  g.rotation.order = 'YXZ';
-  return g;
-}
+// (who they are and what they do is in people/cast.js; the mapmaker stands a little way off, reading his own chart)
+const HMF = { m: null, map: null, e: null, t: 0, was: false };
+const HMF_WHO = { king: 'bertel', witch: 'maud', drown: 'ottilie', murk: 'fergus', ember: 'yiannis', sleep: 'nell', frost: 'sigrun' };
 function hmfClear() {
-  if (HMF.m) scene.remove(HMF.m);
-  HMF.m = HMF.e = null;
-  HMF.smoke = null;
+  for (const k of ['m', 'map']) {
+    if (HMF[k]) castDrop(HMF[k]);
+    HMF[k] = null;
+  }
+  HMF.e = null;
 }
 HB_ARRIVE.push(e => {
+  if (HMF.m && HMF.e === e && HBR.e === e) return; // (the card opening again: they are already standing there)
   hmfClear();
   const H = e.o.main && STORY_HM[e.o.reg];
   if (!H || !hmLives(e.lab) || typeof landing === 'undefined' || !landing) return;
-  const L = landing;
-  // a step up the shore from the landing, facing the boat
-  const dx = B.x - L.x,
+  const L = landing,
+    dx = B.x - L.x,
     dz = B.z - L.z,
-    dl = Math.hypot(dx, dz) || 1;
-  // a little way up from the landing, to one side of where you step ashore (if there's ground there)
-  let x = L.x - (dx / dl) * 1.5,
-    z = L.z - (dz / dl) * 1.5;
-  for (const sd of [2.2, -2.2, 1.2, -1.2]) {
-    const sx = x + (-dz / dl) * sd,
-      sz = z + (dx / dl) * sd;
-    if (groundH(sx, sz) > 0.4) {
-      x = sx;
-      z = sz;
-      break;
+    dl = Math.hypot(dx, dz) || 1,
+    ux = -dx / dl,
+    uz = -dz / dl, // up the shore, away from the boat
+    R = e.lab && e.lab.root,
+    ray = new THREE.Raycaster(),
+    top = new THREE.Vector3(),
+    dn = new THREE.Vector3(0, -1, 0),
+    eye = new THREE.Vector3(B.x, B.y + 3, B.z);
+  // the ground as you see it (quays and rocks included), if it is level enough to stand on and the boat can see it
+  const spot = (x, z) => {
+    let y = groundH(x, z);
+    if (R) {
+      ray.far = 60;
+      ray.set(top.set(x, 45, z), dn);
+      const h = ray.intersectObject(R, true).find(q => q.object.visible && !q.object.isSprite && !q.object.isLine);
+      if (h) {
+        if (h.face && h.object.matrixWorld && h.face.normal.clone().transformDirection(h.object.matrixWorld).y < 0.75) return null;
+        y = h.point.y;
+      }
     }
+    if (y < 0.4 || y > 7) return null;
+    if (R) {
+      const d = new THREE.Vector3(x, y + 0.45, z).sub(eye);
+      ray.far = d.length() - 0.7;
+      ray.set(eye, d.normalize());
+      if (ray.intersectObject(R, true).length) return null;
+    }
+    return { x, y, z };
+  };
+  if (R) R.updateMatrixWorld(true);
+  // a few places round the landing, the nearest first
+  const P = [];
+  for (const [up, sd] of [[1.5, 2.2], [1.5, -2.2], [0, 1.4], [0, -1.4], [3.5, 0.8], [3.5, -2.6], [0.5, 4.5], [0.5, -4.5], [5.5, 2], [5.5, -2], [2.5, 7], [2.5, -7]]) {
+    if (P.length > 3) break;
+    const q = spot(L.x + ux * up - uz * sd, L.z + uz * up + ux * sd);
+    if (q && !P.some(o => Math.hypot(o.x - q.x, o.z - q.z) < 1.9)) P.push(q);
   }
-  if (groundH(x, z) < 0.4) {
-    x = L.x;
-    z = L.z;
-  }
-  const m = hmfMake(H[1], 1000 + e.o.name.length * 37 + e.o.name.charCodeAt(0));
-  m.position.set(x, groundH(x, z) - 0.05, z);
-  m.rotation.y = Math.atan2(B.x - x, B.z - z);
-  scene.add(m);
+  P.sort((a, b) => Math.max(a.y, 1.5) - Math.max(b.y, 1.5)); // (down by the water rather than up on the bank)
+  if (!P.length) P.push({ x: L.x, y: Math.max(0.4, groundH(L.x, L.z)), z: L.z });
+  const stand = (id, q) => {
+    const m = castFigure(id);
+    m.position.set(q.x, q.y - 0.02, q.z);
+    m.rotation.y = Math.atan2(B.x - q.x, B.z - q.z);
+    m.scale.setScalar(1.12);
+    scene.add(m);
+    return m;
+  };
+  const m = stand(HMF_WHO[e.o.reg], P[0]);
+  castAct(m, 'wave', 3.5);
+  const p1 = P.slice(1).find(q => Math.abs(q.y - P[0].y) < 0.45);
+  if (p1) HMF.map = stand('mapmaker', p1); // a few steps further along
+  HMF.t = 0;
   HMF.m = m;
   HMF.e = e;
 });
@@ -295,11 +283,15 @@ SEA_TICKS.push(dt => {
   if (!HMF.m) return;
   if (typeof HBR !== 'undefined' && !HBR.e && Math.hypot(HMF.m.position.x - B.x, HMF.m.position.z - B.z) > 120) return hmfClear();
   HMF.t += dt;
-  if (HMF.smoke)
-    for (const m of HMF.smoke) {
-      const k = (HMF.t * 0.35 + m.userData.ph) % 1;
-      m.position.set(0.06 + k * 0.15, 1.6 + k * 0.6, 0.2 + k * 0.1);
-      m.scale.setScalar(0.6 + k * 1.6);
-      m.material.opacity = 0.45 * (1 - k);
-    }
+  const me = { x: B.x, y: B.y + 1.2, z: B.z },
+    H = HMF.m.userData.H.p;
+  castLook(HMF.m, me);
+  // a word or two while you stand at the counter; a wave when you go
+  const here = typeof HBR !== 'undefined' && !!HBR.e;
+  if (here && H.act === 'idle' && HMF.t > 5) {
+    HMF.t = -4 - Math.random() * 5;
+    castAct(HMF.m, 'talk', 3 + Math.random() * 2);
+  }
+  if (HMF.was && !here) castAct(HMF.m, 'wave', 5);
+  HMF.was = here;
 });

@@ -36,6 +36,12 @@ vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y;                  // the open sky f
   return (mix(vec3(0.17,0.17,0.21),vec3(0.38,0.39,0.46),sky)+vec3(0.15,0.13,0.10)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK); }
 vec3 capTone(vec3 a,float lit){ float g=dot(a,vec3(0.3,0.59,0.11)); return mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit)); }   // shade keeps its colour, a little deeper
 `,
+  // the same light for somebody else (people/cast.js): the sun is shared, the small shadow picture is their own
+  make(H, ext, cy) {
+    return Object.assign(Object.create(CAPT), { H, ext, cy, _m: null, rt: null, u: Object.assign({}, CAPT.u, { uShM: { value: new THREE.Matrix4() }, uShT: { value: null } }) });
+  },
+  ext: 0.95, // how far round him the small picture reaches, and how high above the hips its middle lies
+  cy: 0.32,
   mat() {
     if (this._m) return this._m;
     const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -50,7 +56,7 @@ vec3 capTone(vec3 a,float lit){ float g=dot(a,vec3(0.3,0.59,0.11)); return mix(a
           'void main() {',
           CAPT.head +
             `uniform mat4 uShM; uniform sampler2D uShT; varying vec3 vCapW; varying vec3 vCapN;
-float capShadow(vec3 w){ vec4 q=uShM*vec4(w,1.0); vec3 s=q.xyz*0.5+0.5; if(s.x<0.0||s.x>1.0||s.y<0.0||s.y>1.0) return 1.0;
+float capShadow(vec3 w){ vec4 q=uShM*vec4(w,1.0); vec3 s=q.xyz*0.5+0.5; if(s.x<0.0||s.x>1.0||s.y<0.0||s.y>1.0||s.z>1.0) return 1.0;
   return shEdge(uShT,s,${this.size}.0); }
 void main() {`
         )
@@ -99,16 +105,16 @@ void main() {`
     H.g.updateWorldMatrix(true, true);
     H.torso.getWorldPosition(c);
     const s = H.g.getWorldScale(cam.position).x;
-    c.y += 0.32 * s;
-    cam.left = cam.bottom = -0.95 * s;
-    cam.right = cam.top = 0.95 * s;
+    c.y += this.cy * s;
+    cam.left = cam.bottom = -this.ext * s;
+    cam.right = cam.top = this.ext * s;
     cam.position.copy(c).addScaledVector(u.uSunW.value, 3);
     cam.lookAt(c);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     u.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     const L = [];
-    H.flip.traverse(o => o.isMesh && L.push(o));
+    H.flip.traverse(o => o.isMesh && !o.material.transparent && L.push(o));
     this.depth(R, H.flip, cam, this.rt, L);
   },
   // a depth picture of the meshes in L, seen by cam
@@ -135,55 +141,16 @@ function captainLight() {
   if (!CAPT.H) return;
   CAPT.tick(renderer, KU.uSun.value, 0.45 + 0.55 * Math.min(1, MC.sun));
   BLIGHT.tick(renderer);
+  if (typeof castLight === 'function') castLight(renderer);
 }
 const CAPTAIN_C = {
   skin: '#e8b48c', skinD: '#cf9570', coat: '#efbd4b', coatD: '#d3a03a', coatL: '#f4c95f', lining: '#b98a2f', white: '#efe7da', stripe: '#3b4f7a',
   navy: '#33456b', navyD: '#283756', cap: '#2f436c', capD: '#212d49', strap: '#7a6655', gold: '#f0bd45', beard: '#776b62', tache: '#988879', hair: '#54473f',
   ink: '#2b2624', boot: '#5f504a', bootD: '#493c38', button: '#4b4240'
 };
-function captainBuild(cc) {
-  const C = Object.assign({}, CAPTAIN_C, cc || {}),
-    mat = CAPT.mat(),
-    J = { hip: 0.4, knee: 0.215, sh: 0.752, shX: 0.165, elbow: 0.57, neck: 0.775, head: 0.81 },
-    H = { g: new THREE.Group(), flip: new THREE.Group(), mats: { jacket: { color: new THREE.Color(C.coat) }, cap: { color: new THREE.Color(C.cap) } }, tris: 0, eyes: [], compass: null, hipY: J.hip, chibi: true, burly: true };
-  H.g.add(H.flip);
-  // ---- the skeleton ----
-  const bones = [],
-    bone = (par, x, y, z) => {
-      const b = new THREE.Bone();
-      b.position.set(x, y, -z);
-      if (par) par.add(b);
-      bones.push(b);
-      return b;
-    },
-    bi = b => bones.indexOf(b);
-  H.body = bone(null, 0, 0, 0);
-  H.hips = bone(H.body, 0, J.hip, 0);
-  H.torso = bone(H.hips, 0, 0, 0);
-  H.neck = bone(H.torso, 0, J.neck - J.hip, 0);
-  H.head = bone(H.neck, 0, J.head - J.neck, 0);
-  H.capTip = bone(H.head, 0, 0.45, 0);
-  H.capTip2 = bone(H.capTip, 0, 0.05, 0);
-  H.arms = [];
-  H.elbows = [];
-  H.hands = [];
-  H.legs = [];
-  H.knees = [];
-  for (const k of [-1, 1]) {
-    const A = bone(H.torso, k * J.shX, J.sh - J.hip, 0),
-      E = bone(A, k * 0.024, J.elbow - J.sh, 0);
-    H.arms.push(A);
-    H.elbows.push(E);
-    H.hands.push(bone(E, k * 0.018, -0.15, 0.004));
-    const L = bone(H.hips, k * 0.086, 0, 0);
-    H.legs.push(L);
-    H.knees.push(bone(L, k * 0.008, J.knee - J.hip, 0));
-  }
-  // (he has no scarf: its bones are kept, with nothing on them, for the animations that move it)
-  H.scarf = [];
-  for (let k = 0; k < 5; k++) H.scarf.push(bone(k ? H.scarf[k - 1] : H.torso, 0, k ? -0.05 : 0.35, 0));
-  // ---- the modelling kit ----
-  let seed = 7;
+// ---- the modelling kit: his, and the story people's (people/cast.js). bi(bone) gives a bone's number ----
+function capKit(H, bi, mat, seed0) {
+  let seed = seed0;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647),
     CC = new Map(),
     cl = h => CC.get(h) || (CC.set(h, new THREE.Color(h)), CC.get(h)),
@@ -195,14 +162,15 @@ function captainBuild(cc) {
   const tris = (D, T, col, W, o) => {
     o = o || {};
     const off = o.off;
-    for (const t of T) {
+    for (const t0 of T) {
+      const t = o.warp ? t0.map(o.warp) : t0; // (warp: the same part on a body of another build)
       A3.set(...t[0]);
       B3.set(...t[1]).sub(A3);
       C3.set(...t[2]).sub(A3);
       B3.cross(C3);
       if (B3.lengthSq() < 1e-14) continue;
       B3.normalize();
-      const base = typeof col === 'function' ? col((t[0][0] + t[1][0] + t[2][0]) / 3, (Math.min(t[0][1], t[1][1], t[2][1]) + Math.max(t[0][1], t[1][1], t[2][1])) / 2, (t[0][2] + t[1][2] + t[2][2]) / 3) : cl(col),
+      const base = typeof col === 'function' ? col((t0[0][0] + t0[1][0] + t0[2][0]) / 3, (Math.min(t0[0][1], t0[1][1], t0[2][1]) + Math.max(t0[0][1], t0[1][1], t0[2][1])) / 2, (t0[0][2] + t0[1][2] + t0[2][2]) / 3) : cl(col),
         j = o.jit === undefined ? 0.965 + 0.07 * rnd() : 1 + o.jit * (rnd() - 0.5);
       for (const i of [0, 2, 1]) {
         const q = t[i],
@@ -211,7 +179,7 @@ function captainBuild(cc) {
         D.n.push(n[0], n[1], -n[2]);
         D.c.push(base.r * j, base.g * j, base.b * j);
         if (W) {
-          const w = (typeof W === 'function' ? W(q[0], q[1], q[2]) : [[W, 1]]).filter(e => e[1] > 0.001),
+          const w = (typeof W === 'function' ? W(...t0[i]) : [[W, 1]]).filter(e => e[1] > 0.001),
             s = w.reduce((a, e) => a + e[1], 0);
           for (let e = 0; e < 4; e++) {
             D.si.push(w[e] ? bi(w[e][0]) : 0);
@@ -288,6 +256,85 @@ function captainBuild(cc) {
       }
     return T;
   };
+  // a flat shape [x, y] with thickness: z(x, y) is where its back lies
+  const plate = (P, z, th, o) => {
+    const area = P.reduce((a, p, i) => a + p[0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * p[1], 0),
+      Q = area < 0 ? P.slice().reverse() : P,
+      n = Q.length,
+      cx = Q.reduce((a, p) => a + p[0], 0) / n,
+      cy0 = Q.reduce((a, p) => a + p[1], 0) / n,
+      bev = (o && o.bev) || 0,
+      f = Q.map(p => [p[0] + (cx - p[0]) * bev, p[1] + (cy0 - p[1]) * bev, z(p[0], p[1]) + th]),
+      b = Q.map(p => [p[0], p[1], z(p[0], p[1]) - ((o && o.deep) || 0.004)]),
+      c = [cx, cy0, z(cx, cy0) + th * ((o && o.dome) || 1)],
+      T = [];
+    for (let i = 0; i < n; i++) {
+      const q = (i + 1) % n;
+      T.push([c, f[i], f[q]], [f[i], b[i], b[q]], [f[i], b[q], f[q]]);
+    }
+    return T;
+  };
+  const rect = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
+  const meshOf = D => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(D.n, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(D.c, 3));
+    return g;
+  };
+  const piece = (par, base, o, fn) => {
+    const D = mk();
+    fn(D);
+    const m = new THREE.Mesh(meshOf(D), mat);
+    m.frustumCulled = false;
+    m.position.set(o[0] - base[0], o[1] - base[1], -(o[2] - base[2]));
+    par.add(m);
+    return m;
+  };
+  return { rnd, cl, mk, tris, loft, spike, plate, rect, meshOf, piece, norm, cross };
+}
+function captainBuild(cc) {
+  const C = Object.assign({}, CAPTAIN_C, cc || {}),
+    mat = CAPT.mat(),
+    J = { hip: 0.4, knee: 0.215, sh: 0.752, shX: 0.165, elbow: 0.57, neck: 0.775, head: 0.81 },
+    H = { g: new THREE.Group(), flip: new THREE.Group(), mats: { jacket: { color: new THREE.Color(C.coat) }, cap: { color: new THREE.Color(C.cap) } }, tris: 0, eyes: [], compass: null, hipY: J.hip, chibi: true, burly: true };
+  H.g.add(H.flip);
+  // ---- the skeleton ----
+  const bones = [],
+    bone = (par, x, y, z) => {
+      const b = new THREE.Bone();
+      b.position.set(x, y, -z);
+      if (par) par.add(b);
+      bones.push(b);
+      return b;
+    },
+    bi = b => bones.indexOf(b);
+  H.body = bone(null, 0, 0, 0);
+  H.hips = bone(H.body, 0, J.hip, 0);
+  H.torso = bone(H.hips, 0, 0, 0);
+  H.neck = bone(H.torso, 0, J.neck - J.hip, 0);
+  H.head = bone(H.neck, 0, J.head - J.neck, 0);
+  H.capTip = bone(H.head, 0, 0.45, 0);
+  H.capTip2 = bone(H.capTip, 0, 0.05, 0);
+  H.arms = [];
+  H.elbows = [];
+  H.hands = [];
+  H.legs = [];
+  H.knees = [];
+  for (const k of [-1, 1]) {
+    const A = bone(H.torso, k * J.shX, J.sh - J.hip, 0),
+      E = bone(A, k * 0.024, J.elbow - J.sh, 0);
+    H.arms.push(A);
+    H.elbows.push(E);
+    H.hands.push(bone(E, k * 0.018, -0.15, 0.004));
+    const L = bone(H.hips, k * 0.086, 0, 0);
+    H.legs.push(L);
+    H.knees.push(bone(L, k * 0.008, J.knee - J.hip, 0));
+  }
+  // (he has no scarf: its bones are kept, with nothing on them, for the animations that move it)
+  H.scarf = [];
+  for (let k = 0; k < 5; k++) H.scarf.push(bone(k ? H.scarf[k - 1] : H.torso, 0, k ? -0.05 : 0.35, 0));
+  const { rnd, cl, mk, tris, loft, spike, plate, rect, meshOf, piece } = capKit(H, bi, mat, 7);
   const sm = (a, b, v) => {
       const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
       return t * t * (3 - 2 * t);
@@ -308,25 +355,6 @@ function captainBuild(cc) {
       return [[H.arms[s], 1 - e - t], [H.elbows[s], e], [H.torso, t]];
     },
     each = f => [-1, 1].forEach((k, s) => f(k, s));
-  // a flat shape [x, y] with thickness: z(x, y) is where its back lies
-  const plate = (P, z, th, o) => {
-    const area = P.reduce((a, p, i) => a + p[0] * P[(i + 1) % P.length][1] - P[(i + 1) % P.length][0] * p[1], 0),
-      Q = area < 0 ? P.slice().reverse() : P,
-      n = Q.length,
-      cx = Q.reduce((a, p) => a + p[0], 0) / n,
-      cy0 = Q.reduce((a, p) => a + p[1], 0) / n,
-      bev = (o && o.bev) || 0,
-      f = Q.map(p => [p[0] + (cx - p[0]) * bev, p[1] + (cy0 - p[1]) * bev, z(p[0], p[1]) + th]),
-      b = Q.map(p => [p[0], p[1], z(p[0], p[1]) - ((o && o.deep) || 0.004)]),
-      c = [cx, cy0, z(cx, cy0) + th * ((o && o.dome) || 1)],
-      T = [];
-    for (let i = 0; i < n; i++) {
-      const q = (i + 1) % n;
-      T.push([c, f[i], f[q]], [f[i], b[i], b[q]], [f[i], b[q], f[q]]);
-    }
-    return T;
-  };
-  const rect = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
   // ---- legs: straight trousers, rolled at the bottom; blocky boots ----
   each((k, s) => {
     tris(M, loft([[0.2, 0.069, 0.07, 0, k * 0.1], [0.28, 0.074, 0.078, 0, k * 0.094], [0.36, 0.079, 0.092, 0, k * 0.088], [0.43, 0.082, 0.102, 0, k * 0.074]], 8, { box: 0.3 }), C.navy, wLeg(s));
@@ -530,14 +558,6 @@ function captainBuild(cc) {
     });
     tris(M, A, C.gold, H.head, { jit: 0.05 });
   }
-  // ---- one mesh, one skeleton ----
-  const meshOf = D => {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(D.n, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(D.c, 3));
-    return g;
-  };
   {
     const g = meshOf(M);
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(M.si, 4));
@@ -552,15 +572,6 @@ function captainBuild(cc) {
     H.mesh = m;
   }
   // ---- the parts that act: brows, eyelids, the mouth; the logbook ----
-  const piece = (par, base, o, fn) => {
-    const D = mk();
-    fn(D);
-    const m = new THREE.Mesh(meshOf(D), mat);
-    m.frustumCulled = false;
-    m.position.set(o[0] - base[0], o[1] - base[1], -(o[2] - base[2]));
-    par.add(m);
-    return m;
-  };
   const hb = [0, J.head, 0];
   H.brows = [];
   H.lids = [];

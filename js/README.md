@@ -11,6 +11,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `world/` | The Wide Water in the game: islands from the chart, which sea you are in, the weather walls, world meshes |
 | `render/` | renderer and scene, the sea shader, the sky, the low-poly look |
 | `islands/` | the far (light) island models, landmarks, the storybook islands (`lab-islands.js`, generated from Island Lab) and their streaming near the boat |
+| `people/` | the people of the story |
 | `boat/` | the boat model, the main character, sailing physics, capsizing |
 | `weather/` | wind, gusts, weather systems, rain, storms |
 | `audio/` | wind and water sound, the soundtrack |
@@ -37,6 +38,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `boat/boat.js`, `boat/boat-model.js` | sail shapes; the boat |
 | `boat/captain.js` | **the main character**: the blocky captain with the yellow coat and the anchor cap, rigged (made after a reference picture); `CAPT` is his own light: a live shader with real shadows on himself |
 | `boat/boat-build.js` | **the boat itself**, built from chunky facets in the captain's style, and `BLIGHT`: the live light and real shadows for boat, sail, captain and sea |
+| `people/cast.js` | **everybody else in the story**, in the captain's style: Pip (as a child, made of the sea, grown up), her mother, Admiral Vane, the Lantern Witch, the seven harbourmasters and the mapmaker; what they wear, what they do (`castAct`), their habits |
 | `boat/hero.js` | the older lanky sailor, still used for the rival racers; `heroSit`, the seat pose |
 | `weather/*` | wind, gusts, weather systems, rain, lightning, the waterspout |
 | `core/input.js`, `audio/*` | touch and keys; sound and the soundtrack |

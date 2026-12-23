@@ -119,8 +119,13 @@ function regVaneMesh() {
   pen.position.set(0.7, 8.9, 0.8);
   m.add(pen);
   m.rotation.order = 'YXZ';
+  const fig = castFigure('vane');
+  fig.position.set(0.25, 0.9, 2.5);
+  fig.rotation.y = Math.PI;
+  castAct(fig, 'helm');
+  m.add(fig);
   REG.g.add(m);
-  return { m, sail, pen };
+  return { m, sail, pen, fig };
 }
 // what her cutter makes of this heading, with these sails (the same rules as the player's boat)
 function regVaneSpeed(V, h) {
@@ -141,6 +146,8 @@ function regVaneTick(dt) {
     S = D.sail,
     NG = S.nogo;
   if (!V) return;
+  // she looks at you a beat too long, when you are close
+  if (V.M && V.M.fig) castLook(V.M.fig, Math.hypot(V.x - B.x, V.z - B.z) < 45 ? { x: B.x, y: B.y + 1, z: B.z } : null);
   const leg = REG.legs[V.i];
   let want;
   if (REG.st === 'count') {

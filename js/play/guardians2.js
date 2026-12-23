@@ -5,7 +5,7 @@
 //     everything; the world is a little wrong now (LOG.story.act = 1).
 //   THE DREAM OF PIP (the Sleeping Sea): dead calm. Row, and follow her humming through three memories
 //     to the Wren, as she was. No failing: row the wrong way and the humming fades and the fog closes in.
-//  The Wren and Pip as models live here too (wrenMesh, pipFigure): the ending uses them.
+//  The Wren and Pip as models live here too (wrenMesh, pipFigure; the people themselves are in people/cast.js): the ending uses them.
 // =====================================================================
 // ---------- the Wren, and Pip (code models; Meshy slots 'wren' and 'pip' replace them) ----------
 function wrenMesh(sails) {
@@ -38,20 +38,52 @@ function wrenMesh(sails) {
   if (typeof meshyTrack === 'function') meshyTrack('wren', g);
   return g;
 }
-function pipFigure(grown) {
-  const g = new THREE.Group();
-  const s = grown ? 1.35 : 1;
-  g.add(
-    seaMesh(G => {
-      G.frustum(0, 0, 0, 0.32 * s, 0.14 * s, 0.75 * s, 7, hex(grown ? '#4f6d8a' : '#f2f0ea'));
-      G.frustum(0, 0.75 * s, 0, 0.12 * s, 0.11 * s, 0.25 * s, 6, hex('#f3c9a0'));
-      G.frustum(0, 1.0 * s, 0, 0.17 * s, 0.13 * s, 0.24 * s, 7, hex('#f3c9a0'));
-      G.frustum(0, 1.12 * s, 0.03, 0.19 * s, 0.1 * s, 0.2 * s, 7, hex('#6a3f22'));
-      G.frustum(0, 0.85 * s, 0.12, 0.08 * s, 0.03 * s, 0.38 * s, 5, hex('#6a3f22'));
-    })
-  );
-  g.rotation.order = 'YXZ';
+// Pip (people/cast.js): 'pip' as she was, 'pipsea' as the sea made her, 'pipgrown' at the end
+function pipFigure(kind) {
+  const g = castFigure(kind || 'pip');
   if (typeof meshyTrack === 'function') meshyTrack('pip', g);
+  return g;
+}
+// what each memory in the dream shows: Pip at the bow; drawing on deck; the birthday, with her mother and the cake
+function dreamScene(i) {
+  const g = new THREE.Group(),
+    p = pipFigure();
+  g.add(p);
+  g.rotation.order = 'YXZ';
+  if (i === 0) castAct(p, 'joy');
+  if (i === 1) {
+    castAct(p, 'sit');
+    p.userData.H.p.look = null;
+    const K = facetKit(4);
+    K.block(0.5, 0.012, 0.36, 0, 0.02, 0.62, '#f4ecd8', 0.2, 0.003);
+    K.block(0.2, 0.008, 0.07, -0.02, 0.032, 0.64, '#7a4e2c', 0.2, 0.002);
+    K.block(0.03, 0.008, 0.14, 0.0, 0.032, 0.56, '#c8432f', 0.2, 0.002);
+    ['#c8432f', '#3b4f7a', '#f0bd45', '#5b7f63', '#c8643a'].forEach((c, k) => K.block(0.024, 0.024, 0.13, -0.42 + k * 0.17, 0.02, 0.95 - (k % 2) * 0.1, c, k * 1.3, 0.006));
+    g.add(K.mesh(BLIGHT.mat()));
+  }
+  if (i === 2) {
+    p.position.set(-0.55, 0, 0);
+    p.rotation.y = 0.7;
+    castAct(p, 'joy');
+    const m = castFigure('mother');
+    m.position.set(0.75, 0, -0.25);
+    m.rotation.y = -0.6;
+    g.add(m);
+    // a lopsided cake with eight candles, on a barrel
+    const K = facetKit(6);
+    K.turned([[0, 0.2], [0.14, 0.25], [0.3, 0.25], [0.46, 0.2]], 9, 0.1, 0, 0.55, '#a8713f');
+    for (const y of [0.09, 0.33]) K.turned([[y, 0.24], [y + 0.04, 0.25]], 9, 0.1, 0, 0.55, '#3a3d45');
+    K.turned([[0.46, 0.17], [0.58, 0.165]], 9, 0.1, 0, 0.55, '#f0d9b0');
+    K.turned([[0.575, 0.178], [0.62, 0.17], [0.63, 0.12]], 9, 0.11, 0, 0.555, '#f6b7a8');
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU;
+      K.turned([[0.62, 0.012], [0.71, 0.012]], 5, 0.11 + Math.sin(a) * 0.11, 0, 0.555 + Math.cos(a) * 0.11, k % 2 ? '#fffaf0' : '#8fb7d8');
+    }
+    g.add(K.mesh(BLIGHT.mat()));
+    const f = gdGlow(0xffd68a, 0.9);
+    f.position.set(0.11, 0.76, 0.555);
+    g.add(f);
+  }
   return g;
 }
 // a full-screen wash of colour over the world (fire, fog, the dream)
@@ -587,7 +619,7 @@ function dreamTick(dt) {
   }
   // the memory rises
   if (DRM.i < 3 && d < 26 && !DRM.mem) {
-    DRM.mem = { t: 0, deck: seaMesh(G => G.box(0, 0, 0, 5, 0.3, 3.5, hex('#a07850'), 0)), pip: pipFigure() };
+    DRM.mem = { t: 0, deck: seaMesh(G => G.box(0, 0, 0, 5, 0.3, 3.5, hex('#a07850'), 0)), pip: dreamScene(DRM.i) };
     DRM.mem.deck.position.set(P.x, -2, P.z);
     DRM.mem.pip.position.set(P.x, -2, P.z);
     DRM.g.add(DRM.mem.deck, DRM.mem.pip);
@@ -599,7 +631,7 @@ function dreamTick(dt) {
     M.t += dt;
     const y = M.t < 9 ? Math.min(0.3, -2 + M.t * 0.8) : 0.3 - (M.t - 9) * 0.6;
     M.deck.position.y = seaY(P.x, P.z) + y - 0.1;
-    M.pip.position.y = seaY(P.x, P.z) + y + 0.1;
+    M.pip.position.y = seaY(P.x, P.z) + y + 0.2;
     M.pip.rotation.y = Math.atan2(-(B.x - P.x), -(B.z - P.z)) + Math.PI;
     if (M.t > 13) {
       DRM.g.remove(M.deck, M.pip);
