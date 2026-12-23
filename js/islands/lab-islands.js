@@ -2663,7 +2663,7 @@ const LAB = (() => {
       STN = mix(mul(wall, 0.72), col('#9a948a'), 0.55),
       FR = v === 0 ? mul(wood, 0.6) : CLOTH,
       WL = v === 2 ? mix(wall, STN, 0.55) : wall;
-    G.box(...P(0, -1.8, 0), w + 0.3, 1.8 + 0.7 * u, d + 0.3, STN, ry);
+    G.box(...P(0, -4.2, 0), w + 0.3, 4.2 + 0.7 * u, d + 0.3, STN, ry); // (deep enough for any slope)
     G.box(...P(0, 0.7 * u, 0), w, h - 0.7 * u, d, WL, ry);
     if (v === 2)
       for (let k = 0; k < 14; k++) {
@@ -8366,6 +8366,105 @@ const LAB = (() => {
         const n = 11 + (seed % 4);
         return Math.pow(Math.abs(Math.sin((a * n) / 2 + rs1 + 0.5 * Math.sin(u * 7 + a * 3))), 0.7);
       };
+    // where the cottage and the path will be, settled before the land gets its shape: the ground is laid level for them, not they on the bumps
+    const sr2 = rng(seed * 37 + 8);
+    let cA = tha,
+      cR = 0,
+      cx = 0,
+      cz = 0;
+    for (let t = 0; t < 30; t++) {
+      cA = tha + (sr2() < 0.5 ? 1 : -1) * (0.45 + sr2() * 0.5);
+      cR = rA(cA) * (ARCH === 'Volcano' ? 0.77 + sr2() * 0.07 : 0.5 + sr2() * 0.2); // (down in the meadow, not on the cone)
+      cx = Math.cos(cA) * cR;
+      cz = Math.sin(cA) * cR;
+      if (tierK(cx, cz) < 0.02 && tierK(cx * 1.15, cz * 1.15) < 0.02 && tierK(cx * 0.85, cz * 0.85) < 0.02)
+        break;
+    }
+    // the path: from the top of the stair to the hero's door, curving a little; up a hill it winds, so it need not be so steep
+    const planPath = [];
+    {
+      const a = thc - 0.35 * wc,
+        r0p = rA(a) - 3.4,
+        pS = [Math.cos(a) * r0p, Math.sin(a) * r0p],
+        pE = [HX + Math.cos(tha + Math.PI) * 8.5, HZ + Math.sin(tha + Math.PI) * 8.5];
+      let pM = [
+        (pS[0] + pE[0]) / 2 + (pE[1] - pS[1]) * 0.22 * (sr2() < 0.5 ? 1 : -1),
+        (pS[1] + pE[1]) / 2 - (pE[0] - pS[0]) * 0.22 * (sr2() < 0.5 ? 1 : -1)
+      ];
+      if (ARCH === 'Volcano') {
+        const a1 = Math.atan2(pS[1], pS[0]),
+          a2 = Math.atan2(pE[1], pE[0]),
+          am = a1 + wrapA(a2 - a1) / 2 + (Math.abs(wrapA(a2 - a1)) > 2.9 ? Math.PI / 2 : 0),
+          rm = rA(am) * 1.02;
+        pM = [Math.cos(am) * rm, Math.sin(am) * rm];
+      }
+      const L = Math.hypot(pE[0] - pS[0], pE[1] - pS[1]) || 1,
+        wx = -(pE[1] - pS[1]) / L,
+        wz = (pE[0] - pS[0]) / L,
+        lay = amp => {
+          const O = [];
+          for (let t = 0; t <= 1.0001; t += 0.015) {
+            const w = amp * Math.sin(t * Math.PI * 3) * smooth(0, 0.18, t) * smooth(1, 0.85, t);
+            O.push([
+              (1 - t) * (1 - t) * pS[0] + 2 * (1 - t) * t * pM[0] + t * t * pE[0] + wx * w,
+              (1 - t) * (1 - t) * pS[1] + 2 * (1 - t) * t * pM[1] + t * t * pE[1] + wz * w
+            ]);
+          }
+          return O;
+        };
+      let best = null;
+      for (const k of RLF && ARCH === 'Green dome' ? [0.17, -0.17, 0.12, -0.12, 0] : [0]) {
+        best = lay(k * L);
+        if (WILD || Math.min(...best.map(p => Math.hypot(p[0] - cx, p[1] - cz))) > 7) break;
+      }
+      planPath.push(...best);
+    }
+    // LEVEL: for each square metre near the path or a house plot: how much it is laid level [0..1], and to what height
+    const LVN = Math.ceil(R * 1.15),
+      LVS = 2 * LVN + 1,
+      LVW = new Float32Array(LVS * LVS),
+      LVH = new Float32Array(LVS * LVS),
+      level = (x, z, y) => {
+        const fx = clamp(x + LVN, 0, LVS - 1.001),
+          fz = clamp(z + LVN, 0, LVS - 1.001),
+          i = Math.floor(fx),
+          j = Math.floor(fz),
+          k = j * LVS + i,
+          a = fx - i,
+          b = fz - j,
+          m = A => (A[k] * (1 - a) + A[k + 1] * a) * (1 - b) + (A[k + LVS] * (1 - a) + A[k + LVS + 1] * a) * b,
+          w = m(LVW);
+        return w <= 0 ? y : y * (1 - w) + m(LVH); // (LVH holds height times weight)
+      },
+      levelPlan = bare => {
+        if (!RLF) return;
+        const pts = planPath.map(p => bare(p[0], p[1])),
+          put = (x, z, r0, r1, h) => {
+            for (let j = Math.max(0, Math.floor(z - r1) + LVN); j <= Math.min(LVS - 1, Math.ceil(z + r1) + LVN); j++)
+              for (let i = Math.max(0, Math.floor(x - r1) + LVN); i <= Math.min(LVS - 1, Math.ceil(x + r1) + LVN); i++) {
+                const w = smooth(r1, r0, Math.hypot(i - LVN - x, j - LVN - z)),
+                  k = j * LVS + i;
+                if (w > LVW[k]) {
+                  LVW[k] = w;
+                  LVH[k] = w * h;
+                }
+              }
+          };
+        if (!WILD) planPath.forEach((p, i) => { // (nobody laid a path on a wild island)
+          let h = 0,
+            n = 0;
+          for (let q = -5; q <= 5; q++) if (pts[i + q] !== undefined) (h += pts[i + q]), n++;
+          put(p[0], p[1], 1.7, 5.2, h / n);
+        });
+        if (!WILD) put(cx, cz, 4.6, 9, bare(cx, cz));
+        // (the hero's own yard: his outbuildings stand up to a dozen metres off, so a proper terrace, a little below the old top)
+        let hh = 0;
+        for (let k = 0; k < 8; k++) hh += bare(HX + Math.cos((k / 8) * TAU) * 9, HZ + Math.sin((k / 8) * TAU) * 9) / 8;
+        const far = rA(tha) - Math.hypot(HX, HZ);
+        // (on a volcano a small one: it must not bite into the cone)
+        if (ARCH === 'Volcano') put(HX, HZ, 6, 11, bare(HX, HZ));
+        else put(HX, HZ, Math.min(15, far * 0.6), Math.min(23, far * 0.95), hh);
+      };
     const relief = (x, z, a, u, y) => {
       if (!RLF) return y;
       if (ARCH === 'Volcano') {
@@ -8387,7 +8486,7 @@ const LAB = (() => {
     };
     yield 'the plateau: gently domed, softl';
     // ---- the plateau: gently domed, softly rolling ----
-    const topY = (x, z) => {
+    const bareY = (x, z) => {
       const a = Math.atan2(z, x),
         u = clamp(Math.hypot(x, z) / rA(a), 0, 1);
       let y;
@@ -8435,7 +8534,13 @@ const LAB = (() => {
           (Hh * 0.11 * (x * Math.cos(td) + z * Math.sin(td))) / R;
       for (const k of KN) y += k[2] * Math.exp(-((x - k[0]) ** 2 + (z - k[1]) ** 2) / (k[3] * k[3]));
       if (MOUND) y += MOUND[2] * smooth(MOUND[4], MOUND[3], Math.hypot(x - MOUND[0], z - MOUND[1]));
-      return relief(x, z, a, u, y) + tierSum(x, z);
+      return y;
+    };
+    levelPlan(bareY);
+    const topY = (x, z) => {
+      if (!RLF) return bareY(x, z) + tierSum(x, z);
+      const a = Math.atan2(z, x);
+      return level(x, z, relief(x, z, a, clamp(Math.hypot(x, z) / rA(a), 0, 1), bareY(x, z))) + tierSum(x, z);
     };
     let Z_TOWN = null;
     const MOLES = [],
@@ -8681,7 +8786,8 @@ const LAB = (() => {
       const wr = rng(seed * 17 + 3),
         blocks = [];
       for (let i = 0; i < M;) {
-        const n = RLF ? 3 + Math.floor(wr() * 4) : 5 + Math.floor(wr() * 5); // (short enough to follow the rim up and down)
+        let n = RLF ? 3 + Math.floor(wr() * 4) : 5 + Math.floor(wr() * 5); // (short enough to follow the rim up and down, and the buttresses in and out)
+        while (RLF && n > 1 && (Math.abs(macro(A(i), 2) - macro(A(i + n), 2)) > 1.1 || Math.abs(rA(A(i)) + rA(A(i + n)) - 2 * rA(A(i + n / 2))) > 2.4)) n--;
         blocks.push([i, Math.min(M, i + n)]);
         i += n;
       }
@@ -9661,19 +9767,6 @@ const LAB = (() => {
     }
     yield 'supporting pieces: the cottage b';
     // ---- supporting pieces: the cottage below the terrace, a path up to the hero, the terrace's own cliff and steps ----
-    const sr2 = rng(seed * 37 + 8);
-    let cA = tha,
-      cR = 0,
-      cx = 0,
-      cz = 0;
-    for (let t = 0; t < 30; t++) {
-      cA = tha + (sr2() < 0.5 ? 1 : -1) * (0.45 + sr2() * 0.5);
-      cR = rA(cA) * (0.5 + sr2() * 0.2);
-      cx = Math.cos(cA) * cR;
-      cz = Math.sin(cA) * cR;
-      if (tierK(cx, cz) < 0.02 && tierK(cx * 1.15, cz * 1.15) < 0.02 && tierK(cx * 0.85, cz * 0.85) < 0.02)
-        break;
-    }
     const cy = topY(cx, cz),
       cRy = Math.atan2(HZ - cz, HX - cx) + Math.PI / 2;
     window.__cot = [cx, cy, cz, cRy];
@@ -9683,30 +9776,10 @@ const LAB = (() => {
       const chim = house(G, cx, cy, cz, 5.4, 4.4, 3.0, cRy, P.wall, P.roof, P.wood, { accent: P.accent });
       anim.smoke.push({ x: chim[0], y: chim[1], z: chim[2], p: [] });
     }
-    // the path: from the top of the stair to the hero's door, curving a little
-    const pS = (() => {
-        const a = stTopA,
-          r = rA(a) - 3.4;
-        return [Math.cos(a) * r, Math.sin(a) * r];
-      })(),
-      pE = [HX + Math.cos(tha + Math.PI) * (heroR + 0.5), HZ + Math.sin(tha + Math.PI) * (heroR + 0.5)];
-    let pM = [
-      (pS[0] + pE[0]) / 2 + (pE[1] - pS[1]) * 0.22 * (sr2() < 0.5 ? 1 : -1),
-      (pS[1] + pE[1]) / 2 - (pE[0] - pS[0]) * 0.22 * (sr2() < 0.5 ? 1 : -1)
-    ];
-    const pathPts = [];
-    if (ARCH === 'Volcano') {
-      const a1 = Math.atan2(pS[1], pS[0]),
-        a2 = Math.atan2(pE[1], pE[0]),
-        am = a1 + wrapA(a2 - a1) / 2 + (Math.abs(wrapA(a2 - a1)) > 2.9 ? Math.PI / 2 : 0),
-        rm = rA(am) * 1.02;
-      pM = [Math.cos(am) * rm, Math.sin(am) * rm];
-    }
-    for (let t = 0; t <= 1.0001; t += 0.015) {
-      const x = (1 - t) * (1 - t) * pS[0] + 2 * (1 - t) * t * pM[0] + t * t * pE[0],
-        z = (1 - t) * (1 - t) * pS[1] + 2 * (1 - t) * t * pM[1] + t * t * pE[1];
-      pathPts.push([x, z]);
-    }
+    // the path, as planned; it stops at the hero's door
+    const pS = planPath[0],
+      pE = planPath[planPath.length - 1];
+    const pathPts = planPath.filter(p => Math.hypot(p[0] - HX, p[1] - HZ) > heroR + 0.4 || heroR > 16);
     for (let i = 0; i < pathPts.length - 1; i++) {
       const [x0, z0] = pathPts[i],
         [x1, z1] = pathPts[i + 1],
@@ -9740,18 +9813,20 @@ const LAB = (() => {
           0.2
         );
       }
-      // stone steps where the path climbs the terrace
-      if (Math.abs(topY(x1, z1) - topY(x0, z0)) > 0.45)
-        G.box(
-          (x0 + x1) / 2,
-          Math.min(topY(x0, z0), topY(x1, z1)) - 0.4,
-          (z0 + z1) / 2,
-          2.8,
-          Math.abs(topY(x1, z1) - topY(x0, z0)) + 0.5,
-          0.9,
-          mix(P.rock[0], col('#d9d2c4'), 0.4),
-          Math.atan2(z1 - z0, x1 - x0) + Math.PI / 2
-        );
+      // where it is steep: real steps, each a slab with a pale edge, as many as the climb asks for
+      const h0 = topY(x0, z0),
+        h1 = topY(x1, z1),
+        dh = h1 - h0;
+      if (Math.abs(dh) / L > 0.4) {
+        const n = Math.max(1, Math.round(Math.abs(dh) / 0.3)),
+          st = mix(P.rock[0], col('#d9d2c4'), 0.35),
+          ry = Math.atan2(z1 - z0, x1 - x0) + Math.PI / 2;
+        for (let q = 0; q < n; q++) {
+          const t = (q + 0.5) / n,
+            y = h0 + dh * ((q + (dh > 0 ? 1 : 0)) / n);
+          G.box(lerp(x0, x1, t), y - 0.85, lerp(z0, z1, t), 2.2, 0.98, L / n + 0.12, mul(st, 0.9 + 0.14 * hash2(i, q, seed)), ry);
+        }
+      }
     }
     const nearPath = (x, z, d) => pathPts.some(p => Math.hypot(p[0] - x, p[1] - z) < d);
     // the terrace cliff: big faceted faces from the lower field up to the upper one, a turf lip on top, a gap where the path climbs through
@@ -12377,14 +12452,35 @@ const LAB = (() => {
       const WMAT = new THREE.ShaderMaterial({
         uniforms: {
           uT: { value: 0 },
-          uA: { value: new THREE.Color('#bfe6ee') },
-          uB: { value: new THREE.Color('#ffffff') }
+          uDk: { value: 0 },
+          uA: { value: new THREE.Color('#79bfd6') },
+          uB: { value: new THREE.Color('#ffffff') },
+          fogColor: { value: new THREE.Color() },
+          fogNear: { value: 1 },
+          fogFar: { value: 2000 },
+          fogDensity: { value: 0 }
         },
-        transparent: true,
+        fog: true,
         side: THREE.DoubleSide,
-        vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-        fragmentShader: `uniform float uT; uniform vec3 uA; uniform vec3 uB; varying vec2 vUv; void main(){ float s=sin(vUv.y*18.0+uT*7.0+sin(vUv.x*9.0)*1.5); vec3 c=mix(uA,uB,smoothstep(0.3,0.8,s)); float e=smoothstep(0.0,0.12,vUv.x)*smoothstep(1.0,0.88,vUv.x); gl_FragColor=vec4(c,0.92*e+0.08);
+        // aF: how far the water has come (metres), how steeply it falls here (0 lies flat, 1 drops)
+        vertexShader: `attribute vec2 aF; varying vec2 vF; varying vec2 vUv;
+      #include <fog_pars_vertex>
+      void main(){ vUv=uv; vF=aF;
+      #include <begin_vertex>
+      #include <project_vertex>
+      #include <fog_vertex>
+      }`,
+        fragmentShader: `uniform float uT; uniform float uDk; uniform vec3 uA; uniform vec3 uB; varying vec2 vF; varying vec2 vUv;
+      #include <fog_pars_fragment>
+      void main(){ // strands of water side by side, each falling at its own pace, torn at the edges
+        float x=vUv.x*7.0+0.35*sin(vF.x*0.8-uT*1.5), k=floor(x), f=x-k, st=0.0;
+        for(int i=0;i<2;i++){ float q=k+float(i), h=fract(sin(q*12.9898)*43758.5453), s=fract(vF.x*(0.09+0.06*h)-uT*(0.7+0.5*h)*mix(0.35,1.0,vF.y)+h*7.0); st+=smoothstep(0.0,0.2,s)*smoothstep(0.75,0.3,s)*(i==0?1.0-smoothstep(0.25,0.75,f):smoothstep(0.25,0.75,f)); }
+        float ed=abs(vUv.x-0.5)*2.0, rag=0.80+0.10*sin(vF.x*1.7-uT*6.0*vF.y)+0.07*sin(vF.x*4.1-uT*9.0*vF.y+2.0);
+        if(ed>rag&&vF.y>0.3) discard;
+        vec3 c=mix(uA,uB,clamp(st*(0.30+0.55*vF.y)+smoothstep(rag-0.22,rag,ed)*0.45*vF.y,0.0,1.0));
+        gl_FragColor=vec4(c*mix(vec3(1.0),vec3(0.26,0.33,0.50),uDk),1.0);
       #include <colorspace_fragment>
+      #include <fog_fragment>
       }`
       });
       anim.falls.push(WMAT);
@@ -12398,20 +12494,59 @@ const LAB = (() => {
       }
       const ox = Math.cos(aw),
         oz = Math.sin(aw);
-      for (let t = 0.05; t <= 1.0001; t += 0.05) {
-        const dr = 1.1 + Math.pow(t, 0.7) * 3.2,
-          y = lerp(ey - 0.1, 0.1, t * t * (0.4 + 0.6 * t) + 0.0);
-        pts.push([ox * (rw + dr), lerp(ey - 0.1, 0.2, t), oz * (rw + dr)]);
-      }
-      const pos = [],
-        uv = [],
-        idx = [];
       const nx = -oz,
         nz = ox;
+      // the rock under the water, as it really stands: how far out is it, at every height of this strip of cliff?
+      const near = [],
+        q = GR.p;
+      for (let i = 0; i < q.length; i += 9) {
+        const U = [0, 3, 6].map(d => q[i + d] * nx + q[i + d + 2] * nz),
+          V = [0, 3, 6].map(d => q[i + d] * ox + q[i + d + 2] * oz);
+        if (Math.min(...U) > 1.2 || Math.max(...U) < -1.2 || Math.max(...V) < rw * 0.6) continue;
+        near.push([U, V, [q[i + 1], q[i + 4], q[i + 7]]]);
+      }
+      const face = y => {
+        let m = 0;
+        for (const u of [-1, 0, 1])
+          for (const [U, V, Y] of near) {
+            const d = (U[1] - U[0]) * (Y[2] - Y[0]) - (U[2] - U[0]) * (Y[1] - Y[0]);
+            if (Math.abs(d) < 1e-6) continue;
+            const b = ((u - U[0]) * (Y[2] - Y[0]) - (U[2] - U[0]) * (y - Y[0])) / d,
+              c = ((U[1] - U[0]) * (y - Y[0]) - (u - U[0]) * (Y[1] - Y[0])) / d;
+            if (b < 0 || c < 0 || b + c > 1) continue;
+            m = Math.max(m, V[0] + b * (V[1] - V[0]) + c * (V[2] - V[0]));
+          }
+        return m || rw;
+      };
+      // over the lip, down the face, out over every ledge it meets and down again
+      const spl = [];
+      let rf = Math.max(rw + 1.5, face(ey - 1.2) + 0.3);
+      pts.push([ox * (rw + 0.9), ey + 0.02, oz * (rw + 0.9)], [ox * rf, ey - 0.45, oz * rf]);
+      for (let y = ey - 1; y > 0.1; y -= 0.4) {
+        const f = face(y) + 0.28;
+        if (f > rf + 0.45) {
+          pts.push([ox * (rf + 0.1), y + 0.34, oz * (rf + 0.1)], [ox * f, y + 0.26, oz * f]);
+          spl.push([rf + 0.3, y + 0.4]);
+          rf = f + 0.05;
+        } else rf = Math.max(rf, f);
+        pts.push([ox * rf, y, oz * rf]);
+      }
+      pts.push([ox * (rf + 0.1), 0.05, oz * (rf + 0.1)]);
+      const pos = [],
+        uv = [],
+        aF = [],
+        idx = [];
+      let run = 0;
       pts.forEach((p, i) => {
-        const w = i < 11 ? 1.0 : 1.0 + (i - 11) * 0.06;
+        const o = pts[Math.max(0, i - 1)],
+          n = pts[Math.min(pts.length - 1, i + 1)],
+          hr = Math.hypot(n[0] - o[0], n[2] - o[2]),
+          st = clamp(Math.abs(n[1] - o[1]) / (hr + Math.abs(n[1] - o[1]) + 0.001), 0, 1),
+          w = i < 11 ? 0.95 : lerp(1.75, 1.2, smooth(0.3, 0.9, st)) + 0.02 * (i - 11);
+        run += Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
         pos.push(p[0] + nx * w, p[1], p[2] + nz * w, p[0] - nx * w, p[1], p[2] - nz * w);
-        uv.push(0, (i / pts.length) * 3, 1, (i / pts.length) * 3);
+        uv.push(0, 0, 1, 0);
+        aF.push(run, smooth(0.35, 0.8, st), run, smooth(0.35, 0.8, st));
         if (i) {
           const a = (i - 1) * 2;
           idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
@@ -12420,7 +12555,17 @@ const LAB = (() => {
       const fg = new THREE.BufferGeometry();
       fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      fg.setAttribute('aF', new THREE.Float32BufferAttribute(aF, 2));
       fg.setIndex(idx);
+      // white water where it lands on a ledge, wet stones on either side
+      const FOAMC = col('#eef7f8');
+      spl.forEach(([r, y], i) => {
+        for (let k = 0; k < 5; k++) {
+          const u = (k - 2) * 0.62 + 0.2 * Math.sin(k * 7 + i);
+          blob(G, ox * (r + 0.15) + nx * u, y + 0.02, oz * (r + 0.15) + nz * u, 0.42, 0.26, 0.42, FOAMC, k + i * 7, 0.25);
+        }
+        for (const sd of [-1, 1]) blob(G, ox * (r + 0.7) + nx * 2.3 * sd, y + 0.05, oz * (r + 0.7) + nz * 2.3 * sd, 0.6, 0.45, 0.55, mul(P.rock[2], 0.85), i * 3 + sd, 0.2);
+      });
       root.add(new THREE.Mesh(fg, WMAT));
       // the pool, ringed with stones; spray where it lands
       const pool = new THREE.Mesh(
@@ -12445,8 +12590,8 @@ const LAB = (() => {
           0.2
         );
       }
-      const fx = ox * (rw + 4.3),
-        fz = oz * (rw + 4.3);
+      const fx = ox * (rf + 0.4),
+        fz = oz * (rf + 0.4);
       for (let k = 0; k < 7; k++) {
         const m = new THREE.Mesh(
           new THREE.IcosahedronGeometry(1, 1),
@@ -13054,7 +13199,8 @@ const LAB = (() => {
         beam: anim.beam,
         M: M
       },
-      name: { arch: ARCH, life: LIFE, hero: heroName, lore: LORE }
+      name: { arch: ARCH, life: LIFE, hero: heroName, lore: LORE },
+      aim: [thc, aw0 === null ? undefined : aw0] // (the bearings of the cove and of the waterfall)
     };
     yield "the island's card: what its mark";
     // ---- the island's card: what its market trades and the one small quest it offers ----
@@ -13267,7 +13413,10 @@ const LAB = (() => {
     }
     if (anim.tree) anim.tree.rotation.z = 0.004 * Math.sin(time * 0.9);
     crittersUpdate(dt, anim.critters);
-    for (const w of anim.falls) w.uniforms.uT.value = time;
+    for (const w of anim.falls) {
+      w.uniforms.uT.value = time;
+      w.uniforms.uDk.value = smooth(0.2, 0.9, dark);
+    }
     for (const m of anim.lava)
       m.color.setRGB(1, 0.38 + 0.1 * Math.sin(time * 1.7), 0.08 + 0.05 * Math.sin(time * 2.9));
     for (const f of anim.foam) {

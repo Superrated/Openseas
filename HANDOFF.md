@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.210**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.211**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -40,7 +40,8 @@ Update this file when something here stops being true. *(Contains story spoilers
   Near a shore you see the bottom (sand, weed, stones: `sea.js`), wind runs over the grass and water light plays on the rocks (`lowpoly.js`).
 - **v2.210, the islands**: the land has shape (`relief` in `lab-islands.js`: rims that rise and dip, stepped hills, a ribbed volcano; `macro`: buttresses
   and shelves on the cliffs; `crag`). Rock has its own mesh and material (`MATR`). Shadows are baked for four times of day (`shade.js`).
-  Zoutmond keeps its flat ground (`RLF`). Changed the land? Rebake the far islands (`tools/far-bake/bake.sh`).
+  The path, the cottage and the hero's yard are planned before the land gets its shape (`planPath`, `level`): the ground lies level for them.
+  The waterfall feels its way down the real rock (`face`), ledge by ledge. Zoutmond keeps its flat ground (`RLF`). Changed the land? Rebake the far islands (`tools/far-bake/bake.sh`).
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the
