@@ -1,13 +1,13 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.194**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.195**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **Next up:** a phone performance report of v2.194 (see *Open points*).
+- **Next up:** the phone's *Find the slow part* report (see *Open points*).
 
 ## Read these first
 | file | for |
@@ -50,7 +50,7 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.194)
+## What changed last (v2.19 – v2.195)
 - **Sail trim:** hold the marker on the gold line and she "sings", about 20–50% faster (`boat/sweet-trim.js`).
 - **First 15 minutes:** story pages spread out, planned events, fishing from the first harbour (`play/opening.js`).
 - **Crossings:** a ship going home, and six keepsakes (`play/sea-company.js`).
@@ -58,6 +58,8 @@ The words "in your own hand" are kept until the Ember Sea on purpose. Don't brin
 - **Money:** fish and trade pay more; the old light at Zoutmond, 6,550 coins in five steps (`play/big-light.js`).
 - **Jobs:** glass, passengers, barges (`sea/cargo-kinds.js`); island errands that move or want a certain way of sailing
   (`play/errands.js`).
+- **v2.195:** new dolphins and whales (`life/sea-beasts.js`: `dolphinMake`, `whaleMake`, `beastSwim`); no more pillars of light
+  on the mark, race gates and buoy runs (buoys with flags that stand taller from afar, plus the pin on the screen).
 - **Performance:** see below.
 
 ## Performance
@@ -69,17 +71,24 @@ to handing drawing commands to the graphics chip (6.5 ms of about 10.5 ms per fr
 - the sky is drawn last, its cloud noise comes from a small texture; parts of the sea moved from pixels to vertices
 - High now gives up sharpness (2 → 1.5) when frames keep being missed (`dynRes` in `core/main-loop.js`)
 
-**None of this has been measured on a phone yet.** If it still stutters, the next things to try:
-1. Compare High and Medium. Medium smooth, High not: it is pixels, so start High at 1.5.
-2. The sea shader: about half of all pixel work (the six waves per pixel cost most).
-3. The boat: about 28 commands, several could be merged.
-4. Garbage: about 80 KB per frame, most of it in `sailUpdate`.
+The A56 on v2.194 (High): **56 fps, 9% missed**, and two thirds of the missed frames had hardly any game code in them: the
+graphics chip or the browser. So v2.195 went on there:
+- near an island up to 350,000 triangles were drawn; islands are now cut in squares (`meshCells` in `render/merge-static.js`):
+  what is behind you is skipped, tiny triangles are left off from afar (`cellFar`), villagers only show within 120 m
+- the sea works out its four long swells per corner instead of per pixel; the storm sky does less high up
+- the picture is opaque (no mixing with the page); changing sharpness no longer rebuilds the buffers twice
+- High starts at the sharpness this phone held last time (`openseas.sharp.high`), and may go down to 1.25
+- **DEV → Performance → Find the slow part**: switches the sea, sky, islands, boat, buttons, sharpness and sound off in turn and
+  reports what each one wins. Reports now also show the graphics chip's own time, where the browser tells it.
+
+If it still stutters, that report says where to look. Other ideas: DEV → Performance → Smooth edges off (try it), the boat's
+~30 commands merged, garbage (about 80 KB per frame, most of it in `sailUpdate`), an even smaller stand-in for towns.
 
 Keep in mind: never ask the page for sizes (`getBoundingClientRect`, `getComputedStyle`) every frame, and write to the
 HUD only when a value really changes.
 
 ## Open points
-- [ ] Phone report of v2.194: DEV → Performance → Record, sail near Zoutmond, on High and on Medium.
+- [ ] Phone report of v2.195: DEV → Performance → Find the slow part, near Zoutmond, phone charged and battery saver off.
 - [ ] Is the gold trim line easy to hold with a thumb?
 - [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
       bells; both were made easier after that and not timed again.
@@ -92,5 +101,6 @@ HUD only when a value really changes.
 - **DEV** (bottom left): start any event, jump to any sea, set the time, finish a sea's task, build the old light.
 - `?test&seed=5` in the address: time stands still until a script moves it.
 - On the practice course no other events happen; it lets go after 480 m or 4 minutes.
-- `js/islands/lab-islands.js` is generated from the Island Lab artifact. Don't edit it by hand.
+- `js/islands/lab-islands.js` is generated from the Island Lab artifact. Don't edit it by hand (one exception, to put back after a
+  new export: the villagers `PGEO` go through `meshCells`).
 - Boats point to −z, people face +z. 1 chart unit = 3 m of sea.

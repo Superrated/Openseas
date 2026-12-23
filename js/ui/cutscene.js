@@ -51,8 +51,9 @@ function cutHead(a) {
 const _cr = new THREE.Raycaster();
 // is there wood or cloth between this face and that place? (what is left out of a close-up does not count)
 function cutClear(a, p, q) {
-  const H = cutActor(a),
-    L = [],
+  const H = cutActor(a);
+  if (!H) return true;
+  const L = [],
     skip = [H.g, B.rig, B.jib, B.mastM, B.hero && B.hero.g, ...(B.ropes || [])];
   let root = H.g;
   while (root.parent && root.parent !== scene) root = root.parent;
@@ -83,7 +84,8 @@ const cutFace = (a, o) => {
   const at = (A, h) => {
       // (in the tilt of the boat they are in)
       const p = cutHead(a);
-      cutActor(a).g.getWorldQuaternion(_cq);
+      const H = cutActor(a);
+      H ? H.g.getWorldQuaternion(_cq) : _cq.identity(); // (nobody there: never stop the scene for it)
       _cv.set(-Math.sin(A) * o.d, h, -Math.cos(A) * o.d).applyQuaternion(_cq);
       return [p[0] + _cv.x, p[1] + _cv.y, p[2] + _cv.z];
     },

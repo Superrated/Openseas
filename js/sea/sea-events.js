@@ -226,11 +226,7 @@ const SEV_KINDS = {
       if (!p) return null;
       const D3 = [];
       for (let k = 0; k < 3; k++) {
-        const m = seaMesh(G => {
-          const c = hex('#7f93a4');
-          G.frustum(0, 0, 0, 0.42, 0.12, 2.4, 7, c, { rot: 0 });
-          G.box(0, 0.35, 0.2, 0.08, 0.5, 0.4, c, 0);
-        });
+        const m = dolphinMake();
         m.rotation.order = 'YXZ';
         SEV.g.add(m);
         D3.push({ m, ph: k * 1.9 });
@@ -260,7 +256,8 @@ const SEV_KINDS = {
           z = S.z + Math.sin(i * 2.1) * 3 * (i ? 1 : 0),
           up = Math.max(0, Math.sin(ph));
         q.m.position.set(x, seaY(x, z) - 0.6 + up * 1.6, z);
-        q.m.rotation.set(Math.PI / 2 - Math.cos(ph) * 0.7, Math.atan2(hx, hz), 0);
+        q.m.rotation.set(Math.cos(ph) * 0.7, Math.atan2(-hx, -hz), 0);
+        beastSwim(q.m, ph * 2.4, 0.9, -0.12 * Math.cos(ph));
         q.m.visible = Math.sin(ph) > -0.4;
       });
       S.bed.position.set(S.gx, seaY(S.gx, S.gz) + 0.08, S.gz);

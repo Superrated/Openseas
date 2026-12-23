@@ -24,6 +24,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node deep.js out/game near` | where the time of a frame goes, by function |
 | `node heap.js out/game near` | garbage made per frame |
 | `node px.js out/game` | what sea and sky cost to draw |
+| `node near.js <old> <new>` | an island from the harbour, 60 m and 200 m: cost and pictures in two builds |
 | `python3 sheet.py <folder> out.jpg 6` | puts pictures side by side (needs Pillow) |
 
 Without a graphics chip the milliseconds mean nothing by themselves; only compare two builds on the same machine.

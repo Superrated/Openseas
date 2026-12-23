@@ -59,6 +59,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `ui/text.js` | lines on screen: `say()` waits its turn, `sayNow()` is for danger |
 | `boat/sailing.js`, `boat/capsize.js` | how she sails, collisions, capsizing |
 | `play/buoy-runs.js`, `play/races.js` | buoy runs and races (rival boats) |
+| `life/sea-beasts.js` | the dolphin and whale models, and how they swim |
 | `life/sea-life.js` | dolphins, the whale, birds, floating things |
 | `play/encounters.js` | pirates, cargo, whirlpool, the kraken, a bottle with a map |
 | `play/trade.js`, `play/economy.js` | markets; prices that react, fish that spoils, salting and smoking, the shipwright |
@@ -67,7 +68,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `world/sea-specials.js` | **one special thing per sea** (cogs, wisps, salvage, foghorn, vents, dreamfish, ice, the Maelstrom's pull) |
 | `discovery/*` | finds, the low-tide chest, the chart that fills in, gossip, moments, the journal |
 | `play/fishing.js` | the rod, bites, food once a day |
-| `play/waymark.js` | your mark: the beacon and the on-screen pin |
+| `play/waymark.js` | your mark: the red buoy and the on-screen pin |
 | `play/dread.js` | **fear**: lightning reveals, the heartbeat, the drone, the great wave, spray, camera shake and slow motion |
 | `play/sea-sights.js` | **between the islands**: shoals, lone fishers, drifting crates |
 | `play/dev.js` | **the DEV menu**: start any event, go anywhere, set the time, cheats, save backup, the rating gallery |

@@ -49,15 +49,7 @@ SEV_KINDS.whales = {
     const W = [];
     for (let k = 0; k < 3; k++) {
       const s = k ? 0.75 : 1;
-      const m = seaMesh(G => {
-        const c = hex('#46586a'),
-          b = hex('#c9d2d8');
-        G.box(0, 0, 0, 2.6 * s, 1.8 * s, 9 * s, c, 0);
-        G.box(0, -0.7 * s, 0.6 * s, 2.0 * s, 0.4 * s, 6 * s, b, 0);
-        G.box(0, 0.1 * s, -5.4 * s, 0.7 * s, 0.6 * s, 2 * s, c, 0);
-        G.box(0, 0.2 * s, -6.6 * s, 3.4 * s, 0.15 * s, 1.2 * s, c, 0);
-        G.box(0, 1.1 * s, -1.8 * s, 0.2 * s, 0.8 * s, 1 * s, c, 0);
-      });
+      const m = whaleMake(s * 0.72);
       m.rotation.order = 'YXZ';
       SEV.g.add(m);
       W.push({
@@ -106,10 +98,11 @@ SEV_KINDS.whales = {
       const up = Math.max(0, Math.sin(q.ph)),
         sink = S.phase === 'gone' ? (3 - S.goneT) * 2 : 0;
       q.m.position.set(x, seaY(x, z) - 1.5 * q.s + 1.2 * up * q.s - sink, z);
-      q.m.rotation.set(-0.12 * Math.cos(q.ph), fe ? a + Math.PI / 2 : h, 0);
+      q.m.rotation.set(0.12 * Math.cos(q.ph), (fe ? a + Math.PI / 2 : h) + Math.PI, 0);
+      beastSwim(q.m, time * 1.3 + i * 2, 0.7, S.phase === 'gone' ? 0.9 * Math.min(1, 3 - S.goneT) : 0);
       if (up > 0.85 && !q.spout && S.phase !== 'gone') {
         q.spout = 1;
-        splash(x + Math.sin(h) * 3, z + Math.cos(h) * 3, 0.7);
+        splash(x + Math.sin(h) * 3.4 * q.s, z + Math.cos(h) * 3.4 * q.s, 0.7);
         if (i === 0 && Math.random() < 0.4 && typeof chime === 'function') chime([43, 47], 0.6, 0.05);
       }
       if (up < 0.2) q.spout = 0;

@@ -6,6 +6,100 @@
 //  Anything that moves or changes is left alone: the island's animations (sails, beams, trees, falls,
 //  critters, lava, foam), the parts that hide when you sail inside (cover), people and their bones.
 // =====================================================================
+// a big mesh in squares: they share its points, each square draws only its own triangles, so whatever is behind you or
+// far off isn't drawn. In each square the big triangles come first and the tiny ones last, so from a distance the tail
+// (window frames, lamp hooks: less than a dot on the screen) is left off: cellFar. Gives back the pieces (or nothing, when the mesh is too small to be worth it)
+// (longest edge: half a metre and up, 0.35, 0.2, the rest)
+function cellFar(c, d) {
+  const b = c.userData.fine[d > 320 ? 0 : d > 190 ? 1 : d > 100 ? 2 : 3];
+  if (c.geometry.drawRange.count !== b) c.geometry.drawRange.count = b;
+}
+function* meshCells(m, size, min) {
+  const g = m.geometry,
+    P = g.attributes.position.array,
+    I = g.index && g.index.array,
+    n = (I ? I.length : P.length / 3) / 3;
+  if (n < (min || 9000)) return null;
+  const ids = new Map(),
+    of = new Uint16Array(n),
+    fi = new Uint8Array(n),
+    L = [];
+  let tS = performance.now();
+  const late = () => performance.now() - tS > 2;
+  for (let t = 0; t < n; t++) {
+    if ((t & 1023) === 0 && late()) {
+      yield 'cells 1';
+      tS = performance.now();
+    }
+    const a = (I ? I[t * 3] : t * 3) * 3,
+      cx = Math.floor(P[a] / size),
+      cz = Math.floor(P[a + 2] / size),
+      k = (cx + 500) * 1000 + cz + 500;
+    let c = ids.get(k);
+    if (c === undefined) {
+      ids.set(k, (c = L.length));
+      L.push({ n: 0, b: [0, 0, 0, 0], x0: 1e9, y0: 1e9, z0: 1e9, x1: -1e9, y1: -1e9, z1: -1e9 });
+    }
+    of[t] = c;
+    const q = L[c];
+    q.n++;
+    let e2 = 0;
+    for (let j = 0; j < 3; j++) {
+      const v = (I ? I[t * 3 + j] : t * 3 + j) * 3,
+        w = (I ? I[t * 3 + ((j + 1) % 3)] : t * 3 + ((j + 1) % 3)) * 3,
+        dx = P[v] - P[w],
+        dy = P[v + 1] - P[w + 1],
+        dz = P[v + 2] - P[w + 2];
+      e2 = Math.max(e2, dx * dx + dy * dy + dz * dz);
+    }
+    q.b[(fi[t] = e2 >= 0.25 ? 0 : e2 >= 0.1225 ? 1 : e2 >= 0.04 ? 2 : 3)]++;
+    for (let j = 0; j < 3; j++) {
+      const v = (I ? I[t * 3 + j] : t * 3 + j) * 3,
+        x = P[v],
+        y = P[v + 1],
+        z = P[v + 2];
+      if (x < q.x0) q.x0 = x;
+      if (x > q.x1) q.x1 = x;
+      if (y < q.y0) q.y0 = y;
+      if (y > q.y1) q.y1 = y;
+      if (z < q.z0) q.z0 = z;
+      if (z > q.z1) q.z1 = z;
+    }
+  }
+  if (L.length < 2) return null;
+  let s = 0;
+  for (const q of L) {
+    q.st = s;
+    q.at = q.b.map(k => ((s += k * 3), s - k * 3));
+    q.fine = q.at.map((a, k) => a + q.b[k] * 3 - q.st);
+  }
+  const J = new Uint32Array(n * 3);
+  for (let t = 0; t < n; t++) {
+    if ((t & 1023) === 0 && late()) {
+      yield 'cells 2';
+      tS = performance.now();
+    }
+    const q = L[of[t]];
+    for (let j = 0; j < 3; j++) J[q.at[fi[t]]++] = I ? I[t * 3 + j] : t * 3 + j;
+  }
+  const ix = new THREE.BufferAttribute(J, 1);
+  return L.map(q => {
+    const h = new THREE.BufferGeometry();
+    for (const k in g.attributes) h.setAttribute(k, g.attributes[k]);
+    h.setIndex(ix);
+    h.setDrawRange(q.st, q.n * 3);
+    h.boundingBox = new THREE.Box3(new THREE.Vector3(q.x0, q.y0, q.z0), new THREE.Vector3(q.x1, q.y1, q.z1));
+    h.boundingSphere = h.boundingBox.getBoundingSphere(new THREE.Sphere());
+    const c = new THREE.Mesh(h, m.material);
+    c.name = m.name;
+    c.renderOrder = m.renderOrder;
+    c.castShadow = m.castShadow;
+    c.receiveShadow = m.receiveShadow;
+    c.userData.fine = q.fine;
+    c.userData.mid = [(q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2];
+    return c;
+  });
+}
 // done a piece at a time (one material group per step), so a big island never stops the boat for a frame
 function labFreeze(L) {
   const g = labFreezeGen(L);
@@ -215,7 +309,8 @@ function* labFreezeGen(L) {
     const mm = new THREE.Mesh(out, first.material);
     mm.renderOrder = first.renderOrder;
     mm.name = 'merged';
-    root.add(mm);
+    const bits = first.material.transparent ? null : yield* meshCells(mm, 55);
+    for (const b of bits || [mm]) root.add(b);
     // take the pieces out in one go per parent (one by one is slow when a parent holds thousands)
     const byP = new Map();
     for (const m of list) {

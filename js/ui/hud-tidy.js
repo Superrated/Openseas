@@ -92,6 +92,8 @@ function evTarget() {
     if (S.k === 'dolphins') return { x: S.x, z: S.z, name: nm };
     return { x: S.x, z: S.z, name: nm };
   }
+  if (RACE.state === 'on' && RACE.gates[RACE.i]) return { x: RACE.gates[RACE.i].x, z: RACE.gates[RACE.i].z, name: 'Gate ' + RACE.i };
+  if (typeof RUN !== 'undefined' && RUN.to && dist2(RUN.to.o.x, RUN.to.o.z) < 1500) return { x: RUN.to.o.x, z: RUN.to.o.z, name: 'Next buoy' };
   if (typeof SIGHT !== 'undefined' && SIGHT.cur)
     return { x: SIGHT.cur.x, z: SIGHT.cur.z, name: SIGHT.cur.kind === 'shoal' ? 'A shoal' : 'A fisher' };
   if (typeof COG !== 'undefined' && COG.on)

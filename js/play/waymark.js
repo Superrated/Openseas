@@ -1,6 +1,6 @@
 // =====================================================================
-//  YOUR WMK: tap the world chart to set a mark; out at sea a tall red
-//  beacon stands on that spot, and a pin on the screen points the way,
+//  YOUR WMK: tap the world chart to set a mark; out at sea a red buoy
+//  with a pennant stands on that spot, and a pin on the screen points the way,
 //  with the distance. Sail within 40 m and the mark is reached.
 // =====================================================================
 saveDefaults({ mark: null }); // {x,z,name} in game metres, or null
@@ -19,28 +19,21 @@ function markClear() {
 function markBuild() {
   if (!WMK.g) {
     const g = new THREE.Group();
-    const beam = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.2, 2.2, 90, 10, 1, true),
-      new THREE.MeshBasicMaterial({
-        color: 0xe2573f,
-        transparent: true,
-        opacity: 0.35,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-        fog: false
-      })
+    // a red spar buoy with a pennant (it used to be a pillar of light)
+    const buoy = seaMesh(G => {
+      G.frustum(0, -0.7, 0, 1.0, 1.15, 0.9, 8, hex('#c0392b'));
+      G.frustum(0, 0.2, 0, 1.15, 0.4, 1.0, 8, hex('#efe8d8'));
+      G.frustum(0, 1.1, 0, 0.13, 0.09, 6.4, 5, hex('#3a2c20'));
+      G.frustum(0, 7.4, 0, 0.2, 0.05, 0.4, 5, hex('#d9a640'));
+    });
+    const flag = new THREE.Mesh(
+      new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 7.3, 0, 0, 5.3, 0, 3.2, 6.3, 0], 3)),
+      new THREE.MeshBasicMaterial({ color: 0xc8402c, side: THREE.DoubleSide })
     );
-    beam.position.y = 45;
-    g.add(beam);
-    const core = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.35, 0.35, 90, 6),
-      new THREE.MeshBasicMaterial({ color: 0xffd9c4, fog: false })
-    );
-    core.position.y = 45;
-    g.add(core);
-    const buoy = new THREE.Mesh(new THREE.SphereGeometry(1.4, 12, 8), toon(0xc0392b));
-    buoy.position.y = 0.6;
+    buoy.add(flag);
     g.add(buoy);
+    g.userData.buoy = buoy;
+    g.userData.flag = flag;
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(6, 7, 40).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: 0xe2573f, transparent: true, opacity: 0.6, depthWrite: false })
@@ -58,6 +51,7 @@ function markBuild() {
   }
   WMK.g.visible = !!LOG.mark;
 }
+const flagTall = d => clamp(d / 90, 1, 2.8);
 const _mv = new THREE.Vector3();
 function markTick(dt) {
   const M = LOG.mark;
@@ -73,6 +67,10 @@ function markTick(dt) {
   WMK.g.position.set(M.x, seaY(M.x, M.z), M.z);
   const rr = 1 + 0.25 * Math.sin(time * 3);
   WMK.g.userData.ring.scale.set(rr, 1, rr);
+  // (it stands taller the further away you are, so you can pick it out)
+  WMK.g.userData.buoy.scale.setScalar(flagTall(d));
+  WMK.g.userData.buoy.rotation.z = 0.07 * Math.sin(time * 1.4);
+  WMK.g.userData.flag.rotation.y = WIND.wf + Math.PI / 2 + 0.3 * Math.sin(time * 6);
   // (a sea's own task: close by, the thing itself is what you look at)
   if (M.task && d < 80) {
     WMK.g.visible = false;

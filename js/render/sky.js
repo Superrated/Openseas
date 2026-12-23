@@ -63,11 +63,11 @@ const sky = new THREE.Mesh(
       float uSA=uSunA*(1.0-uTer); if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSA*1.9)); } else
       if(uStyle<0.5){ c+=vec3(1.0,0.86,0.62)*(0.10*step(0.955,s)+0.10*step(0.985,s))*uSA*(1.0-0.5*uGoldK)+uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
       // clouds: flat shapes drifting down the wind, lit on the sun side, shaded underneath
-      float cm=0.0; if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float fine=0.10*fb(qs*3.1+11.0), cv=fb(qs)+fine; if(cv>0.614-cov){   // (the rest only where there is a cloud)
+      float cm=0.0, ck=1.0-smoothstep(0.75,0.97,uStorm); if(d.y>0.015&&ck>0.0){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float fine=0.10*fb(qs*3.1+11.0), cv=fb(qs)+fine; if(cv>0.614-cov){   // (the rest only where there is a cloud)
         float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
         float lit=uStyle>1.5?1.0:smoothstep(0.65-cov*0.6,0.65+ce-cov*0.6,fb(qs+uSun.xz*0.07)+fine+0.05*(d.y-0.2));
         vec3 light=mix(uHor,vec3(1.0),(0.62-0.5*uStars)*clamp(1.0-1.7*cov,0.06,1.0))*mix(vec3(1.0),uSunC,0.6*uGoldK)+vec3(1.0,0.7,0.45)*0.18*pow(max(s,0.0),6.0)*uSunA; vec3 shade=mix(uHor,uTop,0.3)*(1.0-0.35*uStars)*(1.0-1.2*max(cov,0.0)); shade+=uGlow.rgb*uGlow.a*0.55;
-        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); c=mix(c,mix(shade,light,lit),m*0.92); cm=m; } }   // (at night the clouds are blue, and the stars are behind them)
+        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); c=mix(c,mix(shade,light,lit),m*0.92*ck); cm=m; } }   // (at night the clouds are blue, and the stars are behind them)
       // a storm: a rolling deck of bruised cloud with paler rims, a broken strip of light under it on the
       // horizon (warm toward the sun, cold green-white elsewhere), rain hanging in shafts, lightning inside
       if(uStorm>0.02){ float S=uStorm; vec2 rg=normalize(d.xz+vec2(1e-4)); float sd=0.5+0.5*dot(rg,normalize(uSun.xz+vec2(1e-4)));
@@ -76,12 +76,13 @@ const sky = new THREE.Mesh(
           float lift=smoothstep(0.3,0.95,rid); if(uStyle<0.5) lift=floor(lift*3.0+0.5)/3.0;
           vec3 cc=mix(base,rim,lift*0.85)*(0.75+0.5*n1)*vec3(0.9,1.0,0.97);
           cc*=1.0-0.5*uTer; c=mix(c,cc,S*0.88*smoothstep(0.035,0.16,d.y)); }
-        float gap=smoothstep(0.4,0.75,fb(rg*2.6+vec2(uT*0.004,0.0))); float yb=d.y-0.03; float band=exp(-yb*yb/0.0011)*smoothstep(-0.012,0.004,d.y);
+        float yb=d.y-0.03; float band=exp(-yb*yb/0.0011)*smoothstep(-0.012,0.004,d.y);
+        if(d.y<0.3){ float gap=smoothstep(0.4,0.75,fb(rg*2.6+vec2(uT*0.004,0.0)));   // (all this hangs low: higher up it is not worked out)
         vec3 gl=mix(vec3(0.55,0.74,0.68),vec3(1.0,0.8,0.5),sd*sd*uSunA)*(1.0-0.78*uTer);
         c=mix(c,gl,S*band*(0.25+0.65*gap));
         float sh=fb(rg*vec2(9.0,9.0)+vec2(d.y*3.0*uWd.x+uT*0.01,d.y*3.0*uWd.y));
         float shaft=smoothstep(0.52,0.78,sh)*smoothstep(0.3,0.06,d.y)*smoothstep(-0.015,0.02,d.y);
-        c=mix(c,mix(c,uTop,0.5)*0.6,S*shaft*0.65);
+        c=mix(c,mix(c,uTop,0.5)*0.6,S*shaft*0.65); }
         if(uFlash.w>0.01){ float fa=max(dot(d,uFlash.xyz),0.0); c+=vec3(0.72,0.78,1.0)*uFlash.w*(pow(fa,24.0)*1.3+pow(fa,4.0)*0.3)*smoothstep(-0.01,0.1,d.y); } }
       // each sea's own sky (render/sea-character.js): a glow low on the horizon (the Ember Sea's fires), a big pale moon
       // hanging in the day sky (the Witch Waters), a sun gone to a pale coin in the fog (the Murk), the northern lights

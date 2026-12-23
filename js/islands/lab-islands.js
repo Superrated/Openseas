@@ -12770,8 +12770,19 @@ const LAB = (() => {
     yield 'the paths in one piece';
     if (PGEO && PGEO.p.length) {
       const pm = yield* FK.smoothMeshGen(PGEO);
-      pm.userData.cover = true;
-      root.add(pm);
+      // (the villagers. In squares: only those near enough to make out are drawn)
+      const bits = typeof meshCells === 'function' ? yield* meshCells(pm, 24, 1) : null;
+      if (bits)
+        for (const b of bits) {
+          b.userData.near = b.userData.mid;
+          b.userData.nearR = 120;
+          b.userData.keep = true;
+          root.add(b);
+        }
+      else {
+        pm.userData.cover = true;
+        root.add(pm);
+      }
     }
     PGEO = null;
     if (DGEO && DGEO.p.length) {

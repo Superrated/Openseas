@@ -8,7 +8,6 @@ const RACE = {
   rivals: [],
   place: 0,
   g: new THREE.Group(),
-  beams: []
 };
 scene.add(RACE.g);
 const POSTG = (() => {
@@ -24,23 +23,6 @@ const FLAGG = (() => {
   g.setAttribute('position', new THREE.Float32BufferAttribute([0, 5.9, 0, 0, 4.5, 0, 2.1, 5.2, 0], 3));
   return g;
 })();
-for (let i = 0; i < 2; i++) {
-  const m = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.45, 0.45, 60, 6, 1, true),
-    new THREE.MeshBasicMaterial({
-      color: 0xffc27a,
-      transparent: true,
-      opacity: 0.3,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      fog: false,
-      side: THREE.DoubleSide
-    })
-  );
-  m.visible = false;
-  scene.add(m);
-  RACE.beams.push(m);
-}
 const waterOK = (x, z) => {
   if (groundH(x, z) > -5) return false;
   for (const e of ISL) if (Math.hypot(x - e.o.x, z - e.o.z) < e.o.r * 1.25 + 25) return false;
@@ -53,7 +35,6 @@ function clearCourse() {
   RACE.rivals = [];
   RACE.gates = [];
   RACE.state = 'none';
-  RACE.beams.forEach(b => (b.visible = false));
 }
 function newCourse() {
   clearCourse();
@@ -310,14 +291,10 @@ function raceUpdate(dt) {
       m.userData.f.rotation.y = WIND.wf + Math.PI / 2 + 0.3 * Math.sin(time * 7 + k);
     })
   );
-  RACE.beams.forEach((b, q) => {
-    b.visible = !!nx;
-    if (nx) {
-      const m = nx.posts[q];
-      b.position.set(m.position.x, 30, m.position.z);
-      b.material.opacity = 0.2 + 0.1 * Math.sin(time * 3 + q);
-    }
-  });
+  // the next gate stands tall from far off (no pillars of light any more)
+  G.forEach((g, k) =>
+    g.posts.forEach(m => m.visible && m.scale.setScalar(g === nx ? flagTall(Math.hypot(m.position.x - B.x, m.position.z - B.z)) : 1))
+  );
   const dxB = B.x - B.px,
     dzB = B.z - B.pz;
   if (nx) {

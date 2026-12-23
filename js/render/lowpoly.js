@@ -104,4 +104,5 @@ function polyTick(dt) {
     if (SU.uPoly) SU.uPoly.value = 1;
   }
   if (typeof GINK !== 'undefined') GINK.uInk.value = 0;
+  inkMat.visible = false; // (the fattened dark copy round each island: not drawn at all)
 }

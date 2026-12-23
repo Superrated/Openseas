@@ -33,7 +33,25 @@ const DYN = {
   max: Math.min(devicePixelRatio || 1, MOBILE ? 1.75 : 2),
   pr: Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2)
 };
+// (setPixelRatio resizes the picture by itself: calling resize() as well would build the screen's buffers twice)
+function dynSet(pr, keep) {
+  if (pr === DYN.pr) return;
+  DYN.pr = pr;
+  renderer.setPixelRatio(pr);
+  if (keep)
+    try {
+      localStorage.setItem('openseas.sharp.' + keep, pr);
+    } catch (e) {}
+}
+function dynMem(k) {
+  try {
+    return +localStorage.getItem('openseas.sharp.' + k) || 0;
+  } catch (e) {
+    return 0;
+  }
+}
 function dynRes(raw) {
+  if (DYN.lock) return; // (the self-test in DEV holds it still)
   DYN.ema += (Math.min(0.1, raw) - DYN.ema) * 0.03;
   DYN.t += raw;
   // missed frames: over 21 ms is a lost 60 Hz frame (one long hitch counts once, so loading never sinks the picture)
@@ -46,34 +64,29 @@ function dynRes(raw) {
   let pr = DYN.pr;
   // High: always sharp, never lowered. Low: always 1. Medium: lowered when frames are missed, back up when they aren't.
   const q = (typeof SET !== 'undefined' && SET.quality) || 'medium';
-  // (High too, now: when one frame in seven is missed for six seconds on end it gives up some sharpness, down to 1.5.
+  // (High too, now: when one frame in seven is missed for six seconds on end it gives up some sharpness, down to 1.25.
   //  A sharp picture that stutters is worse than a slightly softer one that doesn't)
   if (q === 'high' && MOBILE) {
+    // (what this phone could hold is remembered, so the next voyage starts there instead of stumbling down to it again;
+    //  after a good minute without missed frames it may try one step up, once per voyage)
     if (!DYN.hi0) {
       DYN.hi0 = true;
-      DYN.pr = DYN.max;
-      renderer.setPixelRatio(DYN.pr);
-      resize();
+      dynSet(Math.min(DYN.max, dynMem('high') || DYN.max));
     }
-    DYN.hot = missK > 0.14 ? (DYN.hot || 0) + 1 : 0;
-    if (DYN.hot >= 2 && DYN.pr > 1.5) {
+    DYN.hot = missK > 0.1 ? (DYN.hot || 0) + 1 : 0;
+    DYN.cool = missK < 0.02 ? (DYN.cool || 0) + 1 : 0;
+    if (DYN.hot >= 2 && DYN.pr > 1.25) {
       DYN.hot = 0;
-      DYN.pr = Math.max(1.5, DYN.pr - 0.25);
-      renderer.setPixelRatio(DYN.pr);
-      resize();
-    } else if (DYN.pr < 1.5) {
-      DYN.pr = Math.min(DYN.max, 1.5);
-      renderer.setPixelRatio(DYN.pr);
-      resize();
-    }
+      dynSet(Math.max(1.25, DYN.pr - 0.25), 'high');
+    } else if (DYN.cool >= 20 && DYN.pr < DYN.max && !DYN.tried) {
+      DYN.tried = true;
+      DYN.cool = 0;
+      dynSet(Math.min(DYN.max, DYN.pr + 0.25), 'high');
+    } else if (DYN.pr < 1.25) dynSet(Math.min(DYN.max, 1.25));
     return;
   }
   if (q !== 'medium') {
-    if (DYN.pr !== DYN.max) {
-      DYN.pr = DYN.max;
-      renderer.setPixelRatio(DYN.pr);
-      resize();
-    }
+    dynSet(DYN.max);
     return;
   }
   const lo = 1;
@@ -88,11 +101,7 @@ function dynRes(raw) {
     DYN.ups = (DYN.ups || 0) + 1;
     pr = Math.min(DYN.max, pr + 0.25);
   } else if (missK >= 0.03) DYN.up = 0;
-  if (pr !== DYN.pr) {
-    DYN.pr = pr;
-    renderer.setPixelRatio(pr);
-    resize();
-  }
+  dynSet(pr);
 }
 // a steady 60: on a 90/120 Hz screen the game would swing between 8 ms and 16 ms frames, and that uneven
 // rhythm reads as stutter. Every other screen refresh is skipped instead (DEV can lift the cap to test)

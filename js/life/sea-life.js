@@ -1,29 +1,8 @@
 // ---------- dolphins: sail fast for a while in fair weather and they come to play ----------
 // ---------- more life on the water: a whale, flying fish, birds far off, things afloat, a rainbow after rain ----------
 const WH = (() => {
-  const g = new THREE.Group(),
-    m = toon(0x3e4a58),
-    m2 = toon(0xbfc8cc);
-  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), m);
-  body.scale.set(2.4, 2.0, 8);
-  g.add(body);
-  const belly = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6), m2);
-  belly.scale.set(2.0, 1.2, 6.5);
-  belly.position.y = -0.9;
-  g.add(belly);
-  const fin = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.4, 4), m);
-  fin.position.set(0, 2.0, 2.5);
-  fin.rotation.x = -0.6;
-  g.add(fin);
-  const fl = new THREE.Group();
-  fl.position.z = 8.8;
-  g.add(fl);
-  for (const sd of [-1, 1]) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.18, 1.6), m);
-    t.position.x = sd * 1.6;
-    t.rotation.y = -sd * 0.4;
-    fl.add(t);
-  }
+  const g = whaleMake(0.95),
+    fl = new THREE.Object3D(); // (only its tilt is used: how far the tail is lifted)
   g.rotation.order = 'YXZ';
   g.visible = false;
   scene.add(g);
@@ -80,14 +59,14 @@ function whaleUpdate(dt) {
     const up = k < 0.72 ? 0.5 + 0.5 * Math.sin((k / 0.72) * TAU * 3 - Math.PI / 2) : 1 - smooth(0.72, 1, k);
     const dive = smooth(0.74, 0.95, k);
     W.g.visible = true;
-    W.g.position.set(W.x, sy - 2.4 + up * 1.6 - dive * 9, W.z);
-    W.g.rotation.set(-0.1 * Math.cos((k / 0.72) * TAU * 3) * (k < 0.72 ? 1 : 0) + dive * 0.9, W.h, 0);
-    W.fl.rotation.x = -0.3 * Math.sin(time * 0.8) - dive * 1.3;
+    W.g.position.set(W.x, sy - 1.9 + up * 1.7 - dive * 8, W.z);
+    W.g.rotation.set(-0.1 * Math.cos((k / 0.72) * TAU * 3) * (k < 0.72 ? 1 : 0) + dive * -0.75, W.h, 0);
+    beastSwim(W.g, time * 1.1, 0.55 + 0.5 * dive, dive * 1.0);
     if (k < 0.72 && Math.sin((k / 0.72) * TAU * 3 - Math.PI / 2) > 0.96 && !W.blown) {
       W.blown = 1;
       W.q.forEach(p => {
-        p.x = W.x + f[0] * -3;
-        p.z = W.z + f[1] * -3;
+        p.x = W.x + f[0] * 5;
+        p.z = W.z + f[1] * 5;
         p.y = sy + 1.5;
         p.vx = (Math.random() - 0.5) * 1.4 + WX.loc.wx * 2;
         p.vz = (Math.random() - 0.5) * 1.4 + WX.loc.wz * 2;
@@ -347,29 +326,9 @@ function rainbowUpdate(dt) {
 }
 const DOL = { k: 0, t: 0, list: [] };
 {
-  const mat = toon(0x5f7688),
-    mat2 = toon(0xc9d3d6);
   for (let i = 0; i < 3; i++) {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 7), mat);
-    body.scale.set(0.3, 0.33, 1.25);
-    g.add(body);
-    const belly = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 5), mat2);
-    belly.scale.set(0.26, 0.2, 1.05);
-    belly.position.y = -0.14;
-    g.add(belly);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 6), mat);
-    nose.rotation.x = -Math.PI / 2;
-    nose.position.z = -1.35;
-    g.add(nose);
-    const fin = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 4), mat);
-    fin.position.set(0, 0.42, 0.1);
-    fin.rotation.x = 0.5;
-    g.add(fin);
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 0.3), mat);
-    tail.position.z = 1.3;
-    g.add(tail);
-    g.rotation.order = 'YXZ';
+    const g = dolphinMake();
+    g.scale.setScalar(1.12 - i * 0.1);
     g.visible = false;
     scene.add(g);
     DOL.list.push({ g, ph: i * 2.1, lat: (i % 2 ? -1 : 1) * (4.5 + i * 1.6), al: 3 - i * 2.5 });
@@ -390,6 +349,11 @@ function dolphinsUpdate(dt) {
       z = B.z + fw[1] * al + rt[1] * d.lat,
       s = Math.sin(d.ph);
     d.g.position.set(x, seaY(x, z) - 1.0 + 1.75 * s * DOL.k - (1 - DOL.k) * 2.5, z);
-    d.g.rotation.set(0.75 * Math.cos(d.ph), B.h, 0);
+    d.g.rotation.set(0.75 * Math.cos(d.ph), B.h, 0.18 * Math.sin(d.ph * 0.5 + i));
+    beastSwim(d.g, d.ph * 3, 0.9, -0.12 * Math.cos(d.ph));
+    // through the surface: a small splash going out and coming in
+    const out = s > -0.15;
+    if (out !== d.out && DOL.k > 0.5) splash(x, z, 0.28);
+    d.out = out;
   });
 }

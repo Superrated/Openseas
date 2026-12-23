@@ -41,11 +41,13 @@ function precStart(secs) {
       window[n] = time(n, window[n]);
     }
   for (let i = 0; i < SEA_TICKS.length; i++) SEA_TICKS[i] = time(precTickName(W.ticks[i], i), W.ticks[i]);
-  renderer.render = time('render', W.render);
+  R.gpu = precGpu();
+  renderer.render = time('render', R.gpu ? R.gpu.wrap(W.render) : W.render);
   const lab = () => (typeof LABQ !== 'undefined' && LABQ.job ? LABQ.job.lab || 'island' : '');
   frame = function (now) {
     const a = performance.now(),
-      gap = R.last ? a - R.last : 16.7,
+      t = now || a, // (the screen's own clock: when the browser got round to calling us doesn't matter)
+      gap = R.last ? t - R.last : 16.7,
       last0 = last; // (a refresh the 60 cap skips leaves 'last' alone: not a frame, not recorded)
     const inf = renderer.info,
       pr0 = inf.programs ? inf.programs.length : 0,
@@ -60,7 +62,7 @@ function precStart(secs) {
         c = R.cur;
       R.cur = null;
       if (last === last0) return;
-      R.last = a;
+      R.last = t;
       const f = { gap, js, p: c.p };
       const np = (inf.programs ? inf.programs.length : 0) - pr0,
         ng = inf.memory.geometries - g0,
@@ -110,6 +112,41 @@ function precStart(secs) {
   }
   b.style.display = 'block';
   hint('Recording performance for ' + secs + ' s. Just play. Tap REC to stop early.');
+}
+// how long the graphics chip itself worked on each picture (Chrome tells, on many phones)
+function precGpu() {
+  const gl = renderer.getContext(),
+    X = gl.getExtension('EXT_disjoint_timer_query_webgl2');
+  if (!X) return null;
+  const G = { t: [], q: [], busy: false };
+  G.poll = () => {
+    if (gl.getParameter(X.GPU_DISJOINT_EXT)) return void (G.q.forEach(q => gl.deleteQuery(q)), (G.q.length = 0));
+    while (G.q.length && gl.getQueryParameter(G.q[0], gl.QUERY_RESULT_AVAILABLE)) {
+      const q = G.q.shift();
+      G.t.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
+      gl.deleteQuery(q);
+    }
+  };
+  G.wrap = f =>
+    function () {
+      if (G.busy) return f.apply(this, arguments);
+      G.poll();
+      const q = G.q.length < 8 ? gl.createQuery() : null;
+      G.busy = true;
+      if (q) gl.beginQuery(X.TIME_ELAPSED_EXT, q);
+      try {
+        return f.apply(this, arguments);
+      } finally {
+        if (q) (gl.endQuery(X.TIME_ELAPSED_EXT), G.q.push(q));
+        G.busy = false;
+      }
+    };
+  G.med = p => {
+    const a = G.t.slice().sort((x, y) => x - y);
+    return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * (p || 0.5)))] : 0;
+  };
+  G.text = () => (G.t.length ? 'med ' + G.med().toFixed(1) + ' p90 ' + G.med(0.9).toFixed(1) + ' max ' + G.med(1).toFixed(0) + ' (' + G.t.length + ' measured)' : 'no answer');
+  return G;
 }
 function precCtxs() {
   const s = new Set();
@@ -186,6 +223,7 @@ function precReport(R) {
   const slow = fr.filter(f => f.gap > budget * 1.35);
   const gpuish = slow.filter(f => f.js < budget * 0.5).length;
   L.push('missed frames with little game code (GPU / browser / GC): ' + gpuish + ' of ' + slow.length);
+  L.push('graphics chip ms per frame: ' + (R.gpu ? R.gpu.text() : 'this browser does not tell'));
   const avgCalls = fr.reduce((s, f) => s + f.calls, 0) / n,
     avgTris = fr.reduce((s, f) => s + f.tris, 0) / n;
   L.push('draw calls avg ' + avgCalls.toFixed(0) + ', triangles avg ' + (avgTris / 1000).toFixed(0) + 'k');
@@ -290,10 +328,124 @@ function precShow() {
   o.querySelector('textarea').value = PREC.rep;
   o.style.display = 'flex';
 }
+// ---------- find the slow part: switch pieces of the picture off, a few seconds each, and see what that wins ----------
+// (the 60 cap is lifted meanwhile, so the numbers show how much room there is. The boat sails on by herself)
+const FSLOW = { on: false };
+function findSlow() {
+  if (FSLOW.on || PREC.on) return;
+  FSLOW.on = true;
+  if (typeof DEV !== 'undefined' && DEV.open) {
+    DEV.open = false;
+    const p = $('dev');
+    if (p) p.classList.remove('open');
+  }
+  const realRender = renderer.render,
+    G = precGpu(),
+    cap = FCAP.on,
+    pr0 = DYN.pr,
+    hid = [];
+  const hide = f => scene.children.forEach(c => c.visible && f(c) && ((c.visible = false), hid.push(c)));
+  let mode = null;
+  const st = document.createElement('style');
+  document.head.append(st);
+  const pill = document.createElement('div');
+  pill.id = 'fslow';
+  pill.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:60;font:bold 13px ui-monospace,monospace;color:#fff;background:#c0392b;border-radius:14px;padding:6px 12px;white-space:nowrap';
+  document.body.append(pill);
+  const drawn = G ? G.wrap(realRender) : realRender;
+  renderer.render = function (s, c) {
+    if (s !== scene || !mode) return drawn.apply(this, arguments);
+    if (mode === 'none') return;
+    if (typeof mode === 'function') hide(mode);
+    drawn.apply(this, arguments);
+    while (hid.length) hid.pop().visible = true;
+  };
+  const T = [
+    ['everything'],
+    ['no sea', { m: o => o === sea }],
+    ['no sky', { m: o => o === sky }],
+    ['everything again'],
+    ['only sea and sky', { m: o => o !== sea && o !== sky && !o.isLight }],
+    ['no islands', { m: o => o === worldG }],
+    ['no boat', { m: o => o === boat }],
+    ['no buttons or text', { css: 'body>*:not(#gl):not(#fslow){visibility:hidden!important} body>*:not(#gl):not(#fslow) *{visibility:hidden!important}' }],
+    ['everything again'],
+    ['sharpness 1', { pr: 1 }],
+    ['sharpness 1.5', { pr: 1.5 }],
+    ['sharpness 2', { pr: 2 }],
+    ['nothing drawn', { m: 'none' }],
+    ['no sound', { snd: true }],
+    ['everything again']
+  ];
+  const out = [];
+  let i = -1,
+    t0 = 0,
+    lastN = 0,
+    gaps = [],
+    was = [];
+  FCAP.on = false;
+  DYN.lock = true;
+  const undo = () => {
+    mode = null;
+    st.textContent = '';
+    if (DYN.pr !== pr0) dynSet(pr0);
+    was.forEach(c => c.resume().catch(() => {}));
+    was = [];
+  };
+  const end = () => {
+    undo();
+    FCAP.on = cap;
+    DYN.lock = false;
+    renderer.render = realRender;
+    st.remove();
+    pill.remove();
+    FSLOW.on = false;
+    const base = out.filter(r => r[0].startsWith('everything'));
+    const L = [
+      'OPEN SEAS · FIND THE SLOW PART · ' + ($('ver') ? $('ver').textContent.replace(/.*·\s*/, '') : '') + ' · ' + new Date().toISOString().slice(0, 16),
+      navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110) + ' | dpr ' + devicePixelRatio + ' | screen ' + innerWidth + 'x' + innerHeight + ' | sharpness ' + pr0 + ' | smooth edges ' + (NOAA ? 'off' : 'on') + ' | cap lifted',
+      'sea ' + precSea() + ', speed ' + (B.speed || 0).toFixed(1) + ', storm ' + (WX.stS || 0).toFixed(2) + ', everything avg ' + (base.reduce((s, r) => s + r[1], 0) / base.length).toFixed(1) + ' ms',
+      'part | avg ms | median | p90 | frames over 21 ms | graphics chip ms'
+    ];
+    for (const r of out) L.push(r[0] + ' | ' + r[1].toFixed(1) + ' | ' + r[2].toFixed(1) + ' | ' + r[3].toFixed(1) + ' | ' + Math.round(r[4] * 100) + '% | ' + (r[5] ? r[5].toFixed(1) : '?'));
+    PREC.rep = L.join('\n');
+    try {
+      localStorage.setItem('openseas.perfrep', PREC.rep);
+    } catch (e) {}
+    precShow();
+  };
+  const step = now => {
+    if (!FSLOW.on) return;
+    if (i < 0 || now - t0 > 5200) {
+      if (i >= 0) {
+        gaps.sort((a, b) => a - b);
+        const n = gaps.length || 1;
+        out.push([T[i][0], gaps.reduce((s, g) => s + g, 0) / n, gaps[n >> 1] || 0, gaps[Math.floor(n * 0.9)] || 0, gaps.filter(g => g > 21).length / n, G ? G.med() : 0]);
+        undo();
+      }
+      if (++i >= T.length) return end();
+      const o = T[i][1] || {};
+      mode = o.m || null;
+      st.textContent = o.css || '';
+      if (o.pr) dynSet(Math.min(o.pr, devicePixelRatio || 1));
+      if (o.snd) (was = precCtxs().filter(c => c.state === 'running')).forEach(c => c.suspend().catch(() => {}));
+      pill.textContent = 'TEST ' + (i + 1) + '/' + T.length + ' · ' + T[i][0];
+      t0 = now;
+      gaps = [];
+      if (G) G.t.length = 0;
+    } else if (now - t0 > 900) {
+      gaps.push(now - lastN);
+    } else if (G) G.t.length = 0;
+    lastN = now;
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 if (typeof DEV !== 'undefined')
   DEV.sections.unshift([
     'Performance',
     [
+      ['Find the slow part (80 s)', () => findSlow()],
       ['Record 30 s', () => precStart(30)],
       ['Record 2 min', () => precStart(120)],
       ['Record 5 min', () => precStart(300)],
@@ -308,6 +460,11 @@ if (typeof DEV !== 'undefined')
       ['60 fps cap on/off', () => {
         FCAP.on = !FCAP.on;
         hint('Frame cap: ' + (FCAP.on ? 'steady 60' : 'off (as fast as the screen)'));
+      }],
+      ['Smooth edges on/off (restarts the game)', () => {
+        try { localStorage.setItem('openseas.noaa', NOAA ? '0' : '1'); } catch (e) {}
+        if (typeof saveLog === 'function') saveLog();
+        location.reload();
       }],
       ['Show last report', () => {
         if (!PREC.rep) try { PREC.rep = localStorage.getItem('openseas.perfrep') || ''; } catch (e) {}

@@ -1,6 +1,18 @@
 // ---------- renderer, scene ----------
 const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+// (an opaque picture without a stencil: the browser can lay it on the screen without mixing it with the page behind)
+const NOAA = (() => {
+  try {
+    return localStorage.getItem('openseas.noaa') === '1';
+  } catch (e) {
+    return false;
+  }
+})();
+const renderer = (() => {
+  const o = { alpha: false, antialias: !NOAA, stencil: false, depth: true, powerPreference: 'high-performance' };
+  const cx = canvas.getContext('webgl2', o);
+  return new THREE.WebGLRenderer(cx ? Object.assign({ canvas, context: cx }, o) : { canvas, antialias: true, powerPreference: 'high-performance' });
+})();
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2));
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xd3e8ea, 200, 900);

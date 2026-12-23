@@ -71,6 +71,7 @@ function labSwap(e, on, built, msUsed, frozen) {
     e.lab = L;
     L.cover = [];
     L.near = [];
+    L.cells = [];
     L.root.traverse(m => {
       if (m.userData && m.userData.cover) L.cover.push(m);
       if (m.userData && m.userData.near) L.near.push(m);
@@ -88,6 +89,13 @@ function labSwap(e, on, built, msUsed, frozen) {
     // where each patch of up-close detail is in the world (they only show when the camera is near)
     e.g.updateMatrixWorld(true);
     const _v = new THREE.Vector3();
+    L.root.traverse(m => {
+      if (!m.userData || !m.userData.fine || m.userData.near) return;
+      _v.set(m.userData.mid[0], 0, m.userData.mid[1]);
+      L.root.localToWorld(_v);
+      m.userData.nw = [_v.x, _v.z];
+      L.cells.push(m);
+    });
     for (const m of L.near) {
       _v.set(m.userData.near[0], 0, m.userData.near[1]);
       L.root.localToWorld(_v);
@@ -151,11 +159,13 @@ function labTick(px, pz) {
         cp = camera.position;
       for (const m of e.lab.near) {
         const w = m.userData.nw,
-          on = !!w && Math.hypot(w[0] - cp.x, w[1] - cp.z) < R;
+          on = !!w && Math.hypot(w[0] - cp.x, w[1] - cp.z) < (MOBILE && m.userData.nearR ? m.userData.nearR : m.userData.nearR ? 200 : R);
         if (m.visible !== on) m.visible = on;
       }
     } else if (e.lab && e.lab.near && e.lab.nearOn !== false) for (const m of e.lab.near) m.visible = false;
     if (e.lab && e.lab.near) e.lab.nearOn = d0 < 200;
+    if (e.lab && e.lab.cells && d0 < 420)
+      for (const m of e.lab.cells) cellFar(m, Math.hypot(m.userData.nw[0] - camera.position.x, m.userData.nw[1] - camera.position.z));
     // a built island far off is drawn as its light stand-in (the far island); close again, the real thing
     if (e.lab && !e.lab.fail && e.lab.root) {
       const lodD = MOBILE ? 380 : 600,
