@@ -1,0 +1,29 @@
+# Test scripts
+
+The game needs none of this; they are for checking a change. They open the game in a headless Chrome with `?test`,
+where time only moves when the script says so (`TEST.step(seconds)`, see `js/core/test-hook.js`).
+
+Once: `cd tests && npm install && npm install -g playwright && npx playwright install chromium`
+Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). Run everything from this folder.
+
+| command | what it checks |
+|---|---|
+| `node live.js out/game out noon` | starts the game the normal way, 50 s or more; page errors |
+| `node ui.js out/game out hud,jobs,settings` | the screens (leave the list out for all; add `wide` for a computer) |
+| `node isl.js out/game out` | the main harbour of every sea |
+| `node cuts.js out/game out noon ember,cred,reg` | cutscenes: ice ember eye dive wind cred gal ground witch vane wake book reg dream |
+| `node terr.js out/game out storm` | the great storm (use `storm`: with `noon` the sky stays fair) |
+| `node same.js <old> <new>` | the same scenes in two builds, to compare |
+| `node play.js out/robot loop 13` | a robot sails the first sea for 13 minutes and lists what happens |
+| `node play.js out/robot cross 9` | a long crossing |
+| `node play.js out/robot tasks 5 5 witch,murk` | the task of a sea, played to the end (slow: minutes each) |
+| `node play.js out/robot err 5 5 "Post run;The big one"` | island errands |
+| `node play.js out/robot reg 5 5 good` | the regatta (`auto` = hands off) |
+| `node play.js out/robot pay` | prices, cargo pay, cargo rules, the old light |
+| `node calls.js out/game` | drawing commands, and the processor time per picture |
+| `node deep.js out/game near` | where the time of a frame goes, by function |
+| `node heap.js out/game near` | garbage made per frame |
+| `node px.js out/game` | what sea and sky cost to draw |
+| `python3 sheet.py <folder> out.jpg 6` | puts pictures side by side (needs Pillow) |
+
+Without a graphics chip the milliseconds mean nothing by themselves; only compare two builds on the same machine.

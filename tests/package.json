@@ -1,0 +1,6 @@
+{
+  "name": "open-seas-tests",
+  "private": true,
+  "description": "Test scripts for Open Seas. The game itself needs none of this.",
+  "dependencies": { "three": "0.160.0" }
+}

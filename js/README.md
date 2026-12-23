@@ -15,7 +15,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `boat/` | the boat model, the main character, sailing physics, capsizing |
 | `weather/` | wind, gusts, weather systems, rain, storms |
 | `audio/` | wind and water sound, the soundtrack |
-| `play/` | encounters, trade and the economy, quests, races, fishing, fear, sights, the dev menu, going ashore |
+| `play/` | encounters, trade and the economy, quests, races, fishing, fear, sights, the dev menu |
 | `discovery/` | finds and the low-tide chest, the chart that fills in, gossip, moments, the finds journal |
 | `life/` | dolphins, whale, birds, flotsam, rainbow |
 | `editor/` | the in-game editor |
@@ -66,7 +66,6 @@ A file can use anything defined by files before it at load time, and anything at
 | `world/seas-and-gates.js`, `world/sea-ambience.js` | which sea you are in, the weather walls; how each sea looks |
 | `world/sea-specials.js` | **one special thing per sea** (cogs, wisps, salvage, foghorn, vents, dreamfish, ice, the Maelstrom's pull) |
 | `discovery/*` | finds, the low-tide chest, the chart that fills in, gossip, moments, the journal |
-| `play/ashore.js`, `play/walker.js` | going ashore and walking |
 | `play/fishing.js` | the rod, bites, food once a day |
 | `play/waymark.js` | your mark: the beacon and the on-screen pin |
 | `play/dread.js` | **fear**: lightning reveals, the heartbeat, the drone, the great wave, spray, camera shake and slow motion |

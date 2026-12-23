@@ -1,0 +1,96 @@
+# Handoff
+
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.194**.
+Update this file when something here stops being true. *(Contains story spoilers.)*
+
+## In one minute
+- A browser sailing game (three.js r160, plain JavaScript, no build step). `main` is the live state.
+- It is played mostly on a phone, held upright (tested on a Samsung A56).
+- The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
+- **Next up:** a phone performance report of v2.194 (see *Open points*).
+
+## Read these first
+| file | for |
+|---|---|
+| `js/README.md` | what every file does, how to add a feature, how saves work |
+| `js/core/tuning.js` | the numbers that decide how it feels |
+| `data/lines.txt` | nearly everything anyone says |
+| `tests/README.md` | the test scripts |
+| `tools/cast-viewer.html` | every character on a turntable (serve the repo, open it) |
+
+## How to make a change
+1. Edit. A new file goes in `FILES` in `index.html`, after what it needs while loading. All files share one global
+   scope, so a top-level name may exist only once.
+2. Anything saved: `saveDefaults({...})` next to the code. Never break an old save.
+3. Raise the version in `index.html` by **0.001** (`#ver`).
+4. `bash tests/prep.sh`, then at least `live.js` and whatever touches your change.
+5. Commit and push to `main`.
+6. Update the artifact: send **only the changed files**, keep the same paths. (`tests/` and `tools/` don't go there.)
+
+## Agreed on, so don't undo
+**Look**
+- Low-poly, chunky, flat facets, in the style of the captain (blocky, navy anchor cap, grey beard, yellow coat).
+- No outlines and no contour lines on islands. No web of light on the water. No round clouds. No stripes or dots for
+  gusts: a gust is a dark ragged patch.
+- The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
+- Admiral Vane is a woman, silver braid.
+- Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the
+  screen while sailing**: lessons are a small strip at the top.
+
+**Play**
+- At sea only: islands are menus, no walking on land.
+- Storms should be frightening (the wall of water never sinks you, though).
+- Capsizing costs half the goods. Coins: a tenth, at most 80.
+- Every sea has a guardian that opens the next one. The first is the Admiral's Regatta: fair, free retries.
+- About 3–4 hours to the credits.
+
+**Story, very short**
+You are the captain of the *Wren*, on yet another loop of the same voyage, and don't remember it. Your daughter Pip was
+lost overboard, became the sea, and keeps sending you back to protect you. Admiral Vane is her mother. The Ember Arch
+tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
+The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
+
+## What changed last (v2.19 – v2.194)
+- **Sail trim:** hold the marker on the gold line and she "sings", about 20–50% faster (`boat/sweet-trim.js`).
+- **First 15 minutes:** story pages spread out, planned events, fishing from the first harbour (`play/opening.js`).
+- **Crossings:** a ship going home, and six keepsakes (`play/sea-company.js`).
+- **A task of its own for each sea** before its guardian (`play/sea-tasks.js`).
+- **Money:** fish and trade pay more; the old light at Zoutmond, 6,550 coins in five steps (`play/big-light.js`).
+- **Jobs:** glass, passengers, barges (`sea/cargo-kinds.js`); island errands that move or want a certain way of sailing
+  (`play/errands.js`).
+- **Performance:** see below.
+
+## Performance
+Measured on the A56, v2.192, quality High: **49 fps on average, a quarter of the frames missed**; most of the time went
+to handing drawing commands to the graphics chip (6.5 ms of about 10.5 ms per frame). Since then:
+- layout questions per frame (while a mark is on screen) from about 3 to 0.6: `pinClampY`, `markPinClear` in `ui/hud-tidy.js`
+- hidden objects are skipped (`render/skip-hidden.js`), far smoke and lamps not drawn: 160 → 120 commands at Zoutmond
+- the two boat shadow pictures take turns (`SHALT` in `boat/captain.js`)
+- the sky is drawn last, its cloud noise comes from a small texture; parts of the sea moved from pixels to vertices
+- High now gives up sharpness (2 → 1.5) when frames keep being missed (`dynRes` in `core/main-loop.js`)
+
+**None of this has been measured on a phone yet.** If it still stutters, the next things to try:
+1. Compare High and Medium. Medium smooth, High not: it is pixels, so start High at 1.5.
+2. The sea shader: about half of all pixel work (the six waves per pixel cost most).
+3. The boat: about 28 commands, several could be merged.
+4. Garbage: about 80 KB per frame, most of it in `sailUpdate`.
+
+Keep in mind: never ask the page for sizes (`getBoundingClientRect`, `getComputedStyle`) every frame, and write to the
+HUD only when a value really changes.
+
+## Open points
+- [ ] Phone report of v2.194: DEV → Performance → Record, sail near Zoutmond, on High and on Medium.
+- [ ] Is the gold trim line easy to hold with a thumb?
+- [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
+      bells; both were made easier after that and not timed again.
+- [ ] Check the story lines softened in v2.19 (Bertel's first line, the early hints).
+- [ ] Never judged by a real player: how hard the bosses are, whether the twist is guessed too early, the pace of the
+      later seas.
+- [ ] Idea for later: replace the code-built models with Meshy models (`assets/meshy/README.md`).
+
+## Good to know
+- **DEV** (bottom left): start any event, jump to any sea, set the time, finish a sea's task, build the old light.
+- `?test&seed=5` in the address: time stands still until a script moves it.
+- On the practice course no other events happen; it lets go after 480 m or 4 minutes.
+- `js/islands/lab-islands.js` is generated from the Island Lab artifact. Don't edit it by hand.
+- Boats point to −z, people face +z. 1 chart unit = 3 m of sea.

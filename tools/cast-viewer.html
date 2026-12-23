@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Open Seas sailor</title>
+<meta name="claude:search" content="A turntable viewer for the people of the sailing game Open Seas: the captain, Pip as a child, made of the sea and grown up, Admiral Vane, the Lantern Witch, the seven harbourmasters and the mapmaker, all blocky low-poly 3D figures. Pick somebody, drag to spin, pinch to zoom, tap an action such as wave, talk or point.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;background:#8fd0de;color:#12303c;font:600 16px/1.3 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#msg{position:fixed;top:16px;left:16px;right:16px;text-align:center;pointer-events:none}
+#msg b{display:block;font-size:22px}
+nav{position:fixed;left:0;right:0;bottom:0;padding:10px 0 18px;display:grid;gap:8px}
+nav div{display:flex;gap:8px;overflow-x:auto;padding:3px 12px;scrollbar-width:none}
+nav div::-webkit-scrollbar{display:none}
+button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fffaf0;color:#12303c;font:inherit;cursor:pointer}
+#who button[aria-pressed=true]{background:#33456b;color:#fff}
+#act button[aria-pressed=true]{background:#c8322a;color:#fff}
+button:focus-visible{outline:3px solid #12303c;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The figure in 3D"></canvas>
+<div id="msg" role="status"></div>
+<nav><div id="who"></div><div id="act"></div></nav>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+window.THREE=THREE; window.TAU=Math.PI*2;
+window.boat=new THREE.Object3D();window.SET={quality:'low'};
+for(const f of ['boat/figure-kit','boat/captain','people/cast','../tools/cast-poses']) await new Promise((ok,no)=>{const s=document.createElement('script');s.src='../js/'+f+'.js';s.onload=ok;s.onerror=no;document.body.append(s)});
+const api=new Function('return {captainBuild,castBuild,castTick,chibiPose,CAPT}')();
+const WHO=[['captain','The captain',''],['pip','Pip','eight years old'],['pipsea','Pip of the sea','as she is now'],['pipgrown','Pip, grown up','in her father’s coat'],['mother','Her mother','before the grey coat'],['vane','Admiral Vane',''],['witch','The Lantern Witch','Witch Waters'],['bertel','Old Bertel','harbourmaster of Zoutmond'],['maud','Maud','harbourmaster of Lantern Bight'],['ottilie','Ottilie','harbourmaster of Aurelis Sunk'],['fergus','Fergus','harbourmaster of Inis Ceo'],['yiannis','Yiannis','harbourmaster of Kaminos'],['nell','Old Nell','harbourmaster of Hush'],['sigrun','Sigrun','harbourmaster of Frostgard'],['mapmaker','The mapmaker','']];
+const ACT=[['idle','Own habit'],['wave','Wave'],['talk','Talk'],['point','Point'],['reach','Reach out'],['joy','Jump'],['sad','Sad'],['helm','At the helm']], CA={idle:'tough',wave:'wave',talk:'stand',point:'haul',reach:'stand',joy:'cheer',sad:'stand',helm:'sit'};
+const $=i=>document.getElementById(i), cv=$('c'), R=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+const sc=new THREE.Scene(); sc.background=new THREE.Color('#8fd0de');
+const cam=new THREE.PerspectiveCamera(30,1,.1,50);
+const sun=new THREE.DirectionalLight('#fff3dc',2.3); sun.position.set(-2.2,3.6,-3); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-2.4,right:2.4,top:3,bottom:-1}); sun.shadow.normalBias=.03; sc.add(sun);
+sc.add(new THREE.HemisphereLight('#dff4ff','#b98a5a',1.15));
+const deck=new THREE.Group(); sc.add(deck);
+for(let i=-5;i<=5;i++){const w=Math.sqrt(1.1**2-(i*.2)**2)||0;if(!(w>.1))continue;const m=new THREE.Mesh(new THREE.BoxGeometry(.19,.1,w*2),new THREE.MeshToonMaterial({color:i%2?'#c98d52':'#bb7f47'}));m.position.set(i*.2,-.05,0);m.receiveShadow=true;deck.add(m)}
+let H,who,act='idle';
+function use(k){if(H){sc.remove(H.g);H.g.traverse(o=>o.geometry&&o.geometry.dispose());if(H.light&&H.light.rt)H.light.rt.dispose()}
+ who=k;H=k==='captain'?api.captainBuild():api.castBuild(k);if(k==='captain')H.g.scale.setScalar(1.1);window.H=H;H.g.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true});sc.add(H.g);if(H.p.act!==undefined)H.p.act=act;
+ const w=WHO.find(w=>w[0]===k);$('msg').innerHTML='<b></b><span></span>';$('msg').firstChild.textContent=w[1];$('msg').lastChild.textContent=w[2];for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.k===k)}
+for(const [k,l] of WHO){const b=document.createElement('button');b.dataset.k=k;b.textContent=l;b.onclick=()=>{use(k);b.scrollIntoView({inline:'center',block:'nearest'})};$('who').append(b)}
+for(const [k,l] of ACT){const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',k===act);b.onclick=()=>{act=k;if(H.p.act!==undefined){H.p.act=k;H.p.at=0}for(const x of $('act').children)x.setAttribute('aria-pressed',x===b)};$('act').append(b)}
+let yaw=.45,pit=.1,dist=1,spin=true;
+const T=new Map();let pd=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);T.set(e.pointerId,[e.clientX,e.clientY]);spin=false;pd=0};
+cv.onpointerup=cv.onpointercancel=e=>{T.delete(e.pointerId);pd=0};
+cv.onpointermove=e=>{const o=T.get(e.pointerId);if(!o)return;if(T.size===1){yaw-=(e.clientX-o[0])*.01;pit=Math.max(-.1,Math.min(1.1,pit+(e.clientY-o[1])*.006))}T.set(e.pointerId,[e.clientX,e.clientY]);if(T.size===2){const [a,b]=[...T.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)dist=Math.max(.4,Math.min(1.8,dist*pd/d));pd=d}};
+cv.onwheel=e=>{e.preventDefault();dist=Math.max(.4,Math.min(1.8,dist*(1+e.deltaY*.001)))};
+function draw(t,d){const w=innerWidth,h=innerHeight;if(R.w!==w||R.h!==h){R.w=w;R.h=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ const tall=who==='witch'?1.55:1;
+ if(who==='captain'){api.chibiPose(H,CA[act],t);H.g.position.y=CA[act]==='sit'?.3:0}else if(d>0)api.castTick(H,d);
+ const D=dist*tall*(w<h?5.6:4.4),y=(w<h?.62:.7)*tall+(1-Math.min(1,dist))*.6;cam.position.set(Math.sin(yaw+Math.PI)*D*Math.cos(pit),y+D*Math.sin(pit)+.1,Math.cos(yaw+Math.PI)*D*Math.cos(pit));cam.lookAt(0,y,0);
+ (H.light||api.CAPT).tick(R,sun.position,1);R.render(sc,cam)}
+window.use=use;window.snap=(k,a,yw,sec,dd,q)=>{spin=false;if(k!==who)use(k);act=a;if(H.p.act!==undefined){H.p.act=a}yaw=yw;dist=dd||1;pit=q===undefined?.08:q;for(let i=0;i<sec*30;i++)if(who!=='captain')api.castTick(H,1/30);draw(sec,1/30)};
+use('captain');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)spin=false;
+let on=true,l=0;window.stop=()=>on=false;
+(function f(n){if(!on)return;const d=Math.min(.05,(n-l)/1000);l=n;if(spin)yaw+=d*.35;draw(n/1000,d);requestAnimationFrame(f)})(0);
+</script>
+</body>
+</html>
