@@ -138,7 +138,17 @@ function evPinTick() {
   }
 }
 // keep screen-edge arrows out of the text windows: below the guide card and the top bars, above the bottom stack and the spoken line
+// (what is in the way is measured five times a second, not every frame: asking a phone where things are makes it lay
+//  the whole page out again, and with a buoy pinned that happened several times a frame. That was the stutter)
+const PINC = { t: -1, top: 96, bot: 0, mk: -1 };
 function pinClampY(Y) {
+  if (time - PINC.t > 0.2 || time < PINC.t) {
+    PINC.t = time;
+    pinMeasure(Y);
+  }
+  return Math.max(PINC.top, Math.min(PINC.bot, Y));
+}
+function pinMeasure(Y) {
   let top = 96,
     bot = innerHeight * 0.84;
   const vis = id => {
@@ -153,7 +163,7 @@ function pinClampY(Y) {
       return null;
     return e.getBoundingClientRect();
   };
-  for (const id of ['obCard', 'seaPill', 'cargoHud', 'qhud', 'enc']) {
+  for (const id of ['obCard', 'crsTip', 'seaPill', 'cargoHud', 'qhud', 'enc']) {
     const r = vis(id);
     if (!r) continue;
     if (r.top < innerHeight * 0.5) top = Math.max(top, r.bottom + 18);
@@ -161,7 +171,8 @@ function pinClampY(Y) {
   }
   const l = vis('line');
   if (l && l.top > innerHeight * 0.4) bot = Math.min(bot, l.top - 46);
-  return Math.max(top, Math.min(bot, Y));
+  PINC.top = top;
+  PINC.bot = bot;
 }
 // ---------- announcements: when something turns up, say so ----------
 function announce(title, sub) {
@@ -262,6 +273,8 @@ if (typeof cogStart === 'function') {
 function markPinClear() {
   const P = WMK.pin;
   if (!P || P.style.display === 'none') return;
+  if (time - PINC.mk < 0.2 && time >= PINC.mk) return;
+  PINC.mk = time;
   P.style.marginTop = '0px';
   P.style.visibility = '';
   const shown = el => el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.05 && (el.textContent || '').trim();

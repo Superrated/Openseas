@@ -24,9 +24,15 @@ SEA_TICKS.push(() => {
     (typeof CUT !== 'undefined' && CUT.on) ||
     (typeof EVUI !== 'undefined' && EVUI.t > 0);
   document.body.classList.toggle('obHide', !!busy);
+  // read it, and it folds itself away; tap the tab to see it again
+  if (el._open !== undefined && time - el._open > 14) {
+    el._open = undefined;
+    el.classList.add('fold');
+  }
   // a new step opens it again
   if (el.dataset.step !== String(LOG.ob)) {
     el.dataset.step = String(LOG.ob);
     el.classList.remove('fold');
+    el._open = time;
   }
 });

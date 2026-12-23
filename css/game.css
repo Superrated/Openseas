@@ -273,3 +273,9 @@
 #trim i::after{content:'';position:absolute;left:0;right:0;top:32%;height:36%;background:#e2a93b;border-radius:2px}
 #trim{--sw:0}
 html body #trim.sweet{border-color:#e2a93b;box-shadow:0 0 calc(4px + 14px*var(--sw)) rgba(255,205,110,calc(.35 + .6*var(--sw)))}
+
+/* the practice lesson, for someone who has already had the guide: a small strip, never a card */
+#crsTip{position:fixed;z-index:12;left:64px;right:12px;margin:0 auto;top:calc(env(safe-area-inset-top,0px) + 58px);max-width:min(300px,62vw);padding:6px 10px;font:14px/1.3 'IM Fell English',Georgia,serif;color:#3a2a18;background:rgba(239,226,196,.95);border:1.5px solid #3b2e22;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .4s}
+#crsTip.on{opacity:1;pointer-events:auto} #crsTip b{font-weight:400;font-family:'IM Fell English SC',Georgia,serif;color:#9a2e1f}
+body.cutOn #crsTip,body.spyOn #crsTip,body:has(#menu.on) #crsTip,body:has(#pnl[style*="flex"]) #crsTip{opacity:0!important;pointer-events:none}
+html body #markPin .t,html body #evPin .t{white-space:nowrap}

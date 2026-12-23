@@ -187,11 +187,12 @@ const seaMat = new THREE.ShaderMaterial({
       if(uSeaK.w>0.01){ vec2 rq=p-uMz.xy; float sw=sin(atan(rq.y,rq.x)*3.0+length(rq)*0.025-uT*0.6); c=mix(c,uP4,uSeaK.w*0.4*smoothstep(0.9,0.98,sw)*(1.0-sl)); }
       // a squall: a dark band of rough water marching down the wind
       if(uSq.w>0.01){ float q=dot(p-uSq.xy,uSqD); float band=smoothstep(uSq.z,uSq.z*0.55,abs(q)); float edge=1.0-smoothstep(0.0,25.0,abs(q-uSq.z*0.75)); c=mix(c,c*vec3(0.6,0.66,0.7),band*uSq.w*0.65); c=mix(c,uP4,edge*uSq.w*0.35*smoothstep(0.3,0.9,sin(dot(p,vec2(-uSqD.y,uSqD.x))*0.3+uT*3.0)*0.5+0.5)); }
-      // gusts: dark hatched patches coming down the wind
-      // (cat's paws: darker, roughened water with glittering ripples racing across it, and a bright ruffled edge)
-      for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; float g=smoothstep(1.0,0.72,gl)*G.w; float hx=abs(fract(wa.y*0.55+wa.x*0.2)-0.5); c=mix(c,mix(uP0,c,smoothstep(0.14,0.22,hx)),g*0.85);
-        float rp=sin(dot(p,vec2(1.3,0.7))*1.9+uT*7.0)*sin(dot(p,vec2(-0.6,1.1))*2.3-uT*6.0); c=mix(c,uP4,smoothstep(0.7,0.95,rp)*g*0.4*(1.0-sl));
-        float ed=smoothstep(0.8,0.95,gl)*smoothstep(1.08,0.95,gl)*G.w; c=mix(c,uP3,ed*0.35*smoothstep(0.3,0.8,sin(dot(p,vec2(0.9,-0.4))*1.2+uT*4.0)*0.5+0.5)); } }
+      // gusts: a dark ruffled patch coming down the wind, with a ragged edge and a darker heart; now and then a short pale ripple
+      for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
+        gl+=0.10*sin(p.x*0.13+uT*0.5+sin(p.y*0.09)*2.2)+0.07*sin(p.y*0.21-uT*0.7+sin(p.x*0.12)*1.8)+0.03*fz;
+        float ga=smoothstep(1.0,0.95,gl)*G.w, gb=smoothstep(0.66,0.6,gl+0.05*nz)*G.w;
+        c=mix(c,c*vec3(0.42,0.54,0.68),ga*0.85); c=mix(c,c*vec3(0.70,0.79,0.87),gb*0.75);
+        float gq=wa.x*0.11-uT*0.4+0.34*sin(wa.y*0.15+wa.x*0.021)+0.10*sin(wa.y*0.41); float gm=sin(wa.y*0.23+sin(wa.x*0.05-uT*0.2)*2.6)*sin(wa.x*0.07+wa.y*0.09-uT*0.25); float gw=0.013*smoothstep(0.25,0.7,gm); float gx=abs(fract(gq)-0.5), gf=fwidth(gq)+0.002; c=mix(c,uP3,(1.0-smoothstep(gw-gf,gw+gf,gx))*step(0.25,gm)*ga*0.6*(1.0-smoothstep(60.0,150.0,d))*(1.0-sl)); } } }
       // at night the water glows where it is stirred: foam, surf, around the boat; and jellyfish pulse below
       if(uGlow>0.01){ vec3 gc=vec3(0.25,1.0,0.85); c+=gc*max(foam,lace)*uGlow*0.5*nr; c+=gc*smoothstep(0.55,0.8,sl)*smoothstep(0.99,0.9,sl)*uGlow*0.18;
         float bd=length(p-uBoat.xy); if(bd<14.0){ vec2 gq=p*2.6, gi=floor(gq); float hb=fract(sin(dot(gi,vec2(41.3,17.9)))*43758.5); float gr=length(fract(gq)-0.5-0.28*vec2(sin(hb*91.0),cos(hb*57.0))); c+=gc*step(0.8,hb)*(1.0-smoothstep(0.05,0.2,gr))*(0.5+0.5*sin(uT*6.0+hb*40.0))*uGlow*uBoat.z*smoothstep(14.0,2.0,bd)*0.9; }

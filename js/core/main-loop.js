@@ -44,6 +44,28 @@ function dynRes(raw) {
   let pr = DYN.pr;
   // High: always sharp, never lowered. Low: always 1. Medium: lowered when frames are missed, back up when they aren't.
   const q = (typeof SET !== 'undefined' && SET.quality) || 'medium';
+  // (High too, now: when one frame in seven is missed for six seconds on end it gives up some sharpness, down to 1.5.
+  //  A sharp picture that stutters is worse than a slightly softer one that doesn't)
+  if (q === 'high' && MOBILE) {
+    if (!DYN.hi0) {
+      DYN.hi0 = true;
+      DYN.pr = DYN.max;
+      renderer.setPixelRatio(DYN.pr);
+      resize();
+    }
+    DYN.hot = missK > 0.14 ? (DYN.hot || 0) + 1 : 0;
+    if (DYN.hot >= 2 && DYN.pr > 1.5) {
+      DYN.hot = 0;
+      DYN.pr = Math.max(1.5, DYN.pr - 0.25);
+      renderer.setPixelRatio(DYN.pr);
+      resize();
+    } else if (DYN.pr < 1.5) {
+      DYN.pr = Math.min(DYN.max, 1.5);
+      renderer.setPixelRatio(DYN.pr);
+      resize();
+    }
+    return;
+  }
   if (q !== 'medium') {
     if (DYN.pr !== DYN.max) {
       DYN.pr = DYN.max;
@@ -197,11 +219,19 @@ function frame(now) {
       wxv = WX.loc.wx,
       wzv = WX.loc.wz;
     for (const e of ISL) {
-      if (Math.hypot(e.o.x - px, e.o.z - pz) > 1500) continue;
+      const eD = Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r;
+      if (eD > 1500 || !e.g.visible) continue;
+      const farI = !!(e.lab && e.lab.root && !e.lab.fail && !e.lab.lodFar); // (the close-up island is showing: these belong to the far one)
       e.g.children.forEach(m => {
         const u = m.userData;
         const k = (time * 0.5 + e.o.seed * 0.1) % 1,
           fl = k < 0.25 ? Math.sin(k * 4 * Math.PI) : 0;
+        // smoke and lamplight too small or too pale to see are not drawn (each one is a drawing order of its own)
+        if (!farI && (u.puff || u.glow || u.night || u.lamp)) {
+          const on = u.puff ? eD < 420 : u.night ? nightK > 0.02 : eD < 900 || DARK > 0.25;
+          if (m.visible !== on) m.visible = on;
+          if (!on) return;
+        }
         if (u.lamp) m.scale.setScalar(1 + 0.8 * fl * (u.lamp === 1 ? 1 : 0));
         else if (u.glow) {
           if (u.glow === 1) {

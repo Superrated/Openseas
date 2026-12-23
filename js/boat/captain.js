@@ -145,7 +145,7 @@ void main() {`
 };
 if (typeof renderer !== 'undefined') CAPT.raw = renderer.render; // (as it is now, before other files hang things on it)
 // called just before each picture (core/main-loop.js): the sun or moon in the sky, dimmed by the weather
-// On Medium the two shadow pictures (his own, and the whole boat's) take turns: one is drawn, the other is the last
+// The two shadow pictures (his own, and the whole boat's) take turns: one is drawn, the other is the last
 // one carried along with the boat. That halves their cost, and nothing swims, because the boat takes it with her.
 const SHALT = {
   n: 0,
@@ -160,7 +160,7 @@ const SHALT = {
     this.has[k] = true;
   },
   skip(k, m) {
-    if (!this.has[k] || this.n % 2 === k || SET.quality !== 'medium' || (typeof CUT !== 'undefined' && CUT.on)) return false;
+    if (!this.has[k] || this.n % 2 === k || SET.quality === 'low' || (typeof CUT !== 'undefined' && CUT.on)) return false;
     boat.updateWorldMatrix(true, false);
     const a = boat.matrixWorld.elements,
       b = this.W[k].elements;

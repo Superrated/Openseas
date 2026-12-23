@@ -92,11 +92,31 @@ const CRS_TXT = [
 function courseText() {
   const el = $('obCard');
   const t = CRS_TXT[CRS.i] ? CRS_TXT[CRS.i]() : '';
-  if (el && el.classList.contains('on')) el.querySelector('.obT').innerHTML = t;
-  else if (t) evShow('calm', t, 9);
+  if (el && el.classList.contains('on')) {
+    el.querySelector('.obT').innerHTML = t;
+    el.classList.remove('fold');
+    el._open = time;
+  }
+  else if (t) crsTip(t);
+}
+// a sailor who has finished the guide sees the lesson as the same small strip at the top, for a while; tap it away
+let _crsTipT = 0;
+function crsTip(t) {
+  let d = $('crsTip');
+  if (!d) {
+    d = document.createElement('div');
+    d.id = 'crsTip';
+    d.onclick = () => d.classList.remove('on');
+    document.body.append(d);
+  }
+  if (t) d.innerHTML = t;
+  d.classList.toggle('on', !!t);
+  clearTimeout(_crsTipT);
+  if (t) _crsTipT = setTimeout(() => d.classList.remove('on'), 11000);
 }
 function courseEnd(done) {
   CRS.on = false;
+  crsTip('');
   CRS.g.clear();
   if (LOG.mark && /Practice buoy/.test(LOG.mark.name || '')) markClear();
   if (done) {

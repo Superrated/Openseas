@@ -102,13 +102,13 @@ function markTick(dt) {
     sx *= k;
     sy *= k;
   }
-  const X = (sx * 0.5 + 0.5) * innerWidth,
+  const X = Math.max(80, Math.min(innerWidth - 80, (sx * 0.5 + 0.5) * innerWidth)), // (so the name fits beside the edge)
     Y =
       typeof pinClampY === 'function'
         ? pinClampY((sy * 0.5 + 0.5) * innerHeight)
         : (sy * 0.5 + 0.5) * innerHeight,
     P = WMK.pin;
-  P.style.display = 'block';
+  if (P.style.display !== 'block') P.style.display = 'block';
   P.style.transform = `translate(${X.toFixed(0)}px,${Y.toFixed(0)}px)`;
   const a = (off ? Math.atan2(sx, -sy) : Math.PI) + (typeof SPEC !== 'undefined' ? SPEC.lie : 0);
   P.firstChild.style.transform = `rotate(${a.toFixed(2)}rad)`;

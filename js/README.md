@@ -40,6 +40,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `sea/cargo-kinds.js` | glass, passengers and barges: cargo with a rule instead of a clock |
 | `play/errands.js` | island jobs that move, or want you to arrive slowly, fast or in time |
 | `play/worth.js` | what fish are worth |
+| `render/skip-hidden.js` | hidden objects are not worked out before a picture (thousands of them: this was part of the stutter) |
 | `ui/cutscene.js` | **the cinema**: `cutPlay(shots)` with lenses, slow motion, tilt, hand-held shake, colour, silence and sound (`cineSfx`); helpers to frame faces (`cutFace`) and ships (`cutOn`) |
 | `ui/icons.js`, `ui/house-style.js` | **the look of the interface**: one hand-drawn icon set, and one set of colours, type and shapes (the last block in house-style.js wins over everything) |
 | `render/fresh-kit.js`, `render/fresh-look.js` | the foam, puff and drop textures; **colour and light on top of the moods** (golden hour, storm gloom, sunlight colour) |
