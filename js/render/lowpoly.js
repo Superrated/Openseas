@@ -35,6 +35,14 @@ const POLY_CUT = `
       if(cv){ float sb=fract(floor(vPolyW.y*0.46+vPolyW.x*0.006-vPolyW.z*0.004)*0.618); diffuseColor.rgb*=mix(vec3(1.0),mix(vec3(1.09,1.01,0.90),vec3(0.89,0.97,1.07),sb),cfar); }
       ch=fract(sin(dot(cc,vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb*=1.0+(cv?0.115:0.07)*(ch-0.5)*cfar;
       if(cv&&vPolyW.y<1.25) diffuseColor.rgb*=mix(vec3(0.52,0.56,0.6),vec3(1.0),smoothstep(0.45,1.25,vPolyW.y+0.5*ch)); }`;
+// cliffs, stacks and crags: beds of warmer and cooler stone, cracks that split it into blocks of every size with a pale worn edge
+// (from the foam's cell picture: a crack is a crack), moss where a face looks up, a dark wet foot
+const POLY_ROCK = `
+    { float cfar=clamp((300.0-vViewPosition.z)*0.006,0.0,1.0); float up=smoothstep(0.35,0.75,pfn.y); vec2 wc=pfn.y>0.6?vPolyW.xz*0.7:vec2(vPolyW.x*pfn.z-vPolyW.z*pfn.x,vPolyW.y*1.25);
+      float sb=fract(floor(vPolyW.y*0.40+vPolyW.x*0.012-vPolyW.z*0.009)*0.618); diffuseColor.rgb*=mix(vec3(1.10,1.02,0.90),vec3(0.88,0.95,1.05),sb);
+      if(cfar>0.0){ vec3 F=texture2D(uFr,wc*0.052).rgb, F2=vViewPosition.z<130.0?texture2D(uFr,wc*0.17+0.3).rgb:vec3(0.5,0.3,0.5); float ck=(1.0-smoothstep(0.01,0.06,F.r))*smoothstep(0.30,0.55,F2.b+0.25*F.g), c2=(1.0-smoothstep(0.02,0.09,F2.r))*step(0.52,F.b), eg=smoothstep(0.05,0.10,F.r)*(1.0-smoothstep(0.12,0.24,F.r));
+        diffuseColor.rgb*=1.0+cfar*(0.20*(F.b-0.5)-0.24*ck*(1.0-up)-0.12*c2*(1.0-up)+0.09*eg); }
+      if(vPolyW.y<1.6) diffuseColor.rgb*=mix(vec3(0.46,0.52,0.56),vec3(1.0),smoothstep(0.5,1.6,vPolyW.y+0.5*sin(vPolyW.x*0.7+vPolyW.z*0.6))); }`;
 // the foot of an island: a line of surf that breathes, with gaps in it, thicker the further off (so it never falls between two pixels).
 // And the wave of light
 const POLY_SURF = `
@@ -49,6 +57,9 @@ const POLY_SURF = `
 //   uGo   the golden hour: warm on the side of the sun, violet on the other        uSi   the colour of far-off land, and how much of it
 //   uFl   the wave of light over an island you land on for the first time: x, z of the island, how far it has got; uFq where it starts
 const POLYU = {
+  uShW: { value: new THREE.Vector4() }, // the sun's shadows on an island (islands/shade.js): how much each of the four times of day counts
+  uShK: { value: 0 },
+  uFr: { value: null },
   uGo: { value: 0 },
   uSuD: { value: new THREE.Vector3(0, 1, 0) },
   uSi: { value: new THREE.Vector4(0.6, 0.7, 0.8, 0) },
@@ -57,17 +68,19 @@ const POLYU = {
   uPt: { value: 0 },
   uPw: { value: new THREE.Vector4(0, 1, 0.5, 0) } // which way the wind goes, how hard; how much light the water throws back
 };
-function polyPatch(sh, cut) {
+function polyPatch(sh, cut, rock) {
+  if (!POLYU.uFr.value) POLYU.uFr.value = FOAM_TEX;
   Object.assign(sh.uniforms, POLYU);
   sh.vertexShader = sh.vertexShader
-    .replace('void main() {', 'varying vec3 vPolyW;' + (cut ? ' varying float vIsF; uniform vec4 uFl;' : '') + '\nvoid main() {' + (cut ? ' vIsF=uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0;' : ''))
+    .replace('void main() {', 'varying vec3 vPolyW;' + (cut ? ' varying float vIsF; uniform vec4 uFl; attribute vec4 aSh; varying float vShd; uniform vec4 uShW;' : '') + '\nvoid main() {' + (cut ? ' vShd=aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03); vIsF=uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0;' : ''))
     .replace(
       '#include <project_vertex>',
       '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq;' : '') + '\nvoid main() {')
+    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
     .replace('#include <opaque_fragment>', `
+  ${cut ? 'outgoingLight*=mix(vec3(1.0),vec3(0.56,0.61,0.82),smoothstep(0.12,0.72,vShd)*uShK);' : ''}
   if(uGo>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(vec3(0.66,0.58,1.02),vec3(1.55,1.02,0.55),gl),uGo); }${cut ? POLY_SURF : ''}
 #include <opaque_fragment>`)
     // far land does not melt into nothing: it goes to a pale blue outline, paler the further off
@@ -77,7 +90,7 @@ function polyPatch(sh, cut) {
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
-  { vec3 pfn=normalize(cross(dFdx(vPolyW),dFdy(vPolyW))); polyN=pfn; float ph=fract(sin(dot(floor(pfn*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph;${cut ? POLY_CUT : ''} }`
+  { vec3 pfn=normalize(cross(dFdx(vPolyW),dFdy(vPolyW))); polyN=pfn; float ph=fract(sin(dot(floor(pfn*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph;${rock ? POLY_ROCK : cut ? POLY_CUT : ''} }`
     );
 }
 // a beam of light seen along its length is a round disc with an edge: the closer you look down it, the less of it there is
@@ -131,13 +144,14 @@ function polyMaterial(m) {
   if (m.isMeshToonMaterial) m.gradientMap = POLY.gm;
   const cut = !!(m.userData && m.userData.cut);
   const prev = m.onBeforeCompile,
+    rock = !!(m.userData && m.userData.rock),
     key = m.customProgramCacheKey;
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
-    polyPatch(sh, cut);
+    polyPatch(sh, cut, rock);
   };
   m.customProgramCacheKey = function () {
-    return (key ? key.call(this) : '') + '|poly' + (cut ? 'cut' : '');
+    return (key ? key.call(this) : '') + '|poly' + (rock ? 'rock' : cut ? 'cut' : '');
   };
   m.needsUpdate = true;
 }

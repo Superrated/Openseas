@@ -266,6 +266,13 @@ SEA_TICKS.push(dt => {
     K = (typeof SEACH !== 'undefined' && SEACH.k) || {},
     P = POLYU;
   P.uGo.value = (FRESH.gold || 0) * 0.85;
+  // the light on solid things comes from where the sun (or the moon) is; never from so low that the land goes flat
+  {
+    const s = KU.uSun.value;
+    sunL.position.set(s.x, Math.max(0.42, s.y), s.z);
+    shadeWeights(WX.tod, P.uShW.value);
+    P.uShK.value = clamp((MC.sun || 0) * 1.2, 0, 1) * clear * (1 - night) * smooth(0.0, 0.1, s.y);
+  }
   P.uSuD.value.copy(sunL.position).normalize();
   P.uPt.value = time;
   {

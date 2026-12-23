@@ -65,6 +65,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `play/encounters.js` | pirates, cargo, whirlpool, the kraken, a bottle with a map |
 | `play/trade.js`, `play/economy.js` | markets; prices that react, fish that spoils, salting and smoking, the shipwright |
 | `render/wonders.js` | the big pictures: towns glowing at night, lamp flares, the acting camera, signs on the sail, rings of light, the star sea, the whale and the kraken under the boat, first light on an island |
+| `islands/shade.js` | shade under trees and eaves, and the sun's real shadows on an island, worked out once while it is built |
 | `render/clouds.js`, `render/cloud-shapes.js` | the cloud towers: one mesh, lit by the real sun. Shapes come from `tools/clouds/bake.py` |
 | `render/charm.js` | paper lanterns over a harbour in the evening, butterflies near the shore |
 | `play/whistle.js`, `play/the-night.js`, `play/vane-night.js`, `boat/her-things.js` | what you do with Pip and Vane: the whistle, the memory you sail, letting go, one quiet night, her things aboard |

@@ -158,6 +158,7 @@ function* labFreezeGen(L) {
       M.depthTest,
       M.blending,
       M.alphaTest,
+      M.userData.rock ? 'rock' : '',
       M.map ? M.map.uuid : '',
       M.gradientMap ? M.gradientMap.uuid : '',
       M.polygonOffset,
@@ -209,7 +210,7 @@ function* labFreezeGen(L) {
     if (nv > 65000 * 8 || !(first.geometry.attributes.position.array instanceof Float32Array)) continue;
     if (
       names.some(
-        n => n !== 'position' && n !== 'normal' && n !== 'uv' && n !== 'color' && n !== 'uv1' && n !== 'uv2'
+        n => n !== 'position' && n !== 'normal' && n !== 'uv' && n !== 'color' && n !== 'uv1' && n !== 'uv2' && n !== 'aSh'
       )
     )
       continue; // (tangents and the like would need turning too)
@@ -309,7 +310,7 @@ function* labFreezeGen(L) {
     const mm = new THREE.Mesh(out, first.material);
     mm.renderOrder = first.renderOrder;
     mm.name = 'merged';
-    const bits = first.material.transparent ? null : yield* meshCells(mm, 55);
+    const bits = first.material.transparent ? null : yield* meshCells(mm, first.material.userData.rock ? 130 : 55); // (cliffs in big pieces: fewer drawing commands)
     for (const b of bits || [mm]) root.add(b);
     // take the pieces out in one go per parent (one by one is slow when a parent holds thousands)
     const byP = new Map();

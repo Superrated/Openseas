@@ -202,6 +202,9 @@ const LAB = (() => {
     return t;
   })();
   const MAT = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GM, side: THREE.DoubleSide });
+  // the rock of cliffs and stacks has its own: cracks, moss on its shoulders (render/lowpoly.js)
+  const MATR = MAT.clone();
+  MATR.userData = { cut: true, rock: true };
   MAT.userData.cut = true; // (render/lowpoly.js: walls and cliffs in cut blocks, a wet foot at the sea)
   const SEA = { uR: { value: 0 } },
     camera = { position: { set() {} } },
@@ -4152,8 +4155,9 @@ const LAB = (() => {
       tx = (sr() - 0.5) * 0.12,
       tz = (sr() - 0.5) * 0.12,
       topAt = p => H + tx * p[0] + tz * p[1];
-    const ys = [-6, 0.4, 1.7, H * 0.5 + sr() * H * 0.12, H * 0.8],
-      ins = [0.6, -0.75, 0.25, -0.1, 0.15],
+    // (a broad foot, a waist the sea has cut, a head that leans over it)
+    const ys = [-6, 0.4, 1.7, H * 0.42 + sr() * H * 0.12, H * 0.72, H * 0.88],
+      ins = [1.5, 0.7, -0.3, -0.16 * rr, -0.1 * rr, -0.02 * rr],
       K = ys.length,
       sc = (y, k) => lerp(1, taper, clamp(y / H, 0, 1)) + ins[k] / rr;
     for (let i = 0; i < n; i++) {
@@ -4186,9 +4190,16 @@ const LAB = (() => {
         }
       }
       const st = sc(H, K - 1),
-        e0 = [cx + p0[0] * st * 1.12, topAt(p0) - 0.1, cz + p0[1] * st * 1.12],
-        e1 = [cx + p1[0] * st * 1.12, topAt(p1) - 0.1, cz + p1[1] * st * 1.12];
-      G.tri([cx, H + 0.5, cz], e0, e1, P.grass[0], [cx, -99, cz]);
+        e0 = [cx + p0[0] * st * 1.05, topAt(p0) - 0.1, cz + p0[1] * st * 1.05],
+        e1 = [cx + p1[0] * st * 1.05, topAt(p1) - 0.1, cz + p1[1] * st * 1.05];
+      {
+        const m = (p, e) => [lerp(cx, e[0], 0.55), e[1] + rr * (0.2 + 0.1 * Math.sin(p[0] * 1.7 + p[1] * 2.3)), lerp(cz, e[2], 0.55)],
+          m0 = m(p0, e0),
+          m1 = m(p1, e1),
+          gg = mul(P.grass[0], 0.98 + sr() * 0.05);
+        G.quad(e0, e1, m1, m0, gg, [cx, -99, cz]);
+        G.tri([cx, H + rr * 0.36, cz], m0, m1, mul(gg, 1.05), [cx, -99, cz]);
+      }
       G.quad(
         e0,
         e1,
@@ -8343,6 +8354,37 @@ const LAB = (() => {
       }
       return m;
     };
+    // the shape of the land on top of its plain form: headlands and dips along the rim, steps up a hill, gullies down a volcano.
+    // (everything that stands on the island asks topY where the ground is, so it all moves along)
+    const RLF = S.main === 'Zoutmond' ? 0 : 1,
+      rs1 = (seed % 89) * 0.37,
+      rimN = a => {
+        const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3 * Math.sin(a * 9 - rs1 * 1.7);
+        return clamp(v * 1.5, -1, 1); // (flat stretches with a step between them)
+      },
+      gulA = (a, u) => {
+        const n = 11 + (seed % 4);
+        return Math.pow(Math.abs(Math.sin((a * n) / 2 + rs1 + 0.5 * Math.sin(u * 7 + a * 3))), 0.7);
+      };
+    const relief = (x, z, a, u, y) => {
+      if (!RLF) return y;
+      if (ARCH === 'Volcano') {
+        const mid = smooth(0.1, 0.2, u) * smooth(0.7, 0.45, u);
+        return y - Hh * 0.17 * mid * (1 - gulA(a, u)) + Hh * 0.07 * smooth(0.22, 0.13, u) * smooth(0.05, 0.12, u) * Math.sin(a * 5 + rs1);
+      }
+      if (ARCH === 'Sand cay') return y;
+      if (ARCH === 'Green dome') {
+        // a hill in steps, as sheep and rain make them, with a spine of higher ground
+        const e = smooth(1, 0.72, u),
+          sp = Hh * 0.13 * e * fbm(x * 0.045 + 5, z * 0.045, seed + 91),
+          st = Math.max(2.6, Hh * 0.13),
+          v = (y + sp - 1.7) / st + 1.5 * fbm(x * 0.035, z * 0.035, seed + 92) + 0.3 * Math.sin(a * 3 + rs1),
+          f = v - Math.floor(v),
+          t = (Math.floor(v) + smooth(0.4, 0.95, f)) * st + 1.7 - st * (1.5 * fbm(x * 0.035, z * 0.035, seed + 92) + 0.3 * Math.sin(a * 3 + rs1));
+        return lerp(y + sp, t, (0.3 + 0.5 * smooth(-0.15, 0.25, fbm(x * 0.05, z * 0.05, seed + 93))) * e);
+      }
+      return y + Math.min(4.6, Hh * 0.17) * rimN(a) * smooth(0.5, 0.86, u) * (1 - smooth(0.05, 0.4, notch(a)));
+    };
     yield 'the plateau: gently domed, softl';
     // ---- the plateau: gently domed, softly rolling ----
     const topY = (x, z) => {
@@ -8393,15 +8435,21 @@ const LAB = (() => {
           (Hh * 0.11 * (x * Math.cos(td) + z * Math.sin(td))) / R;
       for (const k of KN) y += k[2] * Math.exp(-((x - k[0]) ** 2 + (z - k[1]) ** 2) / (k[3] * k[3]));
       if (MOUND) y += MOUND[2] * smooth(MOUND[4], MOUND[3], Math.hypot(x - MOUND[0], z - MOUND[1]));
-      return y + tierSum(x, z);
+      return relief(x, z, a, u, y) + tierSum(x, z);
     };
     let Z_TOWN = null;
     const MOLES = [],
       ZROOF = [];
-    const edgeY = a => {
-      const r = rA(a) * 0.985;
-      return topY(Math.cos(a) * r, Math.sin(a) * r);
-    };
+    const edgeM = new Map(), // (asked for the same bearings over and over by the walls)
+      edgeY = a => {
+        let v = edgeM.get(a);
+        if (v === undefined) {
+          const r = rA(a) * 0.985;
+          v = topY(Math.cos(a) * r, Math.sin(a) * r);
+          if (edgeM.size < 60000) edgeM.set(a, v);
+        }
+        return v;
+      };
     const M = Math.round(clamp(R * 1.7, 80, 150)), // points round the island's edge (fewer: lighter surfaces, same shape)
       A = i => (i / M) * TAU;
     const G = new Geo(),
@@ -8412,7 +8460,7 @@ const LAB = (() => {
     yield 'the grass top: one smooth surfac';
     // ---- the grass top: one smooth surface, painted in patches of the palette's greens ----
     {
-      const K = 34,
+      const K = ARCH === 'Sand cay' ? 34 : 50,
         pos = [],
         cols = [],
         idx = [];
@@ -8429,6 +8477,12 @@ const LAB = (() => {
             mix(mix(P.rock[2], col('#3a3634'), 0.6), col('#6a625a'), smooth(0.1, 0.4, n3)),
             smooth(e0 + 2, e0 + 7, yy)
           );
+          // the ribs between the gullies stand out in rust and pale ash; the gullies hold black sand; the rim is burnt
+          const gu = gulA(Math.atan2(z, x), Math.hypot(x, z) / rA(Math.atan2(z, x))),
+            up = smooth(e0 + 4, e0 + 9, yy);
+          c = mix(c, mul(c, 0.55), up * smooth(0.55, 0.2, gu));
+          c = mix(c, mix(P.rock[0], col('#a8523a'), 0.5), up * smooth(0.72, 0.98, gu) * 0.55);
+          c = mix(c, col('#7d2f22'), smooth(e0 + Hh * 1.05, e0 + Hh * 1.4, yy) * 0.5);
         }
         if (ARCH === 'Sand cay')
           c = mix(
@@ -8436,6 +8490,12 @@ const LAB = (() => {
             c,
             smooth(0.12, 0.32, n2) * 0.85 * smooth(0.1, 0.5, 1 - Math.hypot(x, z) / (R * 0.62))
           );
+        // where the ground is steep the turf gives way to bare earth and rock
+        if (RLF && ARCH !== 'Volcano' && ARCH !== 'Sand cay') {
+          const sl = Math.hypot(topY(x + 0.9, z) - topY(x - 0.9, z), topY(x, z + 0.9) - topY(x, z - 0.9)) / 1.8;
+          c = mix(c, mul(P.grass[1], 0.72), smooth(0.42, 0.8, sl) * 0.7);
+          c = mix(c, mul(P.rock[1], 1.0 + 0.2 * n3), smooth(0.85, 1.25, sl + 0.5 * n3));
+        }
         return mul(c, 0.96 + 0.08 * n3);
       };
       let tg = performance.now();
@@ -8476,6 +8536,7 @@ const LAB = (() => {
 
     yield 'the cliff walls: five styles, ch';
     LAB_T0 = performance.now();
+    const rock0 = G.p.length;
     // ---- the cliff walls: five styles, chosen by the Cliff dial (or by your ratings on Auto) ----
     const cr0 = rng(seed * 83 + 21),
       cliffName = SOFT ? 'Beach' : S.cliff === 'Auto' ? weighted(CLIFFS, cliffWeight, cr0()) : S.cliff;
@@ -8489,8 +8550,41 @@ const LAB = (() => {
         return smooth(0.08, 0, d);
       };
     const batter = (a, y) => 1.1 * Math.pow(clamp(1 - y / edgeY(a), 0, 1), 1.6);
+    // the great shapes of a cliff: buttresses that reach out at the foot, gullies between them, broad shelves on the way up
+    // (none at the stair, in the cove, behind the waterfall)
+    const fr0 = rng(seed * 43 + 10),
+      aw0 = (() => {
+        if (SOFT || !(S.falls === 'On' || (S.falls === 'Auto' && fr0() < 0.6))) return null;
+        const w = thc + (fr0() < 0.5 ? 1 : -1) * (Math.PI / 2 + fr0() * 0.4);
+        return Math.abs(wrapA(w - tha)) < 0.7 ? thc - (w - thc) : w;
+      })(),
+      nBut = Math.max(4, Math.round((TAU * R) / 27)),
+      butt = a => {
+        const v = a * nBut * 0.5 + rs1 + 0.8 * Math.sin(a * 3 + rs1);
+        return Math.pow(Math.abs(Math.sin(v)), 1.5) * (0.6 + 0.4 * Math.sin(a * 2 + rs1 * 3));
+      },
+      bMask = a => (RLF ? (1 - stZ(a)) * (1 - smooth(0.04, 0.22, notch(a))) * (aw0 === null ? 1 : 1 - Math.exp(-Math.pow((wrapA(a - aw0) * rA(a)) / 7, 2))) : 0),
+      macM = new Map(),
+      macro = (a, y) => {
+        let K = macM.get(a);
+        if (!K) {
+          K = [bMask(a), butt(a), 0.35 * Math.sin(a * 4 + rs1)];
+          if (macM.size < 60000) macM.set(a, K);
+        }
+        const m = K[0];
+        if (m <= 0) return 0;
+        const e = edgeY(a),
+          w = clamp(1 - y / e, 0, 1),
+          b = K[1],
+          n = e > 15 ? 3 : 2,
+          v = w * n + K[2],
+          f = v - Math.floor(v),
+          s = clamp((Math.floor(v) + smooth(0.78, 0.98, f)) / n, 0, 1), // (shelves)
+          q = 0.35 * w + 0.65 * s * smooth(0, 0.12, w);
+        return m * Math.min(1, e / 11) * (5.0 * b * q - 1.5 * (1 - b) * Math.sin(Math.PI * Math.min(1, w * 1.15)));
+      };
     const W = (a, y, o) => {
-      const rr = rA(a) + o + batter(a, y);
+      const rr = rA(a) + o + batter(a, y) + macro(a, y);
       return [Math.cos(a) * rr, y, Math.sin(a) * rr];
     };
     let caveN = 0,
@@ -8587,7 +8681,7 @@ const LAB = (() => {
       const wr = rng(seed * 17 + 3),
         blocks = [];
       for (let i = 0; i < M;) {
-        const n = 5 + Math.floor(wr() * 5);
+        const n = RLF ? 3 + Math.floor(wr() * 4) : 5 + Math.floor(wr() * 5); // (short enough to follow the rim up and down)
         blocks.push([i, Math.min(M, i + n)]);
         i += n;
       }
@@ -8650,23 +8744,40 @@ const LAB = (() => {
           return !gully[j] && stZ(am) < 0.02 && notch(am) < 0.2 && wr() < 0.2;
         });
       caveN = cave.filter(Boolean).length;
-      blocks.forEach((bl, j) => {
+      // (a dark wall behind all of it, so no daylight shows between two stones)
+      for (let i = 0; i < M; i++)
+        for (let k = 0; k < 4; k++) {
+          const p = (b, u) => W(b, lerp(-6, edgeY(b) - 1.2, u), -3);
+          G.quad(p(A(i), k / 4), p(A(i + 1), k / 4), p(A(i + 1), (k + 1) / 4), p(A(i), (k + 1) / 4), DK, [0, 0, 0]);
+        }
+      for (const [j, bl] of blocks.entries()) {
         curJ = j;
+        if (performance.now() - LAB_T0 > 2) {
+          yield 0;
+          LAB_T0 = performance.now();
+        }
         const aA = A(bl[0]),
           aB = A(bl[1]),
           am = (aA + aB) / 2,
           zm = 1 - 0.85 * stZ(am),
           span = (aB - aA) * rA(am),
           os = off[j].map(v => v * zm),
-          ob = Math.min(...os.slice(1)) - 0.9;
+          ob = Math.min(...os.slice(1)) - 0.9,
+          dip = (() => {
+            // (a stone's top is straight; where the rim dips between its corners it stays under the turf)
+            let d = 0;
+            for (let q = 1; q < 6; q++) d = Math.min(d, edgeY(lerp(aA, aB, q / 6)) - lerp(edgeY(aA), edgeY(aB), q / 6));
+            return d;
+          })();
         for (let k = 0; k < NB; k++) {
           const y0 = t => (k === 0 ? -6 : bandY(lerp(aA, aB, t), k)),
-            y1 = t => (k === NB - 1 ? edgeY(lerp(aA, aB, t)) - 0.75 : bandY(lerp(aA, aB, t), k + 1)),
+            y1 = t => (k === NB - 1 ? edgeY(lerp(aA, aB, t)) - 0.75 + dip : bandY(lerp(aA, aB, t), k + 1)),
             Q = (t, u, o) => W(lerp(aA, aB, t), lerp(y0(t), y1(t), u), o),
             hgt = Math.max(1, y1(0.5) - y0(0.5)),
             yc = (y0(0.5) + y1(0.5)) / 2,
             REF = [0, yc, 0];
-          G.quad(Q(0, 0, ob), Q(1, 0, ob), Q(1, 1, ob), Q(0, 1, ob), DK, REF);
+          // (bent along with the shore: a straight one stood in front of its own stones at a corner)
+          for (let q = 0; q < 4; q++) G.quad(Q(q / 4, 0, ob), Q((q + 1) / 4, 0, ob), Q((q + 1) / 4, 1, ob), Q(q / 4, 1, ob), DK, REF);
           // where the stones go in this band: split points shift from band to band, like brickwork
           const cuts = [0];
           const ns = span > 22 ? 3 : span > 11 ? 2 : 1;
@@ -8775,7 +8886,7 @@ const LAB = (() => {
             }
           }
         }
-      });
+      }
       // cut blocks that have fallen and lie half-sunk at the foot of the walls
       for (let i = 0; i < 10; i++) {
         const a = wr() * TAU;
@@ -8794,7 +8905,16 @@ const LAB = (() => {
     } else if (cliffName === 'Basalt columns') {
       const bc = rng(seed * 89 + 22);
       let a = 0;
+      // (a dark wall behind the columns, so no daylight shows between them)
+      for (let i = 0; i < M; i++) {
+        const p = (b, y) => [Math.cos(b) * (rA(b) - 1.5), y, Math.sin(b) * (rA(b) - 1.5)];
+        G.quad(p(A(i), -6), p(A(i + 1), -6), p(A(i + 1), edgeY(A(i + 1)) - 1), p(A(i), edgeY(A(i)) - 1), mul(P.rock[2], 0.5), [0, 0, 0]);
+      }
       while (a < TAU - 0.02) {
+        if (performance.now() - LAB_T0 > 2) {
+          yield 0;
+          LAB_T0 = performance.now();
+        }
         const r = rA(a),
           cw = 1.5 + bc() * 0.9,
           da = Math.min(cw / r, TAU - a),
@@ -8906,6 +9026,10 @@ const LAB = (() => {
           return o * z + 0.3;
         };
       for (let i = 0; i < NC; i++) {
+        if (performance.now() - LAB_T0 > 2) {
+          yield 0;
+          LAB_T0 = performance.now();
+        }
         const a0 = (i / NC) * TAU,
           a1 = ((i + 1) / NC) * TAU,
           ra = rib(a0),
@@ -9007,6 +9131,57 @@ const LAB = (() => {
         }
     }
 
+    // the rock goes to a mesh of its own. Its shelves grow turf (or carry snow), its shoulders are pale
+    const GR = new Geo();
+    if (!SOFT) {
+      GR.p = G.p.splice(rock0);
+      GR.c = G.c.splice(rock0);
+      const p = GR.p,
+        c = GR.c;
+      for (let i = 0; i < p.length; i += 9) {
+        if ((i / 9) % 512 === 0 && performance.now() - LAB_T0 > 2) {
+          yield 0;
+          LAB_T0 = performance.now();
+        }
+        const ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2],
+          vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2],
+          nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx,
+          l = Math.hypot(nx, ny, nz),
+          y = (p[i + 1] + p[i + 4] + p[i + 7]) / 3;
+        if (l < 0.5 || y < 1.4) continue;
+        const up = Math.abs(ny) / l, // (every one of these faces shows its outside)
+          k = smooth(0.58, 0.74, up) * smooth(1.4, 3, y);
+        if (k > 0) {
+          const g = P.grass[(i / 9) % 3 | 0];
+          for (let j = i; j < i + 9; j += 3) {
+            const m = mix([c[j], c[j + 1], c[j + 2]], g, 0.85 * k);
+            c[j] = m[0];
+            c[j + 1] = m[1];
+            c[j + 2] = m[2];
+          }
+        }
+      }
+    }
+    // a crag: a leaning, broken tooth of rock. Hills and shores have them
+    const crag = (g, x, y, z, r, h, rg) => {
+      const n = 5 + Math.floor(rg() * 3),
+        lx = (rg() - 0.5) * r * 0.9,
+        lz = (rg() - 0.5) * r * 0.9,
+        a0 = rg() * TAU,
+        J = [0, 1, 2, 3].map(() => Array.from({ length: n }, () => 0.78 + rg() * 0.42)),
+        LV = [[-1.2, 1.12], [h * 0.32, 1.0], [h * 0.72, 0.7], [h, 0.34]],
+        P3 = (k, i) => {
+          const a = a0 + ((i % n) / n) * TAU,
+            q = LV[k][1] * r * J[k][i % n],
+            t = Math.max(0, LV[k][0] / h);
+          return [x + lx * t + Math.cos(a) * q, y + LV[k][0] + (k === 3 ? (J[3][i % n] - 1) * r * 0.9 : 0), z + lz * t + Math.sin(a) * q];
+        };
+      for (let i = 0; i < n; i++) {
+        const c = mul(P.rock[(i + (r * 10 | 0)) % 3], 0.88 + rg() * 0.22);
+        for (let k = 0; k < 3; k++) g.quad(P3(k, i), P3(k, i + 1), P3(k + 1, i + 1), P3(k + 1, i), mul(c, 0.84 + 0.1 * k), [x + lx * 0.4, y + h * 0.4, z + lz * 0.4]);
+        g.tri(P3(3, i), P3(3, i + 1), [x + lx, y + h * 1.04, z + lz], mix(P.rock[0], P.grass[0], 0.55), [x + lx, -99, z + lz]);
+      }
+    };
     yield 'the grass lip: a thick turf edge';
     // ---- the grass lip: a thick turf edge hanging over the top of the walls ----
     if (!SOFT) {
@@ -9177,7 +9352,7 @@ const LAB = (() => {
         }
         return shR(a, lo);
       }
-      if (!(cove > 0.08) || notch(a) < 0.12) return rA(a) + 1.4 + batter(a, 0) + 0.5 + baseOut(a);
+      if (!(cove > 0.08) || notch(a) < 0.12) return rA(a) + 1.4 + batter(a, 0) + 0.5 + baseOut(a) + Math.max(0, macro(a, 0));
       let lo = 0,
         hi = 1;
       for (let q = 0; q < 10; q++) {
@@ -12344,15 +12519,16 @@ const LAB = (() => {
           pts.push([cx + Math.cos(b) * w, cz + Math.sin(b) * w]);
         }
         STK.push([cx, cz, rs, h]);
-        const bands = [-6, 0.6, h * 0.55, h - 0.4];
+        const bands = [-6, 0.6, h * 0.3, h * 0.55, h * 0.8, h - 0.4],
+          SCB = [1.16, 1.02, 0.8, 0.86, 0.98, 1.04],
+          jt = pts.map(() => bands.map(() => (cl() - 0.5) * 0.1));
         for (let i = 0; i < n; i++) {
           const p0 = pts[i],
             p1 = pts[(i + 1) % n];
-          for (let k = 0; k < 3; k++) {
-            const sc = 1 + (k === 0 ? 0.08 : (cl() - 0.5) * 0.06),
-              c = mul(k === 0 ? mul(P.rock[2], 0.6) : P.rock[k === 1 ? 1 : 0], 0.9 + cl() * 0.15),
-              Q = (p, y) => [cx + (p[0] - cx) * sc, y, cz + (p[1] - cz) * sc];
-            G.quad(Q(p0, bands[k]), Q(p1, bands[k]), Q(p1, bands[k + 1]), Q(p0, bands[k + 1]), c, [
+          for (let k = 0; k < 5; k++) {
+            const c = mul(k === 0 ? mul(P.rock[2], 0.6) : P.rock[k < 3 ? 1 : 0], 0.9 + cl() * 0.15),
+              Q = (p, j, i2) => [cx + (p[0] - cx) * (SCB[j] + jt[i2 % n][j]), bands[j], cz + (p[1] - cz) * (SCB[j] + jt[i2 % n][j])];
+            GR.quad(Q(p0, k, i), Q(p1, k, i + 1), Q(p1, k + 1, i + 1), Q(p0, k + 1, i), c, [
               cx,
               (bands[k] + bands[k + 1]) / 2,
               cz
@@ -12360,7 +12536,7 @@ const LAB = (() => {
           }
           const e0 = [cx + (p0[0] - cx) * 1.1, h, cz + (p0[1] - cz) * 1.1],
             e1 = [cx + (p1[0] - cx) * 1.1, h, cz + (p1[1] - cz) * 1.1];
-          G.tri([cx, h + 0.3, cz], e0, e1, P.grass[i % 2], [cx, -99, cz]);
+          G.tri([cx, h + 0.3, cz], e0, e1, mul(P.grass[0], 0.97 + cl() * 0.05), [cx, -99, cz]);
           G.quad(
             e0,
             e1,
@@ -12466,15 +12642,51 @@ const LAB = (() => {
         }
       }
     }
+    // crags: teeth of rock breaking out of the hills, and a few standing in the surf under the cliffs
+    if (RLF && ARCH !== 'Sand cay') {
+      const cg = rng(seed * 211 + 47);
+      for (let k = 0, n = 0; k < 90 && n < (SOFT ? 7 : ARCH === 'Volcano' ? 9 : 5); k++) {
+        if (performance.now() - LAB_T0 > 2) {
+          yield 0;
+          LAB_T0 = performance.now();
+        }
+        const a = cg() * TAU,
+          u = ARCH === 'Volcano' ? 0.3 + cg() * 0.38 : 0.3 + cg() * 0.52,
+          r = rA(a) * u,
+          x = Math.cos(a) * r,
+          z = Math.sin(a) * r;
+        if (ARCH !== 'Volcano' && (occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 2.5) || nearPath(x, z, 3.5))) continue;
+        const s = 1.3 + cg() * 1.5;
+        crag(GR, x, topY(x, z), z, s, s * (1.1 + cg() * 1.3), cg);
+        for (let q = 0; q < 2; q++) {
+          const b = cg() * TAU,
+            d = s * (1.1 + cg() * 0.5),
+            sx = x + Math.cos(b) * d,
+            sz = z + Math.sin(b) * d;
+          crag(GR, sx, topY(sx, sz), sz, s * (0.4 + cg() * 0.25), s * (0.45 + cg() * 0.5), cg);
+        }
+        occupied.push([x, z, s + 1.5]);
+        n++;
+      }
+      if (!SOFT)
+        for (let k = 0; k < Math.round(R * 0.32); k++) {
+          const a = cg() * TAU;
+          if (bMask(a) < 0.9) continue;
+          const s = 0.9 + cg() * 1.9,
+            r = rA(a) + 1.2 + Math.max(0, macro(a, 0)) + baseOut(a) + s * (0.3 + cg());
+          crag(GR, Math.cos(a) * r, -0.3, Math.sin(a) * r, s, s * (0.7 + cg() * 1.2), cg);
+        }
+    }
     yield 'the island in one piece';
     root.add(yield* G.meshGen());
+    if (GR.p.length) root.add(yield* GR.meshGen(MATR));
 
     yield 'foam round the shore: a steady w';
     // ---- foam round the shore: a steady white line and rings that roll out from it ----
     const foamR = a =>
       SOFT || (notch(a) > 0.12 && cove > 0.08)
         ? waterR(a) + 0.4
-        : rA(a) + 1.4 + batter(a, 0) + 0.5 + baseOut(a);
+        : rA(a) + 1.4 + batter(a, 0) + 0.5 + baseOut(a) + Math.max(0, macro(a, 0));
     const FN = M,
       fpos = new Float32Array((FN + 1) * 2 * 3 * 3);
     for (let ring = 0; ring < 3; ring++) {
@@ -12762,7 +12974,7 @@ const LAB = (() => {
           br = beachR(a);
         if (r < br) return beachY(a, clamp((r - r0b) / (br - r0b), 0, 1));
       }
-      return r < ra + 1.6 ? 2 : -99;
+      return r < ra + 1.6 + Math.max(0, macro(a, 0)) ? 2 : -99; // (the buttresses are solid too)
     };
     yield 'the paths in one piece';
     if (FOLKG && FOLKG.p.length) {
@@ -13027,13 +13239,17 @@ const LAB = (() => {
   }
   function make(o) {
     S = settingsFor(o);
-    const root = build();
-    return Object.assign({ root }, root.userData.lab);
+    const root = build(),
+      L = Object.assign({ root }, root.userData.lab);
+    for (const _ of islandShade(root, L));
+    return L;
   }
   function* makeGen(o) {
     S = settingsFor(o);
-    const root = yield* buildGen();
-    return Object.assign({ root }, root.userData.lab);
+    const root = yield* buildGen(),
+      L = Object.assign({ root }, root.userData.lab);
+    yield* islandShade(root, L);
+    return L;
   }
   function animate(anim, dt, time, dark) {
     if (anim.sails) anim.sails.rotation.z = time * 0.6;
