@@ -40,14 +40,14 @@ const POLY_CUT = `
 const POLY_ROCK = `
     { float cfar=clamp((300.0-vViewPosition.z)*0.006,0.0,1.0); float up=smoothstep(0.35,0.75,pfn.y); vec2 wc=pfn.y>0.6?vPolyW.xz*0.7:vec2(vPolyW.x*pfn.z-vPolyW.z*pfn.x,vPolyW.y*1.25);
       float sb=fract(floor(vPolyW.y*0.40+vPolyW.x*0.012-vPolyW.z*0.009)*0.618); diffuseColor.rgb*=mix(vec3(1.10,1.02,0.90),vec3(0.88,0.95,1.05),sb);
-      if(cfar>0.0){ vec3 F=texture2D(uFr,wc*0.052).rgb, F2=vViewPosition.z<130.0?texture2D(uFr,wc*0.17+0.3).rgb:vec3(0.5,0.3,0.5); float ck=(1.0-smoothstep(0.01,0.06,F.r))*smoothstep(0.30,0.55,F2.b+0.25*F.g), c2=(1.0-smoothstep(0.02,0.09,F2.r))*step(0.52,F.b), eg=smoothstep(0.05,0.10,F.r)*(1.0-smoothstep(0.12,0.24,F.r));
+      if(uFine>0.5&&cfar>0.0){ vec3 F=texture2D(uFr,wc*0.052).rgb, F2=vViewPosition.z<130.0?texture2D(uFr,wc*0.17+0.3).rgb:vec3(0.5,0.3,0.5); float ck=(1.0-smoothstep(0.01,0.06,F.r))*smoothstep(0.30,0.55,F2.b+0.25*F.g), c2=(1.0-smoothstep(0.02,0.09,F2.r))*step(0.52,F.b), eg=smoothstep(0.05,0.10,F.r)*(1.0-smoothstep(0.12,0.24,F.r));
         diffuseColor.rgb*=1.0+cfar*(0.20*(F.b-0.5)-0.24*ck*(1.0-up)-0.12*c2*(1.0-up)+0.09*eg); }
       if(vPolyW.y<1.6) diffuseColor.rgb*=mix(vec3(0.46,0.52,0.56),vec3(1.0),smoothstep(0.5,1.6,vPolyW.y+0.5*sin(vPolyW.x*0.7+vPolyW.z*0.6))); }`;
 // the foot of an island: a line of surf that breathes, with gaps in it, thicker the further off (so it never falls between two pixels).
 // And the wave of light
 const POLY_SURF = `
   // the wind goes over the grass in long pale waves, and by day the light off the water plays on the foot of the rocks
-  if(vViewPosition.z<300.0){ float nf=smoothstep(300.0,180.0,vViewPosition.z);
+  if(uFine>0.5&&vViewPosition.z<300.0){ float nf=smoothstep(300.0,180.0,vViewPosition.z);
     if(polyN.y>0.55){ float gr=smoothstep(0.02,0.09,outgoingLight.g-max(outgoingLight.r,outgoingLight.b)); if(gr>0.0){ float wa=dot(vPolyW.xz,uPw.xy), wb=dot(vPolyW.xz,vec2(-uPw.y,uPw.x)); float gw=sin(wa*0.30-uPt*1.7+1.9*sin(wb*0.17+uPt*0.2)); outgoingLight*=1.0+vec3(0.20,0.17,0.06)*smoothstep(0.35,0.95,gw)*gr*nf*uPw.z; } }
     else if(vPolyW.y<9.0&&uPw.w>0.01){ float wu=vPolyW.x*polyN.z-vPolyW.z*polyN.x, yy=vPolyW.y; float wl=sin(wu*0.62+uPt*0.9+1.4*sin(yy*0.9-uPt*0.7))*sin(wu*0.37-uPt*0.6+yy*0.8); outgoingLight*=1.0+vec3(0.30,0.36,0.30)*smoothstep(0.25,0.8,wl)*(1.0-yy/9.0)*nf*uPw.w; } }
   if(vPolyW.y<6.0){ float fd=vViewPosition.z, sa=sin(vPolyW.x*0.31+vPolyW.z*0.23)+sin(vPolyW.z*0.47-vPolyW.x*0.19+uPt*0.5); float top=(0.30+0.0052*min(fd,700.0))*(0.62+0.26*sa+0.22*sin(uPt*0.9+vPolyW.x*0.08+vPolyW.z*0.11));
@@ -60,6 +60,7 @@ const POLYU = {
   uShW: { value: new THREE.Vector4() }, // the sun's shadows on an island (islands/shade.js): how much each of the four times of day counts
   uShK: { value: 0 },
   uFr: { value: null },
+  uFine: { value: 1 }, // (as in the sea: 0 leaves out the cracks in the rock, the wind over the grass, the light on the cliffs)
   uGo: { value: 0 },
   uSuD: { value: new THREE.Vector3(0, 1, 0) },
   uSi: { value: new THREE.Vector4(0.6, 0.7, 0.8, 0) },
@@ -78,7 +79,7 @@ function polyPatch(sh, cut, rock) {
       '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
+    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
     .replace('#include <opaque_fragment>', `
   ${cut ? 'outgoingLight*=mix(vec3(1.0),vec3(0.56,0.61,0.82),smoothstep(0.12,0.72,vShd)*uShK);' : ''}
   if(uGo>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(vec3(0.66,0.58,1.02),vec3(1.55,1.02,0.55),gl),uGo); }${cut ? POLY_SURF : ''}

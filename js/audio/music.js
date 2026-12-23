@@ -19,127 +19,66 @@ const MU = {
     return D.look.music === undefined ? 0.55 : D.look.music;
   }
 };
-// each sea: a root note (MIDI), a scale, a chord walk, its tempo, and how its instruments sound
+// each sea: a root note (MIDI), a scale, two walks of four chords (A and B, taken in turns), its tempo, and its instruments:
+//  pads: the bed, the colour that comes and goes over it, and what drifts high above; pluck: what plays the slow broken chords;
+//  kit: its light hand percussion, sixteen steps to the four beats (X full, x soft, o a ghost that only sometimes sounds).
+//  A chord is written from its bass note up; the notes are then laid out so that every voice moves as little as it can.
 const SEAMUS = {
   king: {
-    root: 50,
-    scale: [0, 2, 4, 7, 9, 11, 14],
-    chords: [
-      [0, 4, 7, 11],
-      [5, 9, 12, 16],
-      [9, 12, 16, 19],
-      [7, 11, 14, 17]
-    ],
-    bpm: 66,
-    pad: 'warm',
-    lead: 'flute',
-    bell: 0.25,
-    choir: 0
+    root: 50, scale: [0, 2, 4, 7, 9, 11, 14], bpm: 66, pad: 'warm', pads: ['warm', 'choir', 'air'], lead: 'flute', pluck: ['handpan', 'kalimba'], bell: 0.2, choir: 0,
+    chords: [[0, 4, 7, 14], [5, 9, 12, 16], [9, 12, 16, 23], [7, 12, 14, 21]],
+    chordsB: [[2, 5, 9, 16], [4, 7, 12, 14], [5, 9, 12, 19], [10, 14, 17, 21]],
+    kit: { udu: 'X.....x...o.....', uduhi: '....o......x..o.', shaker: 'o.x.o.x.o.x.o.xo', tabla: '...o......x....o' }
   },
   witch: {
-    root: 50,
-    scale: [0, 2, 3, 7, 9, 10, 14],
-    chords: [
-      [0, 3, 7, 10],
-      [-2, 2, 5, 9],
-      [3, 7, 10, 14],
-      [5, 9, 12, 15]
-    ],
-    bpm: 58,
-    pad: 'reed',
-    lead: 'whistle',
-    bell: 0.1,
-    choir: 0.2
+    root: 50, scale: [0, 2, 3, 7, 9, 10, 14], bpm: 58, pad: 'reed', pads: ['reed', 'warm', 'air'], lead: 'whistle', pluck: ['kalimba', 'handpan'], bell: 0.1, choir: 0.2,
+    chords: [[0, 7, 10, 15], [5, 9, 12, 19], [10, 14, 17, 21], [3, 7, 10, 14]],
+    chordsB: [[8, 12, 15, 19], [10, 14, 17, 24], [0, 7, 14, 15], [7, 10, 14, 17]],
+    kit: { frame: 'X.......x.....o.', framehi: '......x.....o...', seeds: 'x...o...x...o.o.', log: '...o.....x......' }
   },
   drown: {
-    root: 45,
-    scale: [0, 2, 3, 5, 7, 8, 10],
-    chords: [
-      [0, 3, 7, 12],
-      [-4, 0, 3, 8],
-      [5, 8, 12, 15],
-      [-2, 2, 5, 10]
-    ],
-    bpm: 52,
-    pad: 'choir',
-    lead: 'bell',
-    bell: 0.6,
-    choir: 0.8
+    root: 45, scale: [0, 2, 3, 5, 7, 8, 10], bpm: 52, pad: 'choir', pads: ['choir', 'glass', 'air'], lead: 'bell', pluck: ['gong', 'handpan'], bell: 0.4, choir: 0.8,
+    chords: [[0, 7, 14, 15], [8, 12, 15, 19], [3, 7, 10, 14], [10, 14, 17, 19]],
+    chordsB: [[5, 8, 12, 19], [8, 12, 15, 22], [0, 3, 7, 14], [7, 10, 14, 17]],
+    kit: { udu: 'x.........o.....', deep: 'X...............', brush: '....x.......x...', uduhi: '.......o......o.' }
   },
   murk: {
-    root: 43,
-    scale: [0, 1, 3, 5, 7, 8, 10],
-    chords: [
-      [0, 3, 7],
-      [1, 5, 8],
-      [-2, 1, 5],
-      [0, 3, 8]
-    ],
-    bpm: 46,
-    pad: 'dark',
-    lead: 'horn',
-    bell: 0.05,
-    choir: 0.3
+    root: 43, scale: [0, 1, 3, 5, 7, 8, 10], bpm: 46, pad: 'dark', pads: ['dark', 'warm', 'air'], lead: 'horn', pluck: ['handpan', 'gong'], bell: 0.05, choir: 0.3,
+    chords: [[0, 7, 10, 15], [8, 12, 15, 19], [1, 5, 8, 12], [0, 3, 7, 14]],
+    chordsB: [[5, 8, 12, 15], [3, 7, 10, 14], [1, 5, 8, 15], [0, 7, 12, 15]],
+    kit: { log: 'x.....o...x.....', frame: 'X...............', seeds: '........x.......' }
   },
   ember: {
-    root: 41,
-    scale: [0, 1, 4, 5, 7, 8, 10],
-    chords: [
-      [0, 4, 7, 10],
-      [1, 5, 8, 13],
-      [-2, 1, 5, 8],
-      [0, 4, 7, 13]
-    ],
-    bpm: 74,
-    pad: 'brass',
-    lead: 'horn',
-    bell: 0.15,
-    choir: 0
+    root: 41, scale: [0, 1, 4, 5, 7, 8, 10], bpm: 74, pad: 'amber', pads: ['amber', 'reed', 'air'], lead: 'horn', pluck: ['kalimba', 'handpan'], bell: 0.12, choir: 0,
+    chords: [[0, 4, 7, 12], [1, 5, 8, 12], [10, 13, 17, 20], [0, 4, 7, 14]],
+    chordsB: [[5, 8, 12, 15], [1, 5, 8, 15], [3, 7, 10, 13], [0, 4, 7, 10]],
+    kit: { frame: 'X.....x...X.....', framehi: '...x....o..x..o.', tabla: '..o..x..x....x.o', ankle: 'x...x...x...x...' }
   },
   sleep: {
-    root: 53,
-    scale: [0, 2, 4, 7, 9, 11, 14],
-    chords: [
-      [0, 4, 7, 11, 14],
-      [5, 9, 12, 16],
-      [-3, 0, 4, 7, 11],
-      [2, 5, 9, 12]
-    ],
-    bpm: 44,
-    pad: 'glass',
-    lead: 'bell',
-    bell: 0.7,
-    choir: 0.15
+    root: 53, scale: [0, 2, 4, 7, 9, 11, 14], bpm: 44, pad: 'glass', pads: ['glass', 'warm', 'choir'], lead: 'bell', pluck: ['kalimba', 'gong'], bell: 0.5, choir: 0.15,
+    chords: [[0, 7, 11, 16], [5, 9, 12, 16], [9, 12, 16, 19], [2, 5, 9, 16]],
+    chordsB: [[4, 7, 11, 14], [5, 9, 14, 16], [0, 4, 7, 14], [7, 12, 14, 21]],
+    kit: { udu: 'x...............', uduhi: '......o.....x...', brush: '....o.......o...' }
   },
   frost: {
-    root: 55,
-    scale: [0, 2, 4, 6, 7, 9, 11],
-    chords: [
-      [0, 4, 7, 11],
-      [2, 6, 9, 14],
-      [-1, 2, 6, 9],
-      [4, 7, 11, 14]
-    ],
-    bpm: 50,
-    pad: 'glass',
-    lead: 'bell',
-    bell: 0.8,
-    choir: 0.1
+    root: 55, scale: [0, 2, 4, 6, 7, 9, 11], bpm: 50, pad: 'glass', pads: ['glass', 'choir', 'air'], lead: 'bell', pluck: ['gong', 'kalimba'], bell: 0.55, choir: 0.1,
+    chords: [[0, 7, 11, 14], [2, 6, 9, 16], [-3, 4, 7, 12], [4, 7, 11, 18]],
+    chordsB: [[-7, 0, 4, 9], [0, 4, 7, 14], [2, 6, 9, 14], [-5, 2, 7, 11]],
+    kit: { deep: 'X...............', ankle: '....x.......o...', brush: '..o...x...o...x.', log: '..........o.....' }
   },
   mael: {
-    root: 40,
-    scale: [0, 1, 3, 6, 7, 8, 11],
-    chords: [
-      [0, 1, 6, 7],
-      [1, 3, 8, 11],
-      [-1, 3, 6, 8]
-    ],
-    bpm: 80,
-    pad: 'dark',
-    lead: 'horn',
-    bell: 0.2,
-    choir: 0.6
+    root: 40, scale: [0, 1, 3, 6, 7, 8, 11], bpm: 80, pad: 'dark', pads: ['dark', 'choir', 'strings'], lead: 'horn', pluck: ['gong', 'handpan'], bell: 0.2, choir: 0.6,
+    chords: [[0, 1, 6, 7], [1, 3, 8, 11], [-1, 3, 6, 8]],
+    chordsB: [[0, 3, 7, 11], [8, 12, 15, 18], [-1, 3, 6, 8]],
+    kit: { deep: 'X.....x...X.....', frame: '...x..x....x..o.', log: 'o.o.o.o.o.o.o.o.' }
   }
+};
+// how the score breathes: each part lasts four chords (about a minute), and what it lets sound grows and thins out again
+const PARTS = {
+  drift: { perc: 0, pluck: 0.12, tune: 0.2, colour: 0.75, next: ['glow', 'glow', 'sway'] }, // pads and air
+  glow: { perc: 0.18, pluck: 0.55, tune: 0.45, colour: 0.5, next: ['sway', 'sway', 'bloom'] }, // the plucks join, a drum now and then
+  sway: { perc: 0.62, pluck: 0.7, tune: 0.4, colour: 0.45, next: ['bloom', 'glow', 'drift'] }, // the hands find a rhythm
+  bloom: { perc: 0.8, pluck: 0.8, tune: 0.95, colour: 1, next: ['glow', 'drift', 'drift'] } // everything open, and the tune
 };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function musicInit() {
@@ -186,6 +125,49 @@ function musicInit() {
   N.heavy = C.createGain();
   N.heavy.gain.value = 0;
   N.heavy.connect(N.tone);
+  // three beds of pads, each behind its own slowly opening and closing filter, and an echo for what is plucked
+  N.lay = [0, 1, 2].map(k => {
+    const f = C.createBiquadFilter(),
+      g = C.createGain();
+    f.type = 'lowpass';
+    f.frequency.value = 1500;
+    f.Q.value = 0.4;
+    g.gain.value = k ? 0.4 : 1;
+    f.connect(g);
+    g.connect(N.calm);
+    return { f, g };
+  });
+  N.pluck = C.createGain();
+  N.pluck.connect(N.calm);
+  N.perc = C.createGain();
+  N.perc.connect(N.calm);
+  {
+    const a = C.createDelay(1.5),
+      b = C.createDelay(1.5),
+      f = C.createBiquadFilter(),
+      fb = C.createGain(),
+      pa = C.createStereoPanner(),
+      pb = C.createStereoPanner(),
+      send = C.createGain();
+    a.delayTime.value = b.delayTime.value = 0.6;
+    f.type = 'lowpass';
+    f.frequency.value = 1900;
+    fb.gain.value = 0.42;
+    pa.pan.value = -0.6;
+    pb.pan.value = 0.6;
+    send.gain.value = 0.34;
+    send.connect(f);
+    f.connect(a);
+    a.connect(pa);
+    a.connect(b);
+    b.connect(pb);
+    b.connect(fb);
+    fb.connect(f);
+    pa.connect(N.calm);
+    pb.connect(N.calm);
+    N.pluck.connect(send);
+    N.echo = { a, b, send };
+  }
   // a sustained low drone under the heavy layer, with a slow tremolo
   N.drone = [];
   for (let k = 0; k < 2; k++) {
@@ -215,6 +197,15 @@ function musicInit() {
 function mNote(kind, midi, t, dur, vel, dest) {
   const C = AU.C,
     N = MU.nodes;
+  // (the made instruments of music-tones.js; the live tones below are only for the first seconds, until those are ready)
+  const wk = kind === 'pad' ? 'warm' : kind === 'brass' ? 'amber' : kind;
+  if (PADK[wk]) {
+    if (padPlay(wk, midi, t, dur, vel * 2.1, dest || N.calm, Math.min(dur * 0.4, 3.2), 3.4)) return [];
+    if (kind === 'amber') kind = 'brass';
+    if (kind === 'air') return [];
+  }
+  if (ONEK[kind]) return onePlay(kind, midi, t, vel, dest || N.pluck, (Math.random() - 0.5) * 0.8), [];
+  if (kind === 'drum' && onePlay(midi < 24 ? 'deep' : 'frame', 0, t, vel * 0.9, dest || N.heavy, 0, midi < 24 ? 1 : 1 + (midi - 24) * 0.05)) return [];
   const f = mtof(midi),
     g = C.createGain();
   g.gain.value = 0;
@@ -319,7 +310,7 @@ function mNote(kind, midi, t, dur, vel, dest) {
     bp.frequency.value = f * 2;
     bp.Q.value = 8;
     const ng = C.createGain();
-    ng.gain.value = kind === 'whistle' ? 0.5 : 0.25;
+    ng.gain.value = kind === 'whistle' ? 0.4 : 0.22;
     n.connect(bp);
     bp.connect(ng);
     ng.connect(g);
@@ -459,6 +450,36 @@ function musicModeNow(I) {
   if (!B.anchor && B.speed > 4.2 && B.grv > 0.4) return 'sail';
   return 'calm';
 }
+// (how loud and where each drum sits)
+const KITV = { udu: 0.2, uduhi: 0.055, frame: 0.17, framehi: 0.05, tabla: 0.055, log: 0.075, deep: 0.17, shaker: 0.042, seeds: 0.045, brush: 0.055, ankle: 0.022 },
+  KITP = { udu: -0.1, uduhi: 0.3, frame: 0.05, framehi: -0.35, tabla: 0.4, log: -0.4, deep: 0, shaker: 0.5, seeds: -0.5, brush: 0.35, ankle: -0.45 };
+const jit = () => Math.random() * 0.016,
+  pickOne = a => a[Math.floor(Math.random() * a.length)];
+MU.part = 'glow';
+// lay a chord out for the pads: the bass low, and four voices between about C3 and G4 that each go to the nearest free note
+function voiceLead(c, R, low) {
+  const lo = 53 + (low || 0), hi = lo + 21, old = MU.up || [57, 62, 66, 69];
+  let bass = R + c[0];
+  while (bass > 47) bass -= 12;
+  while (bass < 36) bass += 12;
+  const up = [], pcs = c.slice(1).concat(c[0]).map(x => (((R + x) % 12) + 12) % 12);
+  pcs.forEach((pc, i) => {
+    let best = null, bd = 1e9;
+    for (let m = lo; m <= hi; m++) {
+      if (m % 12 !== pc || up.includes(m)) continue;
+      const near = Math.min(...old.map(o => Math.abs(o - m))), rub = up.some(u => Math.abs(u - m) === 1) ? 6 : up.some(u => Math.abs(u - m) === 2) ? 2 : 0, d = near + rub + Math.abs(m - (lo + 10)) * 0.12;
+      if (d < bd) { bd = d; best = m; }
+    }
+    if (best !== null) up.push(best);
+  });
+  up.sort((a, b) => a - b);
+  MU.up = up;
+  return { bass, up };
+}
+// a pad from the made recordings, or (in the first seconds) from the live tones
+function padOr(kind, midi, t, dur, vel, dest) {
+  if (!padPlay(kind, midi, t, dur, vel, dest, 4.2, 4.2)) mNote(kind === 'air' ? 'glass' : kind, midi, t, dur, vel * 0.4, dest);
+}
 function musicTick() {
   if (!AU.C || !MU.on) return;
   musicInit();
@@ -483,23 +504,35 @@ function musicTick() {
   const mode = MU.mode,
     race = mode === 'race',
     harb = mode === 'harbour';
-  // quiet spells: after a few minutes of music in easy sailing, a minute or so of just the sea
+  // quiet spells: after some minutes of music in easy sailing, a while of almost only the sea, with one far, soft chord under it
   if (mode === 'calm' || mode === 'sail') {
     if (MU.restT > 0) MU.restT -= dt;
     else {
       MU.playT += dt;
-      if (MU.playT > 150 + Math.random() * 60 && MU.lift < 0.3) {
+      if (MU.playT > 260 + Math.random() * 60 && MU.lift < 0.3 && MU.part === 'drift') {
         MU.playT = 0;
-        MU.restT = 40 + Math.random() * 30;
+        MU.restT = 30 + Math.random() * 25;
       }
     }
   } else MU.restT = 0;
   const rest = MU.restT > 0 ? 1 : 0;
-  N.out.gain.setTargetAtTime(MU.vol * (rest ? 0.25 : 1), now, rest ? 4 : 1.2);
-  N.calm.gain.setTargetAtTime((1 - 0.65 * I) * (race ? 0.75 : 1), now, 1.5);
+  N.out.gain.setTargetAtTime(MU.vol * (rest ? 0.5 : 1), now, rest ? 5 : 2);
+  N.calm.gain.setTargetAtTime((1 - 0.6 * I) * (race ? 0.75 : 1), now, 1.5);
   N.heavy.gain.setTargetAtTime(race ? 0.85 : Math.min(1, I * 1.4), now, 1.5);
-  N.tone.frequency.setTargetAtTime(lerp(6500, 1200, MU.dark) * (1 + MU.lift * 0.4) * (harb ? 0.8 : 1), now, 2);
+  N.tone.frequency.setTargetAtTime(lerp(7500, 2100, MU.dark) * (1 + MU.lift * 0.4) * (harb ? 0.8 : 1), now, 2);
   N.tremG.gain.setTargetAtTime(I * 0.6, now, 1);
+  // the beds breathe, each at its own pace: brighter and darker, nearer and further, never twice the same
+  {
+    const P = PARTS[MU.part] || PARTS.glow,
+      w = (a, b, p) => 0.5 + 0.5 * Math.sin(now / a + p) * Math.cos(now / b + p * 2),
+      open = (1 - 0.45 * MU.dark) * (1 - 0.35 * I) * (1 + 0.35 * MU.lift);
+    N.lay[0].f.frequency.setTargetAtTime((1100 + 2300 * w(17, 29, 0)) * open, now, 1.5);
+    N.lay[1].f.frequency.setTargetAtTime((900 + 3300 * w(23, 13, 1.7)) * open, now, 1.5);
+    N.lay[2].f.frequency.setTargetAtTime((1800 + 5200 * w(31, 19, 3.1)) * open, now, 1.5);
+    N.lay[0].g.gain.setTargetAtTime(0.8 + 0.2 * w(37, 21, 0.6), now, 2);
+    N.lay[1].g.gain.setTargetAtTime(P.colour * (0.25 + 0.75 * w(27, 43, 2.2)), now, 3);
+    N.lay[2].g.gain.setTargetAtTime((rest ? 0.8 : 0.3 + 0.5 * w(41, 33, 4)) * (1 - 0.5 * I), now, 3);
+  }
   // which sea we are in, and its voice; a new sea plays its theme once, in full
   const sea = typeof seaAt === 'function' ? seaAt(B.x, B.z) : 'king';
   if (sea !== MU.sea) {
@@ -508,11 +541,21 @@ function musicTick() {
     MU.themeDue = !MU.heard[sea];
     MU.heard[sea] = 1;
     MU.restT = 0;
+    MU.kitFor = null;
+    MU.step = 0; // (its first chord comes at once, and the chord of the sea behind you sinks away)
+    MU.walkB = false;
+    padsHush(now, 1.6);
   }
   const M = SEAMUS[MU.sea] || SEAMUS.king,
     TH = THEMES[MU.sea] || THEMES.king,
     energy = race ? 1 : clamp(smooth(3.5, 8, B.speed) * (0.5 + 0.5 * B.grv) * (B.anchor ? 0 : 1), 0, 1),
     beat = 60 / (M.bpm * (1 + 0.35 * I + (race ? 0.45 : 0.12 * energy)) * (harb ? 0.85 : 1));
+  if (MU.kitFor !== MU.sea) {
+    MU.kitFor = MU.sea;
+    tonesWant([...M.pads, 'warm', 'strings'], [...M.pluck, ...Object.keys(M.kit), 'rain', 'deep', 'frame']);
+    N.echo.a.delayTime.setTargetAtTime(Math.min(1.4, (60 / M.bpm) * 0.75), now, 0.5);
+    N.echo.b.delayTime.setTargetAtTime(Math.min(1.4, 60 / M.bpm), now, 0.5);
+  }
   N.drone.forEach((d, k) => {
     d.o.frequency.setTargetAtTime(mtof(M.root - 12 + (k ? 7 : 0)), now, 1);
     d.g.gain.setTargetAtTime(0.035 * I + 0.012 * MU.dark + (race ? 0.015 : 0), now, 2);
@@ -524,23 +567,42 @@ function musicTick() {
       s = MU.step++,
       bar = Math.floor(s / 8),
       inBar = s % 8,
-      ch = M.chords[MU.chord % M.chords.length],
-      R = M.root + (MU.dark > 0.6 && MU.sea === 'king' ? -2 : 0);
-    // every two bars the chord moves on; pads hold it (lower at night, softer in harbour, gone in a quiet spell)
+      R = M.root;
+    let ch = MU.chNow || M.chords[0];
+    // every two bars the chord moves on; after four chords the score moves to its next part, and to the other walk
     if (s % 16 === 0) {
-      if (s > 0) MU.chord = (MU.chord + 1 + (Math.random() < 0.25 ? 1 : 0)) % M.chords.length;
-      const c2 = M.chords[MU.chord % M.chords.length];
+      if (s > 0) MU.chord++;
+      const walk = MU.walkB ? M.chordsB : M.chords;
+      if (s === 0 || MU.chord >= walk.length) {
+        if (s > 0) {
+          MU.chord = 0;
+          MU.part = pickOne((PARTS[MU.part] || PARTS.glow).next);
+          MU.walkB = !MU.walkB && Math.random() < 0.75;
+        }
+        if (MU.part === 'bloom' || MU.part === 'drift') onePlay('rain', 0, t + beat * (2 + Math.random() * 6), 0.075 * (1 - I), N.perc, Math.random() - 0.5);
+      }
+      const c2 = (MU.walkB ? M.chordsB : M.chords)[MU.chord % (MU.walkB ? M.chordsB : M.chords).length],
+        V = voiceLead(c2, R, MU.dark > 0.6 ? -5 : 0),
+        len = beat * 15,
+        k = (1 - 0.3 * I) * (harb ? 0.85 : 1);
+      ch = MU.chNow = c2;
       if (!rest) {
-        for (const iv of c2)
-          mPlay(M.pad, R + iv - (MU.dark > 0.5 ? 12 : 0), t, beat * 15.5, 0.028 * (1 - 0.3 * I) * (harb ? 0.8 : 1), N.calm, true);
-        mPlay('pad', R - 12 + c2[0], t, beat * 15.5, 0.03, N.calm, true);
+        // the bed: the low note and four voices above; then the colour, thinner; then two notes floating high up
+        padOr(M.pads[0], V.bass, t, len, 0.074 * k, N.lay[0].f);
+        V.up.forEach((m, q) => padOr(M.pads[0], m, t + q * 0.35, len, (0.066 - q * 0.004) * k, N.lay[0].f));
+        for (const q of [1, 3]) if (V.up[q]) padOr(M.pads[1], V.up[q] + (q === 3 && Math.random() < 0.4 ? 12 : 0), t + 1.5 + q * 0.8, len - 1, 0.062 * k, N.lay[1].f);
+        padOr(M.pads[2], V.up[V.up.length - 1] + 12, t + 3, len - 2, 0.05 * k, N.lay[2].f);
+        if (Math.random() < 0.6) padOr(M.pads[2], V.up[1] + 12, t + beat * 8, beat * 9, 0.042 * k, N.lay[2].f);
+      } else {
+        padOr(M.pads[0], V.bass, t, len, 0.07, N.lay[0].f);
+        padOr(M.pads[2], V.up[2] + 12, t + 2, len, 0.075, N.lay[2].f);
       }
       if (I > 0.25 || race)
-        for (const iv of [c2[0], c2[1], c2[0] + 12]) mPlay('strings', R - 12 + iv, t, beat * 15.5, 0.018 + 0.035 * Math.max(I, race ? 0.5 : 0), N.heavy, true);
-      if (MU.lift > 0.3) for (const iv of c2) mPlay('glass', R + 12 + iv, t, beat * 12, 0.02 * MU.lift, N.calm);
+        for (const m of [V.bass + 12, V.up[0], V.bass + 19]) mPlay('strings', m, t, beat * 15.5, 0.018 + 0.035 * Math.max(I, race ? 0.5 : 0), N.heavy, true);
+      if (MU.lift > 0.3) for (const m of V.up) mPlay('glass', m + 12, t, beat * 12, 0.02 * MU.lift, N.calm);
     }
     // the theme: in full when you sail into a sea for the first time; otherwise now and then, in calm and good sailing
-    const themeTime = inBar === 0 && bar % 8 === 4 && (mode === 'calm' || mode === 'sail' || harb) && !rest && Math.random() < 0.6;
+    const themeTime = inBar === 0 && bar % 8 === 4 && (mode === 'calm' || mode === 'sail' || harb) && !rest && Math.random() < (PARTS[MU.part] || PARTS.glow).tune;
     if ((MU.themeDue && inBar === 0) || themeTime) {
       const full = MU.themeDue;
       MU.themeDue = false;
@@ -560,23 +622,42 @@ function musicTick() {
         mPlay(M.lead, R + 12 + M.scale[deg], t + q * beat * 1.5, beat * (q === 0 ? 2 : 1), M.lead === 'bell' ? 0.04 : 0.035, N.calm);
       }
     }
-    // the harp: slow and free in calm; in good sailing it settles into a rhythm that follows your speed
+    // the plucks: slow and free in calm, with an echo; in good sailing they settle into a rolling figure that follows your speed
+    const P = PARTS[MU.part] || PARTS.glow,
+      U = MU.up && MU.up.length ? MU.up : [R + 12, R + 16, R + 19],
+      pk = M.pluck[bar % 4 === 3 ? 1 : 0];
     if (!rest) {
       if (energy > 0.35 || race) {
-        const pat = [0, 1, 2, 1, 3, 1, 2, 1],
-          iv = ch[pat[inBar] % ch.length] + (inBar === 4 ? 12 : 0);
-        if (inBar % 2 === 0 || energy > 0.7 || race)
-          mPlay('harp', R + 12 + iv, t, beat * 1.2, (0.035 + 0.04 * energy) * (inBar % 2 ? 0.6 : 1), N.calm);
-      } else {
-        const arpOn = (1 - I) * (1 - 0.6 * MU.dark) * (harb ? 0.6 : 1);
-        if (Math.random() < arpOn * (inBar % 2 === 0 ? 0.7 : 0.3)) {
-          const iv = ch[Math.floor(Math.random() * ch.length)] + (Math.random() < 0.4 ? 12 : 0);
-          mPlay(M.pad === 'glass' || M.lead === 'bell' ? 'bell' : 'harp', R + 12 + iv, t, beat * 2, (M.lead === 'bell' ? 0.045 : 0.07) * (0.6 + 0.4 * Math.random()), N.calm);
+        const fig = [0, 2, 1, 3, 2, 1, 3, 2];
+        for (const h of [0, 2]) {
+          const q = inBar * 2 + h / 2;
+          if (h && energy < 0.6 && !race && Math.random() < 0.6) continue;
+          onePlay(pk, U[fig[q % 8] % U.length] + (q % 8 === 3 ? 12 : 0), t + (h * beat) / 4 + jit(), (0.1 + 0.07 * energy) * (h ? 0.55 : q % 4 ? 0.8 : 1), N.pluck, 0.5 * Math.sin(s * 0.9 + h));
         }
+      } else if (Math.random() < P.pluck * (1 - 0.7 * I) * (1 - 0.35 * MU.dark) * (inBar % 2 ? 0.55 : 1)) {
+        const m = U[Math.floor(Math.random() * U.length)] + (Math.random() < 0.3 ? 12 : 0),
+          late = Math.random() < 0.4 ? beat * 0.5 : 0;
+        onePlay(pk, m, t + late + jit(), 0.13 * (0.55 + 0.45 * Math.random()), N.pluck, Math.random() * 1.2 - 0.6);
+        // (sometimes a second note answers it, a step or two away)
+        if (Math.random() < 0.35) onePlay(pk, U[Math.floor(Math.random() * U.length)], t + late + beat * 0.75 + jit(), 0.075, N.pluck, Math.random() * 1.2 - 0.6);
       }
     }
     if (M.bell > 0 && Math.random() < M.bell * (rest ? 0.03 : 0.05))
-      mPlay('bell', R + 24 + M.scale[Math.floor(Math.random() * M.scale.length)], t, beat * 4, 0.03, N.calm);
+      mPlay('bell', R + 24 + M.scale[Math.floor(Math.random() * M.scale.length)], t, beat * 4, 0.022, N.calm);
+    // the hands: clay, skin, wood and seeds, quiet and a little loose. They come and go with the part, wake up when the boat runs,
+    // hush at night and in harbour, and leave the big moments to the big drums
+    MU.pk = (MU.pk || 0) + ((rest || race ? 0 : clamp(P.perc + 0.45 * energy, 0, 1) * (1 - I) * (1 - 0.45 * MU.dark) * (harb ? 0.6 : 1)) - (MU.pk || 0)) * 0.12;
+    if (MU.pk > 0.06)
+      for (const d in M.kit) {
+        const L = M.kit[d], hi = d === 'shaker' || d === 'seeds' || d === 'ankle' || d === 'brush';
+        for (let q = 0; q < 4; q++) {
+          const c = L[(inBar % 4) * 4 + q];
+          if (c === '.') continue;
+          // (the first drum is always the low one; the others wait until there is room for them)
+          if (Math.random() > (c === 'X' ? 0.35 + MU.pk : c === 'x' ? MU.pk * 1.15 : MU.pk * 0.55)) continue;
+          onePlay(d, 0, t + (q * beat) / 4 + (q % 2 ? beat * 0.03 : 0) + jit(), KITV[d] * (0.45 + 0.55 * MU.pk) * (c === 'X' ? 1 : c === 'x' ? 0.72 : 0.42) * (0.8 + 0.4 * Math.random()), N.perc, KITP[d] + (hi ? 0.2 * Math.sin(s) : 0));
+        }
+      }
     // the race: a driving drum; the weather: drums like far thunder, building with it
     if (race) {
       if (inBar === 0 || inBar === 4) mPlay('drum', R - 24, t, 0.5, 0.32, N.heavy, true);

@@ -70,6 +70,10 @@ function precStart(secs) {
       const f = { gap, js, p: c.p };
       if (R.hz > 0.4) f.fast = 1;
       if (R.finger) f.fing = 1;
+      if (R.away) {
+        f.away = 1; // (something lay over the game, or it was put away: not the game's own hitch)
+        R.away = 0;
+      }
       const np = (inf.programs ? inf.programs.length : 0) - pr0,
         ng = inf.memory.geometries - g0,
         nt = inf.memory.textures - t0;
@@ -93,6 +97,9 @@ function precStart(secs) {
       if (a - R.t0 > R.secs * 1000) setTimeout(precStop, 0);
     }
   };
+  R.gone = () => (R.away = 1);
+  document.addEventListener('visibilitychange', R.gone);
+  addEventListener('blur', R.gone);
   R.touch = e => (R.finger = e.touches.length);
   for (const k of ['touchstart', 'touchend', 'touchcancel']) addEventListener(k, R.touch, { capture: true, passive: true });
   // long tasks outside the frames (the browser reports them when it can: Chrome on Android does)
@@ -179,6 +186,8 @@ function precStop() {
   renderer.render = W.render;
   frame = W.frame;
   for (const k of ['touchstart', 'touchend', 'touchcancel']) removeEventListener(k, R.touch, { capture: true });
+  document.removeEventListener('visibilitychange', R.gone);
+  removeEventListener('blur', R.gone);
   try {
     R.obs && R.obs.disconnect();
   } catch (e) {}
@@ -209,7 +218,8 @@ function precReport(R) {
   L.push(
     'device: ' + navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110) +
       ' | dpr ' + devicePixelRatio + ' | screen ' + innerWidth + 'x' + innerHeight +
-      ' | sharpness ' + (typeof DYN !== 'undefined' ? DYN.pr : '?') +
+      ' | quality ' + ((typeof SET !== 'undefined' && SET.quality) || '?') +
+      ' | sharpness ' + (typeof DYN !== 'undefined' ? DYN.pr : '?') + ' (lowest in this run ' + Math.min(...fr.map(f => f.pr || 9)) + ', most ' + Math.max(...fr.map(f => f.pr || 0)) + ')' +
       ' | cap ' + (typeof FCAP !== 'undefined' && FCAP.on ? (FCAP.hi ? '60 (active)' : '60 (screen too slow to need it)') : 'off') +
       ' | cores ' + (navigator.hardwareConcurrency || '?') + (navigator.deviceMemory ? ' | mem ' + navigator.deviceMemory + 'GB' : '')
   );
@@ -281,6 +291,7 @@ function precReport(R) {
       f.tex ? '+' + f.tex + ' tex' : '',
       f.menu ? 'menu' : '',
       f.dock ? 'docked' : '',
+      f.away ? 'THE GAME WAS NOT IN FRONT' : '',
       'v ' + (f.v || 0).toFixed(1),
       'pr ' + f.pr,
       f.calls + ' calls'
@@ -359,6 +370,7 @@ function findSlow() {
     G = precGpu(),
     cap = FCAP.on,
     pr0 = DYN.pr,
+    prT = Math.min(devicePixelRatio || 1, Math.max(1.5, pr0)), // (measured at 1.5 at least: at 1 nothing is a strain, and nothing shows)
     hid = [];
   const hide = f => scene.children.forEach(c => c.visible && f(c) && ((c.visible = false), hid.push(c)));
   let mode = null;
@@ -381,16 +393,16 @@ function findSlow() {
     ['no sea', { m: o => o === sea }],
     ['no sky', { m: o => o === sky }],
     ['everything again'],
-    ['only sea and sky', { m: o => o !== sea && o !== sky && !o.isLight }],
+    ['no clouds', { m: o => o === CLD.m }],
+    ['water without fine work', { sea: 1 }],
+    ['water and land without fine work', { sea: 1, land: 1 }],
     ['no islands', { m: o => o === worldG }],
-    ['no boat', { m: o => o === boat }],
     ['no buttons or text', { css: 'body>*:not(#gl):not(#fslow){visibility:hidden!important} body>*:not(#gl):not(#fslow) *{visibility:hidden!important}' }],
     ['everything again'],
     ['sharpness 1', { pr: 1 }],
     ['sharpness 1.5', { pr: 1.5 }],
     ['sharpness 2', { pr: 2 }],
     ['nothing drawn', { m: 'none' }],
-    ['no sound', { snd: true }],
     ['everything again']
   ];
   // (every piece twice, a minute apart: a slow spell of the phone's own then shows as two different numbers)
@@ -404,15 +416,18 @@ function findSlow() {
     was = [];
   FCAP.on = false;
   DYN.lock = true;
+  dynSet(prT);
   const undo = () => {
     mode = null;
     st.textContent = '';
-    if (DYN.pr !== pr0) dynSet(pr0);
+    if (DYN.pr !== prT) dynSet(prT);
     was.forEach(c => c.resume().catch(() => {}));
     was = [];
   };
   const end = () => {
     undo();
+    dynSet(pr0);
+    setApply();
     FCAP.on = cap;
     DYN.lock = false;
     renderer.render = realRender;
@@ -422,7 +437,7 @@ function findSlow() {
     const base = out.filter(r => r[0].startsWith('everything'));
     const L = [
       'OPEN SEAS · FIND THE SLOW PART · ' + ($('ver') ? $('ver').textContent.replace(/.*·\s*/, '') : '') + ' · ' + new Date().toISOString().slice(0, 16),
-      navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110) + ' | dpr ' + devicePixelRatio + ' | screen ' + innerWidth + 'x' + innerHeight + ' | sharpness ' + pr0 + ' | smooth edges ' + (NOAA ? 'off' : 'on') + ' | cap lifted',
+      navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110) + ' | dpr ' + devicePixelRatio + ' | screen ' + innerWidth + 'x' + innerHeight + ' | quality ' + SET.quality + ', sharpness was ' + pr0 + ', measured at ' + prT + ' | smooth edges ' + (NOAA ? 'off' : 'on') + ' | cap lifted',
       'sea ' + precSea() + ', speed ' + (B.speed || 0).toFixed(1) + ', storm ' + (WX.stS || 0).toFixed(2) + ', everything avg ' + (base.reduce((s, r) => s + r[1], 0) / base.length).toFixed(1) + ' ms',
       'part | avg ms | p90 | frames over 21 ms | screen refreshes at 120 Hz | graphics chip ms   (first round / second round)'
     ];
@@ -452,6 +467,8 @@ function findSlow() {
       const o = T[i][1] || {};
       mode = o.m || null;
       st.textContent = o.css || '';
+      SU.uFine.value = o.sea ? 0 : 1;
+      POLYU.uFine.value = o.land ? 0 : 1;
       if (o.pr) dynSet(Math.min(o.pr, devicePixelRatio || 1));
       if (o.snd) (was = precCtxs().filter(c => c.state === 'running')).forEach(c => c.suspend().catch(() => {}));
       pill.textContent = 'TEST ' + (i + 1) + '/' + T.length + ' · ' + T[i][0];

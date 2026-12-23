@@ -120,7 +120,7 @@ SEA_TICKS.push(dt => {
     want = Math.round(CLD.n * clamp(0.93 + cov * 2.2, 0.6, 1));
   U.uGrey.value = clamp(cov * 2.0 + 1.6 * st, 0, 1);
   U.uFade.value = clamp(smooth(0.35, 0.95, st) + 0.8 * (WX.loc.fog || 0) + smooth(620, 330, MC.fogDist || 900), 0, 1);
-  CLD.m.visible = U.uFade.value < 0.985;
+  CLD.m.visible = U.uFade.value < 0.985 && !CLD.off;
   const jump = CLD.px === undefined || Math.hypot(cx - CLD.px, cz - CLD.pz) > 500; // (a new place, a story picture: a new sky)
   CLD.px = cx;
   CLD.pz = cz;

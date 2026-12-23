@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.211**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.212**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -125,6 +125,10 @@ The words "in your own hand" are kept until the Ember Sea on purpose. Don't brin
 - **Performance:** see below.
 
 ## Performance
+**A56, v2.211, 87 s in the Kingdoms: 57.1 fps, 5.5% missed, but at sharpness 1** (Medium had given up its sharpness; on v2.195 it held 1.5 with 6.5%).
+Game code is fine (5.7 ms), building islands too (5 misses in 117 frames): what is short is the graphics chip. v2.212: the fine work in the water
+and on the land has a switch (`uFine`, off on Low), and *Find the slow part* measures clouds, fine water and fine land, at sharpness 1.5.
+
 Measured on the A56, v2.192, quality High: **49 fps on average, a quarter of the frames missed**; most of the time went
 to handing drawing commands to the graphics chip (6.5 ms of about 10.5 ms per frame). Since then:
 - layout questions per frame (while a mark is on screen) from about 3 to 0.6: `pinClampY`, `markPinClear` in `ui/hud-tidy.js`

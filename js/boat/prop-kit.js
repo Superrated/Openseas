@@ -51,14 +51,29 @@ function farBoat(K, o) {
   for (const m of o.masts) K.beam([[m[0], 0.6, m[1]], [m[0], m[2], m[1]]], [m[3] || 0.1, m[3] || 0.1], 4, PROP_C.dark, [0, 0, 1]);
 }
 // ---------- parts ----------
+// lighter ways to build, for what is seen from a deck away: rings with a lid only on top, a plain box, a chunk with its upright corners planed
+function kitForm(K, R, col, lid) {
+  K.skin(R, col, true);
+  if (lid === false) return;
+  const T = R[R.length - 1], c = typeof col === 'function' ? col(R.length - 2, 0) : col;
+  for (let k = 1; k < T.length - 1; k++) K.tri(T[0], T[k], T[k + 1], c);
+}
+const kitTurn = (K, P, n, x, y, z, c, lid) => kitForm(K, P.map(q => [...Array(n)].map((_, k) => [x + Math.sin((k / n) * TAU) * q[1], y + q[0], z + Math.cos((k / n) * TAU) * q[1]])), c, lid);
+const kitBox = (K, w, h, d, x, y, z, c) => kitForm(K, [-1, 1].map(b => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(q => [x + (q[0] * w) / 2, y + (b * h) / 2, z + (q[1] * d) / 2])), c);
+function kitChunk(K, w, h, d, x, y, z, c, t) {
+  const q = 0.24 * Math.min(w, d), P = [[-w / 2 + q, -d / 2], [w / 2 - q, -d / 2], [w / 2, -d / 2 + q], [w / 2, d / 2 - q], [w / 2 - q, d / 2], [-w / 2 + q, d / 2], [-w / 2, d / 2 - q], [-w / 2, -d / 2 + q]];
+  kitForm(K, [[-1, 1], [1, t || 0.86]].map(b => P.map(p => [x + p[0] * b[1], y + (b[0] * h) / 2, z + p[1] * b[1]])), c);
+}
+// an arm: three-sided, open at both ends (the shoulder and the hand close it)
+const kitArm = (K, P, c) => K.skin(P.map((p, i) => [...Array(3)].map((_, k) => { const a = (k / 3) * TAU + 0.5, r = i === 0 ? 0.13 : 0.105; return [p[0] + Math.cos(a) * r, p[1] + (i === 1 ? 0 : Math.sin(a) * r * 0.4), p[2] + Math.sin(a) * r]; })), c, true);
 function pBarrel(K, x, y, z, s, o) {
   o = o || {};
   placed(K, { x, y, z, s: s || 1, ry: o.ry, rx: o.lie ? Math.PI / 2 : 0 }, () => {
     const c = pHex(o.col || PROP_C.wood),
       c2 = pShade(c, 0.86);
-    K.skin([[-0.6, 0.4], [-0.32, 0.52], [0, 0.56], [0.32, 0.52], [0.6, 0.4]].map(q => [...Array(10)].map((_, k) => [Math.sin((k / 10) * TAU) * q[1], q[0], Math.cos((k / 10) * TAU) * q[1]])), (i, k) => (k % 2 ? c : c2));
-    for (const [h, r] of [[-0.42, 0.51], [0.36, 0.53]]) K.turned([[-0.05, r], [-0.04, r + 0.05], [0.04, r + 0.05], [0.05, r]], 10, 0, h, 0, PROP_C.iron);
-    K.turned([[0.5, 0.36], [0.56, 0.36]], 10, 0, 0.0, 0, PROP_C.woodL);
+    K.skin([[-0.6, 0.41], [0, 0.57], [0.6, 0.41]].map(q => [...Array(8)].map((_, k) => [Math.sin((k / 8) * TAU) * q[1], q[0], Math.cos((k / 8) * TAU) * q[1]])), (i, k) => (k % 2 ? c : c2));
+    for (const [h, r] of [[-0.42, 0.51], [0.36, 0.53]]) kitTurn(K, [[-0.07, r + 0.03], [0.07, r + 0.03]], 8, 0, h, 0, PROP_C.iron, false);
+    kitTurn(K, [[0.5, 0.36], [0.63, 0.35]], 8, 0, 0, 0, PROP_C.woodL);
   });
 }
 function pCrate(K, x, y, z, w, o) {
@@ -67,11 +82,11 @@ function pCrate(K, x, y, z, w, o) {
     const a = pHex(o.col || PROP_C.woodL),
       b = pShade(a, 0.78),
       h = o.h || 0.9;
-    for (let k = 0; k < 4; k++) K.block(0.9, h / 4 - 0.02, 0.9, 0, -h / 2 + (h / 4) * (k + 0.5), 0, k % 2 ? a : pShade(a, 0.93), 0, 0.02);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) K.block(0.17, h + 0.06, 0.17, sx * 0.43, 0, sz * 0.43, b, 0, 0.03);
+    for (let k = 0; k < 3; k++) kitForm(K, [-1, 1].map(q => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => [p[0] * 0.45, -h / 2 + (h / 3) * (k + 0.5 + q * 0.5), p[1] * 0.45])), k % 2 ? a : pShade(a, 0.9), k === 2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) kitBox(K, 0.17, h + 0.06, 0.17, sx * 0.43, 0, sz * 0.43, b);
     for (const sy of [-1, 1]) for (const s of [-1, 1]) {
-      K.block(0.8, 0.13, 0.12, 0, sy * (h / 2 - 0.05), s * 0.45, b, 0, 0.03);
-      K.block(0.12, 0.13, 0.8, s * 0.45, sy * (h / 2 - 0.05), 0, b, 0, 0.03);
+      kitBox(K, 0.8, 0.13, 0.12, 0, sy * (h / 2 - 0.05), s * 0.45, b);
+      kitBox(K, 0.12, 0.13, 0.8, s * 0.45, sy * (h / 2 - 0.05), 0, b);
     }
     if (o.strong) {
       for (const s of [-0.24, 0.24]) {
@@ -98,33 +113,33 @@ function pSailor(K, x, y, z, o) {
   placed(K, { x, y, z, ry: o.ry, s: o.s || 1 }, () => {
     const c = pHex(o.coat);
     for (const s of [-1, 1]) {
-      K.block(0.19, 0.18, 0.46, s * 0.14, 0.06, -0.2, o.trousers, 0, 0.04);
-      K.block(0.18, 0.34, 0.18, s * 0.14, -0.14, -0.38, o.trousers, 0, 0.04);
-      K.block(0.2, 0.13, 0.28, s * 0.14, -0.3, -0.42, PROP_C.dark, 0, 0.04);
+      kitBox(K, 0.19, 0.18, 0.46, s * 0.14, 0.06, -0.2, o.trousers);
+      kitBox(K, 0.18, 0.34, 0.18, s * 0.14, -0.14, -0.38, o.trousers);
+      kitBox(K, 0.21, 0.14, 0.29, s * 0.14, -0.3, -0.42, PROP_C.dark);
       const a = o.arm ? o.arm(s) : [s * 0.42, 0.3, -0.34];
-      K.beam([[s * 0.29, 0.55, 0], [s * 0.4, 0.38, -0.08], a], [0.09, 0.09], 6, c);
-      K.block(0.14, 0.14, 0.14, a[0], a[1], a[2] - 0.03, o.skin, 0, 0.04);
+      kitArm(K, [[s * 0.29, 0.55, 0], [s * 0.4, 0.38, -0.08], a], c);
+      kitBox(K, 0.14, 0.14, 0.14, a[0], a[1], a[2] - 0.03, o.skin);
     }
-    K.skin([[0, 0.24, 0.2], [0.28, 0.29, 0.23], [0.52, 0.27, 0.2], [0.66, 0.15, 0.13]].map(q => [[-1, -0.55], [-0.55, -1], [0.55, -1], [1, -0.55], [1, 0.55], [0.55, 1], [-0.55, 1], [-1, 0.55]].map(p => [p[0] * q[1], q[0], p[1] * q[2]])), c);
-    if (o.scarf) K.turned([[0.6, 0.19], [0.66, 0.2], [0.72, 0.15]], 8, 0, 0, 0, o.scarf);
-    K.block(0.38, 0.36, 0.36, 0, 0.88, -0.01, o.skin, 0, 0.09);
-    K.block(0.1, 0.09, 0.09, 0, 0.86, -0.21, pShade(o.skin, 0.92), 0, 0.03);
-    for (const s of [-1, 1]) K.block(0.045, 0.07, 0.03, s * 0.09, 0.92, -0.19, PROP_C.ink, 0, 0.005);
-    if (o.beard) K.block(0.36, 0.2, 0.2, 0, 0.75, -0.12, o.beard, 0, 0.06);
-    else K.block(0.4, 0.2, 0.2, 0, 0.94, 0.11, o.hair || '#5a3a24', 0, 0.05);
+    kitForm(K, [[0, 0.24, 0.2], [0.48, 0.29, 0.22], [0.67, 0.15, 0.13]].map(q => [[-1, -0.55], [-0.55, -1], [0.55, -1], [1, -0.55], [1, 0.55], [0.55, 1], [-0.55, 1], [-1, 0.55]].map(p => [p[0] * q[1], q[0], p[1] * q[2]])), c);
+    if (o.scarf) kitTurn(K, [[0.6, 0.21], [0.72, 0.17]], 6, 0, 0, 0, o.scarf);
+    kitChunk(K, 0.39, 0.38, 0.37, 0, 0.88, -0.01, o.skin, 0.92);
+    kitBox(K, 0.09, 0.09, 0.09, 0, 0.86, -0.21, pShade(o.skin, 0.92));
+    for (const s of [-1, 1]) K.quad([s * 0.09 - 0.025, 0.955, -0.198], [s * 0.09 + 0.025, 0.955, -0.198], [s * 0.09 + 0.025, 0.88, -0.198], [s * 0.09 - 0.025, 0.88, -0.198], PROP_C.ink);
+    if (o.beard) kitChunk(K, 0.38, 0.21, 0.21, 0, 0.75, -0.12, o.beard, 1);
+    else kitBox(K, 0.41, 0.22, 0.2, 0, 0.93, 0.11, o.hair || '#5a3a24');
     if (o.hat === 'straw') {
-      K.turned([[1.02, 0.44], [1.05, 0.44], [1.09, 0.24], [1.24, 0.17], [1.26, 0.02]], 9, 0, 0, 0, PROP_C.straw);
-      K.turned([[1.085, 0.25], [1.13, 0.235]], 9, 0, 0, 0, PROP_C.red);
+      kitTurn(K, [[1.02, 0.45], [1.08, 0.26], [1.25, 0.16]], 7, 0, 0, 0, PROP_C.straw);
+      kitTurn(K, [[1.075, 0.275], [1.13, 0.255]], 7, 0, 0, 0, PROP_C.red, false);
     } else if (o.hat === 'hood') K.skin([[0.62, 0.27], [0.86, 0.3], [1.06, 0.24], [1.2, 0.08]].map(q => [...Array(7)].map((_, k) => [Math.sin((k / 7) * TAU) * q[1], q[0], 0.05 + Math.cos((k / 7) * TAU) * q[1]])), c);
     else if (o.hat === 'scarf') {
-      K.turned([[0.98, 0.25], [1.06, 0.25], [1.15, 0.16], [1.18, 0.02]], 8, 0, 0, 0.0, o.hatC);
-      K.block(0.12, 0.2, 0.06, 0.16, 0.94, 0.23, o.hatC, 0.3, 0.02);
+      kitTurn(K, [[0.98, 0.26], [1.07, 0.26], [1.18, 0.1]], 6, 0, 0, 0, o.hatC);
+      kitBox(K, 0.12, 0.2, 0.06, 0.16, 0.94, 0.23, o.hatC);
     } else if (o.hat === 'cap') {
-      K.turned([[1.0, 0.23], [1.06, 0.29], [1.15, 0.28], [1.19, 0.05]], 8, 0, 0, 0, o.hatC);
-      K.block(0.34, 0.05, 0.16, 0, 1.02, -0.26, pShade(o.hatC, 0.7), 0, 0.015);
+      kitTurn(K, [[1.0, 0.25], [1.08, 0.3], [1.19, 0.2]], 6, 0, 0, 0, o.hatC);
+      kitBox(K, 0.34, 0.05, 0.16, 0, 1.02, -0.26, pShade(o.hatC, 0.7));
     } else if (o.hat === 'tricorn') {
-      K.turned([[1.0, 0.24], [1.18, 0.21], [1.2, 0.03]], 8, 0, 0, 0, o.hatC);
-      for (const q of [0, 1, 2]) placed(K, { ry: (q * TAU) / 3 + Math.PI }, () => K.block(0.5, 0.17, 0.05, 0, 1.08, 0.22, pShade(o.hatC, 1.2), 0, 0.02));
+      kitTurn(K, [[1.0, 0.24], [1.19, 0.2]], 8, 0, 0, 0, o.hatC);
+      for (const q of [0, 1, 2]) placed(K, { ry: (q * TAU) / 3 + Math.PI }, () => kitBox(K, 0.5, 0.17, 0.05, 0, 1.08, 0.22, pShade(o.hatC, 1.2)));
     }
   });
 }
@@ -557,7 +572,7 @@ function propMarket() {
       K.beam([[0, 0, 0], [0, 13.4, 0]], [0.2, 0.2], 4, C.dark);
       for (let k = 0; k < 6; k++) K.quad([0, 12.9 - k * 1.15, 0.1], [0, 12.1 - k * 1.15, 0.1], [0.1, 12.2 - k * 1.15, 2.1], [0.1, 12.8 - k * 1.15, 2.1], cols[k]);
     }),
-    260
+    170
   );
 }
 function propMarketNear() {
@@ -572,15 +587,15 @@ function propMarketNear() {
         shipSail(K, [-1.6, 3.45, -2.1], [-1.6, 3.45, 2.2], [1.7, 2.9, 2.2], [1.7, 2.9, -2.1], 3, 7, [0, -0.35, 0], (u, v) => (v % 2 ? c : C.cream));
         for (let v = 0; v < 7; v++) K.tri([1.7, 2.9, -2.1 + v * 0.614], [1.7, 2.9, -2.1 + (v + 1) * 0.614], [1.74, 2.5, -2.1 + (v + 0.5) * 0.614], v % 2 ? c : C.cream);
         // the stall
-        K.block(0.8, 0.75, 3.4, 0.75, 0.85, 0.05, C.woodL, 0, 0.05);
-        for (let q = 0; q < 6; q++) K.turned([[1.22, 0.1], [1.36, 0.22], [1.5, 0.18], [1.56, 0.03]], 6, 0.75 + (q % 2) * 0.2 - 0.1, 0, -1.3 + q * 0.52, [C.red, C.ochre, C.green, '#d9d0b8', '#7a4f86', '#e08a3a'][(q + i) % 6]);
+        kitBox(K, 0.8, 0.75, 3.4, 0.75, 0.85, 0.05, C.woodL);
+        for (let q = 0; q < 6; q++) kitTurn(K, [[1.22, 0.14], [1.38, 0.22], [1.54, 0.06]], 5, 0.75 + (q % 2) * 0.2 - 0.1, 0, -1.3 + q * 0.52, [C.red, C.ochre, C.green, '#d9d0b8', '#7a4f86', '#e08a3a'][(q + i) % 6]);
         pSailor(K, -0.35, 0.95, 0.1, { coat: cols[(i + 3) % 7], hat: ['straw', 'cap', 'scarf'][i % 3], hatC: cols[(i + 2) % 7], beard: i % 3 === 1 ? '#c9c0b0' : null, ry: -Math.PI / 2 });
         pBarrel(K, -0.6, 1.05, -2.5, 0.8);
         pCrate(K, 0.2, 0.9, 2.7, 0.8, { ry: 0.3 });
       });
       // the raft between, and a plank across to the middle
       placed(K, { x: Math.cos(a) * 6.7, z: Math.sin(a) * 6.7, ry: -a }, () => {
-        for (let q = -2; q <= 2; q++) K.beam([[-1.7, 0.02, q * 0.56], [1.7, 0.02, q * 0.56]], [0.27, 0.25], 6, q % 2 ? C.wood : C.woodM);
+        for (let q = -2; q <= 2; q++) K.beam([[-1.7, 0.02, q * 0.56], [1.7, 0.02, q * 0.56]], [0.27, 0.25], 5, q % 2 ? C.wood : C.woodM);
         if (i % 2) pCrate(K, 0.3, 0.7, 0.2, 0.85, { ry: 0.4 });
         else pBarrel(K, -0.2, 0.8, -0.3, 0.8);
       });
@@ -647,28 +662,42 @@ function propKrakenJoint(i, r0, r1, len) {
 function propKrakenTip(r0, len) {
   return prop(99, K => K.beam([[0, 0, 0], [0, len * 0.6, -0.04], [0, len * 1.3, 0.1]], u => r0 * (1 - 0.92 * u), 7, KRK.skin));
 }
-// the head: a tall mantle leaning back, a heavy brow, warts; faces +z. The eyes sit in the hollows under the brow
+// the head: the same animal as the shadow under your boat (render/sea.js). A narrow face at the water, the eyes on it, and above it a
+// great soft bag of a mantle leaning back; long arms lie curled on the water all round. Dark above, warm below; faces +z
 function propKrakenHead() {
   return prop(88, K => {
     const n = 12,
-      prof = [[-2.5, 7.6, 7.0, 0], [0, 8.2, 7.4, 0], [2.0, 7.7, 6.6, -0.3], [3.8, 6.9, 6.0, -1.3], [5.8, 5.6, 5.2, -3.0], [7.6, 3.7, 3.8, -5.2], [8.8, 1.4, 1.6, -7.2]];
+      prof = [[-2.5, 8.4, 7.4, 0], [0, 7.4, 6.6, 0], [2.3, 6.3, 5.7, 0], [4.5, 6.3, 5.6, -0.5], [7.0, 7.5, 6.7, -2.2], [9.8, 7.3, 6.7, -4.0], [12.2, 5.3, 5.2, -5.8], [13.7, 2.2, 2.4, -7.2]],
+      tone = ['#8a4a5e', '#8a4a5e', '#7c3f57', '#6a3350', '#5f2e4b', '#552846', '#4c2440'];
     const R = prof.map((q, i) => [...Array(n)].map((_, k) => {
-      const a = ((k + 0.5) / n) * TAU, front = Math.cos(a) > 0.3 && i > 0 && i < 4 ? (i === 3 ? 1.1 : 0.9) : 1, w = 1 + (K.rnd() - 0.5) * 0.09;
-      return [Math.sin(a) * q[1] * w, q[0] + (K.rnd() - 0.5) * 0.3, q[3] + Math.cos(a) * q[2] * front * w];
+      const a = ((k + 0.5) / n) * TAU, w = 1 + (K.rnd() - 0.5) * 0.06;
+      return [Math.sin(a) * q[1] * w, q[0] + (K.rnd() - 0.5) * 0.25, q[3] + Math.cos(a) * q[2] * w];
     }));
-    K.skin(R, (i, k) => (i === 0 ? KRK.skinD : (i * 5 + k * 3) % 7 === 0 ? KRK.spot : (i + k) % 3 === 0 ? KRK.skinD : KRK.skin));
-    // brows, warts, two fins on the mantle
+    K.skin(R, (i, k) => pShade(tone[i], 0.95 + ((k * 7 + i * 3) % 5) * 0.025));
     for (const s of [-1, 1]) {
-      K.beam([[s * 0.9, 4.3, 5.4], [s * 3.2, 4.75, 5.3], [s * 5.6, 3.9, 3.9]], u => 0.45 + 0.4 * Math.sin(Math.PI * u), 6, KRK.skinD);
-      K.skin([[[s * 3.6, 6.6, -1.6], [s * 4.6, 5.0, -2.2], [s * 3.4, 5.8, -4.6]], [[s * 7.4, 6.2, -4.2], [s * 7.6, 5.7, -4.6], [s * 6.2, 5.9, -6.6]]], KRK.spot);
+      // a heavy lid of a brow over each eye, and the soft fin along the mantle
+      K.beam([[s * 0.7, 4.0, 5.2], [s * 3.1, 4.9, 5.7], [s * 5.9, 3.7, 3.4]], u => 0.35 + 0.65 * Math.sin(Math.PI * u), 6, '#4c2440');
+      K.skin([[[s * 6.6, 11.0, -3.4], [s * 7.0, 6.6, -1.8], [s * 6.2, 9.0, -6.6]], [[s * 9.6, 9.6, -5.2], [s * 9.5, 8.6, -4.8], [s * 9.0, 9.0, -6.2]]], '#7c3f57');
     }
-    for (let q = 0; q < 14; q++) {
-      const a = K.rnd() * TAU, i = 1 + ((K.rnd() * 4) | 0), p = prof[i], r = 0.35 + K.rnd() * 0.5;
-      if (Math.cos(a) > 0.35 && i < 4) continue;
-      K.turned([[-r * 0.4, r], [r * 0.3, r * 0.8], [r * 0.7, r * 0.2]], 6, Math.sin(a) * p[1] * 0.97, p[0], p[3] + Math.cos(a) * p[2] * 0.97, KRK.spot);
+    // pale rings scattered over the mantle, as big as plates
+    for (const [a, i, r] of [[0.35, 4, 0.95], [-0.5, 5, 0.75], [1.1, 5, 0.9], [-1.15, 4, 0.7], [0.1, 6, 0.55], [2.3, 5, 0.8], [-2.2, 4, 0.9], [3.1, 5, 0.7]]) {
+      const p = prof[i], x = Math.sin(a) * p[1], z = p[3] + Math.cos(a) * p[2];
+      placed(K, { x: x * 0.985, y: p[0], z, ry: a }, () => placed(K, { rx: Math.PI / 2 - 0.15 }, () => kitTurn(K, [[-0.3, r], [0.16, r * 0.8]], 6, 0, 0, 0, '#d98f86')));
     }
-    // the root of the arms, just breaking the water
-    for (const s of [-1, 1]) for (const [x, z, h] of [[4.5, 6.4, 1.3], [7.6, 3.6, 1.7], [8.6, -0.6, 1.1]]) K.beam([[s * x * 0.7, -1.6, z * 0.7], [s * x, h, z], [s * x * 1.22, h * 0.6, z * 1.25], [s * x * 1.35, -1.6, z * 1.4]], u => 1.05 - 0.35 * u, 7, KRK.skin);
+    // the arms, lying on the water: out, a slow bend, and the tip rolled up like a fern
+    for (const s of [-1, 1]) for (const [a, L, c, h] of [[0.72, 13, 1.5, 1.1], [1.3, 15, -1.7, 1.5], [1.95, 14, 1.6, 1.0], [2.65, 12, -1.5, 0.9]]) {
+      const P = [];
+      let x = Math.sin(a) * 5, z = Math.cos(a) * 5, t = a;
+      for (let k = 0; k <= 9; k++) {
+        const u = k / 9;
+        P.push([s * x, -0.7 + h * Math.sin(Math.PI * Math.min(1, u * 1.5)) + Math.max(0, u - 0.62) * 4.2, z]);
+        t += c * u * u * 0.85;
+        const l = (L / 9) * (1.25 - 0.6 * u);
+        x += Math.sin(t) * l;
+        z += Math.cos(t) * l;
+      }
+      K.beam(P, u => 1.75 * Math.pow(1 - u, 0.75) + 0.2, 6, (i, k) => (i % 2 ? '#7c3f57' : '#6a3350'));
+    }
   });
 }
 const propKrakenEye = () => prop(89, K => {
@@ -693,8 +722,24 @@ function folkMake(rg, o) {
     K = facetKit(1 + Math.floor(rg() * 1e6)),
     C = PROP_C,
     parts = [],
+    // rings with a lid only on top (nobody looks up a skirt or under a boot), and a lid without a middle point
+    form = (R, col, lid) => {
+      K.skin(R, col, true);
+      if (lid === false) return;
+      const T = R[R.length - 1], c = typeof col === 'function' ? col(R.length - 2, 0) : col;
+      for (let k = 1; k < T.length - 1; k++) K.tri(T[0], T[k], T[k + 1], c);
+    },
+    turn = (P, n, x, y, z, c) => form(P.map(q => [...Array(n)].map((_, k) => [x + Math.sin((k / n) * TAU) * q[1], y + q[0], z + Math.cos((k / n) * TAU) * q[1]])), c),
     // a plain box, for what is too small to need its edges planed
-    box = (w, h, d, x, y, z, c) => K.skin([-1, 1].map(b => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(q => [x + (q[0] * w) / 2, y + (b * h) / 2, z + (q[1] * d) / 2])), c),
+    box = (w, h, d, x, y, z, c) => form([-1, 1].map(b => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(q => [x + (q[0] * w) / 2, y + (b * h) / 2, z + (q[1] * d) / 2])), c),
+    // an arm: three-sided, open at both ends (the shoulder and the hand close it)
+    limb3 = (P, c) => K.skin(P.map((p, i) => [...Array(3)].map((_, k) => { const a = (k / 3) * TAU + 0.5, r = i === 0 ? 0.13 : 0.105; return [p[0] + Math.cos(a) * r, p[1] + (i === 1 ? 0 : Math.sin(a) * r * 0.4), p[2] + Math.sin(a) * r]; })), c, true),
+    // a chunk with its upright corners planed: enough to look carved at the size they are seen, for half the facets of a real block
+    chunk = (w, h, d, x, y, z, c, t) => {
+      const q = 0.24 * Math.min(w, d), P = [[-w / 2 + q, -d / 2], [w / 2 - q, -d / 2], [w / 2, -d / 2 + q], [w / 2, d / 2 - q], [w / 2 - q, d / 2], [-w / 2 + q, d / 2], [-w / 2, d / 2 - q], [-w / 2, -d / 2 + q]];
+      form([[-1, 1], [1, t || 0.86]].map(b => P.map(p => [x + p[0] * b[1], y + (b[0] * h) / 2, z + p[1] * b[1]])), c);
+    },
+    // (from a boat a person is some forty pixels tall: about 220 facets each. They used to have 700 and were three quarters of Zoutmond)
     part = (n, f) => {
       const a = K.D.p.length;
       f();
@@ -710,23 +755,23 @@ function folkMake(rg, o) {
   part(0, () => {
     if (v === 1) {
       // a skirt down to the boots, an apron over it
-      K.skin([[0.12, 0.33, 0.29], [0.4, 0.29, 0.25], [0.68, 0.22, 0.18]].map(q => [...Array(8)].map((_, k) => { const a = ((k + 0.5) / 8) * TAU; return [Math.sin(a) * q[1] * w, q[0], Math.cos(a) * q[2] * w]; })), (i, k) => (k % 2 ? coat : pShade(coat, 0.9)));
+      form([[0.12, 0.35, 0.31], [0.68, 0.23, 0.19]].map(q => [...Array(6)].map((_, k) => { const a = ((k + 0.5) / 6) * TAU; return [Math.sin(a) * q[1] * w, q[0], Math.cos(a) * q[2] * w]; })), (i, k) => (k % 2 ? coat : pShade(coat, 0.9)), false);
       K.quad([-0.16, 0.68, -0.2 * w], [0.16, 0.68, -0.2 * w], [0.2, 0.22, -0.3 * w], [-0.2, 0.22, -0.3 * w], C.cream);
       for (const s of [-1, 1]) box(0.15, 0.14, 0.26, s * 0.12, 0.07, -0.05, C.dark);
     } else for (const s of [-1, 1]) {
       box(0.2 * w, 0.44, 0.22, s * 0.125, 0.42, 0, v === 2 ? pShade(oil, 0.9) : leg);
-      K.block(0.22 * w, 0.22, 0.32, s * 0.13, 0.11, -0.04, C.dark, 0, 0.05);
+      box(0.23 * w, 0.22, 0.33, s * 0.13, 0.11, -0.04, C.dark);
     }
   });
   part(1, () => {
-    K.skin([[0.58, 0.25, 0.19], [0.78, 0.28, 0.21], [1.02, 0.27, 0.19], [1.12, 0.16, 0.13]].map(q => [[-1, -0.55], [-0.55, -1], [0.55, -1], [1, -0.55], [1, 0.55], [0.55, 1], [-0.55, 1], [-1, 0.55]].map(p => [p[0] * q[1] * w, q[0], p[1] * q[2] * w])), body);
+    form([[0.58, 0.25, 0.19], [0.98, 0.29, 0.21], [1.13, 0.16, 0.13]].map(q => [[-1, -0.3], [-0.5, -1], [0.5, -1], [1, -0.3], [0.8, 1], [-0.8, 1]].map(p => [p[0] * q[1] * w, q[0], p[1] * q[2] * w])), body);
     if (v !== 1) box(0.56 * w, 0.07, 0.42 * w, 0, 0.64, 0, v === 2 ? pShade(oil, 0.7) : C.dark);
     if (v === 0 && rg() < 0.5) K.quad([-0.13, 1.08, -0.205 * w], [0.13, 1.08, -0.205 * w], [0.05, 0.72, -0.225 * w], [-0.05, 0.72, -0.225 * w], C.cream);
-    if (rg() < 0.4) K.turned([[1.05, 0.19], [1.12, 0.21], [1.17, 0.16]], 8, 0, 0, 0, pick(FOLK.coat));
+    if (rg() < 0.4) turn([[1.05, 0.21], [1.16, 0.17]], 6, 0, 0, 0, pick(FOLK.coat));
   });
   const sh = s => [s * 0.29 * w, 1.02, 0],
     arm = (s, e, h) => {
-      K.beam([sh(s), e, h], [0.09, 0.09], 5, v === 1 ? C.cream : body);
+      limb3([sh(s), e, h], v === 1 ? C.cream : body);
       box(0.13, 0.13, 0.13, h[0], h[1], h[2], skin);
     };
   if (pose === 3) {
@@ -741,42 +786,41 @@ function folkMake(rg, o) {
     if (pose === 2) {
       const g = Math.floor(rg() * 3);
       if (g === 0) {
-        K.turned([[-0.12, 0.17], [0.05, 0.24], [0.08, 0.2]], 8, 0, 0.84, -0.42, C.straw);
-        for (const [x, z, c] of [[-0.08, -0.4, C.red], [0.08, -0.38, C.ochre], [0, -0.5, C.green]]) K.turned([[-0.06, 0.05], [0.02, 0.09], [0.08, 0.02]], 6, x, 0.95, z, c);
-      } else if (g === 1) pCrate(K, 0, 0.88, -0.44, 0.4);
+        turn([[-0.12, 0.17], [0.07, 0.24]], 6, 0, 0.84, -0.42, C.straw);
+        for (const [x, z, c] of [[-0.08, -0.4, C.red], [0.08, -0.38, C.ochre], [0, -0.5, C.green]]) turn([[-0.05, 0.08], [0.09, 0.02]], 4, x, 0.95, z, c);
+      } else if (g === 1) chunk(0.42, 0.36, 0.42, 0, 0.88, -0.44, C.wood || '#a9713f', 1);
       else {
-        K.block(0.5, 0.2, 0.26, 0, 0.88, -0.42, '#a39a8a', 0, 0.06);
-        K.beam([[-0.3, 0.98, -0.42], [0, 1.02, -0.42], [0.32, 0.97, -0.42]], u => 0.03 + 0.06 * Math.sin(Math.PI * u), 6, '#a9bcc6');
+        chunk(0.5, 0.2, 0.26, 0, 0.88, -0.42, '#a39a8a');
+        K.beam([[-0.3, 0.98, -0.42], [0, 1.02, -0.42], [0.32, 0.97, -0.42]], u => 0.03 + 0.06 * Math.sin(Math.PI * u), 4, '#a9bcc6');
       }
     }
   });
   part(2, () => {
     const y = 1.33;
-    K.block(0.4, 0.38, 0.37, 0, y, 0, skin, 0, 0.09);
+    chunk(0.41, 0.4, 0.38, 0, y, 0, skin, 0.92);
     box(0.09, 0.09, 0.09, 0, y - 0.03, -0.21, pShade(skin, 0.92));
     for (const s of [-0.09, 0.09]) K.quad([s - 0.027, y + 0.07, -0.192], [s + 0.027, y + 0.07, -0.192], [s + 0.027, y - 0.01, -0.192], [s - 0.027, y - 0.01, -0.192], C.ink);
     if (v !== 1 && !kid && rg() < 0.55) {
-      K.block(0.37, 0.18, 0.18, 0, y - 0.14, -0.13, hair, 0, 0.05);
-      if (old) K.block(0.24, 0.16, 0.12, 0, y - 0.26, -0.15, hair, 0, 0.05);
+      chunk(0.39, 0.2, 0.2, 0, y - 0.13, -0.13, hair, 1);
+      if (old) box(0.24, 0.16, 0.12, 0, y - 0.26, -0.15, hair);
     }
     // hair at the back and sides, then a hat, a scarf or a bun
-    K.block(0.43, v === 1 ? 0.34 : 0.22, 0.2, 0, y + (v === 1 ? 0.0 : 0.05), 0.12, hair, 0, 0.06);
+    box(0.44, v === 1 ? 0.34 : 0.22, 0.2, 0, y + (v === 1 ? 0.0 : 0.05), 0.12, hair);
     const h = v === 2 ? 5 : Math.floor(rg() * 5), hc = pick(FOLK.hats);
     if (h === 5) {
-      K.skin([[y + 0.12, 0.3, 0.38, 0.09], [y + 0.16, 0.28, 0.35, 0.08], [y + 0.18, 0.23, 0.23, 0], [y + 0.34, 0.17, 0.17, 0], [y + 0.38, 0.03, 0.03, 0]].map(q => [...Array(8)].map((_, k) => [Math.sin((k / 8) * TAU) * q[1], q[0], q[3] + Math.cos((k / 8) * TAU) * q[2]])), oil);
+      form([[y + 0.12, 0.31, 0.39, 0.09], [y + 0.18, 0.23, 0.23, 0], [y + 0.36, 0.14, 0.14, 0]].map(q => [...Array(6)].map((_, k) => [Math.sin((k / 6) * TAU) * q[1], q[0], q[3] + Math.cos((k / 6) * TAU) * q[2]])), oil);
     } else if (h === 0) {
-      K.turned([[y + 0.13, 0.25], [y + 0.18, 0.31], [y + 0.27, 0.29], [y + 0.31, 0.05]], 8, 0, 0, 0, hc);
+      turn([[y + 0.13, 0.27], [y + 0.2, 0.32], [y + 0.31, 0.2]], 6, 0, 0, 0, hc);
       box(0.34, 0.05, 0.15, 0, y + 0.15, -0.26, pShade(hc, 0.7));
     } else if (h === 1) {
-      K.turned([[y + 0.13, 0.43], [y + 0.17, 0.43], [y + 0.2, 0.24], [y + 0.35, 0.18], [y + 0.37, 0.03]], 9, 0, 0, 0, C.straw);
-      K.turned([[y + 0.19, 0.26], [y + 0.245, 0.24]], 9, 0, 0, 0, pick(FOLK.coat));
+      turn([[y + 0.13, 0.45], [y + 0.18, 0.27], [y + 0.36, 0.17]], 7, 0, 0, 0, C.straw);
     } else if (h === 2) {
-      K.turned([[y + 0.08, 0.255], [y + 0.18, 0.26], [y + 0.27, 0.16], [y + 0.29, 0.03]], 8, 0, 0, 0.01, v === 1 ? C.cream : hc);
-      if (v === 1) K.block(0.4, 0.3, 0.08, 0, y - 0.02, 0.22, C.cream, 0, 0.03);
+      turn([[y + 0.08, 0.27], [y + 0.18, 0.27], [y + 0.29, 0.1]], 6, 0, 0, 0.01, v === 1 ? C.cream : hc);
+      if (v === 1) box(0.4, 0.3, 0.08, 0, y - 0.02, 0.22, C.cream);
     } else {
-      K.block(0.44, 0.16, 0.41, 0, y + 0.2, 0.015, hair, 0, 0.07);
-      if (v === 1) K.block(0.2, 0.2, 0.2, 0, y + 0.26, 0.2, hair, 0, 0.07);
-      else if (rg() < 0.5) K.block(0.24, 0.1, 0.12, 0.06, y + 0.22, -0.18, hair, 0.3, 0.04);
+      chunk(0.45, 0.17, 0.42, 0, y + 0.2, 0.015, hair, 0.8);
+      if (v === 1) chunk(0.21, 0.2, 0.21, 0, y + 0.26, 0.2, hair);
+      else if (rg() < 0.5) box(0.24, 0.1, 0.12, 0.06, y + 0.22, -0.18, hair);
     }
   });
   return { K, parts };

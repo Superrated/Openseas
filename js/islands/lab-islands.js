@@ -404,15 +404,64 @@ const LAB = (() => {
   const ICOU = icoU(ICO),
     ICOU0 = icoU(ICO0B);
   const _bj = new Float32Array(64);
+  // a dot (a flower, an apple, a sheep's nose) needs eight facets, not twenty
+  const OCT = new THREE.OctahedronGeometry(1.08, 0).toNonIndexed().attributes.position.array,
+    OCTU = icoU(OCT);
+  // CROWN: while a tree, a bush or a sheep is made its balls are noted; whatever lies inside another ball is cut away afterwards.
+  // Nobody ever sees the inside of a tree, and it was half of it
+  let CROWN = null;
+  const crowned = f =>
+    function (G, x, y) {
+      if (CROWN) return f.apply(this, arguments);
+      CROWN = [];
+      const i0 = G.p.length;
+      const r = f.apply(this, arguments);
+      const L = CROWN,
+        p = G.p,
+        c = G.c;
+      CROWN = null;
+      if (L.length < 2) return r;
+      let w = i0;
+      for (const q of L) for (let j = 5; j < 8; j++) q[j] = 1 / (q[j] * 0.93);
+      const inside = (i, b0) => {
+        for (const q of L) {
+          if (q[0] === b0) continue;
+          let all = true;
+          for (let j = i; j < i + 9 && all; j += 3) {
+            const dx = (p[j] - q[2]) * q[5], dy = (p[j + 1] - q[3]) * q[6], dz = (p[j + 2] - q[4]) * q[7];
+            if (dx * dx + dy * dy + dz * dz > 0.96) all = false;
+          }
+          if (all) return true;
+        }
+        return false;
+      };
+      let k = 0;
+      for (let i = i0; i < p.length; i += 9) {
+        while (k < L.length && i >= L[k][1]) k++;
+        const own = k < L.length && i >= L[k][0] ? L[k][0] : -1;
+        if (own >= 0 && (inside(i, own) || (p[i + 1] < y - 0.25 && p[i + 4] < y - 0.25 && p[i + 7] < y - 0.25))) continue;
+        if (w !== i)
+          for (let j = 0; j < 9; j++) {
+            p[w + j] = p[i + j];
+            c[w + j] = c[i + j];
+          }
+        w += 9;
+      }
+      p.length = c.length = w;
+      return r;
+    };
   function blob(G, x, y, z, sx, sy, sz, c, seed, jit) {
     jit = jit === undefined ? 0.12 : jit;
-    const small = BLOBLO || Math.max(sx, sy, sz) < 0.7, // small puffs: 20 facets (a big one: 80)
-      A = small ? ICO0B : ICO,
-      UU = small ? ICOU0 : ICOU,
+    const big = Math.max(sx, sy, sz),
+      dot = big < 0.24,
+      small = BLOBLO || big < 1.15, // small puffs: 20 facets (a big one: 80, a dot: 8)
+      A = dot ? OCT : small ? ICO0B : ICO,
+      UU = dot ? OCTU : small ? ICOU0 : ICOU,
       U = UU.uk,
       I = UU.idx;
     for (let j = 0; j < U.length; j++) _bj[j] = 1 + (hash2(U[j][0], U[j][1], seed) * 2 - 1) * jit;
     const cd = mul(c, 0.82);
+    if (CROWN && !dot) CROWN.push([G.p.length, G.p.length + A.length, x, y, z, sx, sy, sz]);
     const Pp = G.p,
       Pc = G.c,
       lim = -sy * 0.35 * 3;
@@ -2896,7 +2945,8 @@ const LAB = (() => {
   }
 
   // ---------- trees: three round kinds, three pine kinds ----------
-  function roundTree(G, x, y, z, s, leaf, bark, rg, v) {
+  let roundTree = crowned(roundTree_);
+  function roundTree_(G, x, y, z, s, leaf, bark, rg, v) {
     if (v === undefined) {
       const q = rg();
       v = q < 0.55 ? 0 : q < 0.8 ? 1 : 2;
@@ -3148,7 +3198,8 @@ const LAB = (() => {
     );
   }
   // bushes: leafy, flowering, gorse
-  function bush(G, x, y, z, s, P, rg, v) {
+  let bush = crowned(bush_);
+  function bush_(G, x, y, z, s, P, rg, v) {
     if (v === undefined) {
       const q = rg();
       v = q < 0.6 ? 0 : q < 0.82 ? 1 : 2;
@@ -3441,7 +3492,8 @@ const LAB = (() => {
     }
   }
   // sheep: white, black, grazing with head down
-  function sheep(G, x, y, z, ry, rg, v) {
+  let sheep = crowned(sheep_);
+  function sheep_(G, x, y, z, ry, rg, v) {
     if (v === undefined) {
       const q = rg();
       v = q < 0.12 ? 1 : q < 0.5 ? 2 : 0;
@@ -4246,21 +4298,21 @@ const LAB = (() => {
         const [x0, y0, z0] = pts[i],
           [x1, y1, z1] = pts[i + 1],
           Ln = Math.hypot(x1 - x0, z1 - z0),
-          n = Math.max(1, Math.round(Ln / 0.6)),
+          n = Math.max(1, Math.round(Ln / 0.95)), // (big stones, two and a bit high)
           ry = Math.atan2(z1 - z0, x1 - x0);
         for (let k = 0; k < n; k++) {
           const t = (k + 0.5) / n,
             x = lerp(x0, x1, t),
             z = lerp(z0, z1, t),
             y = lerp(y0, y1, t);
-          for (let r = 0; r < 3; r++)
+          for (let r = 0; r < (rg() < 0.45 ? 3 : 2); r++)
             rock(
               G,
               x + (rg() - 0.5) * 0.08,
-              y + 0.12 + r * 0.34,
+              y + 0.16 + r * 0.4,
               z + (rg() - 0.5) * 0.08,
-              0.36 + rg() * 0.08,
-              0.24,
+              0.56 + rg() * 0.1,
+              0.3,
               0.42 - r * 0.06,
               mul(ST, 0.82 + rg() * 0.26),
               (rg() * 1e6) | 0,

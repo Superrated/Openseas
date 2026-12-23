@@ -388,6 +388,8 @@ function krakenHead() {
       l = propKrakenLid();
     e.position.x = l.position.x = s * 3.1;
     e.rotation.y = l.rotation.y = s * 0.24;
+    e.scale.setScalar(1.25);
+    l.scale.setScalar(1.25);
     eye.add(e);
     lid.add(l);
   }

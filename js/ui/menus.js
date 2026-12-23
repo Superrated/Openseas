@@ -82,6 +82,7 @@ function setApply() {
       resize();
     }
   }
+  if (typeof SU !== 'undefined' && SU.uFine) SU.uFine.value = POLYU.uFine.value = SET.quality === 'low' ? 0 : 1;
   $('line').style.fontSize = 18 * SET.text + 'px';
   uiScale();
   $('hint').style.display = SET.hints ? '' : 'none';
