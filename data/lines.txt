@@ -72,7 +72,7 @@ Mind the steps, they're slick when it rains. It always rains.
 We don't get many visitors to {island}. You're welcome all the same.
 The fish were biting at dawn. They always are, when you're not there.
 If you're trading, the market's up the path. If you're lost, so are we.
-Your face is familiar. Have you been here before?
+You've the look of someone who's been at sea too long. Sit.
 Watch the sky in the west. It talks before the weather does.
 
 [greet.king]
@@ -293,9 +293,9 @@ Supper.
 #  {hull} = your hull %, {n} = how many islands the mapmaker still wants.
 # ---------------------------------------------------------------------
 [harbour.story.king]
-Sign the book, then. Every boat that ties up goes in the book. (He turns it round.) Oh. You already have. Today's date, your hand. Must've signed it already. You look tired.
+Sign the book, then. Every boat that ties up goes in the book. (He turns it round, and frowns.) Somebody's put a line in for today already. My eyes, I expect. You look tired, lad.
 (He knocks his pipe out on the rail.) Twenty years back a boat called the Wren tied up where you are now. Fastest thing on the water. Her captain wanted the middle of the Wide Water, and he never could sit still.
-He had a little girl aboard. Sang from sunup to sundown, same little tune. You don't forget a voice like that. (He looks at you a moment too long.) Anyway.
+He had a little girl aboard. Sang from sunup to sundown, same little tune. You don't forget a voice like that. Anyway.
 The mapmaker sells you pages the Wren's captain drew. He only copies them. Kind old soul. Don't let him talk you into tea, you'll be there till dark.
 
 [harbour.story.witch]
@@ -304,12 +304,12 @@ The Lantern Witch keeps the lights out on the reefs. She doesn't hurt folk. She 
 Funny. Puss never lets a stranger near. She's sat on your feet since you walked in.
 
 [harbour.story.drown]
-A diver brought up a ship's log from the spires. The Wren's. Want to see? (She squints from the page to you and back.) That's your hand, near enough. Near enough.
+A diver brought up a ship's log from the spires. The Wren's. Want to see? (She squints from the page to you and back.) Funny. You cross your sevens, too.
 The Bell-Ringer tolls and the tide comes up. Nobody's ever seen him, only the rope. Ring his four bells before the water's over the arches, and he'll let you by.
 The girl rang one of those bells, the Wren's year. Rang it with her whole arm and laughed. Folk here still say the tide came in kinder after.
 
 [harbour.story.murk]
-The Wren went out to the Reach that winter. Three aboard: him, the Admiral, and the girl. One boat came back, with one woman on it. She hasn't spoken his name since.
+The Wren went out to the Reach that winter. Three aboard. One boat came back, with one woman on it. She hasn't spoken of it since.
 There's a black ship in the fog that hunts anything with sails. Faster than you downwind. Not upwind, mind. And it doesn't know the shallows like we do. (He taps his stick on the chart, twice, where the rocks are.)
 Folk say the black ship has a name under all that paint. Nobody's been close enough to read it and come back.
 
@@ -424,7 +424,7 @@ A child's drawing of a boat and a spiral. Signed: "for Papa, at sea".
 
 [lighthouse.names]
 Gull Rock
-The Old Light
+Heron Rock
 North Light
 Keeper's Rock
 Saint Wren's Light
@@ -458,7 +458,7 @@ Carved into the palm, worn almost smooth: a boat, and a spiral, and the words "h
 A green light burns in the top window, though nobody has climbed the stair in a hundred years. Scratched by the door: "W. was here. Downhill, always downhill."
 
 [wonder.drown]
-The bell still rings when the swell is right. Under the lip, cut fresh into the bronze: a little bird. A wren.
+The bell still rings when the swell is right. Under the lip, cut into the bronze: a little bird. A wren.
 
 [wonder.murk]
 The name is burned off the stern. In the captain's cabin, a chart with one line on it, running straight into the fog. Straight to the middle.
@@ -485,14 +485,8 @@ Slow River
 Cold Run
 Last Road
 
-[story.prologue]
-(not written yet)
 
-[story.reveal]
-(not written yet)
 
-[story.ending]
-(not written yet)
 
 [harbour.boss.witch]
 The Lantern Witch walks the reefs after dark. Pick the wisp that sings, not the one that shines brightest.
@@ -570,11 +564,11 @@ The chase. Three kilometres of ice, and her behind you all the way.
 [cross.witch]
 Halfway across, a sail comes up over the horizon. Grey. Big. A warship's.
 She turns, slowly, until she is sailing the same course as you.
-Admiral Vane. You have never met her. You know her name anyway.
+Admiral Vane. She beat half the captains in the Kingdoms. She isn't racing now. She is looking at you.
 
 [cross.drown]
 The water ahead is flat and empty. Then a wake cuts across it.
-Fresh, white, a small boat's wake. The shape of yours.
+Fresh, white, a small boat's wake.
 There is no boat at the head of it.
 
 [cross.murk]
@@ -594,4 +588,127 @@ The cold comes first. Then, a long way ahead, a grey sail against the ice. Waiti
 Old Bertel is on the quay, pipe going, his big book open on a bollard.
 He writes down every boat that ties up. He has done it for forty years.
 You lean over to see. Your boat is already in it. Today's date. Your line.
-In a hand that looks a lot like yours.
+"Not my writing," he says. "Yours?"
+
+[pass.witch]
+Ahoy, little boat! Bound for the Witch Waters? We're bound for anywhere else!
+Half the lanterns out there have gone cold. The flames just up and leave. I saw one run across the water like a rat.
+Don't shout at it. Trim your sail and chase it! It gets tired, same as anybody!
+[pass.drown]
+You there! If you're going to the Spires, mind the time! Not the clock, the tide!
+Low water's when you find things. High water's when you say you did!
+My mother was born in the third tower from the left. Give it a wave from me!
+[pass.murk]
+Who's there? Oh. A real one. You never know, coming out of that.
+Don't look at your compass in there. Ours pointed at the cook for two days.
+Ears! Steer by your ears! Loud is close, and close is good. Mostly!
+[pass.ember]
+Hot work ahead, friend! The sea's on fire in places, and I'm not being poetical!
+Their beacons are out. A quick boat could carry fire over in a bucket. We're not a quick boat!
+[pass.sleep]
+(A very quiet voice, across very still water.) Shh. Not so loud. You'll learn.
+When you see rings, let her come to a stop. Really stop. That's when it shows you things.
+We stayed a week. Or a year. Is it still autumn?
+[pass.frost]
+Whaler out of Frostgard! You look cold, and you're not even there yet!
+There's three signal fires up there. They only count when all three burn together. One fire, the ice just laughs at it!
+Good luck to you! Keep moving! That's all the advice there is!
+
+[keep.witch]
+A toy boat, whittled out of driftwood, sailing along as if it had somewhere to be.
+One red stripe at the head of its sail. Somebody has bitten the mast.
+[keep.drown]
+A little brass bell on a scrap of ribbon. The sort you tie to a small child's wrist, so you can hear where she is on deck.
+[keep.murk]
+One red mitten, soaked through. It would fit a child of eight.
+You wring it out and hang it by the stove, as if someone will want it in the morning.
+[keep.ember]
+A school slate. Every sum on it is wrong, and next to each one, in a grown-up's hand: "Nearly!"
+[keep.sleep]
+A tin whistle. You have never played one. Your fingers find the holes, and there is a tune in them.
+[keep.frost]
+A yellow oilskin hat, a small one. Stitched inside with blue thread, a letter: P.
+You put it on the peg by the hatch. There is already a peg there, low down. You never knew what it was for.
+[keep.all]
+Six small things on the shelf above your bunk. You don't remember deciding to keep them.
+
+[task.witch]
+Our lanterns are cold. Three of them, out on the water. The flames run off, now and then, and nobody here is quick enough to fetch them. You look quick. Then the reefs will be safe to walk, and she'll see you.
+A lantern on a post, out on the water, unlit. All its fellows have a green flame in them.
+All three lanterns are burning. Far out over the reefs, one more light comes on, by itself, and waits. They'll talk to you now at Lantern Bight.
+[task.drown]
+The great bell came down with the tower, and it lies out there in three pieces. You can only see them at low water. Bring them in, and the Bell-Ringer will know somebody's listening.
+Old stones just under the surface, and something green between them. The tide has to be out to reach it.
+The last piece. When you set it down with the others it hums, very low, though nothing has touched it. They'll want to see this at Aurelis Sunk.
+[task.murk]
+Three of our fog bells have slipped their chains. You won't see them, and your chart won't help. Hold still and listen, and go where it's louder. Do that and I'll tell you about the black ship.
+Somewhere in the grey, a bell. Not from a harbour. It comes and goes with the swell.
+All three bells ring true again, one after the other, round you in the fog. And then a fourth, much deeper, that isn't one of yours. Go and tell them at Inis Ceo.
+[task.ember]
+Two of our beacons are dead and I've no hands to spare. There are pools out there where the water burns. Take a bucket of it over, and take it fast. No ship goes near the Arch until those beacons are lit.
+Smoke on the water, and under it a glow. Out here the sea itself is burning.
+Both beacons are up. The whole sea is red with it, and past them, black against the glow, you can see the Arch. They'll be waiting for you at Kaminos.
+[task.sleep]
+You'll want to go out into the calm. Not yet, dear. It has to know you first. Find the rings on the water, three of them, let your boat lie still in them, and don't be in a hurry.
+Slow rings on the water, wider and wider, as if something were breathing just below.
+The rings are gone. The whole sea lies flat and listens to you. Hush knows. Go back there.
+[task.frost]
+Nobody goes out on the ice until the way is marked. Three fires, all burning at once, so you can see your way home. They don't burn long. Light one, then run.
+An iron basket on a cold stone, full of driftwood. There should be two more.
+Three fires on the ice, all burning. Between them, a long way out, you can see the shape of a ship. Frostgard has seen it too.
+[dream.sea]
+You are on a deck, in summer. Someone small has fallen asleep on your feet. You can't move, and you wouldn't for all the coins in the Kingdoms.
+Two hands on the tiller, one big, one small. “Is this north?” “It's nearly north.” “Nearly's good, isn't it?” “Nearly's very good.”
+A woman laughs, somewhere behind you. She has just won a race, and she knows you let her, and she is never going to forgive you. You wake with your face wet. It must be the spray.
+
+[light.first]
+A broken lighthouse on a rock, a stone's throw from the harbour. Gulls nest where the lamp was. Old Bertel keeps a box for it, on his counter.
+[light.0]
+That? That's the old light. It went dark twenty years ago, one bad winter, and nobody had the heart after. I keep a box for it. There's four coins in it, and a button.
+[light.1]
+You've cleared it down to good stone. Folk row out on Sundays just to look at a clean floor. Now it wants a tower.
+[light.2]
+There's a tower on my horizon again. Every morning I look up from the book and it's still there. It only wants eyes.
+[light.3]
+I saw my own hands last night, by its light, writing in the book. I'd forgotten they were that old. It wants a keeper now, and a bell for the fog.
+[light.4]
+There's smoke from the chimney out there. Somebody's home. One thing more, and it need never go dark again.
+[light.5]
+I leave my shutters open now. Twenty years I shut them, so as not to see that rock. (He looks out at it for a while.) Somebody will steer home by that. You'll see.
+[light.done.1]
+Four boats of masons, two days, and a good deal of singing. The rubble is gone. Somebody has put a jar of flowers on the step.
+[light.done.2]
+White and blue, the way it used to be. Nobody told the painters the colours. Nobody had to.
+[light.done.3]
+The lamp is lit at dusk. All along the quay, people stop what they are doing.
+And out on the water, one after another, the fishing boats turn their heads toward it.
+[light.done.4]
+There's a keeper in the house now, and a bell for the fog. She rings it once, to try it. You can hear it all the way to Veerhaven.
+[light.done.5]
+It will burn every night now, whether anyone is there to see it or not. That's what a light is for.
+Very far out, where there is no boat and no island, somebody is humming. She sounds pleased.
+[light.after]
+Everything went back to where it was. But when you look out of the harbour, the light is still standing. It's the only thing you ever built that stayed.
+[light.end]
+The old light was burning when we came in. He built it, coin by coin, and he never knew who it was for.
+
+[passenger.good]
+Oh, I could get used to this.
+Is that a gull? Does it know us?
+My sister said I'd be sick. I'll write to her tonight.
+You make it look easy. Is it easy?
+[passenger.queasy]
+Does it always lean like this?
+I'm fine. I'm looking at the horizon. Someone told me to look at the horizon.
+Could we be a little more... upright?
+[passenger.bad]
+Tell my family I was brave.
+I would like to get off now, please. Yes, I know. I'd still like to.
+[passenger.bump]
+What was THAT?
+Was that supposed to happen?
+Oh no. Oh no, oh no.
+[passenger.thanks]
+Already? I was just starting to like it. Here, that's for you, and something extra.
+[passenger.ashore]
+Land. Lovely, flat, stupid land. (They kiss a bollard.) I'll pay you what I think that was worth.

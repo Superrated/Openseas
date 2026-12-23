@@ -186,12 +186,14 @@ for (const f of FISH.list)
     BASEP[f.id] = f.price;
   }
 // ---------- repairs on the harbour card ----------
-const repairCost = () => Math.ceil((100 - LOG.hull) * 1.6);
+const repairFree = () => HBR.e && HBR.e.o.name === 'Zoutmond' && blStep() >= 1; // (the old light's masons: play/big-light.js)
+const repairCost = () => (repairFree() ? 0 : Math.ceil((100 - LOG.hull) * 1.6));
 // repairs, on the harbour card of any inhabited island
 hbAddRows(60, (e, L) => {
   if (!(L && L.name && L.name.life === 'Inhabited' && LOG.hull < 99.5)) return null;
   const c = repairCost(),
-    can = Math.min(100 - LOG.hull, Math.floor(LOG.coins / 1.6));
+    free = repairFree(),
+    can = free ? 100 - LOG.hull : Math.min(100 - LOG.hull, Math.floor(LOG.coins / 1.6));
   const b = hbRow(
     '&#9874;',
     'Repair the hull',
@@ -199,13 +201,13 @@ hbAddRows(60, (e, L) => {
       Math.round(LOG.hull) +
       '% · ' +
       (can >= 100 - LOG.hull
-        ? c + ' coins'
+        ? free ? 'the masons do it for nothing' : c + ' coins'
         : can > 0
           ? 'you can pay for ' + Math.floor(can) + '%'
           : 'you cannot pay for it'),
     () => {
-      const pay = Math.ceil(can * 1.6);
-      coins(-pay, 'repairs');
+      const pay = free ? 0 : Math.ceil(can * 1.6);
+      if (pay) coins(-pay, 'repairs');
       LOG.hull = Math.min(100, LOG.hull + can);
       LOG.hullStats.repaired += pay;
       saveLog();

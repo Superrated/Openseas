@@ -266,7 +266,7 @@ hbAddRows(22, e => {
   if (LOG.guard[sea]) return hbRow(G.icon || '&#10022;', G.title, 'beaten · it let you pass', () => {}, true);
   const ready = (SEA_ORDER[LOG.open - 1] === sea || (sea === 'frost' && seaOpen('frost'))) && seaNeed(sea) <= 0;
   if (!ready)
-    return hbRow(G.icon || '&#10022;', G.title, seaNeed(sea) > 0 ? 'first: dock at ' + seaNeed(sea) + ' more island' + (seaNeed(sea) > 1 ? 's' : '') + ' of ' + SEA_NAME[sea] : 'not yet: finish the sea before this one', () => {}, true);
+    return hbRow(G.icon || '&#10022;', G.title, seaNeed(sea) > 0 ? 'first: ' + seaNeedText(sea).replace(/^./, c => c.toLowerCase()) : 'not yet: finish the sea before this one', () => {}, true);
   const b = hbRow(G.icon || '&#10022;', G.title, G.sub, () => {
     if (GD.on) return;
     if (typeof castOff === 'function') castOff();

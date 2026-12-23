@@ -14,7 +14,7 @@
 saveDefaults({ story: { xc: {}, seen: 0, bookCut: 0 } });
 
 // ---------- story pages ----------
-const SPG = { on: false, q: [] };
+const SPG = { on: false, q: [], tales: [], last: undefined };
 {
   const d = document.createElement('div');
   d.id = 'spg';
@@ -49,6 +49,7 @@ function spgNext() {
     return;
   }
   SPG.on = true;
+  SPG.last = time;
   el.querySelector('.pg').innerHTML = h;
   el.classList.add('on');
   void el.offsetWidth;
@@ -62,8 +63,15 @@ storyTale = function (key) {
   if (LOG.story.end && key !== 'wind') return;
   const t = lineFrom('tale.' + key, {}, 0);
   if (!t) return;
-  storyPage('<b>The teller’s tale</b><i>' + t + '</i>');
+  SPG.tales.push('<b>The teller’s tale</b><i>' + t + '</i>');
 };
+// (never two pages close together: a tale waits until the last page is a good while behind you)
+const PAGE_GAP = 150;
+SEA_TICKS.push(() => {
+  if (!SPG.tales.length || SPG.on || storyMoment() || (typeof HBR !== 'undefined' && HBR.e)) return;
+  if (SPG.last !== undefined && time - SPG.last < PAGE_GAP) return;
+  storyPage(SPG.tales.shift());
+});
 
 // ---------- "added to your logbook" ----------
 const storyCount = () =>

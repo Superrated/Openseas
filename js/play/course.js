@@ -68,6 +68,7 @@ function courseStart() {
   CRS.i = 0;
   CRS.on = true;
   CRS.t = 0;
+  CRS.legT = 0;
   CRS.fb = {};
   courseMark();
   courseText();
@@ -80,7 +81,7 @@ function courseMark() {
 const crsN = () => CRS.b.length || 3;
 const CRS_TXT = [
   () =>
-    '<b>Buoy 1 of ' + crsN() + ':</b> wind from the side. Keep the sail bar green.',
+    '<b>Buoy 1 of ' + crsN() + ':</b> wind from the side. Slide up or down until the marker sits on the <b>gold line</b>, and hold it there: she speeds up, and <b>sings</b>.',
   () =>
     '<b>Buoy 2 of ' + crsN() + ':</b> into the wind. Zig-zag; each turn is a <b>tack</b>.',
   () =>
@@ -155,7 +156,7 @@ SEA_TICKS.push(dt => {
   };
   if (CRS.i === 0) {
     CRS.green = (B.trimK || 0) > 0.8 ? (CRS.green || 0) + dt : 0;
-    if (CRS.green > 2) once('green', () => seaPop('In the green: that’s it!', 'gold'));
+    if (CRS.green > 2) once('green', () => seaPop('That’s it. Hold it there!', 'gold'));
     if ((B.luffT || 0) > 0.6) once('luff', () => hint('the sail is flapping: slide down to pull it in'));
   }
   if (CRS.i === 1) {
@@ -207,7 +208,8 @@ SEA_TICKS.push(dt => {
     courseText();
   }
   // wandered far off: put the course away (it can be sailed again from Zoutmond)
-  if (Math.hypot(P.x - B.x, P.z - B.z) > 900) {
+  // (while it is out nothing else happens at sea, so a sailor who has gone his own way is let go soon)
+  if (Math.hypot(P.x - B.x, P.z - B.z) > 480 || CRS.t - (CRS.legT || 0) > 240) {
     courseEnd(false);
     if (LOG.course === 0) LOG.course = -1;
     say('', 'You leave the practice buoys behind. The rest you’ll learn at sea.');

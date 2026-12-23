@@ -17,7 +17,7 @@
 //   - change how long fish lasts: FRESH_DAYS
 // =====================================================================
 saveDefaults({ mkt: {}, clock: 0, up: { hold: 0, net: 0, told: 0 }, fresh: {} });
-const MKT = { forget: 90, sellDrop: 0.08, buyRise: 0.06 };
+const MKT = { forget: 90, sellDrop: 0.05, buyRise: 0.06 };
 const FRESH_DAYS = TUNE.spoilDays;
 BASEP['salted fish'] = 11;
 BASEP['smoked fish'] = 15;
@@ -55,7 +55,7 @@ const mktBuyK = (e, g) => Math.min(1.6, 1 + MKT.buyRise * mktGet(e, g).b);
 // ---------- 2. fresh, salted, smoked ----------
 // LOG.fresh keeps, for each kind of fish in the hold, the day each one was caught (oldest first)
 const _holdAdd0 = holdAdd;
-const keeps = g => (BASEP[g] || 0) >= 30; // a trophy fish (the golden bream) is kept, not eaten, and never goes bad
+const keeps = g => (BASEP[g] || 0) >= 50; // a trophy fish (the golden bream) is kept, not eaten, and never goes bad
 holdAdd = function (g, n) {
   _holdAdd0(g, n);
   if (!isFish(g) || keeps(g)) return;
@@ -89,7 +89,7 @@ function preservedPrice(e, g) {
 function saltFish(max) {
   // salts the cheaper fish (dear fish is worth more sold fresh), oldest first
   const cand = Object.keys(LOG.fresh)
-    .filter(g => (BASEP[g] || 6) <= 12)
+    .filter(g => (BASEP[g] || 6) <= 21)
     .sort((a, b) => Math.min(...LOG.fresh[a]) - Math.min(...LOG.fresh[b]));
   let n = 0;
   for (const g of cand) {
@@ -231,7 +231,7 @@ function econPanelBase(e, box, redo) {
         (left <= 1 ? 'goes bad tomorrow' : 'keeps ' + left + ' more days')
     );
     const n = Object.keys(LOG.fresh)
-      .filter(g => (BASEP[g] || 6) <= 12)
+      .filter(g => (BASEP[g] || 6) <= 21)
       .reduce((a, g) => a + LOG.fresh[g].length, 0);
     row(
       'Smoke one fish (it keeps for ever)',
@@ -239,7 +239,7 @@ function econPanelBase(e, box, redo) {
       'Smoke',
       () => {
         const g = Object.keys(LOG.fresh)
-          .filter(g => (BASEP[g] || 6) <= 12)
+          .filter(g => (BASEP[g] || 6) <= 21)
           .sort((a, b) => Math.min(...LOG.fresh[a]) - Math.min(...LOG.fresh[b]))[0];
         coins(-3);
         holdAdd(g, -1);

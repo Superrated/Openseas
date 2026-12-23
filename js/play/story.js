@@ -62,7 +62,7 @@ function storyBook(e) {
         ? 'You turn the pages back. And back. The same hand, the same line, day one, ' +
           n +
           ' times. The name is always smudged, as if someone wiped it with a wet thumb.'
-        : 'Today’s date, already written. Your hand, near enough. The name is smudged.'
+        : 'Today’s date, and a line already written under it. The name is smudged. Bertel swears he didn’t do it.'
       : 'Your line is already there. Nobody here remembers writing it for you.') +
     '</p>';
   box.append(d);
@@ -167,7 +167,8 @@ function storyBottleTick(dt) {
     }
     return;
   }
-  if (!s || s === 'mael' || LOG.story.draw[s] || !seaOpen(s) || STORY.inSea < 70) return;
+  if (!s || s === 'mael' || LOG.story.draw[s] || !seaOpen(s) || STORY.inSea < (s === 'king' ? 330 : 150)) return;
+  if (typeof SPG !== 'undefined' && SPG.last !== undefined && time - SPG.last < 100) return; // (not right after another page)
   if ((typeof ENC !== 'undefined' && ENC.cur) || (typeof REG !== 'undefined' && REG.on) || storyBusy()) return;
   // drift it in ahead of the bow, a little to one side, on open water
   for (let k = 0; k < 6; k++) {
@@ -177,7 +178,7 @@ function storyBottleTick(dt) {
       z = B.z - Math.cos(a) * r;
     if (groundH(x, z) < -2.5) {
       STORY.bottle = { s, x, z, m: bottleMake() };
-      say('', 'Something glints on the water ahead. Glass.');
+      say('', onceLine('glint', ['Something glints on the water ahead. Glass.', 'Another bottle, green, right in your way. As if it had been waiting.']) || 'A bottle, ahead.');
       return;
     }
   }
@@ -254,7 +255,7 @@ HB_AFTER.push((e, box) => {
   const d = document.createElement('div');
   d.className = 'hmSay story';
   d.innerHTML =
-    '<b>A note, under a stone on the quay</b><span style="font-style:italic">In a sharp, neat hand: “Go home. You have done this before, and it ended the same way every time. — V.”</span>';
+    '<b>A note, under a stone on the quay</b><span style="font-style:italic">In a sharp, neat hand: “Go home. Whatever you think is in the middle of that water, it is not for you. — V.”</span>';
   const h = box.querySelector('h3');
   (h && h.nextElementSibling ? h.nextElementSibling : h || box.firstChild).after(d);
 });
@@ -263,7 +264,7 @@ HB_AFTER.push((e, box) => {
   const _g = gossipLine;
   gossipLine = function (e) {
     const i = e && e.o ? storyIdx(e.o.reg) : 0,
-      p = 0.04 + 0.05 * i + (storyAfter() ? 0.2 : 0);
+      p = i < 2 && !storyAfter() ? 0 : 0.04 + 0.05 * i + (storyAfter() ? 0.2 : 0); // (nobody slips in the first two seas: too soon)
     if (STORY.slipOK && Math.random() < p) {
       const t = lineFrom(i >= 4 || storyAfter() ? 'slip.deep' : 'slip.early', linesVars(e));
       if (t) return t;
@@ -325,7 +326,7 @@ SEA_TICKS.push(dt => {
     saveLogSoon();
     storyTale(s);
   }
-  if (s === 'king' && !LOG.story.tale.king && LOG.visited && LOG.visited.Zoutmond && STORY.inSea > 30 && !storyBusy()) {
+  if (s === 'king' && !LOG.story.tale.king && STORY.inSea > 40 && !storyBusy()) {
     LOG.story.tale.king = 1;
     saveLogSoon();
     storyTale('king');

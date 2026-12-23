@@ -268,3 +268,8 @@
   #pnlM{display:none;margin:0 0 8px;padding:8px 10px;border-left:3px solid #9a2e1f;background:rgba(255,248,230,.9);font:14px/1.35 'IM Fell English',Georgia,serif;color:#3b2c1e;border-radius:3px}
   #pnlM.on{display:block;animation:cardIn .25s ease-out}
   #pnlM b{font-variant:small-caps;margin-right:4px}
+
+/* the trim: a gold line in the green is the sweet spot; the frame fills with gold while she sings */
+#trim i::after{content:'';position:absolute;left:0;right:0;top:32%;height:36%;background:#e2a93b;border-radius:2px}
+#trim{--sw:0}
+html body #trim.sweet{border-color:#e2a93b;box-shadow:0 0 calc(4px + 14px*var(--sw)) rgba(255,205,110,calc(.35 + .6*var(--sw)))}

@@ -263,7 +263,7 @@ function eatOne() {
   const goods = Object.keys(LOG.hold).filter(g => LOG.hold[g] > 0 && (isFish(g) || FOODS.includes(g)));
   // the cheapest food goes first, so you don't eat your golden bream
   goods.sort((a, b) => (BASEP[a] || 5) - (BASEP[b] || 5));
-  const g = goods.find(q => (BASEP[q] || 5) < 30) || null;
+  const g = goods.find(q => (BASEP[q] || 5) < 50) || null;
   if (g) {
     holdAdd(g, -1);
     if (LOG.food.hungry) say('', lineFrom('fish.ate') || 'You eat at last.');

@@ -45,6 +45,7 @@ const HM_TIPS = [
   e => {
     const cur = SEA_ORDER[LOG.open - 1],
       n = typeof seaNeed === 'function' ? seaNeed(cur) : 0;
+    if (n > 0 && e.o.reg === cur && SEA_TASKS[cur]) return taskLine(cur, 0);
     return n > 0 && e.o.reg === cur
       ? lineFrom('harbour.mapmaker', { n: n === 1 ? 'one more island' : n + ' more islands' })
       : null;

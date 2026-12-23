@@ -10,7 +10,7 @@
 //     the great wave only in a real storm, and smaller
 //   - from rank Sailor, or the second sea: everything, at full size
 // =====================================================================
-const DIR = { quiet: 0, minGap: 70, maxGap: 170, last: '', big: false }; // (more open sea between things: it was every 40-110 s)
+const DIR = { quiet: 0, minGap: 70, maxGap: 150, last: '', big: false }; // (more open sea between things: it was every 40-110 s)
 // how dangerous the sea may be here, now: 0 = first steps, 1 = full
 function dangerK() {
   const seaI = SEA_ORDER.indexOf(typeof seaAt === 'function' ? seaAt(B.x, B.z) : 'king'),

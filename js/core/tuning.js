@@ -3,6 +3,9 @@
 //  Times are in seconds. [a,b] means "somewhere between a and b, at random".
 // =====================================================================
 const TUNE = {
+  fishPay: 1.7, // what a fish fetches, × its price in play/fishing.js
+  wantPay: 1.35, // what a market pays for the goods it is short of, × the island's own price
+  sweetTrim: 0.22, // how much faster she goes with the sail set just right and held there (0.22 = 22%)
   encounterEvery: [110, 180], // pirates, cargo, whirlpool, kraken, bottle: the wait between one and the next
   krakenWarn: 2.4, // how long a kraken ring shows before the arm comes down
   sightEvery: [45, 80], // shoals and lone fishers out at sea

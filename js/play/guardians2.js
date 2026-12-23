@@ -551,6 +551,7 @@ function emberReset() {
       ],
       () => {
         if (typeof openHarbour === 'function') openHarbour(q);
+        if (blStep() > 0) setTimeout(() => say('', lineFrom('light.after')), 11000);
         setTimeout(
           () => say('', 'On the quay, under a stone: a page of the chart. The Sleeping Sea. In your hand. And on the horizon, already, a grey sail, waiting.'),
           2500

@@ -670,7 +670,9 @@ function goalHud() {
     el.style.opacity = 0;
     return;
   } // on a phone they share the same spot: words first
-  if (g && !g[0].startsWith('sea') && g[0] !== 'allseas') {
+  // (a sea's own task comes before the harbourmaster's list)
+  const tk = typeof taskCur === 'function' && taskCur();
+  if (g && !tk && !g[0].startsWith('sea') && g[0] !== 'allseas') {
     el.innerHTML = '&#9733; ' + g[1] + ' <span style="opacity:.7">· ' + g[4] + 'c</span>';
     el.style.opacity = 0.85;
     return;
@@ -685,7 +687,7 @@ function goalHud() {
   if (typeof seaNeed === 'function') {
     const n = seaNeed(sea);
     if (n > 0) {
-      el.innerHTML = '&#9733; Dock at ' + n + ' more island' + (n > 1 ? 's' : '') + ' of ' + SEA_NAME[sea];
+      el.innerHTML = '&#9733; ' + seaNeedText(sea);
       el.style.opacity = 0.85;
       return;
     }

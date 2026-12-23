@@ -45,10 +45,22 @@ LINES.def = '';
   }
 })();
 // one line from a section; a key keeps the same person on the same line; {words} are filled in
+// a random line, but never the same one again until all of them have been heard
+const LBAG = {};
+function lineBag(sec, n) {
+  let b = LBAG[sec];
+  if (!b || !b.left.length || b.n !== n) {
+    const last = b ? b.last : -1;
+    b = LBAG[sec] = { n, last, left: [...Array(n).keys()] };
+    if (n > 1) b.left = b.left.filter(i => i !== last);
+  }
+  b.last = b.left.splice(Math.floor(Math.random() * b.left.length), 1)[0];
+  return b.last;
+}
 function lineFrom(sec, vars, key) {
   const L = LINES.sec[sec];
   if (!L || !L.length) return null;
-  let i = key === undefined ? Math.floor(Math.random() * L.length) : Math.floor(Math.abs(key)) % L.length; // (not |0: a big key turned negative and the line came back undefined)
+  let i = key === undefined ? lineBag(sec, L.length) : Math.floor(Math.abs(key)) % L.length; // (not |0: a big key turned negative and the line came back undefined)
   return L[i].replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
 }
 function linesVars(e) {

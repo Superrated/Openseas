@@ -127,11 +127,13 @@ function sailUpdate(dt, held) {
   B.sOpt = sOpt;
   B.luffT += (smooth(0.07, 0.36, te) - B.luffT) * Math.min(1, dt * 6);
   B.stall += (smooth(0.09, 0.5, -te) - B.stall) * Math.min(1, dt * 4);
-  const perfect = Math.abs(te) < 0.05 && !B.anchor && !held && B.speed > 1.5 && ar > NG;
+  const perfect = Math.abs(te) < 0.06 && !B.anchor && !held && B.speed > 1.5 && ar > NG;
   B.trimK += ((perfect ? 1 : 0) - B.trimK) * Math.min(1, dt * (perfect ? 1.2 : 4));
+  // set just right and kept there, she starts to sing: worth more the longer you hold it (boat/sweet-trim.js)
+  B.sweet = clamp((B.sweet || 0) + (B.trimK > 0.8 ? dt / 7 : -dt / 2.5), 0, 1);
   if (!B.toldSheet && time > 25 && Math.abs(te) > 0.1 && !B.anchor && !held) {
     B.toldSheet = 1;
-    hint('sail trim \u00b7 stick up eases the sail, down pulls it in \u00b7 keep the marker in the green');
+    hint('sail trim \u00b7 stick up eases the sail, down pulls it in \u00b7 put the marker on the gold line and hold it there');
   }
   const locked =
     !B.anchor && !held && B.knock <= 0 && Math.abs(ar - aS) < 0.075 && B.speed > 1.2 && te < 0.16;
@@ -215,7 +217,8 @@ function sailUpdate(dt, held) {
           (1 + 0.12 * B.flow) *
           (1 + 0.15 * B.point) *
           (1 - 0.45 * B.stall) *
-          (1 + 0.07 * B.trimK);
+          (1 + 0.07 * B.trimK) *
+          (1 + TUNE.sweetTrim * (B.sweet || 0));
   // the sail pulls her toward the speed it can give; the slope of the sea adds gravity: she labours up the face of a swell and runs away down the back
   B.speed +=
     (sp * hungerFactor() * (typeof shipSpeedK === 'function' ? shipSpeedK() : 1) - B.speed) *

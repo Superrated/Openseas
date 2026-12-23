@@ -773,7 +773,7 @@ function credits() {
         // the sail, filling
         grade: 'gold', lens: [58, 48], shake: 0.14, sail: true, hush: 0.4,
         from: cutOn(boat, 1.4, 1.5, 3), look: cutOn(boat, 0, 5.2, -0.4),
-        lines: ['He is the wind now. He is very good at it.', 'He always was the fastest.'], on: () => { dreadWhoosh(); musicLift(2); }
+        lines: ['He is the wind now. He is very good at it.', 'He always was the fastest.', ...(blStep() >= 5 ? [lineFrom('light.end')] : [])], on: () => { dreadWhoosh(); musicLift(2); }
       },
       {
         // up, and away from all of it

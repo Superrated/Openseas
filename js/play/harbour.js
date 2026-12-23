@@ -184,7 +184,7 @@ hbAddRows(40, e => {
       : !here
         ? 'no new pages here'
         : left > 0
-          ? 'dock at ' + left + ' more island' + (left > 1 ? 's' : '') + ' of ' + SEA_NAME[cur]
+          ? seaNeedText(cur).replace(/^./, c => c.toLowerCase())
           : (typeof seaBossNote === 'function' && seaBossNote(cur)) || 'a new page of the chart is ready',
     () => {
       seaProgress(e);

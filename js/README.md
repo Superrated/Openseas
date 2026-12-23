@@ -32,6 +32,13 @@ A file can use anything defined by files before it at load time, and anything at
 | `world/world-data.js` | the islands from the chart (1 chart unit = 3 m of sea), the seas, defaults for sail, look and weather |
 | `render/renderer.js`, `render/sea.js`, `render/sky.js` | renderer and materials, the sea shader, the sky |
 | `weather/terror.js` | **the great storm**: the light goes out, the wall of water (`terSurge`), the lantern that dies (`terLampOut`), the look behind (`terLook`) |
+| `boat/sweet-trim.js` | **the sweet spot**: what you hear and feel while the sail is set just right (`B.sweet`, worth `TUNE.sweetTrim`) |
+| `play/opening.js` | the planned moments of the first quarter of an hour |
+| `play/sea-company.js` | on the long crossings: a ship going the other way, a keepsake in the water; `onceLine()` gives a mystery line only once |
+| `play/sea-tasks.js` | **every sea asks something else** before its guardian will have you (flames, tide, fog bells, fire, dreams, signal fires) |
+| `play/big-light.js` | **the old light at Zoutmond**: five steps to save up for |
+| `sea/cargo-kinds.js` | glass, passengers and barges: cargo with a rule instead of a clock |
+| `play/worth.js` | what fish are worth |
 | `ui/cutscene.js` | **the cinema**: `cutPlay(shots)` with lenses, slow motion, tilt, hand-held shake, colour, silence and sound (`cineSfx`); helpers to frame faces (`cutFace`) and ships (`cutOn`) |
 | `ui/icons.js`, `ui/house-style.js` | **the look of the interface**: one hand-drawn icon set, and one set of colours, type and shapes (the last block in house-style.js wins over everything) |
 | `render/fresh-kit.js`, `render/fresh-look.js` | the foam, puff and drop textures; **colour and light on top of the moods** (golden hour, storm gloom, sunlight colour) |

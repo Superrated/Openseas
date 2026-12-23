@@ -188,11 +188,13 @@ function seaProgress(e) {
         () =>
           say(
             '',
-            'The mapmaker keeps the next page of the chart behind the counter. “Know these waters first. Dock at ' +
-              (left === 1 ? 'one more island' : 'two more islands') +
-              ' of ' +
-              SEA_NAME[cur] +
-              ', then come back.”'
+            cur === 'king'
+              ? 'The mapmaker keeps the next page of the chart behind the counter. “Know these waters first. Dock at ' +
+                  (left === 1 ? 'one more island' : 'two more islands') +
+                  ' of ' +
+                  SEA_NAME[cur] +
+                  ', then come back.”'
+              : 'The mapmaker shakes his head. “They won’t have you yet. ' + seaNeedText(cur) + ', then come back.”'
           ),
         2600
       );
@@ -210,7 +212,7 @@ function seaProgress(e) {
     placeT = 5;
     say(
       '',
-      'A page of a chart, pinned under a stone by the quay. Your hand, or close to it. On the back, in pencil: ' +
+      'A page of a chart, pinned under a stone by the quay. On the back, in pencil: ' +
         SEA_NAME[nx] +
         '. Out past the weather, it has started to clear.'
     );

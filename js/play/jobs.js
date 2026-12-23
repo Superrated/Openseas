@@ -90,7 +90,7 @@ function openJobs(e) {
       'Cargo: ' +
         C.n +
         ' ' +
-        C.kind +
+        cargoNoun(C.kind) +
         ' to ' +
         C.to +
         ' · ' +
@@ -148,20 +148,18 @@ function openJobs(e) {
       JOBS.board = false;
     }
     if (!LOG.cargo) {
-      const o = cargoOffer(e);
-      if (o) {
-        head('Cargo run');
+      const two = [cargoOffer(e), cargoOffer(e, true)].filter(Boolean);
+      if (two.length) head('Cargo runs · one at a time');
+      for (const o of two) {
         row(
           o.n +
             ' ' +
-            o.kind +
+            cargoNoun(o.kind) +
             ' to ' +
             o.to +
-            ' · ' +
-            Math.floor(o.limit / 60) +
-            ':' +
-            String(o.limit % 60).padStart(2, '0') +
-            (o.perish ? ' · spoils if late' : ''),
+            (o.rule
+              ? '<br><span class="sub">' + o.does + '</span>'
+              : ' · ' + Math.floor(o.limit / 60) + ':' + String(o.limit % 60).padStart(2, '0') + (o.perish ? ' · spoils if late' : '')),
           o.pay + 'c',
           'Take',
           () => {
@@ -242,14 +240,11 @@ SEA_TICKS.push(dt => {
     '&#9744; <b>' +
     C.n +
     ' ' +
-    C.kind +
+    cargoNoun(C.kind) +
     '</b> to ' +
     C.to +
     ' · ' +
-    (left >= 0 ? '' : 'late ') +
-    mm +
-    ':' +
-    String(ss).padStart(2, '0') +
+    (cargoRule() && left > 60 ? _ruleTxt : (left >= 0 ? '' : 'late ') + mm + ':' + String(ss).padStart(2, '0')) +
     ' · ' +
     fmtM(d) +
     ' ' +

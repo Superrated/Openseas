@@ -59,7 +59,7 @@ function priceList(e) {
   for (const g of ['lamp oil', 'rope', 'timber'])
     if (!sells.some(q => q[0] === g)) sells.push([g, Math.round(BASEP[g] * 1.15)]);
   const buys = {};
-  for (const [g, p] of E.buys) buys[g] = p;
+  for (const [g, p] of E.buys) buys[g] = isFish(g) || /fish/.test(g) ? p : Math.round(p * TUNE.wantPay);
   return { sells: sells.map(([g, p]) => [g, Math.round(p * mktBuyK(e, g))]), buys };
 }
 function sellPrice(e, g) {

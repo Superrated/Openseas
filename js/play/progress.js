@@ -65,7 +65,7 @@ const GOALS = [
   [
     'fish1',
     'Catch your first fish',
-    'Slow down, tap the rod, and strike when the float dips.',
+    'Slow down, tap the hook, and strike when the float dips.',
     () => fishKinds() > 0,
     20
   ],
@@ -96,7 +96,7 @@ const GOALS = [
   [
     'sea2',
     'Open the Witch Waters',
-    'Visit three islands of the Kingdoms, then see the mapmaker in Zoutmond.',
+    'Dock at two islands, do two jobs, and beat Admiral Vane at Zoutmond.',
     () => (LOG.open || 1) >= 2,
     60
   ],
@@ -573,10 +573,10 @@ function bountyBoard(e) {
     } else if (t < 0.8 && fishHere.length) {
       const f = fishHere[Math.floor(r() * fishHere.length)],
         n = 1 + Math.floor(r() * 3);
-      j = { kind: 'catch', good: f.id, n, pay: Math.round(f.price * n * 2 + 12) };
+      j = { kind: 'catch', good: f.id, n, pay: Math.round((BASEP[f.id] || f.price) * n * 1.7 + 14) };
     } else {
       const n = 2 + Math.floor(r() * 3);
-      j = { kind: 'cured', good: 'salted fish', n, pay: Math.round(14 * n + 20) };
+      j = { kind: 'cured', good: 'salted fish', n, pay: Math.round(BASEP['smoked fish'] * n * 1.3 + 20) };
     }
     j.isl = key;
     j.id = key + ':' + day + ':' + k;

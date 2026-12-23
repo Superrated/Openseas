@@ -39,7 +39,7 @@ function echoWake() {
   ECHO.g.add(g);
   mat.color.multiply(MC.tint); // (not whiter than the night)
   ECHO.wake = { g, mat, x, z, h, t: 0 };
-  say('', ['A wake crosses the water ahead. Fresh, white, a small boat’s. There is no boat.', 'Another wake, cutting across your bow. Nothing makes it.', 'A wake, the shape of yours exactly. Nothing at the head of it.'][Math.min(2, Math.max(0, echoDepth() - 1) >> 1)]);
+  say('', onceLine('wake', ['A wake crosses the water ahead. Fresh, white, a small boat’s. There is no boat.', 'Another wake, cutting across your bow. Nothing makes it.', 'A wake, the shape of yours exactly. Nothing at the head of it.']));
   return true;
 }
 // ---------- a little boat like yours, far off ----------
@@ -72,7 +72,14 @@ function echoGhost() {
   g.rotation.order = 'YXZ';
   ECHO.g.add(g);
   ECHO.ghost = { g, x, z, h: B.h, t: 0, gone: false };
-  say('', 'Another little boat, far off, on the same course as you. The same sail. The same red at the head of it. A man at the tiller, very still.');
+  say(
+    '',
+    onceLine('ghost', [
+      'Another little boat, far off, on the same course as you. The same sail. The same red at the head of it. A man at the tiller, very still.',
+      'The little boat again. When you tack, it tacks.',
+      'There he is. He lifts a hand, just as you were about to.'
+    ])
+  );
   return true;
 }
 function echoTick(dt) {
@@ -112,11 +119,12 @@ function echoTick(dt) {
       if (G.tg > 2) {
         ECHO.g.remove(G.g);
         ECHO.ghost = null;
-        if (d < 140) say('', 'You look at it properly, and there is nothing there. Only the sea, closing.');
+        if (d < 140) say('', onceLine('ghostGone', ['You look at it properly, and there is nothing there. Only the sea, closing.', 'Nothing. A ring on the water, getting wider.']));
       }
     }
   }
   // the next echo: rarer near the Kingdoms, often in the deep seas, twice as often after the reset
+  if (LOG.cross) return; // (a crossing has its own planned moments)
   if (!echoFree() || depth < 1 || ECHO.wake || ECHO.ghost) return;
   ECHO.cd -= dt;
   if (ECHO.cd > 0) return;
@@ -126,9 +134,9 @@ function echoTick(dt) {
 }
 // ---------- old charts, in your hand ----------
 const ECHO_CHART = {
-  drown: 'An old chart, left behind the counter years ago by someone who never came back for it. The spires are drawn on it in your hand. In the margin: “4 bells. low ones first.”',
-  murk: 'An old chart, soft with fog. Your hand again. A line runs straight into the grey, and beside it: “it’s faster downwind. NOT upwind.”',
-  ember: 'A chart, scorched at one corner. Your hand. A circle round the Arch, pressed so hard the pen went through: “don’t read it. you always read it.”',
+  drown: 'An old chart, left behind the counter years ago by someone who never came back for it. The spires are drawn on it, quick and sure. In the margin: “4 bells. low ones first.”',
+  murk: 'An old chart, soft with fog. The same quick hand as the last one. You find yourself holding the pen the way he must have. A line runs straight into the grey, and beside it: “it’s faster downwind. NOT upwind.”',
+  ember: 'A chart, scorched at one corner. You lay your own log beside it. It is your hand. A circle round the Arch, pressed so hard the pen went through: “don’t read it. you always read it.”',
   sleep: 'A chart someone used as a blanket. Your hand, shakier. Across the calm, in tiny letters: “follow the humming. she’s there. she’s always there.”',
   frost: 'The last chart. Your hand, very small. Over the Reach, over and over, the same two words: “TURN BACK. TURN BACK. TURN BACK.”'
 };
@@ -151,7 +159,14 @@ HB_ARRIVE.push(e => {
   LOG.story.hum[e.o.name] = 1;
   saveLogSoon();
   setTimeout(() => {
-    say('', 'A child sits on the quay with her feet over the water, humming a little tune. You know every note of it before she sings it. When you look up she is gone.');
+    say(
+      '',
+      onceLine('hum', [
+        'Someone on the quay is humming a little tune. A child, by the sound of it. When you look up there is only the quay.',
+        'That tune again. A girl sits with her feet over the water, her back to you. A cart goes by, and she is gone.',
+        'A child sits on the quay, humming. You know every note of it before she sings it. When you look up she is gone.'
+      ])
+    );
     setTimeout(() => pipSong({ v: 0.05, pan: 0.2, phrases: 2, step: 0.3 }), 600);
   }, 3500);
 });
@@ -209,7 +224,14 @@ function echoLead(dt) {
     const dir = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][
       Math.round(((Math.atan2(G.x - B.x, -(G.z - B.z)) / TAU + 1) % 1) * 8) % 8
     ];
-    say('', 'Dolphins, two of them, ahead of the bow. They keep swimming off to the ' + dir + ', and looking back at you. As if they want you to follow.');
+    say(
+      '',
+      onceLine('lead', [
+        'Dolphins, two of them, ahead of the bow. They keep swimming off to the ' + dir + ', and looking back at you. As if they want you to follow.',
+        'The two dolphins again. ' + dir.replace(/^./, c => c.toUpperCase()) + ', they say, as plainly as a dolphin can.',
+        'You know those two by now. You turn ' + dir + ' without thinking about it.'
+      ]) || 'The dolphins, leading ' + dir + '.'
+    );
   }
 }
 // ---------- the wrong world, after the reset ----------
@@ -297,7 +319,7 @@ LOGBOOK_SECTIONS.push({
     if (!ks.length) return;
     const d = document.createElement('div');
     d.innerHTML =
-      '<div class="th">Old charts, in your hand</div>' +
+      '<div class="th">Old charts, left for you</div>' +
       ks.map(s => '<p class="sub">' + SEA_NAME[s] + ': ' + ECHO_CHART[s].replace(/^[^“]*/, '') + '</p>').join('');
     box.append(d);
   }

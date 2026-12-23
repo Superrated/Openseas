@@ -73,6 +73,12 @@ function markTick(dt) {
   WMK.g.position.set(M.x, seaY(M.x, M.z), M.z);
   const rr = 1 + 0.25 * Math.sin(time * 3);
   WMK.g.userData.ring.scale.set(rr, 1, rr);
+  // (a sea's own task: close by, the thing itself is what you look at)
+  if (M.task && d < 80) {
+    WMK.g.visible = false;
+    if (WMK.pin) WMK.pin.style.display = 'none';
+    return;
+  }
   if (d < 40) {
     // (the marks a course or a boss sets need no announcement: what happens there says enough)
     if (!/Practice buoy|The bells|start line|finish|Ember Arch|The Wren|Maelstrom|^Home$/i.test(M.name || ''))

@@ -12,6 +12,7 @@ function packetTo(e) {
   );
 }
 const packetCost = (a, b) =>
+  b.o.name === 'Zoutmond' && blStep() >= 4 ? 0 : // (the old light: she runs you home for nothing)
   40 * Math.max(1, Math.abs(SEA_ORDER.indexOf(a.o.reg) - SEA_ORDER.indexOf(b.o.reg)));
 hbAddRows(26, e => {
   if (!e.o.main || LOG.open < 2) return null;
@@ -50,7 +51,7 @@ function packetPanel(e) {
   box.append(list);
 }
 function packetGo(e, q, c) {
-  coins(-c, 'the packet boat');
+  if (c) coins(-c, 'the packet boat');
   LOG.packetDay = packetDay();
   saveLog();
   // fade out, move, a few hours pass, fade in tied up at the other harbour

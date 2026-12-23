@@ -1,21 +1,22 @@
 // =====================================================================
 //  FEWER THINGS AT ONCE: the side systems open one by one, each with a word from the harbourmaster.
-//   from the start   sailing, harbours, the market, the jobs board (island jobs and cargo), the regatta, races
-//   Witch Waters     fishing (eating once a day too, if hunger is switched on in Settings)
-//   Drowned Spires   bounties on the jobs board
-//   The Murk         old chart pieces and treasure hunts
+//   from the start   sailing, harbours, the market, the jobs board (island jobs and cargo), the regatta, races,
+//                    and fishing, from your first harbour on
+//   Witch Waters     bounties on the jobs board
+//   Drowned Spires   old chart pieces and treasure hunts
 //  (one new thing a sea, so the first hour is the sea, the harbours and the story)
 //  ...and each feeds the story a little: a bottle on the hook, a letter in the cargo, a logbook page in the
 //  treasure. (The dice barge is gone, and so are the seamanship points: the words stay, see ui/calm.js.)
 // =====================================================================
 saveDefaults({ unl: {} });
 const UNL = {
-  fish: { sea: 'witch', name: 'Fishing', line: 'You’ll want a rod out here. The fish in these waters bite, and they sell well at any market. Tap the rod by the anchor to cast.' },
-  bounty: { sea: 'drown', name: 'Bounties', line: 'There are bounties on the jobs board now. Folk pay well for a sailor who gets things done.' },
-  trove: { sea: 'murk', name: 'Old charts', line: 'Keep an eye out for torn bits of old charts: in bottles, wrecks, under buoys. Three make a map to something buried.' },
+  fish: { sea: 'king', name: 'Fishing', line: 'Take this old rod, nobody’s using it. Slow down, tap the hook, and wait for the float to dip. Any market buys what you catch.' },
+  bounty: { sea: 'witch', name: 'Bounties', line: 'There are bounties on the jobs board now. Folk pay well for a sailor who gets things done.' },
+  trove: { sea: 'drown', name: 'Old charts', line: 'Keep an eye out for torn bits of old charts: in bottles, wrecks, under buoys. Three make a map to something buried.' },
   races: { sea: 'king', name: 'Races', line: '' } // (open from the start)
 };
-const unl = k => (LOG.unl && LOG.unl[k]) || (typeof seaOpen === 'function' && seaOpen(UNL[k].sea));
+const unlDue = k => k !== 'fish' || LOG.open > 1 || Object.keys(LOG.visited || {}).length > 0; // (the rod: from the first harbour you tie up in)
+const unl = k => (LOG.unl && LOG.unl[k]) || (k === 'fish' ? LOG.open > 1 : typeof seaOpen === 'function' && seaOpen(UNL[k].sea));
 // ---------- fishing, and eating ----------
 {
   const _ft = fishTap;
@@ -84,7 +85,7 @@ SEA_TICKS.push(() => document.body.classList.toggle('noFish', !unl('fish')));
 // ---------- the harbourmaster tells you what's new ----------
 HB_AFTER.push((e, box) => {
   if (!hmLives(e.lab)) return;
-  const k = Object.keys(UNL).find(k => UNL[k].sea && UNL[k].line && unl(k) && !LOG.unl[k]);
+  const k = Object.keys(UNL).find(k => UNL[k].sea && UNL[k].line && (unl(k) || (k === 'fish' && unlDue(k))) && !LOG.unl[k]);
   if (!k) return;
   LOG.unl[k] = (LOG.food && LOG.food.day) || 1;
   saveLogSoon();
@@ -121,6 +122,7 @@ const UNL_NOTES = [
   'A bottle on the hook. In your hand: “Don’t trust the calm. Trust the humming.”'
 ];
 FISH_CATCH.push(() => {
+  if (storyIdx(seaAt(B.x, B.z)) < 3 && !storyAfter()) return; // (these give the game away: only from the Murk on)
   if (Math.random() > 0.07) return;
   LOG.unl.notes = (LOG.unl.notes | 0) + 1;
   const t = UNL_NOTES[(LOG.unl.notes - 1) % UNL_NOTES.length];
@@ -140,7 +142,7 @@ const UNL_LETTERS = [
   cargoDeliver = function (e) {
     const had = LOG.cargo && LOG.cargo.to === e.o.name;
     const r = _cd.apply(this, arguments);
-    if (r && had && storyIdx(e.o.reg) >= 1 && Math.random() < 0.35) {
+    if (r && had && (storyIdx(e.o.reg) >= 3 || storyAfter()) && Math.random() < 0.35) {
       LOG.unl.letters = (LOG.unl.letters | 0) + 1;
       const t = UNL_LETTERS[(LOG.unl.letters - 1) % UNL_LETTERS.length];
       setTimeout(() => say('', 'Tucked between the crates, a letter you were never meant to see. ' + t), 4000);
