@@ -13,7 +13,7 @@ const CAPTAIN_C = {
 function captainBuild(cc) {
   const C = Object.assign({}, CAPTAIN_C, cc || {}),
     mat = FK.mat(),
-    J = { hip: 0.4, knee: 0.215, sh: 0.735, shX: 0.165, elbow: 0.565, neck: 0.765, head: 0.79 },
+    J = { hip: 0.4, knee: 0.215, sh: 0.752, shX: 0.165, elbow: 0.57, neck: 0.775, head: 0.81 },
     H = { g: new THREE.Group(), flip: new THREE.Group(), mats: { jacket: { color: new THREE.Color(C.coat) }, cap: { color: new THREE.Color(C.cap) } }, tris: 0, eyes: [], compass: null, hipY: J.hip, chibi: true, burly: true };
   H.g.add(H.flip);
   // ---- the skeleton ----
@@ -44,7 +44,7 @@ function captainBuild(cc) {
     H.arms.push(A);
     H.elbows.push(E);
     H.hands.push(bone(E, k * 0.018, -0.15, 0.004));
-    const L = bone(H.hips, k * 0.09, 0, 0);
+    const L = bone(H.hips, k * 0.086, 0, 0);
     H.legs.push(L);
     H.knees.push(bone(L, k * 0.008, J.knee - J.hip, 0));
   }
@@ -186,7 +186,7 @@ function captainBuild(cc) {
       cy0 = Q.reduce((a, p) => a + p[1], 0) / n,
       bev = (o && o.bev) || 0,
       f = Q.map(p => [p[0] + (cx - p[0]) * bev, p[1] + (cy0 - p[1]) * bev, z(p[0], p[1]) + th]),
-      b = Q.map(p => [p[0], p[1], z(p[0], p[1]) - 0.004]),
+      b = Q.map(p => [p[0], p[1], z(p[0], p[1]) - ((o && o.deep) || 0.004)]),
       c = [cx, cy0, z(cx, cy0) + th * ((o && o.dome) || 1)],
       T = [];
     for (let i = 0; i < n; i++) {
@@ -198,16 +198,15 @@ function captainBuild(cc) {
   const rect = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]];
   // ---- legs: straight trousers, rolled at the bottom; blocky boots ----
   each((k, s) => {
-    const x = k * 0.092;
-    tris(M, loft([[0.2, 0.066, 0.068, 0, x], [0.28, 0.068, 0.074, 0, x], [0.36, 0.076, 0.09, 0, x * 0.9], [0.43, 0.078, 0.1, 0, x * 0.72]], 8, { box: 0.3 }), C.navy, wLeg(s));
-    tris(M, loft([[0.163, 0.075, 0.077, 0, x], [0.172, 0.08, 0.082, 0, x], [0.215, 0.079, 0.081, 0, x], [0.224, 0.066, 0.068, 0, x]], 8, { box: 0.3 }), '#40557f', H.knees[s]);
-    tris(M, loft([[0.09, 0.061, 0.064, -0.006, x], [0.17, 0.062, 0.064, 0, x]], 8, { box: 0.3 }), C.boot, H.knees[s]);
-    tris(M, loft([[0.026, 0.088, 0.134, 0.036, x * 1.06], [0.075, 0.083, 0.122, 0.034, x * 1.06], [0.118, 0.063, 0.07, 0.002, x * 1.02]], 8, { box: 0.34 }), C.boot, H.knees[s]);
-    tris(M, loft([[0, 0.09, 0.137, 0.037, x * 1.06], [0.027, 0.091, 0.139, 0.037, x * 1.06]], 8, { box: 0.34 }), C.bootD, H.knees[s]);
+    tris(M, loft([[0.2, 0.069, 0.07, 0, k * 0.1], [0.28, 0.074, 0.078, 0, k * 0.094], [0.36, 0.079, 0.092, 0, k * 0.088], [0.43, 0.082, 0.102, 0, k * 0.074]], 8, { box: 0.3 }), C.navy, wLeg(s));
+    tris(M, loft([[0.17, 0.076, 0.079, 0, k * 0.102], [0.178, 0.083, 0.085, 0, k * 0.102], [0.222, 0.082, 0.084, 0, k * 0.102], [0.231, 0.069, 0.071, 0, k * 0.102]], 8, { box: 0.3 }), '#40557f', H.knees[s]);
+    tris(M, loft([[0.095, 0.064, 0.067, -0.006, k * 0.106], [0.178, 0.063, 0.066, 0, k * 0.104]], 8, { box: 0.3 }), C.boot, H.knees[s]);
+    tris(M, loft([[0.03, 0.086, 0.136, 0.036, k * 0.12], [0.08, 0.083, 0.124, 0.034, k * 0.119], [0.123, 0.064, 0.07, 0.002, k * 0.108]], 8, { box: 0.36 }), C.boot, H.knees[s]);
+    tris(M, loft([[0, 0.088, 0.139, 0.037, k * 0.12], [0.031, 0.089, 0.141, 0.037, k * 0.12]], 8, { box: 0.36 }), C.bootD, H.knees[s]);
   });
   // ---- the striped shirt, the seat of the trousers, the neck ----
   {
-    const pr = [[0.385, 0.135, 0.115], [0.47, 0.145, 0.124], [0.6, 0.152, 0.125], [0.71, 0.142, 0.112], [0.77, 0.085, 0.08]],
+    const pr = [[0.385, 0.135, 0.115], [0.47, 0.148, 0.126], [0.6, 0.152, 0.127], [0.72, 0.142, 0.116], [0.775, 0.1, 0.092]],
       at = y => {
         let i = 0;
         while (i < pr.length - 2 && pr[i + 1][0] < y) i++;
@@ -216,13 +215,13 @@ function captainBuild(cc) {
           t = Math.min(1, (y - a[0]) / (b[0] - a[0]));
         return [y, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
       },
-      R = [[0.37, 0.09, 0.085], at(0.4), at(0.435)];
-    for (let i = 0; i <= 9; i++) R.push(at(0.468 + 0.0325 * i));
-    tris(M, loft(R, 10, { box: 0.18 }), (x, y) => cl(y < 0.468 ? C.navy : Math.floor((y - 0.468) / 0.0325) % 2 ? C.stripe : C.white), wT);
-    tris(M, loft([[0.735, 0.072, 0.068, 0.012], [0.82, 0.07, 0.066, 0.01]], 8), C.skinD, H.neck);
+      R = [[0.4, 0.1, 0.09], at(0.415), at(0.445)];
+    for (let i = 0; i <= 9; i++) R.push(at(0.479 + 0.0322 * i));
+    tris(M, loft(R, 10, { box: 0.18 }), (x, y) => cl(y < 0.479 ? C.navy : Math.floor((y - 0.479) / 0.0322) % 2 ? C.stripe : C.white), wT);
+    tris(M, loft([[0.745, 0.096, 0.09, 0.006], [0.775, 0.088, 0.084, 0.008], [0.86, 0.082, 0.078, 0.006]], 8), C.skinD, H.neck);
   }
   // ---- the coat: open, straight, a little flared ----
-  const CR = [[0.322, 0.25, 0.186, 0], [0.42, 0.228, 0.173, 0], [0.55, 0.202, 0.157, 0], [0.66, 0.184, 0.145, 0], [0.735, 0.168, 0.128, 0], [0.785, 0.108, 0.098, -0.004]],
+  const CR = [[0.343, 0.236, 0.184, 0], [0.43, 0.222, 0.174, 0], [0.55, 0.2, 0.159, 0], [0.66, 0.187, 0.147, 0], [0.752, 0.167, 0.13, 0], [0.8, 0.112, 0.1, -0.004]],
     BX = 0.2,
     P5 = 2 / (1 - BX),
     ring = y => {
@@ -247,53 +246,59 @@ function captainBuild(cc) {
   {
     // (the opening is as wide at the hem as at the chest: its angle for each ring gives x = 0.062)
     const op = r => Math.asin(Math.pow(0.062 / r[1], 1 / (1 - BX))),
-      R = CR.map(r => [r[0], r[1], r[2], r[3], 0, op(r)]);
-    tris(M, loft(R, 11, { a0: 0.3, a1: TAU - 0.3, box: BX }), C.coat, wCoat);
-    tris(M, loft(R.map(r => [r[0], r[1] - 0.014, r[2] - 0.014, r[3], 0, r[5]]), 11, { a0: 0.3, a1: TAU - 0.3, box: BX }).map(t => [t[0], t[2], t[1]]), C.lining, wCoat);
+      R = CR.map(r => [r[0], r[1], r[2], r[3], 0, op(r)]),
+      hem = (a, i) => (i ? 0 : -0.014 * Math.cos(a)); // (lower in front than behind)
+    tris(M, loft(R, 11, { a0: 0.3, a1: TAU - 0.3, box: BX, wave: hem }), C.coat, wCoat);
+    tris(M, loft(R.map(r => [r[0], r[1] - 0.014, r[2] - 0.014, r[3], 0, r[5]]), 11, { a0: 0.3, a1: TAU - 0.3, box: BX, wave: hem }).map(t => [t[0], t[2], t[1]]), C.lining, wCoat);
     // the hem: closes the gap between cloth and lining
     const f = v => Math.sign(v) * Math.pow(Math.abs(v), 1 - BX),
       T = [];
     for (let i = 0; i < 11; i++) {
       const pt = (q, o) => {
         const a = R[0][5] + ((TAU - 2 * R[0][5]) * q) / 11;
-        return [f(Math.sin(a)) * (R[0][1] - o), R[0][0], f(Math.cos(a)) * (R[0][2] - o)];
+        return [f(Math.sin(a)) * (R[0][1] - o), R[0][0] + hem(a, 0), f(Math.cos(a)) * (R[0][2] - o)];
       };
       T.push([pt(i, 0.014), pt(i + 1, 0.014), pt(i + 1, 0)], [pt(i, 0.014), pt(i + 1, 0), pt(i, 0)]);
     }
     tris(M, T, C.coatD, wCoat);
     each(k => {
       // the front edge: a flat band down each side
-      const Y = [0.32, 0.42, 0.55, 0.66, 0.735],
+      const Y = [0.329, 0.43, 0.55, 0.66, 0.752],
         E = [];
       for (let i = 0; i < Y.length - 1; i++) E.push(...plate([[k * 0.058, Y[i]], [k * 0.094, Y[i]], [k * 0.094, Y[i + 1]], [k * 0.058, Y[i + 1]]], (x, y) => zc(x, y) - 0.004, 0.012));
       tris(M, E, C.coatL, wCoat, { jit: 0.03 });
       // dark square buttons
-      for (const y of [0.682, 0.576]) tris(M, plate(rect(k * 0.086, y, 0.028, 0.034), (x, yy) => zc(x, yy) + 0.006, 0.014, { bev: 0.12 }), C.button, wT);
-      // big pockets with a flap
-      tris(M, plate([[k * 0.132, 0.35], [k * 0.22, 0.362], [k * 0.208, 0.47], [k * 0.134, 0.465]], (x, y) => zc(x, y) - 0.002, 0.016, { bev: 0.06 }), C.coatD, wCoat);
-      tris(M, plate([[k * 0.122, 0.45], [k * 0.217, 0.466], [k * 0.206, 0.513], [k * 0.127, 0.505]], (x, y) => zc(x, y) + 0.004, 0.024, { bev: 0.1 }), C.coatL, wT);
+      for (const y of [0.692, 0.583]) tris(M, plate(rect(k * 0.085, y, 0.029, 0.036), (x, yy) => zc(x, yy) + 0.006, 0.014, { bev: 0.12 }), C.button, wT);
+      // big pockets with a flap: flat boxes set across the corner of the coat
+      const zk = (x, y) => {
+        const a = zc(0.125, y),
+          b = zc(0.195, y);
+        return a + ((b - a) * (Math.abs(x) - 0.125)) / 0.07 + 0.012;
+      };
+      tris(M, plate([[k * 0.128, 0.37], [k * 0.213, 0.384], [k * 0.203, 0.5], [k * 0.128, 0.492]], zk, 0.012, { bev: 0.05, deep: 0.04 }), '#e6b346', wCoat);
+      tris(M, plate([[k * 0.12, 0.476], [k * 0.212, 0.49], [k * 0.2, 0.536], [k * 0.122, 0.526]], zk, 0.03, { bev: 0.08, deep: 0.04 }), C.coatL, wT);
     });
     // the collar: stands up behind, folds over, and lies open on the chest in two wide lapels
-    const K = [[0.755, 0.112, 0.098, -0.004, 0, 0.75], [0.822, 0.128, 0.112, -0.012, 0, 0.72], [0.818, 0.146, 0.13, -0.016, 0, 0.72], [0.758, 0.186, 0.156, -0.012, 0, 0.62]],
+    const K = [[0.77, 0.118, 0.1, -0.004, 0, 0.8], [0.852, 0.172, 0.134, -0.014, 0, 0.86], [0.832, 0.195, 0.156, -0.014, 0, 0.84], [0.765, 0.182, 0.154, -0.008, 0, 0.7]],
       Kt = loft(K, 9, { a0: 0.7, a1: TAU - 0.7, box: 0.1, up: 1 });
     tris(M, Kt, C.coatL, H.torso);
     tris(M, Kt.map(t => [t[0], t[2], t[1]]), C.coatD, H.torso);
-    each(k => tris(M, plate([[k * 0.05, 0.688], [k * 0.098, 0.7], [k * 0.15, 0.752], [k * 0.142, 0.797], [k * 0.098, 0.822], [k * 0.07, 0.79]], (x, y) => 0.128 - Math.max(0, y - 0.7) * 0.42 - Math.max(0, Math.abs(x) - 0.08) * 0.45, 0.026, { bev: 0.08, dome: 1.25 }), C.coatL, H.torso));
+    each(k => tris(M, plate([[k * 0.06, 0.728], [k * 0.092, 0.734], [k * 0.15, 0.782], [k * 0.187, 0.828], [k * 0.17, 0.853], [k * 0.122, 0.84], [k * 0.088, 0.79]], (x, y) => 0.138 - Math.max(0, y - 0.74) * 0.35 - Math.max(0, Math.abs(x) - 0.09) * 0.55, 0.022, { bev: 0.08, dome: 1.25 }), C.coatL, H.torso));
   }
   // ---- arms: straight thick sleeves, a square cuff, mitten hands with a thumb ----
   each((k, s) => {
-    const X = y => k * (J.shX - 0.004 + (J.sh - y) * 0.14);
-    tris(M, loft([[0.44, 0.05, 0.053, 0.004, X(0.44)], [0.565, 0.055, 0.059, 0, X(0.565)], [0.67, 0.066, 0.072, 0, X(0.67)], [0.735, 0.06, 0.07, 0, X(0.735)], [0.775, 0.034, 0.05, 0, X(0.78)]], 8, { box: 0.12 }), C.coat, wArm(s));
+    const X = y => k * (J.shX - 0.004 + (J.sh - y) * 0.12);
+    tris(M, loft([[0.44, 0.05, 0.053, 0.004, X(0.44)], [0.565, 0.055, 0.059, 0, X(0.565)], [0.67, 0.074, 0.074, 0, X(0.675)], [0.752, 0.062, 0.07, 0, X(0.752)], [0.795, 0.036, 0.05, 0, X(0.8)]], 8, { box: 0.12 }), C.coat, wArm(s));
     tris(M, loft([[0.408, 0.054, 0.057, 0.004, X(0.408)], [0.413, 0.067, 0.07, 0.004, X(0.413)], [0.474, 0.066, 0.069, 0.003, X(0.474)], [0.482, 0.05, 0.053, 0.003, X(0.482)]], 8, { box: 0.2 }), C.coatL, H.elbows[s]);
     const hx = X(0.37);
-    tris(M, loft([[0.292, 0.024, 0.033, 0.012, hx - k * 0.004], [0.322, 0.039, 0.05, 0.01, hx - k * 0.002], [0.368, 0.042, 0.053, 0.006, hx], [0.415, 0.036, 0.042, 0.004, hx]], 7, { box: 0.15 }), C.skin, H.hands[s]);
+    tris(M, loft([[0.292, 0.024, 0.033, 0.012, hx - k * 0.004], [0.322, 0.042, 0.05, 0.01, hx - k * 0.002], [0.368, 0.046, 0.053, 0.006, hx], [0.415, 0.039, 0.042, 0.004, hx]], 7, { box: 0.15 }), C.skin, H.hands[s]);
     tris(M, spike([hx - k * 0.012, 0.392, 0.032], [hx - k * 0.022, 0.375, 0.066], [hx - k * 0.02, 0.33, 0.066], 0.016, 0.02, [hx, 0.38, 0], { n: 3 }), C.skin, H.hands[s]);
   });
   // ---- the head: a soft block ----
   const cy = J.head,
     HB2 = 0.24,
     PH = 2 / (1 - HB2),
-    HR = [[0.8, 0.105, 0.1, 0.012], [0.85, 0.142, 0.134, 0.004], [0.93, 0.153, 0.146, 0], [1.02, 0.155, 0.148, 0], [1.1, 0.148, 0.142, 0]],
+    HR = [[0.825, 0.1, 0.095, 0.012], [0.87, 0.14, 0.132, 0.004], [0.95, 0.151, 0.145, 0], [1.04, 0.153, 0.147, 0], [1.11, 0.148, 0.142, 0]],
     zf = (x, y) => {
       let i = 0;
       while (i < HR.length - 2 && HR[i + 1][0] < y) i++;
@@ -304,80 +309,95 @@ function captainBuild(cc) {
       return L(3) + L(2) * Math.pow(Math.max(0.001, 1 - Math.pow(Math.min(0.999, Math.abs(x) / L(1)), PH)), 1 / PH);
     };
   tris(M, loft(HR, 16, { box: HB2 }), C.skin, H.head, { jit: 0.05 });
-  each(k => tris(M, loft([[0.918, 0.016, 0.022, -0.004, k * 0.162], [0.94, 0.027, 0.034, -0.004, k * 0.166], [0.985, 0.028, 0.036, -0.004, k * 0.168], [1.002, 0.018, 0.024, -0.004, k * 0.164]], 6), C.skin, H.head));
+  each(k => tris(M, loft([[0.92, 0.016, 0.022, -0.004, k * 0.16], [0.944, 0.027, 0.034, -0.004, k * 0.163], [0.99, 0.028, 0.036, -0.004, k * 0.163], [1.01, 0.018, 0.024, -0.004, k * 0.16]], 6), C.skin, H.head));
   // hair: round the back and down in front of the ears
-  tris(M, loft([[0.895, 0.128, 0.108, -0.045], [0.93, 0.157, 0.122, -0.038], [1.04, 0.162, 0.128, -0.034]], 12, { box: HB2 }), C.hair, H.head);
-  each(k => tris(M, loft([[0.94, 0.012, 0.024, 0.05, k * 0.15], [1.04, 0.013, 0.036, 0.05, k * 0.152]], 5), C.hair, H.head));
+  tris(M, loft([[0.915, 0.128, 0.108, -0.045], [0.95, 0.156, 0.122, -0.038], [1.07, 0.166, 0.13, -0.034]], 12, { box: HB2 }), C.hair, H.head);
+  each(k => tris(M, loft([[0.95, 0.012, 0.024, 0.05, k * 0.148], [1.06, 0.016, 0.04, 0.05, k * 0.152]], 5), C.hair, H.head));
   // the beard: a big faceted block round the jaw, higher at the sides than under the cheeks
   {
-    const R = [[0.752, 0.052, 0.045, 0.062], [0.775, 0.1, 0.085, 0.05], [0.835, 0.153, 0.126, 0.036], [0.89, 0.163, 0.13, 0.03], [0.93, 0.16, 0.121, 0.024]],
-      T = loft(R, 12, { box: 0.14, wave: (a, i) => (i === 4 ? 0.034 * Math.pow(Math.abs(Math.sin(a)), 1.6) - 0.014 : i === 3 ? 0.012 * Math.abs(Math.sin(a)) : 0) });
+    const R = [[0.805, 0.062, 0.056, 0.058], [0.818, 0.098, 0.088, 0.048], [0.868, 0.148, 0.126, 0.036], [0.908, 0.158, 0.13, 0.03], [0.944, 0.156, 0.121, 0.024]],
+      T = loft(R, 12, { box: 0.14, wave: (a, i) => (i === 4 ? 0.03 * Math.pow(Math.abs(Math.sin(a)), 1.6) - 0.016 : i === 3 ? 0.012 * Math.abs(Math.sin(a)) : 0) });
     tris(M, T, C.beard, H.head, { jit: 0.13 });
   }
   // the moustache: two heavy wedges from under the nose
   each(k => {
-    const a = [0, 0.945, 0.183],
-      b = [k * 0.052, 0.945, 0.179],
-      c = [k * 0.108, 0.872, 0.148],
-      d = [k * 0.052, 0.893, 0.184],
-      e = [0, 0.903, 0.19],
-      m = [k * 0.03, 0.924, 0.203],
-      g = [0, 0.926, 0.205],
+    const a = [0, 0.96, 0.18],
+      b = [k * 0.068, 0.956, 0.172],
+      c = [k * 0.112, 0.896, 0.148],
+      d = [k * 0.054, 0.912, 0.184],
+      e = [0, 0.92, 0.19],
+      m = [k * 0.034, 0.94, 0.203],
+      g = [0, 0.942, 0.205],
       bk = p => [p[0], p[1], 0.13],
       T = [[g, m, a], [m, b, a], [m, c, b], [m, d, c], [m, e, d], [m, g, e], [a, b, bk(b)], [a, bk(b), bk(a)], [b, c, bk(b)], [e, bk(e), d], [d, bk(d), c], [d, bk(e), bk(d)]];
     tris(M, k > 0 ? T.map(t => [t[0], t[1], t[2]]) : T.map(t => [t[0], t[2], t[1]]), C.tache, H.head, { jit: 0.1 });
   });
   // the nose: a plain wedge
   {
-    const t = [0, 0.985, zf(0, 0.985) + 0.002],
-      l = [-0.025, 0.937, zf(0.025, 0.937)],
-      r = [0.025, 0.937, zf(0.025, 0.937)],
-      n = [0, 0.942, zf(0, 0.942) + 0.052];
+    const t = [0, 1.002, zf(0, 1.002) + 0.002],
+      l = [-0.027, 0.954, zf(0.027, 0.954)],
+      r = [0.027, 0.954, zf(0.027, 0.954)],
+      n = [0, 0.96, zf(0, 0.96) + 0.048];
     tris(M, [[t, l, n], [t, n, r], [l, r, n]], '#f0bf98', H.head, { jit: 0.04 });
   }
   // the eyes: two dark upright blocks
-  const EX = 0.069,
-    EY = 0.976;
-  each(k => tris(M, plate(rect(k * EX, EY, 0.026, 0.05), zf, 0.007), C.ink, H.head, { jit: 0 }));
+  const EX = 0.0715,
+    EY = 0.994;
+  each(k => tris(M, plate(rect(k * EX, EY, 0.027, 0.052), zf, 0.007), C.ink, H.head, { jit: 0 }));
   // ---- the cap: a wide crown in big facets, a strap with brass buttons, a short peak, a gold anchor ----
   {
-    const tl = o =>
-      o.map(t =>
-        t.map(q => {
-          const y = q[1] - 1.05,
-            a = -0.07;
-          return [q[0] * 1.05, 1.074 + 1.05 * (y * Math.cos(a) - q[2] * Math.sin(a)), 1.05 * (y * Math.sin(a) + q[2] * Math.cos(a))];
-        })
-      );
-    tris(M, tl(loft([[1.022, 0.166, 0.16], [1.03, 0.174, 0.168], [1.076, 0.176, 0.17]], 12, { box: 0.12 })), C.capD, H.head);
-    tris(M, tl(loft([[1.072, 0.176, 0.17], [1.088, 0.198, 0.192], [1.132, 0.214, 0.208], [1.196, 0.15, 0.146, -0.004], [1.242, 0.008, 0.008, -0.004]], 10, { box: 0.06 })), C.cap, H.head, { jit: 0.13 });
-    tris(M, tl(loft([[1.044, 0.18, 0.174, 0, 0], [1.064, 0.181, 0.175, 0, 0]], 12, { a0: -1.32, a1: 1.32, box: 0.12 })), C.strap, H.head);
-    each(k => tris(M, tl(loft([[1.036, 0.008, 0.012, 0.048, k * 0.176], [1.054, 0.013, 0.02, 0.048, k * 0.178], [1.072, 0.008, 0.012, 0.048, k * 0.176]], 6)), C.gold, H.head));
-    tris(M, tl(loft([[1.036, 0.17, 0.164], [1.022, 0.177, 0.2], [1.012, 0.174, 0.197], [1.022, 0.166, 0.16]], 9, { a0: -1.15, a1: 1.15, box: 0.12 })), C.ink, H.head);
+    const CB = [[1.036, 0.172, 0.166], [1.043, 0.18, 0.174], [1.068, 0.187, 0.18], [1.1, 0.22, 0.211], [1.152, 0.224, 0.215], [1.224, 0.152, 0.148], [1.275, 0.006, 0.006]],
+      N = 10,
+      // a point on the cap: angle, height, how far off the cloth (on the flat of the facet, so nothing sinks into it)
+      on = (a, y, o) => {
+        let i = 0;
+        while (i < CB.length - 2 && CB[i + 1][0] < y) i++;
+        const t = (y - CB[i][0]) / (CB[i + 1][0] - CB[i][0]),
+          rx = CB[i][1] + (CB[i + 1][1] - CB[i][1]) * t + o,
+          rz = CB[i][2] + (CB[i + 1][2] - CB[i][2]) * t + o,
+          q = (a / TAU) * N,
+          k = Math.floor(q + 1e-6),
+          V = m => [Math.sin((m / N) * TAU) * rx, y, Math.cos((m / N) * TAU) * rz],
+          A = V(k),
+          B4 = V(k + 1);
+        return A.map((v, m) => v + (B4[m] - v) * (q - k));
+      };
+    tris(M, loft(CB.slice(0, 4), N), C.capD, H.head);
+    tris(M, loft(CB.slice(3), N), C.cap, H.head, { jit: 0.13 });
+    // the strap rises over the front, from button to button
+    {
+      const D3 = Math.PI / 180,
+        S2 = [[-52, 1.07, 1.092], [-36, 1.076, 1.101], [0, 1.081, 1.115], [36, 1.076, 1.101], [52, 1.07, 1.092]],
+        T = [],
+        // (each facet in two bands, because the cap bends at 1.1)
+        rows = S2.map(q => [q[1], (q[1] + q[2]) / 2, q[2]].map(y => on(q[0] * D3, y, 0.007)));
+      for (let i = 0; i < 4; i++)
+        for (let m = 0; m < 2; m++) T.push([rows[i][m], rows[i + 1][m], rows[i + 1][m + 1]], [rows[i][m], rows[i + 1][m + 1], rows[i][m + 1]]);
+      tris(M, T, C.strap, H.head, { jit: 0.1 });
+      each(k => {
+        const p = on(k * 52 * D3, 1.082, 0.006);
+        tris(M, loft([[1.066, 0.009, 0.009, p[2], p[0]], [1.075, 0.015, 0.015, p[2], p[0]], [1.09, 0.015, 0.015, p[2], p[0]], [1.099, 0.009, 0.009, p[2], p[0]]], 7), C.gold, H.head);
+      });
+    }
+    // a short dark peak, high enough to leave his brows free
+    tris(M, loft([[1.07, 0.18, 0.172], [1.057, 0.182, 0.202], [1.049, 0.179, 0.199], [1.056, 0.17, 0.164]], 9, { a0: -1.1, a1: 1.1, box: 0.06 }), C.ink, H.head);
     // the anchor leans back with the crown
-    const za = (x, y) => 0.203 - Math.max(0, y - 1.13) * 0.97 - Math.max(0, 1.126 - y) * 0.3 - Math.abs(x) * 0.31,
+    const za = (x, y) => (y > 1.152 ? 0.2155 - (y - 1.152) * 0.93 : 0.2115 + (y - 1.1) * 0.077) - Math.abs(x) * 0.31,
       A = [],
       put = p => A.push(...plate(p, za, 0.012));
-    put(rect(0, 1.143, 0.0135, 0.07));
-    put(rect(0, 1.166, 0.044, 0.0105));
+    put(rect(0, 1.176, 0.0125, 0.068));
+    put(rect(0, 1.199, 0.04, 0.01));
     for (let i = 0; i < 10; i++) {
-      const p = (q, r) => [Math.cos((q / 10) * TAU) * r, 1.191 + Math.sin((q / 10) * TAU) * r];
-      put([p(i, 0.0075), p(i + 1, 0.0075), p(i + 1, 0.0165), p(i, 0.0165)]);
+      const p = (q, r) => [Math.cos((q / 10) * TAU) * r, 1.221 + Math.sin((q / 10) * TAU) * r];
+      put([p(i, 0.0068), p(i + 1, 0.0068), p(i + 1, 0.0152), p(i, 0.0152)]);
     }
     each(k => {
-      const n = 6,
-        q = (t, w) => {
-          const an = -Math.PI / 2 + t * 1.15;
-          return [k * Math.cos(an) * (0.043 + w), 1.147 + Math.sin(an) * (0.041 + w)];
-        };
-      for (let i = 0; i < n; i++) {
-        const w0 = 0.0085 - 0.0035 * (i / n),
-          w1 = 0.0085 - 0.0035 * ((i + 1) / n);
-        put([q(i / n, -w0), q(i / n, w0), q((i + 1) / n, w1), q((i + 1) / n, -w1)]);
-      }
-      put([[k * 0.022, 1.133], [k * 0.05, 1.124], [k * 0.047, 1.156]]);
+      // the arm sweeps up from a point at the foot, and ends in a broad fluke
+      const L = [[0, 1.137, 1.156], [0.013, 1.142, 1.157], [0.025, 1.151, 1.164], [0.034, 1.164, 1.174]];
+      for (let i = 0; i < 3; i++) put([[k * L[i][0], L[i][1]], [k * L[i + 1][0], L[i + 1][1]], [k * (L[i + 1][0] - 0.006), L[i + 1][2]], [k * Math.max(0, L[i][0] - 0.006), L[i][2]]]);
+      put([[k * 0.02, 1.173], [k * 0.043, 1.163], [k * 0.041, 1.192]]);
     });
-    tris(M, tl(A), C.gold, H.head, { jit: 0.05 });
+    tris(M, A, C.gold, H.head, { jit: 0.05 });
   }
   // ---- one mesh, one skeleton ----
   const meshOf = D => {
@@ -414,9 +434,9 @@ function captainBuild(cc) {
   H.brows = [];
   H.lids = [];
   each(k => {
-    const o = [k * 0.074, 1.022, 0.15],
+    const o = [k * 0.074, 1.041, 0.15],
       off = { off: o, jit: 0.05 };
-    const b = piece(H.head, hb, o, D => tris(D, plate([[k * 0.036, 1.009], [k * 0.112, 1.006], [k * 0.098, 1.033], [k * 0.042, 1.036]], zf, 0.016, { bev: 0.08 }), C.hair, null, off));
+    const b = piece(H.head, hb, o, D => tris(D, plate([[k * 0.038, 1.027], [k * 0.109, 1.024], [k * 0.093, 1.052], [k * 0.044, 1.054]], zf, 0.016, { bev: 0.08 }), C.hair, null, off));
     b.userData.y0 = b.position.y;
     H.brows.push(b);
     const lo = [k * EX, EY + 0.028, 0.15];
@@ -428,13 +448,13 @@ function captainBuild(cc) {
     H.lids.push(lid);
   });
   H.lids.forEach(l => (l.scale.y = 0.05));
-  const mo = [0, 0.88, 0.17],
-    mz = (x, y) => 0.176 - Math.abs(x) * 0.32 - Math.max(0, 0.87 - y) * 0.3;
+  const mo = [0, 0.9, 0.17],
+    mz = (x, y) => 0.176 - Math.abs(x) * 0.32 - Math.max(0, 0.89 - y) * 0.3;
   // the line of his mouth, turned down under the moustache; and a grin for a good catch
-  H.mouth = piece(H.head, hb, mo, D => each(k => tris(D, plate([[0, 0.892], [0, 0.904], [k * 0.094, 0.876], [k * 0.098, 0.864]], mz, 0.012), C.ink, null, { off: mo, jit: 0 })));
+  H.mouth = piece(H.head, hb, mo, D => each(k => tris(D, plate([[0, 0.905], [0, 0.919], [k * 0.102, 0.894], [k * 0.106, 0.883]], mz, 0.012), C.ink, null, { off: mo, jit: 0 })));
   H.smile = piece(H.head, hb, mo, D => {
-    tris(D, plate([[-0.066, 0.894], [0.066, 0.894], [0.048, 0.862], [0.02, 0.85], [-0.02, 0.85], [-0.048, 0.862]], mz, 0.012), C.ink, null, { off: mo, jit: 0 });
-    tris(D, plate([[-0.055, 0.893], [0.055, 0.893], [0.046, 0.874], [-0.046, 0.874]], mz, 0.016), '#fffaf0', null, { off: mo, jit: 0 });
+    tris(D, plate([[-0.066, 0.912], [0.066, 0.912], [0.048, 0.880], [0.02, 0.868], [-0.02, 0.868], [-0.048, 0.880]], mz, 0.012), C.ink, null, { off: mo, jit: 0 });
+    tris(D, plate([[-0.055, 0.911], [0.055, 0.911], [0.046, 0.892], [-0.046, 0.892]], mz, 0.016), '#fffaf0', null, { off: mo, jit: 0 });
   });
   H.smile.visible = false;
   H.book = piece(H.torso, [0, J.hip, 0], [0, 0.56, 0.31], D => {
