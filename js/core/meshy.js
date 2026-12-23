@@ -103,7 +103,7 @@ function meshyParts(id, host, whole) {
       const bb = new THREE.Box3().setFromObject(c, true);
       if (bb.isEmpty()) continue;
       bb.applyMatrix4(inv);
-      if (bb.max.y > 1.7) continue; // the mast and the sail stay
+      if (bb.max.y > 1.7 && !c.userData.low) continue; // the mast and the sail stay
     }
     out.push(c);
   }

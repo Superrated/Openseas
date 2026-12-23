@@ -19,8 +19,23 @@ const CAPT = {
     uSunK: { value: 1 }, // how strong the sun is (cloud and storm soften him)
     uSunW: { value: new THREE.Vector3(0.5, 0.62, 0.6).normalize() },
     uShM: { value: new THREE.Matrix4() },
-    uShT: { value: null }
+    uShT: { value: null },
+    uBgM: { value: new THREE.Matrix4() }, // the big picture: the whole boat from the sun (boat/boat-build.js)
+    uBgT: { value: null },
+    uBgK: { value: 0 }
   },
+  // shared by him, the boat and the sea
+  head: `uniform float uHard; uniform float uSunK; uniform vec3 uSunW; uniform mat4 uBgM; uniform sampler2D uBgT; uniform float uBgK;
+float shEdge(sampler2D T,vec3 s,float n){ vec2 g=s.xy*n-0.5, i=floor(g), f=g-i; i=(i+0.5)/n; float e=1.0/n;   // four looks, blended: a clean edge
+  vec4 k=step(vec4(s.z),vec4(unpackRGBAToDepth(texture2D(T,i)),unpackRGBAToDepth(texture2D(T,i+vec2(e,0.0))),unpackRGBAToDepth(texture2D(T,i+vec2(0.0,e))),unpackRGBAToDepth(texture2D(T,i+vec2(e,e)))));
+  return smoothstep(0.2,0.8,mix(mix(k.x,k.y,f.x),mix(k.z,k.w,f.x),f.y)); }
+float bigShadow(vec3 w){ if(uBgK<0.5) return 1.0; vec3 s=(uBgM*vec4(w,1.0)).xyz*0.5+0.5; if(s.x<0.0||s.x>1.0||s.y<0.0||s.y>1.0||s.z>1.0) return 1.0;
+  return shEdge(uBgT,s,1024.0); }
+vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y;                  // the open sky fills from above, the sea a little from below
+  float back=max(dot(N,normalize(vec3(-uSunW.x,0.25,-uSunW.z))),0.0);   // light thrown back off the water, on the side away from the sun
+  return (mix(vec3(0.17,0.17,0.21),vec3(0.38,0.39,0.46),sky)+vec3(0.15,0.13,0.10)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK); }
+vec3 capTone(vec3 a,float lit){ float g=dot(a,vec3(0.3,0.59,0.11)); return mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit)); }   // shade keeps its colour, a little deeper
+`,
   mat() {
     if (this._m) return this._m;
     const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
@@ -33,10 +48,10 @@ const CAPT = {
       sh.fragmentShader = sh.fragmentShader
         .replace(
           'void main() {',
-          `uniform float uHard; uniform float uSunK; uniform vec3 uSunW; uniform mat4 uShM; uniform sampler2D uShT; varying vec3 vCapW; varying vec3 vCapN;
-float capDepth(vec2 p){ return unpackRGBAToDepth(texture2D(uShT,p)); }
+          CAPT.head +
+            `uniform mat4 uShM; uniform sampler2D uShT; varying vec3 vCapW; varying vec3 vCapN;
 float capShadow(vec3 w){ vec4 q=uShM*vec4(w,1.0); vec3 s=q.xyz*0.5+0.5; if(s.x<0.0||s.x>1.0||s.y<0.0||s.y>1.0) return 1.0;
-  float k=0.0; vec2 e=vec2(0.7/${this.size}.0); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-1.0:1.0,(i==0||i==2)?-1.0:1.0)*e; k+=step(s.z,capDepth(s.xy+o)); } return k*0.25; }
+  return shEdge(uShT,s,${this.size}.0); }
 void main() {`
         )
         .replace(
@@ -44,12 +59,9 @@ void main() {`
           `{ vec3 N=normalize(vCapN); vec3 V=normalize(cameraPosition-vCapW); if(dot(N,V)<0.0) N=-N;
     float nl=dot(N,uSunW);
     float sun=smoothstep(-0.05,mix(0.95,0.72,uHard),nl);
-    float thrown=nl>0.0?capShadow(vCapW+N*0.014+uSunW*0.016):0.0;
+    float thrown=nl>0.0?min(capShadow(vCapW+N*0.014+uSunW*0.016),bigShadow(vCapW+N*0.03+uSunW*0.14)):0.0;   // (himself, and the sail and mast)
     float lit=sun*mix(1.0,thrown,0.92)*uSunK;
-    float sky=0.5+0.5*N.y;                                     // the open sky fills from above, the sea a little from below
-    float back=max(dot(N,normalize(vec3(-uSunW.x,0.25,-uSunW.z))),0.0);   // light thrown back off the water, on the side away from the sun
-    vec3 shade=(mix(vec3(0.17,0.17,0.21),vec3(0.38,0.39,0.46),sky)+vec3(0.15,0.13,0.10)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK);
-    vec3 a=diffuseColor.rgb; float g=dot(a,vec3(0.3,0.59,0.11)); a=mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit));   // shade keeps its colour, a little deeper
+    vec3 shade=capShade(N), a=capTone(diffuseColor.rgb,lit);
     vec3 c=a*(shade+vec3(1.02,0.95,0.82)*lit*mix(0.9,1.1,uHard));
     float rim=pow(1.0-max(dot(N,V),0.0),3.0)*smoothstep(-0.1,0.7,N.y+0.5*nl);
     c+=(a*0.6+0.12)*rim*0.55*uHard;
@@ -95,31 +107,34 @@ void main() {`
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     u.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
-    const keep = [];
-    H.flip.traverse(o => {
-      if (o.isMesh) {
-        keep.push(o, o.material);
-        o.material = this.dm;
-      }
-    });
-    const rt0 = R.getRenderTarget(),
+    const L = [];
+    H.flip.traverse(o => o.isMesh && L.push(o));
+    this.depth(R, H.flip, cam, this.rt, L);
+  },
+  // a depth picture of the meshes in L, seen by cam
+  depth(R, root, cam, rt, L) {
+    const keep = L.map(o => o.material),
+      rt0 = R.getRenderTarget(),
       a0 = R.getClearAlpha(),
       ac = R.autoClear;
+    for (const o of L) o.material = this.dm;
     R.getClearColor(this.cc);
-    R.setRenderTarget(this.rt);
+    R.setRenderTarget(rt);
     R.setClearColor(0xffffff, 1);
     R.autoClear = true;
-    (this.raw || R.render).call(R, H.flip, cam);
+    (this.raw || R.render).call(R, root, cam);
     R.autoClear = ac;
     R.setClearColor(this.cc, a0);
     R.setRenderTarget(rt0);
-    for (let i = 0; i < keep.length; i += 2) keep[i].material = keep[i + 1];
+    L.forEach((o, i) => (o.material = keep[i]));
   }
 };
 if (typeof renderer !== 'undefined') CAPT.raw = renderer.render; // (as it is now, before other files hang things on it)
 // called just before each picture (core/main-loop.js): the sun or moon in the sky, dimmed by the weather
 function captainLight() {
-  if (CAPT.H && B.crew && B.crew.visible) CAPT.tick(renderer, KU.uSun.value, 0.45 + 0.55 * Math.min(1, MC.sun));
+  if (!CAPT.H) return;
+  CAPT.tick(renderer, KU.uSun.value, 0.45 + 0.55 * Math.min(1, MC.sun));
+  BLIGHT.tick(renderer);
 }
 const CAPTAIN_C = {
   skin: '#e8b48c', skinD: '#cf9570', coat: '#efbd4b', coatD: '#d3a03a', coatL: '#f4c95f', lining: '#b98a2f', white: '#efe7da', stripe: '#3b4f7a',

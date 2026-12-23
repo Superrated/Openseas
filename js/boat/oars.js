@@ -6,15 +6,10 @@
 // =====================================================================
 const ROW = { on: false, st: 1, tired: false, ph: 0, show: 0, oars: [], told: false };
 {
-  const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a34 });
   for (const s of [-1, 1]) {
     const piv = new THREE.Group();
     piv.position.set(s * 0.98, 0.95, 0.1);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.06, 0.06), wood);
-    m.position.x = s * 0.95;
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.2), wood);
-    blade.position.x = s * 2.0;
-    piv.add(m, blade);
+    piv.add(B.oarsOut[s < 0 ? 0 : 1]);
     piv.visible = false;
     boat.add(piv);
     ROW.oars.push({ piv, s });
@@ -82,6 +77,7 @@ SEA_TICKS.push(dt => {
       }
     }
   }
+  B.oarsIn.visible = !ROW.on && B.body.visible;
   for (const O of ROW.oars) {
     O.piv.visible = ROW.on;
     if (!ROW.on) continue;

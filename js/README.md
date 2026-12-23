@@ -36,6 +36,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `world/world-meshes.js` | puts islands, rocks and buoys in the scene; the ground height for collisions |
 | `boat/boat.js`, `boat/boat-model.js` | sail shapes; the boat |
 | `boat/captain.js` | **the main character**: the blocky captain with the yellow coat and the anchor cap, rigged (made after a reference picture); `CAPT` is his own light: a live shader with real shadows on himself |
+| `boat/boat-build.js` | **the boat itself**, built from chunky facets in the captain's style, and `BLIGHT`: the live light and real shadows for boat, sail, captain and sea |
 | `boat/hero.js` | the older lanky sailor, still used for the rival racers; `heroSit`, the seat pose |
 | `weather/*` | wind, gusts, weather systems, rain, lightning, the waterspout |
 | `core/input.js`, `audio/*` | touch and keys; sound and the soundtrack |

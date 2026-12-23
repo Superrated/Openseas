@@ -420,6 +420,7 @@ function sailUpdate(dt, held) {
   B.shadow.position.set(B.x + 0.9, B.y + 0.06, B.z + 0.7);
   B.shadow.rotation.set(-Math.PI / 2, B.h, 0);
   B.shadow.scale.set(1.5, 3.3, 1);
+  B.shadow.visible = !CAPT.u.uBgK.value; // (she throws a real one: sea.js. The blob is for Low quality)
   B.shadow.material.opacity = 0.26 * (1 - 0.7 * DARK) * MC.sun + 0.06;
   {
     const k = smooth(1.5, 8, B.speed) * (B.anchor ? 0 : 1);

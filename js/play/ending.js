@@ -30,6 +30,7 @@ function wrenBoard() {
   W.position.set(0, 0.25, 0.3);
   W.userData.meshyKeep = true;
   boat.add(W);
+  W.traverse(o => o.isMesh && BLIGHT.add(o)); // (she throws a shadow too)
   END.wren = W;
 }
 // she is bigger and faster than the little boat
