@@ -407,6 +407,7 @@ const BLIGHT = {
     #if NUM_DIR_LIGHTS > 0
       c*=directionalLights[0].color/2.2;
     #endif
+    c*=uDim; c+=diffuseColor.rgb*capLamp(vCapW,N);
     outgoingLight=c+totalEmissiveRadiance; }
 #include <opaque_fragment>`
         );
@@ -425,6 +426,14 @@ const BLIGHT = {
     const on = !(typeof SET !== 'undefined' && SET.quality === 'low') && boat.visible,
       u = CAPT.u;
     u.uBgK.value = on ? 1 : 0;
+    // the lantern: it matters more the darker it gets
+    if (B.lamp) {
+      B.lamp.getWorldPosition(u.uLmpP.value);
+      const out = typeof TER !== 'undefined' ? TER.lamp : 1;
+      u.uLmpK.value = (0.08 + 1.05 * smooth(0.25, 0.8, Math.max(DARK, typeof TER !== 'undefined' ? TER.k * 0.95 : 0))) * out * (0.93 + 0.07 * Math.sin(time * 11) * Math.sin(time * 4.7));
+      B.lamp.visible = out > 0.05;
+      B.glow.visible = out > 0.05;
+    }
     if (!on) return;
     if (!this.rt) {
       this.rt = new THREE.WebGLRenderTarget(this.size, this.size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });

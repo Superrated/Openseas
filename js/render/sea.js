@@ -206,6 +206,8 @@ const seaMat = new THREE.ShaderMaterial({
         else { c=mix(c,uP4,step(0.992,sp+0.004*fz)*uSunA); } }
       // the boat's own shadow on the water: sail, mast, hull and him (boat/boat-build.js)
       if(d<90.0){ float bs=bigShadow(vW); c*=mix(vec3(0.62,0.7,0.79),vec3(1.0),1.0-(1.0-bs)*uSunK*(1.0-smoothstep(40.0,90.0,d))); }
+      // the lantern's pool of light on the water
+      if(uLmpK>0.02&&d<60.0){ float lq=length(vW-uLmpP); vec3 lv=(uLmpP-vW)/max(lq,0.1); float gl=pow(max(dot(reflect(vd,n),lv),0.0),5.0); c+=vec3(1.0,0.56,0.22)*uLmpK*(0.03+0.30*max(dot(n,lv),0.0)+1.0*gl)*exp(-lq*0.16)/(1.0+0.05*lq*lq); }
       // far water pales into the air
       c=mix(c,mix(uP3,uFogC,0.55),0.42*smoothstep(70.0,uFogD*0.65,d));
       c=mix(c,uFogC,smoothstep(uFogD*0.22,uFogD,d)); gl_FragColor=vec4(c,1.0);

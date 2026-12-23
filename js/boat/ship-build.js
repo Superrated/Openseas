@@ -563,3 +563,201 @@ function cutterShip() {
   m.rotation.order = 'YXZ';
   return { m, sail, pen, jib };
 }
+
+// =================== the Black Galleon ===================
+// burnt, drowned and still sailing: charred planks with holes in them, ribs bare, sails in ribbons, weed on everything.
+// Two gun ports high on the bow burn red. Under the soot on her stern: WREN.
+function galleonShip() {
+  const K = facetKit(71),
+    g = new THREE.Group(),
+    B0 = '#1c1918',
+    B1 = '#262120',
+    B2 = '#312a27',
+    AS = '#45403c',
+    WD = '#3d4a3a',
+    castle = u => 1.7 * smooth(0.62, 0.66, u) + 1.5 * smooth(0.83, 0.87, u) + 1.1 * smooth(0.2, 0.14, u),
+    st = u => ({
+      b: 2.75 * (u <= 0.42 ? Math.pow(Math.sin((Math.PI * u) / 0.84), 0.55) : 1 - 0.34 * Math.pow((u - 0.42) / 0.58, 1.6)),
+      s: 2.7 + castle(u) + 0.7 * Math.pow(1 - u, 3),
+      d: (3.6 + castle(u)) * (1 - 0.6 * Math.pow(1 - u, 3)),
+      z: -9 + 18 * u
+    }),
+    H = shipHull(K, {
+      st,
+      M: 8,
+      NS: 20,
+      lap: 0.09,
+      thick: 0.16,
+      railW: 0.15,
+      keel: 0.2,
+      rake: 2,
+      sternUp: 0.5,
+      cols: ['#12100f', '#141211', B0, B1, B0, B2, B1, AS],
+      rail: '#161413',
+      railTop: '#3a3532',
+      wood: '#3a332d',
+      woodL: '#484038',
+      inner: '#201c1a',
+      stern: [B2, B0],
+      wales: [[0.46, 0.08, '#120f0e'], [0.66, 0.07, '#120f0e']],
+      decks: [[0.16, 0.64, 1.9, 9], [0.65, 0.85, 3.6, 8], [0.86, 1, 5.0, 7]]
+    });
+  const rnd = K.rnd;
+  // bulkheads under the castles, black doorways in them
+  for (const [u, y0, y1] of [[0.645, 1.9, 3.6], [0.855, 3.6, 5.0]]) {
+    const z = st(u).z,
+      w = H.half(u, y1 - 0.05);
+    K.quad([-w, y1, z], [w, y1, z], [w, y0, z], [-w, y0, z], '#241f1d');
+    K.beam([[-w, y1 + 0.04, z], [w, y1 + 0.04, z]], [0.1, 0.08], 4, '#120f0e');
+    K.block(0.8, (y1 - y0) * 0.75, 0.06, 0, y0 + (y1 - y0) * 0.38, z - 0.04, '#050404', 0, 0.02);
+  }
+  // wounds: holes burnt through her sides, ribs bare behind them, and planks sprung loose round them
+  for (const [u, t, sd, w, h] of [[0.36, 0.6, 1, 1.5, 0.8], [0.55, 0.52, -1, 1.8, 0.9], [0.76, 0.6, 1, 1.2, 1.1], [0.26, 0.66, -1, 1.0, 0.7], [0.9, 0.7, -1, 1.1, 1.2]]) {
+    const put = shipPaint(K, H, st, u, t, sd, 0.12),
+      e = [...Array(11)].map((_, i) => {
+        const a = (i / 11) * TAU,
+          r = 0.72 + 0.4 * rnd();
+        return [Math.cos(a) * w * 0.5 * r, Math.sin(a) * h * 0.5 * r];
+      });
+    put(e, '#050404', 0.01);
+    for (let i = -2; i <= 2; i++) put([[i * w * 0.2 - 0.05, -h * 0.44], [i * w * 0.2 + 0.05, -h * 0.44], [i * w * 0.2 + 0.07, h * 0.44], [i * w * 0.2 - 0.03, h * 0.44]], '#4a403a', 0.05);
+    for (let i = 0; i < 5; i++) {
+      const a = rnd() * TAU,
+        x = Math.cos(a) * w * 0.5,
+        y = Math.sin(a) * h * 0.5,
+        l = 0.3 + 0.5 * rnd();
+      put([[x, y - 0.05], [x + l * Math.cos(a), y + 0.1 + l * 0.3 * Math.sin(a)], [x + l * Math.cos(a) * 0.96, y + 0.2 + l * 0.3 * Math.sin(a)], [x, y + 0.07]], AS, 0.12 + 0.2 * rnd());
+    }
+  }
+  // gun ports, most of them empty, some with a gun still in it
+  for (const sd of [-1, 1])
+    for (let i = 0; i < 8; i++) {
+      const u = 0.24 + i * 0.075;
+      shipPaint(K, H, st, u, 0.56, sd, 0.1)([[-0.24, -0.2], [0.24, -0.2], [0.24, 0.2], [-0.24, 0.2]], '#050404', 0.012);
+      if ((i * 5 + (sd > 0 ? 1 : 0)) % 3) {
+        const p = H.P(u, 0.56, sd, 0),
+          q = H.P(u, 0.56, sd, 0.75);
+        K.beam([[p[0], p[1], p[2]], [q[0], p[1] - 0.05, q[2] + 0.06]], v => 0.12 - 0.03 * v, 7, '#3b3a3d');
+      }
+    }
+  // the bow: a drowned woman reaching out, arms and hair of weed and rib; the beak under the bowsprit
+  {
+    K.beam([[0, 2.2, -8.6], [0, 3.1, -9.9], [0, 4.0, -10.6]], v => 0.34 - 0.18 * v, 7, '#4a443f');
+    K.turned([[-0.16, 0.09], [0, 0.2], [0.16, 0.17], [0.26, 0.05]], 7, 0, 4.2, -10.75, '#6a645c');
+    for (const x of [-0.07, 0.07]) K.block(0.06, 0.07, 0.06, x, 4.24, -10.93, '#050404', 0, 0.01);
+    for (const sd of [-1, 1]) {
+      K.beam([[sd * 0.2, 3.6, -10.4], [sd * 0.55, 3.5, -11.1], [sd * 0.32, 3.75, -11.9]], v => 0.1 - 0.05 * v, 5, '#5a544d');
+      for (let i = -1; i <= 1; i++) K.beam([[sd * 0.32, 3.75, -11.9], [sd * (0.32 + i * 0.09), 3.7 + 0.05 * i, -12.25]], v => 0.03 * (1 - v) + 0.005, 4, '#5a544d');
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 8 - 0.5) * 2.6;
+      K.beam([[Math.sin(a) * 0.15, 4.35, -10.65], [Math.sin(a) * 0.45, 4.0, -10.0], [Math.sin(a) * 0.6, 3.0 - rnd(), -9.6]], v => 0.07 * (1 - v) + 0.01, 4, i % 2 ? WD : '#2c352b');
+    }
+    K.beam([[0, 4.6, -7.8], [0.1, 6.4, -12.4]], v => 0.24 - 0.12 * v, 8, '#241f1c');
+  }
+  // the stern: a gallery of black windows, a few of them lit a sick green; three lanterns, one still burning
+  const lit = [];
+  {
+    const S = st(1),
+      z = S.z + 0.12;
+    for (const [y, n] of [[S.s - 1.0, 5], [S.s - 2.3, 5], [S.s - 3.5, 4]])
+      for (let i = 0; i < n; i++) {
+        const x = (i - (n - 1) / 2) * 0.66;
+        K.block(0.5, 0.72, 0.07, x, y, z, '#3a322d', 0, 0.02);
+        const on = (i * 3 + Math.round(y)) % 4 === 1;
+        if (on) lit.push([x, y, z + 0.06]);
+        else K.block(0.38, 0.58, 0.06, x, y, z + 0.04, '#070606', 0, 0.01);
+        K.beam([[x - 0.18, y - 0.2 + 0.3 * rnd(), z + 0.09], [x + 0.18, y + 0.2 * rnd(), z + 0.09]], 0.022, 4, '#3a322d');
+      }
+    for (const y of [S.s - 0.45, S.s - 1.65, S.s - 2.95]) K.beam([[-S.b * 0.92, y, z + 0.03], [S.b * 0.92, y - 0.06, z + 0.03]], [0.07, 0.06], 4, '#4a3f2c');
+    for (const x of [-1.2, 0, 1.2]) {
+      const y = S.s + (x ? 0.9 : 1.35);
+      K.beam([[x, S.s + 0.1, z], [x * 1.05, y - 0.25, z + 0.15]], 0.055, 5, '#1a1817');
+      K.turned([[-0.25, 0.1], [-0.2, 0.18], [0.18, 0.18], [0.26, 0.08], [0.36, 0.01]], 6, x * 1.05, y, z + 0.15, '#2a2624');
+      if (!x) lit.push([0, y, z + 0.34]);
+    }
+    const yb = H.P(1, 0, 1, 0)[1];
+    K.plate([[0, S.s - 4.2], [0.4, S.s - 4.3], [0.9, yb], [0.75, yb - 0.7], [0, yb - 0.7]], (a, b, t) => [0.1 * t, b, z + 0.05 + a], '#201c1a', '#120f0e');
+  }
+  // weed and barnacles at the waterline, chains, ropes hanging in the water
+  for (let i = 0; i < 46; i++) {
+    const u = 0.06 + 0.9 * rnd(),
+      sd = i % 2 ? 1 : -1,
+      t = i < 26 ? 1 : 0.5,
+      p = H.P(u, t, sd, 0.2),
+      l = 0.5 + 1.4 * rnd();
+    K.beam([[p[0], p[1], p[2]], [p[0] + sd * 0.12, p[1] - l * 0.6, p[2] + 0.1], [p[0] + sd * 0.05, p[1] - l, p[2] + 0.2 * rnd()]], v => 0.05 * (1 - v) + 0.012, 4, i % 3 ? WD : '#252c24');
+  }
+  for (let i = 0; i < 40; i++) {
+    const p = H.P(0.05 + 0.92 * rnd(), 0.24 + 0.12 * rnd(), i % 2 ? 1 : -1, 0.1);
+    K.turned([[-0.05, 0.1 + 0.08 * rnd()], [0.06, 0.05]], 5, p[0], p[1], p[2], i % 3 ? '#5d5f55' : '#727263');
+  }
+  g.add(K.mesh(BLIGHT.mat()));
+  // ---------- masts broken and leaning, yards askew, sails in ribbons ----------
+  const R = facetKit(72),
+    T = facetKit(73),
+    MC2 = '#1f1b19',
+    mast = (z, y0, y1, r, lx, lz) => {
+      R.beam([[0, y0, z], [lx * 0.5, (y0 + y1) / 2, z + lz * 0.4], [lx, y1, z + lz]], v => r * (1 - 0.5 * v), 8, MC2);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU;
+        R.beam([[lx + Math.sin(a) * r * 0.4, y1 - 0.1, z + lz + Math.cos(a) * r * 0.4], [lx + Math.sin(a) * r * 0.6, y1 + 0.3 + 0.7 * rnd(), z + lz + Math.cos(a) * r * 0.6]], v => 0.07 * (1 - v) + 0.006, 4, '#5a4a3c');
+      }
+    },
+    rag = (z, y0, y1, w0, w1, tl, nu, nv, by, k0) => {
+      R.beam([[-w1 - 0.4, y1 - tl, z - 0.3], [0, y1 + 0.05, z - 0.32], [w1 + 0.4, y1 + tl, z - 0.3]], v => 0.06 + 0.06 * Math.sin(v * Math.PI), 6, MC2);
+      shipSail(T, [-w1, y1 - tl - 0.08, z - 0.36], [w1, y1 + tl - 0.08, z - 0.36], [w0, y0 + tl, z - 0.4], [-w0, y0 - tl, z - 0.4], nu, nv, [0, 0, -by], (i, j) => {
+        const h = Math.abs(Math.sin(i * 12.9898 + j * 78.233 + k0) * 43758.5453) % 1,
+          strip = Math.abs(Math.sin(j * 3.7 + k0) * 91.7) % 1; // (each strip is torn off at its own height)
+        if ((h < 0.09 && i % 2) || i > nu * (0.62 + 0.42 * strip)) return null;
+        return ['#393533', '#33302e', '#3f3a37'][j % 3]; // (long strips of cloth)
+      });
+      // threads that hang from the torn edge
+      for (let j = 0; j < 7; j++) {
+        const x = -w0 + (2 * w0 * j) / 6,
+          y = y0 + 1.2 * rnd();
+        T.beam([[x, y + 1.0, z - 0.4 - by * 0.6], [x + 0.1, y, z - 0.2], [x - 0.05, y - 0.9 * rnd(), z + 0.1]], v => 0.05 * (1 - v) + 0.008, 3, '#2b2827');
+      }
+    };
+  mast(-3.9, 1.7, 17.5, 0.34, 0.5, 0.5);
+  mast(1.8, 1.7, 19.5, 0.38, -0.7, 0.9);
+  mast(6.2, 4.6, 13.5, 0.26, 0.6, 1.2);
+  rag(-3.6, 4.6, 10.6, 4.2, 3.6, 0.25, 9, 9, 1.5, 1);
+  rag(-3.4, 11.2, 15.6, 3.2, 2.2, -0.3, 7, 8, 1.0, 4);
+  rag(2.1, 5.2, 11.8, 4.5, 3.9, -0.35, 9, 9, 1.7, 7);
+  rag(2.5, 12.4, 17.6, 3.5, 2.3, 0.4, 7, 8, 1.1, 2);
+  rag(6.8, 7.4, 12.2, 2.4, 1.8, 0.3, 6, 6, 0.8, 9);
+  // slack rigging
+  for (const [a, b, sg] of [[[0.5, 17, -3.4], [0.1, 6.2, -12], 1.5], [[-0.7, 19, 2.7], [0.5, 16.8, -3.4], 1.2], [[0.5, 13, 7.3], [-0.7, 18, 2.7], 1.4]]) R.beam([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - sg, (a[2] + b[2]) / 2], b], 0.035, 4, '#141211');
+  for (const [mz, tp, u0] of [[-3.7, 10, 0.28], [2.0, 11, 0.6]])
+    for (const sd of [-1, 1])
+      for (let i = 0; i < 4; i++) {
+        if ((i + (sd > 0 ? 1 : 0)) % 4 === 3) continue;
+        const f = H.P(u0 + i * 0.03, 1, sd, 0.1);
+        R.beam([f, [sd * 0.2, tp, mz + 0.2]], 0.032, 4, '#141211');
+      }
+  // cages swing from the lower yard
+  for (const x of [-3.2, 3.3]) {
+    R.beam([[x, 10.5, -3.95], [x, 9.4, -3.95]], 0.03, 4, '#141211');
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU;
+      R.beam([[x, 9.4, -3.95], [x + Math.sin(a) * 0.32, 9.0, -3.95 + Math.cos(a) * 0.32], [x + Math.sin(a) * 0.3, 8.2, -3.95 + Math.cos(a) * 0.3]], 0.03, 4, '#2a2624');
+    }
+  }
+  g.add(R.mesh(BLIGHT.mat()), T.mesh(BLIGHT.mat(true)));
+  // what glows: the two red eyes in her bow, the windows, the lamp
+  const E = facetKit(74),
+    eyes = [];
+  for (const sd of [-1, 1]) {
+    const p = H.P(0.085, 0.72, sd, 0.12);
+    E.block(0.5, 0.26, 0.12, p[0], p[1], p[2] - 0.05, '#ff5a2e', sd * 0.6, 0.05);
+    eyes.push([p[0] + sd * 0.1, p[1], p[2] - 0.25]);
+  }
+  for (const p of lit) E.block(p[0] || p[1] < 7 ? 0.36 : 0.2, p[0] || p[1] < 7 ? 0.56 : 0.24, 0.06, p[0], p[1], p[2], '#9fe0a0', 0, 0.02);
+  const em = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+  em.userData.noPoly = true;
+  g.add(E.mesh(em));
+  g.userData.eyes = eyes;
+  g.userData.lit = lit;
+  return g;
+}

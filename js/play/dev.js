@@ -311,6 +311,19 @@ DEV.sections = [
       ],
       ['Lightning', () => flashNow()],
       ['Great wave', () => dreadWaveStart()],
+      [
+        'THE TERROR: full storm, all of it',
+        () => {
+          spawnCell('low', B.x, B.z, 1);
+          TER.force = true;
+          TER.next = 4;
+          TER.n = 0;
+          TER.looked = false;
+        }
+      ],
+      ['Wall of water', () => terSurge({ brk: true })],
+      ['He looks behind him', () => terLook()],
+      ['The lantern goes out', () => terLampOut(12)],
       ['Spray over the bow', () => dreadSheet(1)],
       [
         'Waterspout near',

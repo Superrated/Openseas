@@ -22,7 +22,10 @@ const CAPT = {
     uShT: { value: null },
     uBgM: { value: new THREE.Matrix4() }, // the big picture: the whole boat from the sun (boat/boat-build.js)
     uBgT: { value: null },
-    uBgK: { value: 0 }
+    uBgK: { value: 0 },
+    uLmpP: { value: new THREE.Vector3() }, // the lantern at the stern: where it is, how strong
+    uLmpK: { value: 0 },
+    uDim: { value: 1 } // how much daylight is left (a great storm takes it: weather/terror.js)
   },
   // shared by him, the boat and the sea
   head: `uniform float uHard; uniform float uSunK; uniform vec3 uSunW; uniform mat4 uBgM; uniform sampler2D uBgT; uniform float uBgK;
@@ -31,6 +34,8 @@ float shEdge(sampler2D T,vec3 s,float n){ vec2 g=s.xy*n-0.5, i=floor(g), f=g-i; 
   return smoothstep(0.2,0.8,mix(mix(k.x,k.y,f.x),mix(k.z,k.w,f.x),f.y)); }
 float bigShadow(vec3 w){ if(uBgK<0.5) return 1.0; vec3 s=(uBgM*vec4(w,1.0)).xyz*0.5+0.5; if(s.x<0.0||s.x>1.0||s.y<0.0||s.y>1.0||s.z>1.0) return 1.0;
   return shEdge(uBgT,s,1024.0); }
+uniform vec3 uLmpP; uniform float uLmpK; uniform float uDim;
+vec3 capLamp(vec3 w,vec3 N){ vec3 q=uLmpP-w; float d=length(q); return vec3(1.0,0.6,0.27)*uLmpK*(0.3+0.7*max(dot(N,q/max(d,0.01)),0.0))/(1.0+0.45*d*d)*1.9; }   // warm, and it does not reach far
 vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y;                  // the open sky fills from above, the sea a little from below
   float back=max(dot(N,normalize(vec3(-uSunW.x,0.25,-uSunW.z))),0.0);   // light thrown back off the water, on the side away from the sun
   return (mix(vec3(0.17,0.17,0.21),vec3(0.38,0.39,0.46),sky)+vec3(0.15,0.13,0.10)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK); }
@@ -74,6 +79,7 @@ void main() {`
     #if NUM_DIR_LIGHTS > 0
       c*=directionalLights[0].color/2.2;                       // the colour of the hour: gold, storm, night
     #endif
+    c*=uDim; c+=a*capLamp(vCapW,N);
     outgoingLight=c+totalEmissiveRadiance; }
 #include <opaque_fragment>`
         );

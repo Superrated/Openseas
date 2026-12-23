@@ -51,6 +51,7 @@ function dreadLevel() {
     const d = Math.hypot(SPOUT.x - B.x, SPOUT.z - B.z);
     k = Math.max(k, smooth(160, 30, d) * 0.85);
   }
+  if (typeof TER !== 'undefined' && TER.ph) k = Math.max(k, TER.ph === 'drink' ? 0.75 : 1); // the wall of water
   if (DREAD.wave) k = Math.max(k, 0.6 + 0.4 * smooth(90, 10, DREAD.wave.d));
   if (CAP.t > 0) k *= 0.3;
   return clamp(k, 0, 1);
@@ -131,7 +132,7 @@ function dreadAudio(dt) {
   // the music steps back and leaves the drone, the wind and the boat
   if (MU.nodes)
     MU.nodes.out.gain.setTargetAtTime(
-      MU.vol * (1 - 0.9 * smooth(0.35, 0.75, k)) * (DREAD.cutT > 0 ? 0.2 : 1),
+      MU.vol * (1 - 0.9 * smooth(0.35, 0.75, k)) * (DREAD.cutT > 0 ? 0.2 : 1) * (1 - 0.55 * (typeof CINE !== 'undefined' ? CINE.hushK || 0 : 0)),
       now,
       DREAD.cutT > 0 ? 0.05 : 0.6
     );
@@ -139,7 +140,7 @@ function dreadAudio(dt) {
   if (k > 0.2 && DREAD.cutT <= 0) {
     DREAD.beatT -= dt;
     if (DREAD.beatT < 0) {
-      const bpm = 55 + 115 * k;
+      const bpm = 55 + 115 * k + (typeof TER !== 'undefined' && TER.ph === 'rush' ? 15 : 0);
       DREAD.beatT = 60 / bpm;
       const v = (0.25 + 0.45 * k) * TUNE.heartVol;
       if (v > 0) {
@@ -244,9 +245,10 @@ flashNow = function () {
   // the negative plate: one frame where everything is inverted, the bolt cut in white
   if (Math.random() < TUNE.negFlash) {
     const cv = renderer.domElement;
+    const f0 = /invert/.test(cv.style.filter) ? '' : cv.style.filter;
     cv.style.filter = 'invert(1) grayscale(0.7) contrast(1.8)';
     setTimeout(() => {
-      cv.style.filter = '';
+      if (/invert/.test(cv.style.filter)) cv.style.filter = f0;
     }, 70);
   }
   // and sometimes the light shows you something that is not there when it goes

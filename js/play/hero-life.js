@@ -66,8 +66,8 @@ function heroBoatTick(dt) {
     slow = B.speed < 0.6 || B.anchor;
   HB.calmT = calm && slow ? HB.calmT + dt : 0;
   const night = smooth(0.45, 0.75, DARK),
-    writing = HB.calmT > 6 && !(night > 0.5),
-    stars = calm && night > 0.5 && Math.sin(HB.t * 0.05) > -0.2;
+    writing = !CUT.on && HB.calmT > 6 && !(night > 0.5),
+    stars = calm && night > 0.5 && Math.sin(HB.t * 0.05) > -0.2 && !CUT.on; // (in a cut scene he looks where the scene looks)
   if (writing && P.write < 0.05) heroSay('calm', 0.3);
   if (stars && P.stars < 0.05) heroSay('night', 0.3);
   P.write = ez(P.write, writing ? 1 : 0, 2);

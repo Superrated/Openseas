@@ -136,28 +136,66 @@ function iceFree() {
   wrenBoard();
   vaneBehind(380);
   const V = END.vane;
+  // her flagship sails while we watch
+  const come = dt => {
+    V.x -= Math.sin(V.h) * 5 * dt;
+    V.z -= Math.cos(V.h) * 5 * dt;
+    vanePlace();
+  };
+  const crack = n => () => {
+    thud(1);
+    cineSfx('boom', 0.35);
+    SHAKE = 1;
+    for (let k = 0; k < n; k++) {
+      const a = a0 + Math.PI + (Math.random() - 0.5) * 2.6; // (on her far side, so she is not hidden)
+      splash(B.x + Math.sin(a) * 5, B.z + Math.cos(a) * 5, 0.6);
+    }
+  };
+  vanePlace();
   cutPlay(
     [
       {
-        from: cutOrbit(W.x, W.z, 46, 14, a0, a0 + 0.8),
-        to: cutOrbit(W.x, W.z, 30, 8, a0 + 0.4, a0 + 1.3),
-        look: () => cutAt(W.x, W.z, 3),
-        lines: ['The ice lets go of her all at once, with a sound like a held breath let out.']
+        // low at the ice, before it goes
+        cut: 'fade', grade: 'cold', lens: [30, 24], shake: 0.5, slow: 0.6, hush: 0.9, min: 5, roll: [0, 0.07],
+        from: cutOrbit(B.x, B.z, 17, 1.6, a0 - 0.5, a0 - 0.2), look: () => [B.x, B.y + 2.4, B.z],
+        lines: ['', 'The ice lets go of her all at once, with a sound like a held breath let out.'],
+        on: () => { cineSfx('groan', 0.6); cineSfx('riser', 0.2); },
+        at: [[0.36, crack(5)], [0.5, crack(3)], [0.72, crack(6)]]
       },
       {
-        from: () => cutAt(B.x + Math.sin(B.h) * 6, B.z + Math.cos(B.h) * 6, 3.2),
-        to: () => cutAt(B.x + Math.sin(B.h) * 4, B.z + Math.cos(B.h) * 4, 2.6),
-        look: () => cutAt(B.x - Math.sin(B.h) * 12, B.z - Math.cos(B.h) * 12, 1.5),
-        lines: [
-          'You climb aboard. The tiller is cold. It fits your hand exactly.',
-          'You cast your little boat off and let the current take her back to Frostgard. She knows the way. So does this one.'
-        ]
+        // and she is only a boat, on the water, after twenty years
+        lens: [54, 40], shake: 0.12, hush: 0.4, min: 5.5,
+        from: cutOrbit(B.x, B.z, 34, 16, a0 + 0.2, a0 + 0.9), to: cutOrbit(B.x, B.z, 22, 4, a0 + 0.2, a0 + 1.5), look: () => [B.x, B.y + 3.4, B.z],
+        lines: [''], on: () => musicLift(1.5)
       },
       {
-        from: () => cutAt(B.x, B.z, 14),
-        to: () => cutAt(B.x + (B.x - V.x) * 0.05, B.z + (B.z - V.z) * 0.05, 6),
-        look: () => cutAt(V.x, V.z, 6),
-        lines: ['Then, from the edge of the ice: a horn. A grey flagship, every sail set. Admiral Vane has seen her old boat sail again.']
+        grade: 'gold', lens: [32, 24], shake: 0.14, hush: 0.7,
+        from: cutFace(B.hero, { d: 2.7, a: -0.55, h: -0.3 }), look: cutEyes(B.hero, -0.06),
+        lines: ['You climb aboard. The tiller is cold. It fits your hand exactly.'], on: () => cineSfx('heart', 0.3, 1.2)
+      },
+      {
+        lens: 46, shake: 0.2, roll: [0, -0.04],
+        from: cutBoat(5, -9, 1.2), to: cutBoat(3.4, -12, 2.4), look: cutBoat(0, 14, 2),
+        lines: ['You cast your little boat off and let the current take her back to Frostgard. She knows the way. So does this one.']
+      },
+      {
+        // the horn
+        grade: 'cold', lens: [17, 11], shake: 0.3, hush: 0.97, slow: 0.7, min: 5.5, tick: come,
+        from: cutBoat(1.5, -11, 1.4), look: () => [V.x, seaY(V.x, V.z) + 6, V.z],
+        lines: ['', 'Then, from the edge of the ice: a horn. A grey flagship, every sail set.'],
+        on: () => foghorn(0, 0.6), at: [[0.42, () => { cineSfx('braam', 0.45); foghorn(0, 0.5); }]]
+      },
+      {
+        // under her bow
+        grade: 'cold', lens: 62, shake: 0.7, slow: 0.55, min: 3.6, roll: [0.06, 0.13], hush: 0.5, tick: come,
+        from: cutOn(V.m, 5.5, 0.5, -17), look: cutOn(V.m, 0, 6.5, -4), lines: ['']
+      },
+      {
+        grade: 'cold', lens: [34, 22], shake: 0.35, hush: 0.85, tick: come,
+        from: cutFace(V.fig, { d: 3, a: 0.45, h: -0.22 }), look: cutEyes(V.fig, -0.04),
+        lines: ['Admiral Vane has seen her old boat sail again.', '“NOT HER. You don’t get to take HER too.”'],
+        on: () => { castLook(V.fig, { x: B.x, y: 1, z: B.z }); castAct(V.fig, 'hold'); cineSfx('heart', 0.4, 0.5); },
+        at: [[0.5, () => { castAct(V.fig, 'point', 4); cineSfx('braam', 0.5); }]]
       }
     ],
     () => chaseBegin()
@@ -192,7 +230,12 @@ function chaseBegin() {
   vaneBehind(380);
   if (typeof markSet === 'function') markSet(m.x, m.z, 'The Maelstrom');
   evBegin('chase', 'Admiral Vane', 'Outrun her to the Maelstrom. She’s faster on open water: use every shift of wind.', 'danger');
-  sayNow('Admiral Vane', '“NOT HER. You don’t get to take HER too.”');
+}
+// put her flagship on the water where she is
+function vanePlace() {
+  const V = END.vane;
+  V.m.position.set(V.x, seaY(V.x, V.z) - 0.3, V.z);
+  V.m.rotation.set(0.04 * Math.sin(time), V.h, 0.08);
 }
 function vaneBehind(r) {
   if (!END.vane) {
@@ -366,7 +409,7 @@ function maelBegin() {
   END.pipG = pipFigure('pipsea');
   const glow = gdGlow(0x9fd8ff, 3);
   glow.position.y = 0.7;
-  END.pipG.add(glow);
+  END.pipG.add((END.pipGlow = glow));
   END.g.add(END.pipG);
   END.hole = new THREE.Mesh(new THREE.CircleGeometry(11, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
   END.hole.rotation.x = -Math.PI / 2;
@@ -508,42 +551,69 @@ function maelTick(dt) {
       V = END.vane,
       toB = Math.atan2(B.x - P.x, B.z - P.z),
       pf = (d, y, o) => cutAt(P.x + Math.sin(toB + (o || 0)) * d, P.z + Math.cos(toB + (o || 0)) * d, y);
-    setTimeout(() => pipSong({ v: 0.06, phrases: 2, step: 0.42 }), 9000);
+    const pip = END.pipG,
+      gl = END.pipGlow,
+      dim = k => () => gl && (gl.material.opacity = k), // (her light, softer when we are close to her)
+      hero = B.hero;
     cutPlay(
       [
         {
-          from: () => (castAct(END.pipG, 'idle'), pf(11, 2.4, 1.25)),
-          to: pf(3.4, 1.1, 0.95),
-          look: () => cutAt(P.x, P.z, 0.75),
-          lines: [
-            'A girl is standing on the water. Barefoot. Exactly as she was. There is light moving inside her, like the sea when the sun is under it.',
-            'She looks up at you and smiles. Then the sea speaks to you, for the first time in a hundred voyages.',
-            '“You came back again, Papa.”'
-          ]
+          // only feet, and stars. Then the rest of her.
+          cut: 'out', lens: 26, shake: 0.06, hush: 1, slow: 0.7, min: 6,
+          from: pf(4.6, 0.7, 0.5), look: k => cutAt(P.x, P.z, 0.12 + 0.62 * k),
+          lines: ['A girl is standing on the water. Barefoot. Exactly as she was.'],
+          on: () => { dim(0.35)(); castAct(pip, 'idle'); cineSfx('breath', 0.2, 1); }
         },
         {
-          from: () => (castAct(V.fig, 'hold'), pf(-4, 2, 0)),
-          to: () => cutAt(V.x + (P.x - V.x) * 0.4, V.z + (P.z - V.z) * 0.4, 3.6),
-          look: () => cutAt(V.x, V.z, 3),
-          lines: ['Behind you, the spiral tears open and a grey flagship breaks through, masts gone, sails in rags. Vane at the rail.']
+          lens: [30, 20], shake: 0.08, hush: 1, slow: 0.7,
+          from: cutFace(pip, { d: 2.6, a: 0.42, h: -0.1 }), look: cutEyes(pip, -0.05),
+          lines: ['There is light moving inside her, like the sea when the sun is under it.', 'She looks up at you and smiles.'],
+          on: () => pipSong({ v: 0.06, phrases: 2, step: 0.42 }), at: [[0.6, () => castAct(pip, 'wave', 4)]]
         },
         {
-          from: () => (castAct(V.fig, 'sad'), castAct(END.pipG, 'reach'), cutAt(V.x + (P.x - V.x) * 0.15, V.z + (P.z - V.z) * 0.15, 5)),
-          to: () => cutAt(V.x + (P.x - V.x) * 0.3, V.z + (P.z - V.z) * 0.3, 3),
-          look: () => cutAt(P.x, P.z, 1),
-          lines: ['She sees Pip. All the anger goes out of her at once, like a lamp blown out. She says the name, very quietly, the way you say it to a sleeping child.']
+          // his face, when he hears it
+          lens: [30, 19], shake: 0.12, hush: 1, slow: 0.6, min: 7,
+          from: cutFace(hero, { d: 2.7, a: -0.55, h: -0.3 }), look: cutEyes(hero, -0.04),
+          lines: ['Then the sea speaks to you, for the first time in a hundred voyages.', '“You came back again, Papa.”'],
+          on: () => cineSfx('heart', 0.3, 0.6), at: [[0.55, () => cineSfx('heart', 0.4)], [0.78, () => cineSfx('heart', 0.4)]]
         },
         {
-          from: cutOrbit(P.x, P.z, 45, 26, toB, toB + 1.1),
-          to: cutOrbit(P.x, P.z, 60, 40, toB + 0.4, toB + 1.6),
-          look: () => cutAt(P.x, P.z, 0),
-          lines: ['For one moment there are three of you, on a sea full of stars. Nobody says anything. Nobody has to.']
+          // the spiral tears open
+          cut: 'white', lens: [64, 54], shake: 1, slow: 0.45, hush: 0.2, min: 4.6, roll: [-0.05, -0.16],
+          from: cutOn(V.m, 8, 0.4, -19), to: cutOn(V.m, 6, 0.6, -15), look: cutOn(V.m, 0, 6, 0),
+          lines: ['Behind you, the spiral tears open and a grey flagship breaks through, masts gone, sails in rags.'],
+          on: () => { castAct(V.fig, 'hold'); flashNow(); cineSfx('boom', 0.6); cineSfx('braam', 0.5); thud(1); SHAKE = 1; dim(1)(); },
+          at: [[0.45, () => flashNow()]]
         },
         {
-          from: () => (castAct(END.pipG, 'idle'), pf(5, 1.6, Math.PI)),
-          to: pf(8, 2.2, Math.PI),
-          look: () => cutAt(M.x, M.z, -2),
-          lines: ['Then Pip looks at the dark at the centre of the eye. And then at you. And you understand what the Crown is for.']
+          lens: [32, 20], shake: 0.25, hush: 1, slow: 0.6, min: 6,
+          from: cutFace(V.fig, { d: 3, a: -0.4, h: -0.2 }), look: cutEyes(V.fig, -0.04),
+          lines: ['Vane at the rail. She sees Pip.', 'All the anger goes out of her at once, like a lamp blown out.'],
+          at: [[0.45, () => castAct(V.fig, 'sad')]]
+        },
+        {
+          // what she sees: very small, very far down, arms out
+          lens: [24, 15], shake: 0.1, hush: 1, slow: 0.6,
+          from: () => cutAt(V.x + (P.x - V.x) * 0.2, V.z + (P.z - V.z) * 0.2, 4.4), look: () => cutAt(P.x, P.z, 0.7),
+          lines: ['She says the name, very quietly, the way you say it to a sleeping child.'], on: () => { castAct(pip, 'reach'); dim(0.6)(); }
+        },
+        {
+          lens: [38, 62], shake: 0.05, hush: 1, slow: 0.5, min: 8,
+          from: cutOrbit(P.x, P.z, 26, 5, toB + 0.3, toB + 0.9), to: cutOrbit(P.x, P.z, 58, 52, toB + 0.3, toB + 1.9), look: () => cutAt(P.x, P.z, 1),
+          lines: ['For one moment there are three of you, on a sea full of stars. Nobody says anything. Nobody has to.'], on: () => { dim(1)(); musicLift(2); }
+        },
+        {
+          lens: [40, 32], shake: 0.1, hush: 1, slow: 0.7,
+          from: () => { const l = Math.hypot(P.x - M.x, P.z - M.z), x = (P.x - M.x) / l, z = (P.z - M.z) / l; return cutAt(P.x + x * 4.2 + z * 0.5, P.z + z * 4.2 - x * 0.5, 1.2); }, look: () => cutAt(P.x + (M.x - P.x) * 0.3, P.z + (M.z - P.z) * 0.3, 0.7),
+          lines: ['Then Pip looks at the dark at the centre of the eye.'],
+          on: () => { dim(0.3)(); castAct(pip, 'idle'); castLook(pip, { x: M.x, y: 0, z: M.z }); cineSfx('groan', 0.4); }
+        },
+        {
+          // and closer, and closer
+          grade: 'dark', lens: [44, 14], shake: 0.3, hush: 1, slow: 0.5, min: 6.5, roll: [0, 0.12],
+          from: () => { const l = Math.hypot(P.x - M.x, P.z - M.z); return cutAt(P.x - ((P.x - M.x) / l) * 2, P.z - ((P.z - M.z) / l) * 2, 2.6); }, look: () => cutAt(M.x, M.z, 0), ease: false,
+          lines: ['And then at you. And you understand what the Crown is for.'],
+          on: () => { cineSfx('riser', 0.3); cineSfx('heart', 0.5, 1); cineSfx('heart', 0.55, 2.4); cineSfx('heart', 0.6, 3.5); cineSfx('heart', 0.6, 4.3); dim(1)(); castAct(pip, 'idle'); }
         }
       ],
       () => {
@@ -570,10 +640,20 @@ function finalDive() {
   cutPlay(
     [
       {
-        from: () => cutAt(B.x + Math.sin(B.h) * 14, B.z + Math.cos(B.h) * 14, 10),
-        to: () => cutAt(M.x + 2, M.z + 2, -14),
-        look: () => cutAt(M.x, M.z, -40),
-        lines: ['Down. The stars go over your head like a closing door.']
+        // full sail
+        grade: 'dark', lens: [70, 82], shake: 0.9, sail: true, hush: 0.6, min: 3.2, roll: [0.05, 0.2],
+        from: cutBoat(3.4, 8, 0.6), look: cutBoat(0, -1, 3.4), lines: [''], on: () => { cineSfx('riser', 0.4); cineSfx('groan', 0.5); }
+      },
+      {
+        grade: 'dark', lens: [30, 20], shake: 0.6, slow: 0.35, sail: true, hush: 1, min: 3.8,
+        from: cutFace(B.hero, { d: 2.7, a: -0.55, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: ['Down.'],
+        on: () => { cineSfx('heart', 0.6, 0.2); cineSfx('heart', 0.6, 1.2); cineSfx('breath', 0.4, 1.6); }
+      },
+      {
+        // over the edge
+        grade: 'dark', lens: [58, 100], shake: 0.5, slow: 0.5, hush: 0.95, min: 6, dive: true, ease: false, roll: [0, 1.6],
+        from: () => cutAt(M.x + 9, M.z + 9, 9), to: () => cutAt(M.x + 0.5, M.z + 0.5, 0.9), look: () => cutAt(M.x, M.z, -30),
+        lines: ['The stars go over your head like a closing door.'], on: () => { cineSfx('braam', 0.6); cineSfx('sub', 0.6, 2); }, at: [[0.8, () => (cutFade('#f8f6f0', 0, 1.2).style.opacity = 1)]]
       }
     ],
     () =>
@@ -621,13 +701,20 @@ function windBegin() {
   cutPlay(
     [
       {
-        from: () => cutAt(B.x + 120, B.z + 160, 140),
-        to: () => cutAt(B.x + Math.sin(B.h) * 40, B.z + Math.cos(B.h) * 40, 26),
-        look: () => cutAt(B.x, B.z, 2),
-        lines: [
-          lineFrom('tale.wind', {}, 0) || 'And the sea, as she does, let go of what she had held so long.',
-          'Below you, the Wren, with two women at the helm. One of them is very young.'
-        ]
+        // you, coming down out of the light
+        cut: 'white', grade: 'gold', lens: [74, 44], shake: 0.25, hush: 0.6, sail: true, min: 8, ease: true, roll: [0.22, 0],
+        from: () => cutAt(B.x + 190, B.z + 210, 170), to: cutBoat(16, -20, 5), look: cutBoat(0, 0, 3),
+        lines: ['', lineFrom('tale.wind', {}, 0) || 'And the sea, as she does, let go of what she had held so long.'], on: () => dreadWhoosh()
+      },
+      {
+        grade: 'gold', lens: [44, 34], shake: 0.16, sail: true, hush: 0.3,
+        from: cutBoat(-7, 5, 1), to: cutBoat(-5, 7, 1.4), look: cutBoat(0, -1, 2),
+        lines: ['Below you, the Wren, with two women at the helm.']
+      },
+      {
+        grade: 'gold', lens: [30, 22], shake: 0.12, sail: true, hush: 0.4, min: 5,
+        from: cutFace(END.pip, { d: 2.8, a: 0.4, h: -0.12 }), look: cutEyes(END.pip, -0.06),
+        lines: ['One of them is very young.'], on: () => castLook(END.pip, null)
       }
     ],
     () => say('', 'You are the wind now. Fill her sails. Bring them home.')
@@ -667,22 +754,32 @@ function credits() {
   cutPlay(
     [
       {
-        from: cutOrbit(q.o.x, q.o.z, q.o.r + 160, 30, a0, a0 + 0.5),
-        to: cutOrbit(q.o.x, q.o.z, q.o.r + 260, 90, a0 + 0.3, a0 + 1.4),
-        look: () => cutAt(q.o.x, q.o.z, 0),
-        lines: [
-          'And so the Wren came home to Zoutmond on a calm morning, two women at the helm, and the wind behind them all the way.',
-          'That was my father.',
-          'I am Pip. I was eight when the sea took me, and I was the sea for twenty years, and he sailed to me a hundred times before he was ready.',
-          'He is the wind now. He is very good at it. He always was the fastest.'
-        ]
+        // from the water: a sail, and home behind it
+        cut: 'fade', grade: 'gold', lens: [36, 24], shake: 0.12, sail: true, hush: 0.3, min: 7,
+        from: cutBoat(-9, -26, 1.6), look: () => { const b = cutBoat(0, 0, 3)(); return [b[0] + (q.o.x - b[0]) * 0.03, b[1] + 1, b[2] + (q.o.z - b[2]) * 0.03]; },
+        lines: ['And so the Wren came home to Zoutmond on a calm morning, two women at the helm, and the wind behind them all the way.']
       },
       {
-        from: cutOrbit(q.o.x, q.o.z, q.o.r + 300, 120, a0 + 1.4, a0 + 1.9),
-        to: cutOrbit(q.o.x, q.o.z, q.o.r + 420, 200, a0 + 1.6, a0 + 2.4),
-        look: () => cutAt(q.o.x, q.o.z, 0),
-        hold: 2,
-        lines: ['<b>OPEN SEAS</b><br>made by Wim', 'Thank you for sailing.']
+        grade: 'gold', lens: [28, 21], shake: 0.1, sail: true, hush: 0.7, min: 5,
+        from: cutFace(END.vaneFig, { d: 3, a: -0.4, h: -0.2 }), look: cutEyes(END.vaneFig, -0.05), lines: ['That was my father.'],
+        on: () => castLook(END.vaneFig, null)
+      },
+      {
+        grade: 'gold', lens: [32, 17], shake: 0.1, sail: true, hush: 0.8, slow: 0.7,
+        from: cutFace(END.pip, { d: 3, a: 0.35, h: -0.14 }), look: cutEyes(END.pip, -0.05),
+        lines: ['I am Pip. I was eight when the sea took me, and I was the sea for twenty years, and he sailed to me a hundred times before he was ready.']
+      },
+      {
+        // the sail, filling
+        grade: 'gold', lens: [58, 48], shake: 0.14, sail: true, hush: 0.4,
+        from: cutOn(boat, 1.4, 1.5, 3), look: cutOn(boat, 0, 5.2, -0.4),
+        lines: ['He is the wind now. He is very good at it.', 'He always was the fastest.'], on: () => { dreadWhoosh(); musicLift(2); }
+      },
+      {
+        // up, and away from all of it
+        lens: [40, 66], shake: 0.06, hush: 0.2, hold: 3, min: 12, ease: true,
+        from: cutOrbit(q.o.x, q.o.z, q.o.r + 150, 14, a0, a0 + 0.7), to: cutOrbit(q.o.x, q.o.z, q.o.r + 420, 210, a0, a0 + 1.5), look: () => cutAt(q.o.x, q.o.z, 6),
+        lines: ['', '<b>OPEN SEAS</b><br>made by Wim', 'Thank you for sailing.']
       }
     ],
     () => {

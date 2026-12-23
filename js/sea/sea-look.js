@@ -161,7 +161,7 @@ function seaLookTick(dt) {
       M.blending = THREE.AdditiveBlending;
       M.opacity = 0.35 + 0.4 * night;
     } else {
-      M.color.set(0xf5eddc);
+      M.color.set(0xf5eddc).multiply(MC.tint).multiplyScalar(1 - 0.6 * (typeof TER !== 'undefined' ? TER.k * (1 - Math.min(1, FL)) : 0)); // (only as white as there is light to see it by)
       M.blending = THREE.NormalBlending;
       M.opacity = 0.6;
     }

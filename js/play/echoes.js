@@ -37,6 +37,7 @@ function echoWake() {
   foam.position.z = 14;
   g.add(foam);
   ECHO.g.add(g);
+  mat.color.multiply(MC.tint); // (not whiter than the night)
   ECHO.wake = { g, mat, x, z, h, t: 0 };
   say('', ['A wake crosses the water ahead. Fresh, white, a small boat’s. There is no boat.', 'Another wake, cutting across your bow. Nothing makes it.', 'A wake, the shape of yours exactly. Nothing at the head of it.'][Math.min(2, Math.max(0, echoDepth() - 1) >> 1)]);
   return true;

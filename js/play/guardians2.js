@@ -361,7 +361,9 @@ function storyScene(lines, done, cls) {
       setTimeout(() => done && done(), 900);
       return;
     }
-    s.innerHTML = '<p>' + lines[i] + '</p><span>tap</span>';
+    s.innerHTML = '<p>' + cutWords(lines[i]) + '</p><span>tap</span>';
+    cineHush(0.95, 9);
+    cineSfx(i ? 'heart' : 'sub', 0.3);
     s.style.opacity = 1;
     s.style.pointerEvents = 'auto';
     i++;
@@ -396,41 +398,124 @@ function emberReveal() {
     vz = A.z - fz[1] * 170 * side;
   V.position.set(vx, seaY(vx, vz) - 0.3, vz);
   V.rotation.y = Math.atan2(fz[0] * side, fz[1] * side);
-  const behind = [B.x + Math.sin(B.h) * 24, seaY(B.x, B.z) + 10, B.z + Math.cos(B.h) * 24];
+  // the memory: the Wren, that night, somewhere out on the water behind you
+  const mx = B.x + fz[0] * 260 * side,
+    mz = B.z + fz[1] * 260 * side,
+    mh = 0.6,
+    MW = wrenMesh('hull'),
+    mp = pipFigure();
+  mp.position.set(0.1, 1.05, -0.4);
+  mp.rotation.y = Math.PI - 0.5;
+  MW.add(mp);
+  MW.visible = false;
+  scene.add(MW);
+  // what is cut into the stone
+  let carve = null;
+  if (A.g) {
+    const p0 = F(15, 7, -13),
+      p1 = F(5, 9, -14),
+      o = new THREE.Vector3(...p0),
+      ray = new THREE.Raycaster(o, new THREE.Vector3(...p1).sub(o).normalize(), 0, 60);
+    A.g.updateMatrixWorld(true);
+    const hit = ray.intersectObjects(meshesOf(A.g), false).find(h => h.face);
+    if (hit) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const x = c.getContext('2d');
+      x.textAlign = 'center';
+      const cut = (t, f, y) => {
+        // (cut into it: dark in the groove, light on its lower lip)
+        x.font = f;
+        x.fillStyle = 'rgba(255,196,140,.55)';
+        x.fillText(t, 257, y + 4);
+        x.fillStyle = '#0d0807';
+        x.fillText(t, 256, y);
+      };
+      cut('WREN', 'bold 150px Georgia,serif', 170);
+      cut('PIP + PAPA', "52px 'Comic Sans MS',cursive", 270);
+      cut('AGAIN.', 'bold 104px Georgia,serif', 430);
+      carve = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 3.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+      const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+      if (n.dot(ray.ray.direction) > 0) n.negate();
+      carve.position.copy(hit.point).addScaledVector(n, 0.12);
+      carve.lookAt(carve.position.clone().add(n));
+      scene.add(carve);
+    }
+  }
+  const stone = carve ? carve.position.toArray() : F(5, 9, -14);
+  let mt = 0;
+  const night = dt => {
+    mt += dt;
+    MW.position.set(mx, seaY(mx, mz) + 0.1, mz);
+    MW.rotation.set(0.24 * Math.sin(mt * 1.7), mh, 0.3 * Math.sin(mt * 1.2 + 1));
+    sea.position.set(mx, 0, mz);
+    if (TER.H > 0) TER.H = Math.min(84, TER.H + dt * 9);
+  };
+  const storm = on => {
+    MW.visible = on;
+    TER.hold = on ? 1 : undefined;
+    TER.at = on ? { x: mx, z: mz } : null;
+    if (!on) {
+      TER.k = 0;
+      TER.H = 0;
+      TER.ph = '';
+    }
+  };
+  const wall = (H, D) => () => {
+    storm(true);
+    night(0);
+    Object.assign(TER, { ph: 'memory', H, D, a: mh, curl: 0.8, brk: 0.2 });
+    terFlash(1.4);
+  };
   cutPlay(
     [
-      { from: behind, to: F(48, 9), look: F(0, 16), lines: ['Under the Arch the fire is far away and the sea is very still.'] },
+      { cut: 'fade', grade: 'dark', lens: [58, 40], shake: 0.2, hush: 0.8, min: 5, from: cutBoat(1.5, -9, 1.6), to: cutBoat(0.6, -4, 2.6), look: F(0, 15), lines: ['Under the Arch the fire is far away and the sea is very still.'], on: () => cineSfx('sub', 0.3) },
       {
-        from: F(24, 3, -10),
-        to: F(15, 5, -12),
-        look: F(5, 9, -14),
-        lines: [
-          'Cut deep into the black stone, under twenty years of soot, a boat’s name: <b>WREN</b>.',
-          'Below it, scratched small with a nail, in a child’s letters: <b>PIP + PAPA</b>.',
-          'And under that, in your own hand, fresher than the rest, as if you cut it yesterday: <b>AGAIN.</b>'
-        ]
+        // the lamp goes over the stone, letter by letter
+        grade: 'dark', lens: [30, 24], shake: 0.22, hush: 0.95,
+        from: F(19, 6, -13), to: F(13, 7.5, -13), look: () => (typeof stone === 'function' ? stone() : stone),
+        lines: ['Cut deep into the black stone, under twenty years of soot, a boat’s name: <b>WREN</b>.', 'Below it, scratched small with a nail, in a child’s letters: <b>PIP + PAPA</b>.']
       },
       {
-        from: F(30, 30),
-        to: F(60, 70),
-        look: F(-200, 5),
-        lines: ['And you remember. The Reach. The storm. Her mother shouting at you to turn back. The sail you would not reef. Her small hand, and then not her hand.']
+        grade: 'dark', lens: [30, 20], shake: 0.18, hush: 1, min: 4.5,
+        from: cutFace(B.hero, { d: 2.7, a: 0.4, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: ['And under that, in your own hand, fresher than the rest, as if you cut it yesterday: <b>AGAIN.</b>'],
+        on: () => { cineSfx('heart', 0.4, 0.8); cineSfx('heart', 0.45, 2.4); cineSfx('heart', 0.5, 3.6); cineSfx('riser', 0.3, 1.5); }
       },
       {
-        from: F(40, 5),
-        to: F(30, 6),
-        look: () => [vx, seaY(vx, vz) + 6, vz],
-        lines: ['On the far side of the Arch, a grey sail is leaving. Admiral Vane was here before you. She has read it too. She has read it a hundred times.']
+        // that night
+        cut: 'white', grade: 'mono', lens: [70, 60], shake: 1, slow: 0.55, storm: 1, hush: 0.3, min: 4.6, roll: [-0.08, -0.2], tick: night,
+        from: () => cutAt(mx - Math.sin(mh) * 14 + 4, mz - Math.cos(mh) * 14, 1.4), look: () => [mx + Math.sin(mh) * 14, 17, mz + Math.cos(mh) * 14],
+        lines: ['And you remember. The Reach. The storm.'], on: () => { wall(62, 62)(); cineSfx('boom', 0.6); cineSfx('braam', 0.5); }, at: [[0.5, () => terFlash(1.4)]]
       },
       {
-        from: cutOrbit(B.x, B.z, 30, 10, B.h, B.h + 2.5),
-        to: cutOrbit(B.x, B.z, 60, 55, B.h, B.h + 2.5),
-        look: () => cutAt(B.x, B.z, 0),
-        ease: false,
-        lines: ['Then the sea turns under you. Not a wave. The whole sea, turning, like a sleeper rolling over. And it pulls you down.']
+        grade: 'mono', lens: [34, 24], shake: 0.9, slow: 0.5, storm: 1, hush: 0.6, tick: night, roll: [0.1, 0.02],
+        from: cutFace(mp, { d: 3, a: 0.5, h: 0.1 }), look: cutEyes(mp, -0.05),
+        lines: ['Her mother shouting at you to turn back. The sail you would not reef.'], on: () => { wall(70, 58)(); castAct(mp, 'sad'); }, at: [[0.6, () => terFlash(1)]]
+      },
+      {
+        // her hand
+        grade: 'mono', lens: [30, 15], shake: 0.5, slow: 0.5, storm: 1, hush: 1, min: 5, tick: night, roll: [0.02, -0.14],
+        from: cutFace(mp, { d: 2.6, a: 0.05, h: 0.5 }), look: cutEyes(mp, -0.12),
+        lines: ['Her small hand, and then not her hand.'], on: () => { castAct(mp, 'reach'); cineSfx('breath', 0.5); cineSfx('heart', 0.6, 1); },
+        at: [[0.72, () => { cutFade('#f4f4f0', 0, 0.25).style.opacity = 1; cineSfx('sub', 0.7); }]]
+      },
+      {
+        cut: 'out', lens: [22, 14], shake: 0.12, hush: 0.9, min: 6,
+        from: F(40, 3), to: F(33, 4), look: () => [vx, seaY(vx, vz) + 6, vz],
+        lines: ['On the far side of the Arch, a grey sail is leaving. Admiral Vane was here before you.', 'She has read it too. She has read it a hundred times.'], on: () => { storm(false); foghorn(0, 0.25); }
+      },
+      {
+        grade: 'dark', lens: [38, 84], shake: 0.7, slow: 0.7, hush: 0.6, min: 7.5, roll: [0, 1.1], ease: false,
+        from: cutOrbit(B.x, B.z, 16, 4, B.h, B.h + 1.6), to: cutOrbit(B.x, B.z, 30, 46, B.h, B.h + 4.4), look: () => cutAt(B.x, B.z, 0),
+        lines: ['Then the sea turns under you. Not a wave. The whole sea, turning, like a sleeper rolling over. And it pulls you down.'],
+        on: () => { cineSfx('groan', 0.7); cineSfx('riser', 0.4, 1.5); }, at: [[0.85, () => { cineSfx('sub', 0.8); cutFade('#020305', 0, 0.8).style.opacity = 1; }]]
       }
     ],
     () => {
+      storm(false);
+      castDrop(mp);
+      if (carve) scene.remove(carve);
+      scene.remove(MW);
       scene.remove(V);
       emberReset();
     }
@@ -451,13 +536,17 @@ function emberReset() {
     cutPlay(
       [
         {
-          from: [out[0], seaY(out[0], out[2]) + 40, out[2]],
-          to: [B.x + (B.x - q.o.x) * 0.4, seaY(B.x, B.z) + 9, B.z + (B.z - q.o.z) * 0.4],
-          look: () => cutAt(q.o.x, q.o.z, 4),
-          lines: [
-            'Zoutmond, early. The sea is calm.',
-            'Your boat is tied up where it always is. Everything you had, you still have. Everything else is a little wrong.'
-          ]
+          cut: 'out', grade: 'gold', lens: [30, 42], shake: 0.06, hush: 0.8, min: 5.5,
+          from: cutBoat(5, 6, 0.5), to: cutBoat(8, 10, 1.8), look: cutBoat(0, 0, 1.6), lines: ['Zoutmond, early. The sea is calm.']
+        },
+        {
+          grade: 'gold', lens: [44, 58], shake: 0.06, hush: 0.4,
+          from: [B.x + (B.x - q.o.x) * 0.4, seaY(B.x, B.z) + 7, B.z + (B.z - q.o.z) * 0.4], to: [out[0], seaY(out[0], out[2]) + 34, out[2]], look: () => cutAt(q.o.x, q.o.z, 4),
+          lines: ['Your boat is tied up where it always is. Everything you had, you still have.']
+        },
+        {
+          lens: [28, 20], shake: 0.1, hush: 0.9,
+          from: cutFace(B.hero, { d: 2.8, a: -0.4, h: -0.3 }), look: cutEyes(B.hero, -0.04), lines: ['Everything else is a little wrong.'], on: () => cineSfx('sub', 0.25)
         }
       ],
       () => {
@@ -638,19 +727,47 @@ function dreamTick(dt) {
 }
 function dreamWin() {
   evDone('sleep', true, '');
+  {
+    // a small blanket, and a crayon that rolls with the swell
+    const K = facetKit(5);
+    K.block(0.95, 0.09, 0.7, 0, 0.05, 0, '#b8463c');
+    K.block(0.95, 0.1, 0.12, 0, 0.05, 0.16, '#efe6d0');
+    K.block(0.5, 0.12, 0.34, -0.2, 0.13, -0.14, '#c85a4c');
+    const bl = K.mesh(BLIGHT.mat()),
+      K2 = facetKit(6);
+    K2.block(0.05, 0.05, 0.26, 0, 0.03, 0, '#3f7ad0');
+    const cr = K2.mesh(BLIGHT.mat());
+    DRM.wren.updateMatrixWorld(true);
+    const o = new THREE.Vector3(-0.1, 2.3, 1.9).applyMatrix4(DRM.wren.matrixWorld),
+      h = new THREE.Raycaster(o, new THREE.Vector3(0, -1, 0), 0, 8).intersectObjects(meshesOf(DRM.wren), false)[0],
+      y = h ? DRM.wren.worldToLocal(h.point.clone()).y : 1.3;
+    bl.position.set(-0.1, y, 1.9);
+    bl.rotation.y = 0.4;
+    cr.position.set(0.55, y, 2.3);
+    cr.rotation.y = 1.1;
+    DRM.wren.add(bl, cr);
+  }
   const W = DRM.pts[3],
     a0 = Math.atan2(B.x - W.x, B.z - W.z);
   cutPlay(
     [
       {
-        from: cutOrbit(W.x, W.z, 22, 6, a0, a0 + 0.9),
-        to: cutOrbit(W.x, W.z, 13, 3.5, a0 + 0.3, a0 + 1.4),
-        look: () => cutAt(W.x, W.z, 1.2),
-        lines: [
-          'The Wren, as she was. Her paint new, her ropes coiled the way you always coiled them.',
-          'On the deck, a small blanket, still warm. A crayon, rolling gently with the swell.',
-          'The humming stops mid-note, the way a child stops when she falls asleep.'
-        ]
+        cut: 'fade', lens: [26, 34], shake: 0.06, hush: 0.7, slow: 0.7, min: 6,
+        from: cutOrbit(W.x, W.z, 21, 1.4, a0 + 0.7, a0 + 1.2), look: () => cutAt(W.x, W.z, 2.4), lines: ['The Wren, as she was.']
+      },
+      {
+        lens: [36, 26], shake: 0.06, hush: 0.7, slow: 0.7,
+        from: cutOn(DRM.wren, 2.6, 3.6, 5.4), to: cutOn(DRM.wren, 1.7, 3, 4.4), look: cutOn(DRM.wren, 0, 1.3, 1.9),
+        lines: ['Her paint new, her ropes coiled the way you always coiled them.', 'On the deck, a small blanket, still warm. A crayon, rolling gently with the swell.']
+      },
+      {
+        lens: [30, 20], shake: 0.08, hush: 0.9, min: 4.5,
+        from: cutFace(B.hero, { d: 2.7, a: 0.4, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: [''], on: () => cineSfx('heart', 0.3, 1.5)
+      },
+      {
+        lens: [40, 66], shake: 0.04, hush: 1, slow: 0.5, min: 7,
+        from: cutOrbit(W.x, W.z, 14, 5, a0, a0 + 0.5), to: cutOrbit(W.x, W.z, 34, 48, a0, a0 + 1.2), look: () => cutAt(W.x, W.z, 1),
+        lines: ['The humming stops mid-note, the way a child stops when she falls asleep.'], on: () => cineSfx('breath', 0.25)
       }
     ],
     () => {

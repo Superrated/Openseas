@@ -31,6 +31,8 @@ A file can use anything defined by files before it at load time, and anything at
 | `core/tuning.js` | **the feel numbers in one place**: how often encounters, sights, cogs, wisps and great waves come, fish spoil days, heartbeat volume |
 | `world/world-data.js` | the islands from the chart (1 chart unit = 3 m of sea), the seas, defaults for sail, look and weather |
 | `render/renderer.js`, `render/sea.js`, `render/sky.js` | renderer and materials, the sea shader, the sky |
+| `weather/terror.js` | **the great storm**: the light goes out, the wall of water (`terSurge`), the lantern that dies (`terLampOut`), the look behind (`terLook`) |
+| `ui/cutscene.js` | **the cinema**: `cutPlay(shots)` with lenses, slow motion, tilt, hand-held shake, colour, silence and sound (`cineSfx`); helpers to frame faces (`cutFace`) and ships (`cutOn`) |
 | `render/fresh-kit.js`, `render/fresh-look.js` | the foam, puff and drop textures; **colour and light on top of the moods** (golden hour, storm gloom, sunlight colour) |
 | `render/lowpoly.js` | **the low-poly look**: flat facets, each its own shade, no ink outlines, for every material |
 | `islands/*` | far island models, landmarks, the storybook islands from Island Lab (`lab-islands.js`, generated) and building them near the boat |
@@ -39,7 +41,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `boat/captain.js` | **the main character**: the blocky captain with the yellow coat and the anchor cap, rigged (made after a reference picture); `CAPT` is his own light: a live shader with real shadows on himself |
 | `boat/boat-build.js` | **the boat itself**, built from chunky facets in the captain's style, and `BLIGHT`: the live light and real shadows for boat, sail, captain and sea |
 | `boat/sail-cloth.js` | **the sails**: real cloth pushed by the wind (belly, gusts, flogging, tacks, reefing), the boom's swing and the sheets; numbers to play with in `CLOTH` |
-| `boat/ship-build.js` | **the big ships of the story**: the Wren (also the one in the ice), Vane's flagship (and her wreck), Vane's race boat; `shipHull` lofts any hull |
+| `boat/ship-build.js` | **the big ships of the story**: the Wren (also the one in the ice), Vane's flagship (and her wreck), Vane's race boat, the Black Galleon (`galleonShip`); `shipHull` lofts any hull |
 | `people/cast.js` | **everybody else in the story**, in the captain's style: Pip (as a child, made of the sea, grown up), her mother, Admiral Vane, the Lantern Witch, the seven harbourmasters and the mapmaker; what they wear, what they do (`castAct`), their habits |
 | `boat/hero.js` | the older lanky sailor, still used for the rival racers; `heroSit`, the seat pose |
 | `weather/*` | wind, gusts, weather systems, rain, lightning, the waterspout |

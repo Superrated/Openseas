@@ -8,20 +8,20 @@
 //  To add somebody: a line in CAST_DEF (body, colours, parts) and, if they have a habit, a case in castHabit.
 // =====================================================================
 const CAST_DEF = {
-  // hl leg length, tl body length, ws / wh shoulders and hips (1 = the captain), d depth, hs head size, k overall size
-  pip: { hl: 0.36, tl: 0.29, ws: 0.72, wh: 0.72, d: 0.76, hs: 1, k: 0.94, skin: '#efbf98', hair: '#7a4a2a' },
-  pipgrown: { hl: 0.53, tl: 0.4, ws: 0.82, wh: 0.84, d: 0.84, hs: 0.92, k: 1.12, skin: '#e9b78f', hair: '#7a4a2a' },
-  mother: { hl: 0.57, tl: 0.42, ws: 0.82, wh: 0.84, d: 0.8, hs: 0.9, k: 1.14, skin: '#ecc3a0', hair: '#5f4436' },
-  vane: { hl: 0.59, tl: 0.42, ws: 0.84, wh: 0.84, d: 0.82, hs: 0.9, k: 1.16, skin: '#e9c0a0', hair: '#cfcac2' },
-  witch: { hl: 0.75, tl: 0.56, ws: 0.86, wh: 1, d: 0.95, hs: 0.96, k: 1.42, skin: '#8fa39a', hair: '#2a2f33' },
-  bertel: { hl: 0.37, tl: 0.4, ws: 1.12, wh: 1.2, d: 1.22, hs: 1.02, k: 1.22, skin: '#e3a583', hair: '#e6e1d6' },
-  maud: { hl: 0.36, tl: 0.37, ws: 1, wh: 1.14, d: 1.14, hs: 1, k: 1.12, skin: '#e8b892', hair: '#a9a49c' },
-  ottilie: { hl: 0.55, tl: 0.43, ws: 0.82, wh: 0.8, d: 0.8, hs: 0.93, k: 1.18, skin: '#d99f78', hair: '#b5532e' },
-  fergus: { hl: 0.45, tl: 0.42, ws: 1.1, wh: 1, d: 1.04, hs: 0.98, k: 1.24, skin: '#e8ae8c', hair: '#c4622f' },
-  yiannis: { hl: 0.46, tl: 0.41, ws: 1.14, wh: 1.02, d: 1.06, hs: 0.96, k: 1.22, skin: '#b87a50', hair: '#2b2624' },
-  nell: { hl: 0.32, tl: 0.34, ws: 0.92, wh: 1, d: 1.02, hs: 1.06, k: 1.02, skin: '#e9c3a4', hair: '#efeae2' },
-  sigrun: { hl: 0.48, tl: 0.41, ws: 1.12, wh: 1.08, d: 1.1, hs: 0.94, k: 1.2, skin: '#efc6a8', hair: '#e3c06a' },
-  mapmaker: { hl: 0.42, tl: 0.39, ws: 0.9, wh: 0.94, d: 0.96, hs: 1, k: 1.16, skin: '#dca37c', hair: '#ddd8cd' }
+  // hl leg length, tl body length, ws / wh shoulders and hips (1 = the captain), d depth, hs head size, k overall size, nk how deep the head sits
+  pip: { hl: 0.31, tl: 0.3, ws: 0.84, wh: 0.86, d: 0.9, hs: 1.04, k: 0.86, nk: 0.03, skin: '#e8b48c', hair: '#6d4630' },
+  pipgrown: { hl: 0.42, tl: 0.37, ws: 0.95, wh: 0.96, d: 0.96, hs: 1.0, k: 1.12, nk: 0.03, skin: '#e3ad86', hair: '#6d4630' },
+  mother: { hl: 0.43, tl: 0.37, ws: 0.92, wh: 0.98, d: 0.95, hs: 1.0, k: 1.12, nk: 0.025, skin: '#e6b792', hair: '#54402f' },
+  vane: { hl: 0.46, tl: 0.39, ws: 0.88, wh: 0.94, d: 0.94, hs: 1.0, k: 1.18, nk: 0.03, skin: '#e2b592', hair: '#b9b4ab' },
+  witch: { hl: 0.62, tl: 0.5, ws: 1.0, wh: 1.12, d: 1.06, hs: 1.12, k: 1.5, nk: 0.03, skin: '#8fa39a', hair: '#2a2f33' },
+  bertel: { hl: 0.34, tl: 0.38, ws: 1.16, wh: 1.22, d: 1.24, hs: 1.06, k: 1.16, nk: 0.045, skin: '#d99d7a', hair: '#d9d3c6' },
+  maud: { hl: 0.34, tl: 0.36, ws: 1.06, wh: 1.16, d: 1.16, hs: 1.04, k: 1.06, nk: 0.04, skin: '#ddab86', hair: '#98928a' },
+  ottilie: { hl: 0.44, tl: 0.38, ws: 0.92, wh: 0.92, d: 0.94, hs: 1.0, k: 1.16, nk: 0.03, skin: '#cf976f', hair: '#8f4c31' },
+  fergus: { hl: 0.4, tl: 0.39, ws: 1.14, wh: 1.06, d: 1.1, hs: 1.04, k: 1.2, nk: 0.045, skin: '#dca280', hair: '#a5583a' },
+  yiannis: { hl: 0.4, tl: 0.385, ws: 1.16, wh: 1.08, d: 1.1, hs: 1.02, k: 1.18, nk: 0.045, skin: '#a87150', hair: '#332c29' },
+  nell: { hl: 0.3, tl: 0.33, ws: 1.02, wh: 1.08, d: 1.08, hs: 1.08, k: 0.98, nk: 0.04, skin: '#ddb594', hair: '#d8d3ca' },
+  sigrun: { hl: 0.41, tl: 0.39, ws: 1.16, wh: 1.12, d: 1.14, hs: 1.02, k: 1.18, nk: 0.035, skin: '#e2b595', hair: '#c9a659' },
+  mapmaker: { hl: 0.37, tl: 0.37, ws: 1.0, wh: 1.04, d: 1.04, hs: 1.04, k: 1.12, nk: 0.035, skin: '#cf9672', hair: '#cfcabf' }
 };
 function castBuild(id) {
   const Q = CAST_DEF[id],
@@ -33,7 +33,7 @@ function castBuild(id) {
   // ---- the build: every part is drawn for the captain's body, then moved to this one ----
   const Y = y => (y < 0.4 ? (y * Q.hl) / 0.4 : y < 0.775 ? Q.hl + ((y - 0.4) * Q.tl) / 0.375 : Q.hl + Q.tl + (y - 0.775)),
     WX = y => Q.wh + (Q.ws - Q.wh) * Math.max(0, Math.min(1, (y - 0.4) / 0.35)),
-    hy = Y(0.81),
+    hy = Y(0.81) - (Q.nk || 0),
     body = q => [q[0] * WX(q[1]), Y(q[1]), q[2] * Q.d],
     headW = q => [q[0] * Q.hs, hy + (q[1] - 0.81) * Q.hs, q[2] * Q.hs],
     J = { hip: 0.4, knee: 0.215, sh: 0.752, shX: 0.165, elbow: 0.57, neck: 0.775, head: 0.81 };
@@ -211,7 +211,7 @@ function castBuild(id) {
   const X = (k, y) => k * (J.shX - 0.004 + (J.sh - y) * 0.12);
   const arms = o =>
     each((k, s) => {
-      const w = o.w || 1,
+      const w = Math.max(1.02, (o.w || 1) * 1.06),
         x = y => X(k, y);
       if (o.stripe) {
         // a striped sleeve
@@ -231,7 +231,7 @@ function castBuild(id) {
       if (o.cuff) Bd(loft([[0.408, 0.054 * w, 0.057 * w, 0.004, x(0.408)], [0.413, 0.067 * w, 0.07 * w, 0.004, x(0.413)], [o.cuffTop || 0.474, 0.066 * w, 0.069 * w, 0.003, x(0.474)], [(o.cuffTop || 0.474) + 0.008, 0.05 * w, 0.053 * w, 0.003, x(0.482)]], 8, { box: 0.2 }), o.cuff, H.elbows[s]);
       const hx = x(0.37),
         hc = o.hand || Q.skin,
-        hw = o.hw || 1;
+        hw = Math.max(1, (o.hw || 1) * 1.06);
       Bd(loft([[0.292, 0.024 * hw, 0.033 * hw, 0.012, hx - k * 0.004], [0.322, 0.042 * hw, 0.05 * hw, 0.01, hx - k * 0.002], [0.368, 0.046 * hw, 0.053 * hw, 0.006, hx], [0.44, 0.037 * hw, 0.04 * hw, 0.004, hx]], 7, { box: 0.15 }), hc, H.hands[s]);
       Bd(spike([hx - k * 0.012, 0.392, 0.032], [hx - k * 0.022, 0.375, 0.066], [hx - k * 0.02, 0.33, 0.066], 0.016 * hw, 0.02, [hx, 0.38, 0], { n: 3 }), hc, H.hands[s]);
     });
@@ -245,6 +245,16 @@ function castBuild(id) {
     Bd(T, col, H.torso);
     Bd(inside(T), dark, H.torso);
   };
+  // the captain's own: two wide lapels lying open on the chest
+  const lapels = col => each(k => Bd(plate([[k * 0.056, 0.722], [k * 0.092, 0.73], [k * 0.152, 0.78], [k * 0.19, 0.828], [k * 0.172, 0.856], [k * 0.122, 0.842], [k * 0.086, 0.79]], (x, y) => 0.14 - Math.max(0, y - 0.74) * 0.35 - Math.max(0, Math.abs(x) - 0.09) * 0.55, 0.024, { bev: 0.08, dome: 1.25 }), col, H.torso));
+  // big boxes with a flap, set across the corner of the coat; y: the bottom edge
+  const pockets = (z, y, col, flap, o) =>
+    each(k => {
+      const h = (o && o.h) || 0.11,
+        zk = (x, yy) => z(0.125, yy) + ((z(0.19, yy) - z(0.125, yy)) * (Math.abs(x) - 0.125)) / 0.065 + 0.012;
+      Bd(plate([[k * 0.124, y], [k * 0.21, y + 0.013], [k * 0.2, y + h], [k * 0.124, y + h - 0.008]], zk, 0.013, { bev: 0.05, deep: 0.04 }), col, wCloth);
+      Bd(plate([[k * 0.116, y + h - 0.022], [k * 0.21, y + h - 0.008], [k * 0.198, y + h + 0.036], [k * 0.118, y + h + 0.026]], zk, 0.03, { bev: 0.08, deep: 0.04 }), flap, wCloth);
+    });
   // ---- the head ----
   const HBX = 0.24,
     face = o => {
@@ -256,21 +266,24 @@ function castBuild(id) {
       if (o.ears !== false) each(k => Hd(loft([[0.92, 0.016, 0.022, -0.004, k * 0.156], [0.944, 0.027, 0.034, -0.004, k * 0.16], [0.99, 0.028, 0.036, -0.004, k * 0.16], [1.01, 0.018, 0.024, -0.004, k * 0.157]], 6), Q.skin));
       const n = o.nose === undefined ? 1 : o.nose;
       if (n) {
-        const t = [0, 1.002 - 0.02 * (1 - n), zf(0, 1.0) + 0.002],
-          l = [-0.027 * n, 0.954, zf(0.027, 0.954)],
-          r = [0.027 * n, 0.954, zf(0.027, 0.954)],
-          p = [0, 0.96, zf(0, 0.96) + 0.048 * n];
-        Hd([[t, l, p], [t, p, r], [l, r, p]], o.noseCol || Q.skin, { jit: 0.04 });
+        // his plain wedge, a shade lighter than the face
+        const w = 0.021 + 0.006 * n,
+          t = [0, 1.0, zf(0, 1.0) + 0.002],
+          l = [-w, 0.952, zf(w, 0.952)],
+          r = [w, 0.952, zf(w, 0.952)],
+          p = [0, 0.957, zf(0, 0.957) + 0.026 + 0.022 * n],
+          c = o.noseCol || '#' + new THREE.Color(Q.skin).lerp(new THREE.Color('#ffe2c4'), 0.35).getHexString();
+        Hd([[t, l, p], [t, p, r], [l, r, p]], c, { jit: 0.03 });
       }
       const EX = o.ex || 0.0715,
-        EY = o.ey || 0.99,
-        ew = o.ew || 0.027,
-        eh = o.eh || 0.052,
+        EY = o.ey || 0.988,
+        ew = o.ew || 0.025,
+        eh = o.eh || 0.049,
         ink = o.eye || '#2b2624';
       each((k, s) => {
         if (o.shut === s || o.shut === 2) Hd(plate([[k * (EX - 0.022), EY - 0.004], [k * (EX + 0.024), EY + 0.004], [k * (EX + 0.024), EY - 0.006], [k * (EX - 0.022), EY - 0.014]], zf, 0.008), ink, { jit: 0 });
         else Hd(plate(rect(k * EX, EY, ew, eh), zf, 0.007), ink, { jit: 0 });
-        if (o.lash) Hd(plate([[k * (EX - ew * 0.5), EY + eh * 0.5 - 0.004], [k * (EX + ew * 1.15), EY + eh * 0.5 + 0.007], [k * (EX + ew * 1.05), EY + eh * 0.5 - 0.013], [k * (EX - ew * 0.5), EY + eh * 0.5 - 0.013]], zf, 0.01), ink, { jit: 0 });
+        if (o.lash) Hd(plate([[k * (EX - ew * 0.6), EY + eh * 0.5 - 0.002], [k * (EX + ew * 1.0), EY + eh * 0.5 + 0.002], [k * (EX + ew * 1.0), EY + eh * 0.5 - 0.009], [k * (EX - ew * 0.6), EY + eh * 0.5 - 0.009]], zf, 0.009), ink, { jit: 0 });
         if (o.blush) Hd(plate(rect(k * (EX + 0.018), 0.938, 0.04, 0.02), zf, 0.004, { bev: 0.2 }), o.blush, { jit: 0 });
         if (o.freckles)
           for (const [x, y] of [[0.045, 0.953], [0.063, 0.944], [0.079, 0.955]]) Hd(plate(rect(k * x, y, 0.009, 0.009), zf, 0.005), o.freckles, { jit: 0 });
@@ -282,8 +295,9 @@ function castBuild(id) {
       const bc = o.brow || Q.hair;
       each((k, s) => {
         const c = [k * (EX + 0.002), EY + 0.05, 0.15],
-          th = o.browH || 0.016,
-          b = piece(H.head, hb, c, D => tris(D, plate([[k * (EX - 0.032), EY + 0.05 - th * 0.5 + (o.browIn || 0)], [k * (EX + 0.034), EY + 0.05 - th * 0.5 + (o.browOut || 0)], [k * (EX + 0.03), EY + 0.05 + th * 0.5 + (o.browOut || 0)], [k * (EX - 0.03), EY + 0.05 + th * 0.6 + (o.browIn || 0)]], zf, 0.012, { bev: 0.08 }), bc, null, { off: c, jit: 0.05 }));
+          y = EY + 0.034,
+          hh = o.browT || 0.027,
+          b = piece(H.head, hb, c, D => tris(D, plate([[k * (EX - 0.036), y + (o.browIn || 0)], [k * (EX + 0.037), y - 0.002 + (o.browOut || 0)], [k * (EX + 0.02), y + hh + (o.browOut || 0)], [k * (EX - 0.03), y + hh * 1.06 + (o.browIn || 0)]], zf, 0.016, { bev: 0.08 }), bc, null, { off: c, jit: 0.05 }));
         b.userData.y0 = b.position.y;
         H.brows.push(b);
         if (o.shut === s || o.shut === 2) return;
@@ -299,14 +313,14 @@ function castBuild(id) {
       const MY = o.my || 0.9,
         mz = o.mz || zf,
         mo = [0, MY, 0.14],
-        mw = o.mw || 0.034,
-        mc = o.lip || '#6b3a32',
+        mw = (o.mw || 0.034) * 1.25,
+        mc = o.lip || '#4a3029',
         M3 = (fn, v) => {
           const m = piece(H.head, hb, mo, fn);
           m.visible = v;
           return m;
         };
-      H.mouth = M3(D => tris(D, plate([[-mw, MY + (o.mouthEnd || 0)], [0, MY - 0.005], [mw, MY + (o.mouthEnd || 0)], [mw, MY + 0.01 + (o.mouthEnd || 0)], [0, MY + 0.005], [-mw, MY + 0.01 + (o.mouthEnd || 0)]], mz, 0.007), mc, null, { off: mo, jit: 0 }), true);
+      H.mouth = M3(D => tris(D, plate([[-mw, MY + (o.mouthEnd || 0)], [0, MY - 0.005], [mw, MY + (o.mouthEnd || 0)], [mw, MY + 0.01 + (o.mouthEnd || 0)], [0, MY + 0.008], [-mw, MY + 0.012 + (o.mouthEnd || 0)]], mz, 0.009), mc, null, { off: mo, jit: 0 }), true);
       H.smile = M3(D => {
         tris(D, plate([[-mw * 1.35, MY + 0.014], [mw * 1.35, MY + 0.014], [mw * 0.95, MY - 0.012], [mw * 0.4, MY - 0.022], [-mw * 0.4, MY - 0.022], [-mw * 0.95, MY - 0.012]], mz, 0.007), '#5a2f2a', null, { off: mo, jit: 0 });
         tris(D, plate([[-mw * 1.1, MY + 0.013], [mw * 1.1, MY + 0.013], [mw * 0.95, MY + 0.002], [-mw * 0.95, MY + 0.002]], mz, 0.01), '#fffaf0', null, { off: mo, jit: 0 });
@@ -320,7 +334,7 @@ function castBuild(id) {
     hair = o => {
       o = o || {};
       const col = o.col || Q.hair,
-        g = o.g || 1;
+        g = (o.g || 1) * 1.07;
       if (o.dome !== false) Hd(loft([[1.055, 0.163 * g, 0.156 * g, -0.006], [1.1, 0.17 * g, 0.163 * g, -0.008], [1.165, 0.156 * g, 0.15 * g, -0.01], [1.215, 0.11 * g, 0.106 * g, -0.012], [1.238, 0.03, 0.03, -0.012]], 11, { box: 0.12, wave: (a, i) => (i === 0 ? 0.03 * Math.max(0, Math.cos(a)) : 0) }), col, { jit: 0.12 });
       const lo = o.lo || 0.93,
         a = o.a || 1.05,
@@ -330,7 +344,7 @@ function castBuild(id) {
       Hd(T, col, { jit: 0.12 });
       Hd(inside(T), col, { jit: 0.12 });
     },
-    fringe = (L, col) => L.forEach(([x0, x1, y1, w]) => lock([x0, 1.155, 0.13], [x0 + (x1 - x0) * 0.5, 1.12, 0.185], [x1, y1, 0.16], w || 0.034, 0.02, col)),
+    fringe = (L, col) => L.forEach(([x0, x1, y1, w]) => lock([x0, 1.155, 0.13], [x0 + (x1 - x0) * 0.5, 1.12, 0.185], [x1, y1, 0.165], (w || 0.034) * 1.35, 0.034, col)),
     wTail = (x, y) => {
       const a = sm(1.0, 0.88, y),
         b = sm(0.88, 0.74, y);
@@ -406,6 +420,8 @@ function castBuild(id) {
     shirt(C.white, C.stripe);
     const z = coat(R, '#efe6d2', { dark: '#d9ccb2', lining: '#d2c4a8', band: C.stripe, bandH: 0.034, hem: 0.006 });
     arms({ sleeve: C.white, stripe: C.stripe, w: 0.92, hw: 0.92 });
+    Bd(plate(rect(0, 0.4, 0.13, 0.085), (x, y) => z(x, y) + 0.002, 0.014, { bev: 0.05 }), '#e2d6bd', wCloth);
+    Bd(plate(rect(0, 0.44, 0.145, 0.03), (x, y) => z(x, y) + 0.002, 0.026, { bev: 0.06 }), '#d5c7ab', wCloth);
     // the wren: round body, cocked tail, beak
     const W0 = (P, col, th) => Bd(plate(P, (x, y) => z(x, y) + 0.001, th || 0.01, { bev: 0.06 }), col, wT);
     W0([[-0.05, 0.6], [-0.03, 0.568], [0.012, 0.558], [0.05, 0.576], [0.06, 0.612], [0.04, 0.638], [0, 0.632]], '#c8643a');
@@ -414,16 +430,15 @@ function castBuild(id) {
     W0([[0.082, 0.642], [0.112, 0.632], [0.084, 0.624]], C.gold, 0.012);
     W0(rect(0.066, 0.637, 0.009, 0.009), C.ink, 0.018);
     // a red neckerchief, too big for her
-    Bd(loft([[0.748, 0.15, 0.13, 0.002], [0.79, 0.142, 0.126, 0.004], [0.815, 0.098, 0.092, 0.004]], 9, { box: 0.1 }), '#c8432f', H.torso);
-    Bd(plate([[-0.07, 0.775], [0.07, 0.775], [0.012, 0.69], [-0.012, 0.69]], (x, y) => 0.128 + (0.775 - y) * 0.12 - Math.abs(x) * 0.2, 0.016, { bev: 0.06 }), '#b23a29', H.torso);
-    const zf = face({ jaw: 0.94, nose: 0.62, ew: 0.031, eh: 0.058, ey: 0.978, my: 0.895, mw: 0.03, blush: '#e58f72', freckles: '#c98a62', browH: 0.013, mouthEnd: 0.005, lash: 0 });
+    Bd(loft([[0.735, 0.158, 0.138, 0.002], [0.775, 0.176, 0.156, 0.004], [0.83, 0.15, 0.136, 0.004], [0.845, 0.1, 0.095, 0.004]], 9, { box: 0.12 }), '#b5452f', H.torso);
+    Bd(plate([[-0.07, 0.775], [0.07, 0.775], [0.012, 0.69], [-0.012, 0.69]], (x, y) => 0.152 + (0.775 - y) * 0.02 - Math.abs(x) * 0.2, 0.022, { bev: 0.06 }), '#a23c29', H.torso);
+    const zf = face({ jaw: 0.94, nose: 0.62, my: 0.895, mw: 0.03, freckles: '#c98a62', mouthEnd: 0.005, lash: 0 });
     hair({ lo: 0.9, a: 1.0, g: 1.03 });
-    fringe([[-0.1, -0.12, 1.035, 0.04], [-0.05, -0.066, 1.04, 0.04], [0.005, -0.012, 1.052, 0.04], [0.06, 0.05, 1.042, 0.04], [0.1, 0.122, 1.03, 0.04]]);
+    fringe([[-0.09, -0.108, 1.04, 0.044], [-0.02, -0.036, 1.05, 0.044], [0.05, 0.04, 1.046, 0.044], [0.1, 0.11, 1.038, 0.04]]);
     // two bunches that will not lie down, and a cowlick
     each(k => {
-      Hd(loft([[1.0, 0.026, 0.026, -0.05, k * 0.178], [1.026, 0.03, 0.03, -0.05, k * 0.184]], 6), '#c8432f');
-      lock([k * 0.17, 1.02, -0.05], [k * 0.29, 1.03, -0.07], [k * 0.27, 0.86, -0.06], 0.052, 0.046, null, { n: 5, fat: 0.6 });
-      lock([k * 0.17, 1.02, -0.06], [k * 0.26, 0.98, -0.12], [k * 0.22, 0.88, -0.12], 0.036, 0.034, null, { n: 4 });
+      Hd(loft([[0.995, 0.034, 0.036, -0.05, k * 0.196], [1.035, 0.036, 0.038, -0.05, k * 0.196]], 7), '#b5452f');
+      Hd(loft([[0.85, 0.022, 0.024, -0.05, k * 0.25], [0.9, 0.052, 0.056, -0.05, k * 0.248], [0.965, 0.058, 0.06, -0.05, k * 0.236], [1.02, 0.036, 0.04, -0.05, k * 0.2]], 7, { box: 0.1 }), Q.hair, { jit: 0.14 });
     });
     lock([0, 1.22, -0.02], [0.02, 1.3, -0.03], [0.07, 1.27, -0.05], 0.026, 0.018);
     // her pencil, behind the ear
@@ -437,26 +452,23 @@ function castBuild(id) {
     const R = [[0.27, 0.225, 0.185, 0], [0.43, 0.205, 0.168, 0], [0.55, 0.188, 0.154, 0], [0.66, 0.182, 0.145, 0], [0.752, 0.165, 0.13, 0], [0.8, 0.112, 0.1, -0.004]],
       z = coat(R, C.coat, { open: 0.064, dark: C.coatD, lining: C.lining });
     strips(z, 0.06, [0.256, 0.43, 0.55, 0.66, 0.752], 0.034, C.coatL);
-    buttons(z, [[-0.083, 0.692], [0.083, 0.692], [-0.083, 0.583], [0.083, 0.583]], C.button, 0.027, 0.032);
-    each(k => {
-      const zk = (x, y) => z(0.125, y) + ((z(0.19, y) - z(0.125, y)) * (Math.abs(x) - 0.125)) / 0.065 + 0.012;
-      Bd(plate([[k * 0.126, 0.35], [k * 0.2, 0.362], [k * 0.19, 0.47], [k * 0.126, 0.462]], zk, 0.012, { bev: 0.05, deep: 0.04 }), '#e6b346', wCloth);
-      Bd(plate([[k * 0.12, 0.448], [k * 0.2, 0.462], [k * 0.19, 0.504], [k * 0.122, 0.494]], zk, 0.028, { bev: 0.08, deep: 0.04 }), C.coatL, wT);
-    });
+    buttons((x, y) => z(x, y) + 0.004, [[-0.083, 0.692], [0.083, 0.692], [-0.083, 0.583], [0.083, 0.583]], C.button, 0.03, 0.036);
+    pockets(z, 0.345, '#e6b346', C.coatL);
+    lapels(C.coatL);
     collar(C.coatL, C.coatD);
     arms({ sleeve: C.coat, cuff: C.coatL, w: 0.94, hw: 0.92 });
-    Bd(loft([[0.752, 0.128, 0.118, 0.006], [0.8, 0.118, 0.11, 0.008], [0.826, 0.082, 0.08, 0.006]], 9, { box: 0.1 }), '#c8432f', H.torso);
-    Bd(plate([[-0.05, 0.785], [0.05, 0.785], [0.03, 0.69], [-0.012, 0.67]], (x, y) => 0.12 + (0.785 - y) * 0.16 - Math.abs(x) * 0.2, 0.014, { bev: 0.06 }), '#b23a29', H.torso);
-    face({ jaw: 0.88, chin: 0.86, nose: 0.62, lash: 1, ey: 0.98, ew: 0.031, eh: 0.056, blush: '#e08f74', lip: '#a4493c', freckles: '#c98a62', mw: 0.034, browH: 0.013, mouthEnd: 0.006 });
+    Bd(loft([[0.752, 0.13, 0.12, 0.006], [0.79, 0.146, 0.136, 0.008], [0.84, 0.13, 0.122, 0.006], [0.85, 0.08, 0.08, 0.006]], 9, { box: 0.12 }), '#b5452f', H.torso);
+    Bd(plate([[-0.05, 0.785], [0.05, 0.785], [0.03, 0.69], [-0.012, 0.67]], (x, y) => 0.142 + (0.785 - y) * 0.04 - Math.abs(x) * 0.2, 0.018, { bev: 0.06 }), '#a23c29', H.torso);
+    face({ jaw: 0.96, chin: 0.94, nose: 0.75, lash: 1, lip: '#a4493c', freckles: '#c98a62', mw: 0.034, mouthEnd: 0.006 });
     hair({ lo: 0.9, a: 0.92, flare: 0.012, g: 1.03 });
     fringe([[0.03, -0.125, 1.02, 0.046], [0.04, -0.06, 1.07, 0.04], [0.05, 0.03, 1.085, 0.036], [0.06, 0.125, 1.02, 0.044]]);
-    each(k => lock([k * 0.13, 1.06, 0.1], [k * 0.185, 0.97, 0.09], [k * 0.145, 0.855, 0.085], 0.032, 0.02, null, { n: 5 }));
+    each(k => lock([k * 0.13, 1.08, 0.1], [k * 0.2, 0.97, 0.09], [k * 0.15, 0.85, 0.085], 0.046, 0.034, null, { n: 4 }));
     lock([0, 1.22, -0.02], [0.02, 1.3, -0.03], [0.07, 1.27, -0.05], 0.026, 0.018); // (the cowlick never gave up)
     // one thick braid, forward over her shoulder
     const wB = (x, y) => [[H.head, sm(0.8, 0.94, y)], [H.torso, 1 - sm(0.8, 0.94, y)]];
     for (let i = 0; i < 7; i++) {
       const y = 0.93 - i * 0.046,
-        w = 0.047 - i * 0.0028,
+        w = 0.058 - i * 0.0034,
         o = i % 2 ? 0.009 : -0.009,
         x = -0.13 - 0.012 * Math.min(3, i) + 0.006 * Math.max(0, i - 3) + o,
         zz = -0.04 + Math.min(4, i) * 0.047;
@@ -473,43 +485,57 @@ function castBuild(id) {
       NV = '#2b3444';
     legs({ trousers: '#e6e0d4', boot: '#262a31', bootTop: 0.29, bootCuff: '#3a3f49', sole: '#1b1d22' });
     shirt('#efe9de');
-    const R = [[0.13, 0.27, 0.235, -0.012], [0.28, 0.235, 0.2, -0.008], [0.43, 0.172, 0.148, 0], [0.49, 0.148, 0.132, 0], [0.62, 0.176, 0.15, 0], [0.74, 0.166, 0.132, 0], [0.8, 0.108, 0.098, 0]],
+    const R = [[0.13, 0.305, 0.27, -0.012], [0.27, 0.258, 0.222, -0.008], [0.42, 0.204, 0.17, -0.002], [0.5, 0.16, 0.136, 0], [0.62, 0.184, 0.157, 0.006], [0.69, 0.184, 0.154, 0.006], [0.755, 0.158, 0.126, 0], [0.8, 0.108, 0.098, 0]],
       z = coat(R, G, { open: y => (y < 0.44 ? 0.02 + (0.44 - y) * 0.4 : 0.006), dark: GD2, lining: NV, hem: 0.03, n: 13 });
     // the front crosses over: two rows of gold
-    Bd(plate([[-0.012, 0.45], [0.09, 0.45], [0.105, 0.62], [0.112, 0.742], [-0.012, 0.76]], (x, y) => z(x, y) + 0.001, 0.012, { bev: 0.02 }), GL, wT, { jit: 0.03 });
+    Bd(plate([[-0.016, 0.45], [0.082, 0.45], [0.112, 0.62], [0.116, 0.738], [-0.016, 0.76]], (x, y) => z(x, y) + 0.001, 0.02, { bev: 0.02 }), GL, wT, { jit: 0.03 });
     const L = [];
-    for (const y of [0.52, 0.6, 0.68]) L.push([-0.072, y], [0.072, y]);
-    buttons((x, y) => z(x, y) + 0.008, L, C.gold, 0.026, 0.026);
-    belt(R, 0.462, 0.04, NV, C.gold);
+    for (const y of [0.555, 0.665]) L.push([-0.07, y], [0.062, y]);
+    buttons((x, y) => z(x, y) + (x > 0 ? 0.018 : 0.002), L, C.gold, 0.034, 0.038);
+    belt(R, 0.49, 0.048, NV);
+    Bd(plate(rect(0.02, 0.49, 0.052, 0.056), (x, y) => z(x, y) + 0.02, 0.016, { bev: 0.1 }), C.gold, wT);
     // a high collar with a gold edge, a white stock under it
-    Bd(loft([[0.77, 0.112, 0.1, 0.002], [0.8, 0.1, 0.092, 0.004], [0.87, 0.104, 0.098, 0.002]], 10, { box: 0.1 }), NV, H.torso);
-    Bd(loft([[0.866, 0.108, 0.102, 0.002], [0.88, 0.108, 0.102, 0.002]], 10, { box: 0.1 }), C.gold, H.torso);
-    Bd(plate([[-0.03, 0.86], [0.03, 0.86], [0.044, 0.76], [0, 0.735], [-0.044, 0.76]], (x, y) => 0.108 + (0.86 - y) * 0.22, 0.014, { bev: 0.1 }), '#f4efe6', H.torso);
-    arms({ sleeve: G, cuff: NV, cuffTop: 0.49, hand: '#f1ede4', w: 0.9, hw: 0.9 });
+    Bd(loft([[0.755, 0.135, 0.118, 0.002], [0.79, 0.128, 0.116, 0.004], [0.866, 0.146, 0.134, 0.0]], 10, { box: 0.14 }), NV, H.torso);
+    Bd(loft([[0.86, 0.152, 0.14, 0.0], [0.882, 0.152, 0.14, 0.0]], 10, { box: 0.14 }), C.gold, H.torso);
+    Bd(plate([[-0.05, 0.795], [0.05, 0.795], [0.062, 0.75], [0, 0.715], [-0.062, 0.75]], (x, y) => 0.15, 0.022, { bev: 0.1 }), '#f4efe6', H.torso);
+    arms({ sleeve: G, cuff: NV, cuffTop: 0.49, hand: '#f1ede4', w: 0.8, hw: 0.8 });
     each((k, s) => {
       Bd(loft([[0.486, 0.063, 0.066, 0.003, X(k, 0.486)], [0.5, 0.062, 0.065, 0.003, X(k, 0.5)]], 8, { box: 0.2 }), C.gold, H.elbows[s]);
-      // epaulettes, with a fringe of heavy gold
-      Bd(loft([[0.776, 0.076, 0.082, 0, k * 0.166], [0.79, 0.082, 0.088, 0, k * 0.17], [0.812, 0.05, 0.056, 0, k * 0.15]], 9, { box: 0.1 }), C.gold, (x, y) => [[H.torso, 0.6], [H.arms[s], 0.4]]);
-      for (let i = 0; i < 7; i++) {
-        const a = ((i - 3) / 3) * 1.35,
-          x = k * (0.17 + Math.cos(a) * 0.07),
-          zz = Math.sin(a) * 0.078;
-        Bd(loft([[0.728, 0.012, 0.012, zz * 1.06, x + k * 0.006], [0.78, 0.015, 0.015, zz, x]], 4), '#d9a53a', (q, y) => [[H.torso, 0.6], [H.arms[s], 0.4]]);
+      // epaulettes: a square board, five heavy cords
+      Bd(loft([[0.774, 0.066, 0.074, 0, k * 0.166], [0.786, 0.074, 0.082, 0, k * 0.17], [0.804, 0.072, 0.08, 0, k * 0.167], [0.815, 0.046, 0.054, 0, k * 0.15]], 8, { box: 0.3 }), C.gold, (x, y) => [[H.torso, 0.6], [H.arms[s], 0.4]]);
+      for (let i = 0; i < 5; i++) {
+        const a = ((i - 2) / 2) * 1.25,
+          x = k * (0.172 + Math.cos(a) * 0.06),
+          zz = Math.sin(a) * 0.072;
+        Bd(loft([[0.728, 0.015, 0.017, zz * 1.05, x + k * 0.004], [0.782, 0.018, 0.02, zz, x]], 5, { box: 0.2 }), '#d9a53a', (q, y) => [[H.torso, 0.6], [H.arms[s], 0.4]]);
       }
     });
-    face({ jaw: 0.86, chin: 0.84, nose: 0.75, lash: 1, ey: 0.99, ew: 0.03, eh: 0.046, blush: '#dfa58c', my: 0.892, mw: 0.031, lip: '#9c3f38', brow: '#77736f', browH: 0.013, browIn: -0.012, browOut: 0.008, mouthEnd: -0.004 });
-    hair({ dome: false, lo: 0.955, a: 0.8, g: 1.01 });
-    // swept back from the brow into a tight bun, one white streak
+    face({ jaw: 0.9, chin: 0.84, nose: 0.55, lash: 1, ew: 0.029, eh: 0.056, ey: 0.984, eye: '#22384a', my: 0.888, mw: 0.026, lip: '#b23a3e', brow: '#6d6763', browT: 0.013, browIn: 0.001, browOut: 0.01, mouthEnd: -0.002 });
+    // long lashes that turn up at the outer corner, and a fuller lower lip
+    each(k => Hd(spike([k * 0.084, 1.012, 0.142], [k * 0.104, 1.018, 0.14], [k * 0.122, 1.032, 0.12], 0.007, 0.007, CEN, { n: 3 }), '#2b2624', { jit: 0 }));
+    // silver hair, a great deal of it: parted under the hat, down past her jaw on both sides
+    hair({ dome: false, lo: 0.88, a: 0.86, g: 1.03, flare: 0.014 });
     each(k => {
-      lock([k * 0.02, 1.13, 0.14], [k * 0.12, 1.12, 0.14], [k * 0.168, 0.985, 0.045], 0.046, 0.022, k > 0 ? '#f6f3ee' : null, { n: 5 });
-      lock([k * 0.12, 1.08, 0.12], [k * 0.178, 1.02, 0.07], [k * 0.15, 0.915, 0.06], 0.026, 0.016, null, { n: 4 }); // a strand that will not be told
-      Hd(loft([[0.905, 0.004, 0.004, 0.004, k * 0.166], [0.914, 0.011, 0.011, 0.004, k * 0.168], [0.926, 0.004, 0.004, 0.004, k * 0.166]], 6), C.gold);
-      lock([k * 0.07, 1.12, 0.13], [k * 0.15, 1.08, 0.1], [k * 0.162, 0.98, -0.02], 0.034, 0.018, null, { n: 5 });
+      const c = k > 0 ? '#f6f3ee' : null; // (one side has gone white)
+      lock([k * 0.015, 1.13, 0.14], [k * 0.1, 1.11, 0.165], [k * 0.165, 0.98, 0.1], 0.062, 0.034, c, { n: 5 });
+      lock([k * 0.135, 1.09, 0.1], [k * 0.196, 0.97, 0.105], [k * 0.146, 0.82, 0.105], 0.056, 0.042, c, { n: 5 });
+      lock([k * 0.16, 1.05, 0.03], [k * 0.212, 0.93, 0.04], [k * 0.17, 0.79, 0.05], 0.052, 0.046, null, { n: 4 });
+      Hd(loft([[0.868, 0.004, 0.004, 0.05, k * 0.186], [0.884, 0.014, 0.014, 0.05, k * 0.188], [0.906, 0.004, 0.004, 0.05, k * 0.186]], 6), C.gold);
     });
-    Hd(loft([[0.93, 0.03, 0.028, -0.176], [0.955, 0.062, 0.052, -0.186], [1.0, 0.066, 0.056, -0.188], [1.035, 0.034, 0.034, -0.176]], 8), Q.hair, { jit: 0.14 });
-    Hd(loft([[0.973, 0.069, 0.059, -0.187], [0.988, 0.069, 0.059, -0.187]], 8), NV);
+    // one thick braid over her shoulder. Pip wears hers the same way
+    const wB = (x, y) => [[H.head, sm(0.8, 0.94, y)], [H.torso, 1 - sm(0.8, 0.94, y)]];
+    for (let i = 0; i < 8; i++) {
+      const y = 0.93 - i * 0.046,
+        w = 0.062 - i * 0.0034,
+        o = i % 2 ? 0.01 : -0.01,
+        x = -0.125 - 0.008 * Math.min(3, i) + 0.008 * Math.max(0, i - 3) + o,
+        zz = -0.05 + Math.min(4, i) * 0.054;
+      Hd(loft([[y - 0.046, w * 0.6, w * 0.6, zz + 0.012, x], [y - 0.02, w, w * 0.9, zz, x], [y + 0.01, w * 0.62, w * 0.6, zz - 0.012, x]], 6), i % 3 === 1 ? '#e4e0d8' : Q.hair, { W: wB, jit: 0.16 });
+    }
+    Hd(loft([[0.53, 0.027, 0.027, 0.17, -0.112], [0.556, 0.027, 0.027, 0.168, -0.112]], 6), NV, { W: wB });
+    Hd(spike([-0.112, 0.54, 0.168], [-0.112, 0.5, 0.182], [-0.106, 0.45, 0.168], 0.03, 0.026, CEN, { n: 3 }), Q.hair, { W: wB });
     // the admiral's hat, worn side to side
-    const HT = [[1.07, 0.176, 0.17, -0.004], [1.112, 0.275, 0.186, 0], [1.19, 0.255, 0.142, 0], [1.28, 0.17, 0.09, 0], [1.345, 0.07, 0.042, 0], [1.36, 0.01, 0.008, 0]],
+    const HT = [[1.07, 0.178, 0.172, -0.004], [1.1, 0.236, 0.188, 0], [1.165, 0.228, 0.156, 0], [1.235, 0.16, 0.106, 0], [1.285, 0.078, 0.052, 0], [1.298, 0.01, 0.008, 0]],
       wv = (a, i) => (i >= 1 && i <= 3 ? [0, 0.045, 0.02, 0][i] * Math.pow(Math.abs(Math.sin(a)), 4) - (i === 1 ? 0.012 * Math.abs(Math.cos(a)) : 0) : 0),
       HC = loft(HT, 14, { wave: wv });
     Hd(HC, NV, { jit: 0.12 });
@@ -520,11 +546,11 @@ function castBuild(id) {
     // gold braid along the front brim, and a cockade
     {
       const E = [],
-        P = [-0.24, -0.17, -0.09, 0, 0.09, 0.17, 0.24],
-        yb = x => 1.113 + 0.045 * Math.pow(Math.abs(x) / 0.27, 3.2) - 0.008 * (1 - Math.abs(x) / 0.27);
-      for (let i = 0; i < P.length - 1; i++) E.push(...plate([[P[i], yb(P[i]) - 0.004], [P[i + 1], yb(P[i + 1]) - 0.004], [P[i + 1], yb(P[i + 1]) + 0.02], [P[i], yb(P[i]) + 0.02]], (x, y) => zh(x, Math.max(1.116, y)) + 0.006, 0.01, { deep: 0.02 }));
+        P = [-0.216, -0.155, -0.08, 0, 0.08, 0.155, 0.216],
+        yb = x => 1.102 + 0.045 * Math.pow(Math.abs(x) / 0.27, 3.2) - 0.008 * (1 - Math.abs(x) / 0.27);
+      for (let i = 0; i < P.length - 1; i++) E.push(...plate([[P[i], yb(P[i]) - 0.004], [P[i + 1], yb(P[i + 1]) - 0.004], [P[i + 1], yb(P[i + 1]) + 0.026], [P[i], yb(P[i]) + 0.026]], (x, y) => zh(x, Math.max(1.105, y)) + 0.006, 0.01, { deep: 0.02 }));
       Hd(E, C.gold, { jit: 0.05 });
-      const c = [0.075, 1.2],
+      const c = [0.0, 1.175],
         R2 = (r, n) => [...Array(n)].map((_, i) => [c[0] + Math.cos((i / n) * TAU) * r, c[1] + Math.sin((i / n) * TAU) * r]);
       Hd(plate(R2(0.036, 8), (x, y) => zh(c[0], c[1]) + 0.004 - (x - c[0]) * 0.35 - (y - c[1]) * 0.42, 0.014, { bev: 0.1 }), '#f1ede4');
       Hd(plate(R2(0.02, 8), (x, y) => zh(c[0], c[1]) + 0.014 - (x - c[0]) * 0.35 - (y - c[1]) * 0.42, 0.014, { bev: 0.1 }), '#c8432f');
@@ -534,12 +560,14 @@ function castBuild(id) {
     // Vane before the grey coat: a blue dress, her hair down, a real smile
     legs({ boot: '#6a4a38', trousers: '#4d6f92' });
     shirt('#efe7da');
-    const R = [[0.13, 0.27, 0.25], [0.28, 0.225, 0.205], [0.42, 0.165, 0.148], [0.49, 0.148, 0.13], [0.6, 0.162, 0.138], [0.72, 0.152, 0.122], [0.775, 0.112, 0.098]],
+    const R = [[0.13, 0.27, 0.25], [0.28, 0.225, 0.205], [0.42, 0.184, 0.162], [0.49, 0.168, 0.146], [0.6, 0.176, 0.148], [0.72, 0.16, 0.128], [0.775, 0.112, 0.098]],
       z = coat(R, '#5d86ac', { dark: '#486c8e', lining: '#486c8e', band: '#efe7da', bandH: 0.03 });
-    belt(R, 0.472, 0.036, '#c8432f');
-    Bd(plate([[-0.06, 0.77], [0.06, 0.77], [0, 0.68]], (x, y) => z(x, y) + 0.001, 0.008), '#efe7da', H.torso);
+    belt(R, 0.476, 0.05, '#b5452f', C.gold);
+    collar('#efe7da', '#d8ccb6', { a: 0.6, h: 0.836, w: 0.95 });
+    lapels('#efe7da');
+    pockets(z, 0.27, '#54799c', '#6d93b6', { h: 0.09 });
     arms({ sleeve: '#efe7da', short: 0.58, w: 0.94, hw: 0.9 });
-    face({ jaw: 0.88, chin: 0.88, nose: 0.85, lash: 1, ew: 0.029, eh: 0.05, blush: '#e09a80', mw: 0.036, browH: 0.012, mouthEnd: 0.007, lip: '#a04a3c' });
+    face({ jaw: 0.96, chin: 0.95, nose: 0.8, lash: 1, mw: 0.036, mouthEnd: 0.007, lip: '#a04a3c' });
     hair({ lo: 0.86, a: 0.92, flare: 0.012 });
     fringe([[0.03, -0.12, 1.03, 0.046], [0.04, 0.125, 1.03, 0.042], [0.03, -0.05, 1.08, 0.036]]);
     for (const x of [-0.09, -0.03, 0.03, 0.09]) Hd(spike([x, 0.98, -0.14], [x * 1.4, 0.82, -0.23], [x * 1.1, 0.64, -0.18], 0.05, 0.036, CEN, { n: 5, fat: 0.8 }), Q.hair, { W: wTail, jit: 0.14 });
@@ -615,8 +643,10 @@ function castBuild(id) {
     for (const y of [0.47, 0.56, 0.65]) L.push([-0.055, y], [0.055, y]);
     buttons(z, L, C.gold, 0.03, 0.03);
     collar('#40557f', C.navyD, { a: 0.62 });
+    lapels('#40557f');
+    pockets(z, 0.352, '#2f4061', '#40557f', { h: 0.09 });
     arms({ sleeve: C.navy, cuff: '#40557f' });
-    face({ jaw: 1.04, nose: 1.35, noseCol: '#d98468', blush: '#dc8d70', browH: 0.026, my: 0.898, mz: () => 0.176 });
+    face({ jaw: 1.04, nose: 1.35, noseCol: '#d98468', my: 0.898, mz: () => 0.176 });
     beardBlock(Q.hair, { lo: 0.79 });
     tache('#f3efe6', { z: 0.172, w: 1.05 });
     hair({ dome: false, lo: 0.92, a: 1.25 });
@@ -641,15 +671,15 @@ function castBuild(id) {
     Bd(plate([[-0.1, 0.17], [0.1, 0.17], [0.092, 0.45], [-0.092, 0.45]], (x, y) => z(x, y) + 0.002, 0.01, { bev: 0.04 }), '#e4d8c0', wCloth);
     // a green shawl, crossed and knotted
     Bd(loft([[0.5, 0.245, 0.198, -0.01], [0.62, 0.23, 0.182, -0.006], [0.75, 0.182, 0.15, -0.002], [0.815, 0.112, 0.104, 0]], 11, { box: 0.12, wave: (a, i) => (i ? 0 : -0.07 * Math.max(0, Math.cos(a)) + 0.012 * Math.sin(a * 9)) }), '#5b7f63', (x, y) => [[H.torso, 1]]);
-    Bd(plate([[-0.03, 0.55], [0.03, 0.55], [0.06, 0.44], [0.01, 0.47], [-0.05, 0.43]], (x, y) => 0.2, 0.02, { bev: 0.1 }), '#4c6d54', H.torso);
+    Bd(plate([[-0.03, 0.55], [0.03, 0.55], [0.06, 0.44], [0.01, 0.47], [-0.05, 0.43]], (x, y) => 0.21, 0.026, { bev: 0.1 }), '#4c6d54', H.torso);
     arms({ sleeve: '#d8cbb4', cuff: '#7a5468', w: 0.95, hw: 0.95 });
-    face({ jaw: 1, chin: 1.05, ears: false, nose: 0.95, blush: '#de9478', my: 0.893, mw: 0.036, browH: 0.016, mouthEnd: 0.004, eh: 0.044 });
+    face({ jaw: 1, chin: 1.05, ears: false, nose: 0.95, my: 0.893, mw: 0.036, mouthEnd: 0.004 });
     // grey hair parted in the middle under a red headscarf
     each(k => lock([k * 0.004, 1.12, 0.145], [k * 0.09, 1.11, 0.165], [k * 0.155, 0.99, 0.07], 0.034, 0.02, null, { n: 5 }));
-    Hd(loft([[0.87, 0.14, 0.13, -0.034, 0, 0.92], [0.98, 0.178, 0.168, -0.02, 0, 0.72], [1.08, 0.18, 0.174, -0.008, 0, 0.42], [1.1, 0.18, 0.174, -0.006, 0, 0.05]], 11, { a0: 0.8, a1: TAU - 0.8, box: 0.12 }), '#b4473a', { jit: 0.1 });
-    Hd(loft([[1.085, 0.181, 0.175, -0.006], [1.15, 0.166, 0.16, -0.012], [1.21, 0.112, 0.108, -0.018], [1.235, 0.01, 0.01, -0.018]], 11, { box: 0.12 }), '#b4473a', { jit: 0.12 });
-    each(k => lock([k * 0.012, 0.822, 0.13], [k * 0.05, 0.8, 0.165], [k * 0.075, 0.74, 0.155], 0.026, 0.014, '#9c3a30', { n: 3 }));
-    Hd(loft([[0.808, 0.024, 0.02, 0.142], [0.836, 0.024, 0.02, 0.142]], 6), '#9c3a30');
+    Hd(loft([[0.87, 0.14, 0.13, -0.034, 0, 0.92], [0.98, 0.178, 0.168, -0.02, 0, 0.72], [1.08, 0.18, 0.174, -0.008, 0, 0.42], [1.1, 0.18, 0.174, -0.006, 0, 0.05]], 11, { a0: 0.8, a1: TAU - 0.8, box: 0.12 }), '#9c4334', { jit: 0.1 });
+    Hd(loft([[1.085, 0.181, 0.175, -0.006], [1.15, 0.166, 0.16, -0.012], [1.21, 0.112, 0.108, -0.018], [1.235, 0.01, 0.01, -0.018]], 11, { box: 0.12 }), '#9c4334', { jit: 0.12 });
+    each(k => lock([k * 0.012, 0.822, 0.13], [k * 0.05, 0.8, 0.165], [k * 0.075, 0.74, 0.155], 0.026, 0.014, '#86382b', { n: 3 }));
+    Hd(loft([[0.808, 0.024, 0.02, 0.142], [0.836, 0.024, 0.02, 0.142]], 6), '#86382b');
     // the cat, black, not impressed
     const ct = [0.36, 0, 0.1],
       cb = '#3b3736',
@@ -675,13 +705,16 @@ function castBuild(id) {
   if (id === 'ottilie') {
     legs({ trousers: '#5d5147', boot: '#4f3d32', bootTop: 0.25, bootCuff: '#6a5344' });
     shirt('#ece3d1', null, '#5d5147');
-    const R = [[0.36, 0.182, 0.158], [0.46, 0.17, 0.148], [0.6, 0.17, 0.145], [0.72, 0.158, 0.13], [0.79, 0.115, 0.1]],
+    const R = [[0.33, 0.214, 0.178], [0.46, 0.194, 0.162], [0.6, 0.186, 0.152], [0.72, 0.164, 0.134], [0.79, 0.115, 0.1]],
       z = coat(R, '#2f7d7a', { open: 0.034, dark: '#22605e', lining: '#22605e', hem: 0.03 });
     buttons((x, y) => z(0.05, y), [[0.05, 0.47], [0.05, 0.56], [0.05, 0.65]], C.gold, 0.022, 0.022);
-    collar('#ece3d1', '#d2c6ae', { a: 0.6, h: 0.83, w: 0.92 });
-    Bd(plate([[-0.022, 0.775], [0.022, 0.775], [0.03, 0.62], [0, 0.59], [-0.03, 0.62]], (x, y) => 0.132 + 0.01 * Math.sin(y * 20), 0.014, { bev: 0.08 }), '#c9583a', H.torso);
+    strips(z, 0.034, [0.32, 0.46, 0.6, 0.72], 0.03, '#3a8f8b');
+    pockets(z, 0.35, '#2a716e', '#3a8f8b', { h: 0.085 });
+    collar('#ece3d1', '#d2c6ae', { a: 0.6, h: 0.846, w: 0.98 });
+    lapels('#ece3d1');
+    Bd(plate([[-0.022, 0.775], [0.022, 0.775], [0.03, 0.62], [0, 0.59], [-0.03, 0.62]], (x, y) => 0.132 + 0.01 * Math.sin(y * 20), 0.014, { bev: 0.08 }), '#a8482f', H.torso);
     arms({ sleeve: '#ece3d1', cuff: '#ece3d1', w: 0.94, hw: 0.92 });
-    const zf = face({ jaw: 0.9, chin: 0.9, nose: 1.1, shut: 0, lash: 0, my: 0.892, mw: 0.03, browH: 0.016, mouthEnd: -0.003 });
+    const zf = face({ jaw: 0.97, chin: 0.96, nose: 1.1, shut: 0, lash: 0, my: 0.892, mw: 0.03, mouthEnd: -0.003 });
     // one lens, for the eye that still works
     {
       const T = [];
@@ -695,7 +728,7 @@ function castBuild(id) {
     hair({ lo: 0.96, a: 0.98 });
     fringe([[0.02, -0.12, 1.05, 0.04], [0.04, -0.05, 1.075, 0.036], [0.05, 0.12, 1.05, 0.042]]);
     // piled up on top, with two pens through it
-    Hd(loft([[1.2, 0.05, 0.05, -0.03], [1.235, 0.09, 0.086, -0.034], [1.29, 0.088, 0.084, -0.036], [1.335, 0.04, 0.04, -0.034]], 8), Q.hair, { jit: 0.16 });
+    Hd(loft([[1.19, 0.07, 0.07, -0.03], [1.225, 0.112, 0.106, -0.034], [1.285, 0.108, 0.102, -0.036], [1.33, 0.05, 0.05, -0.034]], 8), Q.hair, { jit: 0.16 });
     Hd(loft([[-0.14, 0.007, 0.007], [0.14, 0.007, 0.007]], 5).map(t => t.map(q => [q[1], 1.27 + q[1] * 0.35 + q[0], -0.035 + q[2]])), '#efe7da');
     Hd(loft([[-0.14, 0.007, 0.007], [0.14, 0.007, 0.007]], 5).map(t => t.map(q => [q[1], 1.27 - q[1] * 0.4 + q[0], -0.03 + q[2]])), '#4a6a8a');
     // the Wren's old logbook, under her arm
@@ -717,12 +750,20 @@ function castBuild(id) {
       Bd(L, '#d9cfb4', wT);
     }
     Bd(loft([[0.765, 0.128, 0.115, 0.004], [0.8, 0.134, 0.12, 0.004], [0.85, 0.116, 0.108, 0.004]], 9), '#3f5e45', H.torso);
-    arms({ sleeve: '#4f7355', cuff: '#3f5e45' });
-    face({ jaw: 1.02, nose: 1.2, noseCol: '#dd8f72', browH: 0.026, my: 0.898, mz: () => 0.174 });
+    arms({ sleeve: '#6d6047', cuff: '#82735a' });
+    face({ jaw: 1.02, nose: 1.2, noseCol: '#dd8f72', my: 0.898, mz: () => 0.174 });
     beardBlock(Q.hair, { lo: 0.75, w: 0.98 });
-    each(k => lock([k * 0.05, 0.83, 0.12], [k * 0.05, 0.75, 0.16], [k * 0.02, 0.66, 0.12], 0.05, 0.04, '#b35626', { n: 4, fat: 0.9 }));
-    tache('#d6743c', { z: 0.17, w: 1.12 });
+    each(k => lock([k * 0.05, 0.83, 0.12], [k * 0.05, 0.75, 0.16], [k * 0.02, 0.66, 0.12], 0.05, 0.04, '#97502f', { n: 4, fat: 0.9 }));
+    tache('#b9683f', { z: 0.17, w: 1.12 });
     hair({ dome: false, lo: 0.9, a: 1.2, flare: 0.006 });
+    {
+      const J2 = [[0.35, 0.226, 0.186], [0.43, 0.218, 0.178], [0.56, 0.208, 0.17], [0.67, 0.196, 0.154], [0.752, 0.172, 0.134], [0.8, 0.116, 0.103]],
+        zj = coat(J2, '#6d6047', { open: 0.09, dark: '#574c38', lining: '#574c38' });
+      strips(zj, 0.086, [0.337, 0.43, 0.56, 0.67, 0.752], 0.034, '#82735a');
+      pockets(zj, 0.36, '#645840', '#82735a', { h: 0.1 });
+      collar('#82735a', '#574c38');
+      lapels('#82735a');
+    }
     // a flat cap of tweed
     Hd(loft([[1.05, 0.172, 0.166, -0.004], [1.075, 0.19, 0.196, 0.012], [1.115, 0.2, 0.212, 0.014], [1.16, 0.15, 0.156, 0.0], [1.185, 0.01, 0.01, -0.01]], 11, { box: 0.08 }), '#8a7a58', { jit: 0.16 });
     Hd(loft([[1.085, 0.13, 0.03, 0.2], [1.062, 0.13, 0.055, 0.205], [1.054, 0.12, 0.04, 0.2]], 8), '#6d6047');
@@ -739,21 +780,23 @@ function castBuild(id) {
     Bd(plate([[-0.115, 0.23], [0.115, 0.23], [0.13, 0.46], [0.096, 0.64], [-0.096, 0.64], [-0.13, 0.46]], (x, y) => (y < 0.4 ? 0.155 + (0.4 - y) * 0.1 - Math.abs(x) * 0.12 : z(x, y) + 0.004), 0.014, { bev: 0.02 }), '#7d4f31', wCloth, { jit: 0.05 });
     Bd(plate(rect(0, 0.37, 0.12, 0.07), (x, y) => 0.172 + (0.4 - y) * 0.1, 0.012, { bev: 0.06 }), '#69401f', wCloth);
     each(k => Bd(spike([k * 0.085, 0.635, 0.152], [k * 0.105, 0.76, 0.18], [k * 0.07, 0.81, -0.02], 0.013, 0.008, [0, 0.6, 0], { n: 5, fat: 1 }), '#5a3820', H.torso));
-    belt(R, 0.468, 0.034, '#5a3820');
+    belt(R, 0.474, 0.05, '#5a3820', C.gold);
+    collar('#e4dac6', '#cabfa8', { a: 0.66, h: 0.84 });
+    lapels('#e4dac6');
     arms({ sleeve: '#e4dac6', short: 0.6, w: 1.05, hw: 1.06, hand: '#e8dcc2' });
     // the hands in bandages, scorched at the edges
     each((k, s) => {
       for (const [y, c] of [[0.405, '#cdbb98'], [0.435, '#e8dcc2'], [0.462, '#cdbb98']]) Bd(loft([[y - 0.015, 0.046, 0.05, 0.004, X(k, y)], [y, 0.05, 0.054, 0.004, X(k, y)], [y + 0.013, 0.046, 0.05, 0.004, X(k, y)]], 7), c, H.elbows[s]);
       Bd(plate([[X(k, 0.34) - 0.018, 0.325], [X(k, 0.34) + 0.02, 0.33], [X(k, 0.34) + 0.012, 0.356], [X(k, 0.34) - 0.012, 0.35]], () => 0.058, 0.01), '#8a4a34', H.hands[s]);
     });
-    face({ jaw: 1.04, chin: 1.12, nose: 1.3, browH: 0.028, my: 0.888, mz: () => 0.152, eh: 0.046 });
+    face({ jaw: 1.04, chin: 1.12, nose: 1.3, my: 0.888, mz: () => 0.152 });
     tache(Q.hair, { w: 1.18, up: 0.028, z: 0.158 });
     // stubble
     Hd(loft([[0.822, 0.1, 0.094, 0.016], [0.87, 0.143, 0.135, 0.005], [0.912, 0.146, 0.139, 0.003]], 14, { box: HBX }), '#99643f', { jit: 0.05 });
     hair({ dome: false, lo: 0.95, a: 1.15 });
     // a red cloth tied round his head
-    Hd(loft([[1.05, 0.17, 0.164, -0.004], [1.09, 0.174, 0.168, -0.006], [1.15, 0.158, 0.152, -0.012], [1.2, 0.1, 0.096, -0.016], [1.215, 0.01, 0.01, -0.016]], 11, { box: 0.14 }), '#c9503a', { jit: 0.14 });
-    each(k => lock([k * 0.01, 1.06, -0.17], [k * 0.05, 1.04, -0.24], [k * 0.07, 0.96, -0.24], 0.028, 0.014, '#a83f2d', { n: 3 }));
+    Hd(loft([[1.05, 0.17, 0.164, -0.004], [1.09, 0.174, 0.168, -0.006], [1.15, 0.158, 0.152, -0.012], [1.2, 0.1, 0.096, -0.016], [1.215, 0.01, 0.01, -0.016]], 11, { box: 0.14 }), '#a5482f', { jit: 0.14 });
+    each(k => lock([k * 0.01, 1.06, -0.17], [k * 0.05, 1.04, -0.24], [k * 0.07, 0.96, -0.24], 0.028, 0.014, '#8c3a28', { n: 3 }));
   }
   if (id === 'nell') {
     legs({ boot: '#c98f8a', trousers: '#dcd3c2', sole: '#a87270' });
@@ -765,14 +808,14 @@ function castBuild(id) {
     // patches
     for (const [x, y, c] of [[-0.15, 0.5, '#c98f5a'], [0.16, 0.36, '#b4604f'], [0.13, 0.62, '#d8c48a']]) Bd(plate(rect(x, y, 0.062, 0.062), (a, b) => z(a, b) + 0.002, 0.008, { bev: 0.06 }), c, wCloth);
     arms({ sleeve: '#6f86a8', w: 0.92, hw: 0.9 });
-    const zf = face({ jaw: 1, chin: 1.02, nose: 0.8, shut: 2, blush: '#e2a48e', my: 0.892, mw: 0.028, browH: 0.014, mouthEnd: 0.004, browIn: 0.006 });
+    const zf = face({ jaw: 1, chin: 1.02, nose: 0.8, shut: 2, my: 0.892, mw: 0.028, mouthEnd: 0.004, browIn: 0.006 });
     void zf;
     hair({ lo: 0.9, a: 1.0, flare: 0.014 });
     fringe([[-0.03, -0.11, 1.03, 0.044], [0.0, -0.03, 1.05, 0.04], [0.03, 0.06, 1.04, 0.042], [0.05, 0.13, 1.02, 0.04]]);
     // a nightcap that falls to one side
-    Hd(loft([[1.07, 0.178, 0.172, -0.004], [1.1, 0.186, 0.18, -0.004], [1.12, 0.176, 0.17, -0.004]], 11), '#efe7da');
-    Hd(loft([[1.11, 0.174, 0.168, -0.004], [1.2, 0.13, 0.126, -0.01, -0.01]], 11, { open: true }), (x, y) => cl('#9db6c9'), { jit: 0.1 });
-    Hd(spike([0, 1.18, -0.01], [-0.04, 1.42, -0.03], [-0.25, 1.14, -0.04], 0.14, 0.13, [0, 0.4, 0], { n: 6, fat: 1 }), (x, y) => cl(Math.floor((x + 1) * 14) % 2 ? '#9db6c9' : '#7f9cb4'), { jit: 0.08 });
+    Hd(loft([[1.08, 0.196, 0.19, -0.004], [1.115, 0.208, 0.202, -0.004], [1.15, 0.194, 0.188, -0.004]], 11), '#efe7da');
+    Hd(loft([[1.135, 0.192, 0.186, -0.004], [1.24, 0.15, 0.146, -0.01, -0.01], [1.27, 0.12, 0.118, -0.012, -0.016]], 11), (x, y) => cl('#9db6c9'), { jit: 0.1 });
+    Hd(spike([0, 1.23, -0.01], [-0.06, 1.47, -0.03], [-0.27, 1.16, -0.04], 0.15, 0.14, [0, 0.4, 0], { n: 6, fat: 1 }), (x, y) => cl(Math.floor((x + 1) * 14) % 2 ? '#9db6c9' : '#7f9cb4'), { jit: 0.08 });
     Hd(loft([[1.06, 0.01, 0.01, -0.04, -0.255], [1.085, 0.036, 0.036, -0.04, -0.255], [1.12, 0.036, 0.036, -0.04, -0.255], [1.145, 0.01, 0.01, -0.04, -0.255]], 7), '#efe7da');
   }
   if (id === 'sigrun') {
@@ -786,24 +829,25 @@ function castBuild(id) {
     Bd(plate([[-0.03, 0.33], [0.03, 0.33], [0.034, 0.56], [0.03, 0.77], [-0.03, 0.77], [-0.034, 0.56]], (x, y) => z(x, y) + 0.002, 0.018, { bev: 0.05 }), FUR, wCloth, { jit: 0.1 });
     for (const y of [0.44, 0.55, 0.66]) Bd(plate(rect(0, y, 0.09, 0.018), (a, b) => z(a, b) + 0.02, 0.014, { bev: 0.1 }), '#f4efe2', wT);
     arms({ sleeve: '#8a5a3c', cuff: FUR, w: 1.08, hand: '#6d4530' });
+    pockets(z, 0.35, '#7d5136', FUR, { h: 0.09 });
     // a hood of thick fur thrown back
     Bd(loft([[0.755, 0.18, 0.15, -0.01], [0.8, 0.215, 0.185, -0.03], [0.86, 0.2, 0.17, -0.036], [0.875, 0.14, 0.12, -0.02]], 12, { box: 0.05, wave: a => -0.03 * Math.max(0, Math.cos(a)) }), FUR, H.torso, { jit: 0.16 });
-    face({ jaw: 0.96, chin: 1.04, nose: 0.95, lash: 1, eye: '#2f4256', blush: '#e08c74', freckles: '#d08e6c', my: 0.892, mw: 0.038, browH: 0.018, mouthEnd: 0.004 });
-    hair({ lo: 0.95, a: 0.95 });
-    fringe([[-0.04, -0.12, 1.05, 0.042], [0, -0.05, 1.075, 0.036], [0.02, 0.05, 1.075, 0.036], [0.05, 0.12, 1.05, 0.042]]);
+    face({ jaw: 0.96, chin: 1.04, nose: 0.95, lash: 1, eye: '#2f4256', freckles: '#d08e6c', my: 0.892, mw: 0.038, mouthEnd: 0.004 });
+    hair({ dome: false, lo: 0.95, a: 0.95 });
+each(k => lock([k * 0.1, 1.06, 0.15], [k * 0.15, 1.03, 0.16], [k * 0.155, 0.95, 0.12], 0.036, 0.026, null, { n: 3 }));
     // two braids over the shoulders
     each(k => {
       for (let i = 0; i < 6; i++) {
         const y = 0.94 - i * 0.05,
-          w = 0.034 - i * 0.002,
+          w = 0.046 - i * 0.003,
           x = k * (0.15 + 0.01 * i) + (i % 2 ? 0.006 : -0.006),
           zz = 0.06 + Math.min(3, i) * 0.03;
         Hd(loft([[y - 0.046, w * 0.6, w * 0.6, zz + 0.004, x], [y - 0.02, w, w * 0.9, zz, x], [y + 0.006, w * 0.62, w * 0.6, zz - 0.004, x]], 6), Q.hair, { W: (a, b) => [[H.head, sm(0.78, 0.92, b)], [H.torso, 1 - sm(0.78, 0.92, b)]], jit: 0.14 });
       }
     });
     // a round fur hat
-    Hd(loft([[1.05, 0.176, 0.17, -0.004], [1.075, 0.21, 0.204, -0.004], [1.12, 0.212, 0.206, -0.004], [1.15, 0.186, 0.18, -0.006]], 12), FUR, { jit: 0.18 });
-    Hd(loft([[1.13, 0.176, 0.17, -0.006], [1.2, 0.15, 0.146, -0.008], [1.245, 0.08, 0.078, -0.01], [1.255, 0.01, 0.01, -0.01]], 10), '#8a5a3c', { jit: 0.12 });
+    Hd(loft([[1.05, 0.176, 0.17, -0.004], [1.075, 0.222, 0.216, -0.004], [1.125, 0.224, 0.218, -0.004], [1.16, 0.196, 0.19, -0.006]], 12), FUR, { jit: 0.18 });
+    Hd(loft([[1.14, 0.192, 0.186, -0.006], [1.215, 0.168, 0.164, -0.008], [1.268, 0.09, 0.088, -0.01], [1.28, 0.01, 0.01, -0.01]], 10), '#8a5a3c', { jit: 0.12 });
     // the dog: big, grey and white, and glad to see you
     const dx = -0.46,
       dg = '#8f8b86',
@@ -844,10 +888,12 @@ function castBuild(id) {
     Bd(plate([[-0.07, 0.44], [0.07, 0.44], [0.07, 0.68], [0, 0.6], [-0.07, 0.68]], (x, y) => front(TR, 0.18)(x, y) + 0.004, 0.012), '#74495a', wT);
     Bd(spike([-0.055, 0.54, 0.146], [0, 0.49, 0.17], [0.055, 0.54, 0.146], 0.006, 0.006, [0, 0.5, 0], { n: 5, fat: 1 }), C.gold, wT);
     collar('#b08258', '#7f5839', { a: 0.72 });
+    lapels('#b08258');
+    pockets(z, 0.3, '#90643f', '#b08258');
     arms({ sleeve: '#9c6f4a', cuff: '#b08258', w: 0.95 });
     // ink on his fingers
     each((k, s) => Bd(plate(rect(X(k, 0.32), 0.318, 0.03, 0.026), () => 0.052, 0.012), '#33456b', H.hands[s]));
-    const zf = face({ jaw: 0.96, nose: 1.1, noseCol: '#d8906c', blush: '#d98f70', browH: 0.022, brow: '#f1ede4', browIn: 0.006, my: 0.893, mw: 0.03, mz: (x, y) => 0.15, mouthEnd: 0.006, eh: 0.04 });
+    const zf = face({ jaw: 0.96, nose: 1.1, noseCol: '#d8906c', brow: '#f1ede4', browIn: 0.006, my: 0.893, mw: 0.03, mz: (x, y) => 0.15, mouthEnd: 0.006 });
     specs(zf, C.gold, 0.036);
     tache('#f1ede4', { z: 0.156, w: 0.9 });
     // bald on top, white wool round the sides
@@ -868,6 +914,12 @@ function castBuild(id) {
     H.chart.position.set(0, Y(0.55) - hipP[1], -0.36);
     H.chart.rotation.x = -0.75;
   }
+  // (his colours are weathered: nothing here is brighter than his coat)
+  if (!sea)
+    for (let i = 0; i < M.c.length; i += 3) {
+      const l = M.c[i] * 0.3 + M.c[i + 1] * 0.59 + M.c[i + 2] * 0.11;
+      for (let q = 0; q < 3; q++) M.c[i + q] = (l + (M.c[i + q] - l) * 0.88) * 0.97;
+    }
   // ---- one mesh, one skeleton ----
   const g = meshOf(M);
   g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(M.si, 4));

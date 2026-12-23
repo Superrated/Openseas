@@ -379,8 +379,9 @@ function weatherUpdate(dt) {
       RN.m.material.opacity = Math.min(0.85, 0.45 * r + 0.4 * WX.stS);
       const P = RN.m.geometry.attributes.position.array,
         c = camera.position,
-        vx = WX.loc.wx * (9 + 9 * WX.stS),
-        vz = WX.loc.wz * (9 + 9 * WX.stS),
+        ter = 1 + 1.7 * (typeof TER !== 'undefined' ? TER.k : 0), // (in a great storm it comes sideways)
+        vx = WX.loc.wx * (9 + 9 * WX.stS) * ter,
+        vz = WX.loc.wz * (9 + 9 * WX.stS) * ter,
         vy = -26 - 8 * WX.stS,
         sl = 0.022 + 0.014 * WX.stS;
       let q = 0;

@@ -10,6 +10,7 @@ const KU = {
   uCover: { value: 0 },
   uMoon: { value: 0 },
   uStorm: { value: 0 },
+  uTer: { value: 0 }, // a great storm: the light under the clouds goes out (weather/terror.js)
   uAur: { value: 0 },
   uDayMoon: { value: 0 },
   uGlow: { value: new THREE.Vector4(1, 0.4, 0.2, 0) },
@@ -28,7 +29,7 @@ const sky = new THREE.Mesh(
     depthWrite: false,
     fog: false,
     vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 uSunC; uniform float uGoldK; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; varying vec3 vD;
+    fragmentShader: `uniform float uTer; uniform vec3 uSunC; uniform float uGoldK; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; varying vec3 vD;
     float hsh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hsh(i),hsh(i+vec2(1.0,0.0)),f.x),mix(hsh(i+vec2(0.0,1.0)),hsh(i+vec2(1.0,1.0)),f.x),f.y); }
     float fb(vec2 p){ return vn(p)*0.55+vn(p*2.1+3.0)*0.3+vn(p*4.3+7.0)*0.15; }
@@ -37,8 +38,8 @@ const sky = new THREE.Mesh(
       float s=dot(d,uSun);
       // the sun: a flat disc with two stepped rings of light
       // (at night the same spot is the moon: a small cool disc with one thin halo, no rings)
-      if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSunA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSunA*1.9)); } else
-      if(uStyle<0.5){ c+=vec3(1.0,0.86,0.62)*(0.10*step(0.955,s)+0.10*step(0.985,s))*uSunA*(1.0-0.5*uGoldK)+uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSunA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSunA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSunA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSunA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSunA); }
+      float uSA=uSunA*(1.0-uTer); if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSA*1.9)); } else
+      if(uStyle<0.5){ c+=vec3(1.0,0.86,0.62)*(0.10*step(0.955,s)+0.10*step(0.985,s))*uSA*(1.0-0.5*uGoldK)+uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
       // clouds: flat shapes drifting down the wind, lit on the sun side, shaded underneath
       if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float cv=fb(qs)+0.10*fb(qs*3.1+11.0);
         float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
@@ -52,9 +53,9 @@ const sky = new THREE.Mesh(
           vec3 base=mix(uTop,vec3(0.035,0.05,0.07),0.55); vec3 rim=mix(uHor,vec3(0.10,0.15,0.18),0.5)*(0.5+0.5*sd);
           float lift=smoothstep(0.3,0.95,rid); if(uStyle<0.5) lift=floor(lift*3.0+0.5)/3.0;
           vec3 cc=mix(base,rim,lift*0.85)*(0.75+0.5*n1)*vec3(0.9,1.0,0.97);
-          c=mix(c,cc,S*0.88*smoothstep(0.035,0.16,d.y)); }
+          cc*=1.0-0.5*uTer; c=mix(c,cc,S*0.88*smoothstep(0.035,0.16,d.y)); }
         float gap=smoothstep(0.4,0.75,fb(rg*2.6+vec2(uT*0.004,0.0))); float yb=d.y-0.03; float band=exp(-yb*yb/0.0011)*smoothstep(-0.012,0.004,d.y);
-        vec3 gl=mix(vec3(0.55,0.74,0.68),vec3(1.0,0.8,0.5),sd*sd*uSunA);
+        vec3 gl=mix(vec3(0.55,0.74,0.68),vec3(1.0,0.8,0.5),sd*sd*uSunA)*(1.0-0.78*uTer);
         c=mix(c,gl,S*band*(0.25+0.65*gap));
         float sh=fb(rg*vec2(9.0,9.0)+vec2(d.y*3.0*uWd.x+uT*0.01,d.y*3.0*uWd.y));
         float shaft=smoothstep(0.52,0.78,sh)*smoothstep(0.3,0.06,d.y)*smoothstep(-0.015,0.02,d.y);
@@ -65,7 +66,7 @@ const sky = new THREE.Mesh(
       if(uGlow.a>0.01){ c+=uGlow.rgb*uGlow.a*0.4*exp(-max(d.y,0.0)*9.0)*smoothstep(-0.02,0.01,d.y); }
       if(uDayMoon>0.01){ vec3 md=normalize(vec3(-0.55,0.24,0.62)); float sm=dot(d,md); float disc=smoothstep(0.99905,0.99925,sm);
         float cr=fb(d.xz*260.0+3.0); c+=vec3(0.75,0.78,0.9)*0.08*smoothstep(0.985,0.999,sm)*uDayMoon; c=mix(c,vec3(0.93,0.93,0.97)*(0.86+0.14*cr),disc*uDayMoon*0.85); }
-      if(uPale>0.01){ float sd2=smoothstep(0.9955,0.9975,s); c=mix(c,vec3(0.97,0.95,0.9),sd2*uPale*0.8); c+=vec3(0.9,0.88,0.82)*0.12*pow(max(s,0.0),40.0)*uPale; }
+      if(uPale>0.01){ float sd2=smoothstep(0.9955,0.9975,s)*(1.0-uTer); c=mix(c,vec3(0.97,0.95,0.9),sd2*uPale*0.8); c+=vec3(0.9,0.88,0.82)*0.12*pow(max(s,0.0),40.0)*uPale*(1.0-uTer); }
       if(uAur>0.01&&d.y>0.06){ vec2 rg=normalize(d.xz+vec2(1e-4)); float band=fb(vec2(rg.x*3.0+uT*0.02,rg.y*3.0-uT*0.015)+d.y*1.5); float cur=1.0-abs(2.0*fb(rg*5.0+vec2(uT*0.05,d.y*0.8))-1.0);
         float a=pow(cur,5.0)*smoothstep(0.38,0.7,band)*smoothstep(0.06,0.2,d.y)*smoothstep(0.75,0.35,d.y);
         vec3 ac=mix(vec3(0.15,1.0,0.55),vec3(0.75,0.3,1.0),smoothstep(0.25,0.6,d.y)); c+=ac*a*uAur*(0.7+0.3*sin(uT*0.7+rg.x*6.0)); }

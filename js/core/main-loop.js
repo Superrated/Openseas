@@ -87,7 +87,7 @@ function frame(now) {
     if (FCAP.on && FCAP.hi && now - last < 12.5) return;
   }
   const raw = (now - last) / 1000,
-    dt = Math.min(0.05, raw) * DREAD.ts;
+    dt = Math.min(0.05, raw) * DREAD.ts * (typeof CINE !== 'undefined' ? CINE.ts : 1);
   if (raw > 0 && raw < 1) dynRes(raw);
   last = now;
   time += dt;

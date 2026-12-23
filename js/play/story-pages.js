@@ -112,9 +112,31 @@ function xcVane(C) {
   const L = XC_LINES('witch');
   const bx = B.x,
     bz = B.z;
+  const S = STORY.ship,
+    go = dt => {
+      S.x -= Math.sin(S.h) * 4 * dt;
+      S.z -= Math.cos(S.h) * 4 * dt;
+      S.m.position.set(S.x, seaY(S.x, S.z) - 0.3, S.z);
+      S.m.rotation.set(0.03 * Math.sin(time), S.h, 0.05);
+    };
+  go(0);
   cutPlay([
-    { from: cutAt(bx + Math.sin(B.h) * 14, bz + Math.cos(B.h) * 14, 4), to: cutAt(bx + Math.sin(B.h) * 10, bz + Math.cos(B.h) * 10, 3), look: () => [STORY.ship.x, 6, STORY.ship.z], lines: L.slice(0, 2) },
-    { from: () => [STORY.ship.x + Math.sin(a) * 60, 5, STORY.ship.z + Math.cos(a) * 60], to: () => [STORY.ship.x + Math.sin(a) * 40, 4, STORY.ship.z + Math.cos(a) * 40], look: () => [STORY.ship.x, 7, STORY.ship.z], lines: L.slice(2) }
+    {
+      cut: 'fade', lens: [34, 24], shake: 0.16, hush: 0.6, sail: true, tick: go,
+      from: cutBoat(-7, -7, 0.8), look: () => { const b = cutBoat(0, 1, 2.6)(); return [b[0] + (S.x - b[0]) * 0.02, b[1], b[2] + (S.z - b[2]) * 0.02]; }, lines: L.slice(0, 1)
+    },
+    {
+      grade: 'cold', lens: [15, 10], shake: 0.25, hush: 0.9, slow: 0.7, tick: go,
+      from: () => cutAt(bx + (S.x - bx) * 0.05, bz + (S.z - bz) * 0.05, 2), look: () => [S.x, 6.5, S.z], lines: L.slice(1, 2), on: () => foghorn(0.6, 0.4)
+    },
+    {
+      grade: 'cold', lens: [60, 50], shake: 0.5, slow: 0.5, hush: 0.6, min: 4.5, roll: [0.04, 0.12], tick: go,
+      from: cutOn(S.m, 7, 0.7, -18), to: cutOn(S.m, 6, 1, -14), look: cutOn(S.m, 0, 7, -2), lines: L.slice(2, 3), on: () => cineSfx('braam', 0.45)
+    },
+    {
+      lens: [28, 20], shake: 0.12, hush: 0.9, sail: true, min: 3.4,
+      from: cutFace(B.hero, { d: 2.7, a: 0.35, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: [L[3] || ''], on: () => cineSfx('heart', 0.35, 0.8)
+    }
   ]);
 }
 function xcWake() {
@@ -130,8 +152,12 @@ function xcWake() {
   ECHO.cd = Math.max(ECHO.cd, 200);
   const W = ECHO.wake;
   W.t = 0;
+  const X = XC_LINES('drown'),
+    at = u => () => [W.x + (B.x - W.x) * 0.16, seaY(W.x, W.z) + u, W.z + (B.z - W.z) * 0.16];
   cutPlay([
-    { from: cutAt(B.x, B.z, 9), to: cutAt(B.x + Math.sin(B.h) * 8, B.z + Math.cos(B.h) * 8, 12), look: () => [W.x, 0, W.z], lines: XC_LINES('drown') }
+    { cut: 'fade', lens: [46, 38], shake: 0.12, hush: 0.85, sail: true, from: cutBoat(1.6, -8, 1.2), to: cutBoat(0.8, -5, 2.6), look: () => { const b = cutBoat(0, 30, 1)(); return b; }, lines: X.slice(0, 1), on: () => cineSfx('sub', 0.25) },
+    { grade: 'cold', lens: [48, 34], shake: 0.12, hush: 0.95, slow: 0.7, from: at(3.4), to: at(1.6), look: () => [W.x, 0, W.z], lines: X.slice(1, 2), on: () => cineSfx('groan', 0.3) },
+    { lens: [30, 19], shake: 0.12, hush: 1, min: 4.4, from: cutFace(B.hero, { d: 2.7, a: 0.35, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: [X.slice(2).join(' ')], on: () => cineSfx('heart', 0.35, 1) }
   ]);
 }
 function xcBottle(s) {
@@ -191,8 +217,9 @@ SEA_TICKS.push(() => {
   const L = LINES.sec['book.king'] || [];
   const ax = Math.atan2(B.x - e.o.x, B.z - e.o.z);
   cutPlay([
-    { from: cutOrbit(e.o.x, e.o.z, d + 40, 26, ax - 0.3, ax + 0.1), to: cutOrbit(e.o.x, e.o.z, d + 40, 26, ax - 0.3, ax + 0.1), look: () => [e.o.x, 4, e.o.z], lines: L.slice(0, 2) },
-    { from: cutOrbit(e.o.x, e.o.z, d * 0.6, 10, ax + 0.1, ax + 0.3), to: cutOrbit(e.o.x, e.o.z, d * 0.6, 10, ax + 0.1, ax + 0.3), look: () => [e.o.x, 3, e.o.z], lines: L.slice(2) }
+    { cut: 'fade', grade: 'gold', lens: [52, 34], shake: 0.1, hush: 0.4, sail: true, from: cutBoat(6, -16, 7), to: cutBoat(3, -9, 2.6), look: () => [B.x + (e.o.x - B.x) * 0.5, 5, B.z + (e.o.z - B.z) * 0.5], lines: L.slice(0, 1) },
+    { grade: 'gold', lens: [38, 26], shake: 0.08, hush: 0.5, from: cutOrbit(e.o.x, e.o.z, Math.max(e.o.r + 22, d * 0.6), 7, ax - 0.25, ax + 0.15), look: () => [e.o.x, 5, e.o.z], lines: L.slice(1, 2) },
+    { lens: [30, 19], shake: 0.12, hush: 0.95, sail: true, from: cutFace(B.hero, { d: 2.7, a: -0.35, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: L.slice(2), on: () => cineSfx('sub', 0.3), at: [[0.6, () => { cineSfx('heart', 0.35); cineSfx('heart', 0.4, 1.4); }]] }
   ]);
 });
 // when you tie up there, the book is open for you

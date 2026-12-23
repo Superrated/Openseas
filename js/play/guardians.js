@@ -288,6 +288,12 @@ const GD_GLOW = (() => {
   x.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 })();
+// the solid parts of something (a ray can't be tried against the glows)
+function meshesOf(g) {
+  const L = [];
+  g.traverse(o => o.isMesh && L.push(o));
+  return L;
+}
 function gdGlow(col, s) {
   const m = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: GD_GLOW, color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
@@ -403,7 +409,45 @@ function witchStart(e) {
     WITCH.fz = p.z;
     GD.on = 'witch';
     witchPair();
-    evBegin('witch', 'The Lantern Witch', 'Two trails of wisps. One is hers: it hums, and moves gently. Sail through hers.', 'danger');
+    const begin = () => evBegin('witch', 'The Lantern Witch', 'Two trails of wisps. One is hers: it hums, and moves gently. Sail through hers.', 'danger');
+    if (WITCH.seen) return begin();
+    WITCH.seen = 1;
+    const F = WITCH.fig,
+      f = F.userData.fig,
+      put = () => {
+        F.position.set(WITCH.fx, seaY(WITCH.fx, WITCH.fz) - 0.1, WITCH.fz);
+        F.rotation.set(0.04 * Math.sin(time), Math.atan2(-(B.x - WITCH.fx), -(B.z - WITCH.fz)) + Math.PI, 0);
+        const lp = F.userData.lamp;
+        if (lp && f.userData.H.flame) {
+          F.updateWorldMatrix(true, true);
+          f.userData.H.flame.getWorldPosition(lp.position);
+          F.worldToLocal(lp.position);
+        }
+      };
+    put();
+    setTimeout(
+      () =>
+        cutPlay(
+          [
+            {
+              cut: 'fade', grade: 'dark', lens: [44, 20], shake: 0.12, hush: 0.95, slow: 0.7, min: 5.5, tick: put,
+              from: cutBoat(1.2, -5, 2), look: () => [WITCH.fx, 1.6, WITCH.fz], lines: ['A green light, low on the water, where there is no boat.'], on: () => cineSfx('groan', 0.3)
+            },
+            {
+              // up from the raft to the lamp
+              grade: 'dark', lens: 32, shake: 0.12, hush: 0.9, slow: 0.7, min: 5, tick: put, roll: [0.08, 0],
+              from: cutOn(F, 2.6, 0.7, 5.2), to: cutOn(F, 1.8, 1.7, 4.2), look: k => cutOn(F, 0, 0.3 + 1.3 * k, 0)(), lines: ['She has been walking here a long time.'], on: () => cineSfx('breath', 0.3)
+            },
+            {
+              grade: 'dark', lens: [26, 17], shake: 0.1, hush: 1, slow: 0.6, min: 3.6, tick: put,
+              from: cutFace(f, { d: 3, a: 0.3, h: -0.15 }), look: cutEyes(f, -0.02), lines: [''],
+              on: () => cineSfx('heart', 0.4, 0.4), at: [[0.45, () => { castLook(f, { x: B.x, y: B.y + 1.5, z: B.z }); cineSfx('sub', 0.4); }]]
+            }
+          ],
+          begin
+        ),
+      1500
+    );
   });
 }
 function witchOut(why) {
@@ -696,35 +740,19 @@ GUARD_DEFS.drown = {
 const GAL = { g: new THREE.Group(), balls: [] };
 scene.add(GAL.g);
 function galMesh() {
-  const g = new THREE.Group();
-  g.add(
-    seaMesh(G => {
-      G.box(0, -0.6, 0, 5, 2.6, 17, hex('#171515'), 0);
-      G.box(0, 1.2, 6.8, 4.6, 2.2, 4, hex('#1f1b1a'), 0);
-      G.box(0, 1.0, -7.4, 3.2, 1.4, 2.4, hex('#1f1b1a'), 0);
-      G.frustum(0, 0.6, -3.5, 0.2, 0.14, 19, 6, hex('#2a2320'));
-      G.frustum(0, 0.6, 2.5, 0.2, 0.14, 16, 6, hex('#2a2320'));
-      G.frustum(0, 0.4, -9.2, 0.15, 0.06, 5, 5, hex('#2a2320'));
-    })
-  );
-  const sm = toon(0x2c2a2a, { side: THREE.DoubleSide, transparent: true, opacity: 0.88 });
-  for (const [z, y, w, h] of [
-    [-3.5, 9, 8, 9],
-    [-3.5, 16, 6, 4],
-    [2.5, 8, 7, 8]
-  ]) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h, 3, 3), sm);
-    const p = s.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) + (Math.random() - 0.5) * 0.8); // tattered
-    s.position.set(0, y, z);
-    s.rotation.y = Math.PI / 2;
-    g.add(s);
-  }
-  for (const sx of [-0.9, 0.9]) {
-    const eye = gdGlow(0xff4a2a, 1.6);
-    eye.position.set(sx, 1.6, -8.4);
+  const g = galleonShip(); // boat/ship-build.js
+  g.userData.glow = [];
+  for (const p of g.userData.eyes) {
+    const eye = gdGlow(0xff4a2a, 2.6);
+    eye.material.blending = THREE.NormalBlending;
+    eye.material.fog = false; // (they are what you see first, through any fog)
+    eye.position.set(...p);
     g.add(eye);
+    g.userData.glow.push(eye);
   }
+  const gl = gdGlow(0x7fffa0, 4);
+  gl.position.set(0, 7.2, 9.5);
+  g.add(gl);
   // under the black paint, faint letters: WREN (shown when she lists over)
   const c = document.createElement('canvas');
   c.width = 256;
@@ -738,7 +766,15 @@ function galMesh() {
     new THREE.PlaneGeometry(4, 1),
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false })
   );
-  name.position.set(0, 1.2, 8.86);
+  // (just clear of the timbers, wherever they stick out)
+  g.updateMatrixWorld(true);
+  let nz = 9.3;
+  for (const nx of [-1.8, -0.9, 0, 0.9, 1.8])
+    for (const ny of [3.4, 3.72, 4]) {
+      const h = new THREE.Raycaster(new THREE.Vector3(nx, ny, 16), new THREE.Vector3(0, 0, -1), 0, 10).intersectObjects(meshesOf(g), false)[0];
+      if (h) nz = Math.max(nz, h.point.z + 0.06);
+    }
+  name.position.set(0, 3.72, nz);
   g.add(name);
   g.userData.name = name;
   g.rotation.order = 'YXZ';
@@ -773,7 +809,42 @@ function galStart(e) {
   GD.on = 'murk';
   if (typeof foghorn === 'function') foghorn(gdPan(GAL.x, GAL.z), 0.4);
   evBegin('murk', 'The Black Galleon', 'It hunts you. It’s faster downwind, slow upwind. Lead it onto the shallows.', 'danger');
-  say('', 'Out of the fog behind you: two red lights, high up, where a ship’s eyes would be. Then the bow.');
+  GAL.nameUp = GAL.nameT = GAL.deep = 0;
+  if (GAL.seen) return say('', 'Out of the fog behind you: two red lights, high up, where a ship’s eyes would be. Then the bow.');
+  GAL.seen = 1; // (the first time, you see it come)
+  const place = dt => {
+    GAL.x -= Math.sin(GAL.h) * 7 * dt;
+    GAL.z -= Math.cos(GAL.h) * 7 * dt;
+    GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.4, GAL.z);
+    GAL.m.rotation.set(0.05 * Math.sin(time * 0.9), GAL.h, 0.06 * Math.sin(time * 0.6));
+  };
+  place(0);
+  const far = { x: GAL.x, z: GAL.z };
+  cutPlay(
+    [
+      CAP.t > 0 ? null : {
+        cut: 'fade', grade: 'dark', lens: [32, 24], shake: 0.2, hush: 1, sail: true, min: 5,
+        from: cutFace(B.hero, { d: 2.8, a: 0.4, h: -0.3 }), look: cutEyes(B.hero, -0.04), lines: ['', 'Out of the fog behind you…'],
+        on: () => { cineSfx('sub', 0.3); foghorn(0, 0.25); }, at: [[0.5, () => { HB.look = { x: GAL.x, z: GAL.z }; HB.lookT = 6; cineSfx('groan', 0.4); }]]
+      },
+      {
+        // two lights. They blink out of the grey, and they are too high up.
+        grade: 'dark', lens: [16, 10], shake: 0.25, hush: 0.95, slow: 0.8, min: 5, tick: dt => { place(dt); GAL.m.userData.glow.forEach(q => q.scale.setScalar(5 + 1.5 * Math.sin(time * 7))); },
+        from: cutBoat(1, -11, 1.8), look: () => [GAL.x, 6, GAL.z], lines: ['Two red lights, high up, where a ship’s eyes would be.'], on: () => { cineSfx('heart', 0.4, 0.5); cineSfx('heart', 0.45, 1.8); cineSfx('heart', 0.5, 2.8); cineSfx('riser', 0.3, 0.6); }
+      },
+      {
+        // then the bow
+        grade: 'dark', lens: [70, 60], shake: 0.9, slow: 0.4, hush: 0.3, min: 5, roll: [-0.06, -0.18], tick: place,
+        from: cutOn(() => GAL.m, 4.6, 0.7, -21), to: cutOn(() => GAL.m, 3.4, 0.9, -16), look: cutOn(() => GAL.m, 0, 6.5, -6),
+        lines: ['Then the bow.'], on: () => { cineSfx('braam', 0.6); foghorn(0, 0.5); SHAKE = 1; }, at: [[0.5, () => flashNow()]]
+      }
+    ],
+    () => {
+      GAL.x = far.x;
+      GAL.z = far.z;
+      say('', 'It is hunting you. Head for the shallows.');
+    }
+  );
 }
 function galTick(dt) {
   const dx = B.x - GAL.x,
@@ -803,6 +874,8 @@ function galTick(dt) {
   GAL.x -= Math.sin(GAL.h) * GAL.v * dt;
   GAL.z -= Math.cos(GAL.h) * GAL.v * dt;
   GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.4, GAL.z);
+  // (her eyes: they narrow and flare as she closes in)
+  GAL.m.userData.glow.forEach((q, i) => q.scale.setScalar((2.2 + 2.2 * clamp(1 - d / 160, 0, 1)) * (0.85 + 0.15 * Math.sin(time * 9 + i * 2))));
   GAL.m.rotation.set(0.04 * Math.sin(time * 0.9), GAL.h, -0.05 * Math.sign(wrapA(GAL.h - WIND.wf)));
   gdHud('The Black Galleon · ' + Math.round(d) + ' m', clamp(1 - d / 400, 0, 1), '#d8503a');
   if (!GAL.told.up && d < 200) {
@@ -905,9 +978,10 @@ function galTick(dt) {
 function galGround(dt) {
   GAL.aground += dt;
   const t = GAL.aground;
-  GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.4 - Math.min(2.5, t * 0.15), GAL.z);
-  GAL.m.rotation.set(0.12 * Math.min(1, t / 4), GAL.h, Math.min(0.55, t * 0.12));
-  GAL.m.userData.name.material.opacity = smooth(4, 9, t) * 0.8;
+  GAL.deep = (GAL.deep || 0) + (CUT.on ? 0 : dt); // (she waits with sinking until you have read her name)
+  GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.4 - Math.min(2.5, GAL.deep * 0.15), GAL.z);
+  GAL.m.rotation.set(0.12 * Math.min(1, t / 4), GAL.h, Math.min(0.3, t * 0.12) + 0.25 * Math.min(1, GAL.deep / 12));
+  GAL.m.userData.name.material.opacity = Math.max(smooth(9, 15, t), GAL.nameUp ? (GAL.nameT = Math.min(1, (GAL.nameT || 0) + dt * 0.7)) : 0) * 0.9;
   gdHud(null);
   if (t > 2.5 && !GAL.told.name) {
     GAL.told.name = 1;
@@ -917,13 +991,25 @@ function galGround(dt) {
     if (typeof cutPlay === 'function')
       cutPlay([
         {
-          from: cutAt(sx + Math.sin(GAL.h) * 34, sz + Math.cos(GAL.h) * 34, 9),
-          to: cutAt(sx + Math.sin(GAL.h) * 14, sz + Math.cos(GAL.h) * 14, 3),
-          look: () => [sx, GAL.m.position.y + 1.4, sz],
-          lines: [
-            'It lists over, slowly. Nobody comes on deck. There is nobody aboard. There never was.',
-            'On the stern, under the black paint, faint letters show through: <b>W R E N</b>.'
-          ]
+          cut: 'none', grade: 'dark', lens: [66, 56], shake: 1, slow: 0.45, hush: 0.2, min: 4.4, roll: [0.05, 0.18],
+          from: cutAt(GAL.x - Math.sin(GAL.h) * 21 + Math.cos(GAL.h) * 7, GAL.z - Math.cos(GAL.h) * 21 - Math.sin(GAL.h) * 7, 1), look: cutOn(GAL.m, 0, 6, 0),
+          lines: ['It lists over, slowly.'], on: () => { cineSfx('groan', 0.7); cineSfx('boom', 0.5); cineSfx('braam', 0.4, 0.5); SHAKE = 1; }, at: [[0.5, () => thud(1)]]
+        },
+        {
+          grade: 'dark', lens: [44, 30], shake: 0.25, hush: 0.9, slow: 0.7,
+          from: cutOn(GAL.m, 2.6, 9, 14), to: cutOn(GAL.m, 1.6, 8, 11.5), look: cutOn(GAL.m, 0, 4.5, 0),
+          lines: ['Nobody comes on deck. There is nobody aboard. There never was.'], on: () => cineSfx('breath', 0.3)
+        },
+        {
+          // the stern, very slowly
+          grade: 'dark', lens: [34, 17], shake: 0.12, hush: 1, slow: 0.7, min: 7,
+          from: cutAt(sx + Math.sin(GAL.h) * 26, sz + Math.cos(GAL.h) * 26, 5), to: cutAt(sx + Math.sin(GAL.h) * 16, sz + Math.cos(GAL.h) * 16, 3), look: () => cutOn(GAL.m, 0, 3.72, 9.3)(),
+          lines: ['On the stern, under the black paint, faint letters show through:', '<b>W R E N</b>'],
+          at: [[0.55, () => { GAL.nameUp = 1; cineSfx('sub', 0.5); cineSfx('heart', 0.4, 0.9); cineSfx('heart', 0.45, 2); }]]
+        },
+        CAP.t > 0 ? null : {
+          grade: 'dark', lens: [28, 20], shake: 0.15, hush: 1, min: 3.6,
+          from: cutFace(B.hero, { d: 2.7, a: 0.35, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: ['']
         }
       ]);
   }

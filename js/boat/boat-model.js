@@ -74,6 +74,7 @@ scene.add(boat);
   // (hg is the plain hull: the racing rivals wear it, play/races.js. His own boat is built in boat/boat-build.js)
   const W = boatBuild(station);
   boat.add(W.body, W.mast, W.oars);
+  B.mastM = W.mast;
   B.body = W.body;
   B.oarsIn = W.oars;
   B.oarsOut = W.row;
