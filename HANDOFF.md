@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.203**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.204**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -58,7 +58,13 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.203)
+## What changed last (v2.19 – v2.204)
+- **v2.204, the islands in the same style.** The downloaded, realistic villagers are gone (3.7 MB, `assets/people`); the islanders are now blocky cousins of
+  the captain (`folkMake`, `folkInto` in `boat/prop-kit.js`): coats, aprons, oilskins, beards, hats, baskets, fish, crates. All of an island's people are one mesh cut
+  in squares, seen within 120 m; the graphics chip moves them (`folkMat`: breathing, looking round, waving). After the reset half are gone and the rest turn
+  to watch you, in the same shader (`FOLK_U`, `play/echoes.js`). Walls and cliffs are laid in blocks, fields in patches, with a dark wet foot at the sea (`POLY_CUT` in
+  `render/lowpoly.js`, gone by 260 m). Warm timber in all seven palettes. Also rebuilt: gulls, crows, flying fish, drowned spires (with a far version), ice floes,
+  drifting lanterns, finds, the low-tide chest, the bonfire, quest props. Drawing an island that fills the screen: about +3% in software (measured roughly).
 - **v2.203, all sea models redone in one style** (`boat/prop-kit.js`): trading ships, fishing boats, smugglers, the royal cutter, rivals, pirates,
   the cog, wreck, sloop to tow, ferry, barge, fisher, cargo, bottle, buoys, rocks, ice, driftwood, kraken, keeper's lighthouse, floating
   market, the old light (all six stages), bell arches, the sea tasks' things, the keepsakes, the eight wonders. Far versions by themselves
@@ -140,6 +146,7 @@ HUD only when a value really changes.
 - **DEV** (bottom left): start any event, jump to any sea, set the time, finish a sea's task, build the old light.
 - `?test&seed=5` in the address: time stands still until a script moves it.
 - On the practice course no other events happen; it lets go after 480 m or 4 minutes.
+- **`js/islands/lab-islands.js` changed by hand in v2.204**, to put back after a new export: `person()` calls `folkInto`, `FOLKG` beside `PGEO` and `folkMesh(FOLKG)`, `MAT.userData.cut`, and the seven `wood` colours.
 - `js/islands/lab-islands.js` is generated from the Island Lab artifact. Don't edit it by hand (one exception, to put back after a
   new export: the villagers `PGEO` go through `meshCells`).
 - Boats point to −z, people face +z. 1 chart unit = 3 m of sea.

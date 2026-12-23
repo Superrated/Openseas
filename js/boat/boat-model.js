@@ -243,10 +243,7 @@ const SP = { n: 48, q: [], acc: 0 };
 }
 // gulls wheeling over the nearest island
 const GULLS = [0, 1, 2, 3, 4].map(i => {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
-  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide }));
-  m.frustumCulled = false;
+  const m = propBird({ s: 1.4 });
   m.visible = false;
   scene.add(m);
   return { m, a: i * 1.3, r: 0.6 + 0.25 * i, hh: 6 + i * 3.5, sp: (i % 2 ? 1 : -1) * (0.16 + 0.03 * i) };
@@ -264,11 +261,8 @@ function gullsUpdate(dt) {
       y = o.h * 0.7 + u.hh + 2 * Math.sin(time * 0.4 + i);
     u.m.position.set(x, y, z);
     u.m.rotation.y = -u.a + (u.sp > 0 ? Math.PI : 0);
-    const f = Math.sin(time * (5 + i * 0.4)) * 0.55 * (0.4 + 0.6 * Math.max(0, Math.sin(time * 0.5 + i * 2))),
-      P = u.m.geometry.attributes.position.array,
-      w = 1.5;
-    P.set([0, 0, -0.35, -w, f, 0.05, 0, 0, 0.3, 0, 0, -0.35, w, f, 0.05, 0, 0, 0.3]);
-    u.m.geometry.attributes.position.needsUpdate = true;
+    // (a few beats, then a long glide)
+    birdFlap(u.m, Math.sin(time * (5 + i * 0.4)) * 0.7 * Math.max(0, Math.sin(time * 0.5 + i * 2)) + 0.12);
   });
 }
 // wake: a few pale quads laid on the water behind her

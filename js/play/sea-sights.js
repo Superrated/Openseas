@@ -36,23 +36,14 @@ function shoalMake() {
     m.userData.ph = Math.random() * 6;
     g.add(m);
   }
-  const bm = new THREE.MeshBasicMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide });
   for (let k = 0; k < 7; k++) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(
-        [-0.7, 0, 0.1, 0, 0.05, -0.15, 0, 0, 0.25, 0, 0.05, -0.15, 0.7, 0, 0.1, 0, 0, 0.25],
-        3
-      )
-    );
-    const b = new THREE.Mesh(geo, bm);
-    b.userData = {
+    const b = propBird({ s: 0.75 });
+    Object.assign(b.userData, {
       a: Math.random() * TAU,
       r: 5 + Math.random() * 7,
       h: 6 + Math.random() * 5,
       ph: Math.random() * 6
-    };
+    });
     g.add(b);
     SHOAL.birds.push(b);
   }
@@ -71,8 +62,8 @@ function shoalTick(S, dt) {
         (u.y === undefined ? u.h : u.y) +
         ((dive ? 0.3 : u.h) - (u.y === undefined ? u.h : u.y)) * Math.min(1, dt * (dive ? 4 : 1));
       m.position.set(Math.cos(u.a) * u.r, u.y, Math.sin(u.a) * u.r);
-      m.rotation.y = -u.a;
-      m.rotation.z = dive ? 0 : 0.4 * Math.sin(time * 9 + u.ph);
+      m.rotation.y = Math.PI - u.a;
+      birdFlap(m, dive ? 0.6 : 0.6 * Math.sin(time * 9 + u.ph));
     } else {
       const ph = (time * 1.4 + m.userData.ph) % 1;
       m.scale.setScalar(0.4 + ph * 1.6);

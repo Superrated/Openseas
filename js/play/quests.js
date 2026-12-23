@@ -436,11 +436,7 @@ function qpropMake(s) {
   } else if (s.prop === 'gulls') {
     QP.birds = [];
     for (let k = 0; k < 9; k++) {
-      const m = new THREE.Mesh(
-        new THREE.BufferGeometry(),
-        new THREE.MeshBasicMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide })
-      );
-      m.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
+      const m = propBird({ s: 0.7 });
       g.add(m);
       QP.birds.push({
         m,
@@ -472,22 +468,17 @@ function qpropMake(s) {
     QP.bellSpire = true;
   } else if (s.prop === 'floe') {
     ambFloe(g, rng((s.x * 5 + s.z * 11) | 0), false);
-    const f = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4, 5), toon(0xc4523a));
-    f.position.y = 2;
-    g.add(f);
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8), toon(0xc4523a));
-    fl.position.set(0.6, 3.6, 0);
-    g.add(fl);
+    g.add(prop(72, (K, C) => { pRock(K, 0, 0, [[-0.6, 2.2], [0, 2.8], [0.3, 2.5], [0.45, 2]], 7, 0.26, i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice), { jy: 0.05 }); pPost(K, 0, 0, 4.2, 0, 0.09, C.woodL); pRag(K, 0.08, 3.6, 0, 1.4, 0.8, C.red, true); }));
   } else if (s.prop === 'lantern') {
     const L = new THREE.PointLight(0xffc070, 3, 30);
     L.position.y = 2;
     g.add(L);
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.7, 0.5),
-      new THREE.MeshBasicMaterial({ color: 0xffd080 })
-    );
-    m.position.y = 1.8;
-    g.add(m);
+    const m = new THREE.Mesh(AMBG.lantern, AMBM.lamp), cp = new THREE.Mesh(AMBG.lanternCap, BLIGHT.mat());
+    for (const q of [m, cp]) {
+      q.position.y = 1.4;
+      q.scale.setScalar(1.4);
+      g.add(q);
+    }
     QP.light = L;
   }
   scene.add(g);
@@ -511,30 +502,8 @@ function qpropUpdate(dt) {
         z = Math.sin(b.a) * b.r,
         y = dive ? Math.max(0.5, b.h - (Math.sin(t * 0.7 + b.ph) - 0.85) * 60) : b.h;
       b.m.position.set(x, y, z);
-      b.m.rotation.y = -b.a;
-      const fl = Math.sin(t * 9 + b.ph) * 0.4,
-        w = 0.7;
-      b.m.geometry.attributes.position.array.set([
-        0,
-        0,
-        -0.2,
-        -w,
-        fl,
-        0.05,
-        0,
-        0,
-        0.2,
-        0,
-        0,
-        -0.2,
-        w,
-        fl,
-        0.05,
-        0,
-        0,
-        0.2
-      ]);
-      b.m.geometry.attributes.position.needsUpdate = true;
+      b.m.rotation.y = Math.PI - b.a;
+      birdFlap(b.m, dive ? 0.5 : Math.sin(t * 9 + b.ph) * 0.6);
     }
   if (QP.kite) {
     QP.kite.rotation.z = 0.5 + Math.sin(t * 2) * 0.25;

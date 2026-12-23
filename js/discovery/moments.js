@@ -67,13 +67,15 @@ function momentStart(e) {
     const L = new THREE.PointLight(0xffa040, 2.5, 26);
     L.position.y = 1.5;
     g.add(L);
-    for (let k = 0; k < 7; k++) {
-      const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.6, 6), toon(0x5a3a22));
-      lg.rotation.z = 1.2;
-      lg.rotation.y = (k / 7) * TAU;
-      lg.position.y = 0.4;
-      g.add(lg);
-    }
+    g.add(
+      prop(71, (K, C) => {
+        for (let k = 0; k < 7; k++) {
+          const a = (k / 7) * TAU;
+          K.beam([[Math.sin(a) * 0.75, 0.08, Math.cos(a) * 0.75], [Math.sin(a + 0.3) * 0.08, 0.95, Math.cos(a + 0.3) * 0.08]], [0.13, 0.13], 6, k % 2 ? C.woodM : C.wood, [0, 1, 0.1]);
+          K.block(0.42, 0.3, 0.36, Math.sin(a + 0.4) * 1.15, 0.1, Math.cos(a + 0.4) * 1.15, k % 2 ? C.stone : C.stoneL, a, 0.09);
+        }
+      })
+    );
     const fl = [];
     for (let k = 0; k < 4; k++) {
       const f = new THREE.Mesh(
@@ -101,11 +103,7 @@ function momentStart(e) {
     const n = kind === 'crows' ? 14 : 20,
       col = kind === 'crows' ? 0x26262a : 0xf2f0ea;
     for (let k = 0; k < n; k++) {
-      const m = new THREE.Mesh(
-        new THREE.BufferGeometry(),
-        new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
-      );
-      m.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
+      const m = propBird(kind === 'crows' ? { col, s: 0.5 } : { s: 0.5 });
       m.position.set((Math.random() - 0.5) * 6, 0.3, (Math.random() - 0.5) * 6);
       g.add(m);
       MOM.parts.push({
@@ -182,30 +180,8 @@ function momentUpdate(dt) {
       p.m.position.addScaledVector(p.v, dt);
       p.v.y -= dt * 0.6;
       p.v.x += Math.sin(u + p.ph) * dt * 2;
-      const fl = Math.sin(u * 14 + p.ph) * 0.35,
-        w = 0.5;
-      p.m.geometry.attributes.position.array.set([
-        0,
-        0,
-        -0.15,
-        -w,
-        fl,
-        0.03,
-        0,
-        0,
-        0.15,
-        0,
-        0,
-        -0.15,
-        w,
-        fl,
-        0.03,
-        0,
-        0,
-        0.15
-      ]);
-      p.m.geometry.attributes.position.needsUpdate = true;
-      p.m.lookAt(p.m.position.x + p.v.x, p.m.position.y + p.v.y, p.m.position.z + p.v.z);
+      birdFlap(p.m, Math.sin(u * 14 + p.ph) * 0.8);
+      p.m.lookAt(MOM.g.position.x + p.m.position.x - p.v.x, MOM.g.position.y + p.m.position.y - p.v.y * 0.5, MOM.g.position.z + p.m.position.z - p.v.z);
     }
   if (MOM.t > 90) momentEnd();
 }

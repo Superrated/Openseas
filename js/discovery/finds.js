@@ -43,9 +43,7 @@ function foundOf(e) {
   return LOG.found[e.o.name] || (LOG.found[e.o.name] = [0, 0, 0, 0]);
 }
 // the look of a find: a little wrapped bundle and a sparkle that turns over it
-const FMAT = toon(0x8a5a32),
-  FMAT2 = toon(0xe0c070),
-  GLM = new THREE.MeshBasicMaterial({
+const GLM = new THREE.MeshBasicMaterial({
     color: 0xfff2b0,
     transparent: true,
     opacity: 0.85,
@@ -55,15 +53,7 @@ const FMAT = toon(0x8a5a32),
   });
 function findMesh() {
   const g = new THREE.Group();
-  const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1), FMAT);
-  b.scale.set(1, 0.75, 1);
-  b.position.y = 0.2;
-  b.castShadow = true;
-  g.add(b);
-  const k = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.04, 5, 10), FMAT2);
-  k.position.y = 0.42;
-  k.rotation.x = Math.PI / 2;
-  g.add(k);
+  g.add(propBundle());
   const sp = new THREE.Group();
   for (let i = 0; i < 2; i++) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 1.1), GLM);
@@ -102,32 +92,11 @@ function findsSpawn(e) {
     }
     if (sp) {
       const g = new THREE.Group();
-      const sand = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 8), toon(0xe2cf9a));
-      sand.scale.set(11, 1.6, 5);
+      const sand = propSandbar(1 + ((e.o.seed | 0) % 997));
       sand.rotation.y = -sp.a;
       g.add(sand);
-      for (let k = 0; k < 6; k++) {
-        const w = new THREE.Mesh(new THREE.IcosahedronGeometry(0.4 + Math.random() * 0.4, 0), toon(0x3e5a48));
-        w.position.set((Math.random() - 0.5) * 14, 1.3, (Math.random() - 0.5) * 5);
-        w.rotation.y = -sp.a;
-        g.add(w);
-      }
       const ch = new THREE.Group();
-      const bx = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 0.9), toon(0x6a4428));
-      bx.position.y = 0.4;
-      ch.add(bx);
-      const lid = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.45, 0.45, 1.4, 10, 1, false, 0, Math.PI),
-        toon(0x7a5030)
-      );
-      lid.rotation.z = Math.PI / 2;
-      lid.position.y = 0.8;
-      ch.add(lid);
-      for (const s of [-0.5, 0.5]) {
-        const bd = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.95), toon(0xc9a040));
-        bd.position.set(s, 0.42, 0);
-        ch.add(bd);
-      }
+      ch.add(propChestAlone());
       ch.position.y = 1.35;
       ch.rotation.y = -sp.a + 0.4;
       ch.rotation.z = 0.12;

@@ -64,7 +64,7 @@ const LAB = (() => {
       wall: '#f3ecdc',
       roof: '#c4523a',
       accent: '#c4523a',
-      wood: '#7a5535'
+      wood: '#a8723e'
     },
     Frost: {
       grass: ['#e6eef2', '#c9d8e0', '#f6f9fb'],
@@ -75,7 +75,7 @@ const LAB = (() => {
       wall: '#eef0f2',
       roof: '#3a5a7a',
       accent: '#a83a3a',
-      wood: '#5a4a40'
+      wood: '#8d6a4e'
     },
     Highland: {
       grass: ['#97ad5c', '#748f4b', '#bcbd70'],
@@ -86,7 +86,7 @@ const LAB = (() => {
       wall: '#eeebe4',
       roof: '#46637a',
       accent: '#3f6f8a',
-      wood: '#5f4a3a'
+      wood: '#946b46'
     },
     'Ochre & teal': {
       grass: ['#a2bd52', '#7ea546', '#cdc762'],
@@ -97,7 +97,7 @@ const LAB = (() => {
       wall: '#f6eee0',
       roof: '#2f8a86',
       accent: '#2f8a86',
-      wood: '#6e4a30'
+      wood: '#a66e3a'
     },
     'Rose & slate': {
       grass: ['#8db57c', '#6d9869', '#b1cb95'],
@@ -108,7 +108,7 @@ const LAB = (() => {
       wall: '#f5ede6',
       roof: '#5a4e8a',
       accent: '#5a4e8a',
-      wood: '#6a4f4a'
+      wood: '#9c6d50'
     },
     Autumn: {
       grass: ['#b9a650', '#8f8d3e', '#d6aa52'],
@@ -119,7 +119,7 @@ const LAB = (() => {
       wall: '#f2e8d8',
       roof: '#9c3a2a',
       accent: '#9c3a2a',
-      wood: '#6b4a33'
+      wood: '#a3693a'
     },
     Emerald: {
       grass: ['#55b46e', '#3e935c', '#86ca7c'],
@@ -130,7 +130,7 @@ const LAB = (() => {
       wall: '#f4f0e6',
       roof: '#d9a23a',
       accent: '#d9a23a',
-      wood: '#5e4634'
+      wood: '#97693e'
     }
   };
   const HEROES = [
@@ -202,6 +202,7 @@ const LAB = (() => {
     return t;
   })();
   const MAT = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GM, side: THREE.DoubleSide });
+  MAT.userData.cut = true; // (render/lowpoly.js: walls and cliffs in cut blocks, a wet foot at the sea)
   const SEA = { uR: { value: 0 } },
     camera = { position: { set() {} } },
     controls = { target: { set() {} }, minDistance: 0 },
@@ -216,6 +217,7 @@ const LAB = (() => {
   let WG = null,
     PPL = null,
     PGEO = null,
+    FOLKG = null, // the villagers of the island being built
     MAING = null,
     BLOBLO = false, // true: rounded shapes with fewer facets (small trees seen from afar)
     DGEO = null; // DGEO: small details only drawn up close (Zoutmond's shutters, flower boxes, bunting)   // while an island is built: solid things to walk round, and where the islanders stand   // windows that light up at night, collected while an island is built
@@ -2195,8 +2197,7 @@ const LAB = (() => {
       rg();
       return;
     }
-    s = (s || 1) * 1.25;
-    FK.toy(rg, { v, coat: coat ? [coat[0], coat[1], coat[2]] : null }).G.into(PGEO || G, x, y, z, ry, s);
+    folkInto(PGEO ? FOLKG : G, x, y, z, ry, coat, rg, (s || 1) * 1.1, v); // (blocky people, boat/prop-kit.js)
   }
 
   // ---------- animals for the wild islands: deer (and the rare white stag), rabbits, foxes, seals, puffins; crows for the abandoned ones ----------
@@ -8014,6 +8015,7 @@ const LAB = (() => {
 
     WG = new Geo();
     PGEO = new Geo();
+    FOLKG = { p: [], c: [], l: [] };
     DGEO = new Geo(); // small things only drawn up close, on every island
     anim.win = null;
     anim.critters = [];
@@ -12768,8 +12770,8 @@ const LAB = (() => {
       return r < ra + 1.6 ? 2 : -99;
     };
     yield 'the paths in one piece';
-    if (PGEO && PGEO.p.length) {
-      const pm = yield* FK.smoothMeshGen(PGEO);
+    if (FOLKG && FOLKG.p.length) {
+      const pm = folkMesh(FOLKG);
       // (the villagers. In squares: only those near enough to make out are drawn)
       const bits = typeof meshCells === 'function' ? yield* meshCells(pm, 24, 1) : null;
       if (bits)
@@ -12784,7 +12786,7 @@ const LAB = (() => {
         root.add(pm);
       }
     }
-    PGEO = null;
+    PGEO = FOLKG = null;
     if (DGEO && DGEO.p.length) {
       const CELL = 30,
         cells = new Map(),

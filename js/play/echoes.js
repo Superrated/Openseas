@@ -235,41 +235,10 @@ function echoLead(dt) {
   }
 }
 // ---------- the wrong world, after the reset ----------
-// harbours emptier: half the islanders are simply not there any more; the rest turn to watch you
+// harbours emptier: half the islanders are simply not there any more; the rest turn to watch you (the graphics chip does it: folkMat in boat/prop-kit.js)
 function echoPeople(dt) {
-  if (!storyAfter()) return;
-  for (const e of ISL) {
-    const R = e.lab && e.lab.root;
-    if (!R || !e.lab.extDone) continue;
-    const d = Math.hypot(e.o.x - B.x, e.o.z - B.z);
-    if (d > e.o.r + 300) continue;
-    if (!e.lab.wrong) {
-      e.lab.wrong = [];
-      let i = 0;
-      for (const c of R.children) {
-        if (!c.userData.person) continue;
-        if (i++ % 2) c.visible = false;
-        else e.lab.wrong.push(c);
-      }
-    }
-    if (d < e.o.r + 160)
-      for (const c of e.lab.wrong) {
-        const wp = c.getWorldPosition(ECHO.v || (ECHO.v = new THREE.Vector3()));
-        const want = Math.atan2(B.x - wp.x, B.z - wp.z) - (R.rotation ? R.rotation.y : 0);
-        c.rotation.y += wrapA(want - c.rotation.y) * Math.min(1, dt * 0.6);
-      }
-  }
-}
-// (mark the islanders as they are stood on an island, so only they are touched)
-{
-  const _mi = modelsIsland;
-  modelsIsland = function (e) {
-    const R = e && e.lab && e.lab.root,
-      n0 = R ? R.children.length : 0;
-    const r = _mi.apply(this, arguments);
-    if (R) for (let i = n0; i < R.children.length; i++) R.children[i].userData.person = true;
-    return r;
-  };
+  FOLK_U.uEcho.value = storyAfter() ? 1 : 0;
+  FOLK_U.uBoat.value.set(B.x, 0, B.z);
 }
 // a grey sail on the horizon ahead, keeping its distance
 function echoAhead(dt) {

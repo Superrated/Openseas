@@ -33,3 +33,4 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `python3 sheet.py <folder> out.jpg 6` | puts pictures side by side (needs Pillow) |
 
 Without a graphics chip the milliseconds mean nothing by themselves; only compare two builds on the same machine.
+- `node tests/isles.js <game> <tag> [seas]`: photographs harbour islands from four sides, with calls and triangles.

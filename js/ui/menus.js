@@ -336,7 +336,7 @@ function menuControls() {
 }
 function menuCredits() {
   menuShow(
-    '<div class="card"><h3>Credits</h3><p>Open Seas · a game by Wim.</p><p>Made with three.js. Type: IM Fell, by Igino Marini.</p><p>People: Animated Men and Women Characters by Quaternius (CC0).</p><p>Sound: all made live in code, with ideas from Orbitron 9000.</p><p>Thank you for sailing.</p><p style="text-align:center"><button data-a="back">Back</button></p></div>'
+    '<div class="card"><h3>Credits</h3><p>Open Seas · a game by Wim.</p><p>Made with three.js. Type: IM Fell, by Igino Marini.</p><p>Sound: all made live in code, with ideas from Orbitron 9000.</p><p>Thank you for sailing.</p><p style="text-align:center"><button data-a="back">Back</button></p></div>'
   );
 }
 function menuAct(a) {

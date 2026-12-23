@@ -19,13 +19,7 @@ const SOFT_TEX = (() => {
   return t;
 })();
 const AMBM = {
-  stone: toon(0x8f8a80),
-  stoneD: toon(0x6a6660),
-  roof: toon(0x3e4e5e),
-  ice: toon(0xeef6fa),
-  iceS: toon(0xb8d4e2),
   lamp: new THREE.MeshBasicMaterial({ color: 0xffc870 }),
-  lampOff: toon(0x3a2a1a),
   glow: new THREE.MeshBasicMaterial({
     color: 0xff8a3a,
     map: SOFT_TEX,
@@ -50,71 +44,29 @@ const AMBM = {
   ring: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.0, depthWrite: false })
 };
 const AMBG = {
-  lantern: new THREE.CylinderGeometry(0.28, 0.22, 0.5, 6).translate(0, 0.3, 0),
-  lanternCap: new THREE.ConeGeometry(0.36, 0.28, 6).translate(0, 0.68, 0),
+  lantern: new THREE.BoxGeometry(0.44, 0.46, 0.44).translate(0, 0.32, 0),
+  lanternCap: geoLantern(),
   blob: new THREE.IcosahedronGeometry(1, 1),
   disc: new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2),
   quad: new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
   ring: new THREE.RingGeometry(0.92, 1, 48).rotateX(-Math.PI / 2),
   plane: new THREE.PlaneGeometry(1, 1)
 };
+// (the models are in boat/prop-kit.js: propSpire, propFloes, geoLantern)
 function ambSpire(g, r) {
   const h = 12 + r() * 14,
     w = 3.4 + r() * 2;
-  const t = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), AMBM.stone);
-  t.position.y = h / 2 - 3;
-  t.castShadow = true;
-  g.add(t);
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.85, w * 1.8, 4), AMBM.roof);
-  roof.position.y = h - 3 + w * 0.9;
-  roof.rotation.y = Math.PI / 4;
-  g.add(roof);
-  for (let k = 0; k < 4; k++) {
-    const win = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.1), AMBM.stoneD);
-    const a = (k * Math.PI) / 2;
-    win.position.set(Math.sin(a) * (w / 2 + 0.02), h - 4.2, Math.cos(a) * (w / 2 + 0.02));
-    win.rotation.y = a;
-    g.add(win);
-  }
+  g.add(propSpire(1 + ((r() * 1000) | 0), w, h));
   if (r() < 0.6) {
-    const bell = new THREE.Mesh(
-      new THREE.ConeGeometry(0.45, 0.7, 10, 1, true),
-      toon(0xc9a040, { side: THREE.DoubleSide })
-    );
-    bell.position.y = h - 4.1;
+    const bell = propSmallBell();
+    bell.position.y = h - 3.9;
     g.add(bell);
     g.userData.bell = bell;
-  }
-  for (let k = 0; k < 3; k++) {
-    const wd = new THREE.Mesh(AMBG.blob, toon(0x3e5a48));
-    wd.scale.set(w * 0.6, 0.4, w * 0.6);
-    wd.position.set((r() - 0.5) * w, 0.1 + r() * 0.6, (r() - 0.5) * w);
-    g.add(wd);
   }
   return { r: w * 0.75 };
 }
 function ambFloe(g, r, big) {
-  const n = big ? 1 : 2 + Math.floor(r() * 3);
-  for (let k = 0; k < n; k++) {
-    const s = big ? 7 + r() * 7 : 2.5 + r() * 4;
-    const m = new THREE.Mesh(
-      new THREE.CylinderGeometry(s, s * 0.9, big ? s * 1.4 : 0.6, 5 + Math.floor(r() * 3)),
-      AMBM.ice
-    );
-    m.position.set((r() - 0.5) * 26, big ? s * 0.3 : 0.1, (r() - 0.5) * 26);
-    m.rotation.y = r() * 6;
-    if (big) {
-      m.scale.y = 1.4;
-      const top = new THREE.Mesh(new THREE.ConeGeometry(s * 0.8, s * 1.2, 5), AMBM.ice);
-      top.position.set(m.position.x, s * 1.3, m.position.z);
-      g.add(top);
-    }
-    g.add(m);
-    const sh = new THREE.Mesh(AMBG.disc, AMBM.iceS);
-    sh.scale.setScalar(s * 1.05);
-    sh.position.set(m.position.x, 0.02, m.position.z);
-    g.add(sh);
-  }
+  g.add(propFloes(1 + ((r() * 1000) | 0), big, r));
   return big ? { r: 9 } : null;
 }
 function ambBuild(id, key, x, z, r) {
@@ -126,7 +78,7 @@ function ambBuild(id, key, x, z, r) {
     it.kind = 'lanterns';
     const n = 6 + Math.floor(r() * 8),
       body = new THREE.InstancedMesh(AMBG.lantern, AMBM.lamp, n),
-      cap = new THREE.InstancedMesh(AMBG.lanternCap, AMBM.lampOff, n);
+      cap = new THREE.InstancedMesh(AMBG.lanternCap, BLIGHT.mat(), n);
     g.add(body, cap);
     it.inst = [body, cap];
     for (let k = 0; k < n; k++) {
@@ -226,7 +178,7 @@ function ambUpdate(dt) {
       scene.remove(it.g);
       it.g.traverse(m => {
         if (m.geometry && !Object.values(AMBG).includes(m.geometry)) m.geometry.dispose();
-        if (m.material && !Object.values(AMBM).includes(m.material) && m.material.dispose)
+        if (m.material && m.material !== BLIGHT.mat() && !Object.values(AMBM).includes(m.material) && m.material.dispose)
           m.material.dispose();
       });
     }

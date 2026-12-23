@@ -27,7 +27,14 @@ const POLY = {
     return t;
   })()
 };
-function polyPatch(sh) {
+// the islands' own finish (material.userData.cut): no large flat face anywhere. Walls and cliffs are laid in blocks, each a hair
+// lighter or darker, fields and grass in broad patches; and whatever stands in the sea has a dark, wet foot. Gone by 260 m
+const POLY_CUT = `
+    if(vViewPosition.z<260.0){ vec3 pa=abs(pfn); bool cv=pa.y<0.5; float ch, cfar=clamp((260.0-vViewPosition.z)*0.0067,0.0,1.0);
+      vec2 cc; if(cv){ float row=floor(vPolyW.y*1.087); cc=vec2(floor((vPolyW.x*pfn.z-vPolyW.z*pfn.x)*0.645+0.5*fract(row*0.5)*2.0),row); } else cc=floor(mat2(0.25,0.19,-0.19,0.25)*vPolyW.xz)+40.0;
+      ch=fract(sin(dot(cc,vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb*=1.0+(cv?0.115:0.07)*(ch-0.5)*cfar;
+      if(cv&&vPolyW.y<1.25) diffuseColor.rgb*=mix(vec3(0.52,0.56,0.6),vec3(1.0),smoothstep(0.45,1.25,vPolyW.y+0.5*ch)); }`;
+function polyPatch(sh, cut) {
   sh.vertexShader = sh.vertexShader
     .replace('void main() {', 'varying vec3 vPolyW;\nvoid main() {')
     .replace(
@@ -39,7 +46,7 @@ function polyPatch(sh) {
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
-  { vec3 pfn=normalize(cross(dFdx(vPolyW),dFdy(vPolyW))); float ph=fract(sin(dot(floor(pfn*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph; }`
+  { vec3 pfn=normalize(cross(dFdx(vPolyW),dFdy(vPolyW))); float ph=fract(sin(dot(floor(pfn*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph;${cut ? POLY_CUT : ''} }`
     );
 }
 function polyMaterial(m) {
@@ -50,14 +57,15 @@ function polyMaterial(m) {
     return;
   m.flatShading = true;
   if (m.isMeshToonMaterial) m.gradientMap = POLY.gm;
+  const cut = !!(m.userData && m.userData.cut);
   const prev = m.onBeforeCompile,
     key = m.customProgramCacheKey;
   m.onBeforeCompile = function (sh, r) {
     if (prev) prev.call(this, sh, r);
-    polyPatch(sh);
+    polyPatch(sh, cut);
   };
   m.customProgramCacheKey = function () {
-    return (key ? key.call(this) : '') + '|poly';
+    return (key ? key.call(this) : '') + '|poly' + (cut ? 'cut' : '');
   };
   m.needsUpdate = true;
 }

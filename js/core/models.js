@@ -12,17 +12,8 @@
 //   turn:   extra turn in degrees if the model faces the wrong way (most face +z: 0; some need 180).
 // =====================================================================
 const MODELS = {
-  // people: "Animated Men / Women Characters" by Quaternius (quaternius.com), CC0 - free for any use, credit not required
   hero: null, // (the main character is built in code: boat/captain.js)
-  people: [
-    { file: 'assets/people/Male_LongSleeve.json', height: 1.72, idle: 'Idle', extra: ['Clapping'] },
-    { file: 'assets/people/Male_Shirt.json', height: 1.7, idle: 'Idle' },
-    { file: 'assets/people/Male_Suit.json', height: 1.7, idle: 'Idle' },
-    { file: 'assets/people/Female_Alternative.json', height: 1.62, idle: 'Idle', extra: ['Clapping'] },
-    { file: 'assets/people/Female_Casual.json', height: 1.62, idle: 'Idle' },
-    { file: 'assets/people/Female_Dress.json', height: 1.6, idle: 'Idle' },
-    { file: 'assets/people/Female_TankTop.json', height: 1.62, idle: 'Idle', extra: ['Clapping'] }
-  ]
+  people: [] // (the islanders are built in code too: folkMake in boat/prop-kit.js)
 };
 // --------------------------------------------------------------------
 const MDL_BGU = THREE_LIB + 'utils/BufferGeometryUtils.js';

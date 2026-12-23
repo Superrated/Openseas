@@ -98,20 +98,9 @@ function whaleUpdate(dt) {
 // flying fish: a little shoal skips out ahead of the bow now and then
 const FF = { q: [], t: 8 };
 {
-  const m = new THREE.MeshBasicMaterial({ color: 0xc8d6e0, side: THREE.DoubleSide });
+  const F0 = propFlyFish();
   for (let i = 0; i < 7; i++) {
-    const g = new THREE.BufferGeometry();
-    g.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(
-        [
-          0, 0, -0.35, 0, 0, 0.35, -0.5, 0, 0.05, 0, 0, -0.35, 0, 0, 0.35, 0.5, 0, 0.05, 0, 0.04, -0.4, 0,
-          -0.08, 0.4, 0, 0.12, 0.42
-        ],
-        3
-      )
-    );
-    const me = new THREE.Mesh(g, m);
+    const me = new THREE.Mesh(F0.geometry, F0.material);
     me.visible = false;
     me.rotation.order = 'YXZ';
     scene.add(me);
