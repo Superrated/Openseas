@@ -5,6 +5,122 @@
 //  Same bones and the same parts as the figures before him (H.*), so every animation moves him.
 //  Drawn facing +z, turned to -z (the way the game wants him) in tris().
 // =====================================================================
+// ---- his light: worked out live, in the shader, every frame ----
+//  - each facet takes one tone from how it faces the sun, on a steep curve: bright, or properly dark
+//  - he throws real shadows on himself (cap on face, beard on shirt, arms on coat): he alone is drawn once more, small,
+//    from the sun's side, as a depth picture, and the shader looks up what the sun can see
+//  - shade goes deep and cool, with light off the water on the far side; the edge that faces the sky catches a rim of light
+//  CAPT.u.uHard: 0 soft ... 1 hard.
+const CAPT = {
+  H: null,
+  size: 512,
+  u: {
+    uHard: { value: 1 },
+    uSunK: { value: 1 }, // how strong the sun is (cloud and storm soften him)
+    uSunW: { value: new THREE.Vector3(0.5, 0.62, 0.6).normalize() },
+    uShM: { value: new THREE.Matrix4() },
+    uShT: { value: null }
+  },
+  mat() {
+    if (this._m) return this._m;
+    const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    m.userData.noPoly = true; // (he has facets and tones of his own)
+    m.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, this.u);
+      sh.vertexShader = sh.vertexShader
+        .replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapN;\nvoid main() {')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n  vCapW=(modelMatrix*vec4(transformed,1.0)).xyz; vCapN=inverseTransformDirection(transformedNormal,viewMatrix);');
+      sh.fragmentShader = sh.fragmentShader
+        .replace(
+          'void main() {',
+          `uniform float uHard; uniform float uSunK; uniform vec3 uSunW; uniform mat4 uShM; uniform sampler2D uShT; varying vec3 vCapW; varying vec3 vCapN;
+float capDepth(vec2 p){ return unpackRGBAToDepth(texture2D(uShT,p)); }
+float capShadow(vec3 w){ vec4 q=uShM*vec4(w,1.0); vec3 s=q.xyz*0.5+0.5; if(s.x<0.0||s.x>1.0||s.y<0.0||s.y>1.0) return 1.0;
+  float k=0.0; vec2 e=vec2(0.7/${this.size}.0); for(int i=0;i<4;i++){ vec2 o=vec2(i<2?-1.0:1.0,(i==0||i==2)?-1.0:1.0)*e; k+=step(s.z,capDepth(s.xy+o)); } return k*0.25; }
+void main() {`
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `{ vec3 N=normalize(vCapN); vec3 V=normalize(cameraPosition-vCapW); if(dot(N,V)<0.0) N=-N;
+    float nl=dot(N,uSunW);
+    float sun=smoothstep(-0.05,mix(0.95,0.72,uHard),nl);
+    float thrown=nl>0.0?capShadow(vCapW+N*0.014+uSunW*0.016):0.0;
+    float lit=sun*mix(1.0,thrown,0.92)*uSunK;
+    float sky=0.5+0.5*N.y;                                     // the open sky fills from above, the sea a little from below
+    float back=max(dot(N,normalize(vec3(-uSunW.x,0.25,-uSunW.z))),0.0);   // light thrown back off the water, on the side away from the sun
+    vec3 shade=(mix(vec3(0.17,0.17,0.21),vec3(0.38,0.39,0.46),sky)+vec3(0.15,0.13,0.10)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK);
+    vec3 a=diffuseColor.rgb; float g=dot(a,vec3(0.3,0.59,0.11)); a=mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit));   // shade keeps its colour, a little deeper
+    vec3 c=a*(shade+vec3(1.02,0.95,0.82)*lit*mix(0.9,1.1,uHard));
+    float rim=pow(1.0-max(dot(N,V),0.0),3.0)*smoothstep(-0.1,0.7,N.y+0.5*nl);
+    c+=(a*0.6+0.12)*rim*0.55*uHard;
+    #if NUM_DIR_LIGHTS > 0
+      c*=directionalLights[0].color/2.2;                       // the colour of the hour: gold, storm, night
+    #endif
+    outgoingLight=c+totalEmissiveRadiance; }
+#include <opaque_fragment>`
+        );
+    };
+    m.customProgramCacheKey = () => 'captain-light';
+    return (this._m = m);
+  },
+  // before the picture is drawn: see him from the sun
+  tick(R, sunDir, sunK) {
+    const H = this.H;
+    if (!H || !H.mesh) return;
+    const u = this.u;
+    if (sunDir) {
+      u.uSunW.value.copy(sunDir);
+      if (u.uSunW.value.y < 0.3) u.uSunW.value.y = 0.3; // (never quite level: he would be all shadow)
+      u.uSunW.value.normalize();
+    }
+    if (sunK !== undefined) u.uSunK.value = sunK;
+    if (!this.rt) {
+      this.rt = new THREE.WebGLRenderTarget(this.size, this.size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 6);
+      this.dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+      this.c = new THREE.Vector3();
+      this.cc = new THREE.Color();
+      u.uShT.value = this.rt.texture;
+    }
+    const cam = this.cam,
+      c = this.c;
+    H.g.updateWorldMatrix(true, true);
+    H.torso.getWorldPosition(c);
+    const s = H.g.getWorldScale(cam.position).x;
+    c.y += 0.32 * s;
+    cam.left = cam.bottom = -0.95 * s;
+    cam.right = cam.top = 0.95 * s;
+    cam.position.copy(c).addScaledVector(u.uSunW.value, 3);
+    cam.lookAt(c);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld();
+    u.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    const keep = [];
+    H.flip.traverse(o => {
+      if (o.isMesh) {
+        keep.push(o, o.material);
+        o.material = this.dm;
+      }
+    });
+    const rt0 = R.getRenderTarget(),
+      a0 = R.getClearAlpha(),
+      ac = R.autoClear;
+    R.getClearColor(this.cc);
+    R.setRenderTarget(this.rt);
+    R.setClearColor(0xffffff, 1);
+    R.autoClear = true;
+    (this.raw || R.render).call(R, H.flip, cam);
+    R.autoClear = ac;
+    R.setClearColor(this.cc, a0);
+    R.setRenderTarget(rt0);
+    for (let i = 0; i < keep.length; i += 2) keep[i].material = keep[i + 1];
+  }
+};
+if (typeof renderer !== 'undefined') CAPT.raw = renderer.render; // (as it is now, before other files hang things on it)
+// called just before each picture (core/main-loop.js): the sun or moon in the sky, dimmed by the weather
+function captainLight() {
+  if (CAPT.H && B.crew && B.crew.visible) CAPT.tick(renderer, KU.uSun.value, 0.45 + 0.55 * Math.min(1, MC.sun));
+}
 const CAPTAIN_C = {
   skin: '#e8b48c', skinD: '#cf9570', coat: '#efbd4b', coatD: '#d3a03a', coatL: '#f4c95f', lining: '#b98a2f', white: '#efe7da', stripe: '#3b4f7a',
   navy: '#33456b', navyD: '#283756', cap: '#2f436c', capD: '#212d49', strap: '#7a6655', gold: '#f0bd45', beard: '#776b62', tache: '#988879', hair: '#54473f',
@@ -12,7 +128,7 @@ const CAPTAIN_C = {
 };
 function captainBuild(cc) {
   const C = Object.assign({}, CAPTAIN_C, cc || {}),
-    mat = FK.mat(),
+    mat = CAPT.mat(),
     J = { hip: 0.4, knee: 0.215, sh: 0.752, shX: 0.165, elbow: 0.57, neck: 0.775, head: 0.81 },
     H = { g: new THREE.Group(), flip: new THREE.Group(), mats: { jacket: { color: new THREE.Color(C.coat) }, cap: { color: new THREE.Color(C.cap) } }, tris: 0, eyes: [], compass: null, hipY: J.hip, chibi: true, burly: true };
   H.g.add(H.flip);
@@ -72,7 +188,7 @@ function captainBuild(cc) {
       if (B3.lengthSq() < 1e-14) continue;
       B3.normalize();
       const base = typeof col === 'function' ? col((t[0][0] + t[1][0] + t[2][0]) / 3, (Math.min(t[0][1], t[1][1], t[2][1]) + Math.max(t[0][1], t[1][1], t[2][1])) / 2, (t[0][2] + t[1][2] + t[2][2]) / 3) : cl(col),
-        j = o.jit === undefined ? 0.93 + 0.14 * rnd() : 1 + o.jit * (rnd() - 0.5);
+        j = o.jit === undefined ? 0.965 + 0.07 * rnd() : 1 + o.jit * (rnd() - 0.5);
       for (const i of [0, 2, 1]) {
         const q = t[i],
           n = o.nrm ? o.nrm(q) : [B3.x, B3.y, B3.z];
@@ -317,7 +433,7 @@ function captainBuild(cc) {
   {
     const R = [[0.805, 0.062, 0.056, 0.058], [0.818, 0.098, 0.088, 0.048], [0.868, 0.148, 0.126, 0.036], [0.908, 0.158, 0.13, 0.03], [0.944, 0.156, 0.121, 0.024]],
       T = loft(R, 12, { box: 0.14, wave: (a, i) => (i === 4 ? 0.03 * Math.pow(Math.abs(Math.sin(a)), 1.6) - 0.016 : i === 3 ? 0.012 * Math.abs(Math.sin(a)) : 0) });
-    tris(M, T, C.beard, H.head, { jit: 0.24 });
+    tris(M, T, C.beard, H.head, { jit: 0.12 });
   }
   // the moustache: two heavy wedges from under the nose
   each(k => {
@@ -363,7 +479,7 @@ function captainBuild(cc) {
         return A.map((v, m) => v + (B4[m] - v) * (q - k));
       };
     tris(M, loft(CB.slice(0, 4), N), C.capD, H.head);
-    tris(M, loft(CB.slice(3), N), C.cap, H.head, { jit: 0.24 });
+    tris(M, loft(CB.slice(3), N), C.cap, H.head, { jit: 0.12 });
     // the strap rises over the front, from button to button
     {
       const D3 = Math.PI / 180,
@@ -398,42 +514,6 @@ function captainBuild(cc) {
       put([[k * 0.02, 1.173], [k * 0.043, 1.163], [k * 0.041, 1.192]]);
     });
     tris(M, A, C.gold, H.head, { jit: 0.05 });
-  }
-  // ---- painted light: every facet is lit or shaded by the way it faces (from above, his right, a little in front),
-  // and the places that never see the light are darkened. It is in his colours, so it costs nothing to draw ----
-  {
-    const L = norm([-0.55, 0.72, 0.52]),
-      K = C.shade === undefined ? 1 : C.shade, // (0 = flat, 1 = as painted, more = harder)
-      warm = [1.03, 1.02, 0.96],
-      cool = [0.86, 0.93, 1.12],
-      p = M.p,
-      n = M.n,
-      c = M.c;
-    for (let i = 0; i < p.length; i += 3) {
-      const x = p[i],
-        y = p[i + 1],
-        z = -p[i + 2],
-        ax = Math.abs(x),
-        d = n[i] * L[0] + n[i + 1] * L[1] - n[i + 2] * L[2];
-      let f = d > 0 ? 0.74 + 0.68 * d : 0.74 + 0.5 * d;
-      if (n[i + 1] < -0.3) f *= 0.8; // undersides
-      // hollows
-      if (y > 0.96 && y < 1.075 && ax < 0.16 && z > -0.05) f *= 1 - 0.32 * sm(0.985, 1.05, y); // brow and temples, under the cap
-      if (y > 0.73 && y < 0.87 && ax < 0.1 && z < 0.12) f *= 0.62; // the neck, under the beard
-      if (y > 0.39 && y < 0.79 && z > 0.05 && ax < 0.13 && z < zc(x, y) - 0.008) f *= (1 - 0.5 * sm(0.02, 0.066, ax)) * (1 - 0.35 * sm(0.71, 0.775, y)); // the shirt, inside the coat
-      if (y > 0.23 && y < 0.44 && z < 0.16) if (ax < 0.18 && Math.hypot(x, z) < 0.2) f *= 1 - 0.5 * sm(0.24, 0.35, y); // legs, under the hem
-      if (y < 0.178 && y > 0.11) f *= 1 - 0.3 * sm(0.13, 0.175, y); // boots, under the rolled trousers
-      if (y > 0.56 && y < 0.745 && ax > 0.14 && ax < 0.2) f *= 1 - 0.3 * sm(0.56, 0.68, y) * (n[i] * x > 0 ? 1 : 0.3); // under the arms
-      if (y < 0.55 && y > 0.32) f *= 1 - 0.12 * sm(0.55, 0.34, y); // the skirts of the coat
-      if (y < 0.41 && ax > 0.175 && ax < 0.3 && y > 0.285 && Math.abs(z) < 0.07) f = 1 + (f - 1) * 0.5; // his hands move about: only half
-      f = 1 + (f - 1) * K;
-      const w = Math.max(0, Math.min(1, (f - 0.45) / 0.7)); // 0 deep shade, 1 full light
-      // (in the shade colours go greyer as well as darker: yellow turns to ochre, not to orange)
-      const g = (c[i] * 0.3 + c[i + 1] * 0.59 + c[i + 2] * 0.11) * 0.9,
-        k = 0.3 * (1 - w);
-      for (let q = 0; q < 3; q++) c[i + q] += (g - c[i + q]) * k;
-      for (let q = 0; q < 3; q++) c[i + q] = Math.min(1, c[i + q] * f * (cool[q] + (warm[q] - cool[q]) * w));
-    }
   }
   // ---- one mesh, one skeleton ----
   const meshOf = D => {
@@ -500,6 +580,7 @@ function captainBuild(cc) {
   H.pencil = piece(H.book, [0, 0.56, 0.31], [0.04, 0.575, 0.31], D => tris(D, loft([[0.575, 0.003, 0.003, 0.31, 0.04], [0.65, 0.006, 0.006, 0.31, 0.04]], 5), C.gold, null, { off: [0.04, 0.575, 0.31] }));
   H.pencil.rotation.z = -0.6;
   H.book.visible = false;
+  CAPT.H = H;
   H.p = { lookY: 0, lookX: 0, hunch: 0, write: 0, stars: 0, smile: 0, worry: 0, duck: 0, blinkT: 2, blink: 0, tiller: 1 };
   return H;
 }

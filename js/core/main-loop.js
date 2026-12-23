@@ -102,7 +102,10 @@ function frame(now) {
     time -= dt;
     seaT -= dt;
     DYN.skip = ((DYN.skip || 0) + 1) % 6;
-    if (!TEST.noRender && DYN.skip === 0) renderer.render(scene, camera);
+    if (!TEST.noRender && DYN.skip === 0) {
+      captainLight();
+      renderer.render(scene, camera);
+    }
     return;
   } // the world waits while you read the chart (and the sea behind it is only redrawn now and then)
   const held = edOpen && edTab !== 'sail' && edTab !== 'look' && edTab !== 'wx';
@@ -428,7 +431,10 @@ function frame(now) {
     'fill',
     B.grv > 0.5 ? '#fff3c4' : Math.abs(wrapA(B.h - WIND.wf)) < D.sail.nogo ? '#e2573f' : '#e7b667'
   );
-  if (!TEST.noRender) renderer.render(scene, camera);
+  if (!TEST.noRender) {
+    captainLight();
+    renderer.render(scene, camera);
+  }
 }
 if (!TESTING) requestAnimationFrame(frame);
 else TEST.now = last;
