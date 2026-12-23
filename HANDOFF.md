@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.196**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.197**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -50,7 +50,10 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.195)
+## What changed last (v2.19 – v2.197)
+- **v2.197:** one set of buoys at a time: no race start gate before or during the practice course, the regatta and other story
+  moments (`raceWaiting` in `play/races.js`, `lessonAhead` in `play/course.js`); the compass follows your own mark before a waiting
+  race; no mark buoy on top of a practice buoy.
 - **Sail trim:** hold the marker on the gold line and she "sings", about 20–50% faster (`boat/sweet-trim.js`).
 - **First 15 minutes:** story pages spread out, planned events, fishing from the first harbour (`play/opening.js`).
 - **Crossings:** a ship going home, and six keepsakes (`play/sea-company.js`).
@@ -80,6 +83,9 @@ graphics chip or the browser. So v2.195 went on there:
 - High starts at the sharpness this phone held last time (`openseas.sharp.high`), and may go down to 1.25
 - **DEV → Performance → Find the slow part**: switches the sea, sky, islands, boat, buttons, sharpness and sound off in turn and
   reports what each one wins. Reports now also show the graphics chip's own time, where the browser tells it.
+
+The A56 on v2.195 (2 minutes, sharpness 2 → 1.75 → 1.5): **57.8 fps, 6.5% missed**, 378 of the 453 missed frames with little game
+code in them. One bad patch of 10 s, cause unknown.
 
 If it still stutters, that report says where to look. Other ideas: DEV → Performance → Smooth edges off (try it), the boat's
 ~30 commands merged, garbage (about 80 KB per frame, most of it in `sailUpdate`), an even smaller stand-in for towns.

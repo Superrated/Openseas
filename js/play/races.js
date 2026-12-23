@@ -259,10 +259,17 @@ function startRace() {
   setTimeout(() => ping(880), 180);
 }
 const _w3 = {};
+// a start gate you could sail to now (it is put away during the practice course, the regatta and the other story moments)
+const raceWaiting = () => RACE.state === 'ready' && RACE.g.visible;
 function raceUpdate(dt) {
   if (!D.sail.races) {
     if (RACE.state !== 'none') clearCourse();
     return;
+  }
+  // one set of buoys at a time: no start gate while a lesson or a guardian has buoys of its own out
+  if (RACE.state === 'ready' || RACE.state === 'none') {
+    RACE.g.visible = !(storyMoment() || lessonAhead());
+    if (!RACE.g.visible) return;
   }
   if (RACE.state === 'none' || RACE.state === 'done') {
     RACE.cool -= dt;

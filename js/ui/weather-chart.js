@@ -223,7 +223,7 @@ function drawChart() {
       c.stroke();
     }
   }
-  RACE.gates.forEach((g, k) => {
+  if (RACE.g.visible) RACE.gates.forEach((g, k) => {
     const [ax, ay] = P(g.x - g.px * g.W, g.z - g.pz * g.W),
       [bx, by] = P(g.x + g.px * g.W, g.z + g.pz * g.W),
       on = k === RACE.i && RACE.state !== 'done';

@@ -415,7 +415,7 @@ function frame(now) {
       (B.speed * 1.25).toFixed(1) +
       '</b> kn' +
       (t2 ? '<br>' + t2 : '') +
-      (RACE.state === 'ready' && !(typeof storyMoment === 'function' && storyMoment()) && Math.hypot(RACE.gates[0].x - B.x, RACE.gates[0].z - B.z) < 120
+      (raceWaiting() && Math.hypot(RACE.gates[0].x - B.x, RACE.gates[0].z - B.z) < 120
         ? '<br>start gate ' + Math.round(Math.hypot(RACE.gates[0].x - B.x, RACE.gates[0].z - B.z)) + ' m'
         : RACE.state === 'on'
           ? '<br>gate ' +
@@ -455,7 +455,8 @@ function frame(now) {
     gm2.setAttribute('stroke-width', w);
   }
   {
-    const tg = RACE.state === 'ready' || RACE.state === 'on' ? RACE.gates[RACE.i] : ENC.tgt || markTgt();
+    // (your own mark, or the practice buoy, goes before a race that only waits)
+    const tg = RACE.state === 'on' ? RACE.gates[RACE.i] : ENC.tgt || markTgt() || (raceWaiting() ? RACE.gates[0] : null);
     if (tg) {
       tgtG.style.display = '';
       tgtG.setAttribute(

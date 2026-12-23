@@ -12,6 +12,9 @@
 saveDefaults({ course: 0 });
 const CRS = { on: false, g: new THREE.Group(), b: [], i: 0, wf: 0, t: 0, fb: {} };
 scene.add(CRS.g);
+// a new sailor who has yet to do the practice course (not one who skipped the guide or switched the hints off)
+const lessonAhead = () =>
+  LOG.course === 0 && SET.hints !== false && LOG.ob <= OB_STEPS.findIndex(s => s.id === 'course');
 const crsAt = (x, z, h, d) => ({ x: x - Math.sin(h) * d, z: z - Math.cos(h) * d });
 const crsWater = (a, b) => {
   for (let k = 0; k <= 10; k++) {
@@ -23,13 +26,12 @@ const crsWater = (a, b) => {
 };
 function crsBuoy(n) {
   const g = new THREE.Group();
-  g.add(
-    seaMesh(G => {
-      G.frustum(0, -0.4, 0, 1.0, 0.8, 1.6, 8, hex('#d8432a'));
-      G.frustum(0, 1.2, 0, 0.8, 0.55, 1.2, 8, hex('#f2ede2'));
-      G.frustum(0, 2.4, 0, 0.55, 0.15, 1.1, 8, hex('#d8432a'));
-    })
-  );
+  const body = seaMesh(G => {
+    G.frustum(0, -0.4, 0, 1.0, 0.8, 1.6, 8, hex('#d8432a'));
+    G.frustum(0, 1.2, 0, 0.8, 0.55, 1.2, 8, hex('#f2ede2'));
+    G.frustum(0, 2.4, 0, 0.55, 0.15, 1.1, 8, hex('#d8432a'));
+  });
+  g.add(body);
   const glow = gdGlow(0xffd68a, 7);
   glow.position.y = 3.6;
   g.add(glow);
@@ -39,7 +41,7 @@ function crsBuoy(n) {
   );
   ring.rotation.x = -Math.PI / 2;
   g.add(ring);
-  g.userData = { glow, ring, n };
+  g.userData = { body, glow, ring, n };
   CRS.g.add(g);
   return g;
 }
@@ -159,6 +161,10 @@ SEA_TICKS.push(dt => {
       cur = CRS.b[CRS.i] === P;
     P.m.position.set(P.x, seaY(P.x, P.z) - 0.3, P.z);
     P.m.rotation.z = 0.06 * Math.sin(time * 1.3 + P.x);
+    // (the one you are heading for stands taller from far off)
+    const tall = cur ? flagTall(Math.hypot(P.x - B.x, P.z - B.z)) : 1;
+    U.body.scale.setScalar(tall);
+    U.glow.position.y = 3.6 * tall;
     U.glow.visible = cur;
     U.ring.visible = cur;
     U.ring.material.opacity = 0.3 + 0.25 * Math.sin(time * 3);

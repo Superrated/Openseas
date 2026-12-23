@@ -63,7 +63,8 @@ function markTick(dt) {
   const px = B.x,
     pz = B.z,
     d = Math.hypot(M.x - px, M.z - pz);
-  WMK.g.visible = !(typeof CUT !== 'undefined' && CUT.on); // (never in a cut scene)
+  // (never in a cut scene, and not on top of a practice buoy: that one is a buoy already)
+  WMK.g.visible = !(typeof CUT !== 'undefined' && CUT.on) && !(M.name || '').startsWith('Practice buoy');
   WMK.g.position.set(M.x, seaY(M.x, M.z), M.z);
   const rr = 1 + 0.25 * Math.sin(time * 3);
   WMK.g.userData.ring.scale.set(rr, 1, rr);
