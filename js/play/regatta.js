@@ -284,7 +284,7 @@ function regIntro() {
   const V = REG.v,
     M = V.M;
   cutPlay([
-    { cut: 'fade', lens: [20, 14], shake: 0.2, hush: 0.5, min: 4, from: cutBoat(1, 4, 1.4), look: () => { const p = M.m.position; return [p.x, p.y + 3, p.z]; }, lines: ['She is already there.'], on: () => cineSfx('sub', 0.3) },
+    { cut: 'fade', lens: [20, 14], shake: 0.2, hush: 0.5, min: 4, from: cutBoat(3, 9, 1.4), look: () => { const p = M.m.position; return [p.x, p.y + 3, p.z]; }, lines: ['She is already there.'], on: () => cineSfx('sub', 0.3) },
     { lens: [62, 52], shake: 0.4, hush: 0.4, slow: 0.6, min: 3.6, roll: [0.05, 0.13], from: cutOn(M.m, 3, 0.6, -7.5), to: cutOn(M.m, 2.4, 0.8, -6), look: cutOn(M.m, 0, 3, 1), lines: [''], on: () => cineSfx('braam', 0.35) },
     { lens: [30, 20], shake: 0.14, hush: 0.8, min: 4, from: cutFace(M.fig, { d: 2.9, a: 0.4, h: -0.2 }), look: cutEyes(M.fig, -0.04), lines: ['Admiral Vane has never lost this race.'], at: [[0.45, () => castLook(M.fig, { x: B.x, y: B.y + 1, z: B.z })]] }
   ]);

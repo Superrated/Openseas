@@ -506,7 +506,7 @@ function emberReveal() {
       },
       {
         grade: 'dark', lens: [38, 84], shake: 0.7, slow: 0.7, hush: 0.6, min: 7.5, roll: [0, 1.1], ease: false,
-        from: cutOrbit(B.x, B.z, 16, 4, B.h, B.h + 1.6), to: cutOrbit(B.x, B.z, 30, 46, B.h, B.h + 4.4), look: () => cutAt(B.x, B.z, 0),
+        from: cutOrbit(B.x, B.z, 7, 9, B.h, B.h + 1.6), to: cutOrbit(B.x, B.z, 9, 58, B.h, B.h + 4.4), look: () => cutAt(B.x, B.z, 0),
         lines: ['Then the sea turns under you. Not a wave. The whole sea, turning, like a sleeper rolling over. And it pulls you down.'],
         on: () => { cineSfx('groan', 0.7); cineSfx('riser', 0.4, 1.5); }, at: [[0.85, () => { cineSfx('sub', 0.8); cutFade('#020305', 0, 0.8).style.opacity = 1; }]]
       }

@@ -156,7 +156,7 @@ function iceFree() {
     [
       {
         // low at the ice, before it goes
-        cut: 'fade', grade: 'cold', lens: [30, 24], shake: 0.5, slow: 0.6, hush: 0.9, min: 5, roll: [0, 0.07],
+        cut: 'fade', grade: 'cold', lens: [44, 34], shake: 0.5, slow: 0.6, hush: 0.9, min: 5, roll: [0, 0.07],
         from: cutOrbit(B.x, B.z, 17, 1.6, a0 - 0.5, a0 - 0.2), look: () => [B.x, B.y + 2.4, B.z],
         lines: ['', 'The ice lets go of her all at once, with a sound like a held breath let out.'],
         on: () => { cineSfx('groan', 0.6); cineSfx('riser', 0.2); },

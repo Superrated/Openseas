@@ -48,14 +48,62 @@ function cutHead(a) {
   f.t = time;
   return f.p;
 }
-const cutFace = (a, o) => {
-  const f = () => {
-    // (in the tilt of the boat they are in, so her side never comes between)
-    const p = cutHead(a);
-    cutActor(a).g.getWorldQuaternion(_cq);
-    _cv.set(-Math.sin(o.a || 0) * o.d, o.h || 0, -Math.cos(o.a || 0) * o.d).applyQuaternion(_cq);
-    return [p[0] + _cv.x, p[1] + _cv.y, p[2] + _cv.z];
+const _cr = new THREE.Raycaster();
+// is there wood or cloth between this face and that place? (what is left out of a close-up does not count)
+function cutClear(a, p, q) {
+  const H = cutActor(a),
+    L = [],
+    skip = [H.g, B.rig, B.jib, B.mastM, B.hero && B.hero.g, ...(B.ropes || [])];
+  let root = H.g;
+  while (root.parent && root.parent !== scene) root = root.parent;
+  const walk = o => {
+    if (!o.visible || skip.includes(o)) return;
+    if (o.isMesh && !o.isSkinnedMesh) L.push(o);
+    o.children.forEach(walk);
   };
+  walk(root);
+  const P = new THREE.Vector3(...p),
+    D = new THREE.Vector3(...q).sub(P),
+    d = D.length();
+  D.normalize();
+  _cr.near = 0.32; // (past his own cap and coat)
+  _cr.far = d + 0.5;
+  _cr.set(P, D);
+  if (_cr.intersectObjects(L, false).length) return false;
+  // and the other way, for walls that only have one side
+  _cr.near = 0;
+  _cr.far = d - 0.2;
+  _cr.set(P.addScaledVector(D, d), D.clone().negate());
+  return !_cr.intersectObjects(L, false).length;
+}
+const cutFace = (a, o) => {
+  let A = o.a || 0,
+    h = o.h || 0,
+    seen = -9;
+  const at = (A, h) => {
+      // (in the tilt of the boat they are in)
+      const p = cutHead(a);
+      cutActor(a).g.getWorldQuaternion(_cq);
+      _cv.set(-Math.sin(A) * o.d, h, -Math.cos(A) * o.d).applyQuaternion(_cq);
+      return [p[0] + _cv.x, p[1] + _cv.y, p[2] + _cv.z];
+    },
+    f = () => {
+      // as the shot opens it looks for a place with a clear view of the face, starting from the one that was asked for
+      if (time - seen > 0.6) {
+        A = o.a || 0;
+        h = o.h || 0;
+        const p = cutHead(a),
+          a0 = A;
+        for (const [k, u] of [[1, 0], [-1, 0], [0.4, 0], [-0.4, 0], [1, 0.25], [-1, 0.25], [0.3, 0.3], [1.6, 0.3], [-1.6, 0.3], [0, 0.5], [1, 0.6], [-1, 0.6]])
+          if (cutClear(a, p, at(a0 * k, (o.h || 0) + u))) {
+            A = a0 * k;
+            h = (o.h || 0) + u;
+            break;
+          }
+      }
+      seen = time;
+      return at(A, h);
+    };
   f.who = a;
   return f;
 };
