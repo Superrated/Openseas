@@ -114,7 +114,7 @@ function heroBoatTick(dt) {
   H.head.rotation.y = P.lookY * 0.75;
   H.neck.rotation.y = P.lookY * 0.25;
   H.head.rotation.x = -P.lookX;
-  H.torso.rotation.x = -0.25 * P.hunch - 0.3 * P.write + 0.35 * P.stars;
+  H.torso.rotation.x = -0.25 * P.hunch - 0.3 * P.write + 0.35 * P.stars - 0.95 * P.duck; // (duck: spray, or the boom coming over)
   H.torso.rotation.y = P.lookY * 0.15;
   H.body.position.y = -0.05 * P.hunch;
   H.capTip.rotation.z = 0.35 + 0.15 * Math.sin(HB.t * 1.3) * WIND.ws;

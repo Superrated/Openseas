@@ -260,8 +260,8 @@ SEA_TICKS.push(dt => {
       wind = Math.min(1, WIND.ws * 1.6);
     for (const m of LOOK_TT) {
       const U = m.userData;
-      m.position.set((B.belly || 0) * 0.85 + U.s * 0.07, U.y - 2.4 * (B.reefK || 0) * (U.y > 3 ? 0.5 : 0), U.z);
-      m.visible = !(B.reefK > 0.5 && U.y > 3);
+      B.main.userData.S.at(U.y > 3 ? 0.5 : 0.28, U.y > 3 ? 0.36 : 0.44, m.position);
+      m.position.x += U.s * 0.04;
       U.ph += dt * (good ? 9 : 14);
       const fl = good ? 0.12 : 0.75;
       m.rotation.set((good ? 0.05 : 0.9 - 0.5 * wind) + fl * 0.6 * Math.sin(U.ph * 1.3), fl * Math.sin(U.ph) * U.s, 0);

@@ -399,7 +399,7 @@ const BLIGHT = {
   mat(sail) {
     const id = sail ? 'sail' : 'wood';
     if (!sail && this.mats[id]) return this.mats[id];
-    const m = new THREE.MeshToonMaterial({ vertexColors: !sail, side: THREE.DoubleSide });
+    const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
     m.userData.noPoly = true;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, CAPT.u);

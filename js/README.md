@@ -38,6 +38,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `boat/boat.js`, `boat/boat-model.js` | sail shapes; the boat |
 | `boat/captain.js` | **the main character**: the blocky captain with the yellow coat and the anchor cap, rigged (made after a reference picture); `CAPT` is his own light: a live shader with real shadows on himself |
 | `boat/boat-build.js` | **the boat itself**, built from chunky facets in the captain's style, and `BLIGHT`: the live light and real shadows for boat, sail, captain and sea |
+| `boat/sail-cloth.js` | **the sails**: real cloth pushed by the wind (belly, gusts, flogging, tacks, reefing), the boom's swing and the sheets; numbers to play with in `CLOTH` |
 | `people/cast.js` | **everybody else in the story**, in the captain's style: Pip (as a child, made of the sea, grown up), her mother, Admiral Vane, the Lantern Witch, the seven harbourmasters and the mapmaker; what they wear, what they do (`castAct`), their habits |
 | `boat/hero.js` | the older lanky sailor, still used for the rival racers; `heroSit`, the seat pose |
 | `weather/*` | wind, gusts, weather systems, rain, lightning, the waterspout |

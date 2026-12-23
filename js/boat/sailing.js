@@ -169,13 +169,11 @@ function sailUpdate(dt, held) {
   }
   B.boom +=
     (B.side * Math.min(0.14 + 1.2 * B.sheet, Math.max(0.14, ar - 0.02)) - B.boom) * Math.min(1, dt * 5);
-  B.rig.rotation.y = B.boom;
   // the sails: slack and flapping with no wind in them (head to wind, at anchor, becalmed); the moment they catch, they snap taut and hold a clean curve
   const down = B.anchor ? 1 : 0,
     calm = smooth(0.2, 0.06, WIND.ws),
     luff = Math.max(B.anchor ? 0.55 : smooth(NG + 0.06, NG - 0.1, ar), calm * 0.7, B.luffT),
-    fill = (1 - 0.9 * luff) * (1 - 0.6 * down),
-    fl = 0.9 * luff + 0.45 * smooth(0.3, 1, B.over);
+    fill = (1 - 0.9 * luff) * (1 - 0.6 * down);
   if (fill > 0.8 && B.fillP <= 0.8 && !B.anchor) {
     B.pop = 1;
     if (B.speed > 0.5) thud(0.14);
@@ -185,30 +183,7 @@ function sailUpdate(dt, held) {
   B.belly +=
     (B.side * 0.62 * fill * (1 + 0.2 * B.grv + 0.3 * B.pop) - B.belly) *
     Math.min(1, dt * (fill > 0.5 ? 10 : 4));
-  const SC = SAILC;
-  SC.mh[1] = 6.3 - 2.4 * B.reefK;
-  sailSet(
-    B.main.geometry,
-    7,
-    SC.mt,
-    SC.mh,
-    SC.mc,
-    B.belly * (1 + 0.35 * B.gB),
-    fl,
-    time
-  );
-  sailSet(
-    B.jib.geometry,
-    5,
-    SC.jt,
-    SC.jh,
-    SC.jc,
-    B.belly * 0.8,
-    fl * 0.8,
-    time + 1
-  );
-  B.main.userData.tape();
-  B.jib.userData.tape();
+  sailsMove(dt, fill, luff, smooth(0.3, 1, B.over)); // boat/sail-cloth.js
   // the groove: a full sail at a good angle. The sail brightens and she heels
   const good = !B.anchor && (locked || perfect || (pol(ar) > 0.93 && B.speed > 2.5 && Math.abs(te) < 0.12));
   B.grv += ((good ? 1 : 0) - B.grv) * Math.min(1, dt * (good ? 1.4 : 2.5));

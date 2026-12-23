@@ -183,71 +183,7 @@ scene.add(boat);
   B.rig.position.set(0, 0.3, -0.5);
   boat.add(B.rig);
   B.rig.add(W.boom);
-  B.sailMat = BLIGHT.mat(true);
-  B.accMat = BLIGHT.mat(true);
-  B.accMat.color.set(0xc2452f);
   B.sailBase = new THREE.Color(0xf6eedb);
-  B.main = new THREE.Mesh(sailGeo(7), [B.sailMat, B.accMat]);
-  B.main.frustumCulled = false;
-  B.rig.add(B.main);
-  B.jib = new THREE.Mesh(sailGeo(5), [B.sailMat, B.sailMat]);
-  B.jib.frustumCulled = false;
-  B.jib.position.set(0, 0.3, -0.5);
-  boat.add(B.jib);
-  // sewn seams (they share the sail's own points) and dark tapes along luff, leech and foot (rebuilt as the sail moves)
-  const dress = (sail, n, rowsI) => {
-    const N = n + 1,
-      idx = [];
-    for (const i of rowsI) for (let j = 0; j < n - i * 0; j++) idx.push(i * N + j, i * N + j + 1);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', sail.geometry.attributes.position);
-    g.setIndex(idx);
-    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x9c8a6c }));
-    l.frustumCulled = false;
-    sail.add(l);
-    const tg = new THREE.BufferGeometry();
-    tg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3 * 36), 3));
-    const tm = new THREE.Mesh(
-      tg,
-      BLIGHT.mat(true)
-    );
-    tm.material.color.set(0x6b4830); // (leather, like the captain's straps)
-    tm.frustumCulled = false;
-    sail.add(tm);
-    // (no new arrays: it reads the sail's own points and writes the tape strips straight into their buffer)
-    sail.userData.tape = () => {
-      const P = sail.geometry.attributes.position.array,
-        T = tg.attributes.position.array;
-      let q = 0,
-        off = 0; // (one strip on each side of the cloth)
-      const put = (k, k2, w) => {
-        // the point at sail index k, pulled toward index k2 by w (w = 0: exactly k)
-        T[q++] = P[k] + (P[k2] - P[k]) * w + off;
-        T[q++] = P[k + 1] + (P[k2 + 1] - P[k + 1]) * w;
-        T[q++] = P[k + 2] + (P[k2 + 2] - P[k + 2]) * w;
-      };
-      const I = (i, j) => (i * N + j) * 3;
-      // a strip along the edge a-b, its width taken toward ai-bi: triangles a,b,c and b,d,c
-      const seg = (a, b2, ai, bi, w) => {
-        put(a, a, 0);
-        put(b2, b2, 0);
-        put(a, ai, w);
-        put(b2, b2, 0);
-        put(b2, bi, w);
-        put(a, ai, w);
-      };
-      for (off of [-0.022, 0.022]) {
-        for (let i = 0; i < n; i++) {
-          seg(I(i, 0), I(i + 1, 0), I(i, 1), I(i + 1, 1), 0.3);
-          seg(I(i, n), I(i + 1, n), I(i, n - 1), I(i + 1, n - 1), 0.3);
-        }
-        for (let j = 0; j < n; j++) seg(I(0, j), I(0, j + 1), I(1, j), I(1, j + 1), 0.16);
-      }
-      tg.attributes.position.needsUpdate = true;
-    };
-  };
-  dress(B.main, 7, [2, 4]);
-  dress(B.jib, 5, [2]);
   const pg = new THREE.BufferGeometry();
   pg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.2, 0, 0, -0.2, 0, 0, 0, 1.15], 3));
   B.pen = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: 0xc8432f, side: THREE.DoubleSide }));
@@ -266,7 +202,8 @@ scene.add(boat);
   B.till = W.till;
   B.till.position.set(...W.till0);
   boat.add(B.till);
-  BLIGHT.add(W.body, W.mast, W.boom, W.till, W.oars, ...W.row, B.main, B.jib, B.pen);
+  BLIGHT.add(W.body, W.mast, W.boom, W.till, W.oars, ...W.row, B.pen);
+  sailsBuild(); // boat/sail-cloth.js
   boat.scale.setScalar(1.15);
 }
 // the groove shown on the water: a dashed line ahead for the best upwind heading on each tack
