@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.197**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.198**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -50,10 +50,10 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.197)
+## What changed last (v2.19 – v2.198)
 - **v2.197:** one set of buoys at a time: no race start gate before or during the practice course, the regatta and other story
   moments (`raceWaiting` in `play/races.js`, `lessonAhead` in `play/course.js`); the compass follows your own mark before a waiting
-  race; no mark buoy on top of a practice buoy.
+  race; no mark buoy on top of a practice buoy. v2.198: the lesson text no longer shows twice.
 - **Sail trim:** hold the marker on the gold line and she "sings", about 20–50% faster (`boat/sweet-trim.js`).
 - **First 15 minutes:** story pages spread out, planned events, fishing from the first harbour (`play/opening.js`).
 - **Crossings:** a ship going home, and six keepsakes (`play/sea-company.js`).

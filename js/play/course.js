@@ -156,6 +156,11 @@ function courseEnd(done) {
 SEA_TICKS.push(dt => {
   if (!CRS.on) return;
   CRS.t += dt;
+  // (the guide's own card shows the lesson: never the small strip on top of it as well)
+  if (_crsTipT && $('obCard') && $('obCard').classList.contains('on')) {
+    crsTip('');
+    _crsTipT = 0;
+  }
   for (const P of CRS.b) {
     const U = P.m.userData,
       cur = CRS.b[CRS.i] === P;
