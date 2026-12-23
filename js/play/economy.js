@@ -50,7 +50,7 @@ function mktNote(e, g, what) {
   }
 }
 const mktSellK = (e, g) => Math.max(0.45, 1 - MKT.sellDrop * mktGet(e, g).s);
-const mktBuyK = (e, g) => Math.min(1.6, 1 + MKT.buyRise * mktGet(e, g).b);
+const mktBuyK = (e, g) => Math.min(1.6, 1 + MKT.buyRise * mktGet(e, g).b) * (typeof newsK === 'function' ? newsK(e, g) : 1); // (bad harvests and wars: play/world-news.js)
 
 // ---------- 2. fresh, salted, smoked ----------
 // LOG.fresh keeps, for each kind of fish in the hold, the day each one was caught (oldest first)

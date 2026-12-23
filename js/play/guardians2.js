@@ -493,7 +493,7 @@ function emberReveal() {
         // her hand
         grade: 'mono', lens: [30, 15], shake: 0.5, slow: 0.5, storm: 1, hush: 1, min: 5, tick: night, roll: [0.02, -0.14],
         from: cutFace(mp, { d: 2.6, a: 0.05, h: 0.5 }), look: cutEyes(mp, -0.12),
-        lines: ['Her small hand, and then not her hand.'], on: () => { castAct(mp, 'reach'); cineSfx('breath', 0.5); cineSfx('heart', 0.6, 1); },
+        lines: ['Her small hand, and then not her hand.', 'You went in after her. You never came up. And every morning since, the sea has put you back on the quay.'], on: () => { castAct(mp, 'reach'); cineSfx('breath', 0.5); cineSfx('heart', 0.6, 1); },
         at: [[0.72, () => { cutFade('#f4f4f0', 0, 0.25).style.opacity = 1; cineSfx('sub', 0.7); }]]
       },
       {
@@ -504,7 +504,7 @@ function emberReveal() {
       {
         grade: 'dark', lens: [38, 84], shake: 0.7, slow: 0.7, hush: 0.6, min: 7.5, roll: [0, 1.1], ease: false,
         from: cutOrbit(B.x, B.z, 7, 9, B.h, B.h + 1.6), to: cutOrbit(B.x, B.z, 9, 58, B.h, B.h + 4.4), look: () => cutAt(B.x, B.z, 0),
-        lines: ['Then the sea turns under you. Not a wave. The whole sea, turning, like a sleeper rolling over. And it pulls you down.'],
+        lines: ['Then the sea turns under you. Not a wave. The whole sea. It takes hold of you the way you lift a child who has fallen asleep at the table, and carries you back.'],
         on: () => { cineSfx('groan', 0.7); cineSfx('riser', 0.4, 1.5); }, at: [[0.85, () => { cineSfx('sub', 0.8); cutFade('#020305', 0, 0.8).style.opacity = 1; }]]
       }
     ],
@@ -768,7 +768,7 @@ function dreamWin() {
     () => {
       gdWash(null, 0);
       DRM.g.clear();
-      gdWin('sleep', 'The dream lets go of you, gently. The wind comes back, and it smells of morning.', '');
+      gdWin('sleep', 'The dream lets go of you, gently. The wind comes back. There are small wet footprints on your deck, all round the tiller. Somebody has turned it towards home.', '');
     }
   );
 }

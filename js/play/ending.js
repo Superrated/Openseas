@@ -227,6 +227,7 @@ function chaseBegin() {
   END.will = 10;
   END.wcd = 0;
   END.gun = 8;
+  LOG.story.vane.frost = 1; // (the Story tab)
   vaneBehind(380);
   if (typeof markSet === 'function') markSet(m.x, m.z, 'The Maelstrom');
   evBegin('chase', 'Admiral Vane', 'Outrun her to the Maelstrom. She’s faster on open water: use every shift of wind.', 'danger');
@@ -572,7 +573,7 @@ function maelTick(dt) {
           // his face, when he hears it
           lens: [30, 19], shake: 0.12, hush: 1, slow: 0.6, min: 7,
           from: cutFace(hero, { d: 2.7, a: -0.55, h: -0.3 }), look: cutEyes(hero, -0.04),
-          lines: ['Then the sea speaks to you, for the first time in a hundred voyages.', '“You came back again, Papa.”'],
+          lines: ['Then the sea speaks to you, for the first time in a hundred voyages.', '“You came back again, Papa. I put everything in the way that I could think of.”'],
           on: () => cineSfx('heart', 0.3, 0.6), at: [[0.55, () => cineSfx('heart', 0.4)], [0.78, () => cineSfx('heart', 0.4)]]
         },
         {
@@ -610,7 +611,7 @@ function maelTick(dt) {
           // and closer, and closer
           grade: 'dark', lens: [44, 14], shake: 0.3, hush: 1, slow: 0.5, min: 6.5, roll: [0, 0.12],
           from: () => { const l = Math.hypot(P.x - M.x, P.z - M.z); return cutAt(P.x - ((P.x - M.x) / l) * 2, P.z - ((P.z - M.z) / l) * 2, 2.6); }, look: () => cutAt(M.x, M.z, 0), ease: false,
-          lines: ['And then at you. And you understand what the Crown is for.'],
+          lines: ['And then at you. The Crown is down there. You came all this way to take it. And now you understand what it is for.'],
           on: () => { cineSfx('riser', 0.3); cineSfx('heart', 0.5, 1); cineSfx('heart', 0.55, 2.4); cineSfx('heart', 0.6, 3.5); cineSfx('heart', 0.6, 4.3); dim(1)(); castAct(pip, 'idle'); }
         }
       ],
@@ -712,7 +713,7 @@ function windBegin() {
       {
         grade: 'gold', lens: [30, 22], shake: 0.12, sail: true, hush: 0.4, min: 5,
         from: cutFace(END.pip, { d: 2.8, a: 0.4, h: -0.12 }), look: cutEyes(END.pip, -0.06),
-        lines: ['One of them is very young.'], on: () => castLook(END.pip, null)
+        lines: ['One of them was eight years old a moment ago. The sea is giving back the years it kept, all twenty of them, at once.'], on: () => castLook(END.pip, null)
       }
     ],
     () => say('', 'You are the wind now. Fill her sails. Bring them home.')
@@ -759,13 +760,13 @@ function credits() {
       },
       {
         grade: 'gold', lens: [28, 21], shake: 0.1, sail: true, hush: 0.7, min: 5,
-        from: cutFace(END.vaneFig, { d: 3, a: -0.4, h: -0.2 }), look: cutEyes(END.vaneFig, -0.05), lines: ['That was my father.'],
+        from: cutFace(END.vaneFig, { d: 3, a: -0.4, h: -0.2 }), look: cutEyes(END.vaneFig, -0.05), lines: ['Admiral Vane has her face turned up into the wind. She has not done that for twenty years.'],
         on: () => castLook(END.vaneFig, null)
       },
       {
         grade: 'gold', lens: [32, 17], shake: 0.1, sail: true, hush: 0.8, slow: 0.7,
         from: cutFace(END.pip, { d: 3, a: 0.35, h: -0.14 }), look: cutEyes(END.pip, -0.05),
-        lines: ['I am Pip. I was eight when the sea took me, and I was the sea for twenty years, and he sailed to me a hundred times before he was ready.']
+        lines: ['That was my father.', 'I am Pip. I was eight when the sea took me, and I was the sea for twenty years, and he sailed to me a hundred times before he was ready.']
       },
       {
         // the sail, filling

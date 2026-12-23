@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.205**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.206**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -54,11 +54,18 @@ Look at the lot with `node tests/assets.js` before and after.
 
 **Story, very short**
 You are the captain of the *Wren*, on yet another loop of the same voyage, and don't remember it. Your daughter Pip was
-lost overboard, became the sea, and keeps sending you back to protect you. Admiral Vane is her mother. The Ember Arch
+lost overboard (he went in after her), became the sea, and keeps sending you back to protect you. Admiral Vane is her mother. The Ember Arch
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.205)
+## What changed last (v2.19 – v2.206)
+- **v2.206, the story's holes closed, and a world with news.** *The Crown* is named from the first quay (Bertel), and is what you sail for: "whoever wears it, the sea does as he says";
+  the ending turns that round. Guardians now hint that a child asked them to turn you back; the Arch says you went in after her and the sea puts you back on the quay every
+  morning; Pip grows up in one line on the way home; "That was my father" is over Pip's face. "Ask the harbourmaster" tells the next story line. The Story tab opens with "Where you are bound" (`storyBound`).
+  *News* (`play/world-news.js`, words in `data/lines.txt` under NEWS): one story per sea (bad harvest and a feud in the Kingdoms, a quarrel over a wind, a fever, false lights, a smiths' strike,
+  a man with a bell, an icebound grain ship) and a war that comes closer with every sea. They move by themselves, change prices (`newsK`), what people say, the notice board in every inhabited harbour, and who you meet
+  (`SEV_KINDS.leaving, hatch, wedding, halcyon`; warships through `trfSpawn`). Each can end well (bring what is asked) or badly. **After the reset they start over**: you can help before it is
+  asked, and warn the *Halcyon*, whose loss started the war. Test: `tests/news.js`. The second island called Lull is now Slumber (visits are kept by name).
 - **v2.205, islands from afar are the real islands.** Until now anything beyond 380 m (phone) was a different, procedural island that swapped for the real one
   as you came near. `js/islands/far-baked.js` now holds all 52, simplified to what shows from the sea (1,500 triangles, harbours 3,000; one mesh plus the lit windows), made by
   `tools/far-bake` (README there). **Run it again after any change to `lab-islands.js` or the chart's islands.** `farBuild` in `far-islands.js` loads them; an island whose

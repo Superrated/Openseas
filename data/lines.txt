@@ -293,25 +293,25 @@ Supper.
 #  {hull} = your hull %, {n} = how many islands the mapmaker still wants.
 # ---------------------------------------------------------------------
 [harbour.story.king]
-Sign the book, then. Every boat that ties up goes in the book. (He turns it round, and frowns.) Somebody's put a line in for today already. My eyes, I expect. You look tired, lad.
-(He knocks his pipe out on the rail.) Twenty years back a boat called the Wren tied up where you are now. Fastest thing on the water. Her captain wanted the middle of the Wide Water, and he never could sit still.
+Sign the book, then. (He turns it round, and frowns.) Somebody's put a line in for today already. My eyes, I expect. Another one for the Crown, are you? They all are. It lies in the middle of the Wide Water, under the turning sea, and whoever wears it, the sea does as he says. So they tell me. You look tired, lad.
+(He knocks his pipe out on the rail.) Twenty years back a boat called the Wren tied up where you are now. Fastest thing on the water. Her captain wanted the Crown more than any of them, and he never could sit still. The pages the mapmaker sells you, they're copied from his.
 He had a little girl aboard. Sang from sunup to sundown, same little tune. You don't forget a voice like that. Anyway.
-The mapmaker sells you pages the Wren's captain drew. He only copies them. Kind old soul. Don't let him talk you into tea, you'll be there till dark.
+I had a man in here once who'd nearly reached the Crown. I asked him what stopped him. He said: everything. As if somebody kept turning him round, he said, quite gently, by the shoulders.
 
 [harbour.story.witch]
 The Wren came through on a night with no wind. The girl leaned over the side and sang to the wisps, and they followed her like ducklings. (The cat on the counter watches you, unblinking.)
-The Lantern Witch keeps the lights out on the reefs. She doesn't hurt folk. She tests them. Two trails, one true. Hers is the one that sings.
-Funny. Puss never lets a stranger near. She's sat on your feet since you walked in.
+The Lantern Witch keeps the lights out on the reefs. She doesn't hurt folk. She turns them back. She was asked to, they say, by somebody small. Two trails, one true. Hers is the one that sings.
+You're after the Crown. Old Mag says folk have got it the wrong way round. “It doesn't give you the sea,” she says. She won't say what it does do. (The cat, who never lets a stranger near, has been sitting on your feet since you walked in.)
 
 [harbour.story.drown]
 A diver brought up a ship's log from the spires. The Wren's. Want to see? (She squints from the page to you and back.) Funny. You cross your sevens, too.
 The Bell-Ringer tolls and the tide comes up. Nobody's ever seen him, only the rope. Ring his four bells before the water's over the arches, and he'll let you by.
-The girl rang one of those bells, the Wren's year. Rang it with her whole arm and laughed. Folk here still say the tide came in kinder after.
+This was a king's city once. He sent nine ships for the Crown, and then the sea came up the high street to see who was asking. The Wren's girl rang one of those bells, her year. Rang it with her whole arm and laughed. The tide's been kinder since.
 
 [harbour.story.murk]
-The Wren went out to the Reach that winter. Three aboard. One boat came back, with one woman on it. She hasn't spoken of it since.
+The Wren went out to the Reach that winter. Three aboard. Her longboat came back, with one woman in it. The girl was lost, and the man went in after her, and that's the last anyone saw of either. She hasn't spoken of it since.
 There's a black ship in the fog that hunts anything with sails. Faster than you downwind. Not upwind, mind. And it doesn't know the shallows like we do. (He taps his stick on the chart, twice, where the rocks are.)
-Folk say the black ship has a name under all that paint. Nobody's been close enough to read it and come back.
+Folk say the black ship has a name under all that paint. And here's a thing. Everyone it ever caught woke up on our own quay, dry, with a blanket on. What sort of ghost brings you home?
 
 [harbour.story.ember]
 Someone carved a name on the Arch. Long ago. Or yesterday. The stone can't decide.
@@ -339,7 +339,7 @@ That little girl's song. I keep hearing it in the gulls. You'd think I'd be sick
 
 [harbour.after.witch]
 (The cat isn't on the counter. Its bowl is still full.) She went out on the reefs last night and didn't come back. Cats do that. Don't they.
-The Witch let you by, did she? She does that. Then she waits for you to come round again.
+The Witch let you by, did she? She isn't supposed to. She'll be in trouble with the little one.
 
 [harbour.after.drown]
 (She squints at you a long time.) You were here this morning. And last week. And... no. Sorry. The light's bad in here.
@@ -415,7 +415,7 @@ Torn bits of old charts turn up in bottles, wrecks and under race buoys. Three o
 [bottle.note]
 "If you find this, the sea runs downhill. Follow it. W."
 "Day 40. The compass points the same way, whatever I do. Into the middle."
-"Whoever reads this: the mapmaker's pages are mine. Finish them for me. Or don't. Go home."
+"Whoever reads this: the mapmaker's pages are mine. If you want the Crown, they'll take you there. I wish I'd wanted something else."
 "Wish you were here. Actually, don't be. Turn back."
 A child's drawing of a boat and a spiral. Signed: "for Papa, at sea".
 "Grain prices are up at Zoutmond. Sell your barley there, not here."
@@ -507,7 +507,7 @@ No wind out there now, only the dream. Row, and follow the humming.
 Your boat's out there in the ice. Ram the cracks, not the ice.
 
 [tale.king]
-And so he set out from Zoutmond, as he always did, on a morning so calm the sea seemed to be holding its breath.
+And so he set out from Zoutmond for the Crown at the middle of the sea, as he always did, on a morning so calm the sea seemed to be holding its breath.
 
 [tale.witch]
 And so he came to the Witch Waters, where the lights walk at night, and where, they say, a little girl once sang the wisps home.
@@ -550,7 +550,7 @@ My gran used to say a sailor comes through who never gets older. (They stare at 
 We keep a candle for the Wren. Every year. Every year it's the same year.
 
 [vane.log.ember]
-At the Ember Arch, before you. She had read it too.
+At the Ember Arch, before you. She had read it too. She has told you, other years. You never believed her until you saw it in the stone.
 
 [vane.log.sleep]
 Her voice in the dream, calling Pip's name.
@@ -712,3 +712,336 @@ Oh no. Oh no, oh no.
 Already? I was just starting to like it. Here, that's for you, and something extra.
 [passenger.ashore]
 Land. Lovely, flat, stupid land. (They kiss a bollard.) I'll pay you what I think that was worth.
+
+# =====================================================================
+#  NEWS OF THE WIDE WATER (play/world-news.js): each sea's own story, and the war over all of them.
+#  [news.<id>.<stage>]  first line = headline on the notice board, second line = what it says
+#  [news.<id>.good] and so on = how it ended.   [news.<id>.again] = the first notice after the reset.
+#  [news.<id>.ask] = the row in the harbour: what they need, and why.   [talk.<id>.<stage>] = what people say about it.
+# =====================================================================
+
+# ---- the bad harvest (the Kingdoms) ----
+[news.harvest.0]
+Rain on the barley
+Eleven days of it now. The millers at Drieschouw say the ears are going black in the field. The King's steward says it is only weather.
+[news.harvest.1]
+A thin harvest
+Half the barley is rotten and the other half is damp. Bread is up, and so is everything else you can chew. The ferryman at Veerhaven has started a soup kitchen in his boathouse.
+[news.harvest.2]
+The hungry winter
+There is a queue at Veerhaven before it is light. Some families have stopped queueing, put what they own in a boat, and gone to see if it is better elsewhere.
+[news.harvest.good]
+The long table
+Nobody at Veerhaven went to bed hungry. They ate at one table, forty feet long, made of doors. The ferryman, who has never been paid, says he has now.
+[news.harvest.bad]
+Empty houses at Veerhaven
+The barley came too late. Nine houses on the harbour street have their shutters up. The ferryman still lights the boathouse stove, out of habit.
+[news.harvest.again]
+Rain on the barley
+Three days of it now. Nothing to worry about, says the King's steward. You have read this notice before. You know what comes after it.
+[news.harvest.ask]
+Food for the soup kitchen
+the ferryman's boathouse
+[talk.harvest.0]
+My knee says more rain. My knee has never once been wrong, and I wish it would try.
+The barley's lying flat at Drieschouw. Three windmills, and nothing to put in them.
+[talk.harvest.1]
+Bread's the size of my fist now, and I've small fists.
+If you've anything to eat in that hold, Veerhaven will kiss you for it. The ferryman cooks for the whole street.
+My husband sells eggs. He's started locking up the hens. The hens are insulted.
+[talk.harvest.2]
+We've had turnip nine days running. You start seeing faces in them.
+The Jansens left in the night. Took the cat, left the clock.
+Somebody could make a fortune selling food this winter. I hope he chokes on it.
+[talk.harvest.good]
+They're keeping the long table. Every year, they say. Bring your own door.
+You're the one with the boat full of food. Sit down. No, sit. You're eating.
+[talk.harvest.bad]
+It's quiet at Veerhaven. You don't notice children until there aren't any.
+Next year will be better. We say that, here. It's a sort of prayer.
+[talk.harvest.again]
+A bit of rain never hurt anybody. (You find you can't look at them.)
+
+# ---- Hollewiek and Kraaienhoek ----
+[news.feud.0]
+Who has the Goose?
+The gilded goose from the bow of Hollewiek's oldest boat is gone. Hollewiek says Kraaienhoek has it. Kraaienhoek says it was an ugly goose.
+[news.feud.1]
+It was the bell, then it was the goats
+Since the Goose: one bell painted green, two goats dressed as harbourmasters, and a rowing boat found on a roof. Both villages are building something, and neither will say what.
+[news.feud.holle]
+A wedding, and Hollewiek won't gloat
+Your timber became a dance floor. All that sneaking about at night was Femke of Hollewiek and Joost of Kraaienhoek, who stole a goose to have something to blame. They marry at sea, on neutral water. Hollewiek is gloating.
+[news.feud.kraai]
+A wedding, and Kraaienhoek knew all along
+Your rope became forty yards of bunting. All that sneaking about at night was Femke of Hollewiek and Joost of Kraaienhoek, who stole a goose to have something to blame. The rooks knew. Nobody asked the rooks.
+[news.feud.bad]
+A wedding nobody helped with
+It was Femke of Hollewiek and Joost of Kraaienhoek all along, and the Goose was under her bed. They told their mothers on the same morning. You could hear it in Zoutmond. They marry at sea, where nobody can slam a door.
+[news.feud.again]
+Who has the Goose?
+Hollewiek says Kraaienhoek. Kraaienhoek says it was an ugly goose. You know exactly whose bed it is under. You say nothing, and find you are smiling.
+[news.feud.ask.holle]
+Timber for Hollewiek
+they won't say what for
+[news.feud.ask.kraai]
+Rope for Kraaienhoek
+they won't say what for
+[talk.feud.0]
+I'm not saying they took it. I'm saying the Goose didn't fly.
+My cousin married into the other village. We send a card.
+[talk.feud.1]
+Have you seen a goat in a hat? No reason.
+There's a boat goes out at midnight, no lantern. And one comes back at four. Smugglers, I expect. Very cheerful smugglers.
+We need a hand, but don't tell the others. Whatever they've told you, we were first.
+[talk.feud.holle]
+Hollewiek built the floor. You can tell. It's level.
+[talk.feud.kraai]
+Best bunting in the Kingdoms. The rooks have already stolen half of it.
+[talk.feud.bad]
+Under her bed! A gilded goose! And her mother swept round it for a month.
+
+# ---- who owns the east wind (the Witch Waters) ----
+[news.wind.0]
+Two kettles
+Mag and Mother Ash have both sold the same east wind. Each says it was hers. The buyer would like either his wind or his nine shillings.
+[news.wind.1]
+The wind is sulking
+They have both tied it in a knot, one at each end, and are pulling. It blows by halves now. Nobody at Lantern Bight can dry a shirt. There is talk of a longer rope.
+[news.wind.good]
+One rope, two ends, one wind
+You brought enough rope for them to sit down at either end of it. They have not spoken since, but they have stopped pulling. The wind has been let out, and is being very gentle with everyone.
+[news.wind.bad]
+The knot broke
+It went at midnight, with a noise like a sheet tearing. The east wind took eleven hats, a henhouse and Mag's second-best kettle, and has not been seen since. Both of them are blaming the rope.
+[news.wind.ask]
+A longer rope
+for Mag and Mother Ash
+[talk.wind.0]
+You can buy a wind off either of them. Just don't buy the same one twice.
+Mother Ash hasn't said Mag's name in thirty years. She says “the kettle woman”, and spits.
+[talk.wind.1]
+Hang your washing out and it dries down one side.
+It wants more rope. Everything wants more rope, if you ask me.
+[talk.wind.good]
+They sit on the jetty of an evening, one at each end. It's nearly friendly.
+[talk.wind.bad]
+If you find a hat out there, it's mine. It's got my name in it. So have I.
+
+# ---- the green cough (the Drowned Spires) ----
+[news.fever.0]
+A cough at Saltgate
+Two of the salvage divers came up coughing, and what they cough is green. The doctor says it is the damp. Everything here is the damp.
+[news.fever.1]
+Yellow flags
+Eleven houses at Saltgate have a yellow flag out. The doctor has stopped saying it is the damp. She says apples, as many as anyone can bring, and nobody is to dive near the old cisterns.
+[news.fever.good]
+The flags come down
+It was the apples, or it was the doctor, who didn't sleep for a week. The yellow flags have been sewn into a quilt. The first diver to get well has asked for a pear.
+[news.fever.bad]
+Four new bells
+It burned itself out in the end. They hang a small bell in the spires for everyone the water takes, and there are four new ones. When the swell is right you can pick them out. They are higher than the others.
+[news.fever.ask]
+Apples for the doctor
+eleven yellow flags
+[talk.fever.0]
+Old Tomas coughed up something green and named it. Doctors have no sense of humour.
+[talk.fever.1]
+Don't shake hands. Wave. We all wave now. It looks like we're leaving.
+My grandmother says it came out of the cistern they opened. There's a thing or two down there that was put there on purpose.
+[talk.fever.good]
+I had three apples a day. I never want to see another apple. Thank you for the apples.
+[talk.fever.bad]
+Hear that high one? That's Livia's boy. He'd be pleased. He never could keep quiet.
+
+# ---- false lights (the Murk) ----
+[news.lights.0]
+A light where there is no light
+The Heron's skipper swears he steered by the lamp on Lantern Hold and woke up on a rock two miles south of it. Everyone was very kind about it, and asked how much he had been drinking.
+[news.lights.1]
+Two more on the rocks
+Somebody is hanging a lamp on Dubh Sgeir, and somebody is selling the Heron's sails. Lantern Hold means to burn every window at once, so there can be no mistake. They haven't the oil for it.
+[news.lights.good]
+Every window at once
+Lantern Hold burned from dusk to dawn, and you could have read a letter by it on Corran. The other lamp went out about midnight. In the morning there was a rowing boat gone from Dubh Sgeir, and nobody has gone after it.
+[news.lights.bad]
+The Saint Brigid
+She came in on the wrong light with nineteen aboard. The men of Dubh Sgeir went out and got every one of them off. Then they went home and took the lamp down, and they will not look at you when you ask.
+[news.lights.ask]
+Oil for every window
+so there can be no mistake
+[talk.lights.0]
+Fog plays tricks. So do people. The fog's better at it.
+[talk.lights.1]
+I'll not say who. I'll say his children had no shoes in autumn, and they've shoes now.
+Count the lights. Lantern Hold is seven. If you see one, stay out.
+[talk.lights.good]
+Seven windows! I could see my own feet. I'd forgotten about them.
+[talk.lights.bad]
+Nineteen off, and not one lost. They're good men on the Sgeir. That's the worst of it.
+
+# ---- the hammers stop (the Ember Sea) ----
+[news.hammers.0]
+Blades for whoever pays
+The King has ordered four thousand blades from Pyrgos. So has Pyrgos. The smiths would like it noted that they have made ploughs, bells and one very good bath.
+[news.hammers.1]
+The hammers stop
+For the first time in anyone's life it is quiet at Pyrgos. The smiths have put their hammers down and will not make another blade for anybody. The masters have shut the bread shop. We'll see who gets hungry first.
+[news.hammers.good]
+They make a bell
+The smiths ate, and sat, and on the ninth day the masters gave in. The steel for four thousand blades has been poured into one bell. It is far too big. You can feel it in your teeth.
+[news.hammers.bad]
+Four thousand blades
+They held out for nine days. On the tenth the youngest smith's child asked for bread, and he picked up his hammer. Nobody blamed him. You can hear them again all night long.
+[news.hammers.ask]
+Food for the smiths
+they won't forge another blade
+[talk.hammers.0]
+I've made eleven hundred swords and I've never met anyone who was pleased to see one.
+[talk.hammers.1]
+Hear that? No. Nor me. Isn't it lovely? I haven't slept a wink.
+Bread shop's shut. The masters think we'll fold. My wife can live on spite alone, but the children take after me.
+[talk.hammers.good]
+When they ring it, the fish jump. We think they like it.
+[talk.hammers.bad]
+Four thousand. You could put one through every person I've ever met, and have plenty over.
+
+# ---- the loud man (the Sleeping Sea) ----
+[news.loud.0]
+A man with a bell
+A merchant from the south has rented the headland at Hush. He says a sea with no wind is bad for business, and that it only wants waking up. He has brought a bell. It is a big one.
+[news.loud.1]
+He means to ring it
+On Tuesday, he says, at noon, with a prize for the children. Nobody on Hush will argue with him, because nobody on Hush will raise their voice. Someone has asked, very softly, about wool.
+[news.loud.good]
+The quietest bell in the world
+It took all the wool, and the whole village, and one long night. At noon he swung on the rope with his full weight. It went “fup”. He stood there a while. Then, people say, he heard how quiet it was, and sat down. He has bought the cottage.
+[news.loud.bad]
+It rang once
+It rang once. Then something very large, a long way down, turned over. Every boat in the harbour rose a fathom and was set back down, quite gently. The merchant left the same afternoon, on foot, as far as he could.
+[news.loud.ask]
+Wool for a bell
+quietly, please
+[talk.loud.0]
+(They lean in close.) He sneezed. In the street.
+[talk.loud.1]
+(They write it down for you.) WE ARE NOT ANGRY. WE ARE KNITTING.
+We'd tell him to stop, but you'd have to shout to be heard over him.
+[talk.loud.good]
+(A whisper.) He's no trouble now. He breeds moths.
+[talk.loud.bad]
+It turned over. That's all. It turned over, and it didn't wake. We've been holding our breath since Tuesday.
+
+# ---- the long ice (the Frozen Reach) ----
+[news.ice.0]
+The Good Intent is late
+The last grain ship of the year should have been in a week ago. From the roof at Last Kettle you can see her masts, eight miles out, standing perfectly straight. That is the trouble. Masts should sway.
+[news.ice.1]
+Whose ice, whose ship
+Grimholm says she is stuck in Grimholm's ice. Frostgard says she is Frostgard's grain. They have drawn a line down the middle of her in tar. Last Kettle wants to light fires and simply go and get her.
+[news.ice.good]
+A road of fires
+Five fires, a mile and a half apart, and people from both towns hauling on the same rope, because there was only the one rope. Somebody stepped on the tar line and rubbed it out. The grain is being shared by the spoon.
+[news.ice.bad]
+The line down the middle
+The ice took her before they had finished arguing. Each town got its half: Grimholm the bow, Frostgard the stern. The grain was in the middle.
+[news.ice.ask]
+Timber for the fires
+a road out to the grain ship
+[talk.ice.0]
+You can see her from here. She looks as if she's waiting to be asked in.
+[talk.ice.1]
+It was my grandfather's ice. No, listen, there are papers.
+Last Kettle's burning its fence posts. When Last Kettle does something daft, it's usually right.
+[talk.ice.good]
+I hauled next to a Frostgard man. He's got a song about us. It's very rude. I'm learning it.
+[talk.ice.bad]
+Half a ship each. We've made a bench out of ours. Nobody sits on it.
+
+# ---- the war, and the Crown it is about ----
+[news.war.0]
+The King wants the Crown
+It is said to lie in the middle of the Wide Water, under the turning sea, and whoever wears it has the sea at his call. The King means to have it before anybody else does. Pyrgos has been heard to say: before whom?
+[news.war.1]
+Timber for the King's ships
+Every oak on Hollewiek has a number on it. The shipwrights are building thirty of something, and it isn't fishing boats. The Admiral ought to be here to see to it. The Admiral is out after one small boat, and will not say why.
+[news.war.2]
+The Halcyon is lost
+A Kingdoms merchant, forty hands, bound for Pyrgos with wool. She never came in. The King says Pyrgos sank her. Pyrgos says the King did, to have a reason. The only thing anyone has found is a hat.
+[news.war.3]
+War
+It was read out on the quay at noon, and then there was a silence, and then somebody cheered, because somebody always does. All boats to carry a light. All men between sixteen and fifty to carry something else.
+[news.war.again]
+The King wants the Crown
+They say it could come to blows with Pyrgos. They say it won't. It is all only talk so far. The Halcyon is in harbour, loading wool. Forty hands. You stand in front of this one for a long time.
+[news.war.peace]
+The Halcyon, safe in port
+She came into Pyrgos four days late with forty hands and a story about a madman in a little boat, who made them turn north. The King had a speech ready. There is nothing to read it out about.
+[news.war.bad]
+War, again
+The Halcyon never came in. You knew the day. You knew the place. It was read out on the quay at noon, and somebody cheered.
+[news.war.wind]
+The war that would not blow
+The two fleets met off Mosselbank and could not get at each other. For nine days the wind fell whenever a gun was run out, and filled the sails of anyone who turned for home. On the tenth they gave up and swapped cheese.
+[talk.war.0]
+A crown that rules the sea. If it were true, wouldn't somebody have come back wearing it?
+Everybody who can sail wants the Crown. Everybody who can't wants someone to fetch it for him.
+[talk.war.1]
+They took my mast for the King's ships. It was attached to my boat.
+Admiral Vane's left her own fleet lying at anchor. Thirty ships, and she's off chasing one. Must be some boat.
+[talk.war.2]
+Forty hands on the Halcyon. I'd sold one of them his boots.
+Nobody saw it happen. That's what makes everybody so certain.
+[talk.war.3]
+My brother's on the King's side and my wife's from Pyrgos. We're not talking about it. We're really very much not talking about it.
+Both lots say the sea is on their side. Has anyone asked the sea?
+[talk.war.again]
+They say there'll be war. (They say it cheerfully, the way you'd talk about snow.)
+Halcyon's sailing this week. Lovely ship. My sister's boy is on her, first voyage.
+[talk.war.peace]
+Did you hear about the Halcyon? Nothing happened to her! Nothing at all!
+My sister's boy is home. He's grown a moustache. It's terrible. We're so happy.
+[talk.war.bad]
+My sister's boy was on the Halcyon.
+You look as if you knew. (They let go of your sleeve.) Sorry. How could you have.
+[talk.war.wind]
+Nine days without a breath of wind, and then the kindest breeze you ever felt, all the way home.
+
+# ships calling across
+[hail.fleet]
+“Keep clear, little boat! King’s business!” You can see from here that half of them are seasick.
+“Have you seen the Admiral? No? If you see her, tell her she’s got thirty ships waiting!”
+[hail.war]
+“Show a light, or we’ll have to ask which side you’re on, and then we’ll all be embarrassed!”
+“Any news? No, don’t tell us if it’s bad!”
+[hail.forge]
+“Kingdoms boat? No? Fishing? Good. Stay fishing!”
+“We’re looking for the King’s fleet! We’re rather hoping not to find it!”
+
+# meetings at sea
+[meet.leaving]
+A family, a dresser, a birdcage, two hens. “Is it far,” the father asks, “to somewhere with bread?”
+[meet.leaving.war]
+A grandmother at the tiller, five children, no men. “We’re going until we can’t hear it,” she says.
+[meet.leaving.fed]
+The smallest one eats with both hands and looks at you the whole time. They wave until you can't see them any more.
+[meet.leaving.paid]
+The woman holds the purse in both hands and doesn't open it. The father starts to say something, and then just nods.
+[meet.leaving.passed]
+They nod. They have heard it before. One of the hens is still watching you when they are quite far off.
+[meet.hatch]
+All that is left of a sea fight: one hatch cover, one man in the King's blue, one in Pyrgos red. They have been taking turns with one hat.
+[meet.hatch.aboard]
+They sit back to back and don't speak for a mile. Then one starts humming, and the other says he's got it wrong, and sings it properly.
+[meet.hatch.left]
+They catch the line and tear the loaf exactly in half. “Someone’ll be along,” says the blue one. “They always are,” says the red one, “that's how we got here.”
+[meet.hatch.ashore]
+Your two sailors go ashore. On the quay they shake hands, very formally, and then walk off up the same street.
+[meet.wedding]
+They throw ribbons and half a loaf across. In the first boat, between the bride and the groom, sits a gilded goose. “Sail with us!” somebody shouts. “Bring her luck!” You don't ask which of them they mean.
+[meet.halcyon]
+You know that ship. You know the day, and the rock. Get alongside her and make them listen.
+[meet.halcyon.hail]
+“What do you want, little boat? A reef? There's no reef there. It isn't on the chart.” (It isn't. You know it isn't.)
+[meet.halcyon.saved]
+You don't know what you shouted. You shouted it for a long time. In the end it isn't the words, it's your face: the mate looks at it, and then he looks at the water ahead, and he puts the helm over. She turns north. A mile further on, just where she would have been, the sea breaks white over something black. Forty hands along her rail, watching it go by. Nobody waves. One of them takes his hat off.

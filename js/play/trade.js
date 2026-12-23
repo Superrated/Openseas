@@ -70,6 +70,7 @@ function sellPrice(e, g) {
     L.buys[g] ||
     (isFish(g) && L.buys.fish ? Math.round((L.buys.fish * (BASEP[g] || 6)) / (BASEP.fish || 6)) : 0) ||
     Math.max(1, Math.round((BASEP[g] || 8) * 0.6));
+  if (typeof newsK === 'function') p *= newsK(e, g); // (dear for them is dear for you)
   if (own) p = Math.min(p, Math.floor(own[1] * 0.85));
   return Math.max(1, Math.round(p * mktSellK(e, g)));
 } // never more than 85% of what this market asks for the same thing
@@ -144,7 +145,7 @@ function openTrade(e) {
         ' ×' +
         LOG.hold[g] +
         (L.buys[g] || (isFish(g) && L.buys.fish) ? ' ★' : '') +
-        (mktSellK(e, g) < 0.9 ? ' ▼' : ''),
+        (mktSellK(e, g) < 0.9 ? ' ▼' : typeof newsK === 'function' && newsK(e, g) > 1.1 ? ' ▲' : ''),
       sellPrice(e, g),
       'Sell',
       () => {

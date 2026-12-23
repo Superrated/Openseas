@@ -568,7 +568,7 @@ function witchTick(dt) {
 function witchWin() {
   WITCH.to = { x: B.x - Math.sin(B.h) * 22, z: B.z - Math.cos(B.h) * 22 };
   evDone('witch', true, 'Her lantern lets you through.');
-  gdWin('witch', 'From under the veil, very gently: “Further than last time.” Then the lantern goes out, and the raft is gone.', 'The Lantern Witch');
+  gdWin('witch', 'From under the veil, very gently: “Further than last time. She asked me to turn you round, you know. I never could say no to a child.” Then the lantern goes out, and the raft is gone.', 'The Lantern Witch');
   setTimeout(witchClear, 5000);
 }
 GUARD_DEFS.witch = {
@@ -699,7 +699,7 @@ function bellsWin() {
   evDone('drown', true, 'All four bells rang.');
   gdWin(
     'drown',
-    'Far above, the rope goes slack and falls, and keeps falling, and never lands. A voice like a bell, very far off: “She rang them too, once. Laughing. Go on.”',
+    'Far above, the rope goes slack and falls, and keeps falling, and never lands. A voice like a bell, very far off: “She rang them too, once. Laughing. She asked me to keep this door shut. Go on, then. Don’t tell her I let you.”',
     'The Bell-Ringer'
   );
   setTimeout(() => {
@@ -1002,7 +1002,7 @@ function galGround(dt) {
   }
   if (t > 14 && !GAL.told.win) {
     GAL.told.win = 1;
-    gdWin('murk', 'The fog takes it, a piece at a time. From somewhere in the grey, a creak like a word: “Again?”', 'The Black Galleon');
+    gdWin('murk', 'The fog takes it, a piece at a time. From somewhere in the grey, a creak like a word: “Home.” It doesn’t sound like a threat. It sounds like somebody pleading.', 'The Black Galleon');
   }
   if (t > 30) GAL.g.clear();
 }

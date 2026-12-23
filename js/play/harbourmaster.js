@@ -1,5 +1,5 @@
 // ---------- the harbourmaster: he meets every boat that ties up, and always has something to say ----------
-// Story first: each sea has its own lines (data/lines.txt, harbour.story.<sea>), told one per visit, in order.
+// Story first: each sea has its own lines (data/lines.txt, harbour.story.<sea>), told in order: one when you tie up, the next whenever you ask.
 // After that: a useful word about your boat, the sea, the mapmaker, the old chart, the night (harbour.tip.*),
 // or what he's heard of the islands nearby (that marks them on your chart).
 // What he said stays on the card until you sail; "Ask the harbourmaster" gets the next thing.
@@ -54,7 +54,8 @@ const HM_TIPS = [
   e => (LOG.trove && LOG.trove.pieces > 0 && LOG.trove.pieces < 3 ? lineFrom('harbour.pieces') : null)
 ];
 function hmNext(e, fresh) {
-  if (fresh) {
+  // (his story comes first, whether he starts it or you ask him for more)
+  {
     const s = hmStory(e);
     if (s) return { t: s, story: true };
   }

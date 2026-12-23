@@ -64,6 +64,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `life/sea-life.js` | dolphins, the whale, birds, floating things |
 | `play/encounters.js` | pirates, cargo, whirlpool, the kraken, a bottle with a map |
 | `play/trade.js`, `play/economy.js` | markets; prices that react, fish that spoils, salting and smoking, the shipwright |
+| `play/world-news.js` | the news: harvests, feuds, a war; prices, notice board, meetings at sea |
 | `play/quests.js`, `play/dialogue.js` | island quests; what islanders say (from `data/lines.txt`) |
 | `world/seas-and-gates.js`, `world/sea-ambience.js` | which sea you are in, the weather walls; how each sea looks |
 | `world/sea-specials.js` | **one special thing per sea** (cogs, wisps, salvage, foghorn, vents, dreamfish, ice, the Maelstrom's pull) |

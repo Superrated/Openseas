@@ -332,6 +332,14 @@ SEA_TICKS.push(dt => {
   storyGustTick(dt);
 });
 // ---------- the Story tab ----------
+// what you are sailing for, as far as you know it now
+function storyBound() {
+  if (LOG.story.end) return 'Home, and anywhere else you like.';
+  if (LOG.story.wren) return 'The eye of the Maelstrom. She is there. She was always there.';
+  if (storyAfter()) return 'The middle of the Wide Water. Not for the Crown, now. For Pip.';
+  if ((LOG.open || 1) >= 4) return 'The Crown, in the middle of the Wide Water. You have stopped being sure that it is the Crown you want there.';
+  return 'The Crown. It lies in the middle of the Wide Water, under the turning sea, and whoever wears it has the sea at his call. Everyone wants it. You can’t remember when you started to.';
+}
 LOGBOOK_TABS.push({
   id: 'story',
   name: 'Story',
@@ -342,6 +350,7 @@ LOGBOOK_TABS.push({
       box.append(d);
     };
     const nd = Object.keys(LOG.story.draw).length;
+    add('<p><b>Where you are bound</b><br><span class="sub">' + storyBound() + '</span></p>');
     add(
       '<div class="th">Pip’s drawings<span class="cn">' +
         nd +

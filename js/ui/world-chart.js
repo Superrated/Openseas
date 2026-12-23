@@ -571,7 +571,7 @@ const WC = { open: false };
       'It smells, and the rent is cheap. Sailors stop for the hot springs.'
     ],
     ['Drowse', 'sleep', 1984, 781, 30, 'town', 'A harbour of hammocks. Business is done slowly, and kindly.'],
-    ['Lull', 'sleep', 1772, 1078, 30, 'town', 'The water is so still the islanders fish by looking.'],
+    ['Slumber', 'sleep', 1772, 1078, 30, 'town', 'The water is so still the islanders fish by looking.'],
     ['Rimehold', 'frost', 1747, 360, 30, 'town', "A sealers' station with a stove that never goes out."],
     [
       'Whitewater',

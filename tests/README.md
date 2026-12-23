@@ -35,3 +35,4 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 Without a graphics chip the milliseconds mean nothing by themselves; only compare two builds on the same machine.
 - `node tests/isles.js <game> <tag> [seas]`: photographs harbour islands from four sides, with calls and triangles.
 - `node story-scenes.js out/game [filter]` (in `tests/`): starts every story scene and boss from the DEV menu, runs each for a while, prints errors and takes a picture.
+- `node news.js out/game` (in `tests/`): the news of the Wide Water: all texts there, no price loophole, endings, meetings at sea, the reset.
