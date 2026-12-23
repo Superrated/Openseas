@@ -19,6 +19,8 @@ const trZ = $('trZ'),
   gm1 = $('gm1'),
   gm2 = $('gm2');
 let logT = 0;
+// compass and trim marks move in whole degrees and half percents: finer than that can't be seen, but costs a repaint
+const hudDeg = r => Math.round((r * 180) / Math.PI);
 const windArrow = $('windArrow'),
   windTip = $('windTip');
 let last = performance.now(),
@@ -364,8 +366,8 @@ function frame(now) {
     // (only written when they change: a style write every frame keeps the page restyling)
     const tr = $('trim'),
       dsp = B.anchor ? 'none' : 'block',
-      zt = ((1 - B.sOpt) * 76).toFixed(1) + '%',
-      mt = ((1 - B.sheet) * 76 + 12).toFixed(1) + '%',
+      zt = Math.round((1 - B.sOpt) * 152) / 2 + '%',
+      mt = Math.round((1 - B.sheet) * 152) / 2 + 12 + '%',
       ok = B.trimK > 0.5;
     if (LANIM.d !== dsp) tr.style.display = LANIM.d = dsp;
     if (LANIM.z !== zt) trZ.style.top = LANIM.z = zt;
@@ -449,13 +451,13 @@ function frame(now) {
       tgtG.style.display = '';
       tgtG.setAttribute(
         'transform',
-        `rotate(${(((-(Math.atan2(-(tg.x - B.x), -(tg.z - B.z)) - B.h) + SPEC.lie) * 180) / Math.PI).toFixed(1)})`
+        `rotate(${hudDeg(-(Math.atan2(-(tg.x - B.x), -(tg.z - B.z)) - B.h) + SPEC.lie)})`
       );
     } else tgtG.style.display = 'none';
   }
   windArrow.setAttribute(
     'transform',
-    `rotate(${(((-(WIND.wf - B.h) + SPEC.lie * 0.6) * 180) / Math.PI).toFixed(1)})`
+    `rotate(${hudDeg(-(WIND.wf - B.h) + SPEC.lie * 0.6)})`
   );
   windTip.setAttribute(
     'fill',

@@ -21,6 +21,27 @@ const KU = {
   uSunC: SU.uSunC,
   uGoldK: { value: 0 }
 };
+// the clouds' noise, worked out once: every texel holds the four corners of its square, so a cloud needs one look instead of
+// four sums with a sine in them (a cloud pixel asks for this twelve times and more)
+{
+  const n = 256,
+    A = new Uint8Array(n * n * 4),
+    h = (x, y) => {
+      const v = Math.sin(((x & 255) > 127 ? (x & 255) - 256 : x & 255) * 127.1 + ((y & 255) > 127 ? (y & 255) - 256 : y & 255) * 311.7) * 43758.5453;
+      return Math.round((v - Math.floor(v)) * 255);
+    };
+  for (let y = 0, q = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      A[q++] = h(x, y);
+      A[q++] = h(x + 1, y);
+      A[q++] = h(x, y + 1);
+      A[q++] = h(x + 1, y + 1);
+    }
+  const T = new THREE.DataTexture(A, n, n, THREE.RGBAFormat);
+  T.minFilter = T.magFilter = THREE.NearestFilter;
+  T.needsUpdate = true;
+  KU.uNz = { value: T };
+}
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(3000, 32, 16),
   new THREE.ShaderMaterial({
@@ -31,7 +52,8 @@ const sky = new THREE.Mesh(
     vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
     fragmentShader: `uniform float uTer; uniform vec3 uSunC; uniform float uGoldK; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; varying vec3 vD;
     float hsh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-    float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hsh(i),hsh(i+vec2(1.0,0.0)),f.x),mix(hsh(i+vec2(0.0,1.0)),hsh(i+vec2(1.0,1.0)),f.x),f.y); }
+    uniform highp sampler2D uNz;
+    float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); vec4 q=texelFetch(uNz,ivec2(i)&255,0); return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y); }
     float fb(vec2 p){ return vn(p)*0.55+vn(p*2.1+3.0)*0.3+vn(p*4.3+7.0)*0.15; }
     void main(){ vec3 d=normalize(vD); float h=max(0.0,d.y); float k=pow(smoothstep(0.0,0.7,h),0.75); if(uStyle<0.5) k=mix(k,floor(k*7.0+0.5)/7.0,0.55); else if(uStyle>1.5) k=floor(k*3.0+0.5)/3.0; float ce=uStyle<0.5?0.015:(uStyle<1.5?0.16:0.004);
       vec3 c=mix(uHor,uTop,k);
@@ -41,11 +63,11 @@ const sky = new THREE.Mesh(
       float uSA=uSunA*(1.0-uTer); if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSA*1.9)); } else
       if(uStyle<0.5){ c+=vec3(1.0,0.86,0.62)*(0.10*step(0.955,s)+0.10*step(0.985,s))*uSA*(1.0-0.5*uGoldK)+uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
       // clouds: flat shapes drifting down the wind, lit on the sun side, shaded underneath
-      float cm=0.0; if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float cv=fb(qs)+0.10*fb(qs*3.1+11.0);
+      float cm=0.0; if(d.y>0.015){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float fine=0.10*fb(qs*3.1+11.0), cv=fb(qs)+fine; if(cv>0.614-cov){   // (the rest only where there is a cloud)
         float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
-        float lit=uStyle>1.5?1.0:smoothstep(0.65-cov*0.6,0.65+ce-cov*0.6,fb(qs+uSun.xz*0.07)+0.10*fb(qs*3.1+11.0)+0.05*(d.y-0.2));
+        float lit=uStyle>1.5?1.0:smoothstep(0.65-cov*0.6,0.65+ce-cov*0.6,fb(qs+uSun.xz*0.07)+fine+0.05*(d.y-0.2));
         vec3 light=mix(uHor,vec3(1.0),(0.62-0.5*uStars)*clamp(1.0-1.7*cov,0.06,1.0))*mix(vec3(1.0),uSunC,0.6*uGoldK)+vec3(1.0,0.7,0.45)*0.18*pow(max(s,0.0),6.0)*uSunA; vec3 shade=mix(uHor,uTop,0.3)*(1.0-0.35*uStars)*(1.0-1.2*max(cov,0.0)); shade+=uGlow.rgb*uGlow.a*0.55;
-        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); c=mix(c,mix(shade,light,lit),m*0.92); cm=m; }   // (at night the clouds are blue, and the stars are behind them)
+        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); c=mix(c,mix(shade,light,lit),m*0.92); cm=m; } }   // (at night the clouds are blue, and the stars are behind them)
       // a storm: a rolling deck of bruised cloud with paler rims, a broken strip of light under it on the
       // horizon (warm toward the sun, cold green-white elsewhere), rain hanging in shafts, lightning inside
       if(uStorm>0.02){ float S=uStorm; vec2 rg=normalize(d.xz+vec2(1e-4)); float sd=0.5+0.5*dot(rg,normalize(uSun.xz+vec2(1e-4)));
@@ -77,5 +99,5 @@ const sky = new THREE.Mesh(
   })
 );
 sky.frustumCulled = false;
-sky.renderOrder = -10;
+sky.renderOrder = 7; // (after everything solid and the sea: only the sky you can see is worked out, and clouds are the dearest thing there is)
 scene.add(sky);

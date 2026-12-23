@@ -62,7 +62,10 @@ function polyMaterial(m) {
   m.needsUpdate = true;
 }
 function polyWalk(root) {
-  root.traverse(o => {
+  root.traverse(polyOne);
+}
+function polyOne(o) {
+  {
     if (!o.isMesh || o.userData.noPoly) return;
     // the ink outlines go: island silhouettes, the hull outline
     if (
@@ -77,14 +80,25 @@ function polyWalk(root) {
     }
     if (Array.isArray(o.material)) o.material.forEach(polyMaterial);
     else polyMaterial(o.material);
-  });
+  }
 }
 function polyTick(dt) {
   if (!POLY.on) return;
+  // the whole world is looked over twice a second for new things, a small part each frame (it used to be all 3000 objects
+  // in one frame: a tiny hitch, twice a second)
+  const Q = POLY.q || (POLY.q = []);
   POLY.t -= dt;
-  if (POLY.t > 0) return;
-  POLY.t = 0.5;
-  polyWalk(scene);
+  if (!Q.length) {
+    if (POLY.t > 0) return;
+    POLY.t = 0.5;
+    Q.push(scene);
+  }
+  for (let n = 0; n < 150 && Q.length; n++) {
+    const o = Q.pop();
+    polyOne(o);
+    const C = o.children;
+    for (let i = 0; i < C.length; i++) Q.push(C[i]);
+  }
   if (typeof SU !== 'undefined') {
     SU.uLines.value = 0;
     if (SU.uPoly) SU.uPoly.value = 1;

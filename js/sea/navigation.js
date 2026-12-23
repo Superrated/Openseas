@@ -200,9 +200,13 @@ SEA_TICKS.push(dt => {
       const br = Math.max(0, Math.sin(time * 0.9 + h.ph));
       h.f.material.opacity = 0.55 * br * br;
       h.f.scale.setScalar(0.6 + br);
-      h.f.position.y = seaY(h.x, h.z) + 0.1;
-      h.p.position.y = seaY(h.x, h.z) * 0.3 + 0.05;
       const d = dist2(h.x, h.z);
+      // (far breakers bob every sixth frame, in turn: you can't see the difference)
+      if (d < 160 || (LANIM.f + h.ph * 7) % 6 < 1) {
+        const y = seaY(h.x, h.z);
+        h.f.position.y = y + 0.1;
+        h.p.position.y = y * 0.3 + 0.05;
+      }
       if (d < 5.5 && B.speed > 1.4 && NAV.scrapeCd < 0 && CAP.t <= 0) {
         NAV.scrapeCd = 2.5;
         const v0 = B.speed;

@@ -136,7 +136,7 @@ html body #line small{font:13px var(--fsc);letter-spacing:.1em;text-transform:no
 html body #storyScene{font-family:var(--fe)} html body #storyScene span,html body #spg .go{font:14px var(--fsc);letter-spacing:.12em;text-transform:none;opacity:.6}
 html body #spg .pg{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);box-shadow:var(--deep),var(--frame);padding:26px 24px 20px} html body #spg .pg i{font-family:var(--fe)} html body #spg .pg b{font-size:14px;text-transform:none;color:var(--red);opacity:1}
 /* the instruments: paper and ink, like the buttons */
-html body #wind{opacity:1;filter:drop-shadow(0 2px 5px rgba(0,0,0,.32))}
+html body #wind{opacity:1;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.28)}
 html body #trim{width:13px;background:rgba(239,226,194,.92);border:1.5px solid var(--ink);box-shadow:var(--lift)} html body #trim i{background:#7fa35c;border-radius:3px} html body #trim b{background:var(--ink);box-shadow:0 0 0 1px rgba(247,238,219,.9)} html body #trim.ok b{background:var(--ink);box-shadow:0 0 0 1px #ffe2a0,0 0 9px #ffd98a}
 html body #trim span{left:22px;font:13px var(--fsc);letter-spacing:.05em;color:var(--light);opacity:.92;text-shadow:var(--worldText)}
 html body #markPin{font-family:var(--fe)} html body #markPin .t{background:rgba(239,226,194,.93);color:var(--red);border:1.5px solid var(--red);text-shadow:none;font-size:13.5px} html body #markPin .a{color:var(--red)}

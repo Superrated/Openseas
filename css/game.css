@@ -279,3 +279,7 @@ html body #trim.sweet{border-color:#e2a93b;box-shadow:0 0 calc(4px + 14px*var(--
 #crsTip.on{opacity:1;pointer-events:auto} #crsTip b{font-weight:400;font-family:'IM Fell English SC',Georgia,serif;color:#9a2e1f}
 body.cutOn #crsTip,body.spyOn #crsTip,body:has(#menu.on) #crsTip,body:has(#pnl[style*="flex"]) #crsTip{opacity:0!important;pointer-events:none}
 html body #markPin .t,html body #evPin .t{white-space:nowrap}
+/* these move all the time: on a layer of their own they are slid along, not painted again */
+#markPin,#evPin{will-change:transform}
+#wind,#trim{contain:layout paint}
+#trim{contain:layout}

@@ -115,22 +115,23 @@ Object.assign(SU, {
 });
 const seaMat = new THREE.ShaderMaterial({
   uniforms: SU,
-  vertexShader: `${GLW} uniform vec4 uIsl[8]; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal;
-    void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p0=w.xz; float sl=0.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0){ sl=max(sl,smoothstep(1.55,0.98,length(p0-I.xy)/I.z)); } }
+  vertexShader: `${GLW} uniform vec4 uIsl[8]; uniform vec2 uWd; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal; varying vec2 vSl;
+    void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p0=w.xz; float sl=0.0, dI=9.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0){ float q=length(p0-I.xy)/I.z; dI=min(dI,q); sl=max(sl,smoothstep(1.55,0.98,q)); } }
+      vec2 cq=(p0-uWd*uT*5.0)*0.0035; vSl=vec2(dI,sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5));
       float cal=1.0-0.82*sl, dist=length(p0-uCamP.xz); vec3 o=vec3(0.0);
-      for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float f=1.0-smoothstep(5.0,10.0,dist*K.z/6.2832); float ph=K.z*dot(K.xy,p0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph); o.xz-=K.xy*(A.y*g*s*f); o.y+=A.x*g*cos(ph)*f; }
+      for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float fq=dist*K.z/6.2832; if(fq>=10.0) continue; float f=1.0-smoothstep(5.0,10.0,fq); float ph=K.z*dot(K.xy,p0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph); o.xz-=K.xy*(A.y*g*s*f); o.y+=A.x*g*cos(ph)*f; }
       o+=rogOff(p0); w.xyz+=o*cal; vW=w.xyz; vP0=p0; vCal=cal; vR=w.xyz-uCamP; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `${GLW} uniform float uPoly; uniform float uAmp; uniform float uStorm; uniform float uWs; uniform float uLines; uniform float uFogD; uniform float uStyle; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform vec3 uP4; uniform vec3 uFogC; uniform vec2 uWd; uniform vec3 uSun; uniform float uSunA;
-    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal;
+    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl;
     void main(){ vec2 p=vW.xz; float d=length(p-uCamP.xz);
       // the exact shape of the water here: slope, how pinched the crest is, height. Worked out per pixel, so it is smooth however coarse the mesh
       vec2 s2=vec2(0.0); float pin=0.0, hh=0.0, dist0=length(vP0-uCamP.xz);
-      for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float f=1.0-smoothstep(5.0,10.0,dist0*K.z/6.2832); float ph=K.z*dot(K.xy,vP0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph), c0=cos(ph); s2+=K.xy*(K.z*A.x*g*s*f); pin+=K.z*A.y*g*c0*f; hh+=A.x*g*c0*f; }
+      for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float fq=dist0*K.z/6.2832; if(fq>=10.0) continue; float f=1.0-smoothstep(5.0,10.0,fq); float ph=K.z*dot(K.xy,vP0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph), c0=cos(ph); s2+=K.xy*(K.z*A.x*g*s*f); pin+=K.z*A.y*g*c0*f; hh+=A.x*g*c0*f; }
       vec3 RG=vec3(0.0); float rgx=0.0, rgz=0.0; if(uRog.w>0.01){ RG=rogInfo(vP0); rgx=(rogInfo(vP0+vec2(1.5,0.0)).z-rogInfo(vP0-vec2(1.5,0.0)).z)/3.0; rgz=(rogInfo(vP0+vec2(0.0,1.5)).z-rogInfo(vP0-vec2(0.0,1.5)).z)/3.0; s2-=vec2(rgx,rgz); }
       s2*=vCal; pin*=vCal; hh*=vCal; float sl=(1.0-vCal)/0.82;
       vec3 n=normalize(vec3(s2.x,1.0-pin,s2.y)); if(uPoly>0.5){ vec3 fn=normalize(cross(dFdx(vR),dFdy(vR))); if(fn.y<0.0) fn=-fn; n=normalize(mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d))*mix(0.3,1.0,smoothstep(4.0,18.0,d))*(1.0-smoothstep(14.0,34.0,uCamP.y)))); } float h=hh/max(uAmp,0.01);
       vec3 L=normalize(vec3(uSun.x,max(uSun.y,0.4),uSun.z)); vec3 vd=normalize(vW-uCamP); float fres=pow(1.0-max(dot(n,-vd),0.0),3.0);
-      float calmK=smoothstep(0.25,1.4,uAmp); float t=clamp(0.46+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(n,L)-L.y)*mix(0.55,1.0,calmK)+0.42*h*mix(0.3,1.0,calmK),0.0,1.0); { float rp=sin(vP0.x*0.9+uT*1.7+sin(vP0.y*0.7)*2.0)*sin(vP0.y*1.1-uT*1.3+sin(vP0.x*0.5)*1.6); t=clamp(t+0.035*rp*(1.0-smoothstep(25.0,110.0,d)),0.0,1.0); }
+      float calmK=smoothstep(0.25,1.4,uAmp); float t=clamp(0.46+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(n,L)-L.y)*mix(0.55,1.0,calmK)+0.42*h*mix(0.3,1.0,calmK),0.0,1.0); if(d<110.0){ float rp=sin(vP0.x*0.9+uT*1.7+sin(vP0.y*0.7)*2.0)*sin(vP0.y*1.1-uT*1.3+sin(vP0.x*0.5)*1.6); t=clamp(t+0.035*rp*(1.0-smoothstep(25.0,110.0,d)),0.0,1.0); }
       float fw=fwidth(t)*0.9+0.003; vec3 deep=mix(uP0,uP1,0.4); vec3 c;
       if(uStyle<0.5){            // toon: four clean tones, a thin inked edge between them
         c=mix(deep,uP1,smoothstep(0.24-fw,0.24+fw,t)); c=mix(c,uP2,smoothstep(0.5-fw,0.5+fw,t)); c=mix(c,uP3,smoothstep(0.74-fw,0.74+fw,t));
@@ -156,12 +157,12 @@ const seaMat = new THREE.ShaderMaterial({
         float rr=abs(length(cp-cc)-ph2*0.45); c=mix(c,uP3,(1.0-smoothstep(0.0,0.04,rr))*(1.0-ph2)*uRain*0.6*(1.0-smoothstep(30.0,70.0,d))); }
       // shallows: the water pales around every island
       // depth: turquoise over the sand near the islands, a deeper blue far out
-      { float dI=9.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0) dI=min(dI,length(p-I.xy)/I.z); } c*=mix(1.0,0.84,smoothstep(1.8,4.0,dI)); }
+      c*=mix(1.0,0.84,smoothstep(1.8,4.0,vSl.x));
       c=mix(c,mix(uP3,uShal,0.6),sl*0.58);
       // surf: rings of foam rolling in toward every shore
       if(sl>0.55&&sl<0.99){ float rb=fract(sl*5.0-uT*0.3+0.2*sin(p.x*0.07+p.y*0.05)); float brk=smoothstep(-0.2,0.4,sin(p.x*0.21+sin(p.y*0.17)*2.0)*sin(p.y*0.19+uT*0.2)); c=mix(c,uP4,(1.0-smoothstep(0.0,0.06,abs(rb-0.5)))*smoothstep(0.55,0.8,sl)*smoothstep(0.99,0.9,sl)*brk*0.7); }
       // cloud shadows drifting across the water with the wind
-      { vec2 cq=(p-uWd*uT*5.0)*0.0035; float cs=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); c*=1.0-0.13*smoothstep(0.35,0.42,cs)*uSunA; }
+      c*=1.0-0.13*smoothstep(0.35,0.42,vSl.y)*uSunA;
       float nr=1.0-smoothstep(50.0,190.0,d);
       // whitecaps: foam breaks out where a crest pinches, and drifts in the wind
       vec2 wa=vec2(dot(vP0,uWd),dot(vP0,vec2(-uWd.y,uWd.x)));
