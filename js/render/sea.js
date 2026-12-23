@@ -185,8 +185,12 @@ const seaMat = new THREE.ShaderMaterial({
       // depth: turquoise over the sand near the islands, a deeper blue far out
       c*=mix(1.0,0.84,smoothstep(1.8,4.0,vSl.x));
       c=mix(c,mix(uP3,uShal,0.6),sl*0.58);
+      // clear water: you look down on the bottom. Sand, dark beds of weed, stones; it slides as you pass, because it lies deeper than the surface
+      if(sl>0.10&&d<170.0&&uStorm<0.9){ vec2 bp=p+vd.xz/max(-vd.y,0.22)*(1.0-sl)*4.5+n.xz*1.6+rs*2.0; vec3 B1=texture2D(uFm,bp*0.028+0.13).rgb, B2=texture2D(uFm,bp*0.105).rgb; float we=B1.b+0.42*(B2.b-0.5), st=B2.r+0.9*(B1.b-0.62);
+        vec3 bo=mix(uP3,uShal,0.55)*vec3(1.17,1.08,0.90)*(0.95+0.13*B2.b); bo=mix(bo,mix(uP1,uP2,0.45)*vec3(0.66,0.98,0.80),smoothstep(0.55,0.60,we)*(0.80+0.10*B2.b)); bo=mix(bo,uP1*vec3(0.92,0.86,0.86),smoothstep(0.58,0.61,st)*0.75); bo*=1.0+0.16*smoothstep(0.61,0.70,st);
+        c=mix(c,bo,smoothstep(0.10,0.70,sl)*(1.0-0.85*min(1.0,fres*2.0))*(1.0-smoothstep(80.0,170.0,d))*(1.0-uStorm)*0.74*(1.0-0.55*uGlow)); }
       // surf: rings of foam rolling in toward every shore
-      if(sl>0.55&&sl<0.99){ float rb=fract(sl*5.0-uT*0.3+0.2*sin(p.x*0.07+p.y*0.05)); float brk=smoothstep(-0.2,0.4,sin(p.x*0.21+sin(p.y*0.17)*2.0)*sin(p.y*0.19+uT*0.2)); c=mix(c,uP4,(1.0-smoothstep(0.0,0.06,abs(rb-0.5)))*smoothstep(0.55,0.8,sl)*smoothstep(0.99,0.9,sl)*brk*0.7); }
+      if(sl>0.55&&sl<0.99){ float rb=fract(sl*5.0-uT*0.3+0.2*sin(p.x*0.07+p.y*0.05)); float brk=smoothstep(-0.2,0.4,sin(p.x*0.21+sin(p.y*0.17)*2.0)*sin(p.y*0.19+uT*0.2)); vec3 S1=texture2D(uFm,vP0*0.34+0.5).rgb; float sb=(1.0-smoothstep(0.0,0.24,abs(rb-0.5)))*(0.55+0.45*brk), se=fwidth(S1.r)+0.02, st=0.88-0.66*sb+0.9*(S1.b-0.45); c=mix(c,uP4,smoothstep(st-se,st+se,S1.r)*smoothstep(0.03,0.2,sb)*smoothstep(0.55,0.8,sl)*smoothstep(0.995,0.95,sl)*brk*0.8*(1.0-0.6*smoothstep(90.0,260.0,d))); }
       // cloud shadows drifting across the water with the wind
       c*=1.0-0.13*smoothstep(0.35,0.42,vSl.y)*uSunA;
       float nr=1.0-smoothstep(50.0,190.0,d);
@@ -200,8 +204,8 @@ const seaMat = new THREE.ShaderMaterial({
         float cap=T2.b+0.6*(T1.b-0.5)+0.75*tear, ct=mix(1.20,0.95,smoothstep(0.35,1.15,uWs)); foam=max(foam,smoothstep(ct-0.012,ct+0.012+0.0006*d,cap)*(1.0-sl)*farF);
         lace=max((1.0-smoothstep(ft+0.10-fe,ft+0.10+fe*2.0,jj-0.30*tear))*smoothstep(-0.2,0.5,h),smoothstep(ct-0.13,ct-0.10,cap)*smoothstep(0.52,0.62,T1.a))*(1.0-sl)*0.32*farF; }
       // close by, foam comes apart into flakes with clean edges (it used to be a flat grey blob when it came under the lens)
-      if(d<80.0&&max(foam,lace)>0.02){ float nk=1.0-smoothstep(26.0,80.0,d); vec3 F1=texture2D(uFm,vP0*0.21).rgb, F2=texture2D(uFm,vP0*0.43+0.3).rgb; float e1=fwidth(F1.r)+0.012, e2=fwidth(F2.r)+0.012, g1=0.10+1.9*max(0.0,F1.b-0.38)+0.5*max(0.0,0.62-T1.b)*uStorm, g2=0.42+1.2*(F1.b-0.5);
-        foam*=mix(1.0,max(smoothstep(g1-e1,g1+e1,F1.r),0.7*smoothstep(g1+0.02-e2,g1+0.02+e2,F2.r)),nk); lace=mix(lace,smoothstep(0.03,0.12,lace)*0.34*smoothstep(g2-e2,g2+e2,F2.r),nk); }
+      if(d<80.0&&max(foam,lace)>0.02){ float nk=1.0-smoothstep(26.0,80.0,d); vec3 F1=texture2D(uFm,vP0*0.31).rgb, F2=texture2D(uFm,vP0*0.66+0.3).rgb; float e1=fwidth(F1.r)+0.012, e2=fwidth(F2.r)+0.012, g1=0.13+2.1*max(0.0,F1.b-0.34)+0.5*max(0.0,0.62-T1.b)*uStorm, g2=0.42+1.2*(F1.b-0.5);
+        foam*=mix(1.0,max(smoothstep(g1-e1,g1+e1,F1.r),0.7*smoothstep(g1+0.02-e2,g1+0.02+e2,F2.r)),nk); lace=mix(lace,smoothstep(0.03,0.12,lace)*0.20*smoothstep(g2-e2,g2+e2,F2.r),nk); }
       c=mix(c,mix(uP4,uP3,0.22*step(T1.b,0.52)),max(foam,lace)*(1.0-0.6*uSeaK.z));
       // in a storm the wind tears the foam into long streaks
       // a fresh breeze lays long foam streaks down the wind too, not only a storm
@@ -228,7 +232,7 @@ const seaMat = new THREE.ShaderMaterial({
         if(d<140.0){ vec2 jc=vP0*0.06; vec2 ji=floor(jc); float hj=fract(sin(dot(ji,vec2(12.7,47.1)))*43758.5); if(hj>0.82){ vec2 jp=ji+0.5+0.3*vec2(sin(uT*0.2+hj*9.0),cos(uT*0.17+hj*7.0)); float jl=length(jc-jp); vec2 je=jc-jp; float jr=0.062+0.012*sin(uT*1.5+hj*20.0), jt=atan(je.y,je.x); c+=vec3(0.4,0.7,1.0)*(0.30*smoothstep(jr+0.012,jr-0.004,jl)+0.75*smoothstep(0.013,0.0,abs(jl-jr+0.003*sin(jt*12.0)))+0.6*smoothstep(0.012,0.0,abs(jl-0.026*abs(sin(jt*2.0)))))*(0.6+0.4*sin(uT*1.5+hj*20.0))*uGlow*0.7*(1.0-smoothstep(60.0,140.0,d)); } } }
       // currents: pale dashes sliding the way the water goes
       if(vFx.y>0.0&&d<400.0) for(int i=0;i<4;i++){ vec4 K=uCu[i]; if(K.z>0.0){ vec2 q=p-K.xy; float k=smoothstep(1.0,0.6,length(q)/K.z); if(k>0.0){ vec2 dd=uCuD[i]; float al=dot(q,dd), ac=dot(q,vec2(-dd.y,dd.x));
-        float ln=fract(al*0.045-uT*K.w*0.12+floor(ac*0.09)*0.37); float th=0.045*sqrt(max(0.0,sin(3.1416*clamp((ln-0.35)/0.6,0.0,1.0)))); float ax=abs(fract(ac*0.09)-0.5+0.012*sin(al*0.5)), aw=fwidth(ac)*0.09+0.004; float st=(1.0-smoothstep(th-aw,th+aw,ax))*step(0.004,th); float da=smoothstep(4.0,16.0,d); c=mix(c,uP3,st*da*k*0.7*nr+st*da*k*0.2); } } }
+        float ln=fract(al*0.045-uT*K.w*0.12+floor(ac*0.09)*0.37); float th=0.045*sqrt(max(0.0,sin(3.1416*clamp((ln-0.35)/0.6,0.0,1.0)))); float ax=abs(fract(ac*0.09)-0.5+0.17*sin(al*0.11+floor(ac*0.09)*2.1)+0.04*sin(al*0.37)), aw=fwidth(ac)*0.09+0.004; float st=(1.0-smoothstep(th-aw,th+aw,ax))*step(0.004,th); float da=smoothstep(4.0,16.0,d); c=mix(c,uP3,st*da*k*0.45*nr+st*da*k*0.08); } } }
       // the islands stand in their own reflection: dark, broken up by the chop, gone in rough water
       if(vRef>0.01){ float rr=smoothstep(0.34,0.56,vRef*0.95+1.1*(T1.b-0.5)+0.5*(T2.b-0.5)); c=mix(c,c*vec3(0.56,0.60,0.66),rr*0.8*(1.0-0.75*uStorm)*(1.0-max(foam,lace))*smoothstep(20.0,70.0,d)*smoothstep(560.0,240.0,d)); }
       // something very big, a long way down

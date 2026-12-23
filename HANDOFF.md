@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.208**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.209**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -36,6 +36,8 @@ Update this file when something here stops being true. *(Contains story spoilers
   web; the sky fades without rings; the world is round (`CURVE` in `renderer.js`, also in the sea's own shader: a new shader that places things
   itself needs it too); the kraken is a shadow with two eyes under the boat before it strikes, and the arm that will strike reaches out first.
   No full-screen passes: they are what a phone can't afford.
+- **v2.209, beauty and charm**: the big clouds are faceted models that hide sky (cheaper than painting them); the sky only draws thin ice clouds.
+  Near a shore you see the bottom (sand, weed, stones: `sea.js`), wind runs over the grass and water light plays on the rocks (`lowpoly.js`).
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

@@ -268,6 +268,10 @@ SEA_TICKS.push(dt => {
   P.uGo.value = (FRESH.gold || 0) * 0.85;
   P.uSuD.value.copy(sunL.position).normalize();
   P.uPt.value = time;
+  {
+    const l = Math.hypot(WX.loc.wx || 0, WX.loc.wz || 0) || 1;
+    P.uPw.value.set((WX.loc.wx || 0) / l, (WX.loc.wz || 1) / l, clamp(0.35 + 0.8 * (WIND.ws || 0), 0, 1), (MC.sun || 0) * (1 - night) * clear);
+  }
   // far land: the colour of the air, a step deeper
   const c = P.uSi.value,
     f = scene.fog.color,

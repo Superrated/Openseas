@@ -32,11 +32,16 @@ const POLY = {
 const POLY_CUT = `
     if(vViewPosition.z<260.0){ vec3 pa=abs(pfn); bool cv=pa.y<0.5; float ch, cfar=clamp((260.0-vViewPosition.z)*0.0067,0.0,1.0);
       vec2 cc; if(cv){ float row=floor(vPolyW.y*1.087); cc=vec2(floor((vPolyW.x*pfn.z-vPolyW.z*pfn.x)*0.645+0.5*fract(row*0.5)*2.0),row); } else cc=floor(mat2(0.25,0.19,-0.19,0.25)*vPolyW.xz)+40.0;
+      if(cv){ float sb=fract(floor(vPolyW.y*0.46+vPolyW.x*0.006-vPolyW.z*0.004)*0.618); diffuseColor.rgb*=mix(vec3(1.0),mix(vec3(1.09,1.01,0.90),vec3(0.89,0.97,1.07),sb),cfar); }
       ch=fract(sin(dot(cc,vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb*=1.0+(cv?0.115:0.07)*(ch-0.5)*cfar;
       if(cv&&vPolyW.y<1.25) diffuseColor.rgb*=mix(vec3(0.52,0.56,0.6),vec3(1.0),smoothstep(0.45,1.25,vPolyW.y+0.5*ch)); }`;
 // the foot of an island: a line of surf that breathes, with gaps in it, thicker the further off (so it never falls between two pixels).
 // And the wave of light
 const POLY_SURF = `
+  // the wind goes over the grass in long pale waves, and by day the light off the water plays on the foot of the rocks
+  if(vViewPosition.z<300.0){ float nf=smoothstep(300.0,180.0,vViewPosition.z);
+    if(polyN.y>0.55){ float gr=smoothstep(0.02,0.09,outgoingLight.g-max(outgoingLight.r,outgoingLight.b)); if(gr>0.0){ float wa=dot(vPolyW.xz,uPw.xy), wb=dot(vPolyW.xz,vec2(-uPw.y,uPw.x)); float gw=sin(wa*0.30-uPt*1.7+1.9*sin(wb*0.17+uPt*0.2)); outgoingLight*=1.0+vec3(0.20,0.17,0.06)*smoothstep(0.35,0.95,gw)*gr*nf*uPw.z; } }
+    else if(vPolyW.y<9.0&&uPw.w>0.01){ float wu=vPolyW.x*polyN.z-vPolyW.z*polyN.x, yy=vPolyW.y; float wl=sin(wu*0.62+uPt*0.9+1.4*sin(yy*0.9-uPt*0.7))*sin(wu*0.37-uPt*0.6+yy*0.8); outgoingLight*=1.0+vec3(0.30,0.36,0.30)*smoothstep(0.25,0.8,wl)*(1.0-yy/9.0)*nf*uPw.w; } }
   if(vPolyW.y<6.0){ float fd=vViewPosition.z, sa=sin(vPolyW.x*0.31+vPolyW.z*0.23)+sin(vPolyW.z*0.47-vPolyW.x*0.19+uPt*0.5); float top=(0.30+0.0052*min(fd,700.0))*(0.62+0.26*sa+0.22*sin(uPt*0.9+vPolyW.x*0.08+vPolyW.z*0.11));
     outgoingLight=mix(outgoingLight,vec3(0.97,0.98,0.96)*clamp(0.30+0.85*dot(outgoingLight,vec3(0.4)),0.0,1.0)*1.12,(1.0-smoothstep(top*0.72,top,vPolyW.y))*smoothstep(-0.9,-0.2,sa+0.9)); }
     if(vIsF>0.5){ float fq=distance(vPolyW.xz,uFq)-uFl.z; outgoingLight+=vec3(1.0,0.80,0.42)*(exp(-fq*fq*0.012)*0.85+0.22*exp(-max(-fq,0.0)*0.03)*step(fq,0.0))*uFl.w; }`;
@@ -49,7 +54,8 @@ const POLYU = {
   uSi: { value: new THREE.Vector4(0.6, 0.7, 0.8, 0) },
   uFl: { value: new THREE.Vector4(0, 0, 0, 0) },
   uFq: { value: new THREE.Vector2() },
-  uPt: { value: 0 }
+  uPt: { value: 0 },
+  uPw: { value: new THREE.Vector4(0, 1, 0.5, 0) } // which way the wind goes, how hard; how much light the water throws back
 };
 function polyPatch(sh, cut) {
   Object.assign(sh.uniforms, POLYU);
@@ -60,7 +66,7 @@ function polyPatch(sh, cut) {
       '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq;' : '') + '\nvoid main() {')
+    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq;' : '') + '\nvoid main() {')
     .replace('#include <opaque_fragment>', `
   if(uGo>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(vec3(0.66,0.58,1.02),vec3(1.55,1.02,0.55),gl),uGo); }${cut ? POLY_SURF : ''}
 #include <opaque_fragment>`)

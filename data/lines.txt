@@ -1199,3 +1199,6 @@ She said she would come. She looks as if she had hoped you wouldn't.
 Something goes by underneath. It takes a very long time to go by.
 There it is again. It was going the same way as you. It didn't hurry.
 You stop talking when it passes. You notice only now that you had been talking.
+
+[charm.lanterns]
+They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.

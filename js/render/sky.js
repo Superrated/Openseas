@@ -64,13 +64,16 @@ const sky = new THREE.Mesh(
       // (at night the same spot is the moon: a small cool disc with one thin halo, no rings)
       float uSA=uSunA*(1.0-uTer); if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSA*1.9)); } else
       if(uStyle<0.5){ { float s0=max(s,0.0); c+=vec3(1.0,0.86,0.62)*(0.13*pow(s0,16.0)+0.16*pow(s0,90.0))*uSA*(1.0-0.5*uGoldK); } c+=uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
-      // clouds: flat shapes drifting down the wind, lit on the sun side, shaded underneath
-      float cm=0.0, ck=1.0-smoothstep(0.75,0.97,uStorm); if(d.y>0.015&&ck>0.0){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float fine=0.10*fb(qs*3.1+11.0), cv=fb(qs)+fine; if(cv>0.614-cov){   // (the rest only where there is a cloud)
-        float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
-        float lit=uStyle>1.5?1.0:smoothstep(0.65-cov*0.6,0.65+ce-cov*0.6,fb(qs+uSun.xz*0.07)+fine+0.05*(d.y-0.2));
-        vec3 light=mix(uHor,vec3(1.0),(0.62-0.5*uStars)*clamp(1.0-1.7*cov,0.06,1.0))*mix(vec3(1.0),uSunC,0.6*uGoldK)+vec3(1.0,0.7,0.45)*0.18*pow(max(s,0.0),6.0)*uSunA; vec3 shade=mix(uHor,uTop,0.3)*(1.0-0.35*uStars)*(1.0-1.2*max(cov,0.0)); shade+=uGlow.rgb*uGlow.a*0.55;
-        light*=mix(vec3(1.0),vec3(0.5,0.62,0.92),uStars); vec3 cc0=mix(shade,light,lit); float rim=smoothstep(0.655-cov,0.622-cov,cv)*(0.12+0.88*max(s,0.0)*max(s,0.0))*uSunA*(1.0-0.7*uStars); cc0=mix(cc0,mix(vec3(1.0),uSunC,0.7)*1.04,rim*0.75);   // (a bright rim, brightest near the sun)
-        c=mix(c,cc0,m*0.92*ck); cm=m; } }   // (at night the clouds are blue, and the stars are behind them)
+      // high up: thin feathers of ice combed by the wind (the great clouds are models: render/clouds.js)
+      float cm=0.0, ck=1.0-smoothstep(0.75,0.97,uStorm), cov=clamp(uCover+uOver,0.0,0.6);
+      if(d.y>0.05&&ck>0.0){ vec2 q=d.xz/(d.y+0.24)+uWd*uT*0.003, ws=normalize(uWd+vec2(0.02,0.01)); vec2 qs=vec2(dot(q,ws),dot(q,vec2(-ws.y,ws.x))); float be=vn(qs*0.9+4.0); qs.y+=0.45*be;
+        float f1=vn(qs*vec2(1.5,9.0))*0.5+vn(qs*vec2(3.4,23.0)+5.0)*0.3+vn(qs*vec2(7.0,51.0)+9.0)*0.2; float m=smoothstep(0.40,0.92,f1*(0.35+1.05*be)+0.12)*smoothstep(0.05,0.30,d.y)*smoothstep(1.0,0.55,d.y);
+        vec3 ci=mix(mix(uHor,vec3(1.0),0.7),uSunC*vec3(1.05,0.86,0.84),0.8*uGoldK)*mix(vec3(1.0),vec3(0.34,0.40,0.60),uStars); ci+=uSunC*0.25*pow(max(s,0.0),8.0)*uSunA;
+        m*=0.62*ck*(1.0-0.55*uStars); c=mix(c,ci,m); cm=m; }
+      // a grey lid over everything, when it is overcast: soft and broad, darker in its folds
+      if(cov>0.03&&ck>0.0){ vec2 q=d.xz/(max(d.y,0.0)+0.2)*0.8+uWd*uT*0.006; float f2=fb(q*vec2(1.0,1.6)); float lid=smoothstep(0.03,0.42,cov)*smoothstep(0.0,0.12,d.y)*(0.55+0.45*smoothstep(0.62-cov,0.70-0.6*cov,f2)); vec3 g1=mix(uHor,uTop,0.35)*(1.0-0.9*cov)+uGlow.rgb*uGlow.a*0.4, g2=mix(uHor,vec3(1.0),0.25*(1.0-uStars))*(1.0-0.35*cov); c=mix(c,mix(g1,g2,smoothstep(0.35,0.75,f2)),lid*0.9*ck); cm=max(cm,lid*ck); }
+      // a low sun sends its fingers up between the clouds
+      if(uGoldK>0.02&&s>0.3&&uMoon<0.5){ vec3 su=normalize(cross(vec3(0.0,1.0,0.0),uSun)), sv=cross(uSun,su); float an=atan(dot(d,su),dot(d,sv)); float ry=vn(vec2(an*4.0+20.0,uT*0.05))*vn(vec2(an*9.5+40.0,uT*0.08+7.0)); c+=uSunC*smoothstep(0.16,0.62,ry)*smoothstep(0.30,0.97,s)*(1.0-0.6*smoothstep(0.97,1.0,s))*uGoldK*uSA*0.20*(1.0-cov*1.5); }
       // a storm: a rolling deck of bruised cloud with paler rims, a broken strip of light under it on the
       // horizon (warm toward the sun, cold green-white elsewhere), rain hanging in shafts, lightning inside
       if(uStorm>0.02){ float S=uStorm; vec2 rg=normalize(d.xz+vec2(1e-4)); float sd=0.5+0.5*dot(rg,normalize(uSun.xz+vec2(1e-4)));

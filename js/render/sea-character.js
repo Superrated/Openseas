@@ -207,7 +207,9 @@ function seachParticles(dt) {
     ['ember', K.ember || 0],
     ['witch', (K.witch || 0) * smooth(0.25, 0.55, dark)],
     ['frost', (K.frost || 0) * (1 - smooth(0.3, 0.6, dark))],
-    ['sleep', K.sleep || 0]
+    ['sleep', K.sleep || 0],
+    // (seed fluff on the wind, by day, when a shore of the Kingdoms is near)
+    ['king', (K.king || 0) * (1 - smooth(0.2, 0.4, dark)) * (1 - Math.min(1, (WX.stS || 0) * 4 + (WX.loc.rain || 0) * 4)) * (typeof LOOK !== 'undefined' && LOOK.near && LOOK.near[0] ? smooth(420, 200, LOOK.near[0].d - LOOK.near[0].e.o.r) : 0) * 0.45]
   ].sort((a, b) => b[1] - a[1])[0];
   const S = SEACH_P,
     k = want[1];
@@ -217,7 +219,7 @@ function seachParticles(dt) {
   if (kind !== S.kind) {
     S.kind = kind;
     for (const p of S.P) p.y = -99; // (respawn as the new kind)
-    S.m.material.size = kind === 'witch' ? 0.45 : kind === 'frost' ? 0.18 : kind === 'sleep' ? 0.28 : 0.3;
+    S.m.material.size = kind === 'witch' ? 0.45 : kind === 'frost' ? 0.18 : kind === 'sleep' ? 0.3 : kind === 'king' ? 0.2 : 0.3;
     S.m.material.blending = kind === 'witch' || kind === 'frost' ? THREE.AdditiveBlending : THREE.NormalBlending;
     S.m.material.needsUpdate = true;
   }
@@ -266,8 +268,18 @@ function seachParticles(dt) {
       x += wx * 2.6 * dt;
       z += wz * 2.6 * dt;
       y += Math.sin(t * 2 + p.ph) * 0.2 * dt;
+    } else if (kind === 'king') {
+      // seeds under their little parachutes: they sail on the wind, sink, and are lifted again
+      x += (wx * 2.2 + Math.sin(t * 0.8 + p.ph) * 0.5) * dt;
+      z += (wz * 2.2 + Math.cos(t * 0.7 + p.ph) * 0.5) * dt;
+      y += (0.45 * Math.sin(t * 0.6 + p.ph * 2) - 0.05) * dt;
+    } else if (p.s > 0.55) {
+      // the Sleeping Sea: petals, coming down as if they had all night
+      x += (wx * 0.9 + Math.sin(t * 0.9 + p.ph) * 0.7) * dt;
+      z += (wz * 0.9 + Math.cos(t * 0.75 + p.ph) * 0.7) * dt;
+      y -= (0.22 + 0.16 * Math.sin(t * 1.3 + p.ph)) * dt;
     } else {
-      // the Sleeping Sea: motes rising very slowly
+      // and motes rising very slowly
       y += (0.12 + p.s * 0.15) * dt;
       x += Math.sin(t * 0.2 + p.ph) * 0.15 * dt;
     }
@@ -292,9 +304,10 @@ function seachParticles(dt) {
       const sp = Math.max(0, Math.sin(t * 5 + p.ph * 9)) ** 12;
       r = g = b = 0.25 + 0.75 * sp;
     } else {
+      const pet = kind === 'sleep' && p.s > 0.55;
       r = 1.0;
-      g = 0.92;
-      b = 0.96;
+      g = pet ? 0.62 + 0.14 * Math.sin(t * 2.2 + p.ph) : kind === 'king' ? 0.99 : 0.92;
+      b = pet ? 0.74 : 0.96;
     }
     S.col[i * 3] = r;
     S.col[i * 3 + 1] = g;
