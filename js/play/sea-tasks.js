@@ -12,9 +12,9 @@
 // =====================================================================
 saveDefaults({ task: {} });
 const SEA_TASKS = {
-  witch: { n: 3, r: [260, 900], gap: 300, one: 'a cold lantern', short: k => 'Bring ' + k + ' stolen flame' + (k > 1 ? 's' : '') + ' home' },
+  witch: { n: 3, r: [260, 700], gap: 300, one: 'a cold lantern', short: k => 'Bring ' + k + ' stolen flame' + (k > 1 ? 's' : '') + ' home' },
   drown: { n: 3, r: [220, 700], gap: 240, one: 'a piece of the bell', short: k => 'Find ' + k + ' more piece' + (k > 1 ? 's' : '') + ' of the bell, at low tide' },
-  murk: { n: 3, r: [260, 850], gap: 320, one: '', short: k => 'Find ' + k + ' lost fog bell' + (k > 1 ? 's' : '') + ' by ear' },
+  murk: { n: 3, r: [260, 650], gap: 320, one: '', short: k => 'Find ' + k + ' lost fog bell' + (k > 1 ? 's' : '') + ' by ear' },
   ember: { n: 2, r: [260, 800], gap: 300, extra: 2, one: 'a dead beacon', short: k => 'Light ' + k + ' beacon' + (k > 1 ? 's' : '') + ' with fire from a burning pool' },
   sleep: { n: 3, r: [260, 900], gap: 300, one: 'rings on the water', short: k => 'Stop in ' + k + ' more ring' + (k > 1 ? 's' : '') + ' on the water, and wait' },
   frost: { n: 3, r: [240, 620], gap: 260, one: 'a signal fire', short: () => 'Light all three signal fires in one run' }
@@ -337,7 +337,7 @@ function flameTick(dt) {
       break;
     }
   F.h += clamp(wrapA(want - F.h), -2 * dt, 2 * dt);
-  const v = rest ? 1.6 : d > 70 ? 3.5 : clamp((B.speed || 0) * 0.8 + 0.6, 3, 8.5);
+  const v = rest ? 1.6 : d > 70 ? 3.5 : clamp((B.speed || 0) * 0.8 + 0.6, 3, 8.5) * clamp(1.25 - F.t / 90, 0.4, 1); // (it tires the longer you chase)
   F.v += (v - F.v) * Math.min(1, dt * 1.5);
   F.x -= Math.sin(F.h) * F.v * dt;
   F.z -= Math.cos(F.h) * F.v * dt;

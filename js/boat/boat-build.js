@@ -443,6 +443,7 @@ const BLIGHT = {
       u.uBgT.value = this.rt.texture;
       B.hero.flip.traverse(o => o.isMesh && this.add(o));
     }
+    if (SHALT.skip(1, u.uBgM.value)) return;
     const cam = this.cam,
       c = this.c;
     boat.updateWorldMatrix(true, false);
@@ -455,6 +456,7 @@ const BLIGHT = {
     cam.updateMatrixWorld();
     u.uBgM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     CAPT.depth(R, boat, cam, this.rt, this.list);
+    SHALT.keep(1, u.uBgM.value);
   }
 };
 // the sea looks things up in the same picture: her shadow lies on the real waves (the lookup itself is in render/sea.js)

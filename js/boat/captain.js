@@ -106,6 +106,7 @@ void main() {`
       this.cc = new THREE.Color();
       u.uShT.value = this.rt.texture;
     }
+    if (this === CAPT && SHALT.skip(0, u.uShM.value)) return;
     const cam = this.cam,
       c = this.c;
     H.g.updateWorldMatrix(true, true);
@@ -122,6 +123,7 @@ void main() {`
     const L = [];
     H.flip.traverse(o => o.isMesh && !o.material.transparent && L.push(o));
     this.depth(R, H.flip, cam, this.rt, L);
+    if (this === CAPT) SHALT.keep(0, u.uShM.value);
   },
   // a depth picture of the meshes in L, seen by cam
   depth(R, root, cam, rt, L) {
@@ -143,8 +145,33 @@ void main() {`
 };
 if (typeof renderer !== 'undefined') CAPT.raw = renderer.render; // (as it is now, before other files hang things on it)
 // called just before each picture (core/main-loop.js): the sun or moon in the sky, dimmed by the weather
+// On Medium the two shadow pictures (his own, and the whole boat's) take turns: one is drawn, the other is the last
+// one carried along with the boat. That halves their cost, and nothing swims, because the boat takes it with her.
+const SHALT = {
+  n: 0,
+  M: [new THREE.Matrix4(), new THREE.Matrix4()], // how each picture was looked up when it was drawn
+  W: [new THREE.Matrix4(), new THREE.Matrix4()], // and where the boat was then
+  has: [false, false],
+  inv: new THREE.Matrix4(),
+  keep(k, m) {
+    boat.updateWorldMatrix(true, false);
+    this.M[k].copy(m);
+    this.W[k].copy(boat.matrixWorld);
+    this.has[k] = true;
+  },
+  skip(k, m) {
+    if (!this.has[k] || this.n % 2 === k || SET.quality !== 'medium' || (typeof CUT !== 'undefined' && CUT.on)) return false;
+    boat.updateWorldMatrix(true, false);
+    const a = boat.matrixWorld.elements,
+      b = this.W[k].elements;
+    if (Math.abs(a[12] - b[12]) + Math.abs(a[14] - b[14]) > 2) return false; // (she was put somewhere else)
+    m.copy(this.M[k]).multiply(this.W[k]).multiply(this.inv.copy(boat.matrixWorld).invert());
+    return true;
+  }
+};
 function captainLight() {
   if (!CAPT.H) return;
+  SHALT.n++;
   CAPT.tick(renderer, KU.uSun.value, 0.45 + 0.55 * Math.min(1, MC.sun));
   BLIGHT.tick(renderer);
   if (typeof castLight === 'function') castLight(renderer);

@@ -38,6 +38,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `play/sea-tasks.js` | **every sea asks something else** before its guardian will have you (flames, tide, fog bells, fire, dreams, signal fires) |
 | `play/big-light.js` | **the old light at Zoutmond**: five steps to save up for |
 | `sea/cargo-kinds.js` | glass, passengers and barges: cargo with a rule instead of a clock |
+| `play/errands.js` | island jobs that move, or want you to arrive slowly, fast or in time |
 | `play/worth.js` | what fish are worth |
 | `ui/cutscene.js` | **the cinema**: `cutPlay(shots)` with lenses, slow motion, tilt, hand-held shake, colour, silence and sound (`cineSfx`); helpers to frame faces (`cutFace`) and ships (`cutOn`) |
 | `ui/icons.js`, `ui/house-style.js` | **the look of the interface**: one hand-drawn icon set, and one set of colours, type and shapes (the last block in house-style.js wins over everything) |

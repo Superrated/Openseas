@@ -13,9 +13,11 @@ function capsize(why) {
       navigator.vibrate([200, 80, 300]);
     } catch (e) {}
   const soft = LOG.up && LOG.up.buoy ? 0.5 : 1,
-    lostC = Math.floor(LOG.coins * 0.25 * soft);
+    // (a tenth of the purse, never more than 80: it was a quarter, which hurt most just when you were saving up)
+    lostC = Math.floor(Math.min(80, LOG.coins * 0.1) * soft);
   LOG.coins -= lostC;
   const lost = [];
+  CAP.float = [];
   for (const g of Object.keys(LOG.hold || {})) {
     if (
       [
@@ -26,6 +28,8 @@ function capsize(why) {
         'sealed cargo',
         'fresh catch',
         'medicine',
+        'passenger',
+        'barge',
         'pearl'
       ].includes(g)
     )
@@ -34,6 +38,7 @@ function capsize(why) {
     if (n > 0) {
       LOG.hold[g] -= n;
       lost.push(n + ' ' + g);
+      if (BASEP[g]) for (let k = 0; k < n; k++) CAP.float.push(g);
       if (LOG.hold[g] <= 0) delete LOG.hold[g];
     }
   }
@@ -43,7 +48,7 @@ function capsize(why) {
     'Capsized. ' +
     (lostC ? lostC + ' coins' : '') +
     (lost.length ? (lostC ? ' and ' : '') + lost.join(', ') : '') +
-    (lostC || lost.length ? ' gone to the bottom.' : ' Nothing lost but your pride.');
+    (lostC || lost.length ? (CAP.float.length ? ' over the side. Some of it floats!' : ' gone to the bottom.') : ' Nothing lost but your pride.');
 }
 function capUpdate(dt) {
   if (CAP.t <= 0) return false;
@@ -71,6 +76,8 @@ function capUpdate(dt) {
     B.knockCd = 8;
     sh.style.transition = 'opacity 1.2s';
     sh.style.opacity = 0;
+    if (CAP.float && CAP.float.length) lootOwn(CAP.float.slice(0, 5));
+    CAP.float = [];
     hint('righted · reef early when the wind gets up');
   }
   return true;

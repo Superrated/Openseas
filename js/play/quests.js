@@ -108,7 +108,8 @@ function questSteps(e) {
           text:
             'Sail all the way round ' +
             o.name +
-            (t === 'Count the seals' ? ' and count the seals' : ' and spot the sheep')
+            (t === 'Count the seals' ? ', slowly, and count the seals (under 8 knots, or they dive)' : ' and spot the sheep'),
+          slow: t === 'Count the seals'
         }
       ];
     case 'A full hold': {
@@ -291,7 +292,7 @@ function questSteps(e) {
           z: o.z,
           r: o.r * 1.9,
           isl: o.name,
-          text: 'Sail all the way round ' + o.name + ' without a sound (stay under 5 knots)',
+          text: 'Sail all the way round ' + o.name + ' without a sound (stay under 8 knots)',
           slow: true
         }
       ];
@@ -306,7 +307,7 @@ const REGQ = {
       title: 'Three lanterns adrift',
       giver: 'A girl in a green shawl',
       text: 'Three of our lanterns blew out and drifted off. Nobody lights them again but a stranger. That is the rule.',
-      reward: '30 coins, and a lantern of your own'
+      reward: 'a lantern of your own'
     }
   ],
   drown: [
@@ -314,7 +315,7 @@ const REGQ = {
       title: 'The bells below',
       giver: 'The old bell-ringer',
       text: 'Three bells of the drowned city still ring when the tide turns. Sail over each one so they know they are remembered.',
-      reward: '35 coins and a bell for your bow'
+      reward: 'a bell for your bow'
     }
   ],
   murk: [
@@ -322,7 +323,7 @@ const REGQ = {
       title: 'Follow the light',
       giver: 'A fisher who will not look at you',
       text: 'There is a light in the fog that moves against the wind. Follow it, and come back and tell me if you can.',
-      reward: '30 coins, and a straight answer'
+      reward: 'a straight answer'
     }
   ],
   ember: [
@@ -330,7 +331,7 @@ const REGQ = {
       title: 'Fire for the forge',
       giver: 'The smith',
       text: 'The fire eats timber faster than we can cut it. Bring three loads from any market.',
-      reward: '30 coins and a forged cleat'
+      reward: 'a forged cleat'
     }
   ],
   frost: [
@@ -338,7 +339,7 @@ const REGQ = {
       title: 'Ice pilot',
       giver: 'The harbour pilot',
       text: 'The ice moved in the night. I need someone to find the new way through and mark it.',
-      reward: '35 coins and a fur for the cold'
+      reward: 'a fur for the cold'
     }
   ],
   sleep: [
@@ -346,7 +347,7 @@ const REGQ = {
       title: 'Do not wake it',
       giver: 'A woman who whispers',
       text: 'Sail all the way round the island, slowly, quietly. If you hurry, it stirs.',
-      reward: '30 coins, and a good night\u2019s sleep'
+      reward: 'a good night\u2019s sleep'
     }
   ]
 };
@@ -567,8 +568,8 @@ function questTick() {
   const px = B.x,
     pz = B.z,
     d = Math.hypot(px - s.x, pz - s.z);
-  if (s.kind === 'sea' && d < s.r) questStepDone();
-  else if (s.kind === 'circle' && d < s.r && !(s.slow && B.speed * 1.25 > 5)) {
+  if (s.kind === 'sea' && d < s.r && errandOK(s)) questStepDone();
+  else if (s.kind === 'circle' && d < s.r && !(s.slow && B.speed * 1.25 > 8)) {
     const sec = Math.floor(((Math.atan2(pz - s.z, px - s.x) / TAU + 1) % 1) * 24);
     q.cov |= 1 << sec;
     let n = 0;
@@ -591,7 +592,7 @@ function questTick() {
       ? ' · ' + Math.round(((s2.prog || 0) / 22) * 100) + '%'
       : s2.kind === 'sold'
         ? ''
-        : ' · ' + Math.round(Math.hypot(px - s2.x, pz - s2.z)) + ' m');
+        : ' · ' + Math.round(Math.hypot(px - s2.x, pz - s2.z)) + ' m' + errandNote(s2));
   $('qhud').style.opacity = 1;
   $('qhud').style.top = ENC.cur ? '90px' : '48px';
 }

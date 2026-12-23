@@ -5,9 +5,13 @@
 //   - sink one with your own cannons and her cargo floats free: barrels to sail through
 // =====================================================================
 const LOOT = { list: [], m: null };
-function lootSpawn(x, z) {
+// after a capsize: what washed out of your own hold, bobbing round you
+function lootOwn(goods) {
+  lootSpawn(B.x, B.z, goods);
+}
+function lootSpawn(x, z, own) {
   if (!LOOT.m) LOOT.m = toon(0x7a5232);
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < (own ? own.length : 4); k++) {
     const g = new THREE.Group();
     const b = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.2, 10), LOOT.m);
     b.rotation.z = Math.PI / 2;
@@ -15,13 +19,14 @@ function lootSpawn(x, z) {
     const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.57, 0.06, 4, 14), toon(0x2a2a2a));
     hoop.rotation.y = Math.PI / 2;
     g.add(hoop);
-    const a = (k / 4) * TAU + Math.random();
-    const lx = x + Math.cos(a) * (5 + k * 3),
-      lz = z + Math.sin(a) * (5 + k * 3);
+    const a = (k / (own ? own.length : 4)) * TAU + Math.random();
+    const rr = (own ? 13 : 5) + k * 3,
+      lx = x + Math.cos(a) * rr,
+      lz = z + Math.sin(a) * rr;
     scene.add(g);
-    LOOT.list.push({ g, x: lx, z: lz, t: 0, ph: Math.random() * 6 });
+    LOOT.list.push({ g, x: lx, z: lz, t: 0, ph: Math.random() * 6, own: own && own[k] });
   }
-  hint('her cargo floats free · sail through the barrels');
+  hint(own ? 'your cargo is floating round you · sail through the barrels' : 'her cargo floats free · sail through the barrels');
 }
 {
   const _ee = encEnd;
@@ -50,6 +55,12 @@ SEA_TICKS.push(dt => {
       });
       LOOT.list.splice(i, 1);
       if (gone) continue;
+      if (q.own) {
+        if (holdN() < HOLD_MAX) holdAdd(q.own, 1);
+        ping(880);
+        seaPop('+1 ' + q.own, 'gold');
+        continue;
+      }
       if (Math.random() < 0.5 && holdN() < HOLD_MAX) {
         const goods = ['spice', 'tea', 'cloth', 'rope', 'lamp oil'],
           g = goods[Math.floor(Math.random() * goods.length)];
