@@ -88,6 +88,10 @@ DEV.sections.unshift([
         emberReveal();
       }
     ],
+    ['The night (memory)', () => { devStop(); nightPlay(() => say('', 'And back.')); }],
+    ['Quiet night with Vane', () => { devStop(); LOG.story.act = 1; LOG.guard.sleep = 1; LOG.open = Math.max(LOG.open, 6); LOG.story.vane.night = 0; LOG.story.wh.has = 1; vnPlace(); }],
+    ['Let go (the end)', () => letGo(() => say('', 'Let go.'))],
+    ['Her things aboard', () => { for (const s in KEEP) LOG.story.keep[s] = 1; LOG.story.vane.night = 1; LOG.story.wh.has = 1; herThings(); }],
     ['Dream of Pip', () => devBoss('sleep')],
     [
       'Free the Wren',

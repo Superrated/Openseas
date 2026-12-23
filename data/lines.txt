@@ -621,16 +621,17 @@ One red stripe at the head of its sail. Somebody has bitten the mast.
 A little brass bell on a scrap of ribbon. The sort you tie to a small child's wrist, so you can hear where she is on deck.
 [keep.murk]
 One red mitten, soaked through. It would fit a child of eight.
-You wring it out and hang it by the stove, as if someone will want it in the morning.
+You wring it out and pin it to the mast to dry, as if someone will want it in the morning.
 [keep.ember]
 A school slate. Every sum on it is wrong, and next to each one, in a grown-up's hand: "Nearly!"
 [keep.sleep]
-A tin whistle. You have never played one. Your fingers find the holes, and there is a tune in them.
+A rag rabbit, sewn out of old sailcloth. One ear has been chewed flat.
+It floats on its back, looking up, like someone who is quite used to this.
 [keep.frost]
 A yellow oilskin hat, a small one. Stitched inside with blue thread, a letter: P.
-You put it on the peg by the hatch. There is already a peg there, low down. You never knew what it was for.
+You hang it on the peg on the mast. There is already a peg there, low down. You never knew what it was for.
 [keep.all]
-Six small things on the shelf above your bunk. You don't remember deciding to keep them.
+Six small things about the boat. You don't remember deciding to keep them. You have started coming about gently, so as not to knock them over.
 
 [task.witch]
 Our lanterns are cold. Three of them, out on the water. The flames run off, now and then, and nobody here is quick enough to fetch them. You look quick. Then the reefs will be safe to walk, and she'll see you.
@@ -1045,3 +1046,151 @@ You know that ship. You know the day, and the rock. Get alongside her and make t
 “What do you want, little boat? A reef? There's no reef there. It isn't on the chart.” (It isn't. You know it isn't.)
 [meet.halcyon.saved]
 You don't know what you shouted. You shouted it for a long time. In the end it isn't the words, it's your face: the mate looks at it, and then he looks at the water ahead, and he puts the helm over. She turns north. A mile further on, just where she would have been, the sea breaks white over something black. Forty hands along her rail, watching it go by. Nobody waves. One of them takes his hat off.
+
+# =====================================================================
+#  THE TIN WHISTLE (play/whistle.js): what happens when you play it
+# =====================================================================
+[whistle.find]
+Wedged in behind the lines, wrapped in a bit of red flannel: a tin whistle. It must have come with the boat. You have never played one. You put it to your mouth to see, and your fingers go to the holes by themselves.
+[whistle.none]
+Half a tune. You don't know where you got it, or how the rest goes.
+The sea says nothing. It's a silly thing to expect of a sea.
+You try it again, a little louder. A gull looks at you.
+[whistle.first]
+And then, a long way out, where there isn't anything, somebody hums the next bit.
+[whistle.next]
+There it is again. The next line, just where it should be.
+She must be somewhere. (You don't know why you thought “she”.)
+Patient. As if she's teaching it to you.
+[whistle.wrong]
+She gets the last note wrong. On purpose, you think. Something out there is very pleased with itself.
+Wrong again, the last note, and louder this time, in case you missed it.
+You play it back, wrong. There's a silence. Then a sound very like a giggle.
+[whistle.splash]
+A small wave comes out of nowhere and gets you full in the face.
+Soaked. On a flat sea. You say something you wouldn't say in front of a child, and then look round, as if there might be one.
+You duck this time. It waits until you come up.
+[whistle.fish]
+A fish lands on the deck. It looks as surprised as you are.
+Something slaps you on the ear and falls in the hold. Supper, apparently.
+Another fish. You say thank you. You feel ridiculous. You say it again.
+[whistle.breeze]
+A warm puff of wind, right behind the sail. It smells of nothing on earth. Bread, maybe.
+[whistle.dolphins]
+You wanted company? You've got company.
+[whistle.glow]
+All round the boat the water lights up, green and soft, as if somebody had lit a lamp under a blanket to read by.
+It follows you. When you turn, it turns. It's showing off.
+[whistle.bell]
+The little bell on the mast rings, three times. There isn't any wind.
+[whistle.quiet]
+You take out the whistle and play the half you know. You wait.
+Nothing.
+You try it wrong, the last note. She could never leave that alone. Nothing.
+You go on playing it. It's only half a tune. You hadn't noticed before how badly it stops.
+[whistle.back]
+There. Very faint, and rather cross, the way you are when somebody wakes you. But she finishes it. She always has to finish it.
+[whistle.dream]
+She's near. You can hear where she breathes in.
+[whistle.vane]
+Behind you the flagship falters, and falls off the wind. For as long as it takes to play half a tune, there is nobody at her helm. Vane knows how the rest of it goes.
+[whistle.eye]
+She doesn't wait for you to finish. She sings it with you, all of it, and gets every note right.
+[whistle.wind]
+The wind comes round behind you at once, warm, and rather too strong. He never could resist showing off.
+You play the last note wrong. The sail goes flap. He's laughing at you.
+
+# ---- that evening, twenty years ago (play/the-night.js). name|what they say|(what Vane says back)
+[night.open]
+And you remember. Not all at once. First you remember that it was a lovely evening.
+Twenty years ago. She was eight, and she had jam on her sleeve.
+“Are we the fastest yet?”
+“Not yet.”
+“Then what are we WAITING for?”
+[night.fast]
+Pip|“Faster, Papa!”
+Pip|“Is this the fastest anybody's EVER been?”|“I've been faster.”
+Pip|“Mama says she's been faster!”|“I have.”
+Pip|“FASTER, Papa! Mama's LOOKING!”
+[night.slow]
+Pip|“Why are we going so slow? Are you tired? Are you OLD?”
+Pip|“A seagull just overtook us. It was WALKING.”
+[night.blow]
+Vane|“That's a dark bit of sky. Take a reef in.”
+Pip|“Papa? My bell's ringing by itself.”
+Vane|“Reef her. We've had our fun.”
+Vane|“She's eight years old. REEF.”
+Pip|“Papa, I don't want to go fast any more.”
+[night.unreef]
+You take it in. And then you watch your own hand shake it out again. “In a minute,” you hear yourself say.
+Your hand shakes it out. “She can take it,” you say. You were always right about that boat.
+You pull with everything you have. It makes no difference. You didn't reef. This is what happened. You didn't.
+[night.wave]
+It isn't a wave. It's the horizon.
+“TURN BACK! TURN HER BACK!”
+“Papa?”
+[night.after]
+Her small hand, and then not her hand.
+You went in after her. You never came up.
+And every morning since, the sea has put you back on the quay.
+
+# ---- the very end
+[letgo.ask]
+Your hand is still on the tiller.
+[letgo.early]
+You take it away, and put it straight back. It's a habit.
+[letgo.hold]
+You have held on to it for a hundred voyages.
+You held on that night, too. You were always very good at holding on.
+Above you, she's humming. You know this bit.
+She gets to the last note, and she gets it right.
+“It's all right, Papa.”
+
+[letgo.done]
+And you let go.
+
+# ---- a quiet night with Vane (play/vane-night.js). me|... = your face
+[vn.see]
+A grey ship ahead, at anchor. No sail set, no guns run out. One lamp, on the quarterdeck, and somebody sitting under it.
+[vn.dark]
+You drop your anchor next to hers. It gets dark. For a long time neither of you says anything.
+[vn.open]
+“Sit down. I'm not going to shoot at you tonight.”
+“You've read the stone, then. You always go quiet for about a week.”
+“I had them put the guns away. The men think I'm ill.”
+[vn.her]
+me|“What was she like?”
+“Loud.” (She thinks about it.) “She named every fish before she'd let me cook it. We ate a great deal of turnip.”
+“She cheated at cards. I taught her not to. You taught her how not to get caught.”
+“She used to fall asleep on my feet. I'd stand a whole watch with no feeling in my toes. I would give you the ship for it. I'd give you all thirty.”
+[vn.sorry]
+me|“I'm sorry.”
+“I know. You say it every time. It's the only thing you say that I believe.”
+“I was angry with you for eleven years. Then one morning I woke up and it had gone, and I was so lonely without it that I went and got it back.”
+[vn.nothing]
+me|(You don't say anything. You wouldn't know where to start.)
+“No. You never do know what to say. She used to tell people you were listening with your face.”
+“She was right. You're doing it now. It's a perfectly good face. It's just that nobody can hear it.”
+[vn.why]
+“I've stopped you forty times, you know. Letters. Guns. Once I had you arrested. You were very polite about it. You were back on the Tuesday.”
+“I'll come after you again, up on the ice. I want you to know that it isn't because I hate you.”
+“Somebody has to stand at the rail and shout at you to turn back. I was the one who was there.”
+[vn.come]
+me|“Come with me.”
+“If I go down there and look, and she isn't there, then I've lost her.” (She turns the lamp down a little.) “This way I've only mislaid her.”
+[vn.there]
+me|“Then I'll see you up there.”
+“Yes. Wrap up warm.” (She hears herself say it, and looks away at the water for some time.)
+[vn.last]
+“Go to sleep. You look dreadful. You've looked dreadful for twenty years.”
+[vn.tune]
+(She doesn't move while you play it. You stop where you always stop.)
+(And then, very low, looking at nothing, she hums the rest. She gets the last note wrong.)
+“That's how she did it. Every time. On purpose.”
+“I'd forgotten that. How could I forget that?” (She is smiling. You haven't seen that before. You have. You've forgotten too.)
+[vn.sleep]
+You mean to stay awake. When you open your eyes there is a blanket over you, and the sea is empty.
+[vn.morning]
+On your deck, a coil of new reefing line, done up the way she does it. A scrap of paper is tucked in the middle. “For when it blows. Please. — V.”
+[vn.chase]
+She said she would come. She looks as if she had hoped you wouldn't.

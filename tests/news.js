@@ -7,7 +7,7 @@ ok(ISL.filter(e=>!e.lab).every(e=>e.g.children.length<=2),'far islands not from 
 const go=n=>{const e=ISL.find(q=>q.o.name===n);TEST.teleport(n,{a:-1,d:25});TEST.step(.3);for(let j=0;j<400&&!(e.lab&&e.lab.econ);j++)TEST.step(.05);return e};
 // prices: never sell for more than it costs here, in any stage
 for(const n of ['Zoutmond','Kraaienhoek','Veerhaven']){const e=go(n);LOG.visited[n]=1;for(const st of [0,1,2,'good','bad']){LOG.news.a={harvest:{st:+st||0,t:0,got:{},end:isNaN(st)?st:null},war:{st:2,t:0,got:{}}};LOG.open=4;const P=priceList(e);for(const [g,p] of P.sells){LOG.hold={[g]:1};ok(sellPrice(e,g)<=p,`loophole ${n} ${g} ${st}: buy ${p} sell ${sellPrice(e,g)}`)}}}
-LOG.hold={};LOG.open=1;LOG.news.a={};TEST.step(2.5,{dt:.5});const st0=Object.keys(LOG.news.a);
+LOG.hold={};LOG.open=1;LOG.news.a={};for(let i=0;i<8;i++)TEST.step(1,{dt:.25});const st0=Object.keys(LOG.news.a);
 // give the food
 const e=go('Veerhaven');LOG.news.a.harvest.st=1;LOG.hold={fish:0,eggs:4,cheese:3,rope:1};for(const q in LOG.hold)if(!LOG.hold[q])delete LOG.hold[q];const c0=LOG.coins;openHarbour(e);const rows=[...document.querySelectorAll('.hb')].map(b=>b.innerText.replace(/\n/g,' | '));
 [...document.querySelectorAll('.hb')].find(b=>/soup kitchen/.test(b.innerText)).click();const gave=[LOG.news.a.harvest.end,LOG.coins-c0,JSON.stringify(LOG.hold),window.PG&&PG.pop()];
@@ -23,7 +23,7 @@ out.push([k,ok,SEV.cur===S?'STILL ON':'done',SAYS.slice(-2)])};
 await run('leaving',()=>{LOG.news.a.harvest.st=2;LOG.hold={apples:3}},'Give them food');
 await run('hatch',()=>{LOG.open=6;LOG.news.a.war.st=3},'Take them both');
 await run('wedding',()=>{newsEnd('feud','kraai')});
-LOG.story.act=1;TEST.step(2.5,{dt:.5});TEST.step(2.5,{dt:.5});out.push(['reset',LOG.news.again,JSON.stringify(LOG.news.old),Object.keys(LOG.news.a).map(i=>i+LOG.news.a[i].st).join()]);
+LOG.story.act=1;for(let i=0;i<12;i++)TEST.step(1,{dt:.25});out.push(['reset',LOG.news.again,JSON.stringify(LOG.news.old),Object.keys(LOG.news.a).map(i=>i+LOG.news.a[i].st).join()]);
 await run('halcyon',()=>{});out.push(['war',LOG.news.a.war,PG.pop()]);
-LOG.story.end=9;TEST.step(2.5,{dt:.5});out.push(['after the end, peace kept',LOG.news.a.war.end]);LOG.news.a.war.end='bad';for(let i=0;i<4;i++)TEST.step(1,{dt:.5});out.push(['after the end, war',LOG.news.a.war.end,storyMoment()]);LOG.story.end=0;return {out,err:TEST.errors}});
+LOG.story.end=9;TEST.step(2.5,{dt:.5});out.push(['after the end, peace kept',LOG.news.a.war.end]);LOG.news.a.war.end='bad';for(let i=0;i<10;i++)TEST.step(1,{dt:.25});out.push(['after the end, war',LOG.news.a.war.end,storyMoment()]);LOG.story.end=0;return {out,err:TEST.errors}});
 console.log(JSON.stringify(M,null,1));await k.end();process.exit()})()

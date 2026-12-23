@@ -283,3 +283,5 @@ html body #markPin .t,html body #evPin .t{white-space:nowrap}
 #markPin,#evPin{will-change:transform}
 #wind,#trim{contain:layout paint}
 #trim{contain:layout}
+
+body.cutOn #seaChoice{z-index:63;top:auto;bottom:22vh}body.cutOn #seaChoice div{flex-direction:column}

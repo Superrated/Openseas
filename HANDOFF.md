@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.206**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.207**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -58,7 +58,14 @@ lost overboard (he went in after her), became the sea, and keeps sending you bac
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.206)
+## What changed last (v2.19 – v2.207)
+- **v2.207, things you do with Pip instead of reading about her.**
+  *The tin whistle* (`play/whistle.js`): found aboard after the first harbour, one small button bottom left. First nothing, then she hums the next bit; after that she always answers and sometimes plays
+  a trick (`WH_TRICKS`). Silence after the reset until the Sleeping Sea. It also does something in the dream, the chase (Vane falters), the eye and after the end. Her last note is wrong on purpose, everywhere, until the very end.
+  *The night* (`play/the-night.js`): the memory under the Arch is played: sail fast because Pip asks, Vane says reef, press Reef and his hand shakes it out; then hold on to her with your thumb (`thumbHold`). She is taken.
+  *Letting go* (`letGo`, same file): the last thing in the game is the same gesture; nobody tells you to lift your thumb, it waits. It runs on its own clock on purpose. *Her things* (`boat/her-things.js`): each keepsake gets a
+  place on the boat. *A quiet night with Vane* (`play/vane-night.js`): once, after the dream and before the ice. The keepsake in the Sleeping Sea is now a rag rabbit (the whistle comes first).
+  DEV menu has each of them. Test: `tests/pip.js` (pictures in `tests/out/pip_*.png`). Don't add hints that tell the player to let go.
 - **v2.206, the story's holes closed, and a world with news.** *The Crown* is named from the first quay (Bertel), and is what you sail for: "whoever wears it, the sea does as he says";
   the ending turns that round. Guardians now hint that a child asked them to turn you back; the Arch says you went in after her and the sea puts you back on the quay every
   morning; Pip grows up in one line on the way home; "That was my father" is over Pip's face. "Ask the harbourmaster" tells the next story line. The Story tab opens with "Where you are bound" (`storyBound`).

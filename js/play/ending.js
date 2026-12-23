@@ -228,6 +228,8 @@ function chaseBegin() {
   END.wcd = 0;
   END.gun = 8;
   LOG.story.vane.frost = 1; // (the Story tab)
+  END.whis = 0;
+  if (LOG.story.vane.night) setTimeout(() => END.ph === 'chase' && say('', lineFrom('vn.chase')), 7000);
   vaneBehind(380);
   if (typeof markSet === 'function') markSet(m.x, m.z, 'The Maelstrom');
   evBegin('chase', 'Admiral Vane', 'Outrun her to the Maelstrom. She’s faster on open water: use every shift of wind.', 'danger');
@@ -346,7 +348,8 @@ function chaseTick(dt) {
           say('', 'It knocks her flat, just like that night. Get her up. GET HER UP.');
         } else {
           B.speed *= 0.8;
-          say('', 'Reefed. She heels hard, and rides it out. This time.');
+          say('', !END.reefd ? (LOG.story.vane.night ? 'Her line runs through your hands and holds. You wait for them to shake it out again. They don’t.' : 'You take the reef in, and wait for your hand to shake it out again. It doesn’t.') : 'Reefed. She heels hard, and rides it out. This time.');
+          END.reefd = 1;
         }
       }
     }
@@ -661,10 +664,9 @@ function finalDive() {
           'The Crown is waiting at the bottom of the dark. It is very small. It is not gold. It is made of the sea.',
           'Everyone thought it gave you the sea. It doesn’t. It gives you to the sea. That is why she kept you from it. You were never ready to give. Only to take.',
           'You put it on.',
-          'And Pip, above you, on the water, says your name. The one nobody has said in twenty years.',
-          'And you let go.'
+          'And Pip, above you, on the water, says your name. The one nobody has said in twenty years.'
         ],
-        windBegin,
+        () => letGo(windBegin), // (play/the-night.js: with your own thumb)
         'white'
       )
   );

@@ -77,7 +77,7 @@ function passTick(dt) {
   }
 }
 // ---------- keepsakes ----------
-const KEEP = { witch: 'A toy boat', drown: 'A little bell', murk: 'A red mitten', ember: 'A slate with sums', sleep: 'A tin whistle', frost: 'A yellow hat' };
+const KEEP = { witch: 'A toy boat', drown: 'A little bell', murk: 'A red mitten', ember: 'A slate with sums', sleep: 'A rag rabbit', frost: 'A yellow hat' };
 const KEEPS = { m: null, x: 0, z: 0, sea: '', cd: 0 };
 const KEEP_MESH = {
   // a toy boat with a red pennant
@@ -110,14 +110,19 @@ const KEEP_MESH = {
     ch([[-0.38, -0.16, -0.24, -0.16], [-0.24, -0.16, -0.32, 0.04], [-0.17, -0.06, -0.05, -0.06], [-0.11, -0.12, -0.11, 0.0], [0.14, -0.16, 0.03, -0.16], [0.03, -0.16, 0.03, -0.07], [0.03, -0.07, 0.13, -0.05], [0.13, -0.05, 0.11, 0.04], [0.11, 0.04, 0.02, 0.04]]);
     ch([[0.2, -0.09, 0.3, -0.09], [0.2, -0.03, 0.3, -0.03], [-0.3, 0.12, -0.3, 0.25], [-0.2, 0.13, -0.1, 0.13], [-0.1, 0.13, -0.2, 0.25], [-0.2, 0.25, -0.09, 0.25], [0.05, 0.2, 0.34, 0.17]]);
   },
-  // a tin whistle: six holes, a blue mouthpiece, a loop of string
+  // a rag rabbit: sailcloth, button eyes, one ear chewed flat, a red scarf
   sleep: (K, C) => {
-    K.beam([[0, 0.14, -0.62], [0, 0.14, 0.42]], u => 0.075 + 0.02 * u, 8, '#c9ced2');
-    K.beam([[0, 0.14, 0.4], [0, 0.15, 0.78]], u => [0.13 - 0.05 * u, 0.12 - 0.07 * u], 8, '#3f6f8a');
-    K.block(0.1, 0.05, 0.12, 0, 0.245, 0.5, '#22303a', 0, 0.01);
-    for (let q = 0; q < 6; q++) K.block(0.06, 0.03, 0.06, 0, 0.225, -0.5 + q * 0.13, '#3a4046', 0.7, 0.008);
-    for (const z of [-0.6, 0.34]) K.beam([[0, 0.14, z - 0.025], [0, 0.14, z + 0.025]], [0.115, 0.115], 8, '#e4e7ea');
-    K.beam([[0.08, 0.12, -0.55], [0.32, 0.03, -0.42], [0.42, 0.02, -0.1], [0.22, 0.03, 0.12], [0.08, 0.1, 0.2]], [0.02, 0.02], 4, C.red);
+    K.skin([[0, 0.2, 0.17], [0.12, 0.27, 0.23], [0.34, 0.2, 0.18], [0.46, 0.1, 0.1]].map(q => [...Array(7)].map((_, k) => [Math.sin((k / 7) * TAU) * q[1], q[0], Math.cos((k / 7) * TAU) * q[2]])), (i, k) => (k % 3 ? C.sail : C.sailD));
+    K.turned([[0.4, 0.17], [0.46, 0.2], [0.5, 0.15]], 7, 0, 0, 0, C.red);
+    K.block(0.34, 0.3, 0.3, 0, 0.64, -0.02, C.sail, 0, 0.08);
+    for (const s of [-1, 1]) {
+      K.block(0.06, 0.06, 0.04, s * 0.08, 0.67, -0.17, C.dark, 0, 0.015);
+      K.beam([[s * 0.2, 0.36, -0.06], [s * 0.3, 0.2, -0.16]], [0.06, 0.06], 5, C.sailD);
+      K.beam([[s * 0.12, 0.06, -0.1], [s * 0.16, 0.05, -0.36]], [0.08, 0.07], 5, C.sail);
+    }
+    K.beam([[-0.09, 0.76, 0], [-0.12, 1.0, 0.02], [-0.1, 1.22, 0.04]], u => [0.075 - 0.03 * u, 0.03], 5, C.sail, [0, 0, 1]);
+    K.beam([[0.09, 0.76, 0], [0.2, 0.92, 0.02], [0.34, 0.8, 0.0]], u => [0.07 - 0.02 * u, 0.02], 5, C.sailD, [0, 0, 1]);
+    K.block(0.05, 0.04, 0.04, 0, 0.6, -0.18, C.red, 0, 0.01);
   },
   // a sou'wester, child's size
   frost: (K, C) => {

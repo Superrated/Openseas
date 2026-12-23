@@ -395,17 +395,6 @@ function emberReveal() {
     vz = A.z - fz[1] * 170 * side;
   V.position.set(vx, seaY(vx, vz) - 0.3, vz);
   V.rotation.y = Math.atan2(fz[0] * side, fz[1] * side);
-  // the memory: the Wren, that night, somewhere out on the water behind you
-  const mx = B.x + fz[0] * 260 * side,
-    mz = B.z + fz[1] * 260 * side,
-    mh = 0.6,
-    MW = wrenMesh('hull'),
-    mp = pipFigure();
-  mp.position.set(0.1, 1.05, -0.4);
-  mp.rotation.y = Math.PI - 0.5;
-  MW.add(mp);
-  MW.visible = false;
-  scene.add(MW);
   // what is cut into the stone
   let carve = null;
   if (A.g) {
@@ -440,30 +429,6 @@ function emberReveal() {
     }
   }
   const stone = carve ? carve.position.toArray() : F(5, 9, -14);
-  let mt = 0;
-  const night = dt => {
-    mt += dt;
-    MW.position.set(mx, seaY(mx, mz) + 0.1, mz);
-    MW.rotation.set(0.24 * Math.sin(mt * 1.7), mh, 0.3 * Math.sin(mt * 1.2 + 1));
-    sea.position.set(mx, 0, mz);
-    if (TER.H > 0) TER.H = Math.min(84, TER.H + dt * 9);
-  };
-  const storm = on => {
-    MW.visible = on;
-    TER.hold = on ? 1 : undefined;
-    TER.at = on ? { x: mx, z: mz } : null;
-    if (!on) {
-      TER.k = 0;
-      TER.H = 0;
-      TER.ph = '';
-    }
-  };
-  const wall = (H, D) => () => {
-    storm(true);
-    night(0);
-    Object.assign(TER, { ph: 'memory', H, D, a: mh, curl: 0.8, brk: 0.2 });
-    terFlash(1.4);
-  };
   cutPlay(
     [
       { cut: 'fade', grade: 'dark', lens: [58, 40], shake: 0.2, hush: 0.8, min: 5, from: cutBoat(1.5, -9, 1.6), to: cutBoat(0.6, -4, 2.6), look: F(0, 15), lines: ['Under the Arch the fire is far away and the sea is very still.'], on: () => cineSfx('sub', 0.3) },
@@ -478,28 +443,12 @@ function emberReveal() {
         from: cutFace(B.hero, { d: 2.7, a: 0.4, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: ['And under that, in your own hand, fresher than the rest, as if you cut it yesterday: <b>AGAIN.</b>'],
         on: () => { cineSfx('heart', 0.4, 0.8); cineSfx('heart', 0.45, 2.4); cineSfx('heart', 0.5, 3.6); cineSfx('riser', 0.3, 1.5); }
       },
-      {
-        // that night
-        cut: 'white', grade: 'mono', lens: [70, 60], shake: 1, slow: 0.55, storm: 1, hush: 0.3, min: 4.6, roll: [-0.08, -0.2], tick: night,
-        from: () => cutAt(mx - Math.sin(mh) * 14 + 4, mz - Math.cos(mh) * 14, 1.4), look: () => [mx + Math.sin(mh) * 14, 17, mz + Math.cos(mh) * 14],
-        lines: ['And you remember. The Reach. The storm.'], on: () => { wall(62, 62)(); cineSfx('boom', 0.6); cineSfx('braam', 0.5); }, at: [[0.5, () => terFlash(1.4)]]
-      },
-      {
-        grade: 'mono', lens: [34, 24], shake: 0.9, slow: 0.5, storm: 1, hush: 0.6, tick: night, roll: [0.1, 0.02],
-        from: cutFace(mp, { d: 3, a: 0.5, h: 0.1 }), look: cutEyes(mp, -0.05),
-        lines: ['Her mother shouting at you to turn back. The sail you would not reef.'], on: () => { wall(70, 58)(); castAct(mp, 'sad'); }, at: [[0.6, () => terFlash(1)]]
-      },
-      {
-        // her hand
-        grade: 'mono', lens: [30, 15], shake: 0.5, slow: 0.5, storm: 1, hush: 1, min: 5, tick: night, roll: [0.02, -0.14],
-        from: cutFace(mp, { d: 2.6, a: 0.05, h: 0.5 }), look: cutEyes(mp, -0.12),
-        lines: ['Her small hand, and then not her hand.', 'You went in after her. You never came up. And every morning since, the sea has put you back on the quay.'], on: () => { castAct(mp, 'reach'); cineSfx('breath', 0.5); cineSfx('heart', 0.6, 1); },
-        at: [[0.72, () => { cutFade('#f4f4f0', 0, 0.25).style.opacity = 1; cineSfx('sub', 0.7); }]]
-      },
+    ],
+    () => nightPlay(() => cutPlay([
       {
         cut: 'out', lens: [22, 14], shake: 0.12, hush: 0.9, min: 6,
         from: F(40, 3), to: F(33, 4), look: () => [vx, seaY(vx, vz) + 6, vz],
-        lines: ['On the far side of the Arch, a grey sail is leaving. Admiral Vane was here before you.', 'She has read it too. She has read it a hundred times.'], on: () => { storm(false); foghorn(0, 0.25); }
+        lines: ['On the far side of the Arch, a grey sail is leaving. Admiral Vane was here before you.', 'She has read it too. She has read it a hundred times.'], on: () => { foghorn(0, 0.25); }
       },
       {
         grade: 'dark', lens: [38, 84], shake: 0.7, slow: 0.7, hush: 0.6, min: 7.5, roll: [0, 1.1], ease: false,
@@ -509,13 +458,11 @@ function emberReveal() {
       }
     ],
     () => {
-      storm(false);
-      castDrop(mp);
       if (carve) scene.remove(carve);
-      scene.remove(MW);
       scene.remove(V);
       emberReset();
     }
+    )) // (play/the-night.js: that evening, played)
   );
 }
 function emberReset() {

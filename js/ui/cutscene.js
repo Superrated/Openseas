@@ -272,6 +272,7 @@ function cutFade(col, a, secs) {
 const CUT_GRADE = {
   dark: 'contrast(1.18) brightness(.78) saturate(.8)',
   mono: 'grayscale(1) contrast(1.55) brightness(.82)',
+  memory: 'grayscale(1) contrast(1.3) brightness(1.9)', // (a night you have to be able to see her face in)
   gold: 'contrast(1.06) saturate(1.15) sepia(.12)',
   cold: 'contrast(1.1) saturate(.75) hue-rotate(6deg)'
 };

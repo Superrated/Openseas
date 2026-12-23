@@ -391,6 +391,7 @@ LOGBOOK_TABS.push({
     if (V.witch) vs.push('A grey sail at dusk in the Witch Waters, watching.');
     if (V.drown) vs.push('A note on the quay at Aurelis Sunk: “Go home.”');
     if (V.murk) vs.push('Her horn in the fog of the Murk. She said it to your face this time.');
+    if (V.night) vs.push('A night at anchor, side by side. She left you a reefing line.');
     for (const k of ['ember', 'sleep', 'frost']) if (V[k]) vs.push(lineFrom('vane.log.' + k, {}, 0) || '');
     if (vs.length) add('<div class="th">Admiral Vane</div><p class="sub">' + vs.filter(Boolean).join('<br>') + '</p>');
   }
