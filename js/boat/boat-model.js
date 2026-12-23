@@ -217,10 +217,10 @@ scene.add(boat);
     const R = rows[NS][M];
     box(0.62, 0.16, 0.03, 0, R[1] + 0.62, R[2] + 0.035, toon(0xf1e6cc));
   }
-  // the helmsman: the main character (boat/hero.js), sitting up to windward with a hand on the tiller
+  // the helmsman: the main character (boat/fisher.js), sitting up to windward with a hand on the tiller
   {
     const S3 = station(0.76),
-      H = heroBuild();
+      H = fisherBuild(FISHERS[1]);
     heroSit(H);
     H.g.scale.setScalar(1.1);
     H.g.position.set(0, S3.s - 0.12, S3.z + 0.05);

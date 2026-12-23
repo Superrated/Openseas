@@ -187,14 +187,14 @@ function meshyApply(id, host) {
 // the sailor: in place of the game's model, with its animations if it has them
 function meshySailor(U, tries) {
   // wait for the game's own sailor to be in first (else it would arrive after and take his place again)
-  if (!B.hero || !B.hero.boatModel || !MDL.loader) {
+  if (!B.hero || !MDL.loader || (MODELS.hero && !B.hero.boatModel)) {
     if ((tries || 0) < 40) setTimeout(() => MESHY.use.sailor === U && meshySailor(U, (tries || 0) + 1), 500);
     return;
   }
   const T = Object.assign({}, MESHY_TUNE0, U.tune);
   const pick = re => (U.anims.find(a => re.test(a.name)) || {}).name;
   const first = U.anims[0] && U.anims[0].name;
-  if (!MESHY.hero0) MESHY.hero0 = MDL.hero;
+  if (MESHY.hero0 === undefined) MESHY.hero0 = MDL.hero || null;
   MDL.hero = {
     gltf: { scene: U.scene, animations: U.anims },
     height: MESHY.hero0 ? MESHY.hero0.height * T.scale : 1.62 * T.scale,
@@ -226,8 +226,8 @@ function meshyHeroSwap() {
 function meshyRefresh(id) {
   if (id === 'sailor') {
     if (MESHY.use.sailor) meshySailor(MESHY.use.sailor);
-    else if (MESHY.hero0) {
-      MDL.hero = MESHY.hero0;
+    else if (MESHY.hero0 !== undefined) {
+      MDL.hero = MESHY.hero0; // (null: the figure built in code)
       meshyHeroSwap();
     }
     return;

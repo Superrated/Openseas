@@ -35,7 +35,8 @@ A file can use anything defined by files before it at load time, and anything at
 | `islands/*` | far island models, landmarks, the storybook islands from Island Lab (`lab-islands.js`, generated) and building them near the boat |
 | `world/world-meshes.js` | puts islands, rocks and buoys in the scene; the ground height for collisions |
 | `boat/boat.js`, `boat/boat-model.js` | sail shapes; the boat |
-| `boat/hero.js` | **the main character**: a lanky young sailor (cap, scarf, logbook); one rig for the boat and for walking |
+| `boat/fisher.js` | **the main character**: a burly chibi fisherman, rigged (`FISHERS` holds his looks; the boat uses number 1) |
+| `boat/hero.js` | the older lanky sailor, still used for the rival racers; `heroSit`, the seat pose |
 | `weather/*` | wind, gusts, weather systems, rain, lightning, the waterspout |
 | `core/input.js`, `audio/*` | touch and keys; sound and the soundtrack |
 | `ui/text.js` | lines on screen: `say()` waits its turn, `sayNow()` is for danger |

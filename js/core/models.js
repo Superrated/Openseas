@@ -13,16 +13,7 @@
 // =====================================================================
 const MODELS = {
   // people: "Animated Men / Women Characters" by Quaternius (quaternius.com), CC0 - free for any use, credit not required
-  hero: {
-    file: 'assets/people/Male_Casual.json',
-    height: 1.62,
-    boatY: -0.5,
-    turn: 180,
-    anims: { idle: 'Idle', walk: 'Walk', sit: 'Sitting' },
-    // the old salt: a yellow oilskin, navy trousers, dark boots, a dark beard and a captain's cap (see modelsHeroDress)
-    colors: { Shirt: '#e3b445', Pants: '#2f3f66', Socks: '#4a3a32', Hair: '#4b3b31' },
-    dress: true
-  },
+  hero: null, // (the main character is built in code: boat/fisher.js)
   people: [
     { file: 'assets/people/Male_LongSleeve.json', height: 1.72, idle: 'Idle', extra: ['Clapping'] },
     { file: 'assets/people/Male_Shirt.json', height: 1.7, idle: 'Idle' },

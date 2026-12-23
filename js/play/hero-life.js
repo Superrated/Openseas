@@ -99,13 +99,17 @@ function heroBoatTick(dt) {
   }
   P.blink = Math.max(0, P.blink - dt);
   const lid = P.blink > 0 ? 1 : 0.05 + 0.35 * P.write + 0.25 * P.stars * 0;
-  H.lids.forEach(l => (l.scale.y = Math.max(0.05, lid)));
+  H.lids.forEach(l => {
+    l.scale.y = Math.max(0.05, lid);
+    if (l.userData.shut) l.visible = lid > 0.2;
+  });
   H.brows.forEach((b, i) => {
     const s = i ? 1 : -1;
     b.rotation.z = s * 0.35 * P.worry;
     b.position.y = b.userData.y0 + 0.01 * P.worry;
   });
   H.smile.visible = P.smile > 0.05;
+  if (H.mouth) H.mouth.visible = !H.smile.visible;
   // the pose: head turns (and the body a little with it), hunched into the weather, leaning back for the stars
   H.head.rotation.y = P.lookY * 0.75;
   H.neck.rotation.y = P.lookY * 0.25;
@@ -116,9 +120,9 @@ function heroBoatTick(dt) {
   H.capTip.rotation.z = 0.35 + 0.15 * Math.sin(HB.t * 1.3) * WIND.ws;
   // right hand on the tiller; both hands on it when it blows; both hands on the book when writing
   const tl = B.till ? B.till.rotation.y : 0;
-  H.arms[1].rotation.set(-0.75 + 1.45 * P.write, 0, -0.15 + 0.25 * tl);
+  H.arms[1].rotation.set(-0.75 + 1.45 * P.write, 0, -0.15 + 0.25 * tl + (H.burly ? 0.4 - 0.65 * P.write : 0)); // (thick arms on a broad chest: held wider)
   H.elbows[1].rotation.x = 0.25 + 0.7 * P.write;
-  H.arms[0].rotation.set(0.2 - 0.95 * P.hunch + 0.5 * P.write - 0.7 * P.stars, 0, 0.12 + 0.2 * P.stars);
+  H.arms[0].rotation.set(0.2 - 0.95 * P.hunch + 0.5 * P.write - 0.7 * P.stars, 0, 0.12 + 0.2 * P.stars - (H.burly ? 0.4 - 0.65 * P.write : 0));
   H.elbows[0].rotation.x = 0.3 + 0.6 * P.write - 0.2 * P.stars;
   H.book.visible = P.write > 0.4;
   if (H.book.visible) H.pencil.rotation.y = Math.sin(HB.t * 9) * 0.3;

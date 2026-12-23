@@ -575,7 +575,7 @@ function fisherBuild(cc) {
     H.brows.push(b);
     const lo = [k * EX, EY + 0.024, surf(EX, EY + 0.024)];
     const lid = piece(H.head, hb, lo, D => {
-      decal(D, ell(k * EX, EY - 0.003, 0.04, 0.034, 18, p => [p[0], Math.min(p[1], EY + 0.022)]), [k * EX, EY - 0.006], C.skin, 0.011, { off: lo });
+      decal(D, ell(k * EX, EY - 0.003, 0.045, 0.039, 18, p => [p[0], Math.min(p[1], EY + 0.026)]), [k * EX, EY - 0.006], C.skin, 0.011, { off: lo });
       stroke(D, [-1, -0.5, 0, 0.5, 1].map(u => [k * EX + u * 0.034, EY - 0.024 + 0.01 * u * u]), [0.0015, 0.0035, 0.004, 0.0035, 0.0015], C.ink, 0.013, { off: lo });
     });
     lid.userData.shut = true;
