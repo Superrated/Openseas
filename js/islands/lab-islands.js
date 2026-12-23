@@ -12124,12 +12124,8 @@ const LAB = (() => {
           blob(G, x, h - 0.45, z, 0.08, 0.4, 0.08, mix(CLOTH, P.rock[0], 0.3), k + 1, 0);
         }
         for (let i = 0; i < 10; i++) {
-          const g = new THREE.BufferGeometry();
-          g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
-          const m = new THREE.Mesh(
-            g,
-            new THREE.MeshBasicMaterial({ color: i % 3 ? 0xf4f1ea : 0x2a2a2e, side: THREE.DoubleSide })
-          );
+          const m = propBird(i % 3 ? { s: 1.2 } : { s: 1.2, col: 0x2a2a2e });
+          m.userData.keep = true;
           root.add(m);
           anim.birds.push({
             m,
@@ -12503,9 +12499,8 @@ const LAB = (() => {
     yield 'gulls over the hero ----';
     // ---- gulls over the hero ----
     for (let i = 0; i < 6; i++) {
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xf4f1ea, side: THREE.DoubleSide }));
+      const m = propBird({ s: 1.2 });
+      m.userData.keep = true;
       root.add(m);
       anim.birds.push({
         m,
@@ -13092,11 +13087,7 @@ const LAB = (() => {
         y = b.h + Math.sin(time * 0.5 + b.r) * 1.5;
       b.m.position.set(x, y, z);
       b.m.rotation.y = -b.a + (b.sp > 0 ? Math.PI : 0);
-      const fl = Math.sin(time * 6 + b.r) * 0.5,
-        P = b.m.geometry.attributes.position.array,
-        w = 1.3;
-      P.set([0, 0, -0.3, -w, fl, 0.05, 0, 0, 0.3, 0, 0, -0.3, w, fl, 0.05, 0, 0, 0.3]);
-      b.m.geometry.attributes.position.needsUpdate = true;
+      birdFlap(b.m, Math.sin(time * 6 + b.r) * 0.7 * smooth(-0.2, 0.5, Math.sin(time * 0.4 + b.r)) + 0.1); // (beats, then a glide)
     }
     for (const s of anim.smoke)
       for (const p of s.p) {
@@ -13112,5 +13103,5 @@ const LAB = (() => {
     const s = settingsFor(o);
     return s.life === 'Auto' ? weighted(LIFES, lifeWeight, rng(s.seed * 197 + 42)()) : s.life;
   }
-  return { make, makeGen, animate, settingsFor, lifeOf };
+  return { make, makeGen, animate, settingsFor, lifeOf, MAT };
 })();

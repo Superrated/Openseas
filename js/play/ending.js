@@ -307,7 +307,8 @@ function chaseTick(dt) {
       x = B.x - Math.sin(a) * r,
       z = B.z - Math.cos(a) * r,
       s = 4 + Math.random() * 7;
-    const m = seaMesh(G => G.frustum(0, -0.5, 0, s, s * 0.85, 1.4, 6, hex('#e6f2f6')));
+    const m = propFloe();
+    m.scale.set(s / 2.1, 1.6, s / 2.1);
     m.rotation.y = Math.random() * TAU;
     END.g.add(m);
     END.floes.push({ x, z, s, m });
@@ -394,10 +395,7 @@ function maelBegin() {
       x = M.x + Math.sin(a) * r,
       z = M.z + Math.cos(a) * r;
     const age = f;
-    const m = seaMesh(G => {
-      G.box(0, -0.4, 0, 1.9, 0.9, 5.4, hex(age < 0.5 ? '#6b4a30' : age < 0.8 ? '#4a4a38' : '#2f3a33'), 0);
-      G.frustum(0, 0.1, -0.2, 0.08, 0.05, 5.5 * (1 - 0.6 * age), 5, hex('#2a2420'));
-    });
+    const m = propHulk(age);
     m.rotation.order = 'YXZ';
     m.rotation.set(0.2 * age, Math.random() * TAU, 0.3 + 0.6 * age);
     END.g.add(m);

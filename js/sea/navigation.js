@@ -48,7 +48,6 @@ function navMake() {
       opacity: 0.42,
       depthWrite: false
     }),
-    rock = toon(0x5d6b5e),
     foam = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
   for (const e of ISL) {
     if (e.o.main || e.o.land === false || r() > 0.33) continue;
@@ -69,10 +68,6 @@ function navMake() {
       const p = new THREE.Mesh(new THREE.CircleGeometry(7, 14).rotateX(-Math.PI / 2), rm);
       p.position.set(h.x, 0.05, h.z);
       g.add(p);
-      const s = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), rock);
-      s.position.set(h.x, -0.4, h.z);
-      s.scale.set(1.3, 0.6, 1);
-      g.add(s);
       const f = new THREE.Mesh(new THREE.CircleGeometry(3.5, 12).rotateX(-Math.PI / 2), foam.clone());
       f.position.set(h.x, 0.2, h.z);
       g.add(f);
@@ -80,6 +75,7 @@ function navMake() {
       h.p = p;
       h.ph = r() * 6;
     }
+    g.add(propReef(heads));
     g.visible = false;
     scene.add(g);
     NAV.reefs.push({ e, heads, g });
@@ -122,8 +118,13 @@ function navLight(L) {
       for (let i = 0; i < P.count; i++) C.fill(Math.pow(1 + P.getY(i) / 150, 1.5), i * 3, i * 3 + 3);
       NAVL.cone.setAttribute('color', new THREE.BufferAttribute(C, 3));
     }
-    NAVL.post = new THREE.CylinderGeometry(0.16, 0.3, 14, 6).translate(0, -7.6, 0);
-    NAVL.pm = toon(0x4a3a30);
+    // (a post, a little gallery under the lamp, a cap over it)
+    NAVL.post = prop(83, (K, C) => {
+      K.beam([[0, -14.6, 0], [0, -7, 0], [0, -0.9, 0]], u => 0.34 - 0.14 * u, 6, C.dark, [0, 0, 1]);
+      K.turned([[-1.15, 0.3], [-0.95, 0.95], [-0.8, 0.95]], 6, 0, 0, 0, C.iron);
+      K.turned([[0.85, 1.05], [1.0, 1.05], [1.6, 0.1]], 6, 0, 0, 0, C.red);
+    }).geometry;
+    NAVL.pm = BLIGHT.mat();
     NAVL.lm = new THREE.MeshBasicMaterial({ color: 0xfff0b0 });
     // front faces only (half the pixels of a two-sided cone), a touch brighter to look the same
     NAVL.cm = new THREE.MeshBasicMaterial({

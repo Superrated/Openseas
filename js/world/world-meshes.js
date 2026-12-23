@@ -62,15 +62,15 @@ function syncWorld() {
     let e = cache.get(o.id);
     if (!e || e.k !== k) {
       if (e) dispose(e);
-      e = o.t === 'island' ? buildIsland(o) : o.t === 'rock' ? buildRock(o) : buildBuoy(o);
+      e = o.t === 'island' ? (D.look.lab !== false && farBuild(o)) || buildIsland(o) : o.t === 'rock' ? buildRock(o) : buildBuoy(o);
       e.k = k;
       if (o.t === 'island' && D.look.lab !== false) {
         const kk = (clamp(Math.round(o.r * 0.62), 40, 95) / o.r) * 1.08;
-        for (const ch of e.g.children) ch.scale.setScalar(kk);
+        if (!e.baked) for (const ch of e.g.children) ch.scale.setScalar(kk);
         const f0 = e.f;
         e.f = (x, z) => f0(x / kk, z / kk) * kk;
-        e.lms = (e.lms || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
-        e.stacks = (e.stacks || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
+        if (!e.baked) e.lms = (e.lms || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
+        if (!e.baked) e.stacks = (e.stacks || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
       }
       cache.set(o.id, e);
       worldG.add(e.g);

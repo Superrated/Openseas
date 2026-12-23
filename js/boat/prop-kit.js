@@ -920,3 +920,83 @@ const geoLantern = () => prop(64, (K, C) => {
   for (const x of [-0.24, 0.24]) for (const z of [-0.24, 0.24]) K.block(0.06, 0.5, 0.06, x, 0.32, z, C.dark, 0, 0.012);
   K.skin([[0.56, 0.42], [0.62, 0.42], [0.82, 0.1]].map(q => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => [p[0] * q[1], q[0], p[1] * q[1]])), C.red);
 }).geometry;
+// =================== the last of it: hulks, dream islands, reefs, and the black shapes in the lightning ===================
+// a boat of an old loop (play/ending.js) or a burning one (guardians2.js). age 0 fresh .. 1 grown over: planks gone, mast shorter, weed
+function propHulk(age, hull, burnt) {
+  return prop(1 + ((Math.random() * 1000) | 0), (K, C) => {
+    const h = burnt ? '#33241c' : hull || (age < 0.5 ? C.woodM : age < 0.8 ? '#5e5a44' : '#46564a'), d = pShade(h, 0.6), mh = burnt ? 4.6 : 5.4 * (1 - 0.6 * age);
+    farBoat(K, { hull: h, deckC: d, sails: [], masts: [] });
+    for (const s of [-1, 1]) for (let k = 0; k < 4; k++) if (K.rnd() > 0.25 + age * 0.4) K.beam([[s * (0.72 + 0.1 * (k % 3)), 0.55, -1.7 + k * 1.15], [s * (0.95 + 0.08 * (k % 3)), 1.12 + K.rnd() * 0.3, -1.7 + k * 1.15]], [0.07, 0.07], 4, d, [0, 0, 1]);
+    K.beam([[0, 0.4, -0.5], [0.06, mh * 0.6, -0.5], [0.2 * K.rnd(), mh, -0.45]], u => 0.13 - 0.05 * u, 5, burnt ? '#1f1714' : C.dark, [0, 0, 1]);
+    K.beam([[-1.5 + age, mh * 0.72, -0.5], [1.2, mh * 0.62, -0.4]], [0.06, 0.06], 4, burnt ? '#1f1714' : C.dark);
+    if (age < 0.85) K.quad([-1.2 + age, mh * 0.7, -0.5], [0.3, mh * 0.66, -0.47], [0.1, mh * 0.34, -0.35], [-0.9 + age, mh * 0.42, -0.25], burnt ? '#5a3a26' : pShade(C.sailD, 1 - age * 0.4));
+    if (age > 0.4) for (let k = 0; k < 4; k++) placed(K, { x: (K.rnd() - 0.5) * 1.5, y: 0.75, z: (K.rnd() - 0.5) * 4 }, () => pRock(K, 0, 0, [[0, 0.5], [0.2, 0.4], [0.34, 0.1]], 5, 0.4, C.moss, { jy: 0.05 }));
+  });
+}
+const propDreamIsle = seed => prop(seed, (K, C) => {
+  const r = 10 + K.rnd() * 5;
+  pRock(K, 0, 0, [[-3, r * 1.05], [0.3, r], [1.6, r * 0.86], [3.2, r * 0.45], [4, r * 0.1]], 9, 0.24, i => [C.wet, C.stoneL, '#6d8a6a', '#7d9a72'][Math.min(3, i)], { jy: 0.3 });
+  for (const [x, z, s] of [[0, 0, 1.2], [-r * 0.35, r * 0.2, 0.8], [r * 0.3, r * 0.3, 0.7]]) {
+    K.beam([[x, 1.6, z], [x + 0.1, 3 + s * 1.6, z]], [0.22 * s, 0.22 * s], 5, C.dark, [0, 0, 1]);
+    for (let k = 0; k < 3; k++) K.turned([[3 + s * (0.6 + k * 1.5), (1.9 - k * 0.5) * s], [3 + s * (2.7 + k * 1.5), 0.05]], 6, x, 0, z, k % 2 ? '#4e6a4c' : '#5b7a56');
+  }
+});
+// a piece of a quay, remembered
+const propDeck = () => prop(81, (K, C) => {
+  for (let k = 0; k < 8; k++) K.block(0.6, 0.16, 3.5 + 0.3 * (K.rnd() - 0.5), -2.2 + k * 0.63, 0.06, 0, k % 3 ? C.wood : C.woodL, 0, 0.03);
+  for (const z of [-1.3, 1.3]) K.block(5, 0.2, 0.22, 0, -0.12, z, C.dark, 0, 0.04);
+  for (const x of [-2.2, 2.2]) for (const z of [-1.5, 1.5]) K.beam([[x, -2, z], [x, 0.7, z]], [0.15, 0.15], 6, C.woodM, [0, 0, 1]);
+});
+// the heads of a reef, all in one: L = [{x, z}, ...] in world places
+const propReef = L => prop(82, (K, C) => { for (const h of L) placed(K, { x: h.x, y: -0.7, z: h.z, ry: K.rnd() * 6 }, () => pRock(K, 0, 0, [[-1.5, 2.6], [0.2, 2.1], [0.8, 1.5], [1.15, 0.5]], 6, 0.35, i => (i < 1 ? C.wet : i === 1 ? '#5d6b5e' : C.moss), { jy: 0.15 })); });
+// ---------- black against the lightning (play/dread.js): one mesh each, every edge hard ----------
+const DARKM = new THREE.MeshBasicMaterial({ color: 0x06080c, fog: false, side: THREE.DoubleSide });
+function propDark(kind) {
+  const K = facetKit(kind.length * 7), k = '#000000';
+  if (kind === 'arms') {
+    for (let a = 0; a < 4; a++) {
+      const x = (a - 1.5) * 9 + K.rnd() * 3, z = K.rnd() * 6, s = a % 2 ? 1 : -1, P = [];
+      let px = x, py = -3, an = 0;
+      for (let i = 0; i <= 16; i++) {
+        P.push([px, py, z + Math.sin(i * 0.5 + a) * 0.8]);
+        an += (0.02 + 0.3 * Math.pow(i / 16, 1.7)) * s;
+        const st = 2.7 - i * 0.07;
+        px += Math.sin(an) * st;
+        py += Math.cos(an) * st;
+      }
+      K.beam(P, u => 2.3 * Math.pow(1 - u, 0.8) + 0.12, 6, k, [0, 0, 1]);
+      // the suckers, along the inside of the curl
+      for (let i = 3; i < 14; i++) K.block(1.1 - i * 0.06, 1.1 - i * 0.06, 0.8, P[i][0] + s * (2 - i * 0.12), P[i][1], P[i][2], k, 0, 0.2);
+    }
+  } else if (kind === 'ship') {
+    // a three-master with her stern up, torn sails, somebody at the rail
+    const r = [];
+    for (const [x, w, y0, y1] of [[-17, 2.6, 1.5, 11], [-10, 3.8, -1, 8.6], [-9.6, 3.8, -1, 5.6], [2, 4, -1.4, 4.6], [11, 3, -0.6, 6], [16, 0.3, 2.6, 8]]) r.push([[x, y1, -w], [x, y0 + 2, -w * 0.8], [x, y0, 0], [x, y0 + 2, w * 0.8], [x, y1, w]]);
+    K.skin(r, k);
+    K.beam([[14, 7, 0], [24, 11.5, 0]], u => 0.45 - 0.25 * u, 4, k);
+    for (const [x, h] of [[-7, 25], [3, 32], [11, 23]]) {
+      K.beam([[x, 2, 0], [x - 0.6, h, 0]], u => 0.55 - 0.3 * u, 5, k, [0, 0, 1]);
+      for (let s = 0; s < 3; s++) {
+        const y = h - 2 - s * 7, w = 3.4 + s * 1.3;
+        if (y < 9) break;
+        K.beam([[x - w, y, 0.6], [x + w, y + 0.5, 0.6]], [0.22, 0.22], 4, k);
+        const e = [-5.5, -3.1, -5.9, -2.4, -4.8, -5.7, -1.8].map(q => q * (0.75 + K.rnd() * 0.35));
+        for (let q = 0; q < 6; q++) if (K.rnd() > 0.13) K.quad([x - w + (q * w) / 3, y, 0.7], [x - w + ((q + 1) * w) / 3, y, 0.7], [x - w * 0.92 + ((q + 1) * w * 0.92) / 3, y + e[q + 1], 1.3], [x - w * 0.92 + (q * w * 0.92) / 3, y + e[q], 1.3], k);
+      }
+      for (const s of [-4.5, 4.5]) K.beam([[x - 0.5, h - 1, 0], [x + s, 5.5, 3]], [0.07, 0.07], 3, k);
+    }
+    for (const x of [-13, -5, 6]) {
+      K.block(0.8, 1.8, 0.7, x, x < -10 ? 11.3 : 6.2, 1, k, 0, 0.12);
+      K.block(0.7, 0.7, 0.7, x, x < -10 ? 12.5 : 7.4, 1, k, 0, 0.12);
+    }
+  } else {
+    // a back like a reef, ridged, and the fin
+    const r = [];
+    for (const [x, h, w] of [[-34, -0.5, 0.5], [-24, 1.8, 4], [-10, 3.4, 6.5], [6, 3.7, 7], [20, 2.2, 5], [33, -0.3, 0.6]]) r.push([[x, -2, -w], [x, h * 0.6, -w * 0.7], [x, h, 0], [x, h * 0.6, w * 0.7], [x, -2, w]]);
+    K.skin(r, k);
+    const F = [[-13, 2], [-7, 4], [-3, 8.5], [1.5, 15], [2.6, 14.2], [2.2, 11], [3.4, 9.4], [3, 6.6], [5.4, 4.6], [9, 2.5]];
+    K.plate(F, (a, b, t) => [a, b, t * 0.5 * (1 - b / 18)], k);
+    for (const [x, h] of [[-22, 1.9], [-17, 2.6], [13, 2.4], [18, 1.8], [23, 1.2]]) K.beam([[x - 1.6, h - 0.8, 0], [x + 1.4, h + 1.7, 0]], u => [0.3, 1.3 * (1 - u) + 0.05], 4, k);
+  }
+  return K.mesh(DARKM);
+}

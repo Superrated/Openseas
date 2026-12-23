@@ -144,6 +144,7 @@ function labSwap(e, on, built, msUsed, frozen) {
 }
 function labTick(px, pz) {
   if (D.look.lab === false) return;
+  farTick();
   let n = 0;
   const order = ISL.slice().sort(
     (a, b) => Math.hypot(a.o.x - px, a.o.z - pz) - Math.hypot(b.o.x - px, b.o.z - pz)
@@ -168,7 +169,7 @@ function labTick(px, pz) {
       for (const m of e.lab.cells) cellFar(m, Math.hypot(m.userData.nw[0] - camera.position.x, m.userData.nw[1] - camera.position.z));
     // a built island far off is drawn as its light stand-in (the far island); close again, the real thing
     if (e.lab && !e.lab.fail && e.lab.root) {
-      const lodD = MOBILE ? 380 : 600,
+      const lodD = MOBILE ? 280 : 480, // (the stand-in is the island itself, simplified: far-baked.js)
         far = e.lab.lodFar ? d0 > lodD - 40 : d0 > lodD;
       if (e.lab.lodFar !== far) {
         e.lab.lodFar = far;

@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.204**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.205**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -58,7 +58,14 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.204)
+## What changed last (v2.19 – v2.205)
+- **v2.205, islands from afar are the real islands.** Until now anything beyond 380 m (phone) was a different, procedural island that swapped for the real one
+  as you came near. `js/islands/far-baked.js` now holds all 52, simplified to what shows from the sea (1,500 triangles, harbours 3,000; one mesh plus the lit windows), made by
+  `tools/far-bake` (README there). **Run it again after any change to `lab-islands.js` or the chart's islands.** `farBuild` in `far-islands.js` loads them; an island whose
+  `FAR_SIG` doesn't match gets the old stand-in. Real landmarks and sea stacks are known from the start too. The swap is now at 280 m on phones (480 m elsewhere).
+  Measured in software: the world builds in about 0.1 s instead of 0.75 s; open water with islands in view 17-20% cheaper to draw, up to half the draw calls.
+  Also rebuilt: the shapes in the lightning (`propDark`), the old boats in the ending, burning boats, dream islands, ice in the chase, reefs, light posts, island gulls.
+  `tests/story-scenes.js` runs every scene of the DEV story menu.
 - **v2.204, the islands in the same style.** The downloaded, realistic villagers are gone (3.7 MB, `assets/people`); the islanders are now blocky cousins of
   the captain (`folkMake`, `folkInto` in `boat/prop-kit.js`): coats, aprons, oilskins, beards, hats, baskets, fish, crates. All of an island's people are one mesh cut
   in squares, seen within 120 m; the graphics chip moves them (`folkMat`: breathing, looking round, waving). After the reset half are gone and the rest turn
@@ -146,7 +153,7 @@ HUD only when a value really changes.
 - **DEV** (bottom left): start any event, jump to any sea, set the time, finish a sea's task, build the old light.
 - `?test&seed=5` in the address: time stands still until a script moves it.
 - On the practice course no other events happen; it lets go after 480 m or 4 minutes.
-- **`js/islands/lab-islands.js` changed by hand in v2.204**, to put back after a new export: `person()` calls `folkInto`, `FOLKG` beside `PGEO` and `folkMesh(FOLKG)`, `MAT.userData.cut`, and the seven `wood` colours.
+- **`js/islands/lab-islands.js` changed by hand in v2.204**, to put back after a new export: `person()` calls `folkInto`, `FOLKG` beside `PGEO` and `folkMesh(FOLKG)`, `MAT.userData.cut`, the seven `wood` colours, `MAT` in what LAB returns, and the gulls (`propBird`, `birdFlap`).
 - `js/islands/lab-islands.js` is generated from the Island Lab artifact. Don't edit it by hand (one exception, to put back after a
   new export: the villagers `PGEO` go through `meshCells`).
 - Boats point to −z, people face +z. 1 chart unit = 3 m of sea.

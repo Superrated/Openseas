@@ -160,76 +160,8 @@ function dreadAudio(dt) {
 // ---------- 1 + 2: what the lightning shows, and the inverted flash ----------
 function dreadShape(kind) {
   if (DREAD.shapes[kind]) return DREAD.shapes[kind];
-  const g = new THREE.Group(),
-    M = new THREE.MeshBasicMaterial({ color: 0x06080c, fog: false });
-  if (kind === 'arms') {
-    for (let a = 0; a < 4; a++) {
-      let parent = new THREE.Group();
-      parent.position.set((a - 1.5) * 9 + Math.random() * 3, -2, Math.random() * 6);
-      g.add(parent);
-      const n = 12;
-      for (let i = 0; i < n; i++) {
-        const r = 2.2 * (1 - i / n) + 0.25,
-          s = new THREE.Group();
-        s.position.y = i ? 3 : 0;
-        parent.add(s);
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, 3.1, 6), M);
-        c.position.y = 1.5;
-        s.add(c);
-        s.rotation.x = (0.05 + 0.32 * Math.pow(i / n, 1.5)) * (a % 2 ? 1 : -1);
-        s.rotation.z = 0.08 * Math.sin(i + a);
-        parent = s;
-      }
-    }
-  } else if (kind === 'ship') {
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(30, 6, 8), M);
-    hull.position.y = 1;
-    g.add(hull);
-    const st = new THREE.Mesh(new THREE.BoxGeometry(8, 6, 8), M);
-    st.position.set(-11, 6, 0);
-    g.add(st);
-    for (const [x, h] of [
-      [-6, 26],
-      [3, 30],
-      [11, 20]
-    ]) {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, h, 5), M);
-      m.position.set(x, h / 2 + 3, 0);
-      g.add(m);
-      for (let s = 0; s < 3; s++) {
-        const w = 10 - s * 2.5,
-          sh = new THREE.Shape();
-        sh.moveTo(-w / 2, 0);
-        sh.lineTo(w / 2, 0);
-        sh.lineTo((w / 2) * 0.7, -5);
-        sh.lineTo(w * 0.1, -3.2);
-        sh.lineTo((-w / 2) * 0.5, -5.6);
-        sh.lineTo(-w / 2, -2);
-        const sg = new THREE.Mesh(
-          new THREE.ShapeGeometry(sh),
-          new THREE.MeshBasicMaterial({ color: 0x06080c, fog: false, side: THREE.DoubleSide })
-        );
-        sg.position.set(x, h + 2 - s * 7, 0.8);
-        g.add(sg);
-      }
-    }
-  } else {
-    const sh = new THREE.Shape();
-    sh.moveTo(-14, 0);
-    sh.quadraticCurveTo(-6, 2.5, 0, 14);
-    sh.quadraticCurveTo(2, 6, 9, 0);
-    sh.lineTo(-14, 0);
-    const fin = new THREE.Mesh(
-      new THREE.ShapeGeometry(sh),
-      new THREE.MeshBasicMaterial({ color: 0x06080c, fog: false, side: THREE.DoubleSide })
-    );
-    g.add(fin);
-    const back = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), M);
-    back.scale.set(34, 3.2, 7);
-    back.rotation.y = Math.PI / 2;
-    g.add(back);
-    back.rotation.y = 0;
-  }
+  const g = new THREE.Group();
+  g.add(propDark(kind)); // (boat/prop-kit.js)
   g.visible = false;
   g.traverse(o => {
     o.frustumCulled = false;

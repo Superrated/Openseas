@@ -4,13 +4,12 @@
 //   - they draw too much water to follow you into the shallows near islands
 //   - sink one with your own cannons and her cargo floats free: barrels to sail through
 // =====================================================================
-const LOOT = { list: [], m: null };
+const LOOT = { list: [] };
 // after a capsize: what washed out of your own hold, bobbing round you
 function lootOwn(goods) {
   lootSpawn(B.x, B.z, goods);
 }
 function lootSpawn(x, z, own) {
-  if (!LOOT.m) LOOT.m = toon(0x7a5232);
   for (let k = 0; k < (own ? own.length : 4); k++) {
     const g = new THREE.Group();
     g.add(propBarrel(1));

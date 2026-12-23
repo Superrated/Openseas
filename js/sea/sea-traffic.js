@@ -211,7 +211,7 @@ function trfConvoy(S, dt) {
     P.dropT = (P.dropT || 4) - dt;
     if (P.dropT < 0 && S.drops.length < 4) {
       P.dropT = 7;
-      const m = seaMesh(G => G.frustum(0, -0.5, 0, 0.5, 0.5, 1.1, 9, hex('#8a5a32')));
+      const m = propBarrel(1);
       TRF.g.add(m);
       S.drops.push({ m, x: S.x + Math.sin(S.h) * 40, z: S.z + Math.cos(S.h) * 40 });
     }

@@ -150,10 +150,7 @@ function emberGo() {
       x = B.x + ux * d + uz * o,
       z = B.z + uz * d - ux * o;
     if (groundH(x, z) > -3) continue;
-    const b = seaMesh(G => {
-      G.box(0, -0.3, 0, 1.9, 0.9, 5.4, hex('#2a1d16'), 0);
-      G.frustum(0, 0.2, -0.2, 0.08, 0.05, 5.5, 5, hex('#1a1210'));
-    });
+    const b = propHulk(0.3, null, true);
     const f = gdGlow(0xff6a1a, 9);
     f.position.y = 2.5;
     b.add(f);
@@ -613,10 +610,7 @@ function dreamStart(e) {
     }
     // dream islands that move when you aren't looking
     for (let k = 0; k < 6; k++) {
-      const m = seaMesh(G => {
-        G.frustum(0, -3, 0, 9 + Math.random() * 6, 3, 6, 7, hex('#6d8a6a'));
-        G.frustum(0, 3, 0, 2.5, 0.4, 5, 6, hex('#4e6a4c'));
-      });
+      const m = propDreamIsle(3 + k * 7);
       DRM.g.add(m);
       DRM.isl.push({ m, x: B.x, z: B.z, hid: true });
     }
@@ -689,7 +683,7 @@ function dreamTick(dt) {
   }
   // the memory rises
   if (DRM.i < 3 && d < 26 && !DRM.mem) {
-    DRM.mem = { t: 0, deck: seaMesh(G => G.box(0, 0, 0, 5, 0.3, 3.5, hex('#a07850'), 0)), pip: dreamScene(DRM.i) };
+    DRM.mem = { t: 0, deck: propDeck(), pip: dreamScene(DRM.i) };
     DRM.mem.deck.position.set(P.x, -2, P.z);
     DRM.mem.pip.position.set(P.x, -2, P.z);
     DRM.g.add(DRM.mem.deck, DRM.mem.pip);

@@ -166,3 +166,55 @@ function islandFn(o) {
   fn.lake = LK;
   return fn;
 }
+
+// ---------- the islands as you see them from afar (js/islands/far-baked.js, made by tools/far-bake) ----------
+// each one is the real island (lab-islands.js), simplified to what shows from the sea: one mesh, two or three thousand triangles.
+// FAR_SIG: what the baked one was made from; an island changed in the editor no longer matches and gets the old procedural stand-in
+const FAR_SIG = o => [o.seed, o.shape, o.r, o.h, o.pal, o.feat, o.reg || '', o.trees, o.main ? 1 : 0].join('|');
+const farWinMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0x2f3b46 }); // (all the windows of all far islands; lit at dusk: farTick)
+let farByS = null;
+// { g, f, lamps, stacks, vill, lms } as buildIsland gives it, or null if this island was not baked
+function farBuild(o) {
+  if (typeof FAR_BAKED === 'undefined') return null;
+  if (!farByS) farByS = new Map(FAR_BAKED.map(q => [q[0], q]));
+  const Q = farByS.get(FAR_SIG(o));
+  if (!Q) return null;
+  const [, nv, nt, nl, , lms, stacks, b64] = Q,
+    bs = atob(b64),
+    U = new Uint8Array(bs.length);
+  for (let i = 0; i < bs.length; i++) U[i] = bs.charCodeAt(i);
+  const V = new Int16Array(U.buffer, 0, nv * 3),
+    I = new Uint16Array(U.buffer, nv * 6, nt * 3),
+    pal = nv * 6 + nt * 6,
+    ci = pal + Q[4] * 3,
+    g = new THREE.Group();
+  const part = (t0, t1, mat) => {
+    const n = t1 - t0;
+    if (n < 1) return;
+    const P = new Float32Array(n * 9), N = new Int8Array(n * 9), C = new Uint8Array(n * 9);
+    for (let t = 0; t < n; t++) {
+      const p = t * 9;
+      for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) P[p + j * 3 + k] = V[I[(t0 + t) * 3 + j] * 3 + k] / 100;
+      const ax = P[p + 3] - P[p], ay = P[p + 4] - P[p + 1], az = P[p + 5] - P[p + 2], bx = P[p + 6] - P[p], by = P[p + 7] - P[p + 1], bz = P[p + 8] - P[p + 2];
+      const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = 127 / (Math.hypot(nx, ny, nz) || 1), c = pal + U[ci + t0 + t] * 3;
+      for (let j = 0; j < 9; j += 3) {
+        N[p + j] = nx * l;
+        N[p + j + 1] = ny * l;
+        N[p + j + 2] = nz * l;
+        for (let k = 0; k < 3; k++) C[p + j + k] = Math.round((U[c + k] * U[c + k]) / 255); // (stored as square roots: finer in the dark)
+      }
+    }
+    const h = new THREE.BufferGeometry();
+    h.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    h.setAttribute('normal', new THREE.BufferAttribute(N, 3, true));
+    h.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
+    g.add(new THREE.Mesh(h, mat));
+  };
+  part(0, nt - nl, LAB.MAT);
+  part(nt - nl, nt, farWinMat);
+  return { g, f: islandFn(o), lamps: [], stacks: stacks.map(q => ({ ...q })), vill: null, lms: lms.map(q => ({ ...q })), baked: true };
+}
+function farTick() {
+  const k = smooth(0.25, 0.75, DARK);
+  farWinMat.color.setRGB(0.18 + 0.82 * k, 0.23 + 0.62 * k, 0.27 + 0.25 * k); // (as LAB.animate does it close by)
+}
