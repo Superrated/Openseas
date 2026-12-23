@@ -107,25 +107,14 @@ function regBuild(C) {
 }
 // ---------- Admiral Vane's cutter ----------
 function regVaneMesh() {
-  const m = seaMesh(G => {
-    G.box(0, -0.2, 0, 2.1, 1.1, 7, hex('#f1ede4'), 0);
-    G.box(0, 0.38, 0, 2.2, 0.12, 7.1, hex('#c9a040'), 0);
-    G.frustum(0, 0.3, 0.8, 0.11, 0.08, 8.5, 6, hex('#3b2c1e'));
-  });
-  const sail = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 6), toon(0x2f5f8a, { side: THREE.DoubleSide }));
-  sail.position.set(0, 4.9, -0.4);
-  m.add(sail);
-  const pen = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.4), toon(0xe9c46a, { side: THREE.DoubleSide }));
-  pen.position.set(0.7, 8.9, 0.8);
-  m.add(pen);
-  m.rotation.order = 'YXZ';
+  const { m, sail, pen, jib } = cutterShip(); // boat/ship-build.js
   const fig = castFigure('vane');
-  fig.position.set(0.25, 0.9, 2.5);
+  fig.position.set(0.42, 0.75, 2.55);
   fig.rotation.y = Math.PI;
   castAct(fig, 'helm');
   m.add(fig);
   REG.g.add(m);
-  return { m, sail, pen, fig };
+  return { m, sail, pen, jib, fig };
 }
 // what her cutter makes of this heading, with these sails (the same rules as the player's boat)
 function regVaneSpeed(V, h) {
@@ -210,7 +199,12 @@ function regVaneTick(dt) {
     V.h,
     -Math.sign(rel) * Math.min(0.3, 0.08 + 0.18 * V.over + 0.1 * WIND.ws)
   );
-  V.M.sail.rotation.y = Math.sign(rel) * Math.min(1.2, Math.abs(rel) * 0.5);
+  // (the sails swing over in a tack, and belly out to lee)
+  const ls = -Math.sign(rel) || 1;
+  V.M.sail.rotation.y += (ls * Math.max(0.15, Math.min(1.25, Math.abs(rel) * 0.5)) - V.M.sail.rotation.y) * Math.min(1, dt * 4);
+  V.M.ls = (V.M.ls === undefined ? ls : V.M.ls) + (ls - (V.M.ls === undefined ? ls : V.M.ls)) * Math.min(1, dt * 5);
+  V.M.sail.scale.x = V.M.ls * (1 + 0.06 * Math.sin(time * 3)) || 0.01;
+  V.M.jib.scale.x = V.M.ls || 0.01;
   V.M.pen.rotation.y = 0.4 * Math.sin(time * 6);
   if (V.v > 4 && Math.random() < dt * 1.5) splash(V.x - Math.sin(V.h) * 3.4, V.z - Math.cos(V.h) * 3.4, 0.05);
   // rounding her mark

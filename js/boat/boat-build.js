@@ -312,33 +312,20 @@ function boatBuild(station) {
       turned([[-0.045, 0.096], [0.02, 0.096]], 8, x, y, S.z, C.navy);
       beam([[x, y + 0.15, S.z], [sd * (S.b + 0.08), S.s + 0.05, S.z]], 0.014, 4, C.ropeD);
     }
-  // ---------- mast, crosstree, bowsprit, the standing ropes ----------
+  // ---------- mast and bowsprit ----------
   // (a mesh of its own: the ship at the end of the story keeps this rig and loses the hull)
   const Km = facetKit(17);
   const mz = -0.5;
-  Km.beam([[0, 0.3, mz], [0, 2.4, mz], [0, 4.6, mz], [0, 6.86, mz]], v => lerp(0.12, 0.06, v), 8, C.dark, [0, 0, 1]);
-  for (const [y, r] of [[0.86, 0.15], [1.16, 0.135], [4.42, 0.1], [6.5, 0.085]]) Km.turned([[0, r * 0.95], [0.02, r], [0.07, r], [0.09, r * 0.95]], 8, 0, y, mz, y < 1 ? C.darkL : C.iron);
-  Km.beam([[-0.6, 4.5, mz], [0, 4.56, mz], [0.6, 4.5, mz]], v => [0.045, 0.04 + 0.02 * Math.sin(v * Math.PI)], 4, C.darkL);
+  Km.beam([[0, 0.3, mz], [0, 2.4, mz], [0, 4.6, mz], [0, 6.86, mz]], v => lerp(0.135, 0.06, v), 8, C.dark, [0, 0, 1]);
+  for (const [y, r] of [[0.86, 0.15], [1.16, 0.135], [6.5, 0.085]]) Km.turned([[0, r * 0.95], [0.02, r], [0.07, r], [0.09, r * 0.95]], 8, 0, y, mz, y < 1 ? C.darkL : C.iron);
   Km.turned([[0, 0.05], [0.03, 0.11], [0.1, 0.125], [0.17, 0.09], [0.21, 0.02]], 8, 0, 6.84, mz, C.gold);
   const sy = bow.y + 0.12,
     s0 = [0, sy - 0.02, bow.z + 0.5],
     s1 = [0, sy + 0.24, bow.z - 1.2];
   Km.beam([s0, [0, sy + 0.1, bow.z - 0.35], s1], v => lerp(0.085, 0.05, v), 7, C.dark);
   for (const q of [0.02, 0.1]) Km.turned([[-0.012, 0.13], [0.03, 0.13]], 7, 0, sy + 0.02, bow.z + 0.2 + q, C.rope);
-  {
-    const SH = station(0.5),
-      topp = [0, 6.55, mz],
-      rp = (a, b) => Km.beam([a, b], 0.017, 4, C.ropeD);
-    for (const sd of [-1, 1]) {
-      const foot = [sd * (SH.b + 0.03), SH.s + 0.1, -0.25];
-      rp(topp, [sd * 0.58, 4.52, mz]);
-      rp([sd * 0.58, 4.52, mz], foot);
-      Km.turned([[0, 0.03], [0.03, 0.055], [0.09, 0.055], [0.12, 0.03]], 6, foot[0], foot[1] - 0.02, foot[2], C.wood);
-    }
-    rp(topp, [0, s1[1] + 0.04, s1[2] + 0.05]);
-    rp([0, s1[1] - 0.03, s1[2] + 0.05], [0, P(0, 0.4, 1, 0)[1], P(0, 0.4, 1, 0)[2] - 0.05]);
-  }
-  // the lantern's post and cage (the flame itself is B.lamp)
+  // (the mast stands by itself: no ropes to the sides or forward, so the sails swing free. The jib flies on its own front edge)
+  Km.beam([[0, s1[1] - 0.03, s1[2] + 0.05], [0, P(0, 0.4, 1, 0)[1], P(0, 0.4, 1, 0)[2] - 0.05]], 0.017, 4, C.ropeD); // holds the bowsprit down
   // on the starboard quarter, just behind the stern board: clear of the front sail, and out of reach of the boom
   const lx = 0.6,
     lz = st[2] + 0.27,

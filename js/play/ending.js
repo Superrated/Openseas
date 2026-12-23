@@ -24,10 +24,11 @@ function wrenBoard() {
     c.visible = false;
   }
   END.hid = hid;
-  const W = wrenMesh(false);
-  // her own mast stays out of it: the game's rig does the sailing
-  W.children[0].scale.set(0.62, 0.62, 0.62);
-  W.position.set(0, 0.25, 0.3);
+  const W = wrenMesh('hull');
+  // (the game's own rig does the sailing; her tiller is his, moved back to her stern)
+  B.till.visible = true;
+  B.till.position.set(0, 1.28, 3.34);
+  hid.splice(hid.indexOf(B.till), hid.includes(B.till) ? 1 : 0);
   W.userData.meshyKeep = true;
   boat.add(W);
   W.traverse(o => o.isMesh && BLIGHT.add(o)); // (she throws a shadow too)
@@ -48,7 +49,7 @@ function endHero() {
   H.visible = !gone;
   if (gone && !END.pip) {
     END.pip = pipFigure('pipgrown');
-    END.pip.position.set(0.22, 0.96, 1.45);
+    END.pip.position.set(0.3, 0.62, 1.75);
     END.pip.rotation.y = Math.PI;
     castAct(END.pip, 'helm');
     END.pip.userData.meshyKeep = true;
@@ -56,7 +57,7 @@ function endHero() {
   }
   if (END.pip) END.pip.visible = !!gone;
   // (the Wren's deck, or the floor of the little boat)
-  for (const f of [END.pip, END.vaneFig]) if (f) f.position.y = END.wren ? 0.96 : 0.43;
+  for (const f of [END.pip, END.vaneFig]) if (f) f.position.y = END.wren ? 0.62 : 0.43;
 }
 function vaneFigure() {
   const g = castFigure('vane');
@@ -197,7 +198,7 @@ function vaneBehind(r) {
   if (!END.vane) {
     END.vane = { m: storyFlagship() };
     END.vane.fig = vaneFigure();
-    END.vane.fig.position.set(1.2, 1.6, 3.5); // on the quarterdeck, at the rail
+    END.vane.fig.position.set(1.25, 2.77, 3.5); // on the quarterdeck, at the rail
     END.vane.fig.rotation.y = Math.PI;
     castAct(END.vane.fig, 'hold');
     END.vane.m.add(END.vane.fig);
@@ -501,6 +502,7 @@ function maelTick(dt) {
     END.vane.z = M.z + Math.cos(a) * (END.eye * 0.8);
     END.vane.m.position.set(END.vane.x, seaY(END.vane.x, END.vane.z) - 1.2, END.vane.z);
     END.vane.m.rotation.set(0.15, a + Math.PI, 0.35);
+    if (END.vane.m.userData.wreck) END.vane.m.userData.wreck(); // masts gone, sails in rags
     castLook(END.vane.fig, { x: END.pipAt.x, y: 1, z: END.pipAt.z });
     const P = END.pipAt,
       V = END.vane,
@@ -608,7 +610,7 @@ function windBegin() {
   WX.tod = 0.3;
   if (END.music !== undefined) D.look.music = END.music;
   END.vaneFig = vaneFigure();
-  END.vaneFig.position.set(-0.28, 0.96, 2.05);
+  END.vaneFig.position.set(-0.5, 0.62, 2.5);
   END.vaneFig.rotation.y = Math.PI;
   castAct(END.vaneFig, 'hold');
   boat.add(END.vaneFig);

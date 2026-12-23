@@ -386,7 +386,10 @@ function sailsMove(dt, fill, luff, over) {
     s.bv += (C.swing * (B.boom - s.boom) - 2 * C.bounce * Math.sqrt(C.swing) * s.bv) * h;
     s.boom += s.bv * h;
     // the jib's corner is let fly and hauled in on the other side
-    const jt = B.side * (0.26 + 0.42 * Math.min(1, B.sheet * 1.3));
+    // right before the wind the big sail would lie on top of it: then it is set on the other side
+    if (Math.abs(B.boom) > 0.98) s.goose = true;
+    else if (Math.abs(B.boom) < 0.86) s.goose = false;
+    const jt = s.goose ? -Math.sign(B.boom) * 0.95 : B.side * (0.26 + 0.3 * Math.min(1, B.sheet * 1.3));
     s.jv += (46 * (jt - s.jx) - 8.5 * s.jv) * h;
     s.jx += s.jv * h;
     // what holds each point

@@ -190,12 +190,13 @@ function wonFrozen() {
     I = wm(0xd8ecf2),
     ice = wPart(g, new THREE.IcosahedronGeometry(1, 1), I, 0, 4, 0);
   ice.scale.set(22, 16, 16);
-  wPart(g, new THREE.BoxGeometry(6, 5, 24), wm(0x5a4030), 10, 6, 6, 0.3, 0.4, 0.5);
-  for (const [x, z] of [
-    [4, 0],
-    [8, 9]
-  ])
-    wPart(g, new THREE.CylinderGeometry(0.4, 0.5, 22, 6), wm(0x4a3524), x, 18, z, 0.15, 0, -0.25);
+  // the Wren herself (boat/ship-build.js), held in the side of it, bow up; big, because you see her from far off
+  const W = wrenShip('ice');
+  W.scale.setScalar(3);
+  W.position.set(13, 5.5, 7);
+  W.rotation.set(0.2, 0.45, -0.22);
+  g.add(W);
+  for (const [x, y, z, r] of [[8, 3, 14, 6], [17, 1.5, -1, 5], [19, 0.5, 10, 4.5], [6, 6, -6, 9]]) wPart(g, new THREE.IcosahedronGeometry(r, 0), I, x, y, z, 0.3 * x, z, 0);
   return { g, solid: [[0, 0, 20]] };
 }
 function wonPillar() {

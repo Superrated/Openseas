@@ -186,26 +186,7 @@ function storyBottleTick(dt) {
 const storyBusy = () => !!STORY.busy || (typeof DOCK !== 'undefined' && DOCK.on) || (typeof CUT !== 'undefined' && CUT.on);
 // ---------- Admiral Vane, once a sea ----------
 function storyFlagship() {
-  const g = new THREE.Group();
-  const hull = seaMesh(G => {
-    G.box(0, -0.3, 0, 3.4, 1.6, 13, hex('#6d7378'), 0);
-    G.box(0, 0.55, 0, 3.5, 0.14, 13.1, hex('#c9a040'), 0);
-    G.box(0, 0.9, 4.6, 3, 0.7, 3, hex('#5c6166'), 0);
-    G.frustum(0, 0.4, -1.5, 0.14, 0.1, 13, 6, hex('#2e2a26'));
-    G.frustum(0, 0.4, 3, 0.12, 0.09, 10, 6, hex('#2e2a26'));
-  });
-  g.add(hull);
-  const sm = toon(0x3c4148, { side: THREE.DoubleSide });
-  for (const [z, h, w] of [
-    [-1.5, 10, 6],
-    [3, 7.5, 4.6]
-  ]) {
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(w, h), sm);
-    s.position.set(0, 1.4 + h / 2, z + 0.4);
-    s.rotation.y = Math.PI / 2;
-    g.add(s);
-  }
-  g.rotation.order = 'YXZ';
+  const g = flagShip(); // boat/ship-build.js
   scene.add(g);
   if (typeof meshyTrack === 'function') meshyTrack('flagship', g);
   return g;

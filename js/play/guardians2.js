@@ -8,32 +8,12 @@
 //  The Wren and Pip as models live here too (wrenMesh, pipFigure; the people themselves are in people/cast.js): the ending uses them.
 // =====================================================================
 // ---------- the Wren, and Pip (code models; Meshy slots 'wren' and 'pip' replace them) ----------
-function wrenMesh(sails) {
-  const g = new THREE.Group();
-  g.add(
-    seaMesh(G => {
-      G.box(0, -0.35, 0, 2.7, 1.3, 9, hex('#7a4e2c'), 0);
-      G.box(0, 0.35, 0, 2.8, 0.12, 9.1, hex('#e8dcc0'), 0);
-      G.box(0, 0.55, 2.2, 1.8, 0.6, 2.2, hex('#8a5a34'), 0);
-      G.frustum(0, 0.3, -0.8, 0.12, 0.08, 10.5, 6, hex('#3b2c1e'));
-      G.frustum(0, 0.6, -4.3, 0.06, 0.04, 2.6, 4, hex('#3b2c1e'));
-    })
-  );
-  // the little bird on her bow
-  const bird = new THREE.Mesh(new THREE.CircleGeometry(0.42, 5), toon(0xc8643a, { side: THREE.DoubleSide }));
-  for (const s of [-1, 1]) {
-    const b = bird.clone();
-    b.position.set(s * 1.42, 0.05, -3.4);
-    b.rotation.y = (s * Math.PI) / 2;
-    g.add(b);
-  }
-  if (sails !== false) {
-    const sail = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 7.5), toon(0xe9e1cc, { side: THREE.DoubleSide }));
-    sail.position.set(0, 4.8, 0.2);
-    sail.rotation.y = Math.PI / 2;
-    g.add(sail);
-    g.userData.sail = sail;
-  }
+// (the ship herself is in boat/ship-build.js. 'hull': only what his own rig is set on; otherwise nine metres long, sail stowed)
+function wrenMesh(kind) {
+  const g = new THREE.Group(),
+    s = wrenShip(kind === 'hull' ? 'hull' : 'furled');
+  if (kind !== 'hull') s.scale.setScalar(1.32);
+  g.add(s);
   g.rotation.order = 'YXZ';
   if (typeof meshyTrack === 'function') meshyTrack('wren', g);
   return g;
