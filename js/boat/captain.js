@@ -7,7 +7,7 @@
 // =====================================================================
 const CAPTAIN_C = {
   skin: '#e8b48c', skinD: '#cf9570', coat: '#efbd4b', coatD: '#d3a03a', coatL: '#f4c95f', lining: '#b98a2f', white: '#efe7da', stripe: '#3b4f7a',
-  navy: '#33456b', navyD: '#283756', cap: '#32466f', capD: '#25324f', strap: '#7a6655', gold: '#f0bd45', beard: '#776b62', tache: '#988879', hair: '#54473f',
+  navy: '#33456b', navyD: '#283756', cap: '#2f436c', capD: '#212d49', strap: '#7a6655', gold: '#f0bd45', beard: '#776b62', tache: '#988879', hair: '#54473f',
   ink: '#2b2624', boot: '#5f504a', bootD: '#493c38', button: '#4b4240'
 };
 function captainBuild(cc) {
@@ -72,7 +72,7 @@ function captainBuild(cc) {
       if (B3.lengthSq() < 1e-14) continue;
       B3.normalize();
       const base = typeof col === 'function' ? col((t[0][0] + t[1][0] + t[2][0]) / 3, (Math.min(t[0][1], t[1][1], t[2][1]) + Math.max(t[0][1], t[1][1], t[2][1])) / 2, (t[0][2] + t[1][2] + t[2][2]) / 3) : cl(col),
-        j = o.jit === undefined ? 0.96 + 0.08 * rnd() : 1 + o.jit * (rnd() - 0.5);
+        j = o.jit === undefined ? 0.93 + 0.14 * rnd() : 1 + o.jit * (rnd() - 0.5);
       for (const i of [0, 2, 1]) {
         const q = t[i],
           n = o.nrm ? o.nrm(q) : [B3.x, B3.y, B3.z];
@@ -317,7 +317,7 @@ function captainBuild(cc) {
   {
     const R = [[0.805, 0.062, 0.056, 0.058], [0.818, 0.098, 0.088, 0.048], [0.868, 0.148, 0.126, 0.036], [0.908, 0.158, 0.13, 0.03], [0.944, 0.156, 0.121, 0.024]],
       T = loft(R, 12, { box: 0.14, wave: (a, i) => (i === 4 ? 0.03 * Math.pow(Math.abs(Math.sin(a)), 1.6) - 0.016 : i === 3 ? 0.012 * Math.abs(Math.sin(a)) : 0) });
-    tris(M, T, C.beard, H.head, { jit: 0.13 });
+    tris(M, T, C.beard, H.head, { jit: 0.24 });
   }
   // the moustache: two heavy wedges from under the nose
   each(k => {
@@ -363,7 +363,7 @@ function captainBuild(cc) {
         return A.map((v, m) => v + (B4[m] - v) * (q - k));
       };
     tris(M, loft(CB.slice(0, 4), N), C.capD, H.head);
-    tris(M, loft(CB.slice(3), N), C.cap, H.head, { jit: 0.13 });
+    tris(M, loft(CB.slice(3), N), C.cap, H.head, { jit: 0.24 });
     // the strap rises over the front, from button to button
     {
       const D3 = Math.PI / 180,
@@ -398,6 +398,42 @@ function captainBuild(cc) {
       put([[k * 0.02, 1.173], [k * 0.043, 1.163], [k * 0.041, 1.192]]);
     });
     tris(M, A, C.gold, H.head, { jit: 0.05 });
+  }
+  // ---- painted light: every facet is lit or shaded by the way it faces (from above, his right, a little in front),
+  // and the places that never see the light are darkened. It is in his colours, so it costs nothing to draw ----
+  {
+    const L = norm([-0.55, 0.72, 0.52]),
+      K = C.shade === undefined ? 1 : C.shade, // (0 = flat, 1 = as painted, more = harder)
+      warm = [1.03, 1.02, 0.96],
+      cool = [0.86, 0.93, 1.12],
+      p = M.p,
+      n = M.n,
+      c = M.c;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = p[i],
+        y = p[i + 1],
+        z = -p[i + 2],
+        ax = Math.abs(x),
+        d = n[i] * L[0] + n[i + 1] * L[1] - n[i + 2] * L[2];
+      let f = d > 0 ? 0.74 + 0.68 * d : 0.74 + 0.5 * d;
+      if (n[i + 1] < -0.3) f *= 0.8; // undersides
+      // hollows
+      if (y > 0.96 && y < 1.075 && ax < 0.16 && z > -0.05) f *= 1 - 0.32 * sm(0.985, 1.05, y); // brow and temples, under the cap
+      if (y > 0.73 && y < 0.87 && ax < 0.1 && z < 0.12) f *= 0.62; // the neck, under the beard
+      if (y > 0.39 && y < 0.79 && z > 0.05 && ax < 0.13 && z < zc(x, y) - 0.008) f *= (1 - 0.5 * sm(0.02, 0.066, ax)) * (1 - 0.35 * sm(0.71, 0.775, y)); // the shirt, inside the coat
+      if (y > 0.23 && y < 0.44 && z < 0.16) if (ax < 0.18 && Math.hypot(x, z) < 0.2) f *= 1 - 0.5 * sm(0.24, 0.35, y); // legs, under the hem
+      if (y < 0.178 && y > 0.11) f *= 1 - 0.3 * sm(0.13, 0.175, y); // boots, under the rolled trousers
+      if (y > 0.56 && y < 0.745 && ax > 0.14 && ax < 0.2) f *= 1 - 0.3 * sm(0.56, 0.68, y) * (n[i] * x > 0 ? 1 : 0.3); // under the arms
+      if (y < 0.55 && y > 0.32) f *= 1 - 0.12 * sm(0.55, 0.34, y); // the skirts of the coat
+      if (y < 0.41 && ax > 0.175 && ax < 0.3 && y > 0.285 && Math.abs(z) < 0.07) f = 1 + (f - 1) * 0.5; // his hands move about: only half
+      f = 1 + (f - 1) * K;
+      const w = Math.max(0, Math.min(1, (f - 0.45) / 0.7)); // 0 deep shade, 1 full light
+      // (in the shade colours go greyer as well as darker: yellow turns to ochre, not to orange)
+      const g = (c[i] * 0.3 + c[i + 1] * 0.59 + c[i + 2] * 0.11) * 0.9,
+        k = 0.3 * (1 - w);
+      for (let q = 0; q < 3; q++) c[i + q] += (g - c[i + q]) * k;
+      for (let q = 0; q < 3; q++) c[i + q] = Math.min(1, c[i + q] * f * (cool[q] + (warm[q] - cool[q]) * w));
+    }
   }
   // ---- one mesh, one skeleton ----
   const meshOf = D => {
