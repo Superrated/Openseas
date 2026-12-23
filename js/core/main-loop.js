@@ -171,10 +171,10 @@ function frame(now) {
     cam.idle += dt;
     if (cam.idle > 4 && look.id === null) cam.yo += wrapA(0 - cam.yo) * Math.min(1, dt * 0.8);
     const port = innerWidth < innerHeight,
-      dist = D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull),
+      dist = D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
       yaw = B.h + cam.yo,
       stK = Math.max(WX.stS || 0, typeof ROG !== 'undefined' && ROG.on ? Math.min(1, ROG.h / 8) : 0),
-      hh = (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK);
+      hh = (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h;
     let cx = B.x + Math.sin(yaw) * dist,
       cz = B.z + Math.cos(yaw) * dist,
       cy = Math.max(B.y * (0.4 + 0.45 * stK) + hh, seaY(cx, cz) + 0.9, groundH(cx, cz) + 1.2);
@@ -189,7 +189,7 @@ function frame(now) {
     }
     camera.rotation.order = 'XYZ';
     camera.position.set(cx, cy, cz);
-    camera.lookAt(B.x - Math.sin(B.h) * 3, B.y + 2.4, B.z - Math.cos(B.h) * 3);
+    camera.lookAt(B.x - Math.sin(B.h) * (3 + CAMA.a), B.y + 2.4 + CAMA.y, B.z - Math.cos(B.h) * (3 + CAMA.a));
     if (stK > 0.05) camera.rotateZ(B.rollW * 0.55 * stK);
     if (typeof SPY !== 'undefined' && SPY.k > 0.01) {
       const k = SPY.k,
@@ -309,8 +309,8 @@ function frame(now) {
     NEAR = near.slice(0, 8);
     for (let i = 0; i < 8; i++) {
       const e = near[i];
-      if (e) SU.uIsl.value[i].set(e.o.x, e.o.z, e.o.r, 0);
-      else SU.uIsl.value[i].z = 0;
+      if (e) SU.uIsl.value[i].set(e.o.x, e.o.z, e.o.r, e.topY || 0); // (the last one: how high it stands, for its reflection)
+      else SU.uIsl.value[i].z = SU.uIsl.value[i].w = 0;
     }
     gullIsl = near[0] && Math.hypot(near[0].o.x - px, near[0].o.z - pz) < 900 ? near[0] : null;
     labTick(px, pz);

@@ -149,7 +149,7 @@ function labTick(px, pz) {
   const order = ISL.slice().sort(
     (a, b) => Math.hypot(a.o.x - px, a.o.z - pz) - Math.hypot(b.o.x - px, b.o.z - pz)
   );
-  const farV = Math.max(1300, (MC.fogDist || 900) * 1.35);
+  const farV = Math.max(1300, Math.min(2700, (MC.fogDist || 900) * 2.7)); // (clear air: the far ones stand there as blue outlines)
   for (const e of order) {
     const d0 = Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r;
     const vis = d0 < farV;

@@ -51,7 +51,7 @@ function whPhrase(k, step, tone, wrong) {
   }
   return t;
 }
-const whHer = (k, o) => whPhrase(k, (o && o.step) || 0.24, (m, l) => hum(m + 12, (o && o.pan) || 0, (o && o.v) || 0.05, l + 0.15), o && o.wrong);
+const whHer = (k, o) => (typeof ringGo === 'function' && ringGo(1, 120, 3, 4.4, 0.9), whPhrase)(k, (o && o.step) || 0.24, (m, l) => hum(m + 12, (o && o.pan) || 0, (o && o.v) || 0.05, l + 0.15), o && o.wrong);
 const whLaugh = pan => [79, 83, 81, 86].forEach((m, i) => setTimeout(() => hum(m, pan || 0, 0.045, 0.14), i * 95));
 const whSay = (k, who) => {
   const t = lineFrom('whistle.' + k);

@@ -16,6 +16,7 @@ const KU = {
   uGlow: { value: new THREE.Vector4(1, 0.4, 0.2, 0) },
   uPale: { value: 0 },
   uOver: { value: 0 },
+  uMilk: { value: 0 },
   uFlash: { value: new THREE.Vector4(0, 1, 0, 0) },
   uStyle: SU.uStyle,
   uSunC: SU.uSunC,
@@ -51,18 +52,18 @@ const sky = new THREE.Mesh(
     depthWrite: false,
     fog: false,
     vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform float uTer; uniform vec3 uSunC; uniform float uGoldK; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; varying vec3 vD;
+    fragmentShader: `uniform float uTer; uniform vec3 uSunC; uniform float uGoldK; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; uniform float uMilk; varying vec3 vD;
     float hsh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     uniform highp sampler2D uNz;
     float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); vec4 q=texelFetch(uNz,ivec2(i)&255,0); return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y); }
     float fb(vec2 p){ return vn(p)*0.55+vn(p*2.1+3.0)*0.3+vn(p*4.3+7.0)*0.15; }
-    void main(){ vec3 d=normalize(vD); float h=max(0.0,d.y); float k=pow(smoothstep(0.0,0.7,h),0.75); if(uStyle<0.5) k=mix(k,floor(k*7.0+0.5)/7.0,0.55); else if(uStyle>1.5) k=floor(k*3.0+0.5)/3.0; float ce=uStyle<0.5?0.015:(uStyle<1.5?0.16:0.004);
+    void main(){ vec3 d=normalize(vD); float h=max(0.0,d.y); float k=pow(smoothstep(0.0,0.7,h),0.75); if(uStyle>1.5) k=floor(k*3.0+0.5)/3.0; float ce=uStyle<0.5?0.015:(uStyle<1.5?0.16:0.004);
       vec3 c=mix(uHor,uTop,k);
       float s=dot(d,uSun);
       // the sun: a flat disc with two stepped rings of light
       // (at night the same spot is the moon: a small cool disc with one thin halo, no rings)
       float uSA=uSunA*(1.0-uTer); if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSA*1.9)); } else
-      if(uStyle<0.5){ c+=vec3(1.0,0.86,0.62)*(0.10*step(0.955,s)+0.10*step(0.985,s))*uSA*(1.0-0.5*uGoldK)+uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
+      if(uStyle<0.5){ { float s0=max(s,0.0); c+=vec3(1.0,0.86,0.62)*(0.13*pow(s0,16.0)+0.16*pow(s0,90.0))*uSA*(1.0-0.5*uGoldK); } c+=uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
       // clouds: flat shapes drifting down the wind, lit on the sun side, shaded underneath
       float cm=0.0, ck=1.0-smoothstep(0.75,0.97,uStorm); if(d.y>0.015&&ck>0.0){ float cov=min(0.6,uCover+uOver); vec2 q=d.xz/(d.y+0.16)*1.25+uWd*uT*0.006; vec2 qs=q*vec2(0.9,1.7); float fine=0.10*fb(qs*3.1+11.0), cv=fb(qs)+fine; if(cv>0.614-cov){   // (the rest only where there is a cloud)
         float m=smoothstep(0.615-cov,0.615+ce-cov,cv)*smoothstep(0.015,0.09,d.y)*smoothstep(0.8,0.35,d.y);
@@ -96,6 +97,10 @@ const sky = new THREE.Mesh(
         float a=pow(cur,5.0)*smoothstep(0.38,0.7,band)*smoothstep(0.06,0.2,d.y)*smoothstep(0.75,0.35,d.y);
         vec3 ac=mix(vec3(0.15,1.0,0.55),vec3(0.75,0.3,1.0),smoothstep(0.25,0.6,d.y)); c+=ac*a*uAur*(0.7+0.3*sin(uT*0.7+rg.x*6.0)); }
       if(uStars>0.01&&d.y>0.02){ vec2 q2=d.xz/(d.y+0.35)*70.0; vec2 ce=floor(q2); float hs=hsh(ce); c+=vec3(0.9,0.93,1.0)*step(0.975,hs)*(1.0-smoothstep(0.08,0.3,length(fract(q2)-0.5)))*uStars*(1.0-cm)*(0.7+0.3*sin(uT*2.0+hs*40.0)); }
+      // the river of stars (brightest over the Sleeping Sea)
+      if(uMilk>0.01&&d.y>0.02){ float ba=dot(d,normalize(vec3(0.62,0.36,-0.70))); float mw=max(0.0,exp(-ba*ba*34.0)-0.02); if(mw>0.0){ vec2 mq=d.xz/(d.y+0.5); float mf=fb(mq*4.0+3.0), dk=smoothstep(0.42,0.62,fb(mq*7.0+vec2(9.0,2.0)))*exp(-ba*ba*160.0); c+=vec3(0.20,0.20,0.40)*mw*(0.10+1.5*mf*mf*1.6)*(1.0-0.75*dk)*uMilk*(1.0-cm); vec2 q3=d.xz/(d.y+0.35)*120.0; float h3=hsh(floor(q3)+5.0); c+=vec3(0.95,0.93,1.0)*step(0.93,h3)*mw*(1.0-smoothstep(0.08,0.32,length(fract(q3)-0.5)))*uMilk*(1.0-cm)*0.8; } }
+      // a little grain: the fade stays smooth on any screen, and the sky looks painted on paper
+      c*=1.0+(hsh(gl_FragCoord.xy)-0.5)*0.030; c+=(hsh(gl_FragCoord.xy+7.0)-0.5)*0.0035;
       gl_FragColor=vec4(c,1.0);
       #include <colorspace_fragment>
     }`

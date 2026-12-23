@@ -34,20 +34,86 @@ const POLY_CUT = `
       vec2 cc; if(cv){ float row=floor(vPolyW.y*1.087); cc=vec2(floor((vPolyW.x*pfn.z-vPolyW.z*pfn.x)*0.645+0.5*fract(row*0.5)*2.0),row); } else cc=floor(mat2(0.25,0.19,-0.19,0.25)*vPolyW.xz)+40.0;
       ch=fract(sin(dot(cc,vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb*=1.0+(cv?0.115:0.07)*(ch-0.5)*cfar;
       if(cv&&vPolyW.y<1.25) diffuseColor.rgb*=mix(vec3(0.52,0.56,0.6),vec3(1.0),smoothstep(0.45,1.25,vPolyW.y+0.5*ch)); }`;
+// the foot of an island: a line of surf that breathes, with gaps in it, thicker the further off (so it never falls between two pixels).
+// And the wave of light
+const POLY_SURF = `
+  if(vPolyW.y<6.0){ float fd=vViewPosition.z, sa=sin(vPolyW.x*0.31+vPolyW.z*0.23)+sin(vPolyW.z*0.47-vPolyW.x*0.19+uPt*0.5); float top=(0.30+0.0052*min(fd,700.0))*(0.62+0.26*sa+0.22*sin(uPt*0.9+vPolyW.x*0.08+vPolyW.z*0.11));
+    outgoingLight=mix(outgoingLight,vec3(0.97,0.98,0.96)*clamp(0.30+0.85*dot(outgoingLight,vec3(0.4)),0.0,1.0)*1.12,(1.0-smoothstep(top*0.72,top,vPolyW.y))*smoothstep(-0.9,-0.2,sa+0.9)); }
+    if(vIsF>0.5){ float fq=distance(vPolyW.xz,uFq)-uFl.z; outgoingLight+=vec3(1.0,0.80,0.42)*(exp(-fq*fq*0.012)*0.85+0.22*exp(-max(-fq,0.0)*0.03)*step(fq,0.0))*uFl.w; }`;
+// light on everything solid (render/wonders.js sets these):
+//   uGo   the golden hour: warm on the side of the sun, violet on the other        uSi   the colour of far-off land, and how much of it
+//   uFl   the wave of light over an island you land on for the first time: x, z of the island, how far it has got; uFq where it starts
+const POLYU = {
+  uGo: { value: 0 },
+  uSuD: { value: new THREE.Vector3(0, 1, 0) },
+  uSi: { value: new THREE.Vector4(0.6, 0.7, 0.8, 0) },
+  uFl: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uFq: { value: new THREE.Vector2() },
+  uPt: { value: 0 }
+};
 function polyPatch(sh, cut) {
+  Object.assign(sh.uniforms, POLYU);
   sh.vertexShader = sh.vertexShader
-    .replace('void main() {', 'varying vec3 vPolyW;\nvoid main() {')
+    .replace('void main() {', 'varying vec3 vPolyW;' + (cut ? ' varying float vIsF; uniform vec4 uFl;' : '') + '\nvoid main() {' + (cut ? ' vIsF=uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0;' : ''))
     .replace(
       '#include <project_vertex>',
       '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying vec3 vPolyW;\nvoid main() {')
+    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq;' : '') + '\nvoid main() {')
+    .replace('#include <opaque_fragment>', `
+  if(uGo>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(vec3(0.66,0.58,1.02),vec3(1.55,1.02,0.55),gl),uGo); }${cut ? POLY_SURF : ''}
+#include <opaque_fragment>`)
+    // far land does not melt into nothing: it goes to a pale blue outline, paler the further off
+    .replace('#include <fog_fragment>', `#ifdef USE_FOG
+  { float ff=smoothstep(fogNear,fogFar,vFogDepth); vec3 fc=mix(fogColor,uSi.rgb,uSi.w*smoothstep(fogFar*0.45,fogFar*0.95,vFogDepth)*(1.0-0.72*smoothstep(fogFar,fogFar*3.0,vFogDepth))); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff); }
+#endif`)
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
-  { vec3 pfn=normalize(cross(dFdx(vPolyW),dFdy(vPolyW))); float ph=fract(sin(dot(floor(pfn*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph;${cut ? POLY_CUT : ''} }`
+  { vec3 pfn=normalize(cross(dFdx(vPolyW),dFdy(vPolyW))); polyN=pfn; float ph=fract(sin(dot(floor(pfn*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph;${cut ? POLY_CUT : ''} }`
     );
+}
+// a beam of light seen along its length is a round disc with an edge: the closer you look down it, the less of it there is
+function beamSoft(m, axis) {
+  m.userData.soft = 1;
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', `#include <color_vertex>
+  { vec3 ax=normalize(mat3(modelMatrix)*vec3(${axis === 'x' ? '1.0,0.0,0.0' : '0.0,1.0,0.0'})), vv=normalize(cameraPosition-(modelMatrix*vec4(position,1.0)).xyz); vColor*=vColor*smoothstep(0.30,0.85,length(cross(ax,vv))); }`);
+  };
+  m.customProgramCacheKey = () => 'beam' + axis;
+  m.needsUpdate = true;
+  return m;
+}
+// the light round the lit windows of an island: one soft dot per window, all of them drawn in one go. p: the corners of its panes
+const WINGLOW = new THREE.PointsMaterial({ color: 0xff9c48, fog: false, size: 4.2, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+WINGLOW.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', '#include <logdepthbuf_vertex>\n  gl_PointSize=clamp(gl_PointSize,8.0,64.0);');
+};
+function winGlow(p) {
+  const seen = new Set(),
+    out = [];
+  for (let i = 0; i < p.length; i += 9) {
+    const ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2],
+      vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2],
+      nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx,
+      n = Math.hypot(nx, ny, nz);
+    if (n < 0.12 || Math.abs(ny) > n * 0.6) continue; // (the thin sides of a pane)
+    const x = (p[i] + p[i + 3] + p[i + 6]) / 3 + (nx / n) * 0.35,
+      y = (p[i + 1] + p[i + 4] + p[i + 7]) / 3,
+      z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3 + (nz / n) * 0.35,
+      k = Math.round(x / 1.3) + ',' + Math.round(y / 1.3) + ',' + Math.round(z / 1.3);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(x, y, z);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  if (!WINGLOW.map) WINGLOW.map = GD_GLOW;
+  const m = new THREE.Points(g, WINGLOW);
+  m.userData.noPoly = true;
+  m.renderOrder = 5;
+  return m;
 }
 function polyMaterial(m) {
   if (!m || POLY.seen.has(m)) return;

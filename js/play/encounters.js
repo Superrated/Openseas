@@ -265,24 +265,17 @@ function encStart(k) {
       say('', 'The sea is turning in a great slow circle. Keep your speed up, and sling yourself out of it.');
     }
   } else if (k === 'kraken') {
-    Object.assign(E, { T: 45, ang: Math.random() * TAU, next: 3, arms: [] });
-    const sh = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0x10141c, transparent: true, opacity: 0.45, depthWrite: false })
-    );
-    sh.scale.set(9, 1, 5);
-    sh.renderOrder = 2;
-    ENC.g.add(sh);
-    E.shadow = sh;
+    Object.assign(E, { T: 49, ang: Math.random() * TAU, next: 6.5, arms: [] });
+    // (its shadow, coming up from under you, is drawn in the water itself: krakenUnder in render/wonders.js)
     E.head = krakenHead();
     E.head.visible = false;
     ENC.g.add(E.head);
-    E.headT = 4;
+    E.headT = 11;
     E.up = 0;
     document.body.classList.add('kraken');
     sayNow(
       '',
-      'Something huge is circling under the boat. The water goes dark where it will strike. Turn away from the rings.'
+      'The water goes dark under the boat. It has eyes. Turn away from where an arm reaches.'
     );
   } else if (k === 'bottle') {
     const p = spotFrom(55, 0.6, B.h);
@@ -347,7 +340,6 @@ function encEnd(win, text, reward) {
     ENC.g.remove(E.disc);
     E.disc.geometry.dispose();
   }
-  if (E.shadow) ENC.g.remove(E.shadow);
   if (E.head) ENC.g.remove(E.head);
   document.body.classList.remove('kraken');
   for (const a of E.arms || []) ENC.g.remove(a.g);
@@ -687,11 +679,6 @@ function encUpdate(dt) {
     if (E.life < 0 && !E.inside) encEnd(null, 'The whirlpool smooths away into ordinary sea.');
   } else if (E.k === 'kraken') {
     E.ang += dt * 0.5;
-    const sx = B.x + Math.cos(E.ang) * 22,
-      sz = B.z + Math.sin(E.ang) * 22;
-    E.shadow.position.set(sx, seaY(sx, sz) + 0.15, sz);
-    E.shadow.rotation.y = -E.ang;
-    E.shadow.material.opacity = 0.35 + 0.15 * Math.sin(time * 2);
     E.next -= dt;
     if (E.next < 0 && E.t < E.T - 2) {
       E.next = 2.8 + Math.random() * 1.4;

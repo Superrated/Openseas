@@ -188,6 +188,8 @@ function farBuild(o) {
     pal = nv * 6 + nt * 6,
     ci = pal + Q[4] * 3,
     g = new THREE.Group();
+  let top = 0;
+  for (let i = 1; i < V.length; i += 3) if (V[i] > top) top = V[i];
   const part = (t0, t1, mat) => {
     const n = t1 - t0;
     if (n < 1) return;
@@ -212,7 +214,8 @@ function farBuild(o) {
   };
   part(0, nt - nl, LAB.MAT);
   part(nt - nl, nt, farWinMat);
-  return { g, f: islandFn(o), lamps: [], stacks: stacks.map(q => ({ ...q })), vill: null, lms: lms.map(q => ({ ...q })), baked: true };
+  if (nl) g.add(winGlow(g.children[g.children.length - 1].geometry.attributes.position.array)); // (and the light round them)
+  return { g, f: islandFn(o), lamps: [], stacks: stacks.map(q => ({ ...q })), vill: null, lms: lms.map(q => ({ ...q })), baked: true, topY: top / 100 };
 }
 function farTick() {
   const k = smooth(0.25, 0.75, DARK);

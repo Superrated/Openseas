@@ -1,4 +1,11 @@
 // ---------- renderer, scene ----------
+// THE WORLD IS ROUND: whatever is far off sinks a little, as it does at sea, so an island comes up over the horizon top first.
+// It is done where every vertex is placed (three's own chunk; the sea does the same in render/sea.js), so it costs next to nothing.
+// CURVE: one over twice the radius of the world, in metres
+const CURVE = 1 / (2 * 80000);
+THREE.ShaderChunk.project_vertex += `
+{ mvPosition.xyz-=viewMatrix[1].xyz*dot(mvPosition.xyz,mvPosition.xyz)*${CURVE.toExponential(4)}; gl_Position=projectionMatrix*mvPosition; }`;
+THREE.ShaderLib.sprite.vertexShader = THREE.ShaderLib.sprite.vertexShader.replace('gl_Position = projectionMatrix * mvPosition;', `mvPosition.xyz-=viewMatrix[1].xyz*dot(mvPosition.xyz,mvPosition.xyz)*${CURVE.toExponential(4)};\n\tgl_Position = projectionMatrix * mvPosition;`);
 const canvas = $('gl');
 // (an opaque picture without a stencil: the browser can lay it on the screen without mixing it with the page behind)
 const NOAA = (() => {

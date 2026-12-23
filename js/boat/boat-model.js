@@ -291,11 +291,12 @@ const WK = { n: 46, pts: [], t: 0, life: 9.5, dt: 0.21 }; // (a longer wake: 46 
         '#include <color_fragment>',
         `#include <color_fragment>
   { vec3 T=texture2D(uFoamT,vWp*0.16).rgb, U=texture2D(uFoamT,vWp*0.31+0.4).rgb; float a=vWk.y, l=abs(vWk.x);
-    float rag=l+0.13*(T.b-0.5)+0.08*(U.b-0.5);   // (a slightly ragged edge)
-    // two clean arms of foam, a little froth between them close behind her; with age they break into dashes and go
-    float arm=smoothstep(0.66,0.7,rag)*smoothstep(0.97,0.93,rag), mid=smoothstep(0.62,0.56,rag)*smoothstep(0.2+1.9*a,0.27+1.9*a,U.b*0.75+T.b*0.25-0.12)*(1.0-smoothstep(0.06,0.17,a));
-    float gone=smoothstep(0.12+0.95*a,0.18+0.95*a,0.55*T.b+0.45*U.b);
-    diffuseColor.a*=max(arm*gone,mid*0.75)*vWk.w*(1.0-0.45*a)*1.25; }`
+    // her bow wave folds over into two bands of foam, thick and white close behind her. Then it comes apart: first cracks, then flakes,
+    // then flecks. Every edge is the edge of a foam cell (texture r), so nothing is a line and nothing is a web
+    float k=smoothstep(0.0,0.42,a), nb=U.b-0.5;
+    float band=exp(-pow((l-0.74+0.16*(T.b-0.5))/(0.17+0.10*k),2.0))*(1.10-0.80*k), mid=(1.0-smoothstep(0.35,0.80,l))*0.98*(1.0-smoothstep(0.0,0.17,a));
+    float body=max(band,mid), th=0.86-0.92*body+0.45*nb, tf=th+0.10-0.05*k, fw1=fwidth(T.r)+0.015, fw2=fwidth(U.r)+0.015;
+    diffuseColor.a*=max(smoothstep(th-fw1,th+fw1,T.r),0.85*smoothstep(tf-fw2,tf+fw2,U.r))*smoothstep(0.06,0.20,body)*vWk.w*(1.0-0.5*a)*1.25; }`
       );
   };
   WK.m.frustumCulled = false;

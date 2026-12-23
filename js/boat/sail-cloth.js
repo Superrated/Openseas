@@ -158,6 +158,8 @@ function clothSail(o) {
   g.setAttribute('position', new THREE.BufferAttribute(vp, 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('color', new THREE.BufferAttribute(vc, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(vn, 3));
+  // where each corner is on the sail, for what is painted on it (render/wonders.js); a sail without signs looks at one blank spot
+  g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(tr.flatMap(a => (o.signs ? [(a % (nv + 1)) / nv, Math.floor(a / (nv + 1)) / nu] : [0.004, 0.004]))), 2));
   const top = (nu - (o.top || 0)) * nv * 6;
   g.addGroup(0, top, 0);
   if (o.top) g.addGroup(top, cells * 6 - top, 1);
@@ -297,6 +299,7 @@ function sailsBuild() {
     patch: [2, 3],
     ties: [[2, 1], [2, 2], [2, 3], [2, 4], [2, 5]],
     lace: true,
+    signs: true,
     mats: [B.sailMat, B.accMat],
     trim,
     shape: (u, v) => {

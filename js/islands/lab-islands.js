@@ -5704,7 +5704,7 @@ const LAB = (() => {
       HG.add(T.mesh());
       const beam = new THREE.Mesh(
         beamFade(new THREE.CylinderGeometry(0.6, 7, 60, 16, 6, true).rotateZ(Math.PI / 2).translate(30, 0, 0), 60),
-        new THREE.MeshBasicMaterial({
+        beamSoft(new THREE.MeshBasicMaterial({
           vertexColors: true,
           color: 0xfff0b0,
           transparent: true,
@@ -5713,7 +5713,7 @@ const LAB = (() => {
           blending: THREE.AdditiveBlending,
           side: THREE.DoubleSide,
           fog: false
-        })
+        }), 'x')
       );
       const bg = new THREE.Group();
       bg.position.set(0, yy + 1.4, 0);
@@ -12819,6 +12819,7 @@ const LAB = (() => {
       m.receiveShadow = false;
       root.add(m);
       anim.win = wm;
+      root.add(winGlow(WG.p)); // (a warm bloom round every lit window: render/lowpoly.js)
     }
     WG = null;
     PPL = null;

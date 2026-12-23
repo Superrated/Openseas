@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.207**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.208**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -32,6 +32,10 @@ Update this file when something here stops being true. *(Contains story spoilers
 - Low-poly, chunky, flat facets, in the style of the captain (blocky, navy anchor cap, grey beard, yellow coat).
 - No outlines and no contour lines on islands. No web of light on the water. No round clouds. No stripes or dots for
   gusts: a gust is a dark ragged patch.
+- **v2.208, the looks** (`render/wonders.js` and the shaders of sea, sky and `render/lowpoly.js`): foam breaks into flakes with clean edges, never lines or a
+  web; the sky fades without rings; the world is round (`CURVE` in `renderer.js`, also in the sea's own shader: a new shader that places things
+  itself needs it too); the kraken is a shadow with two eyes under the boat before it strikes, and the arm that will strike reaches out first.
+  No full-screen passes: they are what a phone can't afford.
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

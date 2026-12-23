@@ -1194,3 +1194,8 @@ You mean to stay awake. When you open your eyes there is a blanket over you, and
 On your deck, a coil of new reefing line, done up the way she does it. A scrap of paper is tucked in the middle. “For when it blows. Please. — V.”
 [vn.chase]
 She said she would come. She looks as if she had hoped you wouldn't.
+
+[meet.giant]
+Something goes by underneath. It takes a very long time to go by.
+There it is again. It was going the same way as you. It didn't hurry.
+You stop talking when it passes. You notice only now that you had been talking.
