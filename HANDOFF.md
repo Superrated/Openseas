@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.201**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.202**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -50,7 +50,8 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.201)
+## What changed last (v2.19 – v2.202)
+- **v2.202:** the water a little calmer (Wim: "a bit too busy"): half the small chop, about half the foam.
 - **v2.201, the first voyage:** you start at the quay with the bow to the first buoy and the wind from the side (she used to face the quay
   and got stuck there). The practice course is a loop that ends in front of Zoutmond; then the guide has you dock (`crsHome` in
   `play/course.js`). About a minute and a half for a robot. No race gates and no story page until you've tied up once. Casting off never puts the camera in the

@@ -138,22 +138,22 @@ const seaMat = new THREE.ShaderMaterial({
       // the shape of the water here: the long swells handed on from the corners, the flat facet itself, and the wind's chop from a
       // texture (two looks, small and large: far cheaper than sums of sines, and it never flickers far away)
       vec2 wa=vec2(dot(vP0,uTd),dot(vP0,vec2(-uTd.y,uTd.x)));   // (down and across the big waves: a direction that never turns. Tied to the wind of the moment, the whole pattern would slide when it shifts)
-      vec4 T1=texture2D(uWv,vec2(wa.y*0.046,wa.x*0.062-uT*0.075)), T2=texture2D(uWv,vec2(wa.y*0.0083+wa.x*0.0021+0.37,wa.x*0.0117-uT*0.0165));
+      vec4 T1=texture2D(uWv,vec2(wa.y*0.036,wa.x*0.050-uT*0.060)), T2=texture2D(uWv,vec2(wa.y*0.0083+wa.x*0.0021+0.37,wa.x*0.0117-uT*0.0165));
       vec2 s2=vWv.xy; float pin=vWv.z, hh=vWv.w;
       vec3 RG=vec3(0.0); float rgx=0.0, rgz=0.0; if(uRog.w>0.01){ RG=rogInfo(vP0); rgx=(rogInfo(vP0+vec2(1.5,0.0)).z-rogInfo(vP0-vec2(1.5,0.0)).z)/3.0; rgz=(rogInfo(vP0+vec2(0.0,1.5)).z-rogInfo(vP0-vec2(0.0,1.5)).z)/3.0; s2-=vec2(rgx,rgz); }
       s2*=vCal; pin*=vCal; hh*=vCal; float sl=(1.0-vCal)/0.82;
       float wK=0.35+0.65*max(smoothstep(0.08,0.75,uWs),uStorm), nz=T2.b*2.2-1.0, fz=T1.b*2.2-1.0;
-      vec2 rs=((T1.rg-0.5)*0.36+(T2.rg-0.5)*0.42)*wK*(1.0-0.45*sl), rp=uTd*rs.y+vec2(-uTd.y,uTd.x)*rs.x;   // the chop's slope, in the world
+      vec2 rs=((T1.rg-0.5)*0.19+(T2.rg-0.5)*0.34)*wK*(1.0-0.45*sl), rp=uTd*rs.y+vec2(-uTd.y,uTd.x)*rs.x;   // the chop's slope, in the world
       vec3 n=vec3(s2.x,1.0-pin,s2.y); if(uPoly>0.5&&d<400.0){ vec3 fn=normalize(cross(dFdx(vR),dFdy(vR))); if(fn.y<0.0) fn=-fn; n=mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d))*mix(0.3,1.0,smoothstep(4.0,18.0,d))*(1.0-smoothstep(14.0,34.0,uCamP.y))); }
       float h=hh/max(uAmp,0.01); vec3 nr0=normalize(n-vec3(rp.x,0.0,rp.y));
       vec3 vd=normalize(vW-uCamP); float fr=1.0-max(dot(nr0,-vd),0.0), fres=fr*fr*fr*fr;
       float calmK=smoothstep(0.25,1.4,uAmp);
-      float t=clamp(0.40+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(nr0,uL)-uL.y)*mix(0.7,1.05,calmK)+0.44*h*mix(0.3,1.0,calmK)+0.16*nz*wK,0.0,1.0);
+      float t=clamp(0.40+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(nr0,uL)-uL.y)*mix(0.7,1.05,calmK)+0.44*h*mix(0.3,1.0,calmK)+0.10*nz*wK,0.0,1.0);
       float fw=fwidth(t)*0.8+0.004; vec3 c;
       if(uStyle<0.5){            // toon: clean tones, cut by the chop into brush strokes
-        c=mix(uDeep,uP1,smoothstep(0.22-fw,0.22+fw,t)); c=mix(c,mix(uP1,uP2,0.75),smoothstep(0.42-fw,0.42+fw,t)); c=mix(c,mix(uP2,uGlass,0.45),smoothstep(0.62-fw,0.62+fw,t)); c=mix(c,mix(uP3,uGlass,0.5),smoothstep(0.82-fw,0.82+fw,t));
+        c=mix(uDeep,uP1,smoothstep(0.22-fw,0.22+fw,t)); c=mix(c,mix(uP1,uP2,0.75),smoothstep(0.42-fw,0.42+fw,t)); c=mix(c,mix(uP2,uGlass,0.28),smoothstep(0.62-fw,0.62+fw,t)); c=mix(c,mix(mix(uP2,uP3,0.7),uGlass,0.42),smoothstep(0.82-fw,0.82+fw,t));
         // the sky lies on every slope that leans away: near by in clean patches, far off as one sheen
-        float rq=fres+0.10*fz, fp=0.02+0.0012*d, near=1.0-smoothstep(60.0,240.0,d); float rk=mix(fres*0.62,0.17*smoothstep(0.22-fp,0.22+fp,rq)+0.24*smoothstep(0.55-fp,0.55+fp,rq),near);
+        float rq=fres+0.10*fz, fp=0.02+0.0012*d, near=1.0-smoothstep(60.0,240.0,d); float rk=mix(fres*0.62,0.10*smoothstep(0.22-fp,0.22+fp,rq)+0.20*smoothstep(0.55-fp,0.55+fp,rq),near);
         c=mix(c,mix(uFogC,uSkT,0.3+0.35*near),rk);
       } else if(uStyle<1.5){     // painterly: one soft gradient, light glowing through the crests, the sky lying on the water
         c=mix(uDeep,uP1,smoothstep(0.05,0.35,t)); c=mix(c,uP2,smoothstep(0.3,0.62,t)); c=mix(c,uP3,smoothstep(0.58,0.95,t));
@@ -187,10 +187,10 @@ const seaMat = new THREE.ShaderMaterial({
       float foam=0.0, lace=0.0;
       if(d<450.0){ float farF=1.0-smoothstep(300.0,450.0,d), tear=T1.a-0.5, fe=uStyle>0.5&&uStyle<1.5?0.09:0.016;
         float jj=(1.0-pin)-0.11*nz-0.05*fz-0.24*tear;
-        float ft=0.53+0.16*uStorm-0.12*smoothstep(0.4,1.0,uStorm)+0.07*smoothstep(0.55,1.15,uWs)-0.09*(1.0-smoothstep(0.12,0.4,uWs)); foam=(1.0-smoothstep(ft-fe,ft+fe,jj))*(1.0-sl)*farF;
+        float ft=0.53+0.16*uStorm-0.12*smoothstep(0.4,1.0,uStorm)+0.07*smoothstep(0.55,1.15,uWs)-0.09*(1.0-smoothstep(0.12,0.4,uWs))-0.05*(1.0-uStorm); foam=(1.0-smoothstep(ft-fe,ft+fe,jj))*(1.0-sl)*farF;
         // the wind's own little caps, on top of the chop: more of them the harder it blows
-        float cap=T2.b+0.6*(T1.b-0.5)+0.75*tear, ct=mix(1.14,0.86,smoothstep(0.35,1.15,uWs)); foam=max(foam,smoothstep(ct-0.012,ct+0.012+0.0006*d,cap)*(1.0-sl)*farF);
-        lace=max((1.0-smoothstep(ft+0.10-fe,ft+0.10+fe*2.0,jj-0.30*tear))*smoothstep(-0.2,0.5,h),smoothstep(ct-0.13,ct-0.10,cap)*smoothstep(0.52,0.62,T1.a))*(1.0-sl)*0.5*farF; }
+        float cap=T2.b+0.6*(T1.b-0.5)+0.75*tear, ct=mix(1.20,0.95,smoothstep(0.35,1.15,uWs)); foam=max(foam,smoothstep(ct-0.012,ct+0.012+0.0006*d,cap)*(1.0-sl)*farF);
+        lace=max((1.0-smoothstep(ft+0.10-fe,ft+0.10+fe*2.0,jj-0.30*tear))*smoothstep(-0.2,0.5,h),smoothstep(ct-0.13,ct-0.10,cap)*smoothstep(0.52,0.62,T1.a))*(1.0-sl)*0.32*farF; }
       c=mix(c,mix(uP4,uP3,0.22*step(T1.b,0.52)),max(foam,lace)*(1.0-0.6*uSeaK.z));
       // in a storm the wind tears the foam into long streaks
       // a fresh breeze lays long foam streaks down the wind too, not only a storm
