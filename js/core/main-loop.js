@@ -50,6 +50,7 @@ function dynMem(k) {
     return 0;
   }
 }
+const HI_LO = 1.5; // the least sharp High ever gets on a phone
 function dynRes(raw) {
   if (DYN.lock) return; // (the self-test in DEV holds it still)
   DYN.ema += (Math.min(0.1, raw) - DYN.ema) * 0.03;
@@ -64,25 +65,26 @@ function dynRes(raw) {
   let pr = DYN.pr;
   // High: always sharp, never lowered. Low: always 1. Medium: lowered when frames are missed, back up when they aren't.
   const q = (typeof SET !== 'undefined' && SET.quality) || 'medium';
-  // (High too, now: when one frame in seven is missed for six seconds on end it gives up some sharpness, down to 1.25.
+  // (High too, now: when one frame in seven is missed for six seconds on end it gives up some sharpness, down to HI_LO.
+  //  Not lower: on the A56 the slow spells come and go by themselves, and 1.25 won nothing over 1.5 but a blurry picture
   //  A sharp picture that stutters is worse than a slightly softer one that doesn't)
   if (q === 'high' && MOBILE) {
     // (what this phone could hold is remembered, so the next voyage starts there instead of stumbling down to it again;
     //  after a good minute without missed frames it may try one step up, once per voyage)
     if (!DYN.hi0) {
       DYN.hi0 = true;
-      dynSet(Math.min(DYN.max, dynMem('high') || DYN.max));
+      dynSet(Math.min(DYN.max, Math.max(HI_LO, dynMem('high') || DYN.max)));
     }
     DYN.hot = missK > 0.1 ? (DYN.hot || 0) + 1 : 0;
     DYN.cool = missK < 0.02 ? (DYN.cool || 0) + 1 : 0;
-    if (DYN.hot >= 2 && DYN.pr > 1.25) {
+    if (DYN.hot >= 2 && DYN.pr > HI_LO) {
       DYN.hot = 0;
-      dynSet(Math.max(1.25, DYN.pr - 0.25), 'high');
+      dynSet(Math.max(HI_LO, DYN.pr - 0.25), 'high');
     } else if (DYN.cool >= 20 && DYN.pr < DYN.max && !DYN.tried) {
       DYN.tried = true;
       DYN.cool = 0;
       dynSet(Math.min(DYN.max, DYN.pr + 0.25), 'high');
-    } else if (DYN.pr < 1.25) dynSet(Math.min(DYN.max, 1.25));
+    } else if (DYN.pr < HI_LO) dynSet(Math.min(DYN.max, HI_LO));
     return;
   }
   if (q !== 'medium') {

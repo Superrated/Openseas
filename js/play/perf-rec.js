@@ -24,7 +24,7 @@ function precTickName(f, i) {
 }
 function precStart(secs) {
   if (PREC.on) return;
-  const R = (PREC.R = { secs, t0: performance.now(), fr: [], cur: null, long: [], last: 0 });
+  const R = (PREC.R = { secs, hz: 0, finger: 0, t0: performance.now(), fr: [], cur: null, long: [], last: 0 });
   const W = (PREC.wrapped = { names: [], ticks: SEA_TICKS.slice(), render: renderer.render, frame });
   const time = (k, f) =>
     function () {
@@ -48,7 +48,11 @@ function precStart(secs) {
     const a = performance.now(),
       t = now || a, // (the screen's own clock: when the browser got round to calling us doesn't matter)
       gap = R.last ? t - R.last : 16.7,
+      tick = R.tk ? t - R.tk : 0,
       last0 = last; // (a refresh the 60 cap skips leaves 'last' alone: not a frame, not recorded)
+    // is the screen itself running at 120 Hz just now? (phones switch by themselves, often while a finger is down)
+    R.tk = t;
+    if (tick > 3 && tick < 50) R.hz += ((tick < 11 ? 1 : 0) - R.hz) * 0.1;
     const inf = renderer.info,
       pr0 = inf.programs ? inf.programs.length : 0,
       g0 = inf.memory.geometries,
@@ -64,6 +68,8 @@ function precStart(secs) {
       if (last === last0) return;
       R.last = t;
       const f = { gap, js, p: c.p };
+      if (R.hz > 0.4) f.fast = 1;
+      if (R.finger) f.fing = 1;
       const np = (inf.programs ? inf.programs.length : 0) - pr0,
         ng = inf.memory.geometries - g0,
         nt = inf.memory.textures - t0;
@@ -87,6 +93,8 @@ function precStart(secs) {
       if (a - R.t0 > R.secs * 1000) setTimeout(precStop, 0);
     }
   };
+  R.touch = e => (R.finger = e.touches.length);
+  for (const k of ['touchstart', 'touchend', 'touchcancel']) addEventListener(k, R.touch, { capture: true, passive: true });
   // long tasks outside the frames (the browser reports them when it can: Chrome on Android does)
   try {
     R.obs = new PerformanceObserver(l => {
@@ -170,6 +178,7 @@ function precStop() {
   for (let i = 0; i < W.ticks.length && i < SEA_TICKS.length; i++) SEA_TICKS[i] = W.ticks[i];
   renderer.render = W.render;
   frame = W.frame;
+  for (const k of ['touchstart', 'touchend', 'touchcancel']) removeEventListener(k, R.touch, { capture: true });
   try {
     R.obs && R.obs.disconnect();
   } catch (e) {}
@@ -223,6 +232,13 @@ function precReport(R) {
   const slow = fr.filter(f => f.gap > budget * 1.35);
   const gpuish = slow.filter(f => f.js < budget * 0.5).length;
   L.push('missed frames with little game code (GPU / browser / GC): ' + gpuish + ' of ' + slow.length);
+  // do the misses go with the screen's own speed, or with a finger on the glass?
+  const part = (nm, F) => {
+    const a = fr.filter(F);
+    return nm + ' ' + Math.round((100 * a.length) / n) + '% of the time, ' + (a.length ? ((100 * a.filter(f => f.gap > budget * 1.35).length) / a.length).toFixed(1) : '0') + '% missed';
+  };
+  L.push('screen at 120 Hz: ' + part('yes', f => f.fast) + ' | ' + part('no', f => !f.fast));
+  L.push('finger on the screen: ' + part('yes', f => f.fing) + ' | ' + part('no', f => !f.fing));
   L.push('graphics chip ms per frame: ' + (R.gpu ? R.gpu.text() : 'this browser does not tell'));
   const avgCalls = fr.reduce((s, f) => s + f.calls, 0) / n,
     avgTris = fr.reduce((s, f) => s + f.tris, 0) / n;
@@ -377,6 +393,9 @@ function findSlow() {
     ['no sound', { snd: true }],
     ['everything again']
   ];
+  // (every piece twice, a minute apart: a slow spell of the phone's own then shows as two different numbers)
+  T.push(...T.slice());
+  const HALF = T.length / 2;
   const out = [];
   let i = -1,
     t0 = 0,
@@ -405,9 +424,15 @@ function findSlow() {
       'OPEN SEAS · FIND THE SLOW PART · ' + ($('ver') ? $('ver').textContent.replace(/.*·\s*/, '') : '') + ' · ' + new Date().toISOString().slice(0, 16),
       navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 110) + ' | dpr ' + devicePixelRatio + ' | screen ' + innerWidth + 'x' + innerHeight + ' | sharpness ' + pr0 + ' | smooth edges ' + (NOAA ? 'off' : 'on') + ' | cap lifted',
       'sea ' + precSea() + ', speed ' + (B.speed || 0).toFixed(1) + ', storm ' + (WX.stS || 0).toFixed(2) + ', everything avg ' + (base.reduce((s, r) => s + r[1], 0) / base.length).toFixed(1) + ' ms',
-      'part | avg ms | median | p90 | frames over 21 ms | graphics chip ms'
+      'part | avg ms | p90 | frames over 21 ms | screen refreshes at 120 Hz | graphics chip ms   (first round / second round)'
     ];
-    for (const r of out) L.push(r[0] + ' | ' + r[1].toFixed(1) + ' | ' + r[2].toFixed(1) + ' | ' + r[3].toFixed(1) + ' | ' + Math.round(r[4] * 100) + '% | ' + (r[5] ? r[5].toFixed(1) : '?'));
+    const two = (k, f) => f(out[k]) + ' / ' + f(out[k + HALF]),
+      pct = x => Math.round(x * 100) + '%';
+    for (let k = 0; k < HALF; k++)
+      L.push([out[k][0], two(k, r => r[1].toFixed(1)), two(k, r => r[3].toFixed(1)), two(k, r => pct(r[4])), two(k, r => pct(r[6])), two(k, r => (r[5] ? r[5].toFixed(1) : '?'))].join(' | '));
+    const bm = base.map(r => r[4]);
+    if (Math.max(...bm) - Math.min(...bm) > 0.08)
+      L.push('note: with everything on, ' + pct(Math.min(...bm)) + ' to ' + pct(Math.max(...bm)) + ' was slow from one moment to the next: the phone has slow spells of its own, so only believe a part that wins in both rounds');
     PREC.rep = L.join('\n');
     try {
       localStorage.setItem('openseas.perfrep', PREC.rep);
@@ -416,11 +441,11 @@ function findSlow() {
   };
   const step = now => {
     if (!FSLOW.on) return;
-    if (i < 0 || now - t0 > 5200) {
+    if (i < 0 || now - t0 > 3400) {
       if (i >= 0) {
         gaps.sort((a, b) => a - b);
         const n = gaps.length || 1;
-        out.push([T[i][0], gaps.reduce((s, g) => s + g, 0) / n, gaps[n >> 1] || 0, gaps[Math.floor(n * 0.9)] || 0, gaps.filter(g => g > 21).length / n, G ? G.med() : 0]);
+        out.push([T[i][0], gaps.reduce((s, g) => s + g, 0) / n, gaps[n >> 1] || 0, gaps[Math.floor(n * 0.9)] || 0, gaps.filter(g => g > 21).length / n, G ? G.med() : 0, gaps.filter(g => g < 11).length / n]);
         undo();
       }
       if (++i >= T.length) return end();
@@ -445,7 +470,7 @@ if (typeof DEV !== 'undefined')
   DEV.sections.unshift([
     'Performance',
     [
-      ['Find the slow part (80 s)', () => findSlow()],
+      ['Find the slow part (100 s)', () => findSlow()],
       ['Record 30 s', () => precStart(30)],
       ['Record 2 min', () => precStart(120)],
       ['Record 5 min', () => precStart(300)],

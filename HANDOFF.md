@@ -1,13 +1,13 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.198**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.199**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **Next up:** the phone's *Find the slow part* report (see *Open points*).
+- **Next up:** a phone *Record 2 min* report of v2.199 (see *Open points*).
 
 ## Read these first
 | file | for |
@@ -50,7 +50,7 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.198)
+## What changed last (v2.19 – v2.199)
 - **v2.197:** one set of buoys at a time: no race start gate before or during the practice course, the regatta and other story
   moments (`raceWaiting` in `play/races.js`, `lessonAhead` in `play/course.js`); the compass follows your own mark before a waiting
   race; no mark buoy on top of a practice buoy. v2.198: the lesson text no longer shows twice.
@@ -80,9 +80,15 @@ graphics chip or the browser. So v2.195 went on there:
   what is behind you is skipped, tiny triangles are left off from afar (`cellFar`), villagers only show within 120 m
 - the sea works out its four long swells per corner instead of per pixel; the storm sky does less high up
 - the picture is opaque (no mixing with the page); changing sharpness no longer rebuilds the buffers twice
-- High starts at the sharpness this phone held last time (`openseas.sharp.high`), and may go down to 1.25
+- High starts at the sharpness this phone held last time (`openseas.sharp.high`), and may go down to 1.5 (`HI_LO`)
 - **DEV → Performance → Find the slow part**: switches the sea, sky, islands, boat, buttons, sharpness and sound off in turn and
   reports what each one wins. Reports now also show the graphics chip's own time, where the browser tells it.
+
+**Find the slow part, A56, v2.198:** no single part is to blame. With everything on, 1% to 18% of the frames was slow from one
+moment to the next, and hiding things often scored worse: slow spells of about 20 s that come and go by themselves. Sharpness
+2 / 1.5 / 1: 8 / 5 / 1% slow. In the spells the gaps are 25 and 33 ms, which only happens while the screen runs at 120 Hz.
+Idea to prove or drop: the misses go with the screen switching to 120 Hz (a finger on the glass?). v2.199: *Record* now splits the
+misses by 120 Hz yes/no and finger yes/no, *Find the slow part* measures everything twice, and High never goes below 1.5.
 
 The A56 on v2.195 (2 minutes, sharpness 2 → 1.75 → 1.5): **57.8 fps, 6.5% missed**, 378 of the 453 missed frames with little game
 code in them. One bad patch of 10 s, cause unknown.
@@ -94,7 +100,7 @@ Keep in mind: never ask the page for sizes (`getBoundingClientRect`, `getCompute
 HUD only when a value really changes.
 
 ## Open points
-- [ ] Phone report of v2.195: DEV → Performance → Find the slow part, near Zoutmond, phone charged and battery saver off.
+- [ ] Phone report of v2.195: v2.199: DEV → Performance → **Record 2 min**, near Zoutmond, one minute steering a lot and one minute hands off.
 - [ ] Is the gold trim line easy to hold with a thumb?
 - [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
       bells; both were made easier after that and not timed again.
