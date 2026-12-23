@@ -1,13 +1,13 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.199**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.200**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **Next up:** a phone *Record 2 min* report of v2.199 (see *Open points*).
+- **Next up:** performance is done for now; play it, and judge the points under *Open points*.
 
 ## Read these first
 | file | for |
@@ -50,7 +50,7 @@ lost overboard, became the sea, and keeps sending you back to protect you. Admir
 tells you; then one reset; in the end you become the wind, and Pip sails home with Vane.
 The words "in your own hand" are kept until the Ember Sea on purpose. Don't bring them forward.
 
-## What changed last (v2.19 – v2.199)
+## What changed last (v2.19 – v2.200)
 - **v2.197:** one set of buoys at a time: no race start gate before or during the practice course, the regatta and other story
   moments (`raceWaiting` in `play/races.js`, `lessonAhead` in `play/course.js`); the compass follows your own mark before a waiting
   race; no mark buoy on top of a practice buoy. v2.198: the lesson text no longer shows twice.
@@ -84,7 +84,12 @@ graphics chip or the browser. So v2.195 went on there:
 - **DEV → Performance → Find the slow part**: switches the sea, sky, islands, boat, buttons, sharpness and sound off in turn and
   reports what each one wins. Reports now also show the graphics chip's own time, where the browser tells it.
 
-**Find the slow part, A56, v2.198:** no single part is to blame. With everything on, 1% to 18% of the frames was slow from one
+**Find the slow part, A56, v2.199 (everything twice):** with everything on 1–6% slow (about 3.5%). The only thing that wins or loses in
+both rounds is sharpness: 2 → 11/9%, 1.5 → 3/3%, 1 → 0/0%. Sea, sky, islands, boat, buttons and sound: no clear win. No clear link with
+the screen running at 120 Hz either. So v2.200: High starts at 1.5 on phones, tries 1.75 after a minute without misses, and steps back at 6%.
+Good enough: leave performance alone unless play says otherwise.
+
+**Before that, v2.198:** no single part is to blame. With everything on, 1% to 18% of the frames was slow from one
 moment to the next, and hiding things often scored worse: slow spells of about 20 s that come and go by themselves. Sharpness
 2 / 1.5 / 1: 8 / 5 / 1% slow. In the spells the gaps are 25 and 33 ms, which only happens while the screen runs at 120 Hz.
 Idea to prove or drop: the misses go with the screen switching to 120 Hz (a finger on the glass?). v2.199: *Record* now splits the
@@ -100,7 +105,6 @@ Keep in mind: never ask the page for sizes (`getBoundingClientRect`, `getCompute
 HUD only when a value really changes.
 
 ## Open points
-- [ ] Phone report of v2.195: v2.199: DEV → Performance → **Record 2 min**, near Zoutmond, one minute steering a lot and one minute hands off.
 - [ ] Is the gold trim line easy to hold with a thumb?
 - [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
       bells; both were made easier after that and not timed again.

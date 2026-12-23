@@ -63,19 +63,20 @@ function dynRes(raw) {
   const missK = (DYN.miss || 0) / DYN.n;
   DYN.n = DYN.miss = 0;
   let pr = DYN.pr;
-  // High: always sharp, never lowered. Low: always 1. Medium: lowered when frames are missed, back up when they aren't.
+  // High: starts at HI_LO on a phone, sharper when there is room. Low: always 1. Medium: lowered when frames are missed, back up when they aren't.
   const q = (typeof SET !== 'undefined' && SET.quality) || 'medium';
-  // (High too, now: when one frame in seven is missed for six seconds on end it gives up some sharpness, down to HI_LO.
-  //  Not lower: on the A56 the slow spells come and go by themselves, and 1.25 won nothing over 1.5 but a blurry picture
+  // (High too, now: when one frame in sixteen is missed for six seconds on end it gives up some sharpness, down to HI_LO.
+  //  Not lower: on the A56 the slow spells come and go by themselves, and 1.25 won nothing over 1.5 but a blurry picture.
   //  A sharp picture that stutters is worse than a slightly softer one that doesn't)
   if (q === 'high' && MOBILE) {
+    // (it starts at HI_LO: measured on the A56, sharpness 2 misses one frame in ten, 1.5 one in thirty)
     // (what this phone could hold is remembered, so the next voyage starts there instead of stumbling down to it again;
     //  after a good minute without missed frames it may try one step up, once per voyage)
     if (!DYN.hi0) {
       DYN.hi0 = true;
-      dynSet(Math.min(DYN.max, Math.max(HI_LO, dynMem('high') || DYN.max)));
+      dynSet(Math.min(DYN.max, Math.max(HI_LO, dynMem('high'))));
     }
-    DYN.hot = missK > 0.1 ? (DYN.hot || 0) + 1 : 0;
+    DYN.hot = missK > 0.06 ? (DYN.hot || 0) + 1 : 0;
     DYN.cool = missK < 0.02 ? (DYN.cool || 0) + 1 : 0;
     if (DYN.hot >= 2 && DYN.pr > HI_LO) {
       DYN.hot = 0;
