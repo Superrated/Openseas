@@ -25,7 +25,7 @@ const MODELS = {
   ]
 };
 // --------------------------------------------------------------------
-const MDL_BGU = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js';
+const MDL_BGU = THREE_LIB + 'utils/BufferGeometryUtils.js';
 const MDL = {
   loader: null,
   utils: null,
@@ -43,8 +43,8 @@ async function modelsLoad() {
   if (!MODELS.hero && !(MODELS.people && MODELS.people.length)) return;
   try {
     const [{ GLTFLoader }, SU] = await Promise.all([
-      import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
-      import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+      import(THREE_LIB + 'loaders/GLTFLoader.js'),
+      import(THREE_LIB + 'utils/SkeletonUtils.js')
     ]);
     MDL.loader = new GLTFLoader();
     MDL.utils = SU;

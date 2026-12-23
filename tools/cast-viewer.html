@@ -26,7 +26,7 @@ button:focus-visible{outline:3px solid #12303c;outline-offset:2px}
 <div id="msg" role="status"></div>
 <nav><div id="who"></div><div id="act"></div></nav>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from '../lib/three/three.module.min.js';
 window.THREE=THREE; window.TAU=Math.PI*2;
 window.boat=new THREE.Object3D();window.SET={quality:'low'};
 for(const f of ['boat/figure-kit','boat/captain','people/cast','../tools/cast-poses']) await new Promise((ok,no)=>{const s=document.createElement('script');s.src='../js/'+f+'.js';s.onload=ok;s.onerror=no;document.body.append(s)});

@@ -1,10 +1,10 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.195**.
+Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.196**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
-- A browser sailing game (three.js r160, plain JavaScript, no build step). `main` is the live state.
+- A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
 - **Next up:** the phone's *Find the slow part* report (see *Open points*).
