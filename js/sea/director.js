@@ -25,6 +25,7 @@ function encAllowed(k) {
   if (k === 'kraken' && (typeof seaAt !== 'function' || seaAt(B.x, B.z) === 'king')) return false;
   // and seldom: a thing you talk about, not the weather. (Twenty voyages met it four or five times each)
   if (k === 'kraken' && (dk < 1 || time - (ENC.krakAt === undefined ? -1e9 : ENC.krakAt) < 2400 || Math.random() < 0.4)) return false;
+  if (k === 'pirates' && time - (ENC.pirAt === undefined ? -1e9 : ENC.pirAt) < 1100) return false;
   if (dk >= 1) return true;
   if (k === 'pirates') return dk > 0.3 && Math.random() < 0.35; // after ~4 km sailed, and only now and then
   if (k === 'whirl') return dk > 0.15;

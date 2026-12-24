@@ -192,6 +192,7 @@ function encStart(k) {
   lineT = Math.min(lineT, 0.3);
   if (k === 'bottle' && LOG.tmap) k = 'cargo';
   if (k === 'kraken') ENC.krakAt = time;
+  if (k === 'pirates') ENC.pirAt = time;
   const E = { k, t: 0, hits: 0 };
   let ok = true;
   if (k === 'pirates') {
@@ -216,7 +217,7 @@ function encStart(k) {
         wf: WX.loc.wf,
         ws: WX.loc.ws
       });
-      say('', 'A black sail astern, and she is coming about. Outrun her, and watch for the splash rings.');
+      say('', again('pirates', 'A black sail astern, and she is coming about. Outrun her, and watch for the splash rings.'));
       hint('pirates · square sails: she cannot sail as close to the wind as you · head upwind to lose her');
       E.shots = 0;
     }

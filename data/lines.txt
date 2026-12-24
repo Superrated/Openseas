@@ -1324,3 +1324,14 @@ Hit! She staggers, and sails on.
 [again.deep]
 Green, down there, under too much water. Low tide will do the work for you.
 Still too deep. The tide has to go out first.
+[again.pirates]
+That black sail again. Keep her astern, and keep out of her rings.
+Black canvas on the horizon, and it is getting bigger. Run, or make her a present.
+They have your number. Steer up into the wind, she can’t follow you there.
+[again.green]
+A bottle, ahead. Green, like the others.
+Green glass, right in your way.
+There is one here too.
+[again.chasing]
+It is following you. A bottle. Following you.
+Knock, knock, against the planks. The green bottle has caught up.

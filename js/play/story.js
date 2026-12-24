@@ -139,8 +139,8 @@ function storyBottleTick(dt) {
     m.userData.glint.lookAt(camera.position);
     m.userData.glint.material.opacity = 0.25 + 0.3 * Math.max(0, Math.sin(time * 3));
     const d = Math.hypot(B.x - b.x, B.z - b.z);
-    // (missed it twice? Then it comes to you. It was always going to)
-    if (STORY.missed && STORY.missed[b.s] > 1 && d > 5 && d < 500) {
+    // (missed it? Then it comes to you. It was always going to)
+    if (STORY.missed && STORY.missed[b.s] > 0 && d > 5 && d < 500) {
       const v = Math.min(d, B.speed + 2.5) * dt;
       b.x += ((B.x - b.x) / d) * v;
       b.z += ((B.z - b.z) / d) * v;
@@ -181,7 +181,7 @@ function storyBottleTick(dt) {
       z = B.z - Math.cos(a) * r;
     if (groundH(x, z) < -2.5) {
       STORY.bottle = { s, x, z, m: bottleMake() };
-      say('', onceLine('glint', ['Something glints on the water ahead. Glass.', 'Another bottle, green, right in your way. As if it had been waiting.']) || (STORY.missed && STORY.missed[s] > 1 ? 'The green bottle again, in your wake. It is keeping up.' : 'A bottle, ahead.'));
+      say('', onceLine('glint', ['Something glints on the water ahead. Glass.', 'Another bottle, green, right in your way. As if it had been waiting.']) || (STORY.missed && STORY.missed[s] ? again('chasing', 'The green bottle again, in your wake. It is keeping up.') : again('green', 'A bottle, ahead.')));
       return;
     }
   }

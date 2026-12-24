@@ -1,13 +1,14 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 23 December 2026 at **v2.212**.
+Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.212**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **Next up:** performance is done for now; play it, and judge the points under *Open points*.
+- **Next up:** play it, and judge the points under *Open points*. A bot sailed the whole story twenty times (v2.212); what came out is in the
+  Claude document *Open Seas: 20 playthroughs* and, in short, below.
 
 ## Read these first
 | file | for |
@@ -124,6 +125,17 @@ The words "in your own hand" are kept until the Ember Sea on purpose. Don't brin
   on the mark, race gates and buoy runs (buoys with flags that stand taller from afar, plus the pin on the screen).
 - **Performance:** see below.
 
+## v2.212 in short
+- **Speed switches** (`uFine`), lighter meshes: islanders 500 → 218 facets, crates 512 → 146, sailors 648 → 226, trees and walls about a third off
+  (`crowned()` in lab-islands.js cuts what is hidden inside other balls). The kraken's head is the octopus of its shadow, and rises off the bow.
+- **A new score** (`audio/music.js`, `audio/music-tones.js`): pads, plucks and hand drums are made once in small slices and played back.
+  Parts drift → glow → sway → bloom, about a minute each; two chord walks per sea; percussion follows your speed. `node tests/music.js` records it.
+- **The whole-story bot**: `tests/voyage.js` + `voyage-bot.js`, sums with `voyage-sum.py`. 13 minutes of real time a voyage, two at a time.
+- **Faults it found, fixed:** the Ember Arch could be reached with no eruption (stuck for good); the lava and the ash lay *along* the run instead of
+  across; Vane's chase could start with her between you and the Maelstrom; a lost fight left you with a worn boat; the kraken joined other bosses.
+- Wind never falls under 0.3 outside the Sleeping Sea; half (not a fifth) is left behind islands. `again(key, full)` in dialogue.js: said in full
+  twice, then in other words (`[again.*]` in lines.txt). The old light can be paid for from every main harbour. 60 finds, the first on each island unique.
+
 ## Performance
 **A56, v2.211, 87 s in the Kingdoms: 57.1 fps, 5.5% missed, but at sharpness 1** (Medium had given up its sharpness; on v2.195 it held 1.5 with 6.5%).
 Game code is fine (5.7 ms), building islands too (5 misses in 117 frames): what is short is the graphics chip. v2.212: the fine work in the water
@@ -168,6 +180,8 @@ Keep in mind: never ask the page for sizes (`getBoundingClientRect`, `getCompute
 HUD only when a value really changes.
 
 ## Open points
+- **Balance, for Wim to decide:** the regatta (19 of 20 bots won at once), the first guardians (easy), a hull at 0% (only slows you), coins left at the end.
+- **The new score** has been measured, not heard: does it feel warm, is the percussion light enough?
 - [ ] v2.201: does the new water stay smooth on the A56 (Record 2 min)? Does a real first-time player find the way round the course?
 - [ ] Is the gold trim line easy to hold with a thumb?
 - [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
