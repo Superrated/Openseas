@@ -139,6 +139,23 @@ function baySteer(f, dt, tx, tz, turn, keep) {
   f.h += t * dt;
   return { t, near, d };
 }
+// never between you and your boat: whoever comes near the line from the camera to her is eased aside, faster the closer it is
+function bayAside(f, dt, r) {
+  let ex = B.x - camera.position.x,
+    ez = B.z - camera.position.z;
+  const L = ex * ex + ez * ez || 1,
+    t = clamp(((f.x - camera.position.x) * ex + (f.z - camera.position.z) * ez) / L, -0.25, 1.35),
+    dx = f.x - (camera.position.x + ex * t),
+    dz = f.z - (camera.position.z + ez * t),
+    d = Math.hypot(dx, dz);
+  if (d < r) {
+    const v = Math.min(r - d, dt * (4 + 26 * (1 - d / r))),
+      nx = f.x + (d > 0.05 ? dx / d : 1) * v,
+      nz = f.z + (d > 0.05 ? dz / d : 0) * v;
+    if (bayDeep(nx, nz)) f.x = nx, f.z = nz;
+  }
+  return d > r * 0.4; // (and if there was no room to give way, it is not drawn for that moment)
+}
 function fleetTick(dt) {
   const fair = 1 - smooth(0.4, 0.8, WX.stS || 0);
   for (const f of BAY.F) {
@@ -152,23 +169,24 @@ function fleetTick(dt) {
       if (p) f.wx = p[0], f.wz = p[1];
       f.tt = 60 + Math.random() * 60;
     }
-    const s = baySteer(f, dt, f.wx, f.wz, 0.32, 24),
+    const s = baySteer(f, dt, f.wx, f.wz, 0.32, 36),
       v = f.v0 * (0.7 + 0.5 * Math.min(1.2, WIND.ws)) * (s.d < 24 ? 1.35 : 1) * (0.4 + 0.6 * s.near);
     f.v += (v - f.v) * Math.min(1, dt * 0.6);
     const nx = f.x - Math.sin(f.h) * f.v * dt,
       nz = f.z - Math.cos(f.h) * f.v * dt;
     if (bayDeep(nx, nz)) f.x = nx, f.z = nz;
-    const y = seaYq(f.x, f.z),
+    const clear = bayAside(f, dt, 15),
+      y = seaYq(f.x, f.z),
       yb = seaYq(f.x - Math.sin(f.h) * 2.6, f.z - Math.cos(f.h) * 2.6);
     f.heel += (0.07 + 0.10 * Math.min(1.2, WIND.ws) + s.t * 0.25 - f.heel) * Math.min(1, dt);
-    f.m.visible = BAY.k > 0.02;
+    f.m.visible = BAY.k > 0.02 && clear;
     f.m.position.set(f.x, y - 0.12 - (1 - Math.min(1, BAY.k)) * 9, f.z);
     f.m.rotation.set(Math.atan((yb - y) / 2.6) * 0.8, f.h, -(f.heel + 0.05 * Math.sin(time * 0.9 + f.ph)));
     f.wash.rotation.set(-f.m.rotation.x * 0.8, 0, -f.m.rotation.z); // (it stays flat on the water)
     f.wash.scale.z = 3.4 * f.v;
     // close by: a hand goes up on both sides
     f.hail -= dt;
-    if (s.d < 27 && f.hail < 0 && fair > 0.5 && !CUT.on) {
+    if (s.d < 34 && f.hail < 0 && fair > 0.5 && !CUT.on) {
       f.hail = 60;
       if (heroWave(f.x, f.z)) {
         if (typeof SX !== 'undefined' && SX.C && typeof sxBell === 'function') sxBell(0.035, 0);
@@ -250,6 +268,7 @@ function schoolTick(dt) {
     }
     d.x -= Math.sin(d.h) * d.v * dt;
     d.z -= Math.cos(d.h) * d.v * dt;
+    d.m.visible = bayAside(d, dt, 9);
     d.wash.visible = d.v > 0.5 && d.tip <= 0;
     d.wash.scale.z = 2 * d.v;
     const k = d.tip > 0 ? smooth(9, 8.2, d.tip) * smooth(0, 1.4, d.tip) : 0;
