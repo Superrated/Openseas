@@ -129,6 +129,7 @@ function iceFree() {
   evDone('frost', true, 'She’s free.');
   // aboard her now; your little boat goes home on its own
   LOG.story.wren = 1;
+  LOG.hull = 100; // (she is another boat: the worn planks were the little one's)
   saveLog();
   const a0 = Math.atan2(B.x - W.x, B.z - W.z);
   B.x = W.x;
@@ -223,16 +224,23 @@ function chaseBegin() {
   END.M = { x: m.x, z: m.z, r: m.r };
   END.D0 = Math.hypot(m.x - B.x, m.z - B.z);
   END.st = 0;
-  END.cp = [{ x: B.x, z: B.z, h: B.h }];
+  END.lost = 0;
+  END.cp = [{ x: B.x, z: B.z }];
   END.will = 10;
   END.wcd = 0;
   END.gun = 8;
   LOG.story.vane.frost = 1; // (the Story tab)
   END.whis = 0;
   if (LOG.story.vane.night) setTimeout(() => END.ph === 'chase' && say('', lineFrom('vn.chase')), 7000);
-  vaneBehind(380);
+  chaseLine();
   if (typeof markSet === 'function') markSet(m.x, m.z, 'The Maelstrom');
   evBegin('chase', 'Admiral Vane', 'Outrun her to the Maelstrom. She’s faster on open water: use every shift of wind.', 'danger');
+}
+// the start of a stretch: your bow on the Maelstrom and she right astern. (She used to come up behind wherever your bow happened to
+// point: with the Maelstrom the other way, you turned round and sailed straight into her, over and over)
+function chaseLine() {
+  B.h = Math.atan2(-(END.M.x - B.x), -(END.M.z - B.z));
+  vaneBehind(380);
 }
 // put her flagship on the water where she is
 function vanePlace() {
@@ -263,7 +271,7 @@ function chaseTick(dt) {
   const st = f < 0.33 ? 0 : f < 0.66 ? 1 : 2;
   if (st > END.st) {
     END.st = st;
-    END.cp[st] = { x: B.x, z: B.z, h: B.h };
+    END.cp[st] = { x: B.x, z: B.z };
     if (st === 1) say('', 'The ice field. Weave through the floes: her flagship is too big, she has to go round.');
     if (st === 2) say('', 'The last stretch. The wind comes down off the ice in fists. Williwaws. Like that night. Reef when they come.');
   }
@@ -274,7 +282,8 @@ function chaseTick(dt) {
     toB = Math.atan2(-dx, -dz);
   V.h += clamp(wrapA(toB - V.h), -0.4 * dt, 0.4 * dt);
   const top = (D.sail.speed || 8) * Math.max(0.45, WIND.ws) * boatSpeedK();
-  const k = [0.93, 0.7, 0.88][END.st] * (d > 500 ? 1.2 : d < 120 ? 0.85 : 1);
+  // (and each time she catches you she is a little slower the next: this is a story, not an exam)
+  const k = [0.93, 0.7, 0.88][END.st] * (d > 500 ? 1.2 : d < 120 ? 0.85 : 1) * Math.max(0.7, 1 - 0.06 * (END.lost || 0));
   V.v += (top * k - V.v) * Math.min(1, dt * 0.4);
   V.x -= Math.sin(V.h) * V.v * dt;
   V.z -= Math.cos(V.h) * V.v * dt;
@@ -362,12 +371,13 @@ function chaseTick(dt) {
       const P = END.cp[END.st] || END.cp[0];
       B.x = P.x;
       B.z = P.z;
-      B.h = P.h;
-      B.speed = 0;
+      END.lost++;
+      B.speed = 4;
       if (typeof CAP !== 'undefined') CAP.t = 0;
       END.floes.forEach(F => END.g.remove(F.m));
       END.floes = [];
-      vaneBehind(380);
+      LOG.hull = Math.max(LOG.hull, 60);
+      chaseLine();
       GD.on = 'frost';
       say('', 'Again. From the start of the ' + ['open water', 'ice field', 'williwaws'][END.st] + '.');
     }, 2400);

@@ -22,6 +22,8 @@ function sailUpdate(dt, held) {
   // the wind: where you set it, wandering a little; stronger or weaker with the mood of the water
   WIND.wf = WX.loc.wf + (typeof windShift === 'function' ? windShift(dt) : 0);
   WIND.ws = WX.loc.ws * MC.wind * (typeof squallK === 'function' ? squallK() : 1);
+  // (always a breath left to steer by, except in the Sleeping Sea, where lying still is the point)
+  WIND.ws = Math.max(WIND.ws, typeof SPEC !== 'undefined' && SPEC.sea === 'sleep' ? 0.08 : 0.3);
   if (typeof raceWind === 'function') raceWind(dt); // a race holds its own fair wind
   const wx = Math.sin(WIND.wf),
     wz = Math.cos(WIND.wf); // the way the wind blows

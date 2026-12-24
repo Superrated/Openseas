@@ -123,6 +123,14 @@ Take a look. Fair prices, mostly.
 Buying or selling? Either way, don't haggle with my wife.
 You've a good hold on that boat. Fill it up.
 We'll take {want} off your hands, if you've got any.
+Mind the crates. Mind the cat.
+You again. Good. You pay.
+Don't squeeze the {good}.
+Everything you see is for sale. Not the cat.
+Slow day. Be kind.
+The wind's been at the stall all morning. So have my nephews.
+If it's {want} you're carrying, we should talk.
+My mother ran this stall. She'd have charged you more.
 
 [market.buy]
 A fine choice.
@@ -250,41 +258,66 @@ You're a long way from home. Aren't we all.
 [me.whale]
 ...huh. A whale.
 She's not in any hurry. Neither am I.
+Bigger than the church at Zoutmond.
 
 [me.island]
 Land.
 I'll write that one down.
 Never seen it from this side.
+There. Somebody's chimney.
+Smells of earth. You forget.
 
 [me.cog]
 Traders. They always look busy.
+Heavy laden. Wide berth.
+Somebody's whole year in that hold.
 
 [me.fisher]
 Someone else out here. Good.
+He nodded. I nodded. That's a talk, out here.
 
 [me.shoal]
 The gulls know something.
+Something's boiling under there. Fish.
 
 [me.kraken]
 ...no. No no no.
 Don't look at it. Don't look at it.
+Not again.
+Row. Steer. Don't think.
 
 [me.storm]
 Hold on.
 Wind's turning.
 Easy, old girl. Easy.
+There she blows.
+I've had worse. I think I've had worse.
+Hold together. You always do.
+Rain down my neck. Of course.
 
 [me.night]
 More stars than water.
 I'll never count them all.
+Dark early tonight.
+She knows the way in the dark better than I do.
+That one's the Plough. Or it isn't.
+Lamp's burning low. So am I.
+Somebody left a window lit, ashore. Good of them.
+Quiet. I used to hum on nights like this.
 
 [me.calm]
 Time for the log.
 Nothing happened today. I'll write it down anyway.
+Coffee's cold. Drank it.
+Mended a rope. It was fine before.
+Good boat. Good day. That's the whole entry.
+Same sea as yesterday. Looks different.
 
 [me.fish]
 There we go.
 Supper.
+Hello, you.
+Bones and all.
 
 # ---------------------------------------------------------------------
 #  THE HARBOURMASTER – he meets your boat in every inhabited harbour.
@@ -421,6 +454,12 @@ A child's drawing of a boat and a spiral. Signed: "for Papa, at sea".
 "Grain prices are up at Zoutmond. Sell your barley there, not here."
 "The whales know the way. Keep them company."
 "Copper on your hull and you'll outrun any pirate. Mostly."
+"Three days of fog. I have named all the ropes."
+"To my brother: you were right about the boat."
+A pressed flower, and nothing written at all.
+"Paid the toll twice today. The cutter had forgotten me already."
+"There is an island here that is not on the page. I am not going to tell him."
+A shopping list. Eggs, lamp oil, string. "Come home."
 
 [lighthouse.names]
 Gull Rock
@@ -698,21 +737,34 @@ Oh, I could get used to this.
 Is that a gull? Does it know us?
 My sister said I'd be sick. I'll write to her tonight.
 You make it look easy. Is it easy?
+I can see my house from here! No. That's a rock.
+Do you do this every day? On purpose?
+I've stopped holding on. Look. Both hands.
+It's so much bigger than it looks from the quay.
 [passenger.queasy]
 Does it always lean like this?
 I'm fine. I'm looking at the horizon. Someone told me to look at the horizon.
 Could we be a little more... upright?
+Is it meant to creak?
+Don't talk to me about lunch.
 [passenger.bad]
 Tell my family I was brave.
 I would like to get off now, please. Yes, I know. I'd still like to.
+If we live, I'm walking home.
+I have a cousin with a cart. A lovely, dry cart.
 [passenger.bump]
 What was THAT?
 Was that supposed to happen?
 Oh no. Oh no, oh no.
+Did we hit it, or did it hit us?
+I bit my tongue.
 [passenger.thanks]
 Already? I was just starting to like it. Here, that's for you, and something extra.
+Best hour of my year. Don't tell my wife.
+Your boat is a gentleman. Lady. Sorry.
 [passenger.ashore]
 Land. Lovely, flat, stupid land. (They kiss a bollard.) I'll pay you what I think that was worth.
+Never again. Until Thursday. I live there.
 
 # =====================================================================
 #  NEWS OF THE WIDE WATER (play/world-news.js): each sea's own story, and the war over all of them.

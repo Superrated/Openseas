@@ -56,7 +56,7 @@ function windAt(x, z, o, tOff) {
         rain = Math.max(rain, p);
       } else if (c.t === 'high') {
         const p = smooth(1.2, 0.3, u) * k;
-        mul *= 1 - 0.78 * p;
+        mul *= 1 - 0.62 * p;
         clear = Math.max(clear, p);
       } else {
         const p = smooth(1.1, 0.45, u) * k;
@@ -83,8 +83,9 @@ function windAt(x, z, o, tOff) {
       if (sh > lee) lee = sh;
     }
     lee *= Math.min(1, D.wx.lee);
-    vx *= 1 - 0.78 * lee;
-    vz *= 1 - 0.78 * lee;
+    // (half the wind is left, not a fifth: behind a tall island twenty voyages lay still for a quarter of an hour each)
+    vx *= 1 - 0.52 * lee;
+    vz *= 1 - 0.52 * lee;
   }
   o.wx = vx;
   o.wz = vz;
