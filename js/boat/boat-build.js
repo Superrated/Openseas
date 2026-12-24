@@ -402,7 +402,7 @@ const BLIGHT = {
         ? // cloth: soft on the sunny side, glowing warm where the sun comes through
           `float thr2=bigShadow(vCapW-N*0.03+uSunW*0.09); float lit=smoothstep(-0.1,0.8,nl)*mix(1.0,thr,0.85), glow=smoothstep(0.0,0.7,-nl)*mix(1.0,thr2,0.85);
     vec3 c=diffuseColor.rgb*(capShade(N)*1.12+vec3(0.86,0.81,0.72)*lit*uSunK+vec3(0.62,0.48,0.27)*glow*uSunK);`
-        : `float lit=smoothstep(-0.05,0.72,nl)*(nl>0.0?mix(1.0,thr,0.92):0.0)*uSunK; vec3 c=capTone(diffuseColor.rgb,lit)*(capShade(N)+vec3(1.02,0.95,0.82)*1.05*lit);`
+        : `float lit=smoothstep(-0.05,0.72,nl)*(nl>0.0?mix(1.0,thr,0.92):0.0)*uSunK; vec3 c=capTone(diffuseColor.rgb,lit)*(capShade(N)+vec3(1.18,1.04,0.82)*1.08*lit);`
     }
     #if NUM_DIR_LIGHTS > 0
       c*=directionalLights[0].color/2.2;

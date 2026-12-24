@@ -8617,6 +8617,7 @@ const LAB = (() => {
       return level(x, z, relief(x, z, a, clamp(Math.hypot(x, z) / rA(a), 0, 1), bareY(x, z))) + tierSum(x, z);
     };
     let Z_TOWN = null;
+    const PROM = []; // (the promenade: where people stroll, life/bay-life.js)
     const HULKS = [],
       MOLES = [],
       ZROOF = [];
@@ -10637,6 +10638,10 @@ const LAB = (() => {
                 D.quad(v(u - bw / 2, y), v(u + bw / 2, y), v(u + bw / 2, y + 0.52), v(u - bw / 2, y + 0.52), mul(W0, zr() < 0.5 ? 1.07 : 0.86), [0, 0, 0]);
               }
           G.quad([g0[0], ta + 0.03, g0[1]], [g1[0], tb + 0.03, g1[1]], [q1[0], tb + 0.03, q1[1]], [q0[0], ta + 0.03, q0[1]], k % 2 ? PAVE : mul(PAVE, 0.95), [0, -50, 0]);
+          {
+            const w1 = at(am, 0.9);
+            PROM.push([w1[0], tm + 0.03, w1[1]]);
+          }
           // the parapet
           {
             const pp = at(am, 2.82);
@@ -13387,6 +13392,7 @@ const LAB = (() => {
       finds: FINDS,
       ground: groundAt,
       lms: LMSL,
+      prom: PROM,
       stacks: STK.map(q => ({ x: q[0], z: q[1], r: q[2] })),
       anim: {
         win: anim.win,

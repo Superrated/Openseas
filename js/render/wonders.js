@@ -12,6 +12,7 @@
 //  The round world is in renderer.js (CURVE).
 // =====================================================================
 saveDefaults({ lit: {} });
+const CLSH = { k: 0 }; // how much of a cloud's shadow the boat is in
 const WNDR = { halo: [], t: 0, ring: [{ t: 9, T: 1 }, { t: 9, T: 1 }], gia: null, giaCd: 260, fl: null, life: {} };
 // ---------- the camera ----------
 const CAMA = { d: 1, h: 1, y: 0, a: 0, still: 0, q: 0, sd: 1 };
@@ -104,6 +105,21 @@ function signsPaint() {
   x.globalCompositeOperation = 'source-over';
   x.fillStyle = '#fff';
   x.fillRect(0, 0, 512, 512);
+  // the seams between the cloths, with their stitches, and the marks of years: a tide line of salt over the foot, a rust run or two under the battens
+  for (let j = 1; j < 6; j++) {
+    const X = (j / 6) * 512;
+    x.fillStyle = 'rgba(120,84,48,.34)';
+    x.fillRect(X - 3.2, 0, 1.6, 512);
+    x.fillRect(X + 2.2, 0, 1.6, 512);
+    x.fillStyle = 'rgba(96,62,34,.60)';
+    for (let y = 4; y < 512; y += 8) x.fillRect(X - 1.6, y, 3.6, 1.7);
+  }
+  x.fillStyle = 'rgba(150,120,80,.16)';
+  x.beginPath();
+  x.moveTo(0, 512);
+  for (let q = 0; q <= 16; q++) x.lineTo(q * 32, 472 + 9 * Math.sin(q * 1.7) + 6 * Math.sin(q * 3.1));
+  x.lineTo(512, 512);
+  x.fill();
   let sd = 11;
   const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   for (const s of has) {
@@ -303,8 +319,20 @@ SEA_TICKS.push(dt => {
         cz = camera.position.z - e.o.z,
         d = Math.hypot(cx, cz) || 1,
         f = (cx * q.x + cz * q.z) / d / l; // (1: straight out from the quay)
-      SU.uTwn.value.set(e.o.x + q.x * 0.55, e.o.z + q.z * 0.55, 34, smooth(0.25, 0.75, f) * smooth(620, 300, d) * (1 - 0.8 * (WX.stS || 0)) * (1 - 0.55 * night) * clear);
+      SU.uTwn.value.set(e.o.x + q.x * 0.55, e.o.z + q.z * 0.55, 50, smooth(0.25, 0.75, f) * smooth(620, 300, d) * (1 - 0.8 * (WX.stS || 0)) * (1 - 0.55 * night) * clear);
     } else SU.uTwn.value.w = 0;
+  }
+  // the shadows of the clouds: patches of shade that go over sea, land and boat together
+  {
+    const k = clear * (1 - night) * (1 - smooth(0.25, 0.6, KU.uCover.value)),
+      T = SU.uT.value,
+      D2 = SU.uTd.value,
+      qx = (B.x - D2.x * T * 6) * 0.0068,
+      qz = (B.z - D2.y * T * 6) * 0.0068,
+      v = Math.sin(qx * 3.1 + Math.sin(qz * 2.3) * 1.7) * Math.sin(qz * 2.7 + Math.sin(qx * 1.9) * 1.5);
+    SU.uCsK.value = k;
+    P.uCsV.value = 0.8 * k * (MC.sun || 0);
+    CLSH.k = smooth(0.2, 0.46, v) * k;
   }
   camActs(dt);
   ringsTick(dt);

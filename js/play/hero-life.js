@@ -125,6 +125,27 @@ function heroBoatTick(dt) {
   H.elbows[1].rotation.x = 0.25 + 0.7 * P.write;
   H.arms[0].rotation.set(0.2 - 0.95 * P.hunch + 0.5 * P.write - 0.7 * P.stars, 0, 0.12 + 0.2 * P.stars - (H.burly ? 0.4 - 0.65 * P.write : 0));
   H.elbows[0].rotation.x = 0.3 + 0.6 * P.write - 0.2 * P.stars;
+  // the free hand: it holds the sheet, and hauls when the sail goes in or lets it run when it goes out. And it waves at anybody who comes close
+  {
+    const ds = (B.sheet || 0) - (P.sh0 === undefined ? B.sheet || 0 : P.sh0);
+    P.sh0 = B.sheet || 0;
+    P.haul = ez(P.haul || 0, Math.abs(ds) > dt * 0.03 ? 1 : 0, 5);
+    P.haulT = (P.haulT || 0) + dt * (ds < 0 ? 9 : 6) * (P.haul > 0.05 ? 1 : 0);
+    P.waveT = Math.max(0, (P.waveT || 0) - dt);
+    P.wave = ez(P.wave || 0, P.waveT > 0 && P.hunch < 0.3 ? 1 : 0, 5);
+    const w = P.wave,
+      busy = Math.max(P.write, P.stars, P.hunch),
+      h = (1 - busy) * (1 - w),
+      s = Math.sin(P.haulT || 0) * (P.haul || 0);
+    H.arms[0].rotation.x += h * (-0.85 - 0.35 * s) - w * 0.25;
+    H.elbows[0].rotation.x += h * (0.75 + 0.55 * s);
+    H.arms[0].rotation.z += w * (-2.35 + 0.38 * Math.sin(HB.t * 8.5)) * (HB.wz || 1);
+    H.elbows[0].rotation.x *= 1 - 0.7 * w;
+    H.torso.rotation.x += 0.10 * s - 0.06 * w;
+    H.torso.rotation.z = 0.05 * Math.sin(HB.t * 0.9) * (1 - P.hunch) - 0.12 * (B.lean || 0);
+    H.body.position.y += 0.02 * Math.sin(HB.t * 1.7) - clamp((B.vy || 0) * 0.03, -0.05, 0.05);
+    if (w > 0.3) P.smile = Math.max(P.smile, 0.6);
+  }
   H.book.visible = P.write > 0.4;
   if (H.book.visible) H.pencil.rotation.y = Math.sin(HB.t * 9) * 0.3;
   // the scarf streams downwind, flutters harder the more it blows
@@ -134,6 +155,15 @@ function heroBoatTick(dt) {
     s.rotation.y = wrel * 0.35 + 0.15 * Math.sin(HB.t * 6 * ws + k) * ws;
     s.rotation.x = -0.5 * (1 - Math.min(1, ws)) + 0.1 * Math.sin(HB.t * 5 + k * 0.8) * ws;
   });
+}
+// somebody comes close: he looks, and up goes his hand
+function heroWave(x, z, s) {
+  if (!B.hero || time - (HB.waved || -99) < 14) return false;
+  HB.waved = time;
+  B.hero.p.waveT = s || 2.6;
+  HB.look = { x, z };
+  HB.lookT = 4;
+  return true;
 }
 // hooks: a catch makes him smile and nod; spray over the bow makes him duck
 FISH_CATCH.push(() => {

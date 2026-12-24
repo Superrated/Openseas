@@ -335,7 +335,7 @@ function sailUpdate(dt, held) {
       B.vy = 0;
     } else {
       const K = 70,
-        C = 2 * Math.sqrt(K) * 0.9;
+        C = 2 * Math.sqrt(K) * 0.62; // (she comes up a little too far, and settles)
       B.vy = (B.vy || 0) + (K * (yw - B.y) - C * (B.vy || 0)) * h;
       B.y += B.vy * h;
     }
@@ -388,13 +388,21 @@ function sailUpdate(dt, held) {
   }
   capUpdate(dt);
   boat.position.set(B.x, B.y - 0.2, B.z);
-  boat.rotation.set(Math.atan(pitch) * 0.9, B.h, B.heel + B.rollW);
+  // (she nods: the bow swings past the slope of the wave and comes back)
+  {
+    const h = Math.min(Math.max(dt, 0.001), 0.05),
+      t = Math.atan(pitch) * 1.15;
+    B.nodV = ((B.nodV || 0) + (34 * (t - (B.nod || 0)) - 6.2 * (B.nodV || 0)) * h) * (Math.abs(t - (B.nod || 0)) > 1 ? 0 : 1);
+    B.nod = Math.abs(t - (B.nod || 0)) > 1 ? t : (B.nod || 0) + B.nodV * h;
+  }
+  boat.rotation.set(B.nod, B.h, B.heel + B.rollW * 1.12);
   B.pen.rotation.y = WIND.wf - B.h + (0.12 + 0.1 * WIND.ws + 0.4 * (B.gB || 0)) * Math.sin(time * (9 + 8 * (B.gB || 0))); // flicks harder in a gust
   // the helmsman shifts up to windward, leans against the heel and looks where you steer
   {
     const c = B.crew;
     c.position.x += (-B.side * 0.34 - c.position.x) * Math.min(1, dt * 3);
-    c.rotation.z = -B.heel * 0.85;
+    c.rotation.z = -B.heel * 0.85 - B.rollW * 0.7 - (B.lean || 0) * 0.16; // (he stays upright while she rolls, and leans into a turn)
+    c.rotation.x = -(B.nod || 0) * 0.55;
     heroBoatTick(dt);
   }
   B.shadow.position.set(B.x + 0.9, B.y + 0.06, B.z + 0.7);
@@ -408,7 +416,9 @@ function sailUpdate(dt, held) {
     B.bowMat.opacity = 0.55 + 0.4 * k;
     B.bowW.forEach((m, i) => {
       m.visible = k > 0.05;
-      m.scale.set(0.9 + 0.14 * k, (0.25 + 1.05 * k) * (1 + 0.14 * Math.sin(time * 7 + i * 2) + 2.2 * Math.max(-0.2, Math.min(0.35, -B.pitch))), 0.6 + 0.4 * k);
+      m.scale.set(0.9 + 0.14 * k, (0.45 + 0.75 * k) * (1 + 0.1 * Math.sin(time * 5 + i * 2) + 1.6 * Math.max(-0.2, Math.min(0.35, -B.pitch))), 0.6 + 0.4 * k);
+      m.rotation.x = -(B.nod || 0) + Math.atan(B.pitch || 0); // (it lies on the water, not on the boat)
+      m.position.y = 0.17;
       m.position.z = -2.7 * (1 - m.scale.z); // (it always starts at her stem)
     });
   }

@@ -152,8 +152,10 @@ function clothSail(o) {
       if ((i + j) % 2) tr.push(a, b, c, b, d, c);
       else tr.push(a, b, d, a, d, c);
       const patch = o.patch && o.patch[0] === i && o.patch[1] === j,
-        k = (i % 2 ? 0.955 : 1) * (0.975 + 0.035 * rnd());
-      for (let q = 0; q < 6; q++) vc.set(patch ? [0.86, 0.74, 0.55] : [k, k * 0.995, k * 0.985], (i * nv + j) * 18 + q * 3);
+        // (sewn from upright cloths, new ones and older ones that went the colour of tea; darker at the foot, where the spray gets it)
+        old = j % 2 ? 1 : 0,
+        k = (i % 2 ? 0.965 : 1) * (0.975 + 0.035 * rnd()) * (old ? 0.93 : 1) * (i === 0 ? 0.93 : 1);
+      for (let q = 0; q < 6; q++) vc.set(patch ? [0.80, 0.62, 0.42] : old ? [k, k * 0.945, k * 0.82] : [k, k * 0.99, k * 0.965], (i * nv + j) * 18 + q * 3);
     }
   g.setAttribute('position', new THREE.BufferAttribute(vp, 3).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('color', new THREE.BufferAttribute(vc, 3));

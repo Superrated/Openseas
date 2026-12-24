@@ -7,7 +7,7 @@
 const FRESH = { gold: 0 };
 {
   const C = h => new THREE.Color(h),
-    gTop = C('#4a4f9c'),
+    gTop = C('#38409a'),
     gHor = C('#ffb066'),
     gFog = C('#f6b98c'),
     gSea1 = C('#2b4f86'),
@@ -47,7 +47,7 @@ const FRESH = { gold: 0 };
     // the golden hour
     if (gold > 0.01) {
       const g = gold * (0.55 + 0.45 * king);
-      KU.uTop.value.lerp(gTop, 0.6 * g);
+      KU.uTop.value.lerp(gTop, 0.72 * g);
       KU.uHor.value.lerp(gHor, 0.72 * g);
       SU.uFogC.value.lerp(gFog, 0.6 * g);
       scene.fog.color.lerp(gFog, 0.6 * g);

@@ -70,6 +70,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `islands/shade.js` | shade under trees and eaves, and the sun's real shadows on an island, worked out once while it is built |
 | `render/clouds.js`, `render/cloud-shapes.js` | the cloud towers: one mesh, lit by the real sun. Shapes come from `tools/clouds/bake.py` |
 | `render/charm.js` | paper lanterns over a harbour in the evening, butterflies near the shore |
+| `life/bay-life.js` | what goes on round a harbour: the fleet, the sailing school, the balloon over Zoutmond, strollers on the promenade |
 | `life/little-things.js` | small lives next to yours: the pilot gull on the practice buoys, a puffin on the bow, ducklings, a seal, otters, a turtle, paper boats, kites, the harbour cat |
 | `play/whistle.js`, `play/the-night.js`, `play/vane-night.js`, `boat/her-things.js` | what you do with Pip and Vane: the whistle, the memory you sail, letting go, one quiet night, her things aboard |
 | `play/world-news.js` | the news: harvests, feuds, a war; prices, notice board, meetings at sea |

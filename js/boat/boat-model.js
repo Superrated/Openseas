@@ -123,8 +123,8 @@ scene.add(boat);
     const S3 = station(0.76),
       H = captainBuild();
     heroSit(H);
-    H.g.scale.setScalar(1.1);
-    H.g.position.set(0, S3.s - 0.12, S3.z + 0.05);
+    H.g.scale.setScalar(1.2);
+    H.g.position.set(0, S3.s + 0.03, S3.z + 0.05); // (up on a cushion: you should see him work)
     boat.add(H.g);
     B.crew = H.g;
     B.hero = H;
@@ -141,31 +141,38 @@ scene.add(boat);
   B.shadow.renderOrder = 1;
   scene.add(B.shadow);
   // her bow wave: on either side a curl of water that rises at the stem, folds over in white and dies along her side
-  B.bowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+  B.bowMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  B.bowMat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uWvT: SU.uWv, uP3: SU.uP3, uShal: SU.uShal, uT: SU.uT });
+    sh.vertexShader = 'attribute vec3 aBw; varying vec3 vBw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBw=aBw;');
+    // (t: from the stem aft, v: from her planks up over the crest and down the outside. The water runs along her, and the edge is torn)
+    sh.fragmentShader = 'uniform sampler2D uWvT; uniform vec3 uP3,uShal; uniform float uT; varying vec3 vBw;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  { float t=vBw.x, v=vBw.y, g=0.6*texture2D(uWvT,vec2(t*0.55-uT*0.62,v*0.16+vBw.z*0.3)).b+0.4*texture2D(uWvT,vec2(t*1.35-uT*1.15,v*0.42+0.4)).b;
+    float crest=exp(-pow((v-0.50)/0.26,2.0)), body=crest*smoothstep(0.0,0.10,t)*(1.0-smoothstep(0.42,1.0,t)), th=0.92-0.66*body, e=fwidth(g)+0.015, fo=smoothstep(th-e,th+e,g);
+    float gl=smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.35,0.85,t))*(1.0-smoothstep(0.55,0.98,v))*0.55; vec3 wc=mix(uShal,uP3,0.5)*1.05;
+    diffuseColor.rgb=mix(wc,diffuseColor.rgb*mix(0.80,1.04,smoothstep(0.02,0.22,g-th)),fo); diffuseColor.a*=max(fo,gl); }`);
+  };
   B.bowW = [-1, 1].map(sd => {
-    const N = 8,
+    const N = 14,
+      M = 5,
       R = [],
       p = [],
-      c = [];
+      a = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N,
-        inn = 0.1 + 0.95 * Math.sin((Math.min(1, t * 1.25) * Math.PI) / 2),
-        up = Math.sin(Math.PI * Math.pow(t, 0.5)) * (0.92 + (i % 2 ? 0.14 : -0.1)),
-        out = 0.1 + 0.42 * Math.sin(Math.PI * Math.pow(t, 0.8));
-      R.push([[inn - 0.12, -0.2], [inn + 0.03 + out * 0.35, 0.06 + 0.34 * up], [inn + 0.03 + out * 0.75, 0.02 + 0.32 * up], [inn + 0.1 + out * 1.5, -0.45]].map(q => [q[0] * sd, q[1], -2.72 + 2.9 * t]));
+        inn = 0.0 + 0.74 * Math.sin((Math.min(1, t * 1.15) * Math.PI) / 2),
+        up = Math.pow(Math.sin(Math.PI * Math.min(1, Math.pow(t + 0.02, 0.55))), 0.8),
+        out = 0.16 + 0.62 * Math.sin(Math.PI * Math.pow(t, 0.75));
+      R.push([[-0.10, -0.25], [0.02 + out * 0.10, 0.20 * up], [0.03 + out * 0.42, 0.10 + 0.40 * up], [0.05 + out * 0.85, 0.04 + 0.24 * up], [0.10 + out * 1.25, -0.16]].map(q => [(inn + q[0]) * sd, q[1], -2.74 + 3.5 * t]));
     }
-    // (colours: 1 is foam, the rest is a part of it; the material carries the light of the moment)
-    const F = [[0.5, 0.8, 0.82], [1, 1, 1], [0.5, 0.78, 0.8]];
     for (let i = 0; i < N; i++)
-      for (let k = 0; k < 2; k++) {
-        const g = (i + k) % 2 ? 0.94 : 1,
-          w = 1;
-        for (const v of [R[i][k], R[i][k + 1], R[i + 1][k], R[i][k + 1], R[i + 1][k + 1], R[i + 1][k]]) p.push(...v), c.push(F[k][0] * g * w, F[k][1] * g * w, F[k][2] * g * w);
-      }
+      for (let k = 0; k < M - 1; k++)
+        for (const [q, w] of [[0, 0], [0, 1], [1, 0], [0, 1], [1, 1], [1, 0]]) p.push(...R[i + q][k + w]), a.push((i + q) / N, (k + w) / (M - 1), sd);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    g.setAttribute('aBw', new THREE.Float32BufferAttribute(a, 3));
     const m = new THREE.Mesh(g, B.bowMat);
+    m.renderOrder = 2;
     boat.add(m);
     return m;
   });
@@ -283,7 +290,7 @@ const WK = { n: 46, pts: [], t: 0, life: 10.5, dt: 0.23, s: 0, u: { uWkL: { valu
           '#include <begin_vertex>',
           `#include <begin_vertex>
   { float hw=(1.05+6.2*(1.0-exp(-aWk.y*0.30)))*(0.45+0.55*min(aWk.w,1.25)); vHw=hw; vWk=aWk; transformed.xz+=aWs*hw*aWk.x; vWp=transformed.xz;
-    float sl=0.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0) sl=max(sl,smoothstep(1.55,0.98,length(vWp-I.xy)/I.z)); } float cal=1.0-0.82*sl;
+    float sl=0.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0) sl=max(sl,smoothstep(1.55,0.98,length(vWp-I.xy)/I.z)); } float cal=1.0-0.66*sl;
     vec2 q=vWp; vec3 o=vec3(0.0); for(int j=0;j<2;j++){ o=vec3(0.0); for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float ph=K.z*dot(K.xy,q)-K.w*uT, g=setMod(i,ph); o.xz-=K.xy*(A.y*g*sin(ph)); o.y+=A.x*g*cos(ph); } q=vWp-o.xz*cal; }
     o+=rogOff(q); transformed.y=o.y*cal+0.05; }`
         )

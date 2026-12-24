@@ -38,7 +38,7 @@ uniform vec3 uLmpP; uniform float uLmpK; uniform float uDim;
 vec3 capLamp(vec3 w,vec3 N){ vec3 q=uLmpP-w; float d=length(q); return vec3(1.0,0.6,0.27)*uLmpK*(0.3+0.7*max(dot(N,q/max(d,0.01)),0.0))/(1.0+0.45*d*d)*1.9; }   // warm, and it does not reach far
 vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y;                  // the open sky fills from above, the sea a little from below
   float back=max(dot(N,normalize(vec3(-uSunW.x,0.25,-uSunW.z))),0.0);   // light thrown back off the water, on the side away from the sun
-  return (mix(vec3(0.17,0.17,0.21),vec3(0.38,0.39,0.46),sky)+vec3(0.15,0.13,0.10)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK); }
+  return (mix(vec3(0.13,0.14,0.20),vec3(0.31,0.34,0.45),sky)+vec3(0.21,0.18,0.13)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK); }
 vec3 capTone(vec3 a,float lit){ float g=dot(a,vec3(0.3,0.59,0.11)); return mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit)); }   // shade keeps its colour, a little deeper
 `,
   // the same light for somebody else (people/cast.js): the sun is shared, the small shadow picture is their own
@@ -73,7 +73,7 @@ void main() {`
     float thrown=nl>0.0?min(capShadow(vCapW+N*0.014+uSunW*0.016),bigShadow(vCapW+N*0.03+uSunW*0.14)):0.0;   // (himself, and the sail and mast)
     float lit=sun*mix(1.0,thrown,0.92)*uSunK;
     vec3 shade=capShade(N), a=capTone(diffuseColor.rgb,lit);
-    vec3 c=a*(shade+vec3(1.02,0.95,0.82)*lit*mix(0.9,1.1,uHard));
+    vec3 c=a*(shade+vec3(1.18,1.05,0.84)*lit*mix(0.9,1.1,uHard));
     float rim=pow(1.0-max(dot(N,V),0.0),3.0)*smoothstep(-0.1,0.7,N.y+0.5*nl);
     c+=(a*0.6+0.12)*rim*0.55*uHard;
     #if NUM_DIR_LIGHTS > 0
@@ -97,7 +97,7 @@ void main() {`
       if (u.uSunW.value.y < 0.3) u.uSunW.value.y = 0.3; // (never quite level: he would be all shadow)
       u.uSunW.value.normalize();
     }
-    if (sunK !== undefined) u.uSunK.value = sunK;
+    if (sunK !== undefined) u.uSunK.value = sunK * (1 - 0.6 * (typeof CLSH !== 'undefined' ? CLSH.k : 0));
     if (!this.rt) {
       this.rt = new THREE.WebGLRenderTarget(this.size, this.size, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 6);

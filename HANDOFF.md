@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.215**.
+Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.216**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -54,6 +54,10 @@ Update this file when something here stops being true. *(Contains story spoilers
   Zoutmond: `zHouse` has real fronts (bars, shutters, sills, doors, side windows, timber gables), a curved embankment with vaults, ivy and a promenade hides the bare cliff, windows glow in the golden hour, and the
   town lies mirrored in the bay (`uTwn`). Sky: fields of small clouds (`uMack`), a tower of cloud behind the capital on the first morning (`cloudFirst`).
   Pinch or mouse wheel zooms the camera (`core/input.js`, `cam.zw`, kept in `SET.zoom`); steering with one thumb and looking with the other is not a pinch. Test: `tests/pinch.js`.
+- **v2.216, after a 7.5** (asked for: boat and captain, water, islands, stronger light, more going on). *Light*: shadows of clouds go over sea, land and boat as one pattern (the same formula in `sea.js`, `lowpoly.js` and `CLSH` in
+  `wonders.js`: change it in all three), deeper shade, warmer sun. *Water*: the 50 and 88 m waves are there in fair weather too, with dark hollows and light backs; near islands the sea is less flat (`calmAt`, 0.66). *Boat*: a sail sewn from cloths,
+  a bow wave of torn water (`B.bowMat`) that lies on the sea, a bow that nods (`B.nod`). The captain sits higher, hauls the sheet with his free hand, leans, and waves (`heroWave`).
+  *The bay* (`life/bay-life.js`): a fleet round every inhabited island, the sailing school, the mapmaker's balloon, strollers on the promenade. Also during the first course: it is scenery and keeps out of the way.
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

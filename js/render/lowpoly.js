@@ -62,6 +62,7 @@ const POLYU = {
   uFr: { value: null },
   uFine: { value: 1 }, // (as in the sea: 0 leaves out the cracks in the rock, the wind over the grass, the light on the cliffs)
   uGo: { value: 0 },
+  uCsV: { value: 0 }, // the shadows of the clouds, going over the land
   uDa: { value: 0 }, // how much the two sides of things differ at all: the golden hour, and by day a warm side and a cool blue one
   uSuD: { value: new THREE.Vector3(0, 1, 0) },
   uSi: { value: new THREE.Vector4(0.6, 0.7, 0.8, 0) },
@@ -72,18 +73,19 @@ const POLYU = {
 };
 function polyPatch(sh, cut, rock) {
   if (!POLYU.uFr.value) POLYU.uFr.value = FOAM_TEX;
-  Object.assign(sh.uniforms, POLYU);
+  Object.assign(sh.uniforms, POLYU, { uCsD: SU.uTd, uCsT: SU.uT });
   sh.vertexShader = sh.vertexShader
-    .replace('void main() {', 'varying vec3 vPolyW;' + (cut ? ' varying float vIsF; uniform vec4 uFl; attribute vec4 aSh; varying float vShd; uniform vec4 uShW;' : '') + '\nvoid main() {' + (cut ? ' vShd=aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03); vIsF=uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0;' : ''))
+    .replace('void main() {', 'varying vec3 vPolyW; varying float vCsh; uniform vec2 uCsD; uniform float uCsT; ' + (cut ? ' varying float vIsF; uniform vec4 uFl; attribute vec4 aSh; varying float vShd; uniform vec4 uShW;' : '') + '\nvoid main() {' + (cut ? ' vShd=aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03); vIsF=uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0;' : ''))
     .replace(
       '#include <project_vertex>',
-      '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif'
+      '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif\n  { vec2 cq=((modelMatrix*vec4(transformed,1.0)).xz-uCsD*uCsT*6.0)*0.0068; vCsh=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); }'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform float uDa; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
+    .replace('void main() {', 'varying float vCsh; uniform float uCsV; varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform float uDa; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
     .replace('#include <opaque_fragment>', `
-  ${cut ? 'outgoingLight*=mix(vec3(1.0),vec3(0.56,0.61,0.82),smoothstep(0.12,0.72,vShd)*uShK);' : ''}
-  if(uDa>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(mix(vec3(0.68,0.78,1.06),vec3(0.66,0.58,1.02),uGo),mix(vec3(1.30,1.12,0.86),vec3(1.55,1.02,0.55),uGo),gl),uDa); }${cut ? POLY_SURF : ''}
+  ${cut ? 'outgoingLight*=mix(vec3(1.0),vec3(0.44,0.50,0.74),smoothstep(0.12,0.72,vShd)*uShK);' : ''}
+  outgoingLight*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,vCsh)*uCsV);
+  if(uDa>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }${cut ? POLY_SURF : ''}
 #include <opaque_fragment>`)
     // far land does not melt into nothing: it goes to a pale blue outline, paler the further off
     .replace('#include <fog_fragment>', `#ifdef USE_FOG

@@ -1271,6 +1271,14 @@ Two otters, asleep, holding hands. So that neither drifts away.
 An old turtle, in no hurry. The crab on its back waves for both of them.
 [little.paper]
 Paper boats, a whole fleet of them. Somebody small is standing on a beach, watching how far they get.
+[little.fleet]
+The morning boats are out. Somebody lifts a hand. You lift yours.
+[little.school]
+The sailing school of Zoutmond. Five children, five boats, and one teacher who has stopped shouting.
+[little.capsize]
+One of them goes over. The others cheer.
+[little.balloon]
+The mapmaker’s balloon. She says the only honest way to draw a coast is from above.
 [little.cat]
 The harbour cat has seen you coming for some time. It is not impressed.
 [charm.lanterns]

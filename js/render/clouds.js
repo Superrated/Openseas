@@ -119,7 +119,7 @@ function cloudFirst() {
   const z = ISL.find(e => e.o.name === 'Zoutmond');
   if (!z) return;
   const a = Math.atan2(B.x - z.o.x, B.z - z.o.z);
-  [[a + Math.PI - 0.5, 2050, 1180, 1.25, 2], [a + Math.PI + 0.62, 2350, 900, 1.05, 0], [a + 0.5, 2300, 640, 1.15, 9], [a - 0.62, 2500, 760, 0.95, 12]].forEach(([w, d, s, h, i]) => Object.assign(CLD.L[i], { x: z.o.x + Math.sin(w) * d, z: z.o.z + Math.cos(w) * d, y: i === 9 ? -30 : 45, s, h, k: 1 }));
+  [[a + Math.PI - 0.5, 2050, 1180, 1.25, 2], [a + Math.PI + 0.62, 2350, 900, 1.05, 0], [a - 0.62, 2500, 760, 0.95, 12]].forEach(([w, d, s, h, i]) => Object.assign(CLD.L[i], { x: z.o.x + Math.sin(w) * d, z: z.o.z + Math.cos(w) * d, y: 45, s, h, k: 1 }));
 }
 SEA_TICKS.push(dt => {
   const cov = KU.uCover.value + KU.uOver.value,
