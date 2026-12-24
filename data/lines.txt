@@ -235,6 +235,9 @@ Trading? Throw us a line and be smart about it.
 
 [witch.wisp]
 A cold green light bobs on the water ahead. Then another, beyond it.
+Green lights, low down, in a row. As if someone had been here with a taper.
+One light. Then two. They wait until you look.
+The lights are out again tonight. They seem to know the boat.
 
 [witch.chest]
 The last light sinks, and something knocks against the hull: a little chest on a rope.
@@ -1254,3 +1257,70 @@ You stop talking when it passes. You notice only now that you had been talking.
 
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
+
+# =====================================================================
+#  THINGS THAT HAPPEN OFTEN. The first two times the game says them in full (that is in the code, with what to do);
+#  after that it picks one of these. Keep the meaning clear: the player steers by it.
+# =====================================================================
+[again.oars]
+Arms like rope. Rest a moment.
+Oars in. Breathe. Then again.
+Blisters. A short rest.
+[again.ice]
+Ice along the planks. A long, slow groan.
+She shoulders a floe aside.
+That one left a mark.
+Scrape. Scrape. Then water again.
+[again.log]
+Thump. A log, low in the water. You never saw it.
+Something heavy rolls under the keel.
+Driftwood. It hits harder than it looks.
+[again.repair]
+New caulking, new paint. She smells of tar.
+Hammers, a kettle, more hammers. Done.
+They pull a splinter out of her as long as your arm.
+“What have you been doing to her?” they say, and don’t wait for the answer.
+[again.refit]
+“Good choice. My father would have said so too.”
+“Take her out. You’ll see.”
+“Don’t thank me. Bring her back in one piece.”
+“That’s the best I’ve got, and it’s good.”
+[again.cargo]
+Crates on the water, and a ship going away from them. Quick, before they sink!
+Somebody’s cargo has gone for a swim. Fish it out!
+Barrels, crates, a hat. Get what you can before it goes down!
+Another deck load gone over the side. The sea is keeping count.
+[again.sunk]
+That’s all that will float.
+The rest belongs to the sea now.
+The last lid goes under with a small sigh.
+Bubbles, and then nothing.
+[again.whirl]
+There it is again, the slow turning. In fast, out faster.
+The water ahead has a hole in it. Keep your speed up!
+A great wheel in the sea. Ride the rim and let it throw you.
+[again.spun]
+It keeps you a while, and a few coins longer than that.
+Out the wrong side, facing the wrong way, and poorer.
+The sea has had its fun.
+[again.kraken]
+The gulls stop. The water goes black. It is back. Watch the arms!
+An old acquaintance, under the keel. Turn away from the arms!
+[again.krakgone]
+And it lets go. As if it had only wanted to look.
+Bubbles the size of houses. Then just sea.
+[again.bottle]
+A wink of glass on a wave. A bottle?
+Something small, bobbing, too green for weed.
+There. Between two waves. A bottle.
+[again.lost]
+The bottle goes its own way.
+Gone behind a wave, and then behind all of them.
+Somebody else will read that one.
+[again.hit]
+That one went through the rail.
+Wood in the air. Stay out of the ring!
+Hit! She staggers, and sails on.
+[again.deep]
+Green, down there, under too much water. Low tide will do the work for you.
+Still too deep. The tide has to go out first.

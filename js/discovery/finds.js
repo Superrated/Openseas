@@ -27,14 +27,57 @@ const CURIOS = [
   ['a rope bracelet', 'Woven with blue thread and one hair.'],
   ['a ship in a bottle', 'Empty. The ship has sailed.'],
   ['a lantern hook', 'Bent as if something heavy hung there a long time.'],
-  ['a fishbone comb', 'Combs out salt, they say.']
+  ['a fishbone comb', 'Combs out salt, they say.'],
+  ['a thimble full of sand', 'It never quite empties.'],
+  ['a wooden shoe, very small', 'The left one. The right one is on another island, they say.'],
+  ['a cork with teeth marks', 'Somebody was thirsty, or very bored.'],
+  ['a ship’s biscuit', 'Older than you. Still not mouldy.'],
+  ['a glass marble', 'There is a storm inside it, no bigger than a pea.'],
+  ['a button eye', 'Off a rabbit, by the look of it.'],
+  ['a candle shaped like a bell', 'Never lit. The wick is wet.'],
+  ['a coil of red wool', 'The end has been cut clean.'],
+  ['half a map of nowhere', 'The coast on it is very well drawn.'],
+  ['a wax seal, unbroken', 'No letter. Only the seal.'],
+  ['a flute with no holes', 'It hums when the wind is north.'],
+  ['a brass compass, stopped', 'It points at you.'],
+  ['a feather as long as your arm', 'Nobody can say from what.'],
+  ['a chalk drawing on a slate', 'A sun, a boat, two people. Rubbed out and drawn again, many times.'],
+  ['a fishing float, painted blue', 'Twelve notches cut into it. A good year.'],
+  ['a lady’s glove', 'Grey. Good leather. Salt to the elbow.'],
+  ['a clay pipe', 'Still warm, but that will be the sun.'],
+  ['a tooth in a matchbox', 'A milk tooth. The box says: do not lose.'],
+  ['a horseshoe', 'There has never been a horse on this island.'],
+  ['a church key', 'The church went under a long time ago.'],
+  ['a lump of green glass', 'Smooth as a sweet. You nearly try it.'],
+  ['a spyglass with no glass', 'Everything looks closer anyway.'],
+  ['a paper boat', 'Dry, after all that way.'],
+  ['a bent spoon', 'Used to dig, not to eat.'],
+  ['a string of eleven beads', 'There is a gap where the twelfth was.'],
+  ['a snuffbox', 'Full of birdseed.'],
+  ['a very old onion', 'It has started to grow.'],
+  ['a ribbon tied to a stone', 'So it would not blow away. It worked.'],
+  ['a sundial, pocket size', 'It is a few minutes ahead.'],
+  ['a cracked blue cup', 'Mended once already, with great care.'],
+  ['a captain’s whistle', 'It only makes the sound of breath.'],
+  ['a jar of buttons', 'Every one from a different coat.'],
+  ['a sailmaker’s needle', 'Threaded, and waiting.'],
+  ['a page of sums', 'Someone was working out how many days. The answer is crossed out.'],
+  ['a wooden gull', 'One wing has been held so often it shines.'],
+  ['a ring of rope', 'Too small for a boat, too big for a finger.']
 ];
 const FD = { on: [], bars: [] };
+// each island has four. The first of them is on no other island, so a voyage does not turn up the same trinket twice.
+// (a save from before there were sixty keeps the things it had already found: LOG.curOld)
+saveDefaults({ curOld: null });
+const CUR_N0 = 24;
+if (!LOG.curOld) LOG.curOld = Object.keys(LOG.found || {}).filter(n => LOG.found[n].some(q => q));
 function curiosFor(e) {
-  const r = rng((e.o.seed | 0) * 31 + 7),
-    out = [];
+  const old = LOG.curOld.includes(e.o.name),
+    r = rng((e.o.seed | 0) * 31 + 7),
+    n = old ? CUR_N0 : CURIOS.length,
+    out = old ? [] : [(Math.max(0, ISL.indexOf(e)) * 7 + 5) % n];
   while (out.length < 4) {
-    const i = Math.floor(r() * CURIOS.length);
+    const i = Math.floor(r() * n);
     if (!out.includes(i)) out.push(i);
   }
   return out;

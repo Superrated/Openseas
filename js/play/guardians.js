@@ -270,6 +270,7 @@ hbAddRows(22, e => {
   const b = hbRow(G.icon || '&#10022;', G.title, G.sub, () => {
     if (GD.on) return;
     if (typeof castOff === 'function') castOff();
+    if (ENC.cur) encEnd(null); // (whatever else was going on out there makes way: the kraken used to join the Bell-Ringer)
     setTimeout(() => G.start(e), 1600);
   }, !!GD.on);
   b.classList.add('gold');
@@ -905,7 +906,7 @@ function galTick(dt) {
       if (Math.hypot(B.x - b.tx, B.z - b.tz) < 7) {
         hullWear(8, 'cannon');
         thud(0.9);
-        say('', 'A hit. Splinters fly.');
+        say('', again('hit', 'A hit. Splinters fly.'));
       }
     }
   }

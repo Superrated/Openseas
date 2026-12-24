@@ -191,6 +191,7 @@ function encStart(k) {
   LQ.length = 0;
   lineT = Math.min(lineT, 0.3);
   if (k === 'bottle' && LOG.tmap) k = 'cargo';
+  if (k === 'kraken') ENC.krakAt = time;
   const E = { k, t: 0, hits: 0 };
   let ok = true;
   if (k === 'pirates') {
@@ -242,7 +243,7 @@ function encStart(k) {
       E.val =
         BAL.cargo * 3 +
         Math.max(0, SEA_ORDER.indexOf(typeof seaAt === 'function' ? seaAt(B.x, B.z) : 'king'));
-      say('', 'A ship has lost her deck cargo. Scoop up what you can before it sinks!');
+      say('', again('cargo', 'A ship has lost her deck cargo. Scoop up what you can before it sinks!'));
     }
   } else if (k === 'whirl') {
     const p = spotFrom(70, 0.5, B.h);
@@ -262,7 +263,7 @@ function encStart(k) {
       disc.renderOrder = 2;
       ENC.g.add(disc);
       Object.assign(E, { x: p.x, z: p.z, R, disc, mat, inside: false, life: 45 });
-      say('', 'The sea is turning in a great slow circle. Keep your speed up, and sling yourself out of it.');
+      say('', again('whirl', 'The sea is turning in a great slow circle. Keep your speed up, and sling yourself out of it.'));
     }
   } else if (k === 'kraken') {
     Object.assign(E, { T: 49, ang: Math.random() * TAU, next: 6.5, arms: [] });
@@ -275,7 +276,7 @@ function encStart(k) {
     document.body.classList.add('kraken');
     sayNow(
       '',
-      'The water goes dark under the boat. It has eyes. Turn away from where an arm reaches.'
+      again('kraken', 'The water goes dark under the boat. It has eyes. Turn away from where an arm reaches.')
     );
   } else if (k === 'bottle') {
     const p = spotFrom(55, 0.6, B.h);
@@ -289,7 +290,7 @@ function encStart(k) {
       );
       ENC.g.add(gl);
       Object.assign(E, { m, gl, x: p.x, z: p.z });
-      say('', 'Something is glinting in the water ahead. A bottle?');
+      say('', again('bottle', 'Something is glinting in the water ahead. A bottle?'));
     }
   }
   if (!ok) {
@@ -627,7 +628,7 @@ function encUpdate(dt) {
     else if (E.t > E.T)
       encEnd(
         (E.got || 0) > 0 ? true : null,
-        'The last of it slips under. You saved ' + (E.got || 0) + ' of ' + E.items.length + '.'
+        again('sunk', 'The last of it slips under.') + ' You saved ' + (E.got || 0) + ' of ' + E.items.length + '.'
       );
   } else if (E.k === 'whirl') {
     E.mat.uniforms.uT.value = time;
@@ -654,7 +655,7 @@ function encUpdate(dt) {
         B.x = E.x + ux * (E.R + 18);
         B.z = E.z + uz * (E.R + 18);
         B.speed = 1;
-        encEnd(false, 'Round and round and down... and spat out, dizzy and lighter in the purse.', [
+        encEnd(false, again('spun', 'Round and round and down... and spat out, dizzy and lighter in the purse.'), [
           -10,
           'the whirlpool'
         ]);
@@ -715,9 +716,9 @@ function encUpdate(dt) {
     if (E.headT < 0) {
       E.headT = 8 + Math.random() * 5;
       E.up = 3.2;
-      const a = E.ang + 0.6;
-      E.hx = B.x + Math.cos(a) * 30;
-      E.hz = B.z + Math.sin(a) * 30;
+      const a = B.h + (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.75); // (off the bow, where you see its face; never between you and the camera)
+      E.hx = B.x - Math.sin(a) * 38;
+      E.hz = B.z - Math.cos(a) * 38;
       E.head.visible = true;
       splash(E.hx, E.hz, 9);
       thud(0.9);
@@ -725,7 +726,7 @@ function encUpdate(dt) {
     if (E.up > 0) {
       E.up -= dt;
       const k = E.up > 2.6 ? (3.2 - E.up) / 0.6 : E.up < 0.8 ? E.up / 0.8 : 1;
-      E.head.position.set(E.hx, seaY(E.hx, E.hz) - 6 + k * 5.2, E.hz);
+      E.head.position.set(E.hx, seaY(E.hx, E.hz) - 15 + k * 14.2, E.hz);
       E.head.rotation.y = Math.atan2(B.x - E.hx, B.z - E.hz);
       const bl = Math.sin(time * 0.7) > 0.96 ? 0.15 : 1;
       E.head.userData.lid.rotation.x = -0.5 - (1 - bl) * 1.6;
@@ -764,7 +765,7 @@ function encUpdate(dt) {
         'the kraken'
       ]);
     else if (E.t > E.T)
-      encEnd(true, 'The shadow sinks away into the deep. You are still afloat.', [25, 'survived the kraken']);
+      encEnd(true, again('krakgone', 'The shadow sinks away into the deep. You are still afloat.'), [25, 'survived the kraken']);
   } else if (E.k === 'bottle') {
     E.m.position.set(E.x, seaY(E.x, E.z) - 0.3, E.z);
     E.m.rotation.set(1.2 + 0.2 * Math.sin(time * 1.3), time * 0.2, 0.2 * Math.cos(time));
@@ -773,7 +774,7 @@ function encUpdate(dt) {
     ENC.tgt = { x: E.x, z: E.z };
     encHUD('<b>A bottle</b> · sail over it · ' + Math.round(d(E.x, E.z)) + ' m');
     // (if you leave it, the swell takes it: otherwise no other encounter could ever come)
-    if (d(E.x, E.z) > 450 || E.t > 150) encEnd(null, 'You lose sight of the bottle in the swell.');
+    if (d(E.x, E.z) > 450 || E.t > 150) encEnd(null, again('lost', 'You lose sight of the bottle in the swell.'));
     if (d(E.x, E.z) < 4.5 && typeof trovePiece === 'function' && !LOG.tmap) {
       const m = trovePiece('bottle', 1);
       encEnd(

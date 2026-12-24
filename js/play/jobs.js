@@ -95,7 +95,7 @@ function openJobs(e) {
         C.to +
         ' · ' +
         (left >= 0 ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left' : 'late'),
-      C.pay + 'c',
+      cargoPays(C) + 'c',
       L && L.market ? 'Drop' : null,
       () => cargoDrop()
     ]);
@@ -108,7 +108,7 @@ function openJobs(e) {
     if (q.isl !== e.o.name)
       mine.push([
         'Bounty for ' + q.isl + ': ' + bountyText(q) + ' · you have ' + bountyHave(q),
-        q.pay + 'c',
+        Math.round(q.pay * ((ISL.find(i => i.o.name === q.isl) && SEA_PAY[ISL.find(i => i.o.name === q.isl).o.reg]) || 1)) + 'c',
         null,
         null
       ]);
@@ -160,7 +160,7 @@ function openJobs(e) {
             (o.rule
               ? '<br><span class="sub">' + o.does + '</span>'
               : ' · ' + Math.floor(o.limit / 60) + ':' + String(o.limit % 60).padStart(2, '0') + (o.perish ? ' · spoils if late' : '')),
-          o.pay + 'c',
+          cargoPays(o) + 'c',
           'Take',
           () => {
             if (cargoTake(o)) {

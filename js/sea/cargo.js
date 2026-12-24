@@ -82,6 +82,8 @@ function cargoTake(o) {
   ping(660);
   return true;
 }
+// what the harbour at the far end really pays (further seas pay more: play/sea-pay.js)
+const cargoPays = o => { const e = ISL.find(q => q.o.name === o.to); return Math.round(o.pay * ((e && typeof SEA_PAY !== 'undefined' && SEA_PAY[e.o.reg]) || 1)); };
 function cargoLeft() {
   const C = LOG.cargo;
   return C ? C.limit - (time - C.t0) : 0;
@@ -95,9 +97,9 @@ function cargoDeliver(e) {
     line;
   if (have <= 0) line = 'You tie up with nothing left to deliver. The harbourmaster shrugs.';
   else if (left >= 0) {
-    pay = Math.round(C.pay * (have / C.n) * (1 + (0.5 * left) / C.limit));
+    pay = Math.round(C.pay * (have / C.n) * (C.rule ? 1 : 1 + (0.5 * left) / C.limit)); // (early pays more; a job with a rule instead of a clock pays what it says)
     line =
-      'Delivered with ' + Math.round(left) + ' s to spare.' + (have < C.n ? ' (One crate is missing.)' : '');
+      (C.rule ? 'Delivered, and paid.' : 'Delivered with ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' to spare.') + (have < C.n ? ' (One crate is missing.)' : '');
     LOG.cargoStats.done++;
     LOG.cargoStats.best = Math.max(LOG.cargoStats.best, pay);
   } else if (C.perish) {

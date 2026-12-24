@@ -565,7 +565,7 @@ function spoutUpdate(dt) {
   SPOUT.warnT = (SPOUT.warnT || 0) - dt;
   if (d < 170 && SPOUT.warnT < 0 && CAP.t <= 0) {
     SPOUT.warnT = 25;
-    hint('a waterspout, close · it pulls you in · steer away from it');
+    if (!GD.on) hint('a waterspout, close · it pulls you in · steer away from it');
     if (navigator.vibrate)
       try {
         navigator.vibrate([90, 60, 90]);

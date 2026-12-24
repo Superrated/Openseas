@@ -51,7 +51,7 @@ SEA_TICKS.push(dt => {
       ROW.st = 0;
       ROW.tired = true;
       rowToggle(false);
-      say('', 'The crew ship the oars, blowing hard. A short rest, then they can row again.');
+      say('', again('oars', 'You ship the oars, blowing hard. A short rest, then you can row again.'));
     }
   } else {
     ROW.st = Math.min(1, ROW.st + dt / 12);

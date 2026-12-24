@@ -229,8 +229,8 @@ const TASK_DO = {
     m.userData.glow.material.opacity = !S.d[i] && low ? 0.5 + 0.4 * Math.sin(time * 5) : 0;
     if (S.d[i] || d > 11 || TSK.t < (S.cd || 0)) return;
     if (!low) {
-      S.cd = TSK.t + 25;
-      say('', 'Something lies down there between the stones, green with age. Too deep. Wait for low water.');
+      S.cd = TSK.t + 90;
+      say('', again('deep', 'Something lies down there between the stones, green with age. Too deep. Wait for low water.'));
     } else if (B.speed > 5.5) {
       S.cd = TSK.t + 8;
       hint('too fast · slow down to reach for it');

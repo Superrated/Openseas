@@ -153,7 +153,7 @@ function specWisp(dt) {
   const night = smooth(0.25, 0.6, DARK);
   if (!WISP.on) {
     WISP.cd -= dt;
-    if (SPEC.sea === 'witch' && night > 0.3 && WISP.cd < 0 && !ENC.cur) wispStart();
+    if (SPEC.sea === 'witch' && night > 0.3 && WISP.cd < 0 && !ENC.cur && !GD.on && !(typeof END !== 'undefined' && END.ph)) wispStart();
   }
   wispMove(dt);
 }
@@ -203,7 +203,8 @@ function wispStart() {
     WISP.i = 0;
     WISP.lost = 0;
     WISP.on = true;
-    say('', lineFrom('witch.wisp') || 'A cold green light bobs on the water ahead. Then another beyond it.');
+    WISP.n = (WISP.n || 0) + 1;
+    if (WISP.n < 5) say('', lineFrom('witch.wisp') || 'A cold green light bobs on the water ahead. Then another beyond it.');
   }
 }
 function wispMove(dt) {

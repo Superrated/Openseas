@@ -5,6 +5,7 @@
 // ---------- what he does in the boat ----------
 const HB = { t: 0, look: null, lookT: 3, sayT: 40, calmT: 0, last: {} };
 function heroSay(key, chance) {
+  if (LOG.story.end || (typeof END !== 'undefined' && END.ph && END.ph !== 'go') || GD.on) return; // (nobody mutters to himself in the big moments, and after the end it is not him at the tiller)
   if (HB.sayT > 0 || Math.random() > (chance || 0.35)) return;
   const t = lineFrom('me.' + key);
   if (t) {

@@ -57,7 +57,10 @@ function boatSpeedK() {
       hit = B.hitCd < 0 && v > 1.2;
     const r = _bp.apply(this, arguments);
     if (hit) {
-      const real = v > 3.5 && (HULL.lastBump || -9) < time - 4;
+      // (the same rock or jetty again within a minute is one accident, not ten: pinned against a quay by the wind she used to lose most of her hull)
+      const same = HULL.bx !== undefined && time - HULL.bt < 60 && Math.hypot(B.x - HULL.bx, B.z - HULL.bz) < 25,
+        real = v > 3.5 && !same && (HULL.lastBump || -9) < time - 4;
+      if (real) Object.assign(HULL, { bx: B.x, bz: B.z, bt: time });
       HULL.lastBump = time;
       hullWear((hasFit('frost') ? 0.5 : 1) * (real ? 2 : 0.3) * BAL.bump, 'bump');
     }
@@ -152,7 +155,7 @@ SEA_TICKS.push(dt => {
       hullWear(D.ice ? (hasFit('frost') ? 1 : 5) : 3, 'debris');
       say(
         '',
-        D.ice ? 'Ice grinds along the hull.' : 'A heavy thump under the bow: a drifting log in the dark.'
+        D.ice ? again('ice', 'Ice grinds along the hull.') : again('log', 'A heavy thump under the bow: a drifting log in the dark.')
       );
       D.t = 999;
     }
@@ -196,7 +199,7 @@ hbAddRows(60, (e, L) => {
       LOG.hullStats.repaired += pay;
       saveLog();
       ping(620);
-      say('', 'The carpenters go over her seams. Hull ' + Math.round(LOG.hull) + '%.');
+      say('', again('repair', 'The carpenters go over her seams.') + ' Hull ' + Math.round(LOG.hull) + '%.');
       openHarbour(e);
     },
     can < 1
@@ -246,7 +249,7 @@ SHOP_SECTIONS.push(function (e, box, redo) {
         LOG.refit[F.id] = l + 1;
         saveLog();
         ping(700);
-        say('The shipwright', F.name + (l ? ' (better still)' : '') + '. She will feel it.');
+        say('The shipwright', F.name + (l ? ' (better still)' : '') + '. ' + again('refit', 'She will feel it.'));
         redo();
       };
       row.append(b);

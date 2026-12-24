@@ -63,6 +63,12 @@ function lineFrom(sec, vars, key) {
   let i = key === undefined ? lineBag(sec, L.length) : Math.floor(Math.abs(key)) % L.length; // (not |0: a big key turned negative and the line came back undefined)
   return L[i].replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
 }
+// something that happens often: the first times it is said in full (it also tells you what to do), after that in other words ([again.<key>] in lines.txt)
+saveDefaults({ told: {} });
+function again(key, full, vars) {
+  const n = (LOG.told[key] = (LOG.told[key] | 0) + 1);
+  return (n > 2 && lineFrom('again.' + key, vars)) || full;
+}
 function linesVars(e) {
   const o = e ? e.o : {},
     other = ISL.filter(q => q !== e && q.o.land !== false).sort(
