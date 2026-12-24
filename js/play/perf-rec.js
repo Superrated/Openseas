@@ -221,7 +221,8 @@ function precReport(R) {
       ' | quality ' + ((typeof SET !== 'undefined' && SET.quality) || '?') +
       ' | sharpness ' + (typeof DYN !== 'undefined' ? DYN.pr : '?') + ' (lowest in this run ' + Math.min(...fr.map(f => f.pr || 9)) + ', most ' + Math.max(...fr.map(f => f.pr || 0)) + ')' +
       ' | cap ' + (typeof FCAP !== 'undefined' && FCAP.on ? (FCAP.hi ? '60 (active)' : '60 (screen too slow to need it)') : 'off') +
-      ' | cores ' + (navigator.hardwareConcurrency || '?') + (navigator.deviceMemory ? ' | mem ' + navigator.deviceMemory + 'GB' : '')
+      PRF_BAT.t +
+    ' | cores ' + (navigator.hardwareConcurrency || '?') + (navigator.deviceMemory ? ' | mem ' + navigator.deviceMemory + 'GB' : '')
   );
   L.push(
     'sound: ' +
@@ -515,3 +516,12 @@ if (typeof DEV !== 'undefined')
       }]
     ]
   ]);
+
+// the battery: under a tenth, or with power saving on, the phone holds its chips back and the numbers say little about the game
+const PRF_BAT = { t: '' };
+if (navigator.getBattery)
+  navigator.getBattery().then(b => {
+    const f = () => (PRF_BAT.t = ' | battery ' + Math.round(b.level * 100) + '%' + (b.charging ? ' charging' : '') + (b.level < 0.15 && !b.charging ? ' (LOW: THE PHONE HOLDS ITSELF BACK)' : ''));
+    f();
+    for (const k of ['levelchange', 'chargingchange']) b.addEventListener(k, f);
+  }, () => {});

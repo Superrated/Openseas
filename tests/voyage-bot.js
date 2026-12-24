@@ -80,7 +80,7 @@ function harbour() {
   V.hb[e.o.name] = (V.hb[e.o.name] || 0) + 1;
   vlog('DOCK', e.o.name + ' coins ' + LOG.coins + ' hull ' + Math.round(LOG.hull) + ' :: ' + [...document.querySelectorAll('#pnlB .hb b')].map(b => b.textContent).join(', '));
   const re = r => { const b = btns('#pnlB .hb', r)[0]; if (b) b.click(); return !!b; };
-  if ($('pnlB').querySelector('.hmOn')) { $('pnlB').querySelector('.hmOn').click(); openHarbour(e); }
+  for (let k = 0, b; k < 30 && (b = $('pnlB').querySelector('.hmOn')); k++) b.click(); // (through everything he has to say)
   if (LOG.hull < S.fix) re(/^.{0,3}Repair/);
   if (first) { re(/Search the island/); re(/Talk to the locals/); }
   re(/^.{0,3}Hand over/);

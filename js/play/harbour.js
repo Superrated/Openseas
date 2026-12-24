@@ -46,6 +46,7 @@ function hbAddRows(order, rows) {
 function openHarbour(e) {
   if (!e) return;
   if (typeof MENU !== 'undefined' && MENU.paused) return;
+  hbtOpen(e); // (what is said from here on goes on the pile: play/harbour-talk.js)
   for (const f of HB_ARRIVE)
     try {
       f(e);
@@ -115,6 +116,7 @@ function openHarbour(e) {
     } catch (err) {
       console.error(err);
     }
+  hbtCards(e, box);
   $('pnl').style.display = 'flex';
 }
 // a "new" or "ready" badge on a row
@@ -286,6 +288,7 @@ setInterval(() => {
 }, 2000);
 // ---------- what is said while a card is open shows in the card (the story line is hidden behind it) ----------
 function pnlMsg(who, text) {
+  if (hbtSay(who, text)) return;
   let m = $('pnlM');
   if (!m) {
     m = document.createElement('div');
@@ -300,7 +303,7 @@ function pnlMsg(who, text) {
   pnlMsg.t = setTimeout(() => m.classList.remove('on'), 14000);
 }
 {
-  const open = () => $('pnl').style.display === 'flex';
+  const open = () => $('pnl').style.display === 'flex' || HBT.opening;
   const _say = say,
     _now = sayNow;
   say = function (who, text) {

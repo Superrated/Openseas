@@ -8595,7 +8595,8 @@ const LAB = (() => {
       return level(x, z, relief(x, z, a, clamp(Math.hypot(x, z) / rA(a), 0, 1), bareY(x, z))) + tierSum(x, z);
     };
     let Z_TOWN = null;
-    const MOLES = [],
+    const HULKS = [],
+      MOLES = [],
       ZROOF = [];
     const edgeM = new Map(), // (asked for the same bearings over and over by the walls)
       edgeY = a => {
@@ -10722,21 +10723,31 @@ const LAB = (() => {
           nz = Math.sin(sa) * (rA(sa) + 3.2);
         if (k % 2 === 0) netRack(G, nx, 1.3, nz, sa + Math.PI / 2, P, zr);
       }
-      // two ships riding at anchor in the harbour
-      for (const sd of [-0.3, 0.35, -0.6, 0.65, -0.15, 0.15]
-        .filter(q => stZ(thc + q) < 0.01 && stZ(thc + q + 0.2) < 0.01 && stZ(thc + q - 0.2) < 0.01)
-        .slice(0, 2)) {
-        const a = thc + sd,
-          r = rA(a) + 16 + zr() * 6,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r,
-          sh = (() => {
-            const r = buildHero('Stranded galleon', P, a + 1.3, zr).HG;
-            return r;
-          })();
-        sh.position.set(x, -1.6, z);
-        sh.scale.setScalar(1.15);
-        root.add(sh);
+      // two ships riding at anchor: in the harbour if they fit, else just outside. Never through a breakwater (one of them lay
+      // right across the north one), nor through each other, the merchant ship or the jetty
+      {
+        const jet = JET ? [...Array(12)].map((_, i) => [Math.cos(JET.ja) * (JET.r0j + (JET.jl * i) / 11), Math.sin(JET.ja) * (JET.r0j + (JET.jl * i) / 11)]) : [],
+          gap = (x, z) => Math.min(...[...MOLES, jet].flatMap(ml => ml.map(q => Math.hypot(q[0] - x, q[1] - z)))),
+          sa0 = thc + 0.42,
+          ships = [[Math.cos(sa0) * (rA(sa0) + 9.5), Math.sin(sa0) * (rA(sa0) + 9.5)]],
+          at = [];
+        for (const off of [17, 21, 25, 30, 36, 42, 48])
+          for (const sd of [-0.3, 0.35, -0.6, 0.65, -0.15, 0.15, -0.8, 0.85, -1.0, 1.05]) {
+            const a = thc + sd, r = rA(a) + off, x = Math.cos(a) * r, z = Math.sin(a) * r;
+            if (at.length > 1 || gap(x, z) < 13 || ships.some(q => Math.hypot(q[0] - x, q[1] - z) < 20)) continue;
+            // (room all round, and the way in left free)
+            if ([0, 1, 2, 3, 4, 5, 6, 7].some(k => { const X = x + Math.cos(k * 0.785) * 11, Z = z + Math.sin(k * 0.785) * 11; return Math.hypot(X, Z) < rA(Math.atan2(Z, X)) + 1.5; })) continue;
+            if (Math.abs(wrapA(a - thc)) < 0.12) continue;
+            ships.push([x, z]);
+            at.push([x, z, a]);
+          }
+        for (const [x, z, a] of at) {
+          const sh = buildHero('Stranded galleon', P, a + 1.3, zr).HG;
+          sh.position.set(x, -1.6, z);
+          sh.scale.setScalar(1.15);
+          root.add(sh);
+          HULKS.push([x, z]);
+        }
       }
       yield 0;
       // ---- bunting: strings of flags across the lanes and up the grand stair ----
@@ -13140,6 +13151,7 @@ const LAB = (() => {
         return Z_TOWN.SQY;
       if (r <= ra * 0.985) return topY(x, z);
       for (const q of STK) if (Math.hypot(x - q[0], z - q[1]) < q[2]) return q[3];
+      for (const q of HULKS) if (Math.hypot(x - q[0], z - q[1]) < 4.5) return 1.7; // (the ships at anchor: you don't sail through them)
       for (const ml of MOLES)
         for (let i = 0; i < ml.length - 1; i++) {
           const p = ml[i],

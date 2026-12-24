@@ -92,6 +92,36 @@ function dynRes(raw) {
     dynSet(DYN.max);
     return;
   }
+  // On a phone every step down is a test: if the missed frames don't get clearly fewer, it was not the picture that was too heavy
+  // (the phone was hot, or on its last percent of battery), and the sharpness comes back and stays. On the A56 it used to slide
+  // down to 1 and stay there for good, with just as many frames missed as before.
+  if (MOBILE) {
+    const T = DYN.try;
+    if (T) {
+      // (the first window after a change has the hitch of the change itself in it)
+      if (++T.n > 1) T.sum += missK;
+      if (T.n < 5) return;
+      DYN.try = null;
+      if (T.sum / (T.n - 1) > T.was * 0.6) {
+        DYN.floor = T.from;
+        dynSet(T.from);
+      }
+      return;
+    }
+    DYN.ring = (DYN.ring || []).concat(missK).slice(-4);
+    const av = DYN.ring.reduce((a, b) => a + b, 0) / DYN.ring.length;
+    if (DYN.ring.length === 4 && av > 0.09 && pr > Math.max(1, DYN.floor || 0)) {
+      DYN.try = { from: pr, was: av, n: 0, sum: 0 };
+      DYN.ring = [];
+      dynSet(Math.max(1, pr - 0.25));
+    } else if (DYN.ring.length === 4 && av < 0.04 && pr < DYN.max && (DYN.ups || 0) < 3 && (DYN.up = (DYN.up || 0) + 1) >= 10) {
+      DYN.up = 0;
+      DYN.ups = (DYN.ups || 0) + 1;
+      DYN.ring = [];
+      dynSet(Math.min(DYN.max, pr + 0.25));
+    }
+    return;
+  }
   const lo = 1;
   // every change of resolution rebuilds the screen's buffers (a hitch, and a visible jump in sharpness), so it
   // changes seldom: down when clearly slow (frames start being missed), up only after half a minute of clearly fast, and

@@ -93,6 +93,7 @@ function castOff() {
     p.classList.remove('cardOut');
   }, 260);
   HBR.e = null;
+  HBT.on = false;
   if (B.anchor) toggleAnchor();
   // head for open water: of sixteen directions, the one where the sea is deepest a little way off (not just 'away from the middle': in a harbour that can be a quay)
   // (and with nothing tall where the camera will hang, behind her: it could end up inside the lighthouse)

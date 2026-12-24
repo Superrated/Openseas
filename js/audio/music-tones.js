@@ -20,9 +20,12 @@ const PADK = {
   strings: { bw: 24, a: (n, f) => (1 / Math.pow(n, 0.95)) / (1 + Math.pow(f / 1900, 2.2)) * (0.6 + 0.7 * toneHump(f, 460, 150) + 0.5 * toneHump(f, 1100, 260)) },
   air: { bw: 170, a: (n, f) => (n > 8 ? 0 : 1 / Math.pow(n, 0.75)) / (1 + Math.pow(f / 2600, 2)) }
 };
+// (the same four work tables every time: sixteen pads used to leave thirty megabytes for the clean-up, and that is a hitch)
+const PADW = [];
+const padBuf = (k, n) => (PADW[k] ? PADW[k].fill(0) : (PADW[k] = new Float32Array(n)));
 // one pad at one height, in slices
 function* padMake(kind, z) {
-  const K = PADK[kind], N = PADN, f0 = mtof(PADZ[z]), re = new Float32Array(N), im = new Float32Array(N), hz = PADSR / N;
+  const K = PADK[kind], N = PADN, f0 = mtof(PADZ[z]), re = padBuf(0, N), im = padBuf(1, N), hz = PADSR / N;
   let R = 1234 + z * 77 + kind.length * 991;
   const rnd = () => ((R = (R * 16807) % 2147483647) / 2147483647);
   for (let n = 1; n * f0 < PADSR * 0.42 && n < 60; n++) {
@@ -48,7 +51,7 @@ function* padMake(kind, z) {
     if ((i & 16383) === 0) yield;
   }
   let ops = 0;
-  const co = new Float32Array(N / 2), si = new Float32Array(N / 2);
+  const co = padBuf(2, N / 2), si = padBuf(3, N / 2);
   for (let k = 0; k < N / 2; k++) { co[k] = Math.cos((6.283185307 * k) / N); si[k] = Math.sin((6.283185307 * k) / N); if ((k & 16383) === 0) yield; }
   for (let L = 2; L <= N; L <<= 1) {
     const h = L >> 1, st = N / L;
@@ -166,7 +169,10 @@ function tonesWork(ms) {
   while (performance.now() - t0 < ms) {
     if (!TONE.job) {
       const q = TONE.queue.shift();
-      if (!q) return false;
+      if (!q) {
+        PADW.length = 0;
+        return false;
+      }
       TONE.job = q.f();
     }
     if (TONE.job.next().done) TONE.job = null;

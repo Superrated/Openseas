@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.212**.
+Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.213**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -124,6 +124,12 @@ The words "in your own hand" are kept until the Ember Sea on purpose. Don't brin
 - **v2.195:** new dolphins and whales (`life/sea-beasts.js`: `dolphinMake`, `whaleMake`, `beastSwim`); no more pillars of light
   on the mark, race gates and buoy runs (buoys with flags that stand taller from afar, plus the pin on the screen).
 - **Performance:** see below.
+
+## v2.213 in short
+- **Talking in harbour** (`play/harbour-talk.js`): portrait, name, words that type themselves out; one thing at a time, then the menu. Anything that
+  makes a `.hmSay` in `HB_AFTER`, or calls `say()` while the harbour card is being built, lands on the pile by itself.
+- **Medium's sharpness rule** (`dynRes`): each step down is tested for 12 seconds and undone if it doesn't help. A56 at 1% battery: 57.6 fps at sharpness 1.
+- Zoutmond's anchored ships keep clear of the breakwaters and the jetty, and are solid. Perf reports show the battery.
 
 ## v2.212 in short
 - **Speed switches** (`uFine`), lighter meshes: islanders 500 → 218 facets, crates 512 → 146, sailors 648 → 226, trees and walls about a third off
