@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.216**.
+Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.217**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -68,6 +68,12 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   `wonders.js`: change it in all three), deeper shade, warmer sun. *Water*: the 50 and 88 m waves are there in fair weather too, with dark hollows and light backs; near islands the sea is less flat (`calmAt`, 0.66). *Boat*: a sail sewn from cloths,
   a bow wave of torn water (`B.bowMat`) that lies on the sea, a bow that nods (`B.nod`). The captain sits higher, hauls the sheet with his free hand, leans, and waves (`heroWave`).
   *The bay* (`life/bay-life.js`): a fleet round every inhabited island, the sailing school, the mapmaker's balloon, strollers on the promenade. Also during the first course: it is scenery and keeps out of the way.
+- **v2.217, the loop under the sailing** (`js/play/good-run.js`; it says nothing, bar one hint):
+  good moves (gust, tack, singing sail, surf, carve, close shave, leap off a crest, a line of glass floats) fill a gold ring round the compass. Each next one within 16 s is a note higher and worth more (the ×n on the compass); the chain pays up to 12 coins. A full ring brings up the gold sail button (key G): `grunGo`, a leap and 4.6 s of flying.
+  Off in lessons, guardians, the ending, harbours. Gusts are now aimed at where you will be (`sailing.js`), so one can be steered for. The helm answers quicker (13 and 6, were 9 and 4.5).
+  The regatta: Admiral Vane sails upwind and on the reach like a good sailor (`regVaneSpeed`), chases when you lead, surges once on the last leg; until you have won, each defeat eases her (`REG_PACE`). Twelve robots: perfect trim wins at once by 50 to 240 m, hands off the sail takes about four tries.
+  The dream of Pip could stall for good without oars, with land in the way (an old fault): after a while the humming now moves to open water ahead (`dreamTick`).
+  Not touched: the first guardians, a hull at 0%, coins left at the end.
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the
@@ -211,7 +217,7 @@ Keep in mind: never ask the page for sizes (`getBoundingClientRect`, `getCompute
 HUD only when a value really changes.
 
 ## Open points
-- **Balance, for Wim to decide:** the regatta (19 of 20 bots won at once), the first guardians (easy), a hull at 0% (only slows you), coins left at the end.
+- **Balance, for Wim to decide:** the first guardians (easy), a hull at 0% (only slows you), coins left at the end.
 - **The new score** has been measured, not heard: does it feel warm, is the percussion light enough?
 - [ ] v2.201: does the new water stay smooth on the A56 (Record 2 min)? Does a real first-time player find the way round the course?
 - [ ] Is the gold trim line easy to hold with a thumb?

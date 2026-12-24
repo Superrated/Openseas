@@ -628,6 +628,23 @@ function dreamTick(dt) {
   // (no oars? Then the dream takes you there itself. Without them she used to circle a memory for minutes)
   if (d < 130 && d > 8 && (DRM.near = (DRM.near || 0) + dt) > 25) pushBoat(((P.x - B.x) / d) * 1.6 * dt, ((P.z - B.z) / d) * 1.6 * dt);
   else if (d >= 130) DRM.near = 0;
+  // cannot get to her for a long while (land in between, no oars out)? In a dream she comes to you: the humming moves to open water ahead
+  if (DRM.at !== DRM.i) {
+    DRM.at = DRM.i;
+    DRM.wait = 0;
+  }
+  if (DRM.i < 3 && !DRM.mem && d > 30 && (DRM.wait += dt) > 170) {
+    for (let t = 0; t < 14; t++) {
+      const a = B.h + (t % 2 ? 1 : -1) * t * 0.22,
+        at = r => [B.x - Math.sin(a) * r, B.z - Math.cos(a) * r];
+      if (![12, 24, 36, 48, 60, 74].every(r => groundH(...at(r)) < -3)) continue;
+      [P.x, P.z] = at(60);
+      DRM.best = 1e9;
+      DRM.near = 26; // (and the dream carries you the last stretch)
+      break;
+    }
+    DRM.wait = 90;
+  }
   // lose your way: the humming fades and the fog closes in
   DRM.best = Math.min(DRM.best, d);
   const lost = (off > 1.8 && (B.speed || 0) > 0.5) || d > DRM.best + 120;

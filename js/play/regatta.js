@@ -123,9 +123,10 @@ function regVaneSpeed(V, h) {
       drive <= 1.02 ? drive : ar > 2.0 ? Math.min(drive, 1.7) : Math.max(0.55, 1.02 - 0.5 * (drive - 1.02));
   // a sharp crew: always trimmed, in the groove; her cutter is a touch quicker off the wind
   // (your boat earns the same with good trim, the groove and pointing well)
-  const sharp = ar < NG + 0.4 ? 1.22 : ar > 2.2 ? 1.12 : 1.1;
+  const sharp = ar < NG + 0.4 ? 1.5 : ar > 2.2 ? 1.1 : 1.32;
   return S.speed * eff * polar(ar, NG) * sharp * (V.over > 0 ? 0.78 : 1);
 }
+const REG_PACE = 1.3; // how sharp the Admiral sails (1 = as she did when 19 of 20 robots beat her at the first try). Until you have won, every defeat takes a little off: she is the gate to the second sea
 function regVaneTick(dt) {
   const V = REG.v,
     S = D.sail,
@@ -183,7 +184,10 @@ function regVaneTick(dt) {
   V.reef = sq > 0.3 ? V.sqT > 7 : sq < 0.1 ? false : V.reef;
   V.reefK += ((V.reef ? 1 : 0) - V.reefK) * Math.min(1, dt * 2);
   V.over = WIND.ws * (1 - 0.42 * V.reefK) > 1.05 ? 1 : 0;
-  const tgt = REG.st === 'count' ? 1.2 : regVaneSpeed(V, V.h);
+  // she races you, not the clock: ahead of her, she finds more; far behind her, she looks round once too often
+  const ld = REG.st === 'race' && leg ? regRemain(V.x, V.z, V.i) - regRemain(B.x, B.z, REG.i) : 0,
+    tgt = REG.st === 'count' ? 1.2 : regVaneSpeed(V, V.h) * (LOG.vane.won ? REG_PACE : Math.max(0.9, REG_PACE - 0.11 * (LOG.vane.races || 0))) * (1 + (ld > 0 ? Math.min(0.62, ld / 200) * (LOG.vane.won ? 1 : Math.max(0.25, 1 - 0.25 * (LOG.vane.races || 0))) : Math.max(-0.17, ld / 420)) + (V.surge > 0 ? 0.25 : 0));
+  if (V.surge > 0 && (V.surge -= dt) > 0 && Math.random() < dt * 6) splash(V.x - Math.sin(V.h) * 3.4, V.z - Math.cos(V.h) * 3.4, 0.25);
   V.v += (tgt - V.v) * Math.min(1, dt * (tgt > V.v ? 0.6 : 0.9));
   V.x -= Math.sin(V.h) * V.v * dt;
   V.z -= Math.cos(V.h) * V.v * dt;
@@ -399,6 +403,13 @@ function regTick(dt) {
             ? 'you lead by <b>' + -gap + ' m</b>'
             : 'level!')
     );
+    // half way down the last leg, behind you: she throws everything at it, once
+    if (REG.i === 2 && gap < -12 && !REG.said.surge && mine < L3 * 0.62 && REG.v) {
+      REG.said.surge = 1;
+      REG.v.surge = 6;
+      whoosh(0.3, true);
+      regCrew('“Everything she has! NOW!” The Admiral’s sail cracks full. She is coming.');
+    }
     // a word from her crew when you pass her
     if (gap < -3 && !REG.said['pass' + REG.i]) {
       REG.said['pass' + REG.i] = 1;

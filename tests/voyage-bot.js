@@ -192,6 +192,8 @@ function think(dt) {
   TG = goal();
   WAY.t -= dt;
   if (TG && WAY.t < 0) { WAY.t = 2.5; const e = ISL.some(e => e.o.land !== false && dTo(e.o) < e.o.r + 480); WAY.p = e ? wayTo(TG) : null; } else if (!TG) WAY.p = null;
+  // a full ring: let her run, most of the time, when there is room for it
+  if (typeof GRUN !== 'undefined' && GRUN.m >= 1 && !GRUN.run && TG && dTo(TG) > 120 && Math.random() < dt * .4) { if (grunGo()) V.n.run = (V.n.run || 0) + 1; }
   // no wind: take the oars, as anybody would
   if (GD.on !== 'sleep' && !REG.on && typeof ROW !== 'undefined') { V.nw = B.speed < 1.2 && !B.anchor && TG ? (V.nw || 0) + dt : 0; if (!ROW.on && V.nw > 10) { rowToggle(true); V.n.oars = (V.n.oars || 0) + 1; V.nw = 0; V.rt = 0; } if (ROW.on) { V.rowT = (V.rowT || 0) + dt; V.rt = (V.rt || 0) + dt; if (V.rt > 25) rowToggle(false); } }
   if (V.anch !== !!B.anchor && (V.anch || B.anchor)) toggleAnchor();

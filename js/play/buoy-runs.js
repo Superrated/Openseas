@@ -30,6 +30,11 @@ function runUpdate(dt) {
                 : ' · best ' + fmtT(old)
               : ' · first time set')
         );
+        // a first time and a real new best are worth a coin or two, and a good move in your run (play/good-run.js)
+        if (!old || RUN.t < old - 0.5) {
+          if (!CRS.on) coins(old ? 6 : 3);
+          grunMove('buoy', 1.5);
+        }
         if (!old || RUN.t < old) {
           BEST[key] = +RUN.t.toFixed(1);
           try {

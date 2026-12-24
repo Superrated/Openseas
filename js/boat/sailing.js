@@ -41,6 +41,17 @@ function sailUpdate(dt, held) {
       g.r = 32 + Math.random() * 26;
       g.T = 22 + Math.random() * 10;
       g.life = 0;
+      // under way, they are aimed at where you will be, not at where you are (a fast boat had always just left): a dark patch
+      // comes down across your course, a little to one side or the other. Steer for it. In a blow they fall where they like
+      if (B.speed > 2.5 && !B.anchor && !held && WX.loc.ws < 0.95) {
+        const tm = 8 + Math.random() * 6,
+          off = (Math.random() - 0.5) * 95,
+          fx = -Math.sin(B.h),
+          fz = -Math.cos(B.h);
+        g.x = B.x + fx * B.speed * tm - fz * off - wx * 7.5 * tm;
+        g.z = B.z + fz * B.speed * tm + fx * off - wz * 7.5 * tm;
+        g.T = 19 + Math.random() * 6;
+      }
     }
   }
   let inG = 0;
@@ -61,7 +72,7 @@ function sailUpdate(dt, held) {
   const wasG = B.gB;
   B.gB += (inG - B.gB) * Math.min(1, dt * 1.6);
   if (inG > 0.5 && wasG < 0.15 && B.gB >= 0.15) thud(0.12);
-  B.lean += ((held ? 0 : inX()) - B.lean) * Math.min(1, dt * 9);
+  B.lean += ((held ? 0 : inX()) - B.lean) * Math.min(1, dt * 13);
   const NG = S.nogo,
     rel0 = wrapA(B.h - WIND.wf),
     wfE = WIND.wf - Math.sign(rel0 || 1) * 0.3 * B.gB * S.gustStr;
@@ -73,7 +84,7 @@ function sailUpdate(dt, held) {
     a0 = Math.abs(rel0);
   B.over += ((B.anchor || held ? 0 : Math.max(0, drive - 1.02)) - B.over) * Math.min(1, dt * 2);
   const roundUp = a0 > NG && a0 < 2.3 && B.knock <= 0 ? -Math.sign(rel0) * Math.min(1.1, B.over * 1.6) : 0;
-  B.hv += (-B.lean * S.turn * (B.knock > 0 ? 0.2 : 1) + roundUp - B.hv) * Math.min(1, dt * 4.5);
+  B.hv += (-B.lean * S.turn * (B.knock > 0 ? 0.2 : 1) + roundUp - B.hv) * Math.min(1, dt * 6);
   B.h += B.hv * dt;
   B.knockCd -= dt;
   if (B.knock > 0) {
@@ -224,7 +235,7 @@ function sailUpdate(dt, held) {
   // the sail pulls her toward the speed it can give; the slope of the sea adds gravity: she labours up the face of a swell and runs away down the back
   B.speed +=
     (sp * hungerFactor() * (typeof shipSpeedK === 'function' ? shipSpeedK() : 1) - B.speed) *
-    Math.min(1, dt * (sp > B.speed ? 0.8 : B.anchor ? 1.4 : B.pitch < -0.03 ? 0.16 : 0.55));
+    Math.min(1, dt * (sp > B.speed ? 1.05 : B.anchor ? 1.4 : B.pitch < -0.03 ? 0.16 : 0.55));
   if (!B.anchor && !held) B.speed = Math.max(0, B.speed - 9.81 * B.pitch * 0.85 * dt + 0.9 * B.surf * dt);
   // a surf ride: stay on the face of the wave and it keeps paying; the longest ride is kept in the log
   if (B.surf > 0.45) {
