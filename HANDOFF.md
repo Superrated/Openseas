@@ -7,8 +7,18 @@ Update this file when something here stops being true. *(Contains story spoilers
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **Next up:** play it, and judge the points under *Open points*. A bot sailed the whole story twenty times (v2.212); what came out is in the
-  Claude document *Open Seas: 20 playthroughs* and, in short, below.
+- **Next up: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
+  That is the yardstick; leave it as it is. The recipe is just below.
+
+## The recipe for the other seas
+One sea at a time, in story order: Witch Waters, Drowned Spires, Murk, Ember Sea, Frozen Reach, Sleeping Sea. Show the player pictures after each one and ask for a number.
+What already holds everywhere: camera, wake, bow wave, reflection, cloud shadows, long waves, sail, captain, one slip of text, a small fleet round inhabited islands (`bay-life.js`).
+1. **Look first.** Photograph six ordinary moments (arrival, open water, main harbour, dusk, night, its guardian), full size, without buttons. List what is ugly before changing anything.
+2. **Light.** Each sea its own few colours and one strong light, with a warm and a cool side. `fresh-look.js` has the Kingdoms' day (weighed by `king`); the others still run on `SEA_TINT` in `wind.js`.
+3. **One picture to remember** per sea, at its main harbour, as Zoutmond is for the Kingdoms: a silhouette you know at once, fronts with real detail (`zHouse`, the embankment), its own reflection (`uTwn` only knows Zoutmond's colours).
+4. **Its own life.** Two or three small things that belong there and nowhere else, and that ask nothing (`little-things.js`, `bay-life.js`).
+5. **Keep it level.** Compare cost with the version before (`tests/water-cost.js`, `near.js`), one full bot voyage, `intro.js`, then push and update the artifact.
+Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WAVE_TEX`; look at every picture before sending it (a passing sail once filled the screen: `bayAside`); changed an island, rebake (`tools/far-bake/bake.sh`).
 
 ## Read these first
 | file | for |
