@@ -125,6 +125,7 @@ Object.assign(SU, {
   uKr: { value: new THREE.Vector4() }, // when it is the kraken: its size (0: it is not), which way an arm reaches and how far, how wide its eyes are open
   uFine: { value: 1 }, // the fine work close by: the bottom near a shore, foam in flakes, torn surf (0 on Low, and while DEV measures without it)
   uRfl: { value: new THREE.Vector4() }, // the boat's reflection: how far the sail stands out to the side as you see it, -, -, strength
+  uTwn: { value: new THREE.Vector4(0, 0, 1, 0) }, // a town that mirrors its house fronts: x, z of the front, half its width, how strongly
   uRfC: { value: new THREE.Color(0.9, 0.84, 0.7) }, // the sail's colour in this light
   uMir: { value: 0 } // the Sleeping Sea at night: how much of the sky lies in it
 });
@@ -144,7 +145,7 @@ const seaMat = new THREE.ShaderMaterial({
       vRef=0.0; vec2 cu=p0-uCamP.xz; float cl=length(cu); cu/=max(cl,1.0); float up=uCamP.y/max(cl,8.0);
       for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.w>0.0){ vec2 q=I.xy-p0; float t=dot(q,cu), la=abs(q.x*cu.y-q.y*cu.x)/(I.z*0.86); if(t>0.0&&la<1.0){ float s=max(0.0,t-I.z*0.86*sqrt(1.0-la*la)); vRef=max(vRef,smoothstep(1.0,0.2,s*up/(I.w*(1.0-la*la*0.8)))*smoothstep(1.0,0.45,la)); } } } }`,
   fragmentShader: `${GLW} uniform float uPoly; uniform float uAmp; uniform float uStorm; uniform float uWs; uniform float uLines; uniform float uFogD; uniform float uStyle; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform vec3 uP4; uniform vec3 uFogC; uniform vec2 uWd; uniform vec3 uSun; uniform float uSunA;
-    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
+    uniform vec4 uGu[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; uniform vec4 uTwn; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
     void main(){ vec2 p=vW.xz; float d=length(p-uCamP.xz);
       // the shape of the water here: the long swells handed on from the corners, the flat facet itself, and the wind's chop from a
       // texture (two looks, small and large: far cheaper than sums of sines, and it never flickers far away)
@@ -188,10 +189,15 @@ const seaMat = new THREE.ShaderMaterial({
       // depth: turquoise over the sand near the islands, a deeper blue far out
       c*=mix(1.0,0.84,smoothstep(1.8,4.0,vSl.x));
       c=mix(c,mix(uP3,uShal,0.6),sl*0.58);
-      // clear water: you look down on the bottom. Sand, dark beds of weed, stones; it slides as you pass, because it lies deeper than the surface
-      if(uFine>0.5&&sl>0.10&&d<170.0&&uStorm<0.9){ vec2 bp=p+vd.xz/max(-vd.y,0.22)*(1.0-sl)*4.5+n.xz*1.6+rs*2.0; vec3 B1=texture2D(uFm,bp*0.028+0.13).rgb, B2=texture2D(uFm,bp*0.105).rgb; float we=B1.b+0.42*(B2.b-0.5), st=B2.r+0.9*(B1.b-0.62);
-        vec3 bo=mix(uP3,uShal,0.55)*vec3(1.17,1.08,0.90)*(0.95+0.13*B2.b); bo=mix(bo,mix(uP1,uP2,0.45)*vec3(0.66,0.98,0.80),smoothstep(0.55,0.60,we)*(0.80+0.10*B2.b)); bo=mix(bo,uP1*vec3(0.92,0.86,0.86),smoothstep(0.58,0.61,st)*0.75); bo*=1.0+0.16*smoothstep(0.61,0.70,st);
-        c=mix(c,bo,smoothstep(0.10,0.70,sl)*(1.0-0.85*min(1.0,fres*2.0))*(1.0-smoothstep(80.0,170.0,d))*(1.0-uStorm)*0.74*(1.0-0.55*uGlow)); }
+      // clear water: you look down on the bottom, and it slides as you pass, because it lies deeper than the surface. Pale gold sand with the ripples
+      // the tide left in it, meadows of weed with frayed edges, broad patches of sunlight drifting over it. The deeper it lies, the more the water colours it
+      if(uFine>0.5&&sl>0.04&&d<190.0&&uStorm<0.9){ float dp=1.0-sl; vec2 bp=p+vd.xz/max(-vd.y,0.22)*dp*5.0+n.xz*(0.8+3.0*dp)+rs*(1.2+3.0*dp); vec3 B1=texture2D(uFm,bp*0.017+0.13).rgb, B2=texture2D(uFm,bp*0.075).rgb; float rp=texture2D(uWv,bp*0.040).b, sp=T2.b;
+        float lum=dot(uP4,vec3(0.3,0.59,0.11)); vec3 sand=mix(uP4,vec3(lum),0.35)*vec3(0.95,0.80,0.52)*(0.80+0.30*smoothstep(0.25,0.75,rp)+0.12*(B2.b-0.5)); float we=B1.b+0.30*(B2.b-0.5)+0.10*(rp-0.5), we1=fwidth(we)+0.004, wd=smoothstep(0.560-we1,0.560+we1,we);
+        vec3 weed=mix(uP1*vec3(0.55,1.05,0.80),uShal*vec3(0.55,0.62,0.45)*(0.3+0.7*lum),0.45)*(0.85+0.35*B2.b+0.25*smoothstep(0.55,0.75,rp)); vec3 bo=mix(sand,weed,wd); bo*=1.0-0.22*(smoothstep(0.528-we1,0.528+we1,we)-wd);   // (a soft shadow round the meadows: they stand up from the sand)
+        bo*=1.0+0.15*smoothstep(0.60,0.625,sp+0.05*(B2.b-0.5))*uSunA; bo=mix(bo,bo*vec3(1.16,1.14,1.05),smoothstep(0.615,0.64,B2.b)*(1.0-wd)*0.6); vec3 wc=mix(uShal*(0.25+0.95*lum),uP3,0.18); bo=mix(bo,wc,smoothstep(-0.12,0.46,dp)*0.90);
+        c=mix(c,bo,smoothstep(0.04,0.45,sl)*(1.0-0.80*min(1.0,fres*2.0))*(1.0-smoothstep(90.0,190.0,d))*(1.0-uStorm)*(0.80-0.16*smoothstep(0.5,0.8,t))*(1.0-0.55*uGlow)); }
+      // and on top of it the skin of the water: short crisp strokes of sky and of shade where the ripples tilt
+      if(sl>0.04&&d<220.0){ float r1=T1.b+0.35*(T2.b-0.5), rf=fwidth(r1)+0.006, rk2=smoothstep(0.04,0.35,sl)*(1.0-smoothstep(120.0,220.0,d))*(1.0-uStorm); c=mix(c,mix(uP3,uP4,0.45),smoothstep(0.700-rf,0.700+rf,r1)*0.30*rk2); c=mix(c,c*vec3(0.72,0.86,0.90),(1.0-smoothstep(0.270-rf,0.270+rf,r1))*0.45*rk2); }
       // surf: rings of foam rolling in toward every shore
       if(sl>0.55&&sl<0.99){ float rb=fract(sl*5.0-uT*0.3+0.2*sin(p.x*0.07+p.y*0.05)); float brk=smoothstep(-0.2,0.4,sin(p.x*0.21+sin(p.y*0.17)*2.0)*sin(p.y*0.19+uT*0.2)); vec3 S1=texture2D(uFm,vP0*0.34+0.5).rgb; float sb=(1.0-smoothstep(0.0,0.24,abs(rb-0.5)))*(0.55+0.45*brk), se=fwidth(S1.r)+0.02, st=0.88-0.66*sb+0.9*(S1.b-0.45); c=mix(c,uP4,smoothstep(st-se,st+se,S1.r)*smoothstep(0.03,0.2,sb)*smoothstep(0.55,0.8,sl)*smoothstep(0.995,0.95,sl)*brk*0.8*(1.0-0.6*smoothstep(90.0,260.0,d))); }
       // cloud shadows drifting across the water with the wind
@@ -207,8 +213,9 @@ const seaMat = new THREE.ShaderMaterial({
         float cap=T2.b+0.6*(T1.b-0.5)+0.75*tear, ct=mix(1.20,0.95,smoothstep(0.35,1.15,uWs)); foam=max(foam,smoothstep(ct-0.012,ct+0.012+0.0006*d,cap)*(1.0-sl)*farF);
         lace=max((1.0-smoothstep(ft+0.10-fe,ft+0.10+fe*2.0,jj-0.30*tear))*smoothstep(-0.2,0.5,h),smoothstep(ct-0.13,ct-0.10,cap)*smoothstep(0.52,0.62,T1.a))*(1.0-sl)*0.32*farF; }
       // close by, foam comes apart into flakes with clean edges (it used to be a flat grey blob when it came under the lens)
-      if(uFine>0.5&&d<80.0&&max(foam,lace)>0.02){ float nk=1.0-smoothstep(26.0,80.0,d); vec3 F1=texture2D(uFm,wa.yx*vec2(0.17,0.40)).rgb, F2=texture2D(uFm,wa.yx*vec2(0.36,0.84)+0.3).rgb; float e1=fwidth(F1.r)+0.012, e2=fwidth(F2.r)+0.012, g1=0.13+2.1*max(0.0,F1.b-0.34)+0.5*max(0.0,0.62-T1.b)*uStorm, g2=0.42+1.2*(F1.b-0.5);
-        foam*=mix(1.0,max(smoothstep(g1-e1,g1+e1,F1.r),0.7*smoothstep(g1+0.02-e2,g1+0.02+e2,F2.r)),nk); lace=mix(lace,smoothstep(0.03,0.12,lace)*0.05*smoothstep(g2-e2,g2+e2,F2.r),nk); }
+      if(uFine>0.5&&d<80.0&&max(foam,lace)>0.02){ float nk=1.0-smoothstep(26.0,80.0,d), w1=texture2D(uWv,wa.yx*vec2(0.085,0.21)).b, w2=texture2D(uWv,wa.yx*vec2(0.21,0.47)+0.3).b, gg=0.6*w1+0.4*w2, ge=fwidth(gg)+0.012;   // (torn strokes, the same hand as her wake)
+        foam*=mix(1.0,smoothstep(0.47-ge,0.47+ge,gg+0.10*uStorm),nk); lace=mix(lace,smoothstep(0.03,0.12,lace)*0.10*smoothstep(0.60-ge,0.60+ge,gg),nk); }
+      { float nq=mix(0.35,1.0,smoothstep(6.0,24.0,d)); foam*=nq; lace*=nq; }   // (right under the lens it keeps quiet)
       c=mix(c,mix(uP4,uP3,0.22*step(T1.b,0.52)),max(foam,lace)*(1.0-0.6*uSeaK.z));
       // in a storm the wind tears the foam into long streaks
       // a fresh breeze lays long foam streaks down the wind too, not only a storm
@@ -235,9 +242,13 @@ const seaMat = new THREE.ShaderMaterial({
         if(d<140.0){ vec2 jc=vP0*0.06; vec2 ji=floor(jc); float hj=fract(sin(dot(ji,vec2(12.7,47.1)))*43758.5); if(hj>0.82){ vec2 jp=ji+0.5+0.3*vec2(sin(uT*0.2+hj*9.0),cos(uT*0.17+hj*7.0)); float jl=length(jc-jp); vec2 je=jc-jp; float jr=0.062+0.012*sin(uT*1.5+hj*20.0), jt=atan(je.y,je.x); c+=vec3(0.4,0.7,1.0)*(0.30*smoothstep(jr+0.012,jr-0.004,jl)+0.75*smoothstep(0.013,0.0,abs(jl-jr+0.003*sin(jt*12.0)))+0.6*smoothstep(0.012,0.0,abs(jl-0.026*abs(sin(jt*2.0)))))*(0.6+0.4*sin(uT*1.5+hj*20.0))*uGlow*0.7*(1.0-smoothstep(60.0,140.0,d)); } } }
       // currents: pale dashes sliding the way the water goes
       if(vFx.y>0.0&&d<400.0) for(int i=0;i<4;i++){ vec4 K=uCu[i]; if(K.z>0.0){ vec2 q=p-K.xy; float k=smoothstep(1.0,0.6,length(q)/K.z); if(k>0.0){ vec2 dd=uCuD[i]; float al=dot(q,dd), ac=dot(q,vec2(-dd.y,dd.x));
-        float ln=fract(al*0.045-uT*K.w*0.12+floor(ac*0.09)*0.37); float th=0.045*sqrt(max(0.0,sin(3.1416*clamp((ln-0.35)/0.6,0.0,1.0)))); float ax=abs(fract(ac*0.09)-0.5+0.17*sin(al*0.11+floor(ac*0.09)*2.1)+0.04*sin(al*0.37)), aw=fwidth(ac)*0.09+0.004; float st=(1.0-smoothstep(th-aw,th+aw,ax))*step(0.004,th); float da=smoothstep(14.0,42.0,d); c=mix(c,uP3,st*da*k*0.45*nr+st*da*k*0.08); } } }
+        float ln=fract(al*0.045-uT*K.w*0.12+floor(ac*0.09)*0.37); float th=0.017*sqrt(max(0.0,sin(3.1416*clamp((ln-0.35)/0.6,0.0,1.0)))); float ax=abs(fract(ac*0.09)-0.5+0.17*sin(al*0.11+floor(ac*0.09)*2.1)+0.04*sin(al*0.37)), aw=fwidth(ac)*0.09+0.004; float st=(1.0-smoothstep(th-aw,th+aw,ax))*step(0.004,th); float da=smoothstep(18.0,50.0,d); c=mix(c,uP3,st*da*k*0.45*nr+st*da*k*0.08); } } }
       // the islands stand in their own reflection: dark, broken up by the chop, gone in rough water
-      if(vRef>0.01){ float rr=smoothstep(0.34,0.56,vRef*0.95+1.1*(T1.b-0.5)+0.5*(T2.b-0.5)); c=mix(c,c*vec3(0.56,0.60,0.66),rr*0.8*(1.0-0.75*uStorm)*(1.0-max(foam,lace))*smoothstep(20.0,70.0,d)*smoothstep(560.0,240.0,d)); }
+      if(vRef>0.01){ float rr=smoothstep(0.34,0.56,vRef*0.95+1.1*(T1.b-0.5)+0.5*(T2.b-0.5))*(1.0-max(foam,lace)); c=mix(c,c*vec3(0.56,0.60,0.66),rr*0.8*(1.0-0.75*uStorm)*smoothstep(20.0,70.0,d)*smoothstep(560.0,240.0,d));
+        // (a town stands in it with all its colours: one stroke of paint for every house, pulled long and broken by the chop)
+        if(uTwn.w>0.01){ vec2 cu=normalize(p-uCamP.xz), q=uTwn.xy-p; float la=q.x*cu.y-q.y*cu.x, tk=smoothstep(uTwn.z,uTwn.z*0.72,abs(la)); if(tk>0.0&&dot(q,cu)>0.0){ float hc=la/4.2+(T1.r-0.5)*1.9+(T2.r-0.5)*1.3, id=floor(hc), hs=fract(sin(id*12.9898)*43758.5453), lum=dot(uP4,vec3(0.3,0.59,0.11));
+          vec3 hcl=hs<0.28?vec3(0.50,0.09,0.05):hs<0.50?vec3(0.92,0.86,0.76):hs<0.68?vec3(0.78,0.46,0.09):hs<0.82?vec3(0.15,0.32,0.55):vec3(0.66,0.22,0.13); float wv=texture2D(uWv,vec2(la*0.030,d*0.075-uT*0.030)).b;
+          c=mix(c,hcl*(0.18+0.80*lum),uTwn.w*tk*smoothstep(0.08,0.60,vRef)*smoothstep(0.40,0.52,wv)*(0.62-0.25*step(0.86,fract(hc)))*(1.0-max(foam,lace))*smoothstep(14.0,40.0,d)); } } }
       // something very big, a long way down
       if(uGia.w>0.01&&d<220.0){ vec2 q=p-uGia.xy-0.9*n.xz*6.0; float gs=sin(uGia.z), gc2=cos(uGia.z); q=vec2(q.x*gc2-q.y*gs,q.x*gs+q.y*gc2);
         if(uKr.x>0.0){ // the kraken: a head and a mantle, two eyes that open, eight arms that never keep still. One of them reaches for where it will strike
@@ -263,7 +274,7 @@ const seaMat = new THREE.ShaderMaterial({
         else if(uStyle<1.5){ c+=vec3(1.0,0.9,0.7)*(0.35*pow(max(sp,0.0),60.0)+0.9*pow(max(sp,0.0),900.0))*uSunA; }
         else { c=mix(c,uP4,step(0.992,sp+0.004*fz)*uSunA); } }
       // the boat's own shadow on the water: sail, mast, hull and him (boat/boat-build.js)
-      if(d<90.0&&abs(p.x-uBoat.x)+abs(p.y-uBoat.y)<70.0){ float bs=bigShadow(vW); c*=mix(vec3(0.62,0.7,0.79),vec3(1.0),1.0-(1.0-bs)*uSunK*(1.0-smoothstep(40.0,90.0,d))); }
+      if(d<90.0&&abs(p.x-uBoat.x)+abs(p.y-uBoat.y)<70.0){ float bs=bigShadow(vW+vec3(rs.x,0.0,rs.y)*2.4*smoothstep(1.5,6.0,length(p-uBoat.xy))); c*=mix(vec3(0.62,0.7,0.79),vec3(1.0),1.0-(1.0-bs)*uSunK*(1.0-smoothstep(40.0,90.0,d))); }
       // the boat stands in her own reflection: every height on her is mirrored towards your eye. Brown hull, pale sail, broken by the chop
       if(uRfl.w>0.01){ vec2 q=p-uBoat.xy, e=uCamP.xz-uBoat.xy; float D=length(e); e/=D; float al=dot(q,e); if(al>-1.0&&al<D-1.0){ float la=dot(q,vec2(e.y,-e.x))/(1.0-max(al,0.0)/D)+(T1.r-0.5)*(2.0+0.5*max(al,0.0))+(texture2D(uWv,p*0.11).r-0.5)*(0.6+0.35*max(al,0.0)), hb=uCamP.y*max(al-1.3,0.0)/(D-al);
         float k0=T1.b-0.5, hu=smoothstep(1.35,1.15,abs(la)*(1.0+0.12*hb))*smoothstep(1.75,1.45,hb+k0)*smoothstep(-0.9,0.4,al), y=(hb-1.6)/7.2, sw=mix(uRfl.x,0.0,y)*0.5, sl2=smoothstep(abs(uRfl.x)*0.5*(1.0-y)+0.35,abs(uRfl.x)*0.5*(1.0-y)+0.15,abs(la-sw))*smoothstep(0.0,0.05,y)*smoothstep(1.02,0.9,y+0.1*k0);

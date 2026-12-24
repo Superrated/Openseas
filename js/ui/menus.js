@@ -325,7 +325,7 @@ function menuControls() {
   menuShow(
     '<div class="card"><h3>How to play</h3>' +
       '<p><b>Sailing.</b> Steer with the left side of the screen, or A and D, or the left stick. Set the sail: up eases it, down pulls it in (W and S, or the stick). Put the marker on the gold line and hold it there: she starts to sing, and goes a good deal faster. You cannot sail straight into the wind: zig-zag.</p>' +
-      '<p><b>Look around.</b> Drag the right side of the screen or the mouse, or the right stick.</p>' +
+      '<p><b>Look around.</b> Drag the right side of the screen or the mouse, or the right stick. Pinch with two fingers (or turn the mouse wheel) to bring the camera closer or further away.</p>' +
       '<p><b>Keys.</b> Space anchor · R reef · F fish · G spyglass, Enter snap · M chart · L logbook · Esc menu.</p>' +
       '<p><b>Gamepad.</b> A dock · B anchor · X fish · Y spyglass, RT snap · LB chart · RB logbook · Start menu.</p>' +
       '<p><b>At sea.</b> Good sailing fills the seamanship bar: clean tacks, caught gusts, a sweet trim, surfing a wave. Streaks on the water are currents; glassy water is a calm; pale water and foam is a reef. Fog banks: trust the compass. When a fish bites, hold the rod button to reel and keep the marker in the green.</p>' +

@@ -53,7 +53,7 @@ const FRESH = { gold: 0 };
       scene.fog.color.lerp(gFog, 0.6 * g);
       SU.uP1.value.lerp(gSea1, 0.45 * g);
       SU.uP2.value.lerp(gSea2, 0.4 * g);
-      SU.uP3.value.lerp(gSea3, 0.5 * g);
+      SU.uP3.value.lerp(gSea3, 0.34 * g);
     }
     // a storm: a deep blue-green gloom, so the white crests and the lightning stand out (it was a flat pale grey)
     const st = Math.min(1, (L.storm || 0) * 1.2) * (1 - night) * (1 - Math.min(1, FL));
@@ -65,9 +65,11 @@ const FRESH = { gold: 0 };
       SU.uP2.value.lerp(sSea, 0.4 * st);
     }
     // the weather walls round the closed seas take the colour of the air, not a fixed black
-    if (typeof GATE !== 'undefined' && GATE.mat) GATE.mat.uniforms.uC.value.copy(SU.uFogC.value).multiplyScalar(0.5);
+    if (typeof GATE !== 'undefined' && GATE.mat) GATE.mat.uniforms.uC.value.copy(SU.uFogC.value).lerp(KU.uTop.value, 0.55 * gold).multiplyScalar(0.5 + 0.28 * gold);
     SU.uSunC.value.copy(white).lerp(amber, Math.min(1, gold * 1.1)).lerp(pale, night);
     KU.uGoldK.value = gold;
+    // (every sea day has its own sky: some have the small clouds, some don't; at the golden hour there are always some)
+    KU.uMack.value = clear * Math.max(gold, 0.85 * smooth(0.1, 0.7, Math.sin(time * 0.0065 + 0.6))) * (1 - night * 0.6) * (0.5 + 0.5 * king);
     return r;
   };
 }

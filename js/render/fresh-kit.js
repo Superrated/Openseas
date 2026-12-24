@@ -122,20 +122,23 @@ const PUFF_TEX = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 96;
   const x = c.getContext('2d');
-  // (a crown of water, cut in facets: tongues of every length leaping up and out, a shaded side, and drops that got away. It was a ball of cotton)
-  const R = [15, 40, 22, 45, 26, 43, 19, 39, 21, 30, 17, 24, 15, 22, 16, 27];
-  for (const [dx, dy, k, col] of [[3, 4, 1, '#b4d8e2'], [0, 0, 0.94, '#ffffff'], [2, 5, 0.52, '#d5eaf0']]) {
+  // (water thrown up: a low white lens where it breaks, a fan of drops that get smaller and thinner the further they flew. It was a ball of cotton)
+  let sd = 31;
+  const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  const drop = (px, py, r, an, st, col) => {
     x.fillStyle = col;
     x.beginPath();
-    R.forEach((r, i) => {
-      const a = Math.PI + 0.15 + (i / R.length) * 6.283;
-      x[i ? 'lineTo' : 'moveTo'](48 + dx + Math.cos(a) * r * k, 56 + dy + Math.sin(a) * r * k * (Math.sin(a) > 0 ? 0.7 : 1.05));
-    });
-    x.closePath();
+    x.ellipse(px, py, r * st, r, an, 0, 7);
     x.fill();
+  };
+  drop(48, 74, 9, 0, 3.4, 'rgba(200,228,236,.75)');
+  drop(48, 72, 7, 0, 3.0, 'rgba(255,255,255,.95)');
+  for (let i = 0; i < 46; i++) {
+    const a = -Math.PI / 2 + (rn() - 0.5) * 2.1,
+      d = 8 + 50 * Math.pow(rn(), 0.8),
+      f = d / 58;
+    drop(48 + Math.cos(a) * d * 0.95, 72 + Math.sin(a) * d * 1.12, (1 - f) * 5.2 + 0.9, a, 1.5 + 0.9 * f, i % 4 ? 'rgba(255,255,255,.95)' : 'rgba(196,226,236,.9)');
   }
-  x.fillStyle = '#ffffff';
-  for (const [px, py, r] of [[12, 30, 4], [84, 26, 3.5], [70, 8, 3], [26, 9, 3.5], [90, 48, 2.5], [6, 52, 2.5]]) x.fillRect(px - r, py - r, r * 2, r * 2);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;

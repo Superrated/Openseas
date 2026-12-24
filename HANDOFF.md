@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.214**.
+Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.215**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -50,6 +50,10 @@ Update this file when something here stops being true. *(Contains story spoilers
   *Screen* (phones, `hud-tidy.js`): one slip of paper next to the compass for everything that is said, one at a time, a lesson steps aside for it; after 7 s without a tap the buttons fade (`seaQuiet`).
   *Little things* (`life/little-things.js`): the pilot gull on the practice buoys, a puffin on the bow, ducklings, a seal, otters, a turtle, paper boats, kites, the harbour cat. They give nothing on purpose.
   Still to do in the same way: a picture to remember in each of the other six seas; the big ships and the plain houses.
+- **v2.215, the first stretch once more**: foam is torn strokes from `WAVE_TEX`, never cells (cells read as pebbles). Shallows (`sea.js`): sand with ripples, weed meadows with crisp edges, strokes of sky on top.
+  Zoutmond: `zHouse` has real fronts (bars, shutters, sills, doors, side windows, timber gables), a curved embankment with vaults, ivy and a promenade hides the bare cliff, windows glow in the golden hour, and the
+  town lies mirrored in the bay (`uTwn`). Sky: fields of small clouds (`uMack`), a tower of cloud behind the capital on the first morning (`cloudFirst`).
+  Pinch or mouse wheel zooms the camera (`core/input.js`, `cam.zw`, kept in `SET.zoom`); steering with one thumb and looking with the other is not a pinch. Test: `tests/pinch.js`.
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

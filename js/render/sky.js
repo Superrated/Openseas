@@ -20,7 +20,9 @@ const KU = {
   uFlash: { value: new THREE.Vector4(0, 1, 0, 0) },
   uStyle: SU.uStyle,
   uSunC: SU.uSunC,
-  uGoldK: { value: 0 }
+  uGoldK: { value: 0 },
+  uMack: { value: 0 }, // how much of a mackerel sky there is (render/fresh-look.js)
+  uWvS: { value: WAVE_TEX }
 };
 SU.uSkT = KU.uTop; // (the water mirrors the sky above it)
 // the clouds' noise, worked out once: every texel holds the four corners of its square, so a cloud needs one look instead of
@@ -52,7 +54,7 @@ const sky = new THREE.Mesh(
     depthWrite: false,
     fog: false,
     vertexShader: `varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-    fragmentShader: `uniform float uTer; uniform vec3 uSunC; uniform float uGoldK; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; uniform float uMilk; varying vec3 vD;
+    fragmentShader: `uniform float uMack; uniform sampler2D uWvS; uniform float uTer; uniform vec3 uSunC; uniform float uGoldK; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSun; uniform float uSunA; uniform float uStars; uniform float uT; uniform vec2 uWd; uniform float uCover; uniform float uMoon; uniform float uStyle; uniform float uStorm; uniform vec4 uFlash; uniform float uAur; uniform float uDayMoon; uniform vec4 uGlow; uniform float uPale; uniform float uOver; uniform float uMilk; varying vec3 vD;
     float hsh(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
     uniform highp sampler2D uNz;
     float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); vec4 q=texelFetch(uNz,ivec2(i)&255,0); return mix(mix(q.x,q.y,f.x),mix(q.z,q.w,f.x),f.y); }
@@ -73,7 +75,12 @@ const sky = new THREE.Mesh(
       if(cf>0.01){ vec2 q=cq, ws=normalize(uWd+vec2(0.02,0.01)); vec2 qs=vec2(dot(q,ws),dot(q,vec2(-ws.y,ws.x))); float be=vn(qs*0.9+4.0); qs.y+=0.45*be;
         float f1=vn(qs*vec2(1.5,9.0))*0.5+vn(qs*vec2(3.4,23.0)+5.0)*0.3+vn(qs*vec2(7.0,51.0)+9.0)*0.2; float m=smoothstep(0.40,0.92,f1*(0.35+1.05*be)+0.12)*smoothstep(0.05,0.30,d.y)*smoothstep(1.0,0.55,d.y);
         vec3 ci=mix(mix(uHor,vec3(1.0),0.7),uSunC*vec3(1.05,0.86,0.84),0.8*uGoldK)*mix(vec3(1.0),vec3(0.34,0.40,0.60),uStars); ci+=uSunC*0.25*pow(max(s,0.0),8.0)*uSunA;
-        m*=0.62*ck*(1.0-0.55*uStars)*cf; c=mix(c,ci,m); cm=m; }
+        m*=0.36*ck*(1.0-0.55*uStars)*cf; c=mix(c,ci,m); cm=m; }
+      // a mackerel sky: fields of small torn plates of cloud, each with a side in the sun and a cool underside. Some mornings, and most golden hours
+      if(uMack>0.02&&d.y>0.07&&ck>0.0){ vec2 q=d.xz/(d.y+0.20)*0.42+uWd*uT*0.0012; float fm=smoothstep(0.42-0.14*uGoldK,0.78-0.14*uGoldK,vn(q*1.15+31.0)*0.72+vn(q*2.7+5.0)*0.28)*smoothstep(0.07,0.20,d.y); if(fm>0.01){ vec2 w=q*vec2(0.55,1.05)+0.030*vec2(vn(q*5.0),vn(q*5.0+9.0)), so=normalize(uSun.xz+1e-3)*0.011;
+        float A1=texture2D(uWvS,w).b, A2=texture2D(uWvS,w*2.7+0.3).b, F=0.68*A1+0.32*A2, G=0.68*texture2D(uWvS,w+so).b+0.32*A2, th=0.80-0.46*fm, pl=smoothstep(th,th+0.16,F), li=clamp(0.55+(F-G)*5.0,0.0,1.0);
+        vec3 hi=mix(vec3(1.0,0.985,0.95),uSunC*vec3(1.06,0.98,0.90),0.9*uGoldK), lo=mix(mix(uTop,uHor,0.62),mix(uTop,vec3(0.78,0.50,0.62),0.62),uGoldK); hi=mix(hi,uTop*1.6+0.12,uStars); lo=mix(lo,uTop*1.15+0.02,uStars);
+        vec3 pc=mix(lo,hi,smoothstep(0.25,0.75,li)); pc+=uSunC*0.35*pow(max(s,0.0),10.0)*uSunA; c=mix(c,pc,pl*smoothstep(0.0,0.35,fm)*0.86*uMack*(1.0-0.55*uStars)); cm=max(cm,pl*fm*uMack); } }
       // a grey lid over everything, when it is overcast: soft and broad, darker in its folds
       if(cov>0.03&&ck>0.0){ vec2 q=d.xz/(max(d.y,0.0)+0.2)*0.8+uWd*uT*0.006; float f2=fb(q*vec2(1.0,1.6)); float lid=smoothstep(0.03,0.42,cov)*smoothstep(0.0,0.12,d.y)*(0.55+0.45*smoothstep(0.62-cov,0.70-0.6*cov,f2)); vec3 g1=mix(uHor,uTop,0.35)*(1.0-0.9*cov)+uGlow.rgb*uGlow.a*0.4, g2=mix(uHor,vec3(1.0),0.25*(1.0-uStars))*(1.0-0.35*cov); c=mix(c,mix(g1,g2,smoothstep(0.35,0.75,f2)),lid*0.9*ck); cm=max(cm,lid*ck); }
       // a low sun sends its fingers up between the clouds

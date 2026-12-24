@@ -291,8 +291,21 @@ SEA_TICKS.push(dt => {
   c.set(f.r + (t.r - f.r) * 0.5, f.g + (t.g - f.g) * 0.5, f.b + (t.b - f.b) * 0.5, clear * (1 - 0.35 * night) * (1 - 0.7 * (K.murk || 0)));
   KU.uMilk.value = night * (0.4 + 0.6 * smooth(0.12, 0.6, K.sleep || 0)) * clear;
   SU.uMir.value = Math.min(1, night * 1.1) * smooth(0.12, 0.6, K.sleep || 0) * clear * 0.92;
-  WINGLOW.visible = DARK > 0.3;
-  WINGLOW.opacity = 0.62 * smooth(0.3, 0.8, DARK);
+  WINGLOW.opacity = Math.max(0.62 * smooth(0.3, 0.8, DARK), 0.30 * smooth(0.2, 0.8, FRESH.gold || 0));
+  WINGLOW.visible = WINGLOW.opacity > 0.01;
+  // the capital mirrors its painted fronts in the bay, seen from the water in front of it
+  {
+    const e = WNDR.zo || (WNDR.zo = ISL.find(q => q.o.name === 'Zoutmond')),
+      q = e && (e.lms || []).find(l => l.id === 'jetty' || l.id === 'quay');
+    if (q) {
+      const l = Math.hypot(q.x, q.z) || 1,
+        cx = camera.position.x - e.o.x,
+        cz = camera.position.z - e.o.z,
+        d = Math.hypot(cx, cz) || 1,
+        f = (cx * q.x + cz * q.z) / d / l; // (1: straight out from the quay)
+      SU.uTwn.value.set(e.o.x + q.x * 0.55, e.o.z + q.z * 0.55, 34, smooth(0.25, 0.75, f) * smooth(620, 300, d) * (1 - 0.8 * (WX.stS || 0)) * (1 - 0.55 * night) * clear);
+    } else SU.uTwn.value.w = 0;
+  }
   camActs(dt);
   ringsTick(dt);
   giantTick(dt);

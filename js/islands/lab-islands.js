@@ -4805,54 +4805,67 @@ const LAB = (() => {
   const FLW = [col('#c0392b'), col('#e3c25a'), col('#d9a0c0'), col('#f4f1ea')],
     AWN = [col('#b5412f'), col('#3f6f8a'), col('#5f8a4a'), col('#c9785a')],
     SHUT = [col('#3f6f8a'), col('#5f7f5a'), col('#8a3a2e'), null, null];
+  // (the look: a stone foot, a painted front with white corner stones, tall windows in white frames with bars, shutters in one colour for the whole
+  // house, a door with a step, a light over it and a stoop, windows round the side where the neighbours are lower; on some black timber in the gable)
   function zHouse(G, x, y, z, ry, w, d, h, wall, roof, stepped, shop, P, zr) {
     let smoke = null,
       ridge;
     const DG = DGEO || G,
-      fq = (T, cx, cy, cz, ww, hh, c) => {
-        const Lq = loc(x, y, z, ry);
-        T.quad(
-          Lq(cx - ww / 2, cy - hh / 2, cz),
-          Lq(cx + ww / 2, cy - hh / 2, cz),
-          Lq(cx + ww / 2, cy + hh / 2, cz),
-          Lq(cx - ww / 2, cy + hh / 2, cz),
-          c,
-          Lq(cx, cy, cz - 1)
-        );
-      };
-    const L = loc(x, y, z, ry),
-      WIN = col('#2f3b46'),
-      FR = col('#f4f1ea'),
+      L = loc(x, y, z, ry),
+      // a flat pane on the front (side 0) or on a side wall (-1 left, 1 right); u along the wall, out: how far it stands off
+      pane = (T, sd, u, cy, ww, hh, c, out) => {
+        const q = (a, b) => (sd ? L(sd * (w / 2 + out), b, u + a) : L(u + a, b, d / 2 + out));
+        T.quad(q(-ww / 2, cy - hh / 2), q(ww / 2, cy - hh / 2), q(ww / 2, cy + hh / 2), q(-ww / 2, cy + hh / 2), c, L(0, cy, 0));
+      },
+      WIN = col('#33475a'),
+      FR = col('#f7f2e6'),
+      dark = wall[0] + wall[1] + wall[2] < 1.1,
+      trim = dark ? col('#e9ddc4') : mul(wall, 0.72),
       shut = pick(zr, SHUT);
-    G.box(...L(0, -2.2, 0), w + 0.2, 2.2, d + 0.2, mix(wall, col('#7a7068'), 0.5), ry);
+    const win = (sd, u, cy, ww, hh, sh) => {
+      pane(G, sd, u, cy, ww + 0.2, hh + 0.2, FR, 0.025);
+      pane(G, sd, u, cy, ww, hh, WIN, 0.045);
+      if (WG && zr() < (sd ? 0.35 : 0.6)) pane(WG, sd, u, cy, ww * 0.96, hh * 0.97, CLOTH, 0.055);
+      // the bars, a sill, a lintel
+      pane(DG, sd, u, cy, 0.06, hh, FR, 0.07);
+      pane(DG, sd, u, cy + hh * 0.16, ww, 0.06, FR, 0.07);
+      if (!sd) {
+        DG.box(...L(u, cy - hh / 2 - 0.16, d / 2 + 0.08), ww + 0.34, 0.12, 0.2, FR, ry);
+        if (sh) for (const s of [-1, 1]) pane(G, sd, u + s * (ww / 2 + 0.26), cy, 0.28, hh + 0.1, sh, 0.06);
+      }
+    };
+    G.box(...L(0, -2.2, 0), w + 0.24, 2.75, d + 0.24, mix(wall, col('#6f665e'), 0.72), ry);
     G.box(...L(0, 0, 0), w, h, d, wall, ry);
-    const nf = Math.max(2, Math.round(h / 2.4));
-    for (let f = 0; f < nf; f++)
-      for (let c = 0; c < (w > 3.4 ? 2 : 1); c++) {
-        const wx = w > 3.4 ? (c ? 0.8 : -0.8) : 0,
-          wy = 0.9 + (f * (h - 0.8)) / nf;
-        if (f === 0 && c === 0 && w <= 3.4) {
-          G.box(...L(0, 0, d / 2 + 0.02), 0.9, 1.8, 0.06, mul(roof, 0.9), ry);
-          continue;
-        }
-        fq(DG, wx, wy + 0.5, d / 2 + 0.02, 0.62, 1.0, FR);
-        fq(G, wx, wy + 0.48, d / 2 + 0.035, 0.46, 0.8, WIN);
-        if (WG && zr() < 0.6) fq(WG, wx, wy + 0.48, d / 2 + 0.045, 0.44, 0.78, CLOTH);
-        if (f > 0 && shut)
-          for (const sx of [-1, 1]) fq(DG, wx + sx * 0.5, wy + 0.5, d / 2 + 0.04, 0.3, 0.9, shut);
-        if (f > 0 && zr() < 0.3) {
-          DG.box(...L(wx, wy - 0.12, d / 2 + 0.2), 0.75, 0.2, 0.3, mul(P.wood, 0.8), ry);
-          for (let q = 0; q < 3; q++)
-            DG.box(
-              ...L(wx - 0.22 + q * 0.22, wy - 0.02, d / 2 + 0.22),
-              0.17,
-              0.17,
-              0.17,
-              q === 1 ? col('#5f8a4a') : pick(zr, FLW),
-              ry + q
-            );
+    // corner stones and a white band under each floor
+    const nf = Math.max(2, Math.round(h / 2.5)),
+      fh = (h - 0.5) / nf,
+      two = w > 3.2,
+      wide = w > 3.7;
+    for (const s of [-1, 1]) for (let q = 0; q < h / 0.62 - 1; q++) if (q % 2) DG.box(...L(s * (w / 2 - 0.14), 0.55 + q * 0.62, d / 2 - 0.02), 0.34, 0.5, 0.14, trim, ry);
+    for (let f = 1; f < nf; f++) pane(G, 0, 0, 0.42 + f * fh, w - 0.02, 0.13, trim, 0.03);
+    // the door
+    const du = two ? (zr() < 0.5 ? -1 : 1) * (w / 2 - 0.85) : 0,
+      dc = pick(zr, [col('#2f5f6a'), col('#7a2f26'), col('#3f5f3a'), col('#5a3a24')]);
+    pane(G, 0, du, 1.12, 1.16, 2.1, FR, 0.03);
+    pane(G, 0, du, 1.05, 0.9, 1.86, dc, 0.055);
+    if (WG) pane(WG, 0, du, 1.72, 0.7, 0.34, CLOTH, 0.075);
+    DG.box(...L(du, -0.5, d / 2 + 0.36), 1.3, 0.62, 0.7, col('#b9b0a2'), ry);
+    for (let f = 0; f < nf; f++) {
+      const wy = 0.62 + f * fh + fh * 0.52,
+        hh = Math.min(1.5, fh * 0.56),
+        us = wide && f ? [-w / 2 + 0.85, 0, w / 2 - 0.85] : two ? [-w / 2 + 0.88, w / 2 - 0.88] : [0];
+      for (const u of us) {
+        if (f === 0 && Math.abs(u - du) < 1.1) continue;
+        win(0, u, wy, wide && f ? 0.6 : 0.74, hh, f && !wide ? shut : null);
+        if (f && zr() < 0.42) {
+          DG.box(...L(u, wy - hh / 2 - 0.42, d / 2 + 0.2), 0.95, 0.24, 0.32, mul(P.wood, 0.85), ry);
+          const fl = pick(zr, FLW);
+          for (let q = 0; q < 4; q++) DG.box(...L(u - 0.33 + q * 0.22, wy - hh / 2 - 0.22 + (q % 2) * 0.05, d / 2 + 0.22), 0.2, 0.2, 0.22, q % 3 === 1 ? col('#5f8a4a') : fl, ry + q);
         }
       }
+      // round the side, one or two to a floor from the first up
+      if (f) for (const s of [-1, 1]) for (const u of f % 2 ? [d * 0.24, -d * 0.2] : [d * 0.24]) win(s, u, wy, 0.6, hh * 0.86, null);
+    }
     if (shop) {
       const AWc = pick(zr, AWN);
       for (let q = 0; q < 4; q++) {
@@ -4895,6 +4908,14 @@ const LAB = (() => {
       G.quad(L(-w / 2, h, d / 2), L(w / 2, h, d / 2), L(0, h + gh, d / 2), L(0, h + gh, d / 2), wall, null);
       limb(G, L(0, h + gh * 0.7, d / 2), L(0, h + gh * 0.7, d / 2 + 0.9), 0.08, 0.08, mul(roof, 0.7), 4);
     }
+    // a round window in the gable, or black timber
+    win(0, 0, h + gh * 0.24, 0.52, 0.66, null);
+    if (!stepped && zr() < 0.5) {
+      const tb = col('#4a352a');
+      for (const s2 of [-1, 1]) limb(DG, L(s2 * w * 0.44, h + 0.06, d / 2 + 0.04), L(0, h + gh * 0.92, d / 2 + 0.04), 0.075, 0.075, tb, 4);
+      limb(DG, L(-w * 0.46, h + 0.06, d / 2 + 0.04), L(w * 0.46, h + 0.06, d / 2 + 0.04), 0.085, 0.085, tb, 4);
+      limb(DG, L(-w * 0.27, h + gh * 0.44, d / 2 + 0.04), L(w * 0.27, h + gh * 0.44, d / 2 + 0.04), 0.07, 0.07, tb, 4);
+    }
     const A = L(-w / 2 - 0.15, h, d / 2),
       B2 = L(-w / 2 - 0.15, h, -d / 2 - 0.15),
       C = L(0, h + gh, -d / 2 - 0.15),
@@ -4904,10 +4925,11 @@ const LAB = (() => {
     slab(G, A, B2, C, D2, 0.18, roof, mul(roof, 0.5), mul(roof, 0.7));
     slab(G, F, E, D2, C, 0.18, mul(roof, 0.9), mul(roof, 0.5), mul(roof, 0.7));
     ridge = L(0, h + gh + (stepped ? 0.5 : 0.05), zr() * 1.6 - 0.8).concat([ry]);
-    if (zr() < 0.18) {
-      const p = L(w / 2 - 0.5, h + gh * 0.4, -d / 4);
-      G.box(p[0], p[1], p[2], 0.5, gh * 0.8, 0.5, mul(wall, 0.8), ry);
-      smoke = [p[0], p[1] + gh * 0.8, p[2]];
+    if (zr() < 0.6) {
+      const p = L(w / 2 - 0.7, h + gh * 0.3, -d / 4);
+      G.box(p[0], p[1], p[2], 0.62, gh * 0.85, 0.62, mix(wall, col('#8a4a38'), 0.6), ry);
+      G.box(p[0], p[1] + gh * 0.85, p[2], 0.78, 0.16, 0.78, col('#5a4a42'), ry);
+      if (zr() < 0.3) smoke = [p[0], p[1] + gh * 0.95, p[2]];
     }
     return { ridge, smoke };
   }
@@ -10163,13 +10185,13 @@ const LAB = (() => {
       const zr = rng(9157),
         BR = [
           col('#b5523a'),
-          col('#e8dcc0'),
-          col('#d9a640'),
-          col('#6f8fa8'),
-          col('#8a3a2e'),
-          col('#f0e6d0'),
-          col('#5f7f5a'),
-          col('#c9785a')
+          col('#efe3c6'),
+          col('#dfa93f'),
+          col('#5f93b0'),
+          col('#97382c'),
+          col('#f3ead6'),
+          col('#6a9a7c'),
+          col('#d3846a')
         ],
         RFz = [col('#5a4a44'), col('#7a3a2e'), col('#3e4e5e')];
       const gable = (x, y, z, ry, w, d, h, wall, roof, stepped, shop) => {
@@ -10234,7 +10256,7 @@ const LAB = (() => {
                 zr() * (ri < 2 ? 3.2 : 2.2) +
                 (Math.hypot(x - SQx, z - SQz) < SQR + 9 ? 1.6 : 0),
               y = topY(x, z),
-              wall = BR[Math.floor(zr() * BR.length)];
+              wall = BR[[1, 0, 2, 5, 3, 7, 1, 4, 2, 6, 5, 0, 3, 1, 2, 7][(nh * 7 + Math.floor(zr() * 3)) % 16]]; // (cream and ochre between the reds and blues, never two the same side by side)
             gable(
               x,
               y,
@@ -10556,11 +10578,127 @@ const LAB = (() => {
         if (k % 4 === 0) {
           G.frustum(rb[0] - Math.cos(a) * 0.5, 1.3, rb[1] - Math.sin(a) * 0.5, 0.22, 0.18, 0.55, 8, INK);
         }
-        if (k % 9 === 3) barrel(G, ra[0] + Math.cos(a) * 1.5, 1.3, ra[1] + Math.sin(a) * 1.5, P, zr);
-        if (k % 11 === 5) crateStack(G, ra[0] + Math.cos(a) * 2, 1.3, ra[1] + Math.sin(a) * 2, a, P, zr);
+        if (k % 9 === 3) barrel(G, ra[0] + Math.cos(a) * 2.7, 1.3, ra[1] + Math.sin(a) * 2.7, P, zr);
+        if (k % 11 === 5) crateStack(G, ra[0] + Math.cos(a) * 2.9, 1.3, ra[1] + Math.sin(a) * 2.9, a, P, zr);
         if (k % 7 === 2)
           rowBoat(G, Math.cos(a) * (r1 + 2.2), -0.2, Math.sin(a) * (r1 + 2.2), a + Math.PI / 2, P, zr);
       }
+      // ---- the embankment: one curved wall of pale stone behind the quay, up to the edge of the town, with a promenade along the top. Vaults with
+      //      painted doors in it, buttresses, ivy hanging down, a parapet with flower tubs. (The bare terraces of the cliff used to show here)
+      {
+        const D = DGEO || G,
+          W0 = mix(P.rock[0], col('#efdcb6'), 0.8),
+          W1 = mul(W0, 0.93),
+          CAP = mix(P.rock[0], col('#f2ebdc'), 0.8),
+          PAVE = mix(P.rock[0], col('#d8cdb6'), 0.6),
+          DOOR = [col('#2f6f7a'), col('#a03a2c'), col('#d09a3a'), col('#3f6f4a'), col('#4a5f8a')],
+          IVY = [col('#4f7f3a'), col('#66934a'), col('#3f6a34')],
+          da = 0.045,
+          at = (a, dr) => [Math.cos(a) * (rA(a) + dr), Math.sin(a) * (rA(a) + dr)],
+          ok = a => {
+            const [x, z] = at(a, 3.2);
+            return stZ(a) < 0.05 && perpTo(x, z, axA) > 3.1;
+          },
+          topAt = a => {
+            const [x, z] = at(a, -4.4);
+            return clamp(topY(x, z) + 0.12, 3.4, 8.5);
+          };
+        let k = 0;
+        for (let a = thc - 0.98; a < thc + 0.98; a += da, k++) {
+          if (!ok(a) || !ok(a + da)) {
+            // the wall turns the corner where the stair or the beach cuts through it
+            for (const [b, o] of [[a, a + da], [a + da, a]]) if (ok(b) && !ok(o)) {
+              const f = at(b, 3.25), q = at(b, -3.0), t = topAt(b);
+              G.quad([f[0], 0.6, f[1]], [q[0], 0.6, q[1]], [q[0], t, q[1]], [f[0], t, f[1]], W1, null);
+            }
+            continue;
+          }
+          const b = a + da,
+            am = a + da / 2,
+            ta = topAt(a),
+            tb = topAt(b),
+            tm = (ta + tb) / 2,
+            f0 = at(a, 3.25), f1 = at(b, 3.25), g0 = at(a, 3.0), g1 = at(b, 3.0), q0 = at(a, -5.2), q1 = at(b, -5.2),
+            m = at(am, 3.25),
+            wd = Math.hypot(f1[0] - f0[0], f1[1] - f0[1]),
+            n = Math.atan2(f1[0] - f0[0], -(f1[1] - f0[1])), // (how the wall faces)
+            L = loc(m[0], 0, m[1], Math.atan2(f1[1] - f0[1], f1[0] - f0[0]) + Math.PI),
+            out = Math.sign((L(0, 0, 1)[0] - m[0]) * Math.cos(am) + (L(0, 0, 1)[2] - m[1]) * Math.sin(am)) || 1,
+            ryb = Math.atan2(f1[1] - f0[1], f1[0] - f0[0]);
+          // a darker foot, the wall leaning back a little, a cornice, the promenade
+          G.quad([f0[0], 0.6, f0[1]], [f1[0], 0.6, f1[1]], [f1[0], 2.0, f1[1]], [f0[0], 2.0, f0[1]], mul(W0, 0.78), [0, 0, 0]);
+          G.quad([f0[0], 2.0, f0[1]], [f1[0], 2.0, f1[1]], [g1[0], tb, g1[1]], [g0[0], ta, g0[1]], k % 2 ? W0 : W1, [0, 0, 0]);
+          G.box(m[0], tm - 0.24, m[1], wd + 0.1, 0.3, 0.62, CAP, ryb);
+          // courses of stone, a few blocks standing out or gone dark with the damp
+          for (let y = 2.0, r = 0; y < tm - 0.9; y += 0.62, r++)
+            for (let q = 0; q < 3; q++)
+              if (zr() < 0.34) {
+                const u = (q - 1 + (r % 2 ? 0.25 : -0.25)) * (wd / 3), bw = wd / 3 - 0.1, f = (y - 2.0) / Math.max(1, tm - 2.0), v = (xx, yy) => { const g = (yy - 2.0) / Math.max(1, tm - 2.0) * 0.25; return L(xx, yy, out * (0.05 - g)); };
+                D.quad(v(u - bw / 2, y), v(u + bw / 2, y), v(u + bw / 2, y + 0.52), v(u - bw / 2, y + 0.52), mul(W0, zr() < 0.5 ? 1.07 : 0.86), [0, 0, 0]);
+              }
+          G.quad([g0[0], ta + 0.03, g0[1]], [g1[0], tb + 0.03, g1[1]], [q1[0], tb + 0.03, q1[1]], [q0[0], ta + 0.03, q0[1]], k % 2 ? PAVE : mul(PAVE, 0.95), [0, -50, 0]);
+          // the parapet
+          {
+            const pp = at(am, 2.82);
+            G.box(pp[0], tm + 0.5, pp[1], wd + 0.06, 0.13, 0.26, CAP, ryb);
+            for (const u of [-0.33, 0, 0.33]) D.box(pp[0] + Math.cos(ryb) * u * wd, tm, pp[1] + Math.sin(ryb) * u * wd, 0.17, 0.52, 0.17, CAP, ryb);
+          }
+          const h = tm - 1.3,
+            pane = (T, u, y0, ww, y1, c, o2) => {
+              const v = (x, y) => L(x, y, out * o2);
+              T.quad(v(u - ww / 2, y0), v(u + ww / 2, y0), v(u + ww / 2, y1), v(u - ww / 2, y1), c, [0, 0, 0]);
+            };
+          if (k % 4 === 1 && h > 2.4) {
+            // a vault: a pale arch, a painted double door, a lamp over it
+            const aw = Math.min(1.9, wd * 0.8), ah = Math.min(2.5, h * 0.72), dc = pick(zr, DOOR);
+            pane(G, 0, 1.3, aw + 0.5, 1.3 + ah * 0.78, CAP, 0.1);
+            pane(G, 0, 1.3 + ah * 0.78, aw * 0.72 + 0.4, 1.3 + ah + 0.16, CAP, 0.1);
+            pane(G, 0, 1.3, aw, 1.3 + ah * 0.76, dc, 0.15);
+            pane(G, 0, 1.3 + ah * 0.76, aw * 0.7, 1.3 + ah, mul(dc, 0.72), 0.15);
+            pane(D, 0, 1.3, 0.07, 1.3 + ah * 0.76, mul(dc, 0.55), 0.18);
+            for (const s2 of [-1, 1]) pane(D, s2 * aw * 0.25, 1.3 + ah * 0.42, aw * 0.3, 1.3 + ah * 0.66, mul(dc, 1.3), 0.18);
+            if (WG) pane(WG, 0, 1.3 + ah * 0.8, aw * 0.4, 1.3 + ah * 0.95, CLOTH, 0.19);
+          } else if (k % 4 === 3) {
+            const c = L(0, 0, out * 0.3);
+            G.box(c[0], 0.9, c[2], 0.75, h * 0.86, 0.9, W1, ryb);
+            G.box(c[0], 0.9 + h * 0.86, c[2], 0.9, 0.2, 1.05, CAP, ryb);
+          } else if (k % 2 === 0 && zr() < 0.62) {
+            // ivy over the edge, longest in the middle
+            for (let q = 0; q < 7; q++) {
+              const u = (q - 3) * 0.3 + (zr() - 0.5) * 0.2, len = (0.5 + zr() * 0.6) * h * 0.62 * (1 - Math.abs(q - 3) / 4.6);
+              for (let y = 0; y < len; y += 0.42) {
+                const v = L(u + (zr() - 0.5) * 0.25, tm - 0.1 - y, out * (0.12 + 0.12 * zr()));
+                D.box(v[0], v[1], v[2], 0.42 - 0.2 * (y / len), 0.44, 0.24, IVY[(q + Math.round(y * 3)) % 3], ryb + (zr() - 0.5) * 0.7);
+              }
+            }
+          }
+          // tubs of flowers, a bench now and then
+          if (k % 3 === 0) {
+            const t = at(am, 1.7);
+            D.frustum(t[0], tm, t[1], 0.36, 0.46, 0.5, 7, col('#a8593a'));
+            const fl = pick(zr, FLW);
+            for (let q = 0; q < 6; q++) D.box(t[0] + (zr() - 0.5) * 0.6, tm + 0.48 + zr() * 0.25, t[1] + (zr() - 0.5) * 0.6, 0.27, 0.27, 0.27, q % 3 ? fl : IVY[1], q);
+          }
+        }
+        // where the stair and the beach leave the rock bare, it is green: bushes and flowers in every crack
+        for (let a = thc - 0.7; a < thc + 0.7; a += 0.021) {
+          const [x, z] = at(a, 2.0);
+          if (ok(a) || perpTo(x, z, axA) < 2.9) continue;
+          for (let q = 0; q < 3; q++) {
+            const dr = 1.6 - q * 1.5 + zr() * 0.8,
+              [bx, bz] = at(a + (zr() - 0.5) * 0.03, dr),
+              by = Math.max(1.5, topY(bx, bz));
+            if (perpTo(bx, bz, axA) < 2.9 || zr() < 0.3) continue;
+            const sz = 0.55 + zr() * 0.75;
+            blob(G, bx, by + sz * 0.3, bz, sz * 1.15, sz * 0.85, sz, IVY[Math.floor(zr() * 3)], q, 0.2);
+            if (zr() < 0.6) {
+              const fl = pick(zr, FLW);
+              for (let f = 0; f < 5; f++) D.box(bx + Math.cos(a) * sz * 0.7 + (zr() - 0.5) * sz * 1.4, by + sz * (0.3 + 0.7 * zr()), bz + Math.sin(a) * sz * 0.7 + (zr() - 0.5) * sz * 1.4, 0.2, 0.2, 0.2, fl, f);
+            }
+          }
+        }
+      }
+      yield 0;
       for (const sd of [-0.45, 0.4]) {
         const a = thc + sd,
           r = rA(a) + 4.5,
@@ -10704,8 +10842,8 @@ const LAB = (() => {
           );
           for (let k = 0; k < 3; k++) {
             const qa = sa + (k - 1) * 0.05,
-              qx = Math.cos(qa) * (rA(qa) + 3),
-              qz = Math.sin(qa) * (rA(qa) + 3);
+              qx = Math.cos(qa) * (rA(qa) + 4.2),
+              qz = Math.sin(qa) * (rA(qa) + 4.2);
             crateStack(G, qx, 1.3, qz, qa, P, zr);
           }
           person(G, q0[0], 1.35, q0[1], sa, col('#8a3a2e'), zr, 1, 1);
@@ -10794,7 +10932,7 @@ const LAB = (() => {
       // ---- lamps along the quay: their glass lights up at night with the windows ----
       for (let a = thc - 0.95; a < thc + 0.95; a += 0.09) {
         if (stZ(a) > 0.05) continue;
-        const r = rA(a) + 2.0,
+        const r = rA(a) + 4.7,
           x = Math.cos(a) * r,
           z = Math.sin(a) * r;
         limb(G, [x, 1.3, z], [x, 4.1, z], 0.07, 0.06, INK, 5);
@@ -13472,7 +13610,7 @@ const LAB = (() => {
       }
     }
     if (anim.win) {
-      const dk = smooth(0.25, 0.75, dark);
+      const dk = Math.max(smooth(0.25, 0.75, dark), typeof FRESH !== 'undefined' ? 0.8 * smooth(0.15, 0.8, FRESH.gold) : 0); // (lamps are lit before the sun is properly up, and before it is down)
       anim.win.color.setRGB(0.18 + 0.82 * dk, 0.23 + 0.62 * dk, 0.27 + 0.25 * dk);
     }
     if (anim.tree) anim.tree.rotation.z = 0.004 * Math.sin(time * 0.9);

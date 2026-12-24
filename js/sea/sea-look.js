@@ -9,7 +9,7 @@
 //  5. A sea that reacts: a longer wake, spray off the bow at speed, green water over the deck in a big sea.
 // =====================================================================
 const SHAL = {
-  king: [0.36, 0.84, 0.8],
+  king: [0.09, 0.62, 0.6],
   witch: [0.35, 0.78, 0.6],
   drown: [0.45, 0.7, 0.75],
   murk: [0.42, 0.56, 0.46],

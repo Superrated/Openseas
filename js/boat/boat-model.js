@@ -259,7 +259,7 @@ function gullsUpdate(dt) {
 //   the churn    milky green water, stirred up by the hull, that slowly clears
 //   the foam     thick along her sides and at the stern, then it comes apart: cracks, flakes, flecks. Every edge is the edge of a foam cell
 //   the arms     two trains of small slanting waves running out to either side, light on one face and dark on the other. Shape, not foam
-const WK = { n: 46, pts: [], t: 0, life: 10.5, dt: 0.23, s: 0, u: { uWkL: { value: 10.5 }, uWkB: { value: 0 } } };
+const WK = { n: 46, pts: [], t: 0, life: 10.5, dt: 0.23, s: 0, u: { uWkL: { value: 10.5 }, uWkS: { value: new THREE.Vector2(1, 0) } } };
 {
   const g = new THREE.BufferGeometry(),
     N = WK.n + 2, // (rows: her bow, amidships, and the track)
@@ -273,7 +273,7 @@ const WK = { n: 46, pts: [], t: 0, life: 10.5, dt: 0.23, s: 0, u: { uWkL: { valu
   WK.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   WK.m.renderOrder = 1;
   WK.m.material.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, WK.u, { uFoamT: SU.uFm, uIsl: SU.uIsl, uP1: SU.uP1, uP3: SU.uP3, uP4: SU.uP4, uShal: SU.uShal, uDeep: SU.uDeep, uGlow: SU.uGlow, uStorm: SU.uStorm });
+    Object.assign(sh.uniforms, WK.u, { uFoamT: SU.uFm, uWvT: SU.uWv, uIsl: SU.uIsl, uP1: SU.uP1, uP3: SU.uP3, uP4: SU.uP4, uShal: SU.uShal, uDeep: SU.uDeep, uGlow: SU.uGlow, uStorm: SU.uStorm });
     for (const k of ['uWk', 'uWa', 'uT', 'uCamP', 'uRog', 'uRogD', 'uSet']) sh.uniforms[k] = SU[k];
     sh.vertexShader =
       GLW +
@@ -290,26 +290,29 @@ const WK = { n: 46, pts: [], t: 0, life: 10.5, dt: 0.23, s: 0, u: { uWkL: { valu
         // (a hand's breadth nearer than it is, so the flat facets of the sea never cut through it)
         .replace('#include <project_vertex>', '#include <project_vertex>\n  { vec4 b=projectionMatrix*vec4(mvPosition.xyz*(1.0-0.30/max(length(mvPosition.xyz),1.0)),1.0); gl_Position.z=b.z/b.w*gl_Position.w; }');
     sh.fragmentShader =
-      'uniform sampler2D uFoamT; uniform vec3 uP1,uP3,uP4,uShal,uDeep; uniform float uGlow,uStorm,uWkL; varying vec4 vWk; varying vec2 vWp; varying float vHw;\n' +
+      'uniform sampler2D uFoamT, uWvT; uniform vec3 uP1,uP3,uP4,uShal,uDeep; uniform float uGlow,uStorm,uWkL; uniform vec2 uWkS; varying vec4 vWk; varying vec2 vWp; varying float vHw;\n' +
       sh.fragmentShader.replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-  { vec2 tk=vec2(vWk.x*vHw,vWk.z*0.42); vec3 T=texture2D(uFoamT,tk*0.24).rgb, U=texture2D(uFoamT,tk*0.55+0.4).rgb; float a=vWk.y/uWkL, l=abs(vWk.x),   // (drawn out along the track: foam streams away from a hull)
-      m=l*vHw, nb=T.b-0.5, st=min(1.0,vWk.w);
-    float out1=1.0-smoothstep(0.80,1.0,l), old=1.0-smoothstep(0.55,1.0,a);
-    // the churn
-    float cw=1.05+1.5*smoothstep(0.0,0.5,a), ch=(1.0-smoothstep(cw*0.55,cw*1.05,m+1.3*nb))*(1.0-smoothstep(0.10,0.75,a));
-    vec3 cc=mix(uP3,uShal,0.35); float ca=ch*0.62*st;
-    // the arms: slanting wavelets, one behind the other
-    float bell=exp(-pow((l-0.74)/0.20,2.0))*smoothstep(0.03,0.12,a)*old*out1, q=vWk.z*0.42+l*vHw*0.34+0.35*nb, f=fract(q), fw=fwidth(q)+0.02, br=0.55+0.9*(U.b-0.2);
-    float hi=smoothstep(0.0,fw,f)*(1.0-smoothstep(0.26*br*bell,0.26*br*bell+fw,f)), lo=smoothstep(0.5,0.5+fw,f)*(1.0-smoothstep(0.5+0.34*br*bell,0.5+0.34*br*bell+fw,f));
-    float ha=hi*bell*0.62*st, la=lo*bell*0.34*st;
-    cc=mix(cc,mix(uP3,uP4,0.35),ha/(ca+ha+0.001)); ca=max(ca,ha); cc=mix(cc,uDeep,la/(ca+la+0.001)); ca=max(ca,la);
-    // the foam
-    float side=exp(-pow((m-(0.95+1.9*a*(1.0+1.5*a)))/(0.42+0.8*a),2.0))*(1.0-0.95*smoothstep(0.0,0.42,a)), mid=(1.0-smoothstep(0.6,1.4,m))*(1.0-smoothstep(0.01,0.16,a))*0.95;
-    float body=max(side,mid)*(0.55+0.55*st), th=0.96-1.02*body+0.60*nb, e1=fwidth(T.r)+0.012, e2=fwidth(U.r)+0.012;
-    float fo=max(smoothstep(th-e1,th+e1,T.r)*step(0.05,body),smoothstep(th+0.06-e2,th+0.06+e2,U.r)*step(0.10,body))*smoothstep(0.03,0.14,body)*(0.94-0.55*smoothstep(0.02,0.5,a))*min(1.0,st*1.6);
-    vec3 fc=mix(uP4,uP3,0.30*step(U.b,0.47)); cc=mix(cc,fc,fo/(fo+ca*(1.0-fo)+0.001)); ca=fo+ca*(1.0-fo);
+  { vec2 tk=vec2(vWk.x*vHw,vWk.z);   // (metres across, metres along)
+    // the grain of the foam: long torn streaks from the picture of the wind waves, laid along the track, with a finer one over it. No cells, no chips
+    vec4 W1=texture2D(uWvT,vec2(tk.y*0.050,tk.x*0.145+0.3)), W2=texture2D(uWvT,vec2(tk.y*0.127+0.2,tk.x*0.310)); vec3 T=texture2D(uFoamT,tk*vec2(0.10,0.045)).rgb;
+    float gr=0.50*W1.b+0.30*W2.b+0.30*W2.a, a=vWk.y/uWkL, l=abs(vWk.x), m=l*vHw, nb=T.b-0.5, st=min(1.0,vWk.w); float out1=1.0-smoothstep(0.80,1.0,l), old=1.0-smoothstep(0.35,0.80,a);
+    // the churn: water full of air, bright and milky, brightest where the foam has just left it
+    float cw=1.0+1.7*smoothstep(0.0,0.5,a), ch=(1.0-smoothstep(cw*0.50,cw*1.05,m+1.2*nb))*(1.0-smoothstep(0.08,0.62,a));
+    vec3 cc=mix(mix(uShal,uP3,0.45),uP4,0.22*(1.0-smoothstep(0.02,0.25,a))); float ca=ch*0.70*st;
+    // the arms: the water itself lifted in long low folds that run out to either side, light on the face, dark behind
+    float bell=exp(-pow((l-0.76)/0.17,2.0))*smoothstep(0.03,0.12,a)*old*out1, q=vWk.z*0.20+m*0.16+0.22*nb, f=fract(q), up=smoothstep(0.0,0.30,f)*(1.0-smoothstep(0.30,0.55,f)), dn=smoothstep(0.50,0.72,f)*(1.0-smoothstep(0.72,0.98,f));
+    float ha=smoothstep(0.35,0.75,up*(0.6+0.9*bell))*bell*0.36*st, la=smoothstep(0.35,0.75,dn*(0.6+0.9*bell))*bell*0.30*st;
+    cc=mix(cc,mix(uP3,uP4,0.18),ha/(ca+ha+0.001)); ca=max(ca,ha); cc=mix(cc,uDeep,la/(ca+la+0.001)); ca=max(ca,la);
+    // the foam: it stands a finger above the water. A lit top, a cool side, and its own shadow on the churn next to it
+    float side=exp(-pow((m-(0.92+1.8*a*(1.0+1.6*a))+0.5*nb)/(0.32+0.85*a),2.0))*(1.0-0.55*smoothstep(0.0,0.10,a)-0.43*smoothstep(0.10,0.42,a)), mid=(1.0-smoothstep(0.5,1.4,m))*(1.0-smoothstep(0.0,0.10,a))*0.95;
+    float body=max(side,mid)*(0.62+0.38*st), th=0.98-0.70*body+0.30*nb, e1=fwidth(gr)*0.8+0.010;
+    float gate=smoothstep(0.03,0.16,body), fo=smoothstep(th-e1,th+e1,gr)*gate*(0.97-0.45*smoothstep(0.04,0.5,a))*min(1.0,st*1.6);
+    vec2 ts=tk+uWkS*0.20; float gs=0.50*texture2D(uWvT,vec2(ts.y*0.050,ts.x*0.145+0.3)).b+0.60*W2.b*0.5+0.30*W2.a; float sh=smoothstep(th-e1,th+e1,gs)*gate;
+    cc=mix(cc,mix(uDeep,uP3,0.30),sh*(1.0-fo)*0.50); ca=max(ca,sh*0.5*st);
+    float hgt=smoothstep(0.02,0.20,gr-th); vec3 fc=mix(mix(uP3,uP4,0.52),uP4*1.04,smoothstep(0.25,0.62,hgt+0.55*(W1.b-0.5)+0.9*(W1.b*0.5-gs*0.5+0.25*W2.b)));
+    cc=mix(cc,fc,fo/(fo+ca*(1.0-fo)+0.001)); ca=fo+ca*(1.0-fo);
     cc+=vec3(0.10,0.62,0.50)*uGlow*(0.38*fo+0.22*ch+0.25*ha);   // (stirred water glows by night)
     diffuseColor=vec4(cc,ca*out1*(1.0-smoothstep(0.86,1.0,a))*(1.0-0.5*uStorm)); }`
       );

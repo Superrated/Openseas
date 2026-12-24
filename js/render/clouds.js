@@ -78,7 +78,7 @@ const CLD = { n: 15, L: [], wet: 0, t: 0 };
       vec3 lit=mix(vec3(1.0,0.985,0.95),uSunC*vec3(1.05,1.0,0.98),0.85*uGoldK), mid=mix(mix(uHor,vec3(1.0),0.55),mix(uSunC,vec3(1.0,0.62,0.60),0.55),0.75*uGoldK), low=mix(mix(uTop,uHor,0.55),vec3(0.86,0.88,0.96),0.42)*mix(vec3(1.0),vec3(0.86,0.72,0.92),uGoldK);
       vec3 nl=uTop*1.5+vec3(0.17,0.20,0.29), nm=uTop*1.25+vec3(0.08,0.10,0.16), nd=uTop*1.05+vec3(0.025,0.03,0.055);
       lit=mix(lit,nl,uStars); mid=mix(mid,nm,uStars); low=mix(low,nd,uStars);
-      vec3 c=mix(low,mid,smoothstep(0.30,0.47,t)); c=mix(c,lit,smoothstep(0.54,0.72,t));
+      vec3 c=mix(low,mid,smoothstep(0.30,0.47,t)); c=mix(c,lit,smoothstep(0.60,0.86,t));
       c=mix(c,mix(low,S,0.45)*(0.80+0.35*t)*(1.0-0.12*uGrey),uGrey*0.92);
       // the light comes through the thin edges when the sun is behind; a fire on the horizon lights their feet
       float ed=pow(1.0-abs(dot(N,V)),2.0); c+=mix(vec3(1.0,0.96,0.86),uSunC,uGoldK)*ed*pow(s,7.0)*0.75*uSunA*(1.0-uGrey); c+=uGlow.rgb*uGlow.a*(0.18+0.5*max(0.0,-N.y)+0.25*(1.0-vL.x));
@@ -106,6 +106,20 @@ function cloudPlace(q, i, all) {
   q.y = 70 + 150 * Math.random();
   q.yaw = Math.random() * TAU;
   q.k = all ? 1 : 0;
+  // now and then one of them is a giant, and stands up into the high air
+  q.big = all ? i % 5 === 2 : Math.random() < 0.18;
+  if (q.big) {
+    q.s *= 1.35;
+    q.h *= 1.18;
+    q.y = 60;
+  }
+}
+// the first morning: a great tower behind the capital, where you see it all the way home, and one out at sea over the first buoy
+function cloudFirst() {
+  const z = ISL.find(e => e.o.name === 'Zoutmond');
+  if (!z) return;
+  const a = Math.atan2(B.x - z.o.x, B.z - z.o.z);
+  [[a + Math.PI - 0.5, 2050, 1180, 1.25, 2], [a + Math.PI + 0.62, 2350, 900, 1.05, 0], [a + 0.5, 2300, 640, 1.15, 9], [a - 0.62, 2500, 760, 0.95, 12]].forEach(([w, d, s, h, i]) => Object.assign(CLD.L[i], { x: z.o.x + Math.sin(w) * d, z: z.o.z + Math.cos(w) * d, y: i === 9 ? -30 : 45, s, h, k: 1 }));
 }
 SEA_TICKS.push(dt => {
   const cov = KU.uCover.value + KU.uOver.value,
@@ -131,6 +145,7 @@ SEA_TICKS.push(dt => {
     const d = Math.hypot(q.x - cx, q.z - cz),
       go = i >= want || d > 2850 || d < 1250;
     q.k = clamp(q.k + (go ? -dt / 9 : dt / 14), 0, 1);
+    if (jump && i === CLD.n - 1 && LOG.course === 0 && LOG.zStart) cloudFirst();
     if (q.k <= 0 && i < want) cloudPlace(q, i, false);
     const e = q.k * q.k * (3 - 2 * q.k);
     U.uA.value[i].set(q.x, q.y - 60 * (1 - e), q.z, q.s * (0.55 + 0.45 * e));

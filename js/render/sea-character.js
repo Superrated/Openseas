@@ -613,7 +613,7 @@ SEA_TICKS.push(dt => {
   SEACH.tide = -1.4 + 1.4 * Math.sin((time * TAU) / 150);
   // the sky
   KU.uAur.value = (K.frost || 0) * smooth(0.35, 0.75, night) * (1 - Math.min(1, KU.uCover.value * 2.2));
-  KU.uDayMoon.value = (K.witch || 0) * smooth(0.3, 0.7, day) * (1 - Math.min(1, KU.uCover.value * 1.6));
+  KU.uDayMoon.value = smooth(0.25, 0.75, K.witch || 0) * smooth(0.3, 0.7, day) * (1 - Math.min(1, KU.uCover.value * 1.6));
   KU.uGlow.value.set(1, 0.42, 0.2, (K.ember || 0) * (0.45 + 0.55 * night));
   KU.uPale.value = (K.murk || 0) * day;
   KU.uOver.value = 0.3 * (K.drown || 0) + 0.15 * (K.murk || 0) - 0.06 * (K.king || 0); // (a heavy grey lid over the Spires; fair-weather puffs at home)

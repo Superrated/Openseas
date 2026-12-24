@@ -505,6 +505,11 @@ function sailUpdate(dt, held) {
       WK.pts.unshift([B.x - fw[0] * 1.5, B.z - fw[1] * 1.5, B.h, time, str, WK.s + 1.5]);
       if (WK.pts.length > WK.n) WK.pts.pop();
     }
+    {
+      // (which way the sun stands, seen from her: the foam throws its shadow away from it)
+      const u = SU.uSun.value;
+      WK.u.uWkS.value.set(Math.cos(B.h) * u.x - Math.sin(B.h) * u.z, Math.sin(B.h) * u.x + Math.cos(B.h) * u.z).normalize();
+    }
     const G = WK.m.geometry.attributes,
       P = G.position.array,
       V = G.aWk.array,

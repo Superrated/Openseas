@@ -201,11 +201,17 @@ function frame(now) {
     // chase camera: behind the boat, turn it by dragging; it drifts back behind her when left alone
     cam.idle += dt;
     if (cam.idle > 4 && look.id === null) cam.yo += wrapA(0 - cam.yo) * Math.min(1, dt * 0.8);
+    if (cam.first === undefined) {
+      cam.first = 1;
+      if (typeof SET !== 'undefined' && SET.zoom) cam.z = cam.zw = clamp(SET.zoom, ZOOM[0], ZOOM[1]);
+    }
+    cam.z += (cam.zw - cam.z) * Math.min(1, dt * 9);
     const port = innerWidth < innerHeight,
-      dist = D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
+      zo = typeof DOCK !== 'undefined' && DOCK.on ? Math.min(cam.z, 1.3) : cam.z, // (the pinch: core/input.js)
+      dist = zo * D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
       yaw = B.h + cam.yo + CAMA.q * (1 - (typeof SPY !== 'undefined' ? Math.min(1, SPY.k) : 0)),
       stK = Math.max(WX.stS || 0, typeof ROG !== 'undefined' && ROG.on ? Math.min(1, ROG.h / 8) : 0),
-      hh = (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h;
+      hh = (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h * Math.pow(zo, zo > 1 ? 1.12 : 0.75);
     let cx = B.x + Math.sin(yaw) * dist,
       cz = B.z + Math.cos(yaw) * dist,
       cy = Math.max(B.y * (0.4 + 0.45 * stK) + hh, seaY(cx, cz) + 0.9, groundH(cx, cz) + 1.2);
@@ -220,8 +226,8 @@ function frame(now) {
     }
     camera.rotation.order = 'XYZ';
     camera.position.set(cx, cy, cz);
-    const la = (4 + CAMA.a) * Math.max(0.15, Math.cos(cam.yo)); // (looking round, she stays in the picture)
-    camera.lookAt(B.x - Math.sin(B.h) * la, B.y + 3.1 + CAMA.y, B.z - Math.cos(B.h) * la);
+    const la = (4 + CAMA.a) * Math.min(1, zo * zo * 1.1) * Math.max(0.15, Math.cos(cam.yo)); // (looking round, she stays in the picture)
+    camera.lookAt(B.x - Math.sin(B.h) * la, B.y + 3.1 + CAMA.y + (zo > 1 ? 0.8 * (zo - 1) : 2.0 * (zo - 1)), B.z - Math.cos(B.h) * la);
     if (stK > 0.05) camera.rotateZ(B.rollW * 0.55 * stK);
     if (typeof SPY !== 'undefined' && SPY.k > 0.01) {
       const k = SPY.k,
