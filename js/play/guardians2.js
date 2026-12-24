@@ -106,6 +106,7 @@ function emberStart(e) {
     return;
   }
   EMB.armed = true;
+  EMB.out = 0;
   if (typeof markSet === 'function') markSet(A.x, A.z, 'The Ember Arch');
   say('', 'Steer for the Arch. The ground under Kaminos hums like a struck bell. It won’t wait long.');
 }
@@ -509,8 +510,28 @@ SEA_TICKS.push(dt => {
   const A = emberArch();
   if (!A) return;
   const d = Math.hypot(A.x - B.x, A.z - B.z);
-  // (not with an island between you and the Arch: the run starts once the way is open water)
-  if (d < 1650 && d > 450 && seaAt(B.x, B.z) === 'ember' && emberClear(B.x, B.z)) emberGo();
+  // (not with an island between you and the Arch: the run starts once the way is open water, and only from far enough to be a run)
+  if (d < 1650 && d > 850 && seaAt(B.x, B.z) === 'ember' && emberClear(B.x, B.z)) return emberGo();
+  // came round behind an island and got there with no eruption at all? One voyage in seventeen sat under the Arch for good.
+  // The sea draws back like a breath, and takes you out with it
+  if (d < 450 && !EMB.out) {
+    EMB.out = 1;
+    gdFade('The sea draws back from the Arch like a breath, and takes you out with it. Then the mountain breathes in.', () => {
+      EMB.out = 0;
+      let w = null;
+      for (let k = 0; k < 400 && !w; k++) {
+        const a = Math.random() * TAU, r = 950 + Math.random() * 350, x = A.x + Math.cos(a) * r, z = A.z + Math.sin(a) * r;
+        if (groundH(x, z) < -6 && seaAt(x, z) === 'ember' && (k > 300 || (emberClear(x, z) && gateDepth(x, z) < -150))) w = { x, z };
+      }
+      if (w) {
+        B.x = w.x;
+        B.z = w.z;
+      }
+      B.h = Math.atan2(-(A.x - B.x), -(A.z - B.z));
+      B.speed = 4;
+      emberGo();
+    }, 1200);
+  }
 });
 GUARD_DEFS.ember = {
   title: 'The Fire Under',
@@ -584,6 +605,9 @@ function dreamTick(dt) {
   const d = Math.hypot(P.x - B.x, P.z - B.z),
     toP = Math.atan2(-(P.x - B.x), -(P.z - B.z)),
     off = Math.abs(wrapA(toP - B.h));
+  // (no oars? Then the dream takes you there itself. Without them she used to circle a memory for minutes)
+  if (d < 130 && d > 8 && (DRM.near = (DRM.near || 0) + dt) > 25) pushBoat(((P.x - B.x) / d) * 1.6 * dt, ((P.z - B.z) / d) * 1.6 * dt);
+  else if (d >= 130) DRM.near = 0;
   // lose your way: the humming fades and the fog closes in
   DRM.best = Math.min(DRM.best, d);
   const lost = (off > 1.8 && (B.speed || 0) > 0.5) || d > DRM.best + 120;

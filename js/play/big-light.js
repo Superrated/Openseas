@@ -164,9 +164,12 @@ SEA_TICKS.push(dt => {
 }
 // ---------- at the harbour ----------
 hbAddRows(44, e => {
-  if (e.o.name !== 'Zoutmond') return null;
+  // (in the other big harbours the mail ship takes money home for it: the story leads you away from Zoutmond, and nobody ever came back to pay)
+  const away = e.o.name !== 'Zoutmond';
+  if (away && (!e.o.main || !(LOG.light.told || blStep()) || blStep() >= BL_STEPS.length)) return null;
   const n = blStep(),
     S = BL_STEPS[n];
+  if (away) return hbRow('&#128367;', 'Send money home for the old light', 'the mail ship sails tonight · ' + LOG.light.paid + ' of ' + S.cost + ' coins', () => blPanel(e));
   return hbRow('&#128367;', 'The old light', S ? (n ? n + ' of 5 built · ' : 'dark for twenty years · ') + LOG.light.paid + ' of ' + S.cost + ' coins' : 'burning, every night', () => blPanel(e));
 });
 function blPanel(e) {
@@ -177,7 +180,7 @@ function blPanel(e) {
   box.append(hbBack(e));
   const h = document.createElement('div');
   h.innerHTML =
-    '<h3>The old light</h3><p class="sub">Purse <b>' + LOG.coins + '</b> coins</p><div class="hmSay"><b>' + hmName(e) + '</b>“' + (lineFrom('light.' + n, {}, 0) || '') + '”</div>';
+    '<h3>The old light</h3><p class="sub">Purse <b>' + LOG.coins + '</b> coins</p><div class="hmSay"><b>' + hmName(ISL.find(i => i.o.name === 'Zoutmond') || e) + (e.o.name === 'Zoutmond' ? '' : ', in a letter') + '</b>“' + (lineFrom('light.' + n, {}, 0) || '') + '”</div>';
   box.append(h);
   if (S) {
     const need = S.cost - LOG.light.paid,
@@ -214,6 +217,13 @@ function blGive(e, q) {
   saveLog();
   const n = blStep();
   blBuild();
+  if (e.o.name !== 'Zoutmond') {
+    // (far from home: a letter, and it stands there when you come back)
+    musicLift(1.4);
+    blPanel(e);
+    say('A letter from Zoutmond', (LINES.sec['light.done.' + n] || []).join(' '));
+    return;
+  }
   $('pnl').style.display = 'none';
   // show it: once round the rock, and what he says
   const x = BL.g.position.x,
