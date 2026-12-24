@@ -157,17 +157,17 @@ const seaMat = new THREE.ShaderMaterial({
       vec3 RG=vec3(0.0); float rgx=0.0, rgz=0.0; if(uRog.w>0.01){ RG=rogInfo(vP0); rgx=(rogInfo(vP0+vec2(1.5,0.0)).z-rogInfo(vP0-vec2(1.5,0.0)).z)/3.0; rgz=(rogInfo(vP0+vec2(0.0,1.5)).z-rogInfo(vP0-vec2(0.0,1.5)).z)/3.0; s2-=vec2(rgx,rgz); }
       s2*=vCal; pin*=vCal; hh*=vCal; float sl=(1.0-vCal)/0.66;
       float wK=0.35+0.65*max(smoothstep(0.08,0.75,uWs),uStorm), nz=T2.b*2.2-1.0, fz=T1.b*2.2-1.0;
-      vec2 rs=((T1.rg-0.5)*0.19+(T2.rg-0.5)*0.34)*wK*(1.0-0.45*sl), rp=uTd*rs.y+vec2(-uTd.y,uTd.x)*rs.x;   // the chop's slope, in the world
+      vec2 rs=((T1.rg-0.5)*0.07+(T2.rg-0.5)*0.24)*wK*(1.0-0.45*sl), rp=uTd*rs.y+vec2(-uTd.y,uTd.x)*rs.x;   // the chop's slope, in the world
       vec3 n=vec3(s2.x,1.0-pin,s2.y); if(uPoly>0.5&&d<400.0){ vec3 fn=normalize(cross(dFdx(vR),dFdy(vR))); if(fn.y<0.0) fn=-fn; n=mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d))*mix(0.3,1.0,smoothstep(4.0,18.0,d))*(1.0-smoothstep(14.0,34.0,uCamP.y))); }
       float h=hh/max(uAmp,0.01); vec3 nr0=normalize(n-vec3(rp.x,0.0,rp.y));
       vec3 vd=normalize(vW-uCamP); float fr=1.0-max(dot(nr0,-vd),0.0), fres=fr*fr*fr*fr;
       float calmK=smoothstep(0.25,1.4,uAmp);
-      float t=clamp(0.40+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(nr0,uL)-uL.y)*mix(0.7,1.05,calmK)+0.44*h*mix(0.3,1.0,calmK)+0.10*nz*wK,0.0,1.0);
-      float fw=fwidth(t)*0.8+0.004; vec3 c;
+      float t=clamp(0.40+(1.9+1.1*(1.0-min(1.0,uAmp/4.0)))*(dot(nr0,uL)-uL.y)*mix(0.7,1.05,calmK)+0.44*h*mix(0.3,1.0,calmK)+0.05*nz*wK,0.0,1.0);
+      float fw=fwidth(t)*0.8+0.011; vec3 c;   // (v2.218: calmer. Closer tones, softer edges, hardly any small chop in them)
       if(uStyle<0.5){            // toon: clean tones, cut by the chop into brush strokes
-        c=mix(uDeep,uP1,smoothstep(0.22-fw,0.22+fw,t)); c=mix(c,mix(uP1,uP2,0.75),smoothstep(0.42-fw,0.42+fw,t)); c=mix(c,mix(uP2,uGlass,0.28),smoothstep(0.62-fw,0.62+fw,t)); c=mix(c,mix(mix(uP2,uP3,0.7),uGlass,0.42),smoothstep(0.82-fw,0.82+fw,t));
+        c=mix(mix(uDeep,uP1,0.45),uP1,smoothstep(0.22-fw,0.22+fw,t)); c=mix(c,mix(uP1,uP2,0.55),smoothstep(0.42-fw,0.42+fw,t)); c=mix(c,mix(uP2,uGlass,0.10),smoothstep(0.62-fw,0.62+fw,t)); c=mix(c,mix(mix(uP2,uP3,0.35),uGlass,0.25),smoothstep(0.82-fw,0.82+fw,t));
         // the sky lies on every slope that leans away: near by in clean patches, far off as one sheen
-        float rq=fres+0.10*fz, fp=0.02+0.0012*d, near=1.0-smoothstep(60.0,240.0,d); float rk=mix(fres*0.62,0.10*smoothstep(0.22-fp,0.22+fp,rq)+0.20*smoothstep(0.55-fp,0.55+fp,rq),near);
+        float rq=fres+0.045*fz, fp=0.02+0.0012*d, near=1.0-smoothstep(60.0,240.0,d); float rk=mix(fres*0.62,0.35*fres+0.07*smoothstep(0.22-fp,0.22+fp,rq)+0.08*smoothstep(0.55-fp,0.55+fp,rq),near);
         c=mix(c,mix(uFogC,uSkT,0.3+0.35*near),rk);
       } else if(uStyle<1.5){     // painterly: one soft gradient, light glowing through the crests, the sky lying on the water
         c=mix(uDeep,uP1,smoothstep(0.05,0.35,t)); c=mix(c,uP2,smoothstep(0.3,0.62,t)); c=mix(c,uP3,smoothstep(0.58,0.95,t));

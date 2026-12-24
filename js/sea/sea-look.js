@@ -159,7 +159,7 @@ function seaLookTick(dt) {
       ex = camera.position.x - B.x,
       ez = camera.position.z - B.z,
       l = Math.hypot(ex, ez) || 1;
-    SU.uRfl.value.set(3.6 * ((Math.sin(a) * ez) / l - (Math.cos(a) * ex) / l), 0, 0, SET.quality === 'low' ? 0 : 0.85 * (1 - 0.75 * smooth(0.3, 1.3, WV.state)) * (1 - 0.35 * night));
+    SU.uRfl.value.set(3.6 * ((Math.sin(a) * ez) / l - (Math.cos(a) * ex) / l), 0, 0, SET.quality === 'low' ? 0 : 0.38 * (1 - 0.75 * smooth(0.3, 1.3, WV.state)) * (1 - 0.35 * night));
     SU.uRfC.value.copy(SU.uP4.value).lerp(SU.uSunC.value, 0.3).multiplyScalar(0.9 - 0.3 * night);
   }
   // Ember: steam curling off the water

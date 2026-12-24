@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.217**.
+Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.218**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -74,6 +74,8 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   The regatta: Admiral Vane sails upwind and on the reach like a good sailor (`regVaneSpeed`), chases when you lead, surges once on the last leg; until you have won, each defeat eases her (`REG_PACE`). Twelve robots: perfect trim wins at once by 50 to 240 m, hands off the sail takes about four tries.
   The dream of Pip could stall for good without oars, with land in the way (an old fault): after a while the humming now moves to open water ahead (`dreamTick`).
   Not touched: the first guardians, a hull at 0%, coins left at the end.
+- **v2.218, calmer water** (Wim, second time: "a bit too busy"): the small chop hardly cuts the tones any more, tones lie closer together, the sky lies in it as a sheen rather than patches, the boat's reflection and the green of her wake are fainter (`sea.js`, `sea-look.js`, `boat-model.js`). Don't put small pattern back.
+  Five other seas were sketched and shown (clear lagoon, cut glass, painted, deep ocean, woodprint); he has not picked one, he asked for this instead.
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

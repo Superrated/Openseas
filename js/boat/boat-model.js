@@ -307,7 +307,7 @@ const WK = { n: 46, pts: [], t: 0, life: 10.5, dt: 0.23, s: 0, u: { uWkL: { valu
     float gr=0.50*W1.b+0.30*W2.b+0.30*W2.a, a=vWk.y/uWkL, l=abs(vWk.x), m=l*vHw, nb=T.b-0.5, st=min(1.0,vWk.w); float out1=1.0-smoothstep(0.80,1.0,l), old=1.0-smoothstep(0.35,0.80,a);
     // the churn: water full of air, bright and milky, brightest where the foam has just left it
     float cw=1.0+1.7*smoothstep(0.0,0.5,a), ch=(1.0-smoothstep(cw*0.50,cw*1.05,m+1.2*nb))*(1.0-smoothstep(0.08,0.62,a));
-    vec3 cc=mix(mix(uShal,uP3,0.45),uP4,0.22*(1.0-smoothstep(0.02,0.25,a))); float ca=ch*0.70*st;
+    vec3 cc=mix(mix(uShal,uP3,0.45),uP4,0.22*(1.0-smoothstep(0.02,0.25,a))); float ca=ch*0.48*st;
     // the arms: the water itself lifted in long low folds that run out to either side, light on the face, dark behind
     float bell=exp(-pow((l-0.76)/0.17,2.0))*smoothstep(0.03,0.12,a)*old*out1, q=vWk.z*0.20+m*0.16+0.22*nb, f=fract(q), up=smoothstep(0.0,0.30,f)*(1.0-smoothstep(0.30,0.55,f)), dn=smoothstep(0.50,0.72,f)*(1.0-smoothstep(0.72,0.98,f));
     float ha=smoothstep(0.35,0.75,up*(0.6+0.9*bell))*bell*0.36*st, la=smoothstep(0.35,0.75,dn*(0.6+0.9*bell))*bell*0.30*st;
