@@ -944,8 +944,8 @@ function galTick(dt) {
     gdFade('The black hull closes over you, and the fog, and then nothing.', () => {
       GAL.g.clear();
       gdToHarbour(MAIN.murk);
-      LOG.hull = Math.max(LOG.hull, 35);
-      say('', 'You wake on the quay at ' + MAIN.murk + '. Somebody has pulled your boat in. Nobody will say who.');
+      LOG.hull = Math.max(LOG.hull, 70);
+      say('', 'You wake on the quay at ' + MAIN.murk + '. Somebody has pulled your boat in, and mended what they could. Nobody will say who.');
     }, 2200);
     return;
   }

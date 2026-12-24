@@ -161,11 +161,12 @@ function emberGo() {
   }
   // the ash wall: dark billows across the run, behind you
   EMB.wall = new THREE.Group();
-  for (let k = -6; k <= 6; k++) {
-    const s = gdGlow(0x2a2522, 70);
+  for (let k = -11; k <= 11; k++) {
+    const up = k & 1,
+      s = gdGlow(up ? 0x3a322c : 0x241f1d, up ? 120 : 95);
     s.material.blending = THREE.NormalBlending;
     s.material.opacity = 0.92;
-    s.position.set(k * 30, 25 + Math.random() * 15, 0);
+    s.position.set(k * 19 + (Math.random() - 0.5) * 12, (up ? 52 : 18) + Math.random() * 16, up ? 14 : 0);
     EMB.wall.add(s);
   }
   EMB.g.add(EMB.wall);
@@ -173,6 +174,18 @@ function emberGo() {
   thunder(1.2, 1);
   sayNow('', 'The mountain splits open behind you with a sound like the sky tearing. Run for the Arch!');
   evBegin('ember', 'The Fire Under', 'Reach the Arch. Steer out of the red rings, ride the steam vents, keep ahead of the ash.', 'danger');
+}
+// black slabs riding on the glow, with the red showing between them
+function lavaCrust(len) {
+  return prop(210 + ((Math.random() * 6) | 0), K => {
+    for (let x = -len / 2 + 2; x < len / 2 - 1; ) {
+      const w = 2.6 + K.rnd() * 3.6;
+      for (const z of [-2, 1.7]) if (K.rnd() < 0.82) kitChunk(K, w * (0.75 + K.rnd() * 0.3), 0.9 + K.rnd() * 1.1, 2.6 + K.rnd() * 1.6, x + w / 2, 0.55, z + (K.rnd() - 0.5), K.rnd() < 0.5 ? '#2c2224' : '#40302e', 0.7);
+      x += w + 0.35 + K.rnd() * 0.5;
+    }
+    // where it meets the sea it breaks up
+    for (const e of [-1, 1]) for (let q = 0; q < 3; q++) kitChunk(K, 1.6 + K.rnd(), 1, 1.5 + K.rnd(), e * (len / 2 + 1.5 + q * 2.2), 0.1, (K.rnd() - 0.5) * 7, '#33282a', 0.6);
+  });
 }
 function emberAlong() {
   return (B.x - EMB.sx) * Math.sin(EMB.dir) + (B.z - EMB.sz) * Math.cos(EMB.dir);
@@ -186,14 +199,15 @@ function emberTick(dt) {
   // the ash: it comes in surges
   EMB.surge -= dt;
   if (EMB.surge < -14) EMB.surge = 6;
-  const v = EMB.surge > 0 ? 12.5 : 8;
+  // (each time it catches you it comes on a little slower: a worn boat used to lose, wake up as worn as before, and lose again, for hours)
+  const v = (EMB.surge > 0 ? 12.5 : 8) * Math.max(0.6, 1 - 0.09 * (EMB.lost || 0));
   EMB.ash += v * dt;
   if (EMB.ash < p - 280) EMB.ash = p - 280; // never too far behind
   const gap = p - EMB.ash;
   const wx = EMB.sx + ux * EMB.ash,
     wz = EMB.sz + uz * EMB.ash;
   EMB.wall.position.set(wx, 0, wz);
-  EMB.wall.rotation.y = EMB.dir + Math.PI / 2;
+  EMB.wall.rotation.y = EMB.dir; // (across the run. It used to stand along it, as thin as a curtain seen from the side)
   for (const s of EMB.wall.children) s.material.opacity = 0.75 + 0.2 * Math.sin(time * 0.7 + s.position.x);
   // the world burns: sky and sea redden; near the Arch the light goes out and the sound with it
   const near = smooth(380, 120, dA);
@@ -208,7 +222,10 @@ function emberTick(dt) {
     say('', '');
   }
   gdHud(EMB.surge > 0 ? 'The ash is surging!' : 'The ash · ' + Math.max(0, Math.round(gap)) + ' m behind', clamp(1 - gap / 300, 0, 1), gap < 80 ? '#e04a2a' : '#c9962c');
-  if (EMB.surge > 5.9 && !EMB.quiet) say('', 'The ash wall surges. Go!');
+  if (EMB.surge > 5.9 && !EMB.quiet && time - (EMB.said || -9) > 5) {
+    EMB.said = time;
+    say('', 'The ash wall surges. Go!');
+  }
   // lava bombs: a red ring where it will land, then the bomb
   EMB.bt -= dt;
   if (EMB.bt < 0 && !EMB.quiet) {
@@ -282,9 +299,10 @@ function emberTick(dt) {
     const x = cx + uz * off,
       z = cz - ux * off;
     m.position.set(x, 0.2, z);
-    m.rotation.y = EMB.dir + Math.PI / 2;
+    m.rotation.y = EMB.dir; // (across your way, as the words say: it used to lie beside it, and nobody ever had to find a gap)
+    m.add(lavaCrust(len));
     EMB.g.add(m);
-    EMB.flows.push({ x, z, len, m, a: EMB.dir + Math.PI / 2, t: 0 });
+    EMB.flows.push({ x, z, len, m, a: EMB.dir, t: 0 });
     say('', 'Lava pours into the sea ahead, hissing, and cuts across your way. Find the gap!');
   }
   for (const F of EMB.flows) {
@@ -334,12 +352,14 @@ function emberEnd() {
 function emberLost() {
   emberEnd();
   evDone('ember', false, 'The ash caught you.');
+  EMB.lost = (EMB.lost || 0) + 1;
   gdFade('', () => {
     gdToHarbour(MAIN.ember);
     WX.tod = 0.3;
+    LOG.hull = Math.max(LOG.hull, 70);
     EMB.armed = true; // the mountain will go again as soon as you head for the Arch
     if (typeof markSet === 'function' && emberArch()) markSet(emberArch().x, emberArch().z, 'The Ember Arch');
-    say('', 'You wake at ' + MAIN.ember + '. The mountain is quiet again, smoking. When you’re ready, steer for the Arch again.');
+    say('', 'You wake at ' + MAIN.ember + '. Somebody has patched the hull. The mountain is quiet again, smoking. When you’re ready, steer for the Arch again.');
   }, 3600);
 }
 // ---------- the reveal, and the reset ----------
