@@ -1255,6 +1255,24 @@ Something goes by underneath. It takes a very long time to go by.
 There it is again. It was going the same way as you. It didn't hurry.
 You stop talking when it passes. You notice only now that you had been talking.
 
+# small lives next to yours (life/little-things.js). Each line is said once; after that they come without words
+[little.pilot]
+The gull flies on to the next buoy, and looks back to see if you are coming.
+[little.rider]
+A visitor, on the bow. It looks at the sail, the sea, and you, in that order.
+It has decided that this is its boat now.
+[little.ducks]
+Six ducklings, crossing. The last one is always late.
+[little.seal]
+A seal. It looks at you as if it is trying to remember your name.
+[little.otters]
+Two otters, asleep, holding hands. So that neither drifts away.
+[little.turtle]
+An old turtle, in no hurry. The crab on its back waves for both of them.
+[little.paper]
+Paper boats, a whole fleet of them. Somebody small is standing on a beach, watching how far they get.
+[little.cat]
+The harbour cat has seen you coming for some time. It is not impressed.
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
 

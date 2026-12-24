@@ -62,6 +62,7 @@ const POLYU = {
   uFr: { value: null },
   uFine: { value: 1 }, // (as in the sea: 0 leaves out the cracks in the rock, the wind over the grass, the light on the cliffs)
   uGo: { value: 0 },
+  uDa: { value: 0 }, // how much the two sides of things differ at all: the golden hour, and by day a warm side and a cool blue one
   uSuD: { value: new THREE.Vector3(0, 1, 0) },
   uSi: { value: new THREE.Vector4(0.6, 0.7, 0.8, 0) },
   uFl: { value: new THREE.Vector4(0, 0, 0, 0) },
@@ -79,10 +80,10 @@ function polyPatch(sh, cut, rock) {
       '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
+    .replace('void main() {', 'varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform float uDa; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
     .replace('#include <opaque_fragment>', `
   ${cut ? 'outgoingLight*=mix(vec3(1.0),vec3(0.56,0.61,0.82),smoothstep(0.12,0.72,vShd)*uShK);' : ''}
-  if(uGo>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(vec3(0.66,0.58,1.02),vec3(1.55,1.02,0.55),gl),uGo); }${cut ? POLY_SURF : ''}
+  if(uDa>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(mix(vec3(0.68,0.78,1.06),vec3(0.66,0.58,1.02),uGo),mix(vec3(1.30,1.12,0.86),vec3(1.55,1.02,0.55),uGo),gl),uDa); }${cut ? POLY_SURF : ''}
 #include <opaque_fragment>`)
     // far land does not melt into nothing: it goes to a pale blue outline, paler the further off
     .replace('#include <fog_fragment>', `#ifdef USE_FOG

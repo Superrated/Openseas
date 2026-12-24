@@ -18,6 +18,7 @@ coinEl.onclick = () => {
   const _hs = hudStack;
   hudStack = function () {
     const r = _hs.apply(this, arguments);
+    if (document.body.classList.contains('slotOn')) return r; // (one slip at a time: hud-tidy.js sees to it)
     // the spoken line wins over the hint underneath it
     const line = $('line'),
       hint = $('hint');

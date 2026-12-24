@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.213**.
+Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.214**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -43,6 +43,13 @@ Update this file when something here stops being true. *(Contains story spoilers
   and shelves on the cliffs; `crag`). Rock has its own mesh and material (`MATR`). Shadows are baked for four times of day (`shade.js`).
   The path, the cottage and the hero's yard are planned before the land gets its shape (`planPath`, `level`): the ground lies level for them.
   The waterfall feels its way down the real rock (`face`), ledge by ledge. Zoutmond keeps its flat ground (`RLF`). Changed the land? Rebake the far islands (`tools/far-bake/bake.sh`).
+- **v2.214, the road from a 6 to a 10** (the player's own mark). One stretch brought to the end first: from the first buoy to the quay of Zoutmond. What came out of it holds everywhere:
+  *Camera*: lower, closer, and a little to windward of dead astern (`CAMA.q`, `wonders.js`), so the sail shows its shape; it swings over by itself through a tack. *Wake* (`WK`, `boat-model.js`): one strip
+  that lies on the waves by itself (the vertex shader works out the same waves as the sea), brush-stroke foam, a milky churn, small slanting waves to either side. No rows of white chips. *Her reflection* is worked out in `sea.js` (`uRfl`).
+  *Light*: by day things have a warm and a cool side too (`uDa`), a deep sky with a pale warm horizon, thin clouds in fields with clear sky between; the clock lingers in the golden hours (`dayPace`, `weather.js`) and waits while a new sailor does the course.
+  *Screen* (phones, `hud-tidy.js`): one slip of paper next to the compass for everything that is said, one at a time, a lesson steps aside for it; after 7 s without a tap the buttons fade (`seaQuiet`).
+  *Little things* (`life/little-things.js`): the pilot gull on the practice buoys, a puffin on the bow, ducklings, a seal, otters, a turtle, paper boats, kites, the harbour cat. They give nothing on purpose.
+  Still to do in the same way: a picture to remember in each of the other six seas; the big ships and the plain houses.
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

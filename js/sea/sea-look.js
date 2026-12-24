@@ -153,18 +153,14 @@ function seaLookTick(dt) {
   const night = smooth(0.35, 0.8, MC.stars || 0); // (real night only: a dark storm at noon must not glow)
   SU.uGlow.value = night;
   SU.uBoat.value.set(B.x, B.z, Math.min(1, B.speed / 6));
-  // the wake glows at night
-  if (typeof WK !== 'undefined' && WK.m) {
-    const M = WK.m.material;
-    if (night > 0.3) {
-      M.color.setRGB(0.45, 1, 0.85);
-      M.blending = THREE.AdditiveBlending;
-      M.opacity = 0.35 + 0.4 * night;
-    } else {
-      M.color.set(0xf5eddc).multiply(MC.tint).multiplyScalar(1 - 0.6 * (typeof TER !== 'undefined' ? TER.k * (1 - Math.min(1, FL)) : 0)); // (only as white as there is light to see it by)
-      M.blending = THREE.NormalBlending;
-      M.opacity = 0.6;
-    }
+  // her reflection: the boom as you see it from here, and how smooth the water is
+  {
+    const a = B.h + (B.boom || 0), // (the way the boom points, from the mast aft)
+      ex = camera.position.x - B.x,
+      ez = camera.position.z - B.z,
+      l = Math.hypot(ex, ez) || 1;
+    SU.uRfl.value.set(3.6 * ((Math.sin(a) * ez) / l - (Math.cos(a) * ex) / l), 0, 0, SET.quality === 'low' ? 0 : 0.85 * (1 - 0.75 * smooth(0.3, 1.3, WV.state)) * (1 - 0.35 * night));
+    SU.uRfC.value.copy(SU.uP4.value).lerp(SU.uSunC.value, 0.3).multiplyScalar(0.9 - 0.3 * night);
   }
   // Ember: steam curling off the water
   if (SL.k.y > 0.5) {

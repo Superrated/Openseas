@@ -14,7 +14,7 @@
 saveDefaults({ lit: {} });
 const WNDR = { halo: [], t: 0, ring: [{ t: 9, T: 1 }, { t: 9, T: 1 }], gia: null, giaCd: 260, fl: null, life: {} };
 // ---------- the camera ----------
-const CAMA = { d: 1, h: 1, y: 0, a: 0, still: 0 };
+const CAMA = { d: 1, h: 1, y: 0, a: 0, still: 0, q: 0, sd: 1 };
 function camActs(dt) {
   const sp = B.speed || 0,
     dock = typeof DOCK !== 'undefined' && DOCK.on;
@@ -29,10 +29,15 @@ function camActs(dt) {
   const k = Math.min(1, dt * 0.55),
     go = (p, v, s) => (CAMA[p] += (v - CAMA[p]) * Math.min(1, k * (s || 1)));
   const gi = WNDR.gia ? SU.uGia.value.w : KRU.on ? KRU.k * (KRU.t < 6.5 ? 1 : 0.6) : 0; // (up, to see what goes by underneath)
-  go('d', 1 - 0.17 * fast * (1 - gi) + Math.max(0.32 * calm, 0.45 * gi));
-  go('h', 1 - 0.36 * fast * (1 - gi) + Math.max(0.6 * calm, 1.5 * gi) - 0.25 * up);
+  go('d', 1 - 0.08 * fast * (1 - gi) + Math.max(0.32 * calm, 0.45 * gi));
+  go('h', 1 - 0.24 * fast * (1 - gi) + Math.max(0.6 * calm, 1.5 * gi) - 0.25 * up);
   go('y', 0.75 * fast + 5.5 * up, up > 0.1 ? 3 : 1);
-  go('a', 6 * fast);
+  go('a', 3 * fast);
+  // never dead astern: she is seen a little from her windward quarter, so the sail shows its whole shape. Through a tack it swings
+  // over to the other side by itself, without hurry
+  if (Math.abs(B.boom || 0) > 0.12) CAMA.sd = B.boom > 0 ? -1 : 1;
+  const side = dock || (typeof GD !== 'undefined' && GD.on) ? 0 : 0.25 * CAMA.sd * (1 - 0.7 * Math.min(1, WX.stS || 0));
+  CAMA.q += (side - CAMA.q) * Math.min(1, dt * 0.8);
 }
 // ---------- towns after dark ----------
 const wnLives = e => (WNDR.life[e.o.name] === undefined ? (WNDR.life[e.o.name] = e.o.main || LAB.lifeOf(e.o) === 'Inhabited') : WNDR.life[e.o.name]);

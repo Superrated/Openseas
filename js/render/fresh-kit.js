@@ -122,14 +122,20 @@ const PUFF_TEX = (() => {
   const c = document.createElement('canvas');
   c.width = c.height = 96;
   const x = c.getContext('2d');
-  const lumps = [[48, 52, 25], [29, 57, 16], [67, 58, 17], [38, 34, 17], [59, 35, 16], [48, 70, 16]];
-  for (const [dy, col] of [[4, '#b9d8e2'], [-2, '#ffffff']])
-    for (const [px, py, r] of lumps) {
-      x.fillStyle = col;
-      x.beginPath();
-      x.arc(px, py + dy, dy > 0 ? r : r - 2.5, 0, 7);
-      x.fill();
-    }
+  // (a crown of water, cut in facets: tongues of every length leaping up and out, a shaded side, and drops that got away. It was a ball of cotton)
+  const R = [15, 40, 22, 45, 26, 43, 19, 39, 21, 30, 17, 24, 15, 22, 16, 27];
+  for (const [dx, dy, k, col] of [[3, 4, 1, '#b4d8e2'], [0, 0, 0.94, '#ffffff'], [2, 5, 0.52, '#d5eaf0']]) {
+    x.fillStyle = col;
+    x.beginPath();
+    R.forEach((r, i) => {
+      const a = Math.PI + 0.15 + (i / R.length) * 6.283;
+      x[i ? 'lineTo' : 'moveTo'](48 + dx + Math.cos(a) * r * k, 56 + dy + Math.sin(a) * r * k * (Math.sin(a) > 0 ? 0.7 : 1.05));
+    });
+    x.closePath();
+    x.fill();
+  }
+  x.fillStyle = '#ffffff';
+  for (const [px, py, r] of [[12, 30, 4], [84, 26, 3.5], [70, 8, 3], [26, 9, 3.5], [90, 48, 2.5], [6, 52, 2.5]]) x.fillRect(px - r, py - r, r * 2, r * 2);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;

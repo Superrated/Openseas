@@ -35,7 +35,7 @@ function resize() {
     h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.fov = w < h ? 74 : 58;
+  camera.fov = w < h ? 68 : 56;
   // with the editor open, slide the picture so the boat stays visible beside the panel
   const open = document.getElementById('ed').classList.contains('open');
   if (open) {

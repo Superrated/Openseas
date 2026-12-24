@@ -404,7 +404,7 @@ SEA_TICKS.push(terTick);
     terW.r = Math.min(1, terW.r + 0.5 * FL);
     terW.g = Math.min(1, terW.g + 0.5 * FL);
     terW.b = Math.min(1, terW.b + 0.5 * FL);
-    for (const w of B.bowW) w.material.color.set(0xf7f1e3).multiply(terW);
+    B.bowMat.color.multiply(terW);
     return r;
   };
 }

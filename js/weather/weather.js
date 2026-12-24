@@ -289,7 +289,7 @@ function weatherUpdate(dt) {
       if (dying && (c.k <= 0 || d > 3200)) WX.cells.splice(i, 1);
     }
   }
-  if (W.dayLen > 0) WX.tod = (WX.tod + dt / (W.dayLen * 60)) % 1;
+  if (W.dayLen > 0) WX.tod = (WX.tod + (dt * dayPace(WX.tod)) / (W.dayLen * 60)) % 1;
   windAt(B.x, B.z, WX.loc);
   WX.wsS += (WX.loc.ws - WX.wsS) * Math.min(1, dt * 0.5);
   // how wild it is right here (0 = fair, 1 = the heart of a storm), eased so it builds and fades
@@ -721,3 +721,10 @@ const BFT = ws => {
                   ? 'near gale'
                   : 'gale';
 };
+// the clock lingers where the light is best: slow through the golden hours, brisk over midday and the dead of night (a whole day takes as long as it did).
+// And while a new sailor does his first course, the morning waits for him
+function dayPace(t) {
+  if (typeof CRS !== 'undefined' && CRS.on && CRS.atHome) return 0.3;
+  const g = Math.max(smooth(0.235, 0.27, t) * smooth(0.36, 0.32, t), smooth(0.64, 0.68, t) * smooth(0.80, 0.76, t));
+  return 1.38 - 0.86 * g;
+}

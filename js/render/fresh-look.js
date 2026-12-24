@@ -18,7 +18,11 @@ const FRESH = { gold: 0 };
     sSea = C('#1f4c56'),
     white = C('#fff6e2'),
     amber = C('#ffb45e'),
-    pale = C('#dbe8ff');
+    pale = C('#dbe8ff'),
+    dTop = C('#1f6fce'),
+    dHor = C('#e4f1ee'),
+    dSea1 = C('#0f4f86'),
+    dSea3 = C('#5fd0c4');
   const _am = applyMood;
   applyMood = function () {
     const r = _am.apply(this, arguments);
@@ -29,6 +33,17 @@ const FRESH = { gold: 0 };
       night = clamp(MC.stars, 0, 1),
       gold = (typeof LOOK !== 'undefined' ? LOOK.gold : 0) * clear;
     FRESH.gold = gold;
+    // a fair day in the Kingdoms is a picture too: a deep sky that comes down to a pale warm horizon, and water from navy to turquoise
+    const day = clear * king * (1 - night) * (1 - Math.min(1, gold * 1.3));
+    if (day > 0.01) {
+      KU.uTop.value.lerp(dTop, 0.45 * day);
+      KU.uHor.value.lerp(dHor, 0.42 * day);
+      SU.uFogC.value.lerp(dHor, 0.26 * day);
+      scene.fog.color.lerp(dHor, 0.26 * day);
+      SU.uP1.value.lerp(dSea1, 0.3 * day);
+      SU.uP3.value.lerp(dSea3, 0.35 * day);
+    }
+    POLYU.uDa.value = Math.max(0.85 * Math.min(1, gold), (1 - night) * MC.sun * 0.72 * (1 - Math.min(1, (L.storm || 0) * 1.5 + (L.fog || 0))));
     // the golden hour
     if (gold > 0.01) {
       const g = gold * (0.55 + 0.45 * king);

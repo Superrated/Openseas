@@ -51,6 +51,7 @@ function dynMem(k) {
   }
 }
 const HI_LO = 1.5; // the least sharp High ever gets on a phone
+const MED_LO = 1.25; // and Medium: at 1 the picture was a blur, and on the A56 it won no frames
 function dynRes(raw) {
   if (DYN.lock) return; // (the self-test in DEV holds it still)
   DYN.ema += (Math.min(0.1, raw) - DYN.ema) * 0.03;
@@ -110,10 +111,10 @@ function dynRes(raw) {
     }
     DYN.ring = (DYN.ring || []).concat(missK).slice(-4);
     const av = DYN.ring.reduce((a, b) => a + b, 0) / DYN.ring.length;
-    if (DYN.ring.length === 4 && av > 0.09 && pr > Math.max(1, DYN.floor || 0)) {
+    if (DYN.ring.length === 4 && av > 0.09 && pr > Math.max(MED_LO, DYN.floor || 0)) {
       DYN.try = { from: pr, was: av, n: 0, sum: 0 };
       DYN.ring = [];
-      dynSet(Math.max(1, pr - 0.25));
+      dynSet(Math.max(MED_LO, pr - 0.25));
     } else if (DYN.ring.length === 4 && av < 0.04 && pr < DYN.max && (DYN.ups || 0) < 3 && (DYN.up = (DYN.up || 0) + 1) >= 10) {
       DYN.up = 0;
       DYN.ups = (DYN.ups || 0) + 1;
@@ -202,7 +203,7 @@ function frame(now) {
     if (cam.idle > 4 && look.id === null) cam.yo += wrapA(0 - cam.yo) * Math.min(1, dt * 0.8);
     const port = innerWidth < innerHeight,
       dist = D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
-      yaw = B.h + cam.yo,
+      yaw = B.h + cam.yo + CAMA.q * (1 - (typeof SPY !== 'undefined' ? Math.min(1, SPY.k) : 0)),
       stK = Math.max(WX.stS || 0, typeof ROG !== 'undefined' && ROG.on ? Math.min(1, ROG.h / 8) : 0),
       hh = (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h;
     let cx = B.x + Math.sin(yaw) * dist,
@@ -211,7 +212,7 @@ function frame(now) {
     {
       const f0 =
         (1 - 0.74 * (typeof SPY !== 'undefined' ? SPY.k : 0)) *
-        ((port ? 74 : 58) + 9 * B.surf + 4 * B.flow + 3 * Math.min(1, B.over) + 5 * B.point);
+        ((port ? 68 : 56) + 9 * B.surf + 4 * B.flow + 3 * Math.min(1, B.over) + 5 * B.point);
       if (Math.abs(camera.fov - f0) > 0.05) {
         camera.fov += (f0 - camera.fov) * Math.min(1, dt * 3);
         camera.updateProjectionMatrix();
@@ -219,7 +220,8 @@ function frame(now) {
     }
     camera.rotation.order = 'XYZ';
     camera.position.set(cx, cy, cz);
-    camera.lookAt(B.x - Math.sin(B.h) * (3 + CAMA.a), B.y + 2.4 + CAMA.y, B.z - Math.cos(B.h) * (3 + CAMA.a));
+    const la = (4 + CAMA.a) * Math.max(0.15, Math.cos(cam.yo)); // (looking round, she stays in the picture)
+    camera.lookAt(B.x - Math.sin(B.h) * la, B.y + 3.1 + CAMA.y, B.z - Math.cos(B.h) * la);
     if (stK > 0.05) camera.rotateZ(B.rollW * 0.55 * stK);
     if (typeof SPY !== 'undefined' && SPY.k > 0.01) {
       const k = SPY.k,

@@ -59,17 +59,21 @@ const sky = new THREE.Mesh(
     float fb(vec2 p){ return vn(p)*0.55+vn(p*2.1+3.0)*0.3+vn(p*4.3+7.0)*0.15; }
     void main(){ vec3 d=normalize(vD); float h=max(0.0,d.y); float k=pow(smoothstep(0.0,0.7,h),0.75); if(uStyle>1.5) k=floor(k*3.0+0.5)/3.0; float ce=uStyle<0.5?0.015:(uStyle<1.5?0.16:0.004);
       vec3 c=mix(uHor,uTop,k);
+      // halfway up a fair sky is not grey: it keeps its blue; and there is a breath of warm air just over the water
+      float fair=uSunA*(1.0-uStars)*(1.0-uGoldK)*(1.0-uStorm); c+=4.0*k*(1.0-k)*vec3(-0.085,0.030,0.115)*fair; c+=vec3(0.11,0.055,-0.035)*exp(-h*11.0)*fair;
       float s=dot(d,uSun);
       // the sun: a flat disc with two stepped rings of light
       // (at night the same spot is the moon: a small cool disc with one thin halo, no rings)
       float uSA=uSunA*(1.0-uTer); if(uMoon>0.5){ c+=vec3(0.6,0.7,1.0)*0.07*step(0.9955,s)*uSA; c=mix(c,vec3(0.93,0.95,1.0),step(0.9992,s)*min(1.0,uSA*1.9)); } else
-      if(uStyle<0.5){ { float s0=max(s,0.0); c+=vec3(1.0,0.86,0.62)*(0.13*pow(s0,16.0)+0.16*pow(s0,90.0))*uSA*(1.0-0.5*uGoldK); } c+=uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
+      if(uStyle<0.5){ { float s0=max(s,0.0); c+=vec3(1.0,0.86,0.62)*(0.11*pow(s0,3.5)+0.13*pow(s0,16.0)+0.16*pow(s0,90.0))*uSA*(1.0-0.5*uGoldK); } c+=uSunC*uGoldK*(0.26*pow(max(s,0.0),9.0)+0.22*pow(max(s,0.0),60.0))*uSA; c=mix(c,vec3(1.0,0.96,0.82),step(0.9984,s)*uSA); } else if(uStyle<1.5){ c+=vec3(1.0,0.84,0.6)*(0.5*pow(max(s,0.0),14.0)+0.5*pow(max(s,0.0),90.0))*uSA; c=mix(c,vec3(1.0,0.97,0.88),smoothstep(0.9975,0.9992,s)*uSA); } else { c=mix(c,vec3(1.0,0.93,0.74),step(0.994,s)*uSA); }
       // high up: thin feathers of ice combed by the wind (the great clouds are models: render/clouds.js)
       float cm=0.0, ck=1.0-smoothstep(0.75,0.97,uStorm), cov=clamp(uCover+uOver,0.0,0.6);
-      if(d.y>0.05&&ck>0.0){ vec2 q=d.xz/(d.y+0.24)+uWd*uT*0.003, ws=normalize(uWd+vec2(0.02,0.01)); vec2 qs=vec2(dot(q,ws),dot(q,vec2(-ws.y,ws.x))); float be=vn(qs*0.9+4.0); qs.y+=0.45*be;
+      // (they come in fields, with clear sky between them; where there are none nothing is worked out)
+      vec2 cq=d.xz/(max(d.y,0.0)+0.24)+uWd*uT*0.003; float cf=d.y>0.05&&ck>0.0?smoothstep(0.42,0.80,vn(cq*0.62+uWd*uT*0.002+13.0)):0.0;
+      if(cf>0.01){ vec2 q=cq, ws=normalize(uWd+vec2(0.02,0.01)); vec2 qs=vec2(dot(q,ws),dot(q,vec2(-ws.y,ws.x))); float be=vn(qs*0.9+4.0); qs.y+=0.45*be;
         float f1=vn(qs*vec2(1.5,9.0))*0.5+vn(qs*vec2(3.4,23.0)+5.0)*0.3+vn(qs*vec2(7.0,51.0)+9.0)*0.2; float m=smoothstep(0.40,0.92,f1*(0.35+1.05*be)+0.12)*smoothstep(0.05,0.30,d.y)*smoothstep(1.0,0.55,d.y);
         vec3 ci=mix(mix(uHor,vec3(1.0),0.7),uSunC*vec3(1.05,0.86,0.84),0.8*uGoldK)*mix(vec3(1.0),vec3(0.34,0.40,0.60),uStars); ci+=uSunC*0.25*pow(max(s,0.0),8.0)*uSunA;
-        m*=0.62*ck*(1.0-0.55*uStars); c=mix(c,ci,m); cm=m; }
+        m*=0.62*ck*(1.0-0.55*uStars)*cf; c=mix(c,ci,m); cm=m; }
       // a grey lid over everything, when it is overcast: soft and broad, darker in its folds
       if(cov>0.03&&ck>0.0){ vec2 q=d.xz/(max(d.y,0.0)+0.2)*0.8+uWd*uT*0.006; float f2=fb(q*vec2(1.0,1.6)); float lid=smoothstep(0.03,0.42,cov)*smoothstep(0.0,0.12,d.y)*(0.55+0.45*smoothstep(0.62-cov,0.70-0.6*cov,f2)); vec3 g1=mix(uHor,uTop,0.35)*(1.0-0.9*cov)+uGlow.rgb*uGlow.a*0.4, g2=mix(uHor,vec3(1.0),0.25*(1.0-uStars))*(1.0-0.35*cov); c=mix(c,mix(g1,g2,smoothstep(0.35,0.75,f2)),lid*0.9*ck); cm=max(cm,lid*ck); }
       // a low sun sends its fingers up between the clouds

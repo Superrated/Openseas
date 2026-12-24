@@ -403,11 +403,13 @@ function sailUpdate(dt, held) {
   B.shadow.visible = !CAPT.u.uBgK.value; // (she throws a real one: sea.js. The blob is for Low quality)
   B.shadow.material.opacity = 0.26 * (1 - 0.7 * DARK) * MC.sun + 0.06;
   {
-    const k = smooth(1.5, 8, B.speed) * (B.anchor ? 0 : 1);
+    const k = smooth(1.2, 8.5, B.speed) * (B.anchor ? 0 : 1);
+    B.bowMat.color.copy(SU.uP4.value);
+    B.bowMat.opacity = 0.55 + 0.4 * k;
     B.bowW.forEach((m, i) => {
       m.visible = k > 0.05;
-      m.scale.set(0.6 + 0.5 * k, (0.5 + 0.6 * k) * (1 + 0.18 * Math.sin(time * 11 + i * 2)), 0.8 + 0.3 * k);
-      m.material.opacity = 0.35 + 0.4 * k;
+      m.scale.set(0.9 + 0.14 * k, (0.25 + 1.05 * k) * (1 + 0.14 * Math.sin(time * 7 + i * 2) + 2.2 * Math.max(-0.2, Math.min(0.35, -B.pitch))), 0.6 + 0.4 * k);
+      m.position.z = -2.7 * (1 - m.scale.z); // (it always starts at her stem)
     });
   }
   B.till.rotation.y = B.lean * 0.5;
@@ -488,63 +490,54 @@ function sailUpdate(dt, held) {
       m.geometry.attributes.position.needsUpdate = true;
     });
   }
-  // wake
-  WK.t -= dt;
-  if (WK.t < 0) {
-    WK.t = WK.dt;
-    WK.pts.unshift([B.x - fw[0] * 1.9, B.z - fw[1] * 1.9, B.h, time, Math.min(1.7, B.speed / 6)]); // wider at speed
-    if (WK.pts.length > WK.n + 1) WK.pts.pop();
-  }
+  // the wake: where she has been, twice under her and then every quarter of a second (drawn in boat-model.js)
   {
-    // (one wave height per wake point, shared by its quads, and no new arrays every frame:
-    //  this used to ask for the wave height ~550 times a frame and make ~500 small arrays)
-    const P = WK.m.geometry.attributes.position,
-      A = P.array,
-      H = WK.h || (WK.h = new Float32Array(WK.n + 2));
-    for (let i = 0; i <= WK.n && i < WK.pts.length; i++) {
-      const a = WK.pts[i];
-      H[i] = a ? seaYq(a[0], a[1]) + 0.06 : 0;
+    const str = B.anchor ? 0 : Math.min(1.5, B.speed / 6),
+      L = WK.last || (WK.last = [B.x, B.z]),
+      mv = Math.hypot(B.x - L[0], B.z - L[1]);
+    if (mv > 40) WK.pts.length = 0; // (she was put somewhere else)
+    WK.s -= mv; // (metres sailed, counting down so that the pattern stays where it was made)
+    L[0] = B.x;
+    L[1] = B.z;
+    WK.t -= dt;
+    if (WK.t < 0) {
+      WK.t = WK.dt;
+      WK.pts.unshift([B.x - fw[0] * 1.5, B.z - fw[1] * 1.5, B.h, time, str, WK.s + 1.5]);
+      if (WK.pts.length > WK.n) WK.pts.pop();
     }
-    const W = WK.m.geometry.attributes.aWk,
-      V = W.array;
-    let q = 0,
-      w = 0;
-    for (let i = 0; i < WK.n; i++) {
-      const a = WK.pts[i],
-        b = WK.pts[i + 1];
-      if (!a || !b) {
-        for (let k = 0; k < 36; k++) A[q++] = 0;
-        for (let k = 0; k < 48; k++) V[w++] = 0;
-        continue;
+    const G = WK.m.geometry.attributes,
+      P = G.position.array,
+      V = G.aWk.array,
+      S = G.aWs.array,
+      N = WK.n + 2;
+    let last = null;
+    for (let i = 0; i < N; i++) {
+      const p = i > 1 && WK.pts[i - 2],
+        al = i ? 0.2 : 2.5;
+      const x = i < 2 ? B.x + fw[0] * al : p ? p[0] : last[0],
+        z = i < 2 ? B.z + fw[1] * al : p ? p[1] : last[1],
+        h = i < 2 ? B.h : p ? p[2] : last[2],
+        age = i < 2 ? 0.02 * i : p ? 0.05 + time - p[3] : WK.life,
+        k = i < 2 ? str : p ? p[4] : 0,
+        s = i < 2 ? WK.s - al : p ? p[5] : last[5];
+      if (p) last = p;
+      else if (i < 2) last = [x, z, h, 0, 0, s];
+      const w = i ? 1 : 0.12, // (it starts at a point, at her bow)
+        cx = Math.cos(h) * w,
+        cz = -Math.sin(h) * w;
+      for (let q = 0; q < 5; q++) {
+        const o = i * 5 + q;
+        P[o * 3] = x;
+        P[o * 3 + 2] = z;
+        V[o * 4] = (q - 2) / 2;
+        V[o * 4 + 1] = age;
+        V[o * 4 + 2] = s;
+        V[o * 4 + 3] = k;
+        S[o * 2] = cx;
+        S[o * 2 + 1] = cz;
       }
-      const ga = time - a[3],
-        gb = time - b[3],
-        wa = Math.min(2.9, 0.5 + 0.6 * ga) * (0.35 + 0.65 * a[4]),
-        wb = Math.min(2.9, 0.5 + 0.6 * gb) * (0.35 + 0.65 * b[4]),
-        ax = Math.cos(a[2]) * wa,
-        az = -Math.sin(a[2]) * wa,
-        bx = Math.cos(b[2]) * wb,
-        bz = -Math.sin(b[2]) * wb,
-        ea = Math.min(1, ga / WK.life),
-        eb = Math.min(1, gb / WK.life),
-        sa = Math.min(1, a[4] * 1.3),
-        sb = Math.min(1, b[4] * 1.3);
-      for (let sd = -1; sd <= 1; sd += 2)
-        // from the middle of the track (0) out to its edge (sd): two triangles
-        for (let k = 0; k < 6; k++) {
-          const back = k === 2 || k === 4 || k === 5,
-            out = k === 1 || k === 3 || k === 4 ? sd : 0;
-          A[q++] = back ? b[0] + out * bx : a[0] + out * ax;
-          A[q++] = (back ? H[i + 1] : H[i]) + 0.05;
-          A[q++] = back ? b[1] + out * bz : a[1] + out * az;
-          V[w++] = out;
-          V[w++] = back ? eb : ea;
-          V[w++] = 0;
-          V[w++] = back ? sb : sa;
-        }
     }
-    W.needsUpdate = true;
-    P.needsUpdate = true;
+    G.position.needsUpdate = G.aWk.needsUpdate = G.aWs.needsUpdate = true;
   }
 }
 // anything outside the sailing itself that shoves the boat (a moored ship, a whirlpool, a current) goes through here: never onto land

@@ -26,6 +26,7 @@ function hudStack() {
     z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) || 1;
   const reel = typeof REEL !== 'undefined' && REEL.on,
     busy = reel || (typeof SPY !== 'undefined' && SPY.on) || $('pnl').style.display === 'flex';
+  if (small && hudSlot(busy)) return;
   let slot = 0,
     off = 30;
   for (const id of HUDT.order) {
@@ -62,6 +63,84 @@ function hudStack() {
   }
   HUDT.slots = slot;
 }
+// ---------- one place for words (phones) ----------
+// Everything that has something to say, says it in the same spot: a slip of paper at the top, next to the compass. One slip at a time (a lesson
+// steps aside for it). The boat, her sail and the water stay clear, and no text runs under a button any more.
+// Order: a card, the spoken line, a hint, then what you are busy with.
+const SLOT = { on: null };
+{
+  const st = document.createElement('style'),
+    slip = 'background:var(--paper);color:var(--ink);text-shadow:none;border:1.5px solid var(--ink);border-radius:7px;box-shadow:var(--lift)',
+    at = 'left:86px!important;right:12px!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 64px)!important;transform:none!important;margin:0 auto!important;width:fit-content;box-sizing:border-box';
+  st.textContent =
+    `html body.slotOn :is(#line,#hint,#enc,#seaPill,#cargoHud,#qhud,#evCard:not(.danger):not(.win):not(.lose)){${at};max-width:300px!important}` +
+    `html body.slotOn #line{${slip};padding:7px 12px 8px;font-size:15.5px;line-height:1.28;text-align:left;transition:opacity .45s}` +
+    'html body.slotOn #line small{font-size:12.5px;color:var(--red);margin-bottom:1px;opacity:1}' +
+    `html body.slotOn #hint{${slip};padding:4px 12px;font-size:14px;transition:opacity .6s}` +
+    'body.slotTalk :is(#obCard,#crsTip){opacity:0!important;pointer-events:none;transition:opacity .12s!important}#hint:empty{display:none}html body.slotOn #spd{max-width:72px;font-size:12px;line-height:1.2;letter-spacing:.04em}' +
+    'html body.slotOn #evCard{min-width:0;padding:6px 13px 8px;font-size:14.5px;line-height:1.27}html body.slotOn #evCard b{font-size:16px;margin-bottom:0}' +
+    'html body.slotOn :is(#enc,#seaPill,#cargoHud,#qhud){white-space:normal}' +
+    // just sailing: the buttons and the small words step back; touch the screen and they are there
+    '.rb,#coin,#trim,#spd,#wind{transition:opacity .9s}body.seaQuiet :is(.rb:not(#bShore):not(#bReef):not(#bRow),#coin){opacity:.26}body.seaQuiet #trim span{opacity:0}#trim span{transition:opacity .9s}body.seaQuiet #trim{opacity:.62}';
+  document.head.append(st);
+}
+const slotTop = el => el && getComputedStyle(el).display !== 'none' && +getComputedStyle(el).opacity > 0.05 && (el.textContent || '').trim();
+function hudSlot(busy) {
+  const cl = document.body.classList,
+    on =
+      !(typeof MENU !== 'undefined' && MENU.title) &&
+      !(typeof DOCK !== 'undefined' && DOCK.on) &&
+      !(typeof HBR !== 'undefined' && HBR.e) &&
+      !(typeof REEL !== 'undefined' && REEL.on) &&
+      !(typeof END !== 'undefined' && END.ph) &&
+      !(typeof GD !== 'undefined' && GD.on) &&
+      !cl.contains('ntOn');
+  if (cl.contains('slotOn') !== on) {
+    cl.toggle('slotOn', on);
+    for (const id of HUDT.order.concat('line', 'hint', 'evCard')) for (const k of ['visibility', 'bottom', 'top', 'left', 'right', 'transform', 'maxWidth']) stS($(id), k, '');
+  }
+  if (!on) return false;
+  // a lesson and a slip never hang there together: the spoken line and the cards go first and the lesson comes back after them; everything else waits for it
+  const lesson = ['obCard', 'crsTip'].some(id => $(id) && $(id).classList.contains('on') && !$(id).classList.contains('fold'));
+  const E = EVUI.t > 0 && !/danger|win|lose/.test(EVUI.el.className),
+    big = EVUI.t > 0 && !E;
+  let who = E ? 'evCard' : big ? 'none' : +lineEl.style.opacity > 0.3 ? 'line' : +($('hint').style.opacity || 0) > 0.3 && $('hint').textContent ? 'hint' : null;
+  if (lesson && (!who || who === 'hint')) who = 'lesson';
+  if (cl.contains('slotTalk') !== (lesson && who !== 'lesson')) cl.toggle('slotTalk', lesson && who !== 'lesson');
+  for (const id of HUDT.order) {
+    const el = $(id);
+    if (!who && !busy && hudShown(el)) who = id;
+    stS(el, 'visibility', who === id ? 'visible' : 'hidden');
+  }
+  stS($('hint'), 'visibility', who === 'hint' || !who ? '' : 'hidden');
+  // (what makes way is gone at once: two slips fading through each other is still two texts)
+  stS(lineEl, 'visibility', who && who !== 'line' && who !== 'lesson' ? 'hidden' : '');
+  stS(EVUI.el, 'visibility', who && !E && !big && who !== 'lesson' ? 'hidden' : '');
+  // the name of a place is large, and shares the sky with nothing
+  if (who && placeEl.style.opacity !== '0' && who !== 'qhud' && who !== 'hint' && who !== 'lesson') placeEl.style.opacity = 0;
+  SLOT.on = who;
+  HUDT.slots = who ? 1 : 0;
+  return true;
+}
+// ---------- just sailing ----------
+// after a few seconds in which nobody taps, the buttons fade to a shade of themselves (they still work). Steering does not bring them back, a tap does
+const QUIET = { t: 0, x: 0, y: 0, at: 0 };
+addEventListener('pointerdown', e => {
+  QUIET.x = e.clientX;
+  QUIET.y = e.clientY;
+  QUIET.at = performance.now();
+  if (e.target && e.target.closest && e.target.closest('button,.rb,#coin,#menu,#pnl')) QUIET.t = 0;
+}, true);
+addEventListener('pointerup', e => {
+  if (performance.now() - QUIET.at < 260 && Math.hypot(e.clientX - QUIET.x, e.clientY - QUIET.y) < 12) QUIET.t = 0;
+}, true);
+SEA_TICKS.push(dt => {
+  const lesson = (typeof CRS !== 'undefined' && CRS.on) || ($('obCard') && $('obCard').classList.contains('on') && !$('obCard').classList.contains('fold')),
+    sail = B.speed > 2.2 && !B.anchor && !lesson && !(typeof DOCK !== 'undefined' && DOCK.on) && !(typeof HBR !== 'undefined' && HBR.e) && !(EVUI.t > 0 && /danger/.test(EVUI.el.className));
+  QUIET.t = sail ? QUIET.t + dt : 0;
+  const q = QUIET.t > 7;
+  if (q !== !!QUIET.on) document.body.classList.toggle('seaQuiet', (QUIET.on = q));
+});
 // ---------- the event pin ----------
 {
   const p = document.createElement('div');
@@ -165,7 +244,7 @@ function pinMeasure(Y) {
       return null;
     return e.getBoundingClientRect();
   };
-  for (const id of ['obCard', 'crsTip', 'seaPill', 'cargoHud', 'qhud', 'enc']) {
+  for (const id of ['obCard', 'crsTip', 'evCard', 'hint', 'seaPill', 'cargoHud', 'qhud', 'enc']) {
     const r = vis(id);
     if (!r) continue;
     if (r.top < innerHeight * 0.5) top = Math.max(top, r.bottom + 18);
@@ -173,6 +252,7 @@ function pinMeasure(Y) {
   }
   const l = vis('line');
   if (l && l.top > innerHeight * 0.4) bot = Math.min(bot, l.top - 46);
+  else if (l) top = Math.max(top, l.bottom + 18);
   PINC.top = top;
   PINC.bot = bot;
 }

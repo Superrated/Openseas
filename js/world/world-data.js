@@ -113,8 +113,8 @@ function defaultData() {
       gustStr: 0.6,
       wave: 0.9,
       current: 1,
-      camDist: 14,
-      camH: 5.5
+      camDist: 12.6,
+      camH: 3.9
     },
     look: { mood: 'day', lines: 0.55, style: 'toon', music: 0.55 },
     boat: {
@@ -136,7 +136,7 @@ function defaultData() {
       rain: 1,
       lee: 1,
       dayLen: 16,
-      start: 0.36
+      start: 0.305
     },
     moods: JSON.parse(JSON.stringify(MOODS0)),
     start: { x: 0, z: 0, h: 0.5 },

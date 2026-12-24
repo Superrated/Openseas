@@ -45,7 +45,7 @@ SEA_TICKS.push(dt => {
   }
   // grows over a few hundred metres of open water; none in the dream, the eye or a harbour
   const calmHere = (typeof GD !== 'undefined' && GD.on === 'sleep') || (typeof END !== 'undefined' && END.ph === 'mael');
-  const want = calmHere ? 0 : smooth(300, 900, SWL.open);
+  const want = calmHere ? 0 : smooth(140, 700, SWL.open);
   SWL.k += (want - SWL.k) * Math.min(1, dt * 0.08);
   // the ride
   const on = B.surf > 0.3 && !B.anchor;

@@ -243,7 +243,7 @@
   /* ---- a quieter mark pin ---- */
   html body #markPin{margin:-16px 0 0 -60px;font:12.5px 'IM Fell English',Georgia,serif;opacity:.9}
   html body #markPin .a{font-size:15px;line-height:16px;color:#e2573f;text-shadow:0 0 3px rgba(255,255,255,.8),0 1px 2px #000}
-  html body #markPin .t{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:1px;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6)}
+  html body #markPin .t{margin-top:1px;padding:0 8px 1px;border-width:1px!important;border-radius:9px}
   html body #markPin.far{opacity:.65}
   /* ---- seamanship: a slim upright bar beside the trim gauge, the same style ---- */
   html body #seam{left:36px;top:168px;width:7px;height:118px;border-radius:5px;border:1.5px solid rgba(246,239,224,.6);background:rgba(13,28,43,.3);overflow:visible}

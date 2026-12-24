@@ -106,7 +106,7 @@ SPLI.material.onBeforeCompile = sh => {
       '#include <project_vertex>',
       `vSplA = aAlpha;
   vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  { float an = instanceMatrix[3].x * 3.0 + instanceMatrix[3].z * 2.0, sc = instanceMatrix[0].x; mvPosition.xy += mat2(cos(an), sin(an), -sin(an), cos(an)) * position.xy * sc; }
+  { float an = 0.4 * sin(instanceMatrix[3].x * 3.0 + instanceMatrix[3].z * 2.0), sc = instanceMatrix[0].x; mvPosition.xy += mat2(cos(an), sin(an), -sin(an), cos(an)) * position.xy * sc; }
   gl_Position = projectionMatrix * mvPosition;`
     );
   sh.fragmentShader =

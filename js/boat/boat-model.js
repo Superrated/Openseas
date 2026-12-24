@@ -140,43 +140,32 @@ scene.add(boat);
   B.shadow.rotation.order = 'YXZ';
   B.shadow.renderOrder = 1;
   scene.add(B.shadow);
+  // her bow wave: on either side a curl of water that rises at the stem, folds over in white and dies along her side
+  B.bowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
   B.bowW = [-1, 1].map(sd => {
+    const N = 8,
+      R = [],
+      p = [],
+      c = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N,
+        inn = 0.1 + 0.95 * Math.sin((Math.min(1, t * 1.25) * Math.PI) / 2),
+        up = Math.sin(Math.PI * Math.pow(t, 0.5)) * (0.92 + (i % 2 ? 0.14 : -0.1)),
+        out = 0.1 + 0.42 * Math.sin(Math.PI * Math.pow(t, 0.8));
+      R.push([[inn - 0.12, -0.2], [inn + 0.03 + out * 0.35, 0.06 + 0.34 * up], [inn + 0.03 + out * 0.75, 0.02 + 0.32 * up], [inn + 0.1 + out * 1.5, -0.45]].map(q => [q[0] * sd, q[1], -2.72 + 2.9 * t]));
+    }
+    // (colours: 1 is foam, the rest is a part of it; the material carries the light of the moment)
+    const F = [[0.5, 0.8, 0.82], [1, 1, 1], [0.5, 0.78, 0.8]];
+    for (let i = 0; i < N; i++)
+      for (let k = 0; k < 2; k++) {
+        const g = (i + k) % 2 ? 0.94 : 1,
+          w = 1;
+        for (const v of [R[i][k], R[i][k + 1], R[i + 1][k], R[i][k + 1], R[i + 1][k + 1], R[i + 1][k]]) p.push(...v), c.push(F[k][0] * g * w, F[k][1] * g * w, F[k][2] * g * w);
+      }
     const g = new THREE.BufferGeometry();
-    g.setAttribute(
-      'position',
-      new THREE.Float32BufferAttribute(
-        [
-          0,
-          0.3,
-          -2.55,
-          sd * 0.42,
-          0.5,
-          -1.9,
-          sd * 0.85,
-          0.1,
-          -1.35,
-          0,
-          0.3,
-          -2.55,
-          sd * 0.85,
-          0.1,
-          -1.35,
-          sd * 0.4,
-          0.08,
-          -1.9
-        ],
-        3
-      )
-    );
-    const m = new THREE.Mesh(
-      g,
-      new THREE.MeshBasicMaterial({
-        color: 0xf7f1e3,
-        transparent: true,
-        opacity: 0.9,
-        side: THREE.DoubleSide
-      })
-    );
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    const m = new THREE.Mesh(g, B.bowMat);
     boat.add(m);
     return m;
   });
@@ -265,38 +254,64 @@ function gullsUpdate(dt) {
     birdFlap(u.m, Math.sin(time * (5 + i * 0.4)) * 0.7 * Math.max(0, Math.sin(time * 0.5 + i * 2)) + 0.12);
   });
 }
-// wake: a few pale quads laid on the water behind her
-const WK = { n: 46, pts: [], t: 0, life: 9.5, dt: 0.21 }; // (a longer wake: 46 pieces, one every 0.21 s)
+// THE WAKE: one strip laid on the water, from her bow back along the way she came. The heights are worked out by the graphics chip
+// from the same waves as the sea, so it lies on the swell and costs the processor nothing.
+//   the churn    milky green water, stirred up by the hull, that slowly clears
+//   the foam     thick along her sides and at the stern, then it comes apart: cracks, flakes, flecks. Every edge is the edge of a foam cell
+//   the arms     two trains of small slanting waves running out to either side, light on one face and dark on the other. Shape, not foam
+const WK = { n: 46, pts: [], t: 0, life: 10.5, dt: 0.23, s: 0, u: { uWkL: { value: 10.5 }, uWkB: { value: 0 } } };
 {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(WK.n * 36), 3));
-  WK.m = new THREE.Mesh(
-    g,
-    new THREE.MeshBasicMaterial({
-      color: 0xf5eddc,
-      transparent: true,
-      opacity: 0.6,
-      depthWrite: false,
-      side: THREE.DoubleSide
-    })
-  );
-  // each corner knows: how far across the wake it is (-1..1), its age (0..1), its place along the track, its strength.
-  g.setAttribute('aWk', new THREE.Float32BufferAttribute(new Float32Array(WK.n * 48), 4));
+  const g = new THREE.BufferGeometry(),
+    N = WK.n + 2, // (rows: her bow, amidships, and the track)
+    ix = [];
+  g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(N * 15), 3));
+  // each corner knows: how far across the wake it is (-1..1), its age in seconds, metres along the track, its strength
+  g.setAttribute('aWk', new THREE.Float32BufferAttribute(new Float32Array(N * 20), 4));
+  g.setAttribute('aWs', new THREE.Float32BufferAttribute(new Float32Array(N * 10), 2)); // (which way is sideways here)
+  for (let i = 0; i < N - 1; i++) for (let k = 0; k < 4; k++) ix.push(i * 5 + k, i * 5 + k + 1, i * 5 + k + 5, i * 5 + k + 1, i * 5 + k + 6, i * 5 + k + 5);
+  g.setIndex(ix);
+  WK.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  WK.m.renderOrder = 1;
   WK.m.material.onBeforeCompile = sh => {
-    sh.uniforms.uFoamT = { value: FOAM_TEX };
-    sh.vertexShader = 'attribute vec4 aWk; varying vec4 vWk; varying vec2 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vWk=aWk; vWp=position.xz;');
+    Object.assign(sh.uniforms, WK.u, { uFoamT: SU.uFm, uIsl: SU.uIsl, uP1: SU.uP1, uP3: SU.uP3, uP4: SU.uP4, uShal: SU.uShal, uDeep: SU.uDeep, uGlow: SU.uGlow, uStorm: SU.uStorm });
+    for (const k of ['uWk', 'uWa', 'uT', 'uCamP', 'uRog', 'uRogD', 'uSet']) sh.uniforms[k] = SU[k];
+    sh.vertexShader =
+      GLW +
+      'uniform vec4 uIsl[8]; attribute vec4 aWk; attribute vec2 aWs; varying vec4 vWk; varying vec2 vWp; varying float vHw;\n' +
+      sh.vertexShader
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+  { float hw=(1.05+6.2*(1.0-exp(-aWk.y*0.30)))*(0.45+0.55*min(aWk.w,1.25)); vHw=hw; vWk=aWk; transformed.xz+=aWs*hw*aWk.x; vWp=transformed.xz;
+    float sl=0.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0) sl=max(sl,smoothstep(1.55,0.98,length(vWp-I.xy)/I.z)); } float cal=1.0-0.82*sl;
+    vec2 q=vWp; vec3 o=vec3(0.0); for(int j=0;j<2;j++){ o=vec3(0.0); for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float ph=K.z*dot(K.xy,q)-K.w*uT, g=setMod(i,ph); o.xz-=K.xy*(A.y*g*sin(ph)); o.y+=A.x*g*cos(ph); } q=vWp-o.xz*cal; }
+    o+=rogOff(q); transformed.y=o.y*cal+0.05; }`
+        )
+        // (a hand's breadth nearer than it is, so the flat facets of the sea never cut through it)
+        .replace('#include <project_vertex>', '#include <project_vertex>\n  { vec4 b=projectionMatrix*vec4(mvPosition.xyz*(1.0-0.30/max(length(mvPosition.xyz),1.0)),1.0); gl_Position.z=b.z/b.w*gl_Position.w; }');
     sh.fragmentShader =
-      'uniform sampler2D uFoamT; varying vec4 vWk; varying vec2 vWp;\n' +
+      'uniform sampler2D uFoamT; uniform vec3 uP1,uP3,uP4,uShal,uDeep; uniform float uGlow,uStorm,uWkL; varying vec4 vWk; varying vec2 vWp; varying float vHw;\n' +
       sh.fragmentShader.replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-  { vec3 T=texture2D(uFoamT,vWp*0.16).rgb, U=texture2D(uFoamT,vWp*0.31+0.4).rgb; float a=vWk.y, l=abs(vWk.x);
-    // her bow wave folds over into two bands of foam, thick and white close behind her. Then it comes apart: first cracks, then flakes,
-    // then flecks. Every edge is the edge of a foam cell (texture r), so nothing is a line and nothing is a web
-    float k=smoothstep(0.0,0.42,a), nb=U.b-0.5;
-    float band=exp(-pow((l-0.74+0.16*(T.b-0.5))/(0.17+0.10*k),2.0))*(1.10-0.80*k), mid=(1.0-smoothstep(0.35,0.80,l))*0.98*(1.0-smoothstep(0.0,0.17,a));
-    float body=max(band,mid), th=0.86-0.92*body+0.45*nb, tf=th+0.10-0.05*k, fw1=fwidth(T.r)+0.015, fw2=fwidth(U.r)+0.015;
-    diffuseColor.a*=max(smoothstep(th-fw1,th+fw1,T.r),0.85*smoothstep(tf-fw2,tf+fw2,U.r))*smoothstep(0.06,0.20,body)*vWk.w*(1.0-0.5*a)*1.25; }`
+  { vec2 tk=vec2(vWk.x*vHw,vWk.z*0.42); vec3 T=texture2D(uFoamT,tk*0.24).rgb, U=texture2D(uFoamT,tk*0.55+0.4).rgb; float a=vWk.y/uWkL, l=abs(vWk.x),   // (drawn out along the track: foam streams away from a hull)
+      m=l*vHw, nb=T.b-0.5, st=min(1.0,vWk.w);
+    float out1=1.0-smoothstep(0.80,1.0,l), old=1.0-smoothstep(0.55,1.0,a);
+    // the churn
+    float cw=1.05+1.5*smoothstep(0.0,0.5,a), ch=(1.0-smoothstep(cw*0.55,cw*1.05,m+1.3*nb))*(1.0-smoothstep(0.10,0.75,a));
+    vec3 cc=mix(uP3,uShal,0.35); float ca=ch*0.62*st;
+    // the arms: slanting wavelets, one behind the other
+    float bell=exp(-pow((l-0.74)/0.20,2.0))*smoothstep(0.03,0.12,a)*old*out1, q=vWk.z*0.42+l*vHw*0.34+0.35*nb, f=fract(q), fw=fwidth(q)+0.02, br=0.55+0.9*(U.b-0.2);
+    float hi=smoothstep(0.0,fw,f)*(1.0-smoothstep(0.26*br*bell,0.26*br*bell+fw,f)), lo=smoothstep(0.5,0.5+fw,f)*(1.0-smoothstep(0.5+0.34*br*bell,0.5+0.34*br*bell+fw,f));
+    float ha=hi*bell*0.62*st, la=lo*bell*0.34*st;
+    cc=mix(cc,mix(uP3,uP4,0.35),ha/(ca+ha+0.001)); ca=max(ca,ha); cc=mix(cc,uDeep,la/(ca+la+0.001)); ca=max(ca,la);
+    // the foam
+    float side=exp(-pow((m-(0.95+1.9*a*(1.0+1.5*a)))/(0.42+0.8*a),2.0))*(1.0-0.95*smoothstep(0.0,0.42,a)), mid=(1.0-smoothstep(0.6,1.4,m))*(1.0-smoothstep(0.01,0.16,a))*0.95;
+    float body=max(side,mid)*(0.55+0.55*st), th=0.96-1.02*body+0.60*nb, e1=fwidth(T.r)+0.012, e2=fwidth(U.r)+0.012;
+    float fo=max(smoothstep(th-e1,th+e1,T.r)*step(0.05,body),smoothstep(th+0.06-e2,th+0.06+e2,U.r)*step(0.10,body))*smoothstep(0.03,0.14,body)*(0.94-0.55*smoothstep(0.02,0.5,a))*min(1.0,st*1.6);
+    vec3 fc=mix(uP4,uP3,0.30*step(U.b,0.47)); cc=mix(cc,fc,fo/(fo+ca*(1.0-fo)+0.001)); ca=fo+ca*(1.0-fo);
+    cc+=vec3(0.10,0.62,0.50)*uGlow*(0.38*fo+0.22*ch+0.25*ha);   // (stirred water glows by night)
+    diffuseColor=vec4(cc,ca*out1*(1.0-smoothstep(0.86,1.0,a))*(1.0-0.5*uStorm)); }`
       );
   };
   WK.m.frustumCulled = false;
