@@ -31,6 +31,29 @@ Give it a class. Over the limit: make it simpler, or take it from something else
 4. No full-screen effects.
 5. Order: solid things, sea, clouds, sky, see-through. It is right today [M]; keep `renderOrder` that way.
 
+## 3b. Islands
+All 52 counted, close by, at v2.227 or a little later (`node tests/islands.js`). [M]
+
+| | Triangles drawn | Commands | Memory | Now |
+|---|---|---|---|---|
+| Main harbour (7) | 150,000 | 45 | 15 MB | 65,000 to 151,000; Zoutmond is the heaviest, with 22 MB |
+| Any other island (45) | 100,000 | 30 | 10 MB | 29,000 to 236,000; **17 are over 100,000** |
+| Far version, from 280 m | 3,000, harbour 6,000 | 2 | | 1,500, harbour 3,000 |
+
+**The heaviest islands are not the harbours but small ones of 55 m from middle to shore:** Drowse 236,000, Hagstone 230,000, Rimehold 215,000, Isvik 205,000,
+Cinder Quay 189,000, Pillow Rocks 185,000, Sruthan 184,000, Whitewater 184,000, Lull 183,000, Ashfall and Kalderos 177,000, The Long Breath 170,000, Toadstool Key 164,000.
+A village of the same size makes do with 60,000 to 85,000. Nearly all of it is in one merged mesh, mostly steep faces of 0.1 to 2 square metres, and far more of them than the cliffs
+of so small an island can have. Probably trees and rocks standing in each other, or a part that is built too fine: find that out first.
+
+1. **One thing you know it by.** Every island has one landmark on its outline, up to 15,000 triangles, readable from the far version too.
+2. **Spend on the side you arrive at:** outline, landmark, quay. The back and the inland ground get half.
+3. **Parts:** ground and cliffs 25,000; landmark 15,000; houses 600 each; a tree 150, a bush 60, a rock 40; everything small together 15,000. [E]
+4. **Nothing inside something else.** What is hidden in a crown, a cliff or a wall is cut away (`crowned()` does it for trees).
+5. **Same thing, same mesh:** trees, rocks and fences of one kind are instanced or merged, never loose.
+6. **What never moves is baked:** shade, stone beds, contour lines, moss. The surf at the foot and the wind may stay alive, close by only.
+7. **One island close at a time.** Neighbours show their far version.
+8. **The far version is a promise:** same outline, same colours, same landmark. The change at 280 m must not be seen.
+
 ## 4. Shaders
 **Cost now**, counted in "plain screens": one whole screen filled with the simplest material is 1. (`node tests/shaders.js`; drawn by the processor, so a comparison, not the phone's speed.)
 
@@ -68,6 +91,7 @@ About 6 is what sharpness 2 needs to cost the same as 1.5 does today. Parts unde
 | A new thing | `node tests/assets.js` | you look: does it fit the house style? |
 | A new place or event | `node tests/budget.js out/game king bay` | over 180 commands or 500,000 triangles |
 | A shader changed | `node tests/shaders.js out/game Zoutmond` | you compare: before and after |
+| An island | `node tests/islands.js out/game sleep` | an island is over its limit (17 are, today, so it fails until the pass) |
 | Before a release | `node tests/budget.js out/game` | any sea is over |
 | On the phone | DEV > Performance > Record | over 2% of the frames missed at High |
 

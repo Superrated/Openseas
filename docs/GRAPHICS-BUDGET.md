@@ -6,7 +6,7 @@ Made 25 December 2026 at v2.226, for the full graphics pass that comes after the
 ## The short version
 | per picture, dearest view | now (v2.226) | aim | never above |
 |---|---|---|---|
-| Triangles, shadow pictures included | 254,000 [M] | 350,000 [E] | 500,000 [E] |
+| Triangles, shadow pictures included | 336,000 at Drowse, 254,000 in the dearest main harbour [M] | 350,000 [E] | 500,000 [E] |
 | Drawing commands, shadow pictures included | 169 [M] | 150 [E] | 180 [E] |
 | Sharpness on High | starts at 1.5 | 2 | |
 | Graphics chip | not known | 11 ms [E] | 14 ms [E] |
@@ -36,8 +36,8 @@ Made 25 December 2026 at v2.226, for the full graphics pass that comes after the
 | Sea | 71,000 / 2 | 75,000 | 3 |
 | Sky and clouds | | 10,000 | 8 |
 | Your boat and captain | 8,500 / 30 | 25,000 | 12 |
-| The island you are at | with the next two: about 163,000 / 93 | 160,000 | 50 |
-| Other islands | | 25,000 | 20 |
+| The island you are at | with the next two: about 163,000 / 93 | 150,000 (not a main harbour: 100,000) | 45 |
+| Other islands | | 35,000 | 25 |
 | Ships, people, animals | | 35,000 | 30 |
 | Foam, spray, lights | | 5,000 | 10 |
 | Shadow pictures | 7,600 / 12 | 15,000 | 12 |
@@ -74,10 +74,11 @@ The everyday rules, and the budget per shader, are in `GRAPHICS-RULES.md`.
 1. One recording on the phone first (DEV > Performance), v2.226 or later, at sharpness 1.5 and 2, smooth edges on and off; and one harbour filled up to 500,000 triangles. That turns every [E] above into [M].
 2. Make pixels cheaper until sharpness 2 misses under 2%.
 3. Boat from 30 commands to 12; Zoutmond and Kaminos under 150.
-4. Then spend the triangles: boat and captain, landmarks, guardians, ships.
+4. Bring the 17 heavy small islands under 100,000: that frees up to 130,000 triangles right where the picture is dearest.
+5. Then spend the triangles: boat and captain, landmarks, guardians, ships.
 
 Check with `node tests/budget.js out/game` (8 minutes, all seas; or `king,ember bay`). It counts, it does not time: only the phone can tell the speed.
-It looks at calm moments; fights, storms and big events are not counted yet.
+It visits main harbours and open water; the other islands are in `node tests/islands.js`. It looks at calm moments; fights, storms and big events are not counted yet.
 
 ## Sources
 - S1 https://www.gsmarena.com/exynos_1580_unveiled_with_cortexa720_cores_double_the_gpu_hardware-news-65051.php
