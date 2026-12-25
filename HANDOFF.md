@@ -282,6 +282,8 @@ HUD only when a value really changes.
 - [ ] Is the gold trim line easy to hold with a thumb?
 - [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
       bells; both were made easier after that and not timed again.
+- [ ] Sleeping Sea, the Dream of Pip: a robot with its hands off the sail (`hands:2`, v2.227) hung there for over 8 minutes: 2 m from the humming, no wind (0.03), at about (-1088, -3498). The dream didn't go on.
+      The steady robot had no trouble. Look at `dreamTick` when that sea gets its turn.
 - [ ] Check the story lines softened in v2.19 (Bertel's first line, the early hints).
 - [ ] Never judged by a real player: how hard the bosses are, whether the twist is guessed too early, the pace of the
       later seas.
