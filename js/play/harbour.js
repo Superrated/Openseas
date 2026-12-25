@@ -35,7 +35,7 @@ function hbBack(e) {
 //  HB_ARRIVE: fn(e)            runs each time the card opens, before it is drawn (a delivery, a race won)
 //  HB_ROWS:   {order, rows}    rows(e, L) returns a row (or a list of rows, or nothing); lowest order on top
 //  HB_AFTER:  fn(e, box, list) last touches once every row is there (a different title, say)
-//  "Cast off" is always the last row.
+//  "Cast off" is the button at the foot of the card (play/dock.js); on a page behind the card it says "Back".
 const HB_ARRIVE = [],
   HB_ROWS = [],
   HB_AFTER = [];
@@ -72,6 +72,7 @@ function openHarbour(e) {
   seaProgress(e);
   const life = L && L.name ? L.name.life : '';
   const h = document.createElement('div');
+  h.className = 'hbMain';
   h.innerHTML =
     '<h3>' +
     e.o.name +
@@ -101,15 +102,6 @@ function openHarbour(e) {
     }
     for (const b of [].concat(got || [])) if (b) list.append(b);
   }
-  list.append(
-    hbRow('&#9973;', 'Cast off', '', () => {
-      if (typeof castOff === 'function') castOff();
-      else {
-        $('pnl').style.display = 'none';
-        HBR.e = null;
-      }
-    })
-  );
   for (const f of HB_AFTER)
     try {
       f(e, box, list);
@@ -178,21 +170,17 @@ hbAddRows(40, e => {
   const cur = SEA_ORDER[LOG.open - 1],
     left = typeof seaNeed === 'function' ? seaNeed(cur) : 0,
     here = e.o.reg === cur;
+  if (!here || LOG.open >= SEA_ORDER.length) return null; // (no new pages here)
   const b = hbRow(
     '&#10022;',
     'The mapmaker',
-    LOG.open >= SEA_ORDER.length
-      ? 'every sea is on your chart'
-      : !here
-        ? 'no new pages here'
-        : left > 0
-          ? seaNeedText(cur).replace(/^./, c => c.toLowerCase())
-          : (typeof seaBossNote === 'function' && seaBossNote(cur)) || 'a new page of the chart is ready',
+    left > 0
+      ? seaNeedText(cur).replace(/^./, c => c.toLowerCase())
+      : (typeof seaBossNote === 'function' && seaBossNote(cur)) || 'a new page of the chart is ready',
     () => {
       seaProgress(e);
       openHarbour(e);
-    },
-    !here || LOG.open >= SEA_ORDER.length
+    }
   );
   return hbNewsOf(e).map ? hbBadge(b, 'ready') : b;
 });
@@ -210,6 +198,7 @@ hbAddRows(50, (e, L) => {
   const F = foundOf(e),
     left = [0, 1, 2].filter(i => !F[i]);
   const did = HBR.searched[e.o.name];
+  if (!left.length && F[3]) return null; // (all found)
   const b = hbRow(
     '&#9906;',
     'Search the island',
@@ -217,9 +206,7 @@ hbAddRows(50, (e, L) => {
       ? did
         ? 'you have looked enough for one visit'
         : left.length + ' thing' + (left.length > 1 ? 's' : '') + ' still hidden here'
-      : F[3]
-        ? 'nothing left to find'
-        : 'only the sandbar chest is left · sail over it at low tide',
+      : 'only the sandbar chest is left · sail over it at low tide',
     () => {
       HBR.searched[e.o.name] = 1;
       findCollect(e, left[0], 'searching ' + e.o.name);

@@ -100,19 +100,16 @@ function markTick(dt) {
     sx *= k;
     sy *= k;
   }
-  const X = Math.max(80, Math.min(innerWidth - 80, (sx * 0.5 + 0.5) * innerWidth)), // (so the name fits beside the edge)
+  if (WMK.pin.style.display !== 'block') WMK.pin.style.display = 'block';
+  const X = pinClampX(WMK.pin, (M.name && (off || d < 500) ? M.name + ' · ' : '') + (d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'), (sx * 0.5 + 0.5) * innerWidth),
     Y =
       typeof pinClampY === 'function'
         ? pinClampY((sy * 0.5 + 0.5) * innerHeight)
         : (sy * 0.5 + 0.5) * innerHeight,
     P = WMK.pin;
-  if (P.style.display !== 'block') P.style.display = 'block';
   P.style.transform = `translate(${X.toFixed(0)}px,${Y.toFixed(0)}px)`;
   const a = (off ? Math.atan2(sx, -sy) : Math.PI) + (typeof SPEC !== 'undefined' ? SPEC.lie : 0);
   P.firstChild.style.transform = `rotate(${a.toFixed(2)}rad)`;
-  P.lastChild.textContent =
-    (M.name && (off || d < 500) ? M.name + ' · ' : '') +
-    (d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m');
   P.classList.toggle('far', !off && d >= 500);
 }
 // where the arrow on the compass should point: races and treasure first, then your mark

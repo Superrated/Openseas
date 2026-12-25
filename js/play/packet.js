@@ -18,16 +18,15 @@ hbAddRows(26, e => {
   if (!e.o.main || LOG.open < 2) return null;
   const L = packetTo(e),
     sailed = LOG.packetDay === packetDay();
+  if (!L.length) return null; // (nowhere to go yet)
   return hbRow(
     '&#9972;',
     'The packet boat',
     sailed
       ? 'she has sailed today · back tomorrow'
-      : L.length
-        ? 'a passage to ' + L.length + ' other sea' + (L.length > 1 ? 's' : '') + ' · once a day'
-        : 'to the other seas’ main harbours, once you have been there',
+      : 'a passage to ' + L.length + ' other sea' + (L.length > 1 ? 's' : '') + ' · once a day',
     () => packetPanel(e),
-    sailed || !L.length
+    sailed
   );
 });
 function packetPanel(e) {

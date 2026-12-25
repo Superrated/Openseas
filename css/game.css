@@ -285,3 +285,14 @@ html body #markPin .t,html body #evPin .t{white-space:nowrap}
 #trim{contain:layout}
 
 body.cutOn #seaChoice{z-index:63;top:auto;bottom:22vh}body.cutOn #seaChoice div{flex-direction:column}
+/* the box of a pin is wider than any label, so a long name stays centred under its arrow */
+html body #markPin,html body #evPin{width:300px;margin-left:-150px}
+/* a phone held sideways: the spyglass and the whistle sit side by side in the corner, clear of the trim gauge */
+@media (max-height:520px){
+  html body #trim{top:148px;height:min(118px,calc(100vh - 230px))}
+  html body #bSpy{bottom:14px;left:14px}
+  html body #bWhis{bottom:14px!important;left:66px!important}
+  html body #bDev{left:122px;bottom:14px} html body.devOn #bEdit{left:182px!important;right:auto!important;top:auto!important;bottom:14px!important} html body #ver{display:none}
+}
+/* the way back from a page behind the harbour card is the button at its foot (play/dock.js) */
+#pnl .hbBack{display:none}

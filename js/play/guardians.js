@@ -263,10 +263,10 @@ hbAddRows(22, e => {
   const sea = Object.keys(GUARD_DEFS).find(s => MAIN[s] === e.o.name);
   if (!sea) return null;
   const G = GUARD_DEFS[sea];
-  if (LOG.guard[sea]) return hbRow(G.icon || '&#10022;', G.title, 'beaten · it let you pass', () => {}, true);
+  if (LOG.guard[sea]) return null; // (it let you pass)
   const ready = (SEA_ORDER[LOG.open - 1] === sea || (sea === 'frost' && seaOpen('frost'))) && seaNeed(sea) <= 0;
-  if (!ready)
-    return hbRow(G.icon || '&#10022;', G.title, seaNeed(sea) > 0 ? 'first: ' + seaNeedText(sea).replace(/^./, c => c.toLowerCase()) : 'not yet: finish the sea before this one', () => {}, true);
+  if (!ready) // (what it wants first, once this is the sea you are working on)
+    return seaNeed(sea) > 0 && SEA_ORDER[LOG.open - 1] === sea ? hbRow(G.icon || '&#10022;', G.title, 'first: ' + seaNeedText(sea).replace(/^./, c => c.toLowerCase()), () => {}, true) : null;
   const b = hbRow(G.icon || '&#10022;', G.title, G.sub, () => {
     if (GD.on) return;
     if (typeof castOff === 'function') castOff();

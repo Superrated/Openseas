@@ -1,13 +1,14 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.220**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.221**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **Next up: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Step 1, the clean-up, is done in v2.221. Next: step 2, the right events.
+- **After that: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below.
 
 ## The recipe for the other seas
@@ -81,6 +82,10 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.221** (roadmap step 1, clean-up): the pause menu names the sea you are in; G is only the spyglass, E lets her run, and the editor is Shift+E with
+  developer buttons on (E used to open it for everybody); pin labels stay inside the screen (`pinClampX` in `hud-tidy.js`) and news events have names; Finds keeps the logbook's tabs;
+  one button at the foot of a card: Cast off, Back to the harbour, or Close (`dock.js`; the Cast off row is gone); harbour rows that can't do anything yet are left out;
+  a phone held sideways has the spyglass and whistle in the corner; no world data in the chart's legend; curly quotes. `tests/clean.js` keeps it that way.
 - **v2.220** (Wim: a wreck took the arrow in a regatta; micro stutters; text boxes don't match):
   *A race is a race*: `regOffer` clears the sea (`seaClear`, director.js), the event pin is off in a race and in the lesson (`evTarget`), the red arrow is always the next mark (kept in `regTick`), and only the race speaks in the pill. Your own mark comes back afterwards.
   *One slip*: on a phone every announcement (line, tip, card, danger, result, lesson, pill, place name, guardian bar) has one look, set in one rule in `hud-tidy.js` (`ALL`). New texts: use one of those, don't style them. `tests/slips.js` photographs all of them.

@@ -209,9 +209,9 @@ function menuPause(on) {
   $('menu').classList.add('pause');
   menuShow(
     '<h1 style="font-size:46px">Paused</h1><div class="tag">' +
-      (SEA_NAME[SEA_ORDER[Math.max(0, (LOG.open || 1) - 1)]] || '') +
+      (SEA_NAME[seaAt(B.x, B.z)] || '') + // (the sea you are in, not the furthest one you have opened)
       ' · day ' +
-      ((LOG.food && LOG.food.day) || 0) +
+      ((LOG.food && LOG.food.day) || 1) +
       '</div><div class="bs"><button data-a="resume">Back to the sea</button><button class="sec" data-a="qsave">Save now</button><button class="sec" data-a="log">Logbook</button><button class="sec" data-a="chart">Chart</button><button class="sec" data-a="settings">Settings</button><button class="sec" data-a="controls">How to play</button><button class="sec" data-a="totitle">Title screen</button></div>'
   );
 }
@@ -326,9 +326,9 @@ function menuControls() {
     '<div class="card"><h3>How to play</h3>' +
       '<p><b>Sailing.</b> Steer with the left side of the screen, or A and D, or the left stick. Set the sail: up eases it, down pulls it in (W and S, or the stick). Put the marker on the gold line and hold it there: she starts to sing, and goes a good deal faster. You cannot sail straight into the wind: zig-zag.</p>' +
       '<p><b>Look around.</b> Drag the right side of the screen or the mouse, or the right stick. Pinch with two fingers (or turn the mouse wheel) to bring the camera closer or further away.</p>' +
-      '<p><b>Keys.</b> Space anchor · R reef · F fish · G spyglass, Enter snap · M chart · L logbook · Esc menu.</p>' +
+      '<p><b>Keys.</b> Space anchor · R reef · O oars · F fish · G spyglass, Enter snap · E let her run (the gold button) · T whistle · M chart · L logbook · Esc menu.</p>' +
       '<p><b>Gamepad.</b> A dock · B anchor · X fish · Y spyglass, RT snap · LB chart · RB logbook · Start menu.</p>' +
-      '<p><b>At sea.</b> Good sailing fills the seamanship bar: clean tacks, caught gusts, a sweet trim, surfing a wave. Streaks on the water are currents; glassy water is a calm; pale water and foam is a reef. Fog banks: trust the compass. When a fish bites, hold the rod button to reel and keep the marker in the green.</p>' +
+      '<p><b>At sea.</b> Clean tacks, caught gusts, a sweet trim and surfing a wave all make her faster, and a long good run turns the gold button on. Streaks on the water are currents; glassy water is a calm; pale water and foam is a reef. Fog banks: trust the compass. When a fish bites, hold the rod button to reel and keep the marker in the green.</p>' +
       '<p><b>Harbours.</b> Close to an island, tap <b>Dock</b>: the harbourmaster, the market, the jobs board (cargo runs, bounties), the mapmaker and your room are all on the harbour card. A gold star on Dock means something is waiting.</p>' +
       '<p><b>Out at sea.</b> Every event starts with a card that says what to do, and ends with what you won or lost. Many give you a choice (pay the pirates, feed the kraken, dive the wreck). Lighthouses: bring the keeper lamp oil and the reefs round him show at night. The floating market moves every day: harbourmasters know where. Each sea has a stream (ride it one way, it is fast) and kelp (slow going, but pirates lose you there). Convoys, fishing fleets, navy patrols and smugglers sail their own routes: help, or not. And every sea hides one great landmark, far out in open water.</p>' +
       '<p><b>What to do.</b> The harbourmaster’s first goal is pinned near the bottom of the screen; all of them are in the logbook. Fish and trade, take bounties at the markets, help islanders, picture the wonders of the sea, and open the seas one by one, all the way to the Maelstrom.</p>' +

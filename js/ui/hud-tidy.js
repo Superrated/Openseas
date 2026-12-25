@@ -199,9 +199,9 @@ function evTarget() {
       K = SEV_KINDS[S.k];
     if (K && K.pin) return K.pin(S);
     const nm =
-      { wreck: 'A wreck', trader: 'Rival trader', dolphins: 'Dolphins', buoy: 'Bell buoy' }[S.k] ||
+      { wreck: 'A wreck', trader: 'Rival trader', dolphins: 'Dolphins', buoy: 'Bell buoy', leaving: 'A crowded boat', hatch: 'Two sailors adrift', wedding: 'A wedding boat', halcyon: 'The Halcyon' }[S.k] ||
       (K && K.name) ||
-      'Something';
+      'A sail';
     if (S.k === 'dolphins') return { x: S.x, z: S.z, name: nm };
     return { x: S.x, z: S.z, name: nm };
   }
@@ -240,19 +240,27 @@ function evPinTick() {
     sx *= k;
     sy *= k;
   }
-  const X = (sx * 0.5 + 0.5) * innerWidth;
+  stS(P, 'display', 'block');
+  const tx = T.name + ' · ' + fmtM(d),
+    X = pinClampX(P, tx, (sx * 0.5 + 0.5) * innerWidth);
   let Y = (sy * 0.5 + 0.5) * innerHeight;
   Y = pinClampY(Y);
-  stS(P, 'display', 'block');
   P._x = X;
   P._y = Y;
   stS(P, 'transform', `translate(${X.toFixed(0)}px, ${Y.toFixed(0)}px)`);
   if (P.classList.contains('red') !== !!T.red) P.classList.toggle('red', !!T.red);
   stS(P.firstChild, 'transform', `rotate(${(off ? Math.atan2(sx, -sy) : Math.PI).toFixed(2)}rad)`);
-  {
-    const tx = T.name + ' · ' + fmtM(d);
-    if (P.lastChild.textContent !== tx) P.lastChild.textContent = tx;
+}
+// writes the label and keeps all of it on the screen (how wide it is, is only measured when its length changes)
+function pinClampX(P, tx, X) {
+  const t = P.lastChild;
+  if (t.textContent !== tx) {
+    if (!P._w || t.textContent.length !== tx.length) P._w = 0;
+    t.textContent = tx;
   }
+  if (!P._w) P._w = t.offsetWidth;
+  const h = (P._w || 120) / 2 + 8;
+  return Math.max(h, Math.min(innerWidth - h, X));
 }
 // keep screen-edge arrows out of the text windows: below the guide card and the top bars, above the bottom stack and the spoken line
 // (what is in the way is measured five times a second, not every frame: asking a phone where things are makes it lay

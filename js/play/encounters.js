@@ -782,7 +782,7 @@ function encUpdate(dt) {
         true,
         m
           ? 'You fish the bottle out. A rolled-up scrap inside.'
-          : 'A note inside: ' + (lineFrom('bottle.note') || '"Wish you were here."'),
+          : 'A note inside: ' + (lineFrom('bottle.note') || '“Wish you were here.”'),
         m ? null : [5, 'a bottle']
       );
       return;
@@ -795,7 +795,7 @@ function encUpdate(dt) {
         .slice(0, 4);
       const e = cand[Math.floor(Math.random() * cand.length)];
       if (!e) {
-        encEnd(true, 'A note inside: ' + (lineFrom('bottle.note') || '"Wish you were here."'), [
+        encEnd(true, 'A note inside: ' + (lineFrom('bottle.note') || '“Wish you were here.”'), [
           5,
           'a bottle'
         ]);

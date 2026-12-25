@@ -2138,18 +2138,7 @@ const WC = { open: false };
         r: Math.round(sh.R)
       }))
     };
-    const ta = document.getElementById('w_json');
-    ta.value = JSON.stringify(data);
     window.WIDE = data;
-    document.getElementById('w_cpy').onclick = () => {
-      ta.select();
-      (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(
-        () => (document.getElementById('w_cpm').textContent = 'Copied.'),
-        () => {
-          document.getElementById('w_cpm').textContent = 'Select the text and copy it by hand.';
-        }
-      );
-    };
   }
 
   function frame() {

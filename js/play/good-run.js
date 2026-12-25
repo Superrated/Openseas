@@ -115,7 +115,7 @@ function grunGo() {
 }
 grunBtn.onclick = grunGo;
 addEventListener('keydown', e => {
-  if (e.code === 'KeyG' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) grunGo();
+  if (e.code === 'KeyE' && !e.shiftKey && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) grunGo();
 });
 // off the water for a moment, and down again with a splash
 function grunHop(h, T) {

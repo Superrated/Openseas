@@ -626,8 +626,8 @@ function openQuest(e) {
 $('pnlX').onclick = () => {
   $('pnl').style.display = 'none';
 };
-$('cJour').onclick = () => openJournal();
-$('w_jour').onclick = () => openJournal();
+$('cJour').onclick = () => openLogbook('finds');
+$('w_jour').onclick = () => openLogbook('finds');
 // with no quest on, the bar shows the voyage's next goal: the main island of the newest open sea
 function goalHud() {
   const el = $('qhud');

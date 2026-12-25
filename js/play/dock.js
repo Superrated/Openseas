@@ -353,10 +353,16 @@ $('bShore').onclick = () => {
 {
   const x = $('pnlX'),
     _x = x.onclick;
+  // one button at the foot of every card, and it says what it does: Cast off on the harbour card, Back on a page behind it, Close anywhere else
+  const main = () => PL.cur ? !!$('pnlB').querySelector('.hbList') : !!$('pnlB').querySelector('.hbMain');
   x.onclick = function () {
-    if (HBR.e) return castOff();
+    if (HBR.e) return main() ? castOff() : hbReshow();
     return _x && _x.apply(this, arguments);
   };
+  new MutationObserver(() => {
+    const w = !HBR.e ? 'Close' : main() ? 'Cast off' : 'Back to the harbour';
+    if (x.textContent !== w) x.textContent = w;
+  }).observe($('pnlB'), { childList: true });
 }
 // on the harbour card: an old treasure map (from before the map pieces) is dug up here; your chart mark is reached
 HB_ARRIVE.push(e => {

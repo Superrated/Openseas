@@ -76,7 +76,7 @@ SEV_KINDS.toll = {
     SEV.g.add(m);
     const toll = Math.min(40, Math.max(15, Math.round(LOG.coins * 0.08)));
     const S = { m, x: p.x, z: p.z, toll, state: 'ask', busy: 1, life: 200 };
-    seaChoice('A royal cutter', 'Her captain hails you: "Toll for the King’s waters. ' + toll + ' coins."', [
+    seaChoice('A royal cutter', 'Her captain hails you: “Toll for the King’s waters. ' + toll + ' coins.”', [
       [
         'Pay ' + toll + 'c',
         () => {
@@ -129,8 +129,8 @@ SEV_KINDS.toll = {
 // ---------- Witch Waters: the cauldron raft ----------
 const WBLESS = [
   { k: 'wind', good: 1, t: 240, say: '"A fair wind follows you." Your sails fill a little fuller.' },
-  { k: 'fish', good: 1, t: 240, say: '"The fish will come to you." Your line feels lucky.' },
-  { k: 'seams', good: 1, t: 0, say: '"Your seams are tight again." The hull feels sound.' },
+  { k: 'fish', good: 1, t: 240, say: '“The fish will come to you.” Your line feels lucky.' },
+  { k: 'seams', good: 1, t: 0, say: '“Your seams are tight again.” The hull feels sound.' },
   {
     k: 'keel',
     good: 0,
@@ -180,7 +180,7 @@ SEV_KINDS.cauldron = {
       seaPill('&#9763; <b>A cauldron raft</b> · come alongside slowly · ' + Math.round(d) + ' m');
       if (d < 13 && B.speed < 3.5) {
         S.asked = true;
-        seaChoice('The witch of the raft', '"A blessing for 30 coins, dearie? Mostly they come out right."', [
+        seaChoice('The witch of the raft', '“A blessing for 30 coins, dearie? Mostly they come out right.”', [
           [
             'Pay 30c',
             () => {
@@ -199,7 +199,7 @@ SEV_KINDS.cauldron = {
           [
             'No, thank you',
             () => {
-              say('', '"Suit yourself." She stirs, and does not look up again.');
+              say('', '“Suit yourself.” She stirs, and does not look up again.');
               S.done = 1;
             }
           ]

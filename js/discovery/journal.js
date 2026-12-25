@@ -51,17 +51,6 @@ function openJournal() {
       }
     }
   }
-  if (LOG.food) {
-    const p = document.createElement('p');
-    p.className = 'sub';
-    p.textContent =
-      'Day ' +
-      LOG.food.day +
-      (LOG.food.hungry
-        ? ' \u00b7 hungry for ' + LOG.food.hungry + ' day' + (LOG.food.hungry > 1 ? 's' : '')
-        : '');
-    box.append(p);
-  }
   const s = document.createElement('p');
   s.className = 'sub';
   s.textContent = n + ' of ' + tot + ' island finds. Islands you have heard about are marked ? on the chart.';

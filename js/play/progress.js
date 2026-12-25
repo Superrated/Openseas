@@ -349,7 +349,7 @@ function openLogbook(tab) {
     Math.min(7, LOG.open || 1) +
     ' of 7 seas on your chart' +
     ' · day ' +
-    ((LOG.food && LOG.food.day) || 0) +
+    ((LOG.food && LOG.food.day) || 1) +
     '</p>';
   box.append(head);
   const tabs = document.createElement('div');
@@ -461,7 +461,11 @@ function openLogbook(tab) {
     box.append(grid);
   } else {
     openJournal();
-    logSections(tab, $('pnlB'));
+    // (the finds page makes its own sheet: give it the logbook's title and tabs)
+    const own = box.querySelector('h3');
+    if (own) own.remove();
+    box.prepend(head, tabs);
+    logSections(tab, box);
     return;
   }
   logSections(tab, box);
@@ -473,7 +477,7 @@ function progEnding() {
   box.innerHTML =
     '<h3>The heart of the Wide Water</h3><p>The water goes still. Every sea you crossed turns slowly round you, and for a moment you can see all of them at once.</p><p class="sub">You have sailed the whole of the Wide Water. ' +
     'Day ' +
-    ((LOG.food && LOG.food.day) || 0) +
+    ((LOG.food && LOG.food.day) || 1) +
     ' · ' +
     Object.keys(LOG.visited || {}).length +
     ' islands · ' +
@@ -540,7 +544,7 @@ function progEnding() {
 //  Take up to three at a time; hand them in at the island that posted them.
 // =====================================================================
 function bountyBoard(e) {
-  const day = (LOG.food && LOG.food.day) || 0,
+  const day = (LOG.food && LOG.food.day) || 1,
     key = e.o.name,
     B0 = LOG.bounty.boards;
   if (B0[key] && B0[key].day === day) return B0[key].jobs;

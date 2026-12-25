@@ -13,7 +13,7 @@ addEventListener('keydown', e => {
     toggleAnchor();
     e.preventDefault();
   }
-  if (e.code === 'KeyE') toggleEd();
+  if (e.code === 'KeyE' && e.shiftKey && SET.dev) toggleEd(); // (E by itself lets her run: play/good-run.js)
 });
 addEventListener('keyup', e => {
   keys[e.code] = 0;

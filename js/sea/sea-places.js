@@ -314,7 +314,6 @@ function plDraw() {
   list.className = 'hbList';
   box.append(list);
   for (const b of P.kind === 'fm' ? fmRows(P) : lhRows(P)) if (b) list.append(b);
-  list.append(hbRow('&#9973;', 'Cast off', '', plLeave));
 }
 
 // ---------- the lighthouse's rows ----------
