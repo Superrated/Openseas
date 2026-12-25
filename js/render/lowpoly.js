@@ -76,6 +76,7 @@ const POLYU = {
   uFl: { value: new THREE.Vector4(0, 0, 0, 0) },
   uFq: { value: new THREE.Vector2() },
   uLow: { value: 0 }, // how far the sea has gone down (the tide)
+  uMrk: { value: 0 }, // the Murk: fog lies on the water, so the foot of everything is gone and the top stands clear (render/murk-light.js)
   uPt: { value: 0 },
   uPw: { value: new THREE.Vector4(0, 1, 0.5, 0) } // which way the wind goes, how hard; how much light the water throws back
 };
@@ -89,7 +90,7 @@ function polyPatch(sh, cut, rock) {
       '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif\n  { vec2 cq=((modelMatrix*vec4(transformed,1.0)).xz-uCsD*uCsT*6.0)*0.0068; vCsh=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); }'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying float vCsh; uniform float uCsV; varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform float uDa; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine; uniform float uLow;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
+    .replace('void main() {', 'varying float vCsh; uniform float uCsV; varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform float uDa; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine; uniform float uLow; uniform float uMrk;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
     .replace('#include <opaque_fragment>', `
   ${cut ? 'outgoingLight*=mix(vec3(1.0),vec3(0.44,0.50,0.74),smoothstep(0.12,0.72,vShd)*uShK);' : ''}
   outgoingLight*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,vCsh)*uCsV);
@@ -97,7 +98,7 @@ function polyPatch(sh, cut, rock) {
 #include <opaque_fragment>`)
     // far land does not melt into nothing: it goes to a pale blue outline, paler the further off
     .replace('#include <fog_fragment>', `#ifdef USE_FOG
-  { float ff=smoothstep(fogNear,fogFar,vFogDepth); vec3 fc=mix(fogColor,uSi.rgb,uSi.w*smoothstep(fogFar*0.45,fogFar*0.95,vFogDepth)*(1.0-0.72*smoothstep(fogFar,fogFar*3.0,vFogDepth))); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff); }
+  { float ff=smoothstep(fogNear,fogFar,vFogDepth); if(uMrk>0.01) ff=max(ff,uMrk*exp(-max(vPolyW.y,0.0)*0.15)*smoothstep(45.0,230.0,vFogDepth)); vec3 fc=mix(fogColor,uSi.rgb,uSi.w*smoothstep(fogFar*0.45,fogFar*0.95,vFogDepth)*(1.0-0.72*smoothstep(fogFar,fogFar*3.0,vFogDepth))); gl_FragColor.rgb=mix(gl_FragColor.rgb,fc,ff); }
 #endif`)
     .replace(
       '#include <color_fragment>',

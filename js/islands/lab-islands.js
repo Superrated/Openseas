@@ -135,6 +135,7 @@ const LAB = (() => {
   };
   PALETTES.Witch = WITCH_PAL; // (islands/witch-isles.js)
   PALETTES.Sunk = SUNK_PAL; // (islands/sunk-isles.js)
+  PALETTES.Murk = MURK_PAL; // (islands/murk-isles.js)
   const HEROES = [
       'Giant tree',
       'Lighthouse',
@@ -5531,7 +5532,7 @@ const LAB = (() => {
         );
       }
     };
-    if (heroName === 'Drowned city' || heroName === 'Great root' || heroName === 'Hagstone' || heroName === 'Kettle') {
+    if (heroName === 'Drowned city' || heroName === 'Murk' || heroName === 'Great root' || heroName === 'Hagstone' || heroName === 'Kettle') {
       heroR = 8; // (built by islands/witch-isles.js, where the ground is known)
     } else if (heroName === 'Giant tree') {
       heroR = 10;
@@ -8116,6 +8117,7 @@ const LAB = (() => {
     PPL = PEOPLE;
     let JET = null;
     anim.great = null;
+    anim.wheels = anim.eye = null;
     anim.gate = null;
     anim.lava = [];
     anim.smoke = [];
@@ -9855,9 +9857,9 @@ const LAB = (() => {
     const cy = topY(cx, cz),
       cRy = Math.atan2(HZ - cz, HX - cx) + Math.PI / 2;
     window.__cot = [cx, cy, cz, cRy];
-    if (!WILD && !S.sunk)
+    if (!WILD && !S.sunk && !S.murk)
       LMSL.push({ x: cx, z: cz, r: 5, name: DECAY ? 'the empty cottage' : 'the cottage', id: 'cottage' });
-    if (!WILD && !S.sunk) {
+    if (!WILD && !S.sunk && !S.murk) {
       const chim = house(G, cx, cy, cz, 5.4, 4.4, 3.0, cRy, P.wall, P.roof, P.wood, { accent: P.accent });
       anim.smoke.push({ x: chim[0], y: chim[1], z: chim[2], p: [] });
     }
@@ -9989,7 +9991,7 @@ const LAB = (() => {
       }
     });
     // a fence along the cliff edge nearest the hero
-    if (!WILD && !S.sunk) {
+    if (!WILD && !S.sunk && !S.murk) {
       const n = 16,
         fp = [];
       for (let k = 0; k <= n; k++) {
@@ -10014,7 +10016,7 @@ const LAB = (() => {
       !occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r) &&
       !nearPath(x, z, r + 1.5) &&
       inside(x, z, r);
-    if (S.sunk) occupied.push([0, 0, 1e3]); // (no fields, groves or flocks in a drowned city: islands/sunk-isles.js builds all of it)
+    if (S.sunk || S.murk) occupied.push([0, 0, 1e3]); // (no fields, groves or flocks in a drowned city: islands/sunk-isles.js builds all of it)
     yield 'terraced hill: bands of crops fo';
     // ---- terraced hill: bands of crops following each terrace round, vines, tea, lavender, wheat ----
     if (ARCH === 'Terraced hill' && !WILD) {
@@ -11172,13 +11174,13 @@ const LAB = (() => {
 
     // the Witch Waters have a builder of their own: islands/witch-isles.js
     let LG = null;
-    if (S.witch || S.sunk) {
+    if (S.witch || S.sunk || S.murk) {
       LG = new Geo();
-      const K = { G, D: DGEO || G, GR, WG, LG, P, R, seed, thc, tha, HX, HZ, HY, rA, topY, tierK, limb, blob, loc, mix, occupied, free, wild: WILD, mg: [], smoke: [], lms: LMSL, JET: () => JET, solid: (x, z) => HULKS.push([x, z]), boat: (x, z, a) => rowBoat(G, x, -0.2, z, a, P, rng(seed * 7 + Math.round(x * 3))), gate: (x, z, a, w) => (anim.gate = [x, z, a, w]), big: (x, y, z, s) => (anim.great = [x, y, z, s]) };
-      yield* S.sunk ? sunkIsle(S.sunk, K) : witchIsle(S.witch, K);
+      const K = { G, D: DGEO || G, GR, WG, LG, P, R, seed, thc, tha, HX, HZ, HY, rA, topY, tierK, limb, blob, loc, mix, occupied, free, wild: WILD, mg: [], smoke: [], lms: LMSL, JET: () => JET, solid: (x, z) => HULKS.push([x, z]), boat: (x, z, a) => rowBoat(G, x, -0.2, z, a, P, rng(seed * 7 + Math.round(x * 3))), gate: (x, z, a, w) => (anim.gate = [x, z, a, w]), big: (x, y, z, s) => (anim.great = [x, y, z, s]), anim };
+      yield* S.murk ? murkIsle(S.murk, K) : S.sunk ? sunkIsle(S.sunk, K) : witchIsle(S.witch, K);
       for (const q of K.smoke) anim.smoke.push({ x: q[0], y: q[1], z: q[2], p: [], big: q[3] });
     }
-    if (ARCH === 'Hook harbour' && !WILD && S.main !== 'Zoutmond' && S.witch !== 'bight' && !S.sunk) {
+    if (ARCH === 'Hook harbour' && !WILD && S.main !== 'Zoutmond' && S.witch !== 'bight' && !S.sunk && !S.murk) {
       const hb = rng(seed * 179 + 39),
         bw = 1.0;
       let nh = 0;
@@ -12105,7 +12107,7 @@ const LAB = (() => {
     }
     yield 'flowers by the cottage door ----';
     // ---- flowers by the cottage door ----
-    if (!WILD && !DECAY && !S.sunk) {
+    if (!WILD && !DECAY && !S.sunk && !S.murk) {
       const FL = [col('#f2d24a'), col('#e88aa8'), P.accent];
       const [ox, oz] = fwd(cRy, 2.7);
       for (let k = 0; k < 26; k++) {
@@ -12531,7 +12533,7 @@ const LAB = (() => {
               p: [],
               big: 0.7
             });
-          if (!WILD && !DECAY && !S.sunk) {
+          if (!WILD && !DECAY && !S.sunk && !S.murk) {
             bench(G, x + 3.8, topY(x + 3.8, z), z, Math.PI / 2, P);
           }
           LMSL.push({ x, z, r: 3, name: 'the hot spring', id: 'feature' });
@@ -12652,7 +12654,7 @@ const LAB = (() => {
           x = Math.cos(a) * r,
           z = Math.sin(a) * r;
         if (
-          (!S.sunk && occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 1)) ||
+          (!S.sunk && !S.murk && occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 1)) ||
           nearPath(x, z, 4) ||
           tierK(x, z) > 0.05
         )
@@ -13415,6 +13417,8 @@ const LAB = (() => {
     root.userData.lab = {
       great: anim.great,
       gate: anim.gate,
+      wheels: anim.wheels,
+      eye: anim.eye,
       people: PEOPLE,
       finds: FINDS,
       ground: groundAt,
@@ -13582,8 +13586,10 @@ const LAB = (() => {
       s.settle = r() < 0.5 ? 'Fishing' : 'Orchard';
     } else if (R === 'murk') {
       s.character = 'Heath';
-      s.palette = 'Rose & slate';
-      s.feature = r() < 0.5 ? 'Wreck' : 'Auto';
+      // (black rock, thatch and lamps: islands/murk-isles.js)
+      s.palette = 'Murk';
+      s.murk = MURK_KIND[o.name];
+      if (s.murk) Object.assign(s, { arch: 'Mesa', outline: 'Round', cliff: 'Basalt columns', falls: 'Off', feature: 'None', stacks: 0, cove: 0, green: 0.3, settle: 'Fishing', market: 'Off', hero: 'Murk', fix: true }, MURK_SET[s.murk]);
     } else if (R === 'sleep') {
       s.character = 'Blossom';
       s.cove = 0.85;
@@ -13615,7 +13621,7 @@ const LAB = (() => {
     if (o.main && o.name === 'Zoutmond') s.main = 'Zoutmond';
     if (o.main) {
       s.life = 'Inhabited';
-      if (!s.sunk) s.market = 'On';
+      if (!s.sunk && !s.murk) s.market = 'On';
       const H = {
         'Lantern Bight': 'Crooked house',
         'Inis Ceo': 'Lighthouse',
@@ -13623,7 +13629,7 @@ const LAB = (() => {
         Hush: 'Sleeping giant',
         Frostgard: 'Whale bones'
       }[o.name];
-      if (H) s.hero = H;
+      if (H && !s.fix) s.hero = H;
     }
     return s;
   }

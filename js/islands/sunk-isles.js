@@ -534,7 +534,7 @@ const SUNKY = (() => {
     });
     return o;
   };
-  return { C, mul, hsh, STONE, TRIM, WET, SALT, TILE, COPPER, SLATE, GOLD, DARK, IRON, LAMP, MOSS, CLOTHS, GREENM, at, archLine, archWall, pane, bell, vane, roof, tower, arcade, house, cypress, line, rubble, saint, SEA, sea };
+  return { PropGeo, C, mul, hsh, STONE, TRIM, WET, SALT, TILE, COPPER, SLATE, GOLD, DARK, IRON, LAMP, MOSS, CLOTHS, GREENM, at, archLine, archWall, pane, bell, vane, roof, tower, arcade, house, cypress, line, rubble, saint, SEA, sea };
 })();
 
 // ---------- the islands ----------

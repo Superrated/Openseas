@@ -39,6 +39,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `render/soft-rings.js`, `world/pack-ice.js` | every ring and patch on the water; the floes that close in round the boat |
 | `islands/witch-isles.js`, `render/witch-light.js`, `life/witch-life.js` | **the Witch Waters**: its islands, its light and the great lantern, its small lives |
 | `islands/sunk-isles.js`, `render/drown-light.js`, `life/drown-life.js` | **the Drowned Spires**: its islands and the spires out at sea, its light, its small lives and what the Silent Gate does |
+| `islands/murk-isles.js`, `render/murk-light.js`, `life/murk-life.js` | **the Murk**: its islands and what stands in the fog at sea, the fog and its lamps, its small lives, the wheels and the eye |
 | `play/flame-chase.js` | the stolen flames: a chase from ring to ring |
 | `play/rival.js` | Kaat (gate races), the navy and the smuggler: people at sea with a face |
 | `discovery/find-pics.js`, `discovery/notices.js` | the pictures of the finds; small notices, tide and sandbars |

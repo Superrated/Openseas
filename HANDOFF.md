@@ -1,18 +1,18 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.227**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.228**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, has begun: the Drowned Spires are done (v2.227). Next: the Murk. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, has begun: the Drowned Spires (v2.227) and the Murk (v2.228) are done. Next: the Ember Sea. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
 - **After that: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below.
 
 ## The recipe for the other seas
-One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227: use both as the example), Murk, Ember Sea, Frozen Reach, Sleeping Sea. Show the player pictures after each one and ask for a number.
+One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227), ~~Murk~~ (done, v2.228: use all three as the example), Ember Sea, Frozen Reach, Sleeping Sea. Show the player pictures after each one and ask for a number.
 What already holds everywhere: camera, wake, bow wave, reflection, cloud shadows, long waves, sail, captain, one slip of text, a small fleet round inhabited islands (`bay-life.js`).
 1. **Look first.** Photograph six ordinary moments (arrival, open water, main harbour, dusk, night, its guardian), full size, without buttons. List what is ugly before changing anything.
 2. **Light.** Each sea its own few colours and one strong light, with a warm and a cool side. `fresh-look.js` has the Kingdoms' day (weighed by `king`); the others still run on `SEA_TINT` in `wind.js`.
@@ -85,6 +85,15 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.228** (roadmap step 7, the second of five: the Murk). Fog with lamps in it. It was grey on grey, with clear weather and white clouds at sea.
+  *Light* (`render/murk-light.js`, `MLT`): cool pearl fog, gold round a pale sun, peat-dark water, lamps that burn at noon (`WINGLOW` laid over the fog instead of added to it, far windows too). The fog lies on the water (`uMrk` in `lowpoly.js`: the foot of things is gone, the top is clear) and climbs into the sky (`uFgUp` in `sky.js`); no cloud towers.
+  How far you see: `sea-character.js`, 185 to 400 m, at least 380 in a guardian fight; when the horn of Inis Ceo blows it opens for six seconds (`MLT.blow`, at most every 38 s).
+  *Islands* (`islands/murk-isles.js`, called through `S.murk`; ground per island in `MURK_SET`), after the chart: Inis Ceo (a brass foghorn as big as a ship with fire in its throat, low thatched houses, lamp posts with ropes into the harbour), Dubh Sgeir (a crown of black columns, wrecks people live in), the Wandering Holm (a turtle; somebody tried to chain it), Cailleach's Rest (the old woman asleep, a cottage without a door in her lap), Sruthan (blades of rock, streams, six wheels that turn), Lantern Hold (a heap of houses, a lamp in every window), Corran (nets for fog, three great ears).
+  The parts are in `MURKY` (columns, low, tall, horn, net, ear, bow, post, chain, signpost). Lamps go in `K.LG`; for this sea the bake keeps them as lit windows.
+  *Open sea* (`MURKY.sea`, `sea-ambience.js`): columns, lamps on posts, wrecks, signposts that disagree. *Small lives* (`life/murk-life.js`): a rower with a cloth over his eyes, an islet with a sheep that is nearer every time you look, the lamplighter. The eye of the Holm is open until you come within 165 m.
+  *All seas*: midnight in a fog bank or in a place with its own mood was as bright as noon (`wind.js`): fixed.
+  Cost against v2.227: open water 77k triangles (was 97k), Inis Ceo 144k (was 162k), fewer commands. A robot (steady:5) did the whole story, no errors. Not judged by the player yet; the horn has not been heard with the fog opening.
+  Test: `murk.js` (every island from the landing side, day and night).
 - **v2.227** (roadmap step 7, the first of five: the Drowned Spires). A drowned city instead of pink cliffs with trees.
   *Islands* (`islands/sunk-isles.js`, called through `S.sunk`; settings per island in `settingsFor`): built wholly from one box of parts, `SUNKY` (tower, arcade, roof, pane, archWall, bell, house, saint). `at()` gives tools that work in the place of one building, turned and out of true.
   All seven follow the chart: Aurelis Sunk (ring of towers, copper dome, leaning campanile, loggia round the bay, entry to the east), Low Belfry (a town on balconies), The Hundred Bells, Porta Muta, Basilica Shoal, Campanile Reef, Saltgate (a hill that is a roof). The land stands on city walls, no cliffs (`macro` is off).

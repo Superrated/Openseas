@@ -78,7 +78,7 @@ const HX = s => _scC.set(s);
     }
     // the Murk: the fog breathes, opening and closing over a minute or so
     if (w.murk > 0.01) {
-      MT.fogDist *= 1 - w.murk * (0.55 - 0.45 * SEACH.gap);
+      MT.fogDist = lerp(MT.fogDist, lerp(typeof GD !== 'undefined' && GD.on ? 380 : 185, 400, SEACH.gap) + 330 * (typeof MLT === 'undefined' ? 0 : MLT.open), smooth(0.12, 0.45, w.murk)); // (it was clear weather with clouds; a horn that blows opens it: render/murk-light.js)
       MT.sun *= 1 - 0.5 * w.murk;
     }
     // the Ember Sea: a smoky orange air

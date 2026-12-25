@@ -48,6 +48,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node witch.js out/robot <tag> [chase,cauldron,wisp,guard]` | the Witch Waters’ own moments, and how long a chase takes |
 | `node bare.js <game> <tag> "Saltgate;Low Belfry" 0.15,2.6 110` | islands by themselves on a flat sea, in seconds: for judging a shape while you build it |
 | `node drown.js <game> <tag> [spires,street,gate,cost]` | the Drowned Spires’ own things: eight spires, the lit street, sailing through the Silent Gate |
+| `node murk.js <game> <tag> ["Corran;Sruthan"] [tod] [distance] [angle]` | the islands of the Murk as you come in to them, by day (.42) or night (.97) |
 | `python3 sheetj.py out.jpg <columns> <width> <files>` | any pictures side by side |
 | `node spots.js <game> <tag> [names]` | the spots the review called ugly, always from the same place; `python3 sheet5.py out.png old,new ice,whirl` shows two builds above each other |
 | `node step4.js` | the empty hull, the old light, goals, bounties, finds, notice boards, errands, Kaat, the navy, the Moonraker (pictures in `out/step4`) |

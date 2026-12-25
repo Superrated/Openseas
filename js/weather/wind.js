@@ -40,14 +40,15 @@ function targetMood(x, z) {
     MOOD_COL.forEach(k => MT[k].lerp(HC(b2[k]), bw));
     MOOD_NUM.forEach(k => (MT[k] = lerp(MT[k], b2[k], bw)));
   }
+  const nt = MT.stars; // (a place with a mood of its own keeps the night: round Inis Ceo it was day at midnight)
   for (const o of D.objs) {
     if (o.t !== 'mood') continue;
     const m = D.moods[o.mood];
     if (!m) continue;
     const w = smooth(o.r, o.r * 0.5, Math.hypot(x - o.x, z - o.z));
     if (w <= 0) continue;
-    MOOD_COL.forEach(k => MT[k].lerp(HC(m[k]), w));
-    MOOD_NUM.forEach(k => (MT[k] = lerp(MT[k], m[k], w)));
+    MOOD_COL.forEach(k => MT[k].lerp(nt > 0.05 && !(m.stars > 0.3) ? HC(m[k]).clone().multiplyScalar(lerp(1, 0.2, smooth(0.05, 0.8, nt))) : HC(m[k]), w));
+    MOOD_NUM.forEach(k => (MT[k] = lerp(MT[k], k === 'stars' ? Math.max(m[k], nt * 0.75) : k === 'sun' ? Math.max(m[k], nt > 0.5 ? MT.sun : 0) : m[k], w)));
   }
   seaTint(x, z);
   // the weather overhead darkens or mists the scene (its wind and waves come from the wind field, not from the mood)
@@ -59,7 +60,7 @@ function targetMood(x, z) {
     if (!m || w <= 0.001) return;
     MOOD_COL.forEach(k => {
       const c = HC(m[k]);
-      MT[k].lerp(night > 0.5 && k !== 'fog' ? c.clone().multiplyScalar(0.45) : c, w);
+      MT[k].lerp(night > 0.05 && (m === D.moods.mist || k !== 'fog') ? c.clone().multiplyScalar(lerp(1, m === D.moods.mist ? 0.2 : 0.45, smooth(0.05, 0.8, night))) : c, w); // (fog by night is dark: it was as bright as by day)
     });
     MT.fogDist = lerp(MT.fogDist, m.fogDist, w);
     MT.sun = lerp(MT.sun, m.sun, w);

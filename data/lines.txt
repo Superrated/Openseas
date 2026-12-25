@@ -1330,6 +1330,16 @@ Under the arch the sound goes, all of it. Even the captain stops humming.
 Low water. In the tower on the reef the bell has started, with nobody at the rope.
 [little.hundred]
 The swell runs high, and every steeple in the shoal is ringing at once.
+[little.blind]
+Somebody rowing home with a cloth over his eyes. He nods to you. He was right about where you were, too.
+[little.islet]
+A small island with a sheep on it. It was further off, a moment ago. It isn't moving. You are quite sure it isn't moving.
+[little.lighter]
+The lamplighter, on his round. One more lamp, one tip of the hat, and on into the grey.
+[little.holm]
+There was an eye open on that island. It is shut now. It is very shut.
+[little.horn]
+The great horn of Inis Ceo. The fog flinches, and for a moment you can see everything.
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
 
