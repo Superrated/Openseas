@@ -37,6 +37,11 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node heap.js out/game near` | garbage made per frame |
 | `node px.js out/game` | what sea and sky cost to draw |
 | `node near.js <old> <new>` | an island from the harbour, 60 m and 200 m: cost and pictures in two builds |
+| `node crawl.js` (or `node crawl.js harbour`) | opens every menu and tab and presses every button once (`out/ui_sheet*.png`) |
+| `node gallery.js` | a phone picture of every event at sea (`out/ev_*.png`) |
+| `node allisles.js 0-7` | one picture of each island from the water, a few at a time (`out/ai_*.jpg`) |
+| `node faces.js faceMake` | every portrait side by side (`out/faces.png`) |
+| `node wide.js` | phone sideways and computer window: lists anything that overlaps |
 | `python3 sheet.py <folder> out.jpg 6` | puts pictures side by side (needs Pillow) |
 
 Without a graphics chip the milliseconds mean nothing by themselves; only compare two builds on the same machine.

@@ -1,0 +1,6 @@
+// the phone held sideways and a computer window: does anything cover anything?   node wide.js
+(async()=>{const k=await require('./kit.js')('out/robot',{seed:5,dpr:1});await k.go(.5);await k.pg.evaluate(()=>{menuAct('play');LOG.course=1;LOG.ob=99;LOG.dist=9000;LOG.coins=900;LOG.open=1;LOG.story.bookCut=1;CRS.on=false;LOG.story.beat=99;TEST.teleport('Zoutmond',{a:.7,d:260})});await k.go(6);
+for(const [w,h] of [[820,384],[1280,720]]){await k.pg.setViewportSize({width:w,height:h});await k.go(1);
+const r=await k.pg.evaluate(()=>{const q=[...document.querySelectorAll('.rb,#trim,#wind,#spd,#coin,#slot,.obCard')].filter(b=>{const c=getComputedStyle(b),r=b.getBoundingClientRect();return c.display!=='none'&&r.width>2}).map(b=>[b.id,b.getBoundingClientRect()]);const o=[];for(let i=0;i<q.length;i++){const a=q[i][1];if(a.bottom>innerHeight||a.right>innerWidth)o.push(q[i][0]+' off screen');for(let j=i+1;j<q.length;j++){const b=q[j][1];if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)o.push(q[i][0]+' over '+q[j][0])}}TEST.noRender=false;TEST.step(.05);return o});console.log(w,h,r.join(', ')||'clear');await k.pg.screenshot({path:'out/wide_'+w+'.png',timeout:150000})}
+// castled heads: one photo of each speaker, and the choice of a boss-less sea
+await k.end();process.exit()})()

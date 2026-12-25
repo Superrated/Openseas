@@ -1,0 +1,4 @@
+// every portrait, side by side (out/faces.png)
+(async()=>{const k=await require('./kit.js')('out/robot',{dpr:1});await k.go(1);const u=await k.pg.evaluate(()=>{const fn=window.hbtFace||(typeof faceMake!=='undefined'&&faceMake);return Object.keys(CAST_DEF).map(id=>{const n=Object.keys(globalThis).length;return id})});
+const r=await k.pg.evaluate(F=>{const f=eval(F);const L=Object.keys(CAST_DEF);const c=document.createElement('canvas');c.width=7*180;c.height=2*200;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';const er=[];L.forEach((id,i)=>{try{const o=f(id);x.drawImage(o[0],(i%7)*180,(i/7|0)*200+18,176,176);x.fillText(id,(i%7)*180+4,(i/7|0)*200+12)}catch(e){er.push(id+' '+e.message)}});return [c.toDataURL('image/png'),er]},process.argv[2]);
+require('fs').writeFileSync('out/faces.png',Buffer.from(r[0].split(',')[1],'base64'));console.log(r[1]);await k.end();process.exit()})()

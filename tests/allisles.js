@@ -1,0 +1,8 @@
+// one picture of every island from the water (out/ai_*.jpg)
+(async()=>{const fs=require('fs');const k=await require('./kit.js')('out/robot',{dpr:1});await k.pg.setViewportSize({width:400,height:280});await k.go(.5);
+const names=await k.pg.evaluate(()=>{menuAct('play');LOG.course=1;LOG.ob=99;LOG.dist=9000;LOG.open=8;CRS.on=false;LOG.story.beat=99;gateUpdate=function(){};return ISL.map(e=>[e.o.name,seaAt(e.o.x,e.o.z),Math.round(e.o.r),!!e.o.main,e.o.feat||''])});
+fs.writeFileSync('out/ai.json',JSON.stringify(names));console.log(names.length);
+await k.pg.addStyleTag({content:'body>*:not(#gl){display:none!important}'});
+const [A,Z]=(process.argv[2]||'0-51').split('-').map(Number);for(let i=A;i<=Z;i++){const f='out/ai_'+i+'.jpg';if(fs.existsSync(f))continue;const t=Date.now();const r=await k.pg.evaluate(async n=>{const e=ISL.find(e=>e.o.name===n);const q9=4;const w=()=>new Promise(r=>setTimeout(r,q9));TEST.noRender=true;TEST.teleport(n,{a:.7,d:Math.max(60,e.o.r*.7)});for(let q=0;q<1500&&!(e.lab&&!e.lab.fail);q++){TEST.step(.1);await w()}for(let q=0;q<24;q++){TEST.step(.1);await w()}TEST.teleport(n,{a:.7,d:Math.max(60,e.o.r*.7)});B.anchor=true;WX.tod=.42;TEST.step(.3,{dt:.1});__cam(Math.atan2(-(e.o.x-B.x),-(e.o.z-B.z))-B.h,.1);WX.tod=.42;TEST.step(.05);boat.visible=false;captainLight();__R.render(scene,camera);const u=document.getElementById('gl').toDataURL('image/jpeg',.85);const g=__R.info.render;boat.visible=true;return [u,g.calls,g.triangles,!!e.lab]},names[i][0]).catch(e=>['',e.message.slice(0,150)]);
+if(r[0])fs.writeFileSync(f,Buffer.from(r[0].split(',')[1],'base64'));console.log(i,names[i].join(' '),r.slice(1).join(' '),((Date.now()-t)/1000|0)+'s')}
+await k.end();process.exit()})()
