@@ -520,7 +520,7 @@ function achTick(dt) {
   if ((LOG.rank || 0) >= 3) achUnlock('RANK_CAPTAIN');
   if ((LOG.rank || 0) >= 6) achUnlock('RANK_LEGEND');
   if ((LOG.stats.sunk || 0) > 0) achUnlock('SINK_PIRATES');
-  if (LOG.home.have.length >= FURNITURE.length) achUnlock('HOME_FULL');
+  if (roomN() >= ROOM.length) achUnlock('HOME_FULL');
 }
 // ---------- every frame ----------
 if (typeof toggleEd === 'function') {

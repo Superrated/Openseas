@@ -424,6 +424,7 @@ function seachFrog(v) {
 }
 // the Ember Sea: deep rumble (filtered noise, slow swell)
 function seachRumble(v) {
+  if (!SX.C) return; // (no sound yet)
   const C = SX.C,
     t = C.currentTime,
     src = C.createBufferSource(),

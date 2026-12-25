@@ -113,7 +113,7 @@ function openHarbour(e) {
 }
 // a "new" or "ready" badge on a row
 function hbBadge(b, word) {
-  if (b) b.querySelector('.ht b').insertAdjacentHTML('beforeend', ' <em class="badge">' + word + '</em>');
+  if (b && word) b.querySelector('.ht b').insertAdjacentHTML('beforeend', ' <em class="badge">' + word + '</em>');
   return b;
 }
 const hbNewsOf = e => (typeof hbNews === 'function' ? hbNews(e) : {});
@@ -187,10 +187,13 @@ hbAddRows(40, e => {
 });
 hbAddRows(45, e =>
   e.o.name === 'Zoutmond' && typeof homePanel === 'function'
-    ? hbRow('&#8962;', 'Your room', 'above the harbour', () => {
-        openLogbook('home');
-        $('pnlB').prepend(hbBack(e));
-      })
+    ? hbBadge(
+        hbRow('&#8962;', 'Your room', roomN() ? roomN() + ' things in it have a story' : 'above the harbour', () => {
+          openLogbook('home');
+          $('pnlB').prepend(hbBack(e));
+        }),
+        roomN() > (LOG.home.seen | 0) ? 'new' : ''
+      )
     : null
 );
 // the island's one find (it is on no other island), and the chest on its sandbar

@@ -183,9 +183,11 @@ function think(dt) {
   if (THUMB.s) { const T = THUMB.s; thT += dt; if (!T.on && thT > 2) { T.d.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); thT = 0; } else if (T.on && T.held > (T.o.white ? 13 : 99)) { T.d.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); vlog('THUMB', 'let go'); } return; }
   const sc = $('storyScene');
   if (sc && sc.style.pointerEvents === 'auto') { if (uiT < 0) { uiT = 3; V.n.scene = (V.n.scene || 0) + 1; sc.onclick(); } return; }
-  if (CUT.on) { V.cutT = (V.cutT || 0) + dt; if (uiT < 0) { uiT = 3.2; cutNext(); V.n.cut = (V.n.cut || 0) + 1; } return; }
-  if (SPG.on) { if (uiT < 0) { uiT = 3; V.n.page = (V.n.page || 0) + 1; vlog('PAGE', (document.querySelector('#spg .pg') || {}).textContent || ''); spgNext(); } return; }
   if (SEA3.choice) { V.chT = (V.chT || 0) + dt; if (V.chT > 2) { V.chT = 0; const L = [...SEA3.choice.querySelectorAll('button')].filter(b => !b.disabled); vlog('ASK', SEA3.choice.textContent.slice(0, 140)); const p = L.find(b => /pay/i.test(b.textContent)); const b = (S.pay && p) || L.find(b => /run|nerve|outsail|sail on|yes|tow|help/i.test(b.textContent)) || L[0]; if (b) { vlog('PICK', b.textContent); b.click(); } } } else V.chT = 0;
+  if (SEA3.choice && CUT.on) return; // (a question over a picture waits for its answer)
+  { const b = document.querySelector('#lastChart button'); if (b) { vlog('PICK', b.textContent); b.click(); } if (LCH.on) return; }
+  if (CUT.on) { const t = CUT.shots && CUT.shots[CUT.i] && CUT.shots[CUT.i].lines[CUT.li]; if (t && t !== V.ct) { V.ct = t; vlog('CUT', t); } V.cutT = (V.cutT || 0) + dt; if (uiT < 0) { uiT = 3.2; cutNext(); V.n.cut = (V.n.cut || 0) + 1; } return; }
+  if (SPG.on) { if (uiT < 0) { uiT = 3; V.n.page = (V.n.page || 0) + 1; vlog('PAGE', (document.querySelector('#spg .pg') || {}).textContent || ''); spgNext(); } return; }
   if (chartOpen && typeof chartToggle === 'function') chartToggle(false);
   if (WC.open && uiT < 0) { uiT = 2; const x = document.querySelector('#w_cx'); vlog('CHART', 'open by itself?'); if (x) x.click(); if (WC.open && typeof wcClose === 'function') wcClose(); }
   if (HBR.e && $('pnl').style.display === 'flex') { V.hbT = (V.hbT || 0) + dt; if (V.hbT > 4) { V.hbT = 0; if (!HBR.e.lab && !(V.labT > 6)) { V.labT = (V.labT || 0) + 1; openHarbour(HBR.e); return; } V.labT = 0; V.lastDock = HBR.e.o.name; harbour(); V.left = time; } return; }

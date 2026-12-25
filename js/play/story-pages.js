@@ -157,17 +157,21 @@ function xcWake() {
   } finally {
     say = _s;
   }
-  if (!ok) return say('', XC_LINES('drown').join(' '));
+  if (!ok) return false;
+  LOG.story.echo1 = 1;
+  saveLogSoon();
   ECHO.cd = Math.max(ECHO.cd, 200);
   const W = ECHO.wake;
   W.t = 0;
+  W.T = 70; // (long enough to sail over and look)
   const X = XC_LINES('drown'),
-    at = u => () => [W.x + (B.x - W.x) * 0.16, seaY(W.x, W.z) + u, W.z + (B.z - W.z) * 0.16];
+    at = u => () => [W.x + (B.x - W.x) * 0.2, seaY(W.x, W.z) + u, W.z + (B.z - W.z) * 0.2];
   cutPlay([
     { cut: 'fade', lens: [46, 38], shake: 0.12, hush: 0.85, sail: true, from: cutBoat(1.6, -8, 1.2), to: cutBoat(0.8, -5, 2.6), look: () => { const b = cutBoat(0, 30, 1)(); return b; }, lines: X.slice(0, 1), on: () => cineSfx('sub', 0.25) },
-    { grade: 'cold', lens: [48, 34], shake: 0.12, hush: 0.95, slow: 0.7, from: at(3.4), to: at(1.6), look: () => [W.x, 0, W.z], lines: X.slice(1, 2), on: () => cineSfx('groan', 0.3) },
+    { grade: 'cold', lens: [48, 34], shake: 0.12, hush: 0.95, slow: 0.7, from: at(8), to: at(4.5), look: () => [W.x + Math.sin(W.h) * 9, 0, W.z + Math.cos(W.h) * 9], lines: X.slice(1, 2), on: () => cineSfx('groan', 0.3) },
     { lens: [30, 19], shake: 0.12, hush: 1, min: 4.4, from: cutFace(B.hero, { d: 2.7, a: 0.35, h: -0.32 }), look: cutEyes(B.hero, -0.04), lines: [X.slice(2).join(' ')], on: () => cineSfx('heart', 0.35, 1) }
   ]);
+  return true;
 }
 function xcBottle(s) {
   for (let k = 0; k < 8; k++) {
@@ -198,7 +202,7 @@ SEA_TICKS.push(() => {
   const s = C.sea,
     L = XC_LINES(s) || [];
   if (s === 'witch') xcVane(C);
-  else if (s === 'drown') xcWake();
+  else if (s === 'drown') LOG.story.echo1 || xcWake(); // (no water for it here? then it comes once you are among the spires: play/echoes.js)
   else if (s === 'murk') {
     if (!LOG.story.draw.murk) xcBottle('murk');
     else say('', 'Something glints on the water ahead, then it is gone.');

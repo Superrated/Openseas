@@ -228,28 +228,11 @@ function storyVaneTick(dt) {
       STORY.ship = null;
     }
   }
-  // the Murk: her horn in the fog, close, then gone
-  if (s === 'murk' && !V.murk && STORY.inSea > 50 && !storyBusy()) {
-    STORY.horn += dt;
-    if (STORY.horn > 0 && STORY.horn < 1) {
-      STORY.horn = 1;
-      if (typeof foghorn === 'function') foghorn(0.7, 0.35);
-      say('', 'A horn in the fog. Close. Too close. A grey hull slides past, near enough to touch. On her deck, a woman in a grey coat. She looks straight at you.');
-    }
-    if (STORY.horn > 6 && STORY.horn < 7) {
-      STORY.horn = 7;
-      if (typeof foghorn === 'function') foghorn(-0.7, 0.2);
-    }
-    if (STORY.horn > 14) {
-      V.murk = 1;
-      saveLogSoon();
-      say('Admiral Vane', '“Go home.” And the fog closes over her.');
-    }
-  }
+  // (the Murk: she comes alongside. play/vane-fog.js)
 }
 // the Drowned Spires: a note under a stone at the harbour
 HB_AFTER.push((e, box) => {
-  if (e.o.name !== MAIN.drown) return;
+  if (e.o.name !== MAIN.drown || LOG.story.end) return;
   const V = LOG.story.vane;
   if (!V.drown) {
     V.drown = 1;
@@ -341,9 +324,9 @@ SEA_TICKS.push(dt => {
 // ---------- the Story tab ----------
 // what you are sailing for, as far as you know it now
 function storyBound() {
-  if (LOG.story.end) return 'Home, and anywhere else you like.';
+  if (LOG.story.end) return typeof roundBound === 'function' ? roundBound() : 'Home, and anywhere else you like.';
   if (LOG.story.wren) return 'The eye of the Maelstrom. She is there. She was always there.';
-  if (storyAfter()) return 'The middle of the Wide Water. Not for the Crown, now. For Pip.';
+  if (storyAfter()) return 'The middle of the Wide Water. Not for the Crown, now. For Pip. The sea has put the world back to its first morning, as it does every time; you, your boat and everything in it, it left alone.';
   if ((LOG.open || 1) >= 4) return 'The Crown, in the middle of the Wide Water. You have stopped being sure that it is the Crown you want there.';
   return 'The Crown. It lies in the middle of the Wide Water, under the turning sea, and whoever wears it has the sea at his call. Everyone wants it. You can’t remember when you started to.';
 }
@@ -397,7 +380,7 @@ LOGBOOK_TABS.push({
     if (LOG.vane && LOG.vane.met) vs.push('The regatta at Zoutmond. She looked at you a beat too long.');
     if (V.witch) vs.push('A grey sail at dusk in the Witch Waters, watching.');
     if (V.drown) vs.push('A note on the quay at Aurelis Sunk: “Go home.”');
-    if (V.murk) vs.push('Her horn in the fog of the Murk. She said it to your face this time.');
+    if (V.murk) vs.push(V.murk === 2 ? 'In the fog of the Murk she came alongside. “Go home,” she said, and gave you a loaf of bread.' : 'Her horn in the fog of the Murk. She said it to your face this time.');
     if (V.night) vs.push('A night at anchor, side by side. She left you a reefing line.');
     for (const k of ['ember', 'sleep', 'frost']) if (V[k]) vs.push(lineFrom('vane.log.' + k, {}, 0) || '');
     if (vs.length) add('<div class="th">Admiral Vane</div><p class="sub">' + vs.filter(Boolean).join('<br>') + '</p>');

@@ -5,7 +5,7 @@
 //   [x, y or null (null: on whatever is under it), z, turn, tilt, size]
 // =====================================================================
 const HER = {
-  witch: [0.62, null, 1.15, 0.5, 0, 0.36], // the toy boat, sailing along the bench
+  witch: [0.5, null, 0, 0.35, 0, 0.36], // the toy boat, on the bench beside him, where there is room (z: his own, below)
   drown: [0.2, 2.35, -0.3, 0.3, 0, 0.34], // the bell, high on the mast, where it can swing
   murk: [-0.13, 1.72, -0.33, 0, 1.45, 0.42], // the mitten, pinned up to dry
   ember: [-0.62, null, -0.35, 0.5, -0.9, 0.42], // the slate, against the side
@@ -14,6 +14,7 @@ const HER = {
   rope: [-0.5, null, 0.35, 0, 0, 0.5]
 };
 const HERT = { m: null, k: '' };
+if (B.hero && B.hero.g) HER.witch[2] = B.hero.g.position.z - 0.02;
 function herThings() {
   const has = Object.keys(HER).filter(s => (s === 'rope' ? LOG.story.vane.night : LOG.story.keep[s])),
     wren = !!(typeof END !== 'undefined' && END.wren),
@@ -48,7 +49,8 @@ function herThings() {
         if (s === 'rope') {
           for (let q = 0; q < 3; q++) K.beam([...Array(9)].map((_, i) => [Math.cos((i / 8) * TAU) * (0.42 - q * 0.05), 0.08 + q * 0.12, Math.sin((i / 8) * TAU) * (0.42 - q * 0.05)]), [0.07, 0.07], 5, q % 2 ? '#e6d9b8' : '#d3c39c', [0, 1, 0]);
           K.block(0.3, 0.14, 0.2, 0.42, 0.2, 0, C.navy, 0, 0.03);
-        } else KEEP_MESH[s](K, C);
+        } else if (s === 'ember') placed(K, { ry: Math.PI }, () => KEEP_MESH[s](K, C)); // (the right way up for whoever looks from the bow)
+        else KEEP_MESH[s](K, C);
       });
       if (s === 'frost' || s === 'murk') K.beam([[x, (y || 1) + (s === 'frost' ? 0.06 : 0.12), -0.36], [x, (y || 1) + (s === 'frost' ? 0.1 : 0.15), z + 0.06]], [0.028, 0.028], 5, C.dark);
     }

@@ -217,7 +217,47 @@ SEA_TICKS.push(() => {
 });
 
 // ---------- 2. Vane's chase ----------
+// while she is after you nobody else says a word: no prices, no planks, no place names, no tips. Only her, the ice and the wind
+const CHQ = { ok: 0 };
+function chaseSay(t, now) {
+  CHQ.ok = 1;
+  try {
+    (now ? sayNow : say)('', t);
+  } finally {
+    CHQ.ok = 0;
+  }
+}
+{
+  const hush = () => END.ph === 'chase' && !CHQ.ok,
+    _s = say, _n = sayNow, _e = evShow, _h = hint;
+  say = function () {
+    if (!hush()) return _s.apply(this, arguments);
+  };
+  sayNow = function () {
+    if (!hush()) return _n.apply(this, arguments);
+  };
+  evShow = function () {
+    if (!hush()) return _e.apply(this, arguments);
+  };
+  hint = function () {
+    if (!hush()) return _h.apply(this, arguments);
+  };
+  const st = document.createElement('style');
+  st.textContent = 'body.chaseOn :is(#place,#hint,#enc,#seaPill,#cargoHud,#qhud,#evPin,#coin,.seaPop){opacity:0!important;pointer-events:none!important}';
+  document.head.append(st);
+  SEA_TICKS.push(() => {
+    const on = END.ph === 'chase';
+    if (document.body.classList.contains('chaseOn') !== on) document.body.classList.toggle('chaseOn', on);
+  });
+}
 function chaseBegin() {
+  LQ.length = 0; // (what was still waiting to be said, or half said, is not about this)
+  lineEl.style.opacity = 0;
+  lineT = 0;
+  if (typeof CALM !== 'undefined') {
+    CALM.q.length = 0;
+    CALM.hint = null;
+  }
   const m = MZ();
   END.ph = 'chase';
   GD.on = 'frost';
@@ -236,10 +276,12 @@ function chaseBegin() {
   END.gun = 8;
   LOG.story.vane.frost = 1; // (the Story tab)
   END.whis = 0;
-  if (LOG.story.vane.night) setTimeout(() => END.ph === 'chase' && say('', lineFrom('vn.chase')), 7000);
+  if (LOG.story.vane.night) setTimeout(() => END.ph === 'chase' && chaseSay(lineFrom('vn.chase')), 7000);
   chaseLine();
   if (typeof markSet === 'function') markSet(m.x, m.z, 'The Maelstrom');
+  CHQ.ok = 1;
   evBegin('chase', 'Admiral Vane', 'Outrun her to the Maelstrom. She’s faster on open water: use every shift of wind.', 'danger');
+  CHQ.ok = 0;
 }
 // the start of a stretch: your bow on the Maelstrom and she right astern. (She used to come up behind wherever your bow happened to
 // point: with the Maelstrom the other way, you turned round and sailed straight into her, over and over)
@@ -277,8 +319,8 @@ function chaseTick(dt) {
   if (st > END.st) {
     END.st = st;
     END.cp[st] = { x: B.x, z: B.z };
-    if (st === 1) say('', 'The ice field. Weave through the floes: her flagship is too big, she has to go round.');
-    if (st === 2) say('', 'The last stretch. The wind comes down off the ice in fists. Williwaws. Like that night. Less sail when they come.');
+    if (st === 1) chaseSay('The ice field. Weave through the floes: her flagship is too big, she has to go round.');
+    if (st === 2) chaseSay('The last stretch. The wind comes down off the ice in fists. Williwaws. Like that night. Less sail when they come.');
   }
   // Vane steers straight for you
   const dx = B.x - V.x,
@@ -314,7 +356,7 @@ function chaseTick(dt) {
     }, 1400);
     if (!END.toldGun) {
       END.toldGun = 1;
-      say('', 'Her bow gun. She means it. Keep off her bow.');
+      chaseSay('Her bow gun. She means it. Keep off her bow.');
     }
   }
   // the ice field: floes ahead of you
@@ -349,7 +391,7 @@ function chaseTick(dt) {
     END.will -= dt;
     if (END.will < 0 && !END.wcd) {
       END.wcd = 3.2;
-      sayNow('', 'Williwaw! It’s coming down off the ice. Less sail, now!');
+      chaseSay('Williwaw! It’s coming down off the ice. Less sail, now!', 1);
       if (typeof thunder === 'function') thunder(0.4, 0);
     }
     if (END.wcd) {
@@ -359,10 +401,10 @@ function chaseTick(dt) {
         END.will = 12 + Math.random() * 6;
         if (!B.reef && typeof capsize === 'function') {
           capsize('williwaw');
-          say('', 'It knocks her flat, just like that night. Get her up. GET HER UP.');
+          chaseSay('It knocks her flat, just like that night. Get her up. GET HER UP.');
         } else {
           B.speed *= 0.8;
-          say('', !END.reefd ? (LOG.story.vane.night ? 'Her line runs through your hands and holds. You wait for them to shake it out again. They don’t.' : 'You take the reef in, and wait for your hand to shake it out again. It doesn’t.') : 'Reefed. She heels hard, and rides it out. This time.');
+          chaseSay(!END.reefd ? (LOG.story.vane.night ? 'Her line runs through your hands and holds. You wait for them to shake it out again. They don’t.' : 'You take the reef in, and wait for your hand to shake it out again. It doesn’t.') : 'Reefed. She heels hard, and rides it out. This time.');
           END.reefd = 1;
         }
       }
@@ -384,7 +426,7 @@ function chaseTick(dt) {
       LOG.hull = Math.max(LOG.hull, 60);
       chaseLine();
       GD.on = 'frost';
-      say('', 'Again. From the start of the ' + ['open water', 'ice field', 'williwaws'][END.st] + '.');
+      chaseSay('Again. From the start of the ' + ['open water', 'ice field', 'williwaws'][END.st] + '.');
     }, 2400);
     return;
   }

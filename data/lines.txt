@@ -1448,3 +1448,226 @@ There is one here too.
 [again.chasing]
 It is following you. A bottle. Following you.
 Knock, knock, against the planks. The green bottle has caught up.
+
+# =====================================================================
+#  SMALL MOMENTS (play/small-moments.js)
+# =====================================================================
+# the empty seat, in the first half hour. What he does, not what he feels
+[seat.open]
+A long, easy stretch. Nothing to do but hold her straight.
+You move over on the bench. You have been doing it all day, you notice. The way you do when somebody wants to sit next to you.
+[seat.ask]
+There is nobody. There is just room for somebody small.
+[seat.stay]
+You leave it free. After a while you put your hand on the wood. It's warm. It must be the sun.
+[seat.back]
+You move back to the middle, where a man sits who sails alone. You look at the water for a bit. When you look down, you have moved over again.
+
+# one look at each of the small things from the water. First line: the thing. Second: him
+[look.witch]
+You set its little sail with one finger. It was trimmed better than yours.
+[look.drown]
+The bell rings when she heels.
+You have been steering so that it does.
+[look.murk]
+The mitten is dry. You turn it round, so that the thumb points forward.
+[look.ember]
+One of them is right, after all. And there is a line under it, ready for the next.
+You look round for something to write with.
+[look.sleep]
+The rabbit was looking astern. You turn it, so it can see where you are going.
+[look.frost]
+You put the little hat on your fist, and make it nod.
+Then you hang it back, quickly, as if somebody had come in.
+
+# he wonders aloud, once each; then the whistle does exactly that (play/whistle.js)
+[whistle.wonder.glow]
+Funny. I keep wanting to play that thing in the dark.
+[whistle.wonder.bell]
+A whistle and a bell. All we need now is a drum.
+[whistle.wonder.breeze]
+They used to say you could whistle up a wind. Depends who's listening, I suppose.
+
+[echo.wake.hit]
+You sail across it. It lifts her bow, just as a real one would.
+
+# ---- Vane alongside, in the fog of the Murk (play/vane-fog.js). me|... = his face. She may not give it away
+[vf.open]
+A horn in the fog. Close. Too close.
+A grey hull, near enough to touch. Somebody up there says one word, and every sail on her comes down.
+[vf.meet]
+“You again.”
+me|“Have we met?”
+“No.” (It takes her a moment.) “No. We haven't.”
+[vf.bell]
+(On your mast, the little bell rings. She stops, and listens, with her head a little to one side.)
+“Where did you get that?” (She doesn't wait for the answer. She has turned her face away.)
+[vf.ask]
+She leans on the rail. For an admiral with a schedule, she isn't in much of a hurry.
+[vf.want]
+me|“What do you want of me?”
+“I want you to go home. Grow beans. Be a bad-tempered old man with a garden.”
+“It doesn't seem a lot to ask. I do ask it a lot.”
+[vf.there]
+me|“What is out there, in the middle?”
+“Nothing that belongs to you.”
+“I knew a man who went to look. He said it wouldn't take long.”
+[vf.well]
+me|“Are you all right?”
+“No,” (she says, before she can stop herself.) “Thank you. You always...” (And then nothing, for a while.)
+“You always hear that fog is bad for the chest. That's all. Button your coat.”
+[vf.last]
+“You're thin.” (Something lands on your deck, wrapped in brown paper.) “Eat that. And go home.”
+[vf.gone]
+The fog closes over her, the bow first, and the lamp last of all.
+A loaf. Still warm. It's the kind you like, with the seeds. You can't think how she knew.
+
+# ---- the last of the old charts (play/last-chart.js)
+[chart.last]
+Folded small, behind the water cask. You know the paper. You know the hand.
+You didn't write this in one day. Every line has a different pencil.
+And in the corner, in red crayon, somebody has answered you.
+[chart.last.write]
+You find your pencil, and there it is again, your own hand, once more, at the bottom. For the next one. He won't listen either.
+[chart.last.fold]
+You fold it until it can't get any smaller. You are not going to tell him again. This time you want to hear what she has to say.
+
+# ---- the war on the water (play/war-water.js)
+[war.fleet]
+Grey ships, one behind the other, straight across your bow. Nobody hails. On the last one a boy waves, until somebody takes his arm down.
+[war.stall]
+No {good} today. The King's men came with a cart, and a piece of paper.
+There was {good} here on Tuesday. Now there is a receipt for it.
+
+# =====================================================================
+#  AFTER THE END: the long way round (play/long-way-round.js)
+# =====================================================================
+[round.ask]
+Bertel has written something small under it, and pretended not to. "Six harbours kept a candle for the Wren. Every winter, twenty years. Somebody ought to go round and tell them they can blow it out."
+So. Six harbours. The wind is already pulling at the sail, in the right direction.
+[round.bound]
+The long way round. Six harbours kept a candle for the Wren, and somebody ought to tell them. So far:
+Home, past the old light. They have all been told.
+Anywhere you like. The light is on.
+[round.witch]
+The cat reaches her first. It walks round her twice, and then sits down on her feet.
+"He came to ask me once how you talk to a child that's afraid of the dark," says Maud. "I told him: you don't. You go and sit in it with them. He wrote it down."
+She licks two fingers and puts out the candle in the window. Outside, on the reef, every wisp has stopped to look.
+[round.drown]
+Ottilie holds the lamp up to her face for a long time. She doesn't squint at all.
+"He crossed his sevens because you did," she says. "It was wrong, and you were six, and very sure. He never went back."
+One candle out. Far below, somewhere in the drowned streets, a bell rings once, with a whole arm behind it.
+[round.murk]
+"Mind the step," says Fergus, and then he hears who it is, and has to sit down on it.
+"He couldn't sing. You know that. He'd stand at the end of my quay, where nobody would hear, and practise your song. Every year. He never got the last note."
+The candle goes out. The fog lifts a hand's breadth, to let her see her way.
+[round.ember]
+Yiannis looks at his own hands, and then he holds them out to her, palms up.
+"There was a small boat, on the lava. I told him it was empty. It wasn't, quite. There was half a biscuit on the seat, with the good half left. He carried it in his coat until it was dust."
+He pinches the candle out. He doesn't feel it. He says he feels it a little.
+[round.sleep]
+Old Nell is humming when she comes in. This time she doesn't stop. She just moves up, to make room.
+"I dreamed him so often, dear. You on his shoulders. In the dream I always asked him if you weren't getting heavy. No, he'd say. No, no. Not yet."
+She lets the candle burn down by itself. It takes the whole evening. Nobody says anything, and it is not at all sad.
+[round.frost]
+The dog knows first. It comes the whole length of the quay, and it has never done that for anybody.
+"He asked me one thing, that last time," says Sigrun. "Not if he'd come back. He asked if you'd been cold. I said no. I said it was very quick, and you weren't cold. I've never known if that was true."
+"It was true," says Pip. And Sigrun blows out the last candle.
+[round.gift]
+On the way out somebody puts a purse in her hand. For the old light, it says on it. It has clearly been said on it for some time.
+There is a purse here, too. For the light. They have been saving, and arguing about it.
+A purse, a bag of nails, and a jar of something. For the light. Fergus carved a wren on the lid by feel.
+A purse, black with soot. The coins inside are still warm.
+A purse, sewn out of an old pillowcase. For the light, so that it needn't be dark while people sleep.
+A purse, frozen shut. For the light.
+[round.gift.done]
+On the way out they give her a new wick, plaited by hand. For the old light. They saw it from here, they say. You can't see it from here.
+They have heard about the light. They give her a pane of glass for it, in case.
+A tin of lamp oil, from Lantern Hold, with a ribbon round it. For the light. Best quality, says the label. It is underlined.
+A new hinge for the lantern door, forged that same afternoon.
+A blanket, for the keeper. So he can sleep in the daytime.
+A pair of socks for the keeper. There is always a pair of socks.
+[round.all]
+That was the last of them. From here it is all downwind, the whole way home. Of course it is.
+[round.home]
+Evening, and the last mile home.
+The old light is burning. Six harbours paid for the last of it, and she never told them what it cost.
+She takes out the whistle, and plays the half he always played. And stops, where he always stopped.
+And the wind goes through the shrouds, and finishes it. He gets the last note wrong. On purpose.
+"Good night, Papa," says Pip. And she sails on, a little way past the harbour. It's such a good breeze.
+
+# =====================================================================
+#  YOUR ROOM (play/home.js). Per thing: before the Ember Arch, after it, after the end (a dash: the same as before)
+# =====================================================================
+[room.empty]
+A room above the harbour. The rent is paid. You don't remember paying it.
+[room.some]
+It is starting to look as if somebody lives here. Tap something.
+[room.after]
+It is the only place where everything is where you left it. Only now you see what was here all the time.
+[room.end]
+Papa's room. She has opened the window, and left it open.
+[room.window]
+The harbour, and the rock with the old light on it. You always sit with your back to it.
+You have turned the chair, so that you look out now.
+She can see it from her bed.
+[room.post]
+Somebody has painted over the doorpost, just this one piece, not very neatly.
+You scraped the paint off with your knife. Five marks, one for every birthday, from four to eight. The last one is on tiptoe. You remember saying you saw that.
+There is a new mark, a good deal higher. It says 28. She stood on tiptoe.
+[room.small]
+A bed, too short for anybody. You keep your coats on it.
+You have hung up the coats. There was a patchwork quilt under them. It is still tucked in.
+The rabbit has gone back to where it always slept.
+[room.bed]
+Your bed. You sleep on the edge of it.
+-
+She has taken the big bed. She says the small one shrank.
+[room.table]
+A table with two chair-marks in the floor and one chair.
+-
+There are two chairs again. Mama comes on Thursdays, and cheats.
+[room.drawings]
+Pip's drawings, in a row, at the height where a child would hang them. You didn't think about it. You just hung them there.
+Her drawings. You know now who drew them, and who the man with the big hands is.
+"I couldn't do hands," says Pip.
+[room.cup]
+The Regatta. You beat an admiral. She congratulated you as if you had stepped on her foot.
+The Regatta. You wonder how often you have won it. You wonder if she ever let you.
+"She never let him," says Pip. "I asked."
+[room.letter]
+“Go home. It is not for you. — V.” You meant to throw it away.
+“Go home.” You have never been so angry with a letter, or kept one so carefully.
+He kept every one of them.
+[room.bread]
+The paper that bread came in. It smells of seeds. You keep nails in it.
+The paper that bread came in. She must have had it baked on board. She must have asked for it.
+Mama says it was the cook's idea. The cook says it wasn't.
+[room.hook]
+A coil of reefing line, done up her way. “For when it blows. Please.”
+-
+His reefing line. It has been used.
+[room.fish]
+The biggest one. It was bigger.
+-
+Papa's fish. Every time somebody tells it, it gets heavier.
+[room.book]
+A page Bertel gave you. A small boat, one aboard, out. It is your hand, and you never wrote it.
+A page from Bertel's book. The same line, all the way down. You have stopped counting at sixty.
+A page from Bertel's book, with a hundred lines on it, and under them: Pip. The Wren. Home.
+[room.charts]
+The old charts somebody keeps leaving for you. You have rolled them up, with the writing on the inside.
+Your own charts. A letter to yourself, in five parts, and you didn't listen to any of them.
+Papa's charts. She has ironed them.
+[room.chair]
+You put the chair on the left side of the table. There is more room on the right than you need.
+-
+His chair. Nobody has moved it back to the middle.
+[room.pics]
+What you saw on the way. In nearly all of them there is a bit of thumb.
+-
+She has added one: the sail, and nothing else, and a great deal of wind.
+[room.things]
+-
+-
+Her own things, back from the boat. She had forgotten the slate. She hadn't forgotten the sums. "Nearly!" she says, and has to sit down for a moment.

@@ -23,6 +23,7 @@ const BL_PIECES = [
   ['oil for a winter', 'oil for ten', 'a garden in the lee', 'a wren for the weathervane']
 ];
 const blPart = () => (blStep() < BL_STEPS.length ? Math.min(3, Math.floor((4 * LOG.light.paid) / BL_STEPS[blStep()].cost)) : 0);
+const blKey = () => blStep() + blPart() / 10 + (LOG.story.end ? 100 : 0);
 const BL = { g: null, built: -1, lamp: null, beam: null };
 const blZ = () => ISL.find(e => e.o.name === 'Zoutmond');
 // a spot of open water a little way off the harbour, the same one every time
@@ -51,7 +52,7 @@ function blBuild() {
   const p = blPlace(),
     n = blStep(),
     part = blPart();
-  if (!p || (BL.g && BL.built === n + part / 10)) return;
+  if (!p || (BL.g && BL.built === blKey())) return;
   if (BL.g) scene.remove(BL.g);
   const g = new THREE.Group();
   g.add(
@@ -125,17 +126,28 @@ function blBuild() {
   } else BL.lamp = null;
   g.position.set(p.x, 0, p.z);
   scene.add(g);
+  // after the end somebody has hung a lantern on the rock, however far the tower got: it is not dark there any more
+  BL.hang = null;
+  if (n < 3 && LOG.story.end) {
+    const y = n === 2 ? 25.2 : n === 1 ? 10.6 + part * 4 : 5.4,
+      m = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.9, 6), new THREE.MeshBasicMaterial({ color: 0xffdf9a }));
+    m.position.set(0, y, n ? 0 : 3.2);
+    BL.hang = gdGlow(0xffc878, 12);
+    BL.hang.position.copy(m.position);
+    g.add(m, BL.hang);
+  }
   BL.g = g;
-  BL.built = n + part / 10;
+  BL.built = blKey();
 }
 SEA_TICKS.push(dt => {
   if (!ISL.length) return;
-  if (!BL.g || BL.built !== blStep() + blPart() / 10) blBuild();
+  if (!BL.g || BL.built !== blKey()) blBuild();
   if (!BL.g) return;
   const x = BL.g.position.x,
     z = BL.g.position.z,
     d = Math.hypot(x - B.x, z - B.z);
   BL.g.visible = d < 4200;
+  if (BL.hang) BL.hang.material.opacity = 0.4 + 0.5 * smooth(0.2, 0.6, DARK) + 0.06 * Math.sin(time * 5.3);
   if (BL.lamp && BL.g.visible) {
     const k = smooth(0.2, 0.6, DARK);
     BL.lamp.material.opacity = 0.35 + 0.65 * k;

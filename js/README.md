@@ -83,6 +83,11 @@ A file can use anything defined by files before it at load time, and anything at
 | `render/charm.js` | paper lanterns over a harbour in the evening, butterflies near the shore |
 | `life/bay-life.js` | what goes on round a harbour: the fleet, the sailing school, the balloon over Zoutmond, strollers on the promenade |
 | `life/little-things.js` | small lives next to yours: the pilot gull on the practice buoys, a puffin on the bow, ducklings, a seal, otters, a turtle, paper boats, kites, the harbour cat |
+| `play/small-moments.js` | the empty seat, one look at each of her things, what he wonders about the whistle; `smallOk()`: is it quiet enough for something small; `askOver()`: a question over a picture |
+| `play/vane-fog.js`, `play/last-chart.js` | Vane alongside in the Murk; the last of the old charts |
+| `play/war-water.js` | the war seen from the water: grey ships, the fleet, the empty stall |
+| `play/long-way-round.js` | after the end: six harbours to tell, and the old light |
+| `play/home.js` | your room: what is in it and what it says |
 | `play/whistle.js`, `play/the-night.js`, `play/vane-night.js`, `boat/her-things.js` | what you do with Pip and Vane: the whistle, the memory you sail, letting go, one quiet night, her things aboard |
 | `play/world-news.js` | the news: harvests, feuds, a war; prices, notice board, meetings at sea |
 | `play/quests.js`, `play/dialogue.js` | island quests; what islanders say (from `data/lines.txt`) |

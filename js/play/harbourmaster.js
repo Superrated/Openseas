@@ -9,6 +9,7 @@ function hmName(e) {
   return 'Harbourmaster ' + N[Math.abs((e.o.seed | 0) + 3) % N.length];
 }
 function hmStory(e) {
+  if (LOG.story.end) return null; // (it is Pip who ties up now: play/long-way-round.js)
   // after the reset at the Ember Arch, the ones you met before have something else to say
   if (typeof storyAfter === 'function' && storyAfter()) {
     const A = LINES.sec['harbour.after.' + e.o.reg];

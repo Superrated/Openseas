@@ -141,13 +141,13 @@ const crsHint = t => !calmBusy() && CALM.hintNow(t);
 const crsN = () => CRS.b.length || 3;
 const CRS_TXT = [
   () =>
-    '<b>Buoy 1 of ' + crsN() + ':</b> straight ahead, wind from the side. Slide the sail bar until the marker sits on the <b>gold line</b>: she speeds up, and <b>sings</b>.',
+    '<b>Buoy 1 of ' + crsN() + ':</b> straight ahead, with the wind on your cheek. Slide the sail bar slowly to the <b>gold line</b>. You’ll hear when you have it: she <b>sings</b>.',
   () =>
-    '<b>Buoy 2 of ' + crsN() + ':</b> into the wind. You can’t sail straight at it: aim beside it, then turn through the wind. That’s a <b>tack</b>.',
+    '<b>Buoy 2 of ' + crsN() + ':</b> that’s where the wind comes from, and no boat sails straight at the wind. Go a bit to one side of it, then swing over and go a bit to the other. Like climbing stairs.',
   () =>
-    '<b>Buoy 3 of ' + crsN() + ':</b> wind behind, so ease the sail out. Dark patches are <b>gusts</b>: sail into one.',
+    '<b>Buoy 3 of ' + crsN() + ':</b> now the wind is at your back. Let the sail right out and sit easy. See a dark patch on the water? That’s wind. Go and get it.',
   () =>
-    '<b>Last buoy' + (CRS.atHome ? ', on the way home' : '') + ':</b> a <b>squall</b>! Rain and hard wind. Tap <b>Less sail</b>, or push the stick up when she leans hard.'
+    '<b>Last buoy' + (CRS.atHome ? ', on the way home' : '') + ':</b> here comes some weather. If she leans too hard for your liking, tap <b>Less sail</b>. Nobody is ever sorry they took in sail too early.'
 ];
 function courseText() {
   const el = $('obCard');
@@ -193,7 +193,7 @@ function courseEnd(done) {
     say(
       '',
       CRS.atHome
-        ? 'That’s the whole of it: across, up, down the wind, and through a squall. Zoutmond lies ahead. Bring her in.'
+        ? 'And that’s all there is to it. The rest is only more sea. Zoutmond lies ahead. Bring her in.'
         : CRS.b.length > 3
         ? 'That’s the whole of it: across, up, down the wind, and through a squall. The rest is just more sea.'
         : 'That’s the whole of it: across, up, and down the wind. The rest is just more sea.'
@@ -273,12 +273,12 @@ SEA_TICKS.push(dt => {
   };
   if (CRS.i === 0) {
     CRS.green = (B.trimK || 0) > 0.8 ? (CRS.green || 0) + dt : 0;
-    if (CRS.green > 2) once('green', () => crsHint('that’s it · hold it there'));
+    if (CRS.green > 2) once('green', () => crsHint('that’s it · hear her? hold it there'));
     if ((B.luffT || 0) > 0.6) once('luff', () => crsHint('the sail is flapping: slide down to pull it in'));
   }
   if (CRS.i === 1) {
     CRS.close = rel < NG && (B.speed || 0) < 2.5 ? (CRS.close || 0) + dt : 0;
-    if (CRS.close > 3) once('nogo', () => sayNow('', 'Too close to the wind: the sail can’t fill. Turn away a little, about half a right angle, until it does.'));
+    if (CRS.close > 3) once('nogo', () => sayNow('', 'You’re pointing right into the wind, and the sail has nothing to hold. Turn away from it, a bit more, a bit more, until she fills.'));
   }
   if (CRS.i === 2) {
     if ((B.gB || 0) > 0.5) once('gust', () => crsHint('a gust · feel that?'));
@@ -297,7 +297,7 @@ SEA_TICKS.push(dt => {
     }
   }
   if (CRS.i === 3) {
-    if (B.reef) once('reefed', () => crsHint('less sail · she stands up straighter'));
+    if (B.reef) once('reefed', () => crsHint('there · see how she stands up again?'));
     else if ((B.over || 0) > 0.35) once('lean', () => crsHint('she’s leaning hard · tap Less sail'));
   }
   // at the buoy
@@ -312,7 +312,7 @@ SEA_TICKS.push(dt => {
         // the squall: it rolls in from upwind over the last leg, a small one, and passes after the course
     if (CRS.i === 3 && typeof spawnCell === 'function') {
       spawnCell('squall', B.x - Math.sin(WIND.wf) * 140, B.z - Math.cos(WIND.wf) * 140, 0.55);
-      sayNow('', 'Look upwind: dark water and rain coming. A squall. Nothing to fear, but she’ll feel it.');
+      sayNow('', 'Look, over where the wind comes from: dark water, and rain on it. That’s a squall. It’s loud, and it’s short. She’s been through worse.');
       // (and the Reef button is out for it, pulsing)
       if (typeof OB !== 'undefined') {
         OB.reefTold = true;
@@ -337,7 +337,7 @@ SEA_TICKS.push(dt => {
   seamAdd = function (n, word) {
     if (CRS.on && CRS.i === 1 && /tack/i.test(word || '') && !CRS.fb.tacked) {
       CRS.fb.tacked = 1;
-      setTimeout(() => CRS.on && CRS.i === 1 && say('', 'That’s a tack. Keep zig-zagging, tack by tack, up to the buoy.'), 1500);
+      setTimeout(() => CRS.on && CRS.i === 1 && say('', 'There, you went about. That’s called a tack. A few more of those and you’re up at the buoy.'), 1500);
     }
     return _sa.apply(this, arguments);
   };

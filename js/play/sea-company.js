@@ -78,7 +78,7 @@ function passTick(dt) {
 }
 // ---------- keepsakes ----------
 const KEEP = { witch: 'A toy boat', drown: 'A little bell', murk: 'A red mitten', ember: 'A slate with sums', sleep: 'A rag rabbit', frost: 'A yellow hat' };
-const KEEPS = { m: null, x: 0, z: 0, sea: '', cd: 0 };
+const KEEPS = { m: null, x: 0, z: 0, sea: '', cd: 0, miss: {} };
 const KEEP_MESH = {
   // a toy boat with a red pennant
   witch: (K, C) => placed(K, { s: 0.42, y: 0.12 }, () => {
@@ -162,6 +162,12 @@ function keepTick(dt) {
   const m = KEEPS.m;
   if (!m) return;
   const d = Math.hypot(KEEPS.x - B.x, KEEPS.z - B.z);
+  // (sailed past it once? The next time it comes to you, as the green bottles do. Four robots sailed the whole story and had none of them)
+  if (KEEPS.miss[KEEPS.sea] && d > 5) {
+    const v = Math.min(d, B.speed + 2.2) * dt;
+    KEEPS.x += ((B.x - KEEPS.x) / d) * v;
+    KEEPS.z += ((B.z - KEEPS.z) / d) * v;
+  }
   m.position.set(KEEPS.x, seaY(KEEPS.x, KEEPS.z), KEEPS.z);
   m.rotation.set(0.2 * Math.sin(time * 1.3), time * 0.25, 0.2 * Math.sin(time * 1.1));
   m.userData.gl.material.opacity = 0.35 + 0.3 * Math.sin(time * 3);
@@ -180,6 +186,7 @@ function keepTick(dt) {
     for (const t of LINES.sec['keep.' + s] || []) say('', t);
     if (Object.keys(LOG.story.keep).length === 6) say('', (LINES.sec['keep.all'] || [''])[0]);
   } else if (d > 330) {
+    KEEPS.miss[KEEPS.sea] = 1;
     keepGone();
     KEEPS.cd = 75; // (the sea is patient: it comes by again)
   }

@@ -56,9 +56,6 @@ function savingFor() {
       if (l < u.max) c.push([u.name.replace(/ \(.*\)$/, ''), u.cost(l), 'at a shipwright']);
     }
   }
-  if (typeof FURNITURE !== 'undefined')
-    for (const [id, name, price] of FURNITURE)
-      if (!LOG.home.have.includes(id)) c.push([name + ' for your room', price, 'from the Zoutmond market']);
   c.sort((a, b) => a[1] - b[1]);
   return c[0] || null;
 }

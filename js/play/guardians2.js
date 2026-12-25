@@ -503,7 +503,7 @@ function emberReset() {
         {
           grade: 'gold', lens: [44, 58], shake: 0.06, hush: 0.4,
           from: [B.x + (B.x - q.o.x) * 0.4, seaY(B.x, B.z) + 7, B.z + (B.z - q.o.z) * 0.4], to: [out[0], seaY(out[0], out[2]) + 34, out[2]], look: () => cutAt(q.o.x, q.o.z, 4),
-          lines: ['Your boat is tied up where it always is. Everything you had, you still have.']
+          lines: ['It is the first morning again. This is no mistake: the sea has turned the whole world back, as it has a hundred times.', 'Only you it left as you were. Your boat, your purse, your charts: all of it is still yours.']
         },
         {
           lens: [28, 20], shake: 0.1, hush: 0.9,

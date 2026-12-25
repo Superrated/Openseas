@@ -8,7 +8,8 @@
 //  left turn to watch you, and a grey sail waits on the horizon ahead.
 //  Pip's signs: dolphins that lead you the right way when you've wandered off, and children who hum her song.
 // =====================================================================
-saveDefaults({ story: { chart: {}, lead: {}, hum: {}, ahead: {} } });
+saveDefaults({ story: { chart: {}, lead: {}, hum: {}, ahead: {}, echo1: 0 } });
+if (LOG.story.said && LOG.story.said.wake) LOG.story.echo1 = 1; // (an old save that has seen one)
 const ECHO = { g: new THREE.Group(), wake: null, ghost: null, cd: 90, lead: null, sail: null, offT: 0 };
 scene.add(ECHO.g);
 const echoDepth = () => {
@@ -17,6 +18,41 @@ const echoDepth = () => {
 };
 const echoFree = () => !GD.on && !storyBusy() && !(typeof ENC !== 'undefined' && ENC.cur) && !(typeof REG !== 'undefined' && REG.on);
 // ---------- a wake with no boat ----------
+// painted once: torn strokes of foam, thick and white where the boat should be, thinner and further apart behind it
+let _ecF = null;
+function echoFoam() {
+  if (_ecF) return _ecF;
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const x = c.getContext('2d'),
+    R = rng(77),
+    dab = (px, py, w, h, a, o) => {
+      x.save();
+      x.translate(px, py);
+      x.rotate(a);
+      x.globalAlpha = o;
+      x.beginPath();
+      x.moveTo(-w, 0);
+      for (let k = 1; k < 8; k++) x.lineTo(-w + (k / 8) * 2 * w, -h * (0.35 + 0.65 * R()));
+      x.lineTo(w, 0);
+      for (let k = 7; k > 0; k--) x.lineTo(-w + (k / 8) * 2 * w, h * (0.35 + 0.65 * R()));
+      x.fill();
+      x.restore();
+    };
+  x.fillStyle = '#fff';
+  for (let i = 0; i < 300; i++) {
+    const u = Math.pow(R(), 1.35),
+      y = 14 + u * 480;
+    // the churn in the middle, and the two arms
+    if (i % 3 === 0) dab(128 + (R() - 0.5) * (14 + 26 * u), y, 5 + 12 * R(), 2 + 3.5 * R() * (1 - u * 0.6), 1.57 + (R() - 0.5) * 0.7, (1 - u) * 0.95);
+    else {
+      const s = i % 3 === 1 ? 1 : -1;
+      dab(128 + s * (7 + u * 96 + (R() - 0.5) * 12), y, 6 + 13 * R(), 1.4 + 3.6 * R() * (1 - u * 0.5), 1.57 - s * 0.32 + (R() - 0.5) * 0.35, (1 - u * 0.92) * (0.6 + 0.4 * R()));
+    }
+  }
+  return (_ecF = new THREE.CanvasTexture(c));
+}
 function echoWake() {
   const a = B.h + (Math.random() < 0.5 ? 1 : -1) * (0.9 + Math.random() * 0.5),
     r = 70 + Math.random() * 40;
@@ -24,21 +60,14 @@ function echoWake() {
     z = B.z - Math.cos(B.h) * 60 + Math.cos(a) * r;
   if (groundH(x, z) > -4) return false;
   const h = a + Math.PI + (Math.random() - 0.5) * 0.6; // it crosses ahead of you
-  const mat = new THREE.MeshBasicMaterial({ color: 0xf4f7f6, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  const g = new THREE.Group();
-  for (const s of [-1, 1]) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 26), mat);
-    p.rotation.set(-Math.PI / 2, 0, s * 0.32);
-    p.position.set(s * 4, 0, 12);
-    g.add(p);
-  }
-  const foam = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 30), mat);
-  foam.rotation.x = -Math.PI / 2;
-  foam.position.z = 14;
-  g.add(foam);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xf4f7f6, map: echoFoam(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  const g = new THREE.Group(),
+    p = new THREE.Mesh(new THREE.PlaneGeometry(24, 52, 6, 13).rotateX(-Math.PI / 2).translate(0, 0, 25), mat); // (it lies on the waves: echoTick)
+  p.frustumCulled = false;
+  g.add(p);
   ECHO.g.add(g);
   mat.color.multiply(MC.tint); // (not whiter than the night)
-  ECHO.wake = { g, mat, x, z, h, t: 0 };
+  ECHO.wake = { g, p, mat, x, z, h, t: 0 };
   say('', onceLine('wake', ['A wake crosses the water ahead. Fresh, white, a small boat’s. There is no boat.', 'Another wake, cutting across your bow. Nothing makes it.', 'A wake, the shape of yours exactly. Nothing at the head of it.']));
   return true;
 }
@@ -90,11 +119,29 @@ function echoTick(dt) {
     W.t += dt;
     W.x -= Math.sin(W.h) * 5 * dt;
     W.z -= Math.cos(W.h) * 5 * dt;
-    W.g.position.set(W.x, seaY(W.x, W.z) + 0.12, W.z);
+    W.g.position.set(W.x, 0, W.z);
     W.g.rotation.y = W.h;
-    W.mat.opacity = 0.7 * Math.min(1, W.t / 1.5) * Math.min(1, (24 - W.t) / 4);
-    if (W.t > 24) {
+    {
+      const A = W.p.geometry.attributes.position,
+        c = Math.cos(W.h),
+        q = Math.sin(W.h);
+      for (let i = 0; i < A.count; i++) A.setY(i, seaY(W.x + A.getX(i) * c + A.getZ(i) * q, W.z - A.getX(i) * q + A.getZ(i) * c) + 0.16);
+      A.needsUpdate = true;
+    }
+    const T = W.T || 24;
+    W.mat.opacity = 0.95 * Math.min(1, W.t / 1.5) * Math.min(1, (T - W.t) / 4);
+    // steer across it, and it lifts you like any other
+    if (!W.hit && !CUT.on && W.t > 2 && W.t < T - 3 && Math.hypot(W.x + Math.sin(W.h) * 12 - B.x, W.z + Math.cos(W.h) * 12 - B.z) < 11) {
+      W.hit = 1;
+      splash(B.x - Math.sin(B.h) * 3, B.z - Math.cos(B.h) * 3, 0.5);
+      thud(0.3);
+      const t = onceLine('wakeHit', LINES.sec['echo.wake.hit'] || []);
+      if (t) say('', t);
+    }
+    if (W.t > T) {
       ECHO.g.remove(W.g);
+      W.p.geometry.dispose();
+      W.mat.dispose();
       ECHO.wake = null;
     }
   }
@@ -125,7 +172,14 @@ function echoTick(dt) {
   }
   // the next echo: rarer near the Kingdoms, often in the deep seas, twice as often after the reset
   if (LOG.cross) return; // (a crossing has its own planned moments)
-  if (!echoFree() || depth < 1 || ECHO.wake || ECHO.ghost) return;
+  if (!echoFree() || depth < 1 || ECHO.wake || ECHO.ghost || LOG.story.end) return;
+  // the very first is not left to chance: it belongs halfway to the Drowned Spires (play/story-pages.js), and if you came another way it finds you there
+  if (!LOG.story.echo1) {
+    if (depth < 2 || SPG.on || dirBusy() || (ECHO.cd -= dt) > 0) return;
+    ECHO.cd = 12;
+    xcWake();
+    return;
+  }
   ECHO.cd -= dt;
   if (ECHO.cd > 0) return;
   ECHO.cd = (240 - 22 * Math.min(8, depth)) * (0.7 + Math.random() * 0.6);
@@ -143,7 +197,7 @@ const ECHO_CHART = {
 HB_AFTER.push((e, box) => {
   const s = e.o.reg,
     t = ECHO_CHART[s];
-  if (!t || e.o.main || LOG.story.chart[s] || !hmLives(e.lab)) return;
+  if (!t || s === 'frost' || e.o.main || LOG.story.chart[s] || LOG.story.end || !hmLives(e.lab)) return; // (the last one has a moment of its own: play/last-chart.js)
   LOG.story.chart[s] = 1;
   saveLogSoon();
   const d = document.createElement('div');
@@ -155,7 +209,7 @@ HB_AFTER.push((e, box) => {
 // ---------- children who hum her song ----------
 HB_ARRIVE.push(e => {
   const s = e.o.reg;
-  if (!hmLives(e.lab) || storyIdx(s) < 1 || LOG.story.hum[e.o.name] || Math.random() > 0.35) return;
+  if (!hmLives(e.lab) || LOG.story.end || storyIdx(s) < 1 || LOG.story.hum[e.o.name] || Math.random() > 0.35) return;
   LOG.story.hum[e.o.name] = 1;
   saveLogSoon();
   setTimeout(() => {
@@ -237,7 +291,7 @@ function echoLead(dt) {
 // ---------- the wrong world, after the reset ----------
 // harbours emptier: half the islanders are simply not there any more; the rest turn to watch you (the graphics chip does it: folkMat in boat/prop-kit.js)
 function echoPeople(dt) {
-  FOLK_U.uEcho.value = storyAfter() ? 1 : 0;
+  FOLK_U.uEcho.value = storyAfter() && !LOG.story.end ? 1 : 0;
   FOLK_U.uBoat.value.set(B.x, 0, B.z);
 }
 // a grey sail on the horizon ahead, keeping its distance
@@ -261,7 +315,7 @@ function echoAhead(dt) {
     }
     return;
   }
-  if (!storyAfter() || !echoFree()) return;
+  if (!storyAfter() || LOG.story.end || !echoFree()) return;
   const s = seaAt(B.x, B.z);
   if (LOG.story.ahead[s] || ['king', 'sleep', 'frost'].indexOf(s) < 0 || STORY.inSea < 25) return;
   if (s === 'frost' && LOG.story.wren) return;

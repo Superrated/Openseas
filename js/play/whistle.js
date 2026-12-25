@@ -6,7 +6,7 @@
 //   It also works where you would not expect it: in the dream, in Vane's chase, in the eye, and after the end.
 //   Words: data/lines.txt [whistle.*]. A new trick: one entry in WH_TRICKS, and its lines.
 // =====================================================================
-saveDefaults({ story: { wh: { has: 0, n: 0, met: 0, quiet: 0, back: 0 } } });
+saveDefaults({ story: { wh: { has: 0, n: 0, met: 0, quiet: 0, back: 0, seen: {}, hint: {} } } });
 const WHI = { busy: 0, tA: -1e9, wait: 0, glow: null, gT: 0, last: '' };
 const WH_PART = [[0, 8], [8, 16], [16, 24], [24, 31]]; // the four phrases of PIP_TUNE
 // tin: a clear thin note with a little breath in it
@@ -136,7 +136,7 @@ function whAnswer() {
     if (END.whis) return;
     END.whis = 1;
     if (END.vane) END.vane.v *= 0.15;
-    sayNow('', lineFrom('whistle.vane') || 'Behind you, the flagship falters.');
+    chaseSay(lineFrom('whistle.vane') || 'Behind you, the flagship falters.', 1);
     return;
   }
   if (END.ph === 'mael') {
@@ -184,22 +184,28 @@ function whAnswer() {
     return;
   }
   // she always answers, if only with two notes; every so often there is a trick
-  if (time - WHI.tA < 70) {
+  if (time - WHI.tA < 70 && !WHI.nudge) {
     const p = Math.random() - 0.5;
     setTimeout(() => hum(79, p, 0.035, 0.3), 100);
     setTimeout(() => hum(Math.random() < 0.5 ? 83 : 74, p, 0.035, 0.5), 380);
     return;
   }
   const ks = Object.keys(WH_TRICKS).filter(k => k !== WHI.last && (!WH_TRICKS[k].ok || WH_TRICKS[k].ok()));
-  let u = Math.random() * ks.reduce((a, k) => a + WH_TRICKS[k].w, 0),
+  // (the captain has just wondered aloud what it would do here: then that is what it does)
+  const wt = k => (k === WHI.nudge ? 99 : WH_TRICKS[k].w);
+  let u = Math.random() * ks.reduce((a, k) => a + wt(k), 0),
     k = ks[0];
-  for (const q of ks) if ((u -= WH_TRICKS[q].w) <= 0) {
+  for (const q of ks) if ((u -= wt(q)) <= 0) {
     k = q;
     break;
   }
   WHI.tA = time;
   WHI.last = k;
-  if (WH_TRICKS[k].go() !== false) whSay(k);
+  if (WH_TRICKS[k].go() !== false) {
+    whSay(k);
+    W.seen[k] = 1;
+    WHI.nudge = null;
+  }
 }
 // ---------- finding it, and every frame ----------
 let _whT = 0;
@@ -223,8 +229,8 @@ SEA_TICKS.push(dt => {
   }
   if (W.has) return;
   // after your first harbour, out on open water, with nothing else going on
-  const ok = Object.keys(LOG.visited).length && B.speed > 1.2 && !B.anchor && !dirBusy() && !dirNearHarbour() && !SPG.on && !(typeof lessonAhead === 'function' && lessonAhead()) && !LOG.story.end;
-  _whT = ok ? _whT + dt : 0;
+  const ok = Object.keys(LOG.visited).length && B.speed > 1.2 && !B.anchor && !dirBusy() && smallClear(160) && !SPG.on && !(typeof lessonAhead === 'function' && lessonAhead()) && !LOG.story.end;
+  _whT = ok ? _whT + dt : Math.max(0, _whT - dt); // (it used to start again at every sail that came by: a robot found it after a quarter of an hour, in the second sea)
   if (_whT < 14) return;
   W.has = 1;
   saveLogSoon();

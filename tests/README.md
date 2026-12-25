@@ -70,5 +70,6 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node tests/isles.js <game> <tag> [seas]`: photographs harbour islands from four sides, with calls and triangles.
 - `node story-scenes.js out/game [filter]` (in `tests/`): starts every story scene and boss from the DEV menu, runs each for a while, prints errors and takes a picture.
 - `node news.js out/game` (in `tests/`): the news of the Wide Water: all texts there, no price loophole, endings, meetings at sea, the reset.
+- `node lands.js out/game [seat,look,fog,chart,war,stall,chase,round,room,wake,wonder]` (in `tests/`): the moments of step 8, started by themselves where that is possible; pictures in `out/ln_*.png`.
 - `node pip.js out/game [things|night|vane|go]` (in `tests/`): the whistle, her things, the night, the evening with Vane and letting go, with a real press of the thumb. Run the tests one at a time: they share a browser.
 - `node pinch.js out/game` (in `tests/`): real two-finger touches: zooming, remembering it, and that steering plus looking round is no pinch.
