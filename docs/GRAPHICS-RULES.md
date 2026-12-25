@@ -47,12 +47,44 @@ of so small an island can have. Probably trees and rocks standing in each other,
 
 1. **One thing you know it by.** Every island has one landmark on its outline, up to 15,000 triangles, readable from the far version too.
 2. **Spend on the side you arrive at:** outline, landmark, quay. The back and the inland ground get half.
-3. **Parts:** ground and cliffs 25,000; landmark 15,000; houses 600 each; a tree 150, a bush 60, a rock 40; everything small together 15,000. [E]
+3. **Parts:** see the two tables below.
 4. **Nothing inside something else.** What is hidden in a crown, a cliff or a wall is cut away (`crowned()` does it for trees).
 5. **Same thing, same mesh:** trees, rocks and fences of one kind are instanced or merged, never loose.
-6. **What never moves is baked:** shade, stone beds, contour lines, moss. The surf at the foot and the wind may stay alive, close by only.
+6. **What never moves is baked:** shade, stone beds, moss, the dark wet foot. The surf at the foot and the wind may stay alive, close by only.
 7. **One island close at a time.** Neighbours show their far version.
 8. **The far version is a promise:** same outline, same colours, same landmark. The change at 280 m must not be seen.
+
+### Island triangles, part by part [E]
+| | Main harbour | Any other island | Each |
+|---|---|---|---|
+| Ground and cliffs | 30,000 | 25,000 | |
+| The landmark | 15,000 | 15,000 | |
+| Houses | 25,000 | 8,000 | 600 |
+| Quay, jetties, moored boats | 20,000 | 7,000 | boat 1,000 |
+| Trees, bushes, rocks | 30,000 | 30,000 | 150 / 60 / 40 |
+| People and animals | 10,000 | 5,000 | 350 |
+| Everything small | 20,000 | 10,000 | |
+| **Together** | **150,000** | **100,000** | |
+
+### Island shaders [E]
+All the land in the picture together: 2.0 plain screens, now 2.8 (Kaminos) to 4.2 (Zoutmond) [M]. "x plain" is the price of one pixel against the simplest material.
+
+| | Price per pixel | Texture reads | What it may do |
+|---|---|---|---|
+| Now, close by and far off alike [M] | 5 to 30x | up to 2 | everything |
+| Close, to 100 m | 10x | 2 | light in bands, sun shadow, haze, and: cracks in rock, surf at the foot, wind over the grass |
+| Middle, 100 to 280 m | 6x | 0 | light in bands, sun shadow, haze, surf |
+| Far version, from 280 m | 3x | 0 | colour from the corners, light, haze |
+| Trees and bushes | 5x | 0 | light in bands, haze; swaying is done per corner |
+| Lit windows, lamps | 1x | 0 | a flat colour |
+
+- **Four shaders for all islands:** land (close and middle are one, the fine part switched off by distance), far land, leaves, glow. A sea gets its own look through colours and numbers.
+- **Baked into the corners:** soft shade, stone beds, moss, wet foot, the difference between one facet and the next.
+- **Stays per pixel:** only what is thinner than a triangle (cracks, the edge of the surf) or moves.
+- **Per corner:** cloud shadow (it is already) and the light off the water.
+- **One-sided where the shape is closed.** The island material draws both sides of every face now; closed trees, rocks and houses do not need the inside.
+- **See-through on an island** (falls, smoke, glow): 0.2 plain screens together.
+- The contour lines and hatching in `groundMat` belong to an older look and are off: they cost nothing on today's islands.
 
 ## 4. Shaders
 **Cost now**, counted in "plain screens": one whole screen filled with the simplest material is 1. (`node tests/shaders.js`; drawn by the processor, so a comparison, not the phone's speed.)
@@ -80,7 +112,7 @@ About 6 is what sharpness 2 needs to cost the same as 1.5 does today. Parts unde
 8. **A price tag with every change:** run `tests/shaders.js` before and after, and write both numbers in the commit.
 
 **Where to win first, in this order**
-1. Land: contour lines, hatching, stone beds, moss, surf at the foot, wind over the grass and cloud shadow are all worked out per pixel. What never moves can be baked into the corners.
+1. Land: one heavy shader does ground, cliffs, houses and trees alike: cut blocks, stone beds, moss, wet foot, surf, wind over the grass, light off the water, cloud shadow, all per pixel. Split and bake it: see the island shader budget in 3b.
 2. Sea: colour from depth, cloud shadow and the glow in the wave tops per corner; the rare things out.
 3. Land far off: the same shader as close by, about 30 times the plainest per pixel, for a few pale pixels.
 4. See-through things: about 30 times the plainest per pixel [M]; smaller shapes, simpler material.
