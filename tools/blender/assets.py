@@ -77,12 +77,12 @@ islanders|6|225 each|1 for all|crowd|350|REBUILD|Three builds, eight heads, twel
 crews on other boats|7|in the boat|-|crowd|350|REBUILD|The same new islanders, at work
 # 7 | Island parts (islands stay put together by code, from these)
 trees: round, pine, palm, blossom, autumn, witch, dead|-|?|-|crowd|150|REBUILD|Three of each kind; big clumps, a trunk with a lean; cut out what is hidden. Start of the cure for the 17 heavy islands
-bushes, grass, reeds, flowers|-|?|-|crowd|60|REBUILD|
+bushes, grass, reeds, flowers|-|?|-|crowd|60|REBUILD|Clumps with one clear outline, drawn in drifts, never loose blades all over
 rocks, crags, sea stacks|-|?|-|crowd|40-400|REBUILD|One set for each kind of stone
 cliffs: cut stone, basalt, layers, fluted, ledges|-|?|-|land|25000|REBUILD|No more drums: overhangs, bites, a slipped piece. Put together in code from blocks made in Blender
 houses, per sea|-|?|-|house|600|REBUILD|Four fronts a sea, deep roofs, shutters, one crooked thing each
 Zoutmond's houses (zHouse), quay, castle|10|?|-|house|900|REBUILD|Deeper roofs, bent ridges, a quay of real blocks, a castle with one tower too many. Stays: the outline of the town, red roofs, the promenade
-quays, jetties, stairs, walls, fences|-|?|-|crowd|200|REBUILD|
+quays, jetties, stairs, walls, fences|-|?|-|crowd|200|REBUILD|Real blocks and crooked posts, iron rings, worn steps, weed up to the tide line
 market stalls, carts, barrels, nets, benches, lanterns, signs|-|?|-|crowd|200|REBUILD|Thick, mended, no two in line; the small things that make a street
 42 small landmarks (landmarks.js: boathouse, menhir, scarecrow, stone hand ...)|-|?|-|prop|1500|REBUILD|In groups of ten; the plainest first
 houses of the Witch Waters, city of the Drowned Spires, houses of the Murk|-|?|-|house|900|REBUILD|The same kit of parts, better cut and cheaper. Stays: hats, arches, thatch
