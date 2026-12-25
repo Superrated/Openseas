@@ -18,6 +18,7 @@ const SOFT_TEX = (() => {
   const t = new THREE.CanvasTexture(c);
   return t;
 })();
+const AMB_ONE = [[0, 0]];
 const AMBM = {
   lamp: new THREE.MeshBasicMaterial({ color: 0xffc870 }),
   glow: new THREE.MeshBasicMaterial({
@@ -52,18 +53,30 @@ const AMBG = {
   ring: new THREE.RingGeometry(0.7, 1.1, 32).rotateX(-Math.PI / 2),
   plane: new THREE.PlaneGeometry(1, 1)
 };
-// (the models are in boat/prop-kit.js: propSpire, propFloes, geoLantern)
-function ambSpire(g, r) {
-  const h = 12 + r() * 14,
-    w = 3.4 + r() * 2;
-  g.add(propSpire(1 + ((r() * 1000) | 0), w, h));
-  if (r() < 0.6) {
+// (the models are in boat/prop-kit.js: propFloes, geoLantern; the spires: islands/sunk-isles.js)
+// what stands up out of the water of the Drowned Spires: eight kinds, no two alike. kind: when it has to be a certain one
+function ambSpire(g, r, kind) {
+  const seed = 1 + ((r() * 1000) | 0),
+    u = r(),
+    k = kind || (u < 0.2 ? 'square' : u < 0.37 ? 'needle' : u < 0.52 ? 'round' : u < 0.64 ? 'broken' : u < 0.75 ? 'dome' : u < 0.87 ? 'aqueduct' : u < 0.94 ? 'roof' : 'saint'),
+    o = SUNKY.sea(k, seed);
+  g.add(propLOD(o.mesh, SUNKY.sea(k, seed, true).mesh, 170));
+  if (o.bell) {
     const bell = propSmallBell();
-    bell.position.y = h - 3.9;
+    bell.position.set(...o.bell);
+    bell.scale.setScalar(o.bs);
     g.add(bell);
     g.userData.bell = bell;
   }
-  return { r: w * 0.75 };
+  // a cormorant with its wings out to dry
+  if (o.sit && r() < 0.4 && typeof cormorant === 'function') {
+    const c = cormorant();
+    c.position.set(...o.sit);
+    c.rotation.y = r() * TAU;
+    g.add(c);
+    g.userData.corm = c;
+  }
+  return { r: o.r, line: o.line };
 }
 function ambFloe(g, r, big) {
   g.add(propFloes(1 + ((r() * 1000) | 0), big, r));
@@ -87,10 +100,11 @@ function ambBuild(id, key, x, z, r) {
       it.parts.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, ph: r() * 6, s: 1.2 + r() * 0.8 });
     }
   } else if (id === 'drown') {
-    if (r() < 0.45) {
+    if (r() < 0.55) {
       it.kind = 'spire';
       const s = ambSpire(g, r);
       it.solid = s.r;
+      it.line = s.line; // (an aqueduct: the feet of its arches. You sail through between them)
     } else return null;
   } else if (id === 'murk') {
     it.kind = 'fog';
@@ -202,6 +216,7 @@ function ambUpdate(dt) {
       it.inst[1].instanceMatrix.needsUpdate = true;
     } else if (it.kind === 'spire') {
       it.g.position.y = typeof SEACH !== 'undefined' ? SEACH.tide : 0; // (the tide: render/sea-character.js)
+      if (it.g.userData.corm) cormorantTick(it.g.userData.corm, it, t);
       if (it.g.userData.bell) {
         it.g.userData.bell.rotation.z = Math.sin(t * 1.6 + it.bob) * 0.35;
         // the drowned bells toll now and then; you hear the near ones
@@ -248,13 +263,15 @@ function ambUpdate(dt) {
       }
     // spires and bergs are hard: bump off them like rocks
     if (it.solid) {
-      const dx = B.x - it.x,
-        dz = B.z - it.z,
-        d = Math.hypot(dx, dz),
-        rr = it.solid + 1.2;
-      if (d < rr) {
-        pushBoat((dx / (d || 1)) * (rr - d), (dz / (d || 1)) * (rr - d));
-        bump();
+      for (const q of it.line || AMB_ONE) {
+        const dx = B.x - it.x - q[0],
+          dz = B.z - it.z - q[1],
+          d = Math.hypot(dx, dz),
+          rr = it.solid + 1.2;
+        if (d < rr) {
+          pushBoat((dx / (d || 1)) * (rr - d), (dz / (d || 1)) * (rr - d));
+          bump();
+        }
       }
     }
   }

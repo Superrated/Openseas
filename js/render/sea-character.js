@@ -69,13 +69,12 @@ const HX = s => _scC.set(s);
       MT.fog.lerp(HX('#8a9a80'), 0.25 * w.witch * day);
       MT.sun *= 1 - 0.3 * w.witch;
     }
-    // the Drowned Spires: a flat grey overcast
+    // the Drowned Spires: a grey lid of cloud (what comes in under it: render/drown-light.js)
     if (w.drown > 0.01) {
       const g = HX('#7f8a92');
       MT.skyTop.lerp(g, 0.6 * w.drown * day);
       MT.skyHor.lerp(HX('#9aa3a8'), 0.4 * w.drown * day);
-      MT.sun *= 1 - 0.45 * w.drown;
-      MT.fogDist *= 1 - 0.12 * w.drown;
+      MT.sun *= 1 - 0.1 * w.drown;
     }
     // the Murk: the fog breathes, opening and closing over a minute or so
     if (w.murk > 0.01) {
@@ -616,7 +615,7 @@ SEA_TICKS.push(dt => {
   KU.uDayMoon.value = smooth(0.25, 0.75, K.witch || 0) * smooth(0.3, 0.7, day) * (1 - Math.min(1, KU.uCover.value * 1.6));
   KU.uGlow.value.set(1, 0.42, 0.2, (K.ember || 0) * (0.45 + 0.55 * night));
   KU.uPale.value = (K.murk || 0) * day;
-  KU.uOver.value = 0.3 * (K.drown || 0) + 0.15 * (K.murk || 0) - 0.06 * (K.king || 0); // (a heavy grey lid over the Spires; fair-weather puffs at home)
+  KU.uOver.value = 0.3 * (K.drown || 0) * (typeof DLT === 'undefined' ? 1 : 1 - 0.9 * DLT.day) + 0.15 * (K.murk || 0) - 0.06 * (K.king || 0); // (a heavy grey lid over the Spires; fair-weather puffs at home)
   // the Frozen Reach: the sun never climbs high
   if ((K.frost || 0) > 0.01 && KU.uSun.value.y > 0) {
     const s = KU.uSun.value,

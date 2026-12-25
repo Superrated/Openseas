@@ -44,6 +44,9 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node isle.js <game> <tag> "Hagstone;Ninefold" 0,1.2 95` | islands from several sides (angles from the landing) |
 | `node small.js <game> <tag> hatboat,broom,toads` | the small visitors, close by |
 | `node witch.js out/robot <tag> [chase,cauldron,wisp,guard]` | the Witch Waters’ own moments, and how long a chase takes |
+| `node bare.js <game> <tag> "Saltgate;Low Belfry" 0.15,2.6 110` | islands by themselves on a flat sea, in seconds: for judging a shape while you build it |
+| `node drown.js <game> <tag> [spires,street,gate,cost]` | the Drowned Spires’ own things: eight spires, the lit street, sailing through the Silent Gate |
+| `python3 sheetj.py out.jpg <columns> <width> <files>` | any pictures side by side |
 | `node spots.js <game> <tag> [names]` | the spots the review called ugly, always from the same place; `python3 sheet5.py out.png old,new ice,whirl` shows two builds above each other |
 | `node step4.js` | the empty hull, the old light, goals, bounties, finds, notice boards, errands, Kaat, the navy, the Moonraker (pictures in `out/step4`) |
 | `node sum4.js out/<folder>/*.json` | a voyage in short: tries per boss, wear, tows, coins left |

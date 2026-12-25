@@ -1318,6 +1318,18 @@ A hat, afloat, with a cat in it. One yellow eye opens. It decides you can stay.
 Somebody going home over the water, on a broom. The cat on the back looks round at you.
 [little.toads]
 Five toads, five lily pads. The one with the crown is speaking.
+[little.mover]
+Somebody is moving house. Grandmother goes in her own chair, thank you, and has not dropped a stitch.
+[little.diver]
+A brass helmet, a hand, a teapot. Not a chip in it. Whoever is in there looks very pleased.
+[little.street]
+Lit windows, far down, on both sides of a street. One goes out as you pass over.
+[little.gate]
+Under the arch the sound goes, all of it. Even the captain stops humming.
+[little.campanile]
+Low water. In the tower on the reef the bell has started, with nobody at the rope.
+[little.hundred]
+The swell runs high, and every steeple in the shoal is ringing at once.
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
 

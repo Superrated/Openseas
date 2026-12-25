@@ -134,6 +134,7 @@ const LAB = (() => {
     }
   };
   PALETTES.Witch = WITCH_PAL; // (islands/witch-isles.js)
+  PALETTES.Sunk = SUNK_PAL; // (islands/sunk-isles.js)
   const HEROES = [
       'Giant tree',
       'Lighthouse',
@@ -5530,7 +5531,7 @@ const LAB = (() => {
         );
       }
     };
-    if (heroName === 'Great root' || heroName === 'Hagstone' || heroName === 'Kettle') {
+    if (heroName === 'Drowned city' || heroName === 'Great root' || heroName === 'Hagstone' || heroName === 'Kettle') {
       heroR = 8; // (built by islands/witch-isles.js, where the ground is known)
     } else if (heroName === 'Giant tree') {
       heroR = 10;
@@ -8115,6 +8116,7 @@ const LAB = (() => {
     PPL = PEOPLE;
     let JET = null;
     anim.great = null;
+    anim.gate = null;
     anim.lava = [];
     anim.smoke = [];
     anim.birds = [];
@@ -8338,14 +8340,14 @@ const LAB = (() => {
         [
           HX,
           HZ,
-          ARCH === 'Terraced hill' || ARCH === 'Volcano' ? 1.2 : ARCH === 'Sand cay' ? 0.4 : 4.5 + kr() * 3,
+          S.sunk ? 0.6 : ARCH === 'Terraced hill' || ARCH === 'Volcano' ? 1.2 : ARCH === 'Sand cay' ? 0.4 : 4.5 + kr() * 3,
           R * (ARCH === 'Terraced hill' || ARCH === 'Volcano' ? 0.15 : 0.26)
         ]
       ];
     for (
       let k = 0;
       k <
-      (ARCH === 'Terraced hill' || ARCH === 'Sand cay' || ARCH === 'Volcano' || ARCH === 'Island cluster'
+      (S.sunk || ARCH === 'Terraced hill' || ARCH === 'Sand cay' || ARCH === 'Volcano' || ARCH === 'Island cluster'
         ? 0
         : 1 + Math.floor(kr() * 2));
       k++
@@ -8751,7 +8753,7 @@ const LAB = (() => {
         const v = a * nBut * 0.5 + rs1 + 0.8 * Math.sin(a * 3 + rs1);
         return Math.pow(Math.abs(Math.sin(v)), 1.5) * (0.6 + 0.4 * Math.sin(a * 2 + rs1 * 3));
       },
-      bMask = a => (RLF ? (1 - stZ(a)) * (1 - smooth(0.04, 0.22, notch(a))) * (aw0 === null ? 1 : 1 - Math.exp(-Math.pow((wrapA(a - aw0) * rA(a)) / 7, 2))) : 0),
+      bMask = a => (RLF && !S.sunk ? (1 - stZ(a)) * (1 - smooth(0.04, 0.22, notch(a))) * (aw0 === null ? 1 : 1 - Math.exp(-Math.pow((wrapA(a - aw0) * rA(a)) / 7, 2))) : 0),
       macM = new Map(),
       macro = (a, y) => {
         let K = macM.get(a);
@@ -9853,9 +9855,9 @@ const LAB = (() => {
     const cy = topY(cx, cz),
       cRy = Math.atan2(HZ - cz, HX - cx) + Math.PI / 2;
     window.__cot = [cx, cy, cz, cRy];
-    if (!WILD)
+    if (!WILD && !S.sunk)
       LMSL.push({ x: cx, z: cz, r: 5, name: DECAY ? 'the empty cottage' : 'the cottage', id: 'cottage' });
-    if (!WILD) {
+    if (!WILD && !S.sunk) {
       const chim = house(G, cx, cy, cz, 5.4, 4.4, 3.0, cRy, P.wall, P.roof, P.wood, { accent: P.accent });
       anim.smoke.push({ x: chim[0], y: chim[1], z: chim[2], p: [] });
     }
@@ -9987,7 +9989,7 @@ const LAB = (() => {
       }
     });
     // a fence along the cliff edge nearest the hero
-    if (!WILD) {
+    if (!WILD && !S.sunk) {
       const n = 16,
         fp = [];
       for (let k = 0; k <= n; k++) {
@@ -10012,6 +10014,7 @@ const LAB = (() => {
       !occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + r) &&
       !nearPath(x, z, r + 1.5) &&
       inside(x, z, r);
+    if (S.sunk) occupied.push([0, 0, 1e3]); // (no fields, groves or flocks in a drowned city: islands/sunk-isles.js builds all of it)
     yield 'terraced hill: bands of crops fo';
     // ---- terraced hill: bands of crops following each terrace round, vines, tea, lavender, wheat ----
     if (ARCH === 'Terraced hill' && !WILD) {
@@ -11169,13 +11172,13 @@ const LAB = (() => {
 
     // the Witch Waters have a builder of their own: islands/witch-isles.js
     let LG = null;
-    if (S.witch) {
+    if (S.witch || S.sunk) {
       LG = new Geo();
-      const K = { G, D: DGEO || G, GR, WG, LG, P, R, seed, thc, tha, HX, HZ, HY, rA, topY, tierK, limb, blob, loc, mix, occupied, free, wild: WILD, mg: [], smoke: [], lms: LMSL, JET: () => JET, solid: (x, z) => HULKS.push([x, z]), big: (x, y, z, s) => (anim.great = [x, y, z, s]) };
-      yield* witchIsle(S.witch, K);
+      const K = { G, D: DGEO || G, GR, WG, LG, P, R, seed, thc, tha, HX, HZ, HY, rA, topY, tierK, limb, blob, loc, mix, occupied, free, wild: WILD, mg: [], smoke: [], lms: LMSL, JET: () => JET, solid: (x, z) => HULKS.push([x, z]), boat: (x, z, a) => rowBoat(G, x, -0.2, z, a, P, rng(seed * 7 + Math.round(x * 3))), gate: (x, z, a, w) => (anim.gate = [x, z, a, w]), big: (x, y, z, s) => (anim.great = [x, y, z, s]) };
+      yield* S.sunk ? sunkIsle(S.sunk, K) : witchIsle(S.witch, K);
       for (const q of K.smoke) anim.smoke.push({ x: q[0], y: q[1], z: q[2], p: [], big: q[3] });
     }
-    if (ARCH === 'Hook harbour' && !WILD && S.main !== 'Zoutmond' && S.witch !== 'bight') {
+    if (ARCH === 'Hook harbour' && !WILD && S.main !== 'Zoutmond' && S.witch !== 'bight' && !S.sunk) {
       const hb = rng(seed * 179 + 39),
         bw = 1.0;
       let nh = 0;
@@ -12102,7 +12105,7 @@ const LAB = (() => {
     }
     yield 'flowers by the cottage door ----';
     // ---- flowers by the cottage door ----
-    if (!WILD && !DECAY) {
+    if (!WILD && !DECAY && !S.sunk) {
       const FL = [col('#f2d24a'), col('#e88aa8'), P.accent];
       const [ox, oz] = fwd(cRy, 2.7);
       for (let k = 0; k < 26; k++) {
@@ -12528,7 +12531,7 @@ const LAB = (() => {
               p: [],
               big: 0.7
             });
-          if (!WILD && !DECAY) {
+          if (!WILD && !DECAY && !S.sunk) {
             bench(G, x + 3.8, topY(x + 3.8, z), z, Math.PI / 2, P);
           }
           LMSL.push({ x, z, r: 3, name: 'the hot spring', id: 'feature' });
@@ -12649,7 +12652,7 @@ const LAB = (() => {
           x = Math.cos(a) * r,
           z = Math.sin(a) * r;
         if (
-          occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 1) ||
+          (!S.sunk && occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 1)) ||
           nearPath(x, z, 4) ||
           tierK(x, z) > 0.05
         )
@@ -13411,6 +13414,7 @@ const LAB = (() => {
     PPL = null;
     root.userData.lab = {
       great: anim.great,
+      gate: anim.gate,
       people: PEOPLE,
       finds: FINDS,
       ground: groundAt,
@@ -13584,9 +13588,14 @@ const LAB = (() => {
       s.character = 'Blossom';
       s.cove = 0.85;
     } else if (R === 'drown') {
-      s.palette = 'Rose & slate';
-      s.feature = 'Wreck';
+      // (all of this sea is a drowned city: islands/sunk-isles.js)
+      s.palette = 'Sunk';
       s.life = r() < 0.6 ? 'Abandoned' : 'Auto';
+      s.sunk = SUNK_KIND[o.name];
+      if (s.sunk) {
+        const F = { capital: { aim: 0.12, arch: 'Hook harbour', size: 60, outline: 'Bay' }, campanile: { size: 40 }, bells: { size: 44 }, gate: { size: 42 }, dome: { size: 42 }, belfry: { life: 'Inhabited', size: 40 }, roof: { life: 'Inhabited', size: 44 } }[s.sunk];
+        Object.assign(s, { height: 7, arch: 'Mesa', outline: 'Round', cliff: 'Cut stone', falls: 'Off', feature: 'None', stacks: 0, cove: 0, character: 'Green', settle: 'Fishing', market: 'Off', hero: 'Drowned city', fix: true }, F);
+      }
     } else if (R === 'ember') {
       s.character = 'Autumn';
       s.feature = r() < 0.5 ? 'Hot spring' : 'Auto';
@@ -13606,10 +13615,9 @@ const LAB = (() => {
     if (o.main && o.name === 'Zoutmond') s.main = 'Zoutmond';
     if (o.main) {
       s.life = 'Inhabited';
-      s.market = 'On';
+      if (!s.sunk) s.market = 'On';
       const H = {
         'Lantern Bight': 'Crooked house',
-        'Aurelis Sunk': 'Chapel',
         'Inis Ceo': 'Lighthouse',
         Kaminos: 'Observatory',
         Hush: 'Sleeping giant',

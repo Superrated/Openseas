@@ -1,18 +1,18 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.226**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.227**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Next: step 7, the other five seas, first the Drowned Spires. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, has begun: the Drowned Spires are done (v2.227). Next: the Murk. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
 - **After that: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below.
 
 ## The recipe for the other seas
-One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226: use it as the example), Drowned Spires, Murk, Ember Sea, Frozen Reach, Sleeping Sea. Show the player pictures after each one and ask for a number.
+One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227: use both as the example), Murk, Ember Sea, Frozen Reach, Sleeping Sea. Show the player pictures after each one and ask for a number.
 What already holds everywhere: camera, wake, bow wave, reflection, cloud shadows, long waves, sail, captain, one slip of text, a small fleet round inhabited islands (`bay-life.js`).
 1. **Look first.** Photograph six ordinary moments (arrival, open water, main harbour, dusk, night, its guardian), full size, without buttons. List what is ugly before changing anything.
 2. **Light.** Each sea its own few colours and one strong light, with a warm and a cool side. `fresh-look.js` has the Kingdoms' day (weighed by `king`); the others still run on `SEA_TINT` in `wind.js`.
@@ -83,6 +83,15 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.227** (roadmap step 7, the first of five: the Drowned Spires). A drowned city instead of pink cliffs with trees.
+  *Islands* (`islands/sunk-isles.js`, called through `S.sunk`; settings per island in `settingsFor`): built wholly from one box of parts, `SUNKY` (tower, arcade, roof, pane, archWall, bell, house, saint). `at()` gives tools that work in the place of one building, turned and out of true.
+  All seven follow the chart: Aurelis Sunk (ring of towers, copper dome, leaning campanile, loggia round the bay, entry to the east), Low Belfry (a town on balconies), The Hundred Bells, Porta Muta, Basilica Shoal, Campanile Reef, Saltgate (a hill that is a roof). The land stands on city walls, no cliffs (`macro` is off).
+  `occupied.push([0,0,1e3])` keeps the ordinary fields, groves and flocks out. Low Belfry and Saltgate are lived in now.
+  *Porta Muta*: `lab.gate` is the arch; sail through and the sound goes for six seconds (`drlHush`, `life/drown-life.js`).
+  *Open sea*: eight kinds of spire (`SUNKY.sea`), aqueducts you can sail through (`it.line`), cormorants. *Light* (`render/drown-light.js`): slate-green lid, low gold sun; `uSnd` is the colour of the bottom near a shore (green here).
+  *Small lives*: somebody moving house with grandmother in her armchair, a diver with a teapot, lit streets under water at night. Campanile Reef tolls at low water, The Hundred Bells peal in a high swell.
+  *All seas*: the white surf line on stone stops half a metre under water (it showed as white feet in wave troughs).
+  Tests: `bare.js` (islands by themselves in seconds: use it while building), `drown.js` (spires, street, gate), `sheetj.py`.
 - **v2.226** (roadmap step 6, the Witch Waters; the example for the other five).
   *What made the difference*: read what the chart says about each island (`ui/world-chart.js`, the lore) and build exactly that. None of it was in the game.
   *Light* (`render/witch-light.js`): violet sky down to amber, a sun that stays low (at most 0.5 rad), water from ink to bottle glass, `uGo` by day so everything has a violet and an amber side. One block that wraps `applyMood`, weighed by how fair and light it is.

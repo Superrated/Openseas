@@ -494,7 +494,7 @@ function qpropMake(s) {
     );
     QP.swim = g.children[0];
   } else if (s.prop === 'bell') {
-    ambSpire(g, rng((s.x * 7 + s.z * 13) | 0));
+    ambSpire(g, rng((s.x * 7 + s.z * 13) | 0), 'square');
     QP.bellSpire = true;
   } else if (s.prop === 'floe') {
     ambFloe(g, rng((s.x * 5 + s.z * 11) | 0), false);

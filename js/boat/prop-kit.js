@@ -935,27 +935,7 @@ const propSandbar = seed => prop(seed, (K, C) => {
 });
 const propChestAlone = () => prop(62, K => pChest(K, 0, 0.3, 0, 1.1, 0));
 // ---------- what floats or stands in each sea (world/sea-ambience.js) ----------
-// the top of a drowned church: coursed stone, a belfry with four openings, a slate roof with slates gone, weed at the waterline
-const propSpire = (seed, w, h) => propLOD(propSpireAt(seed, w, h), propSpireAt(seed, w, h, true), 170);
-function propSpireAt(seed, w, h, far) {
-  return prop(seed, (K, C) => {
-    const sq = (r, y) => [[-r, y, -r], [r, y, -r], [r, y, r], [-r, y, r]], b = w / 2, n = Math.max(3, Math.round(h / 3.2)), top = h - 3, bl = top - 3.2;
-    for (let k = 0; k < n; k++) {
-      const y0 = -3 + ((bl + 3) * k) / n, y1 = -3 + ((bl + 3) * (k + 1)) / n, r = b * (1.1 - 0.1 * (k / n));
-      K.skin([sq(r, y0), sq(r * 0.99, y1)], y1 < 0.6 ? C.wet : k % 2 ? C.stone : C.stoneL);
-      if (y1 > 0.6 && !far) for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) K.block(0.8, (y1 - y0) * 0.5, 0.8, x * (r - 0.25), (y0 + y1) / 2, z * (r - 0.25), C.stoneL, 0, 0.08);
-    }
-    K.block(w * 1.16, 0.4, w * 1.16, 0, bl + 0.1, 0, C.stoneL, 0, 0.1);
-    for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) K.block(w * 0.27, 2.9, w * 0.27, x * w * 0.36, bl + 1.6, z * w * 0.36, C.stone, 0, 0.1);
-    K.block(w * 1.2, 0.45, w * 1.2, 0, top, 0, C.stoneL, 0, 0.12);
-    const rh = w * 1.9;
-    for (let k = 0; k < 3; k++) K.skin([sq(w * (0.6 - k * 0.2) + 0.12, top + 0.2 + (rh * k) / 3), sq(Math.max(0.05, w * (0.4 - k * 0.2)), top + 0.2 + (rh * (k + 1)) / 3)], (i, q) => ((q + k + seed) % 5 === 0 ? C.dark : (q + k) % 2 ? C.slate : pShade(C.slate, 0.9)));
-    K.beam([[0, top + rh, 0], [0, top + rh + 1.3, 0]], [0.07, 0.07], 4, C.iron, [0, 0, 1]);
-    if (far) return;
-    K.block(0.7, 0.1, 0.1, 0, top + rh + 0.9, 0, C.iron, 0, 0.02);
-    for (let k = 0; k < 6; k++) { const a = k * 1.05 + seed; placed(K, { x: Math.sin(a) * b * 1.15, y: -0.3, z: Math.cos(a) * b * 1.15 }, () => pRock(K, 0, 0, [[0, 1.1], [0.5, 0.9], [0.9, 0.2]], 5, 0.4, k % 2 ? C.moss : '#4f6a48', { jy: 0.1 })); }
-  });
-}
+// (the spires of the Drowned Spires: islands/sunk-isles.js)
 const propSmallBell = () => prop(63, (K, C) => { K.turned([[-0.75, 0.62], [-0.62, 0.52], [-0.2, 0.38], [0.05, 0.3], [0.12, 0.05]], 8, 0, 0, 0, C.gold); K.block(0.12, 0.3, 0.12, 0, -0.75, 0, C.iron, 0, 0.03); });
 // a sheet of drifting ice, some pieces with a ridge pushed up; or one berg
 function propFloes(seed, big, r) {

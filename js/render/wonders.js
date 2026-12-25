@@ -325,6 +325,7 @@ SEA_TICKS.push(dt => {
   }
   if (SU.uTwn.value.w > 0) SU.uTwC.value.set(0.72, 0.5, 0.34, 0);
   if (typeof witchLate === 'function') witchLate();
+  if (typeof drownLate === 'function') drownLate();
   // the shadows of the clouds: patches of shade that go over sea, land and boat together
   {
     const k = clear * (1 - night) * (1 - smooth(0.25, 0.6, KU.uCover.value)),
