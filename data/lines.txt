@@ -1340,6 +1340,16 @@ The lamplighter, on his round. One more lamp, one tip of the hat, and on into th
 There was an eye open on that island. It is shut now. It is very shut.
 [little.horn]
 The great horn of Inis Ceo. The fog flinches, and for a moment you can see everything.
+[little.hammer]
+The hammer of Kaminos comes down, and you feel it in the planks. Somewhere a ship is getting her anchor.
+[little.kalderos]
+Kalderos clears its throat. The measurer looks up, and writes something down.
+[little.tub]
+Somebody is having a bath, a long way from any bathroom. He nods, and goes back to his paper.
+[little.smith]
+He holds it up to the light: a fish-hook, very small. He shakes his head and starts again.
+[little.lizard]
+The stone was asleep, and there was a lizard asleep on the stone. The sea hisses a little where it went in.
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
 

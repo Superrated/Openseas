@@ -1,7 +1,8 @@
 // =====================================================================
 //  SEA AMBIENCE: small things on the water that tell you which sea you are in.
 //  Witch Waters: lanterns floating on the water. Drowned Spires: church towers standing up out of the sea.
-//  The Murk: black columns, lamps on posts, wrecks, banks of fog. Ember Sea: steam vents and glowing patches. Frozen Reach: ice floes and bergs.
+//  The Murk: black columns, lamps on posts, wrecks, banks of fog. Ember Sea: hot vents; splinters of black glass, smoking rocks, bowls of fire,
+//  pieces of a bronze giant, rafts of pumice. Frozen Reach: ice floes and bergs.
 //  Sleeping Sea: slow rings spreading on glassy water. Placed on a grid, so each thing stays where it is.
 // =====================================================================
 const AMB = { cell: 150, R: 480, cells: new Map(), solid: [], t: 0 };
@@ -28,12 +29,9 @@ const AMBM = {
     opacity: 0.5,
     depthWrite: false
   }),
-  steam: new THREE.MeshBasicMaterial({
-    color: 0xf0ece4,
-    transparent: true,
-    opacity: 0.35,
-    depthWrite: false
-  }),
+  hot: new THREE.MeshBasicMaterial({ color: 0xffd08a, map: SOFT_TEX, transparent: true, opacity: 0.6, depthWrite: false }),
+  fire: new THREE.SpriteMaterial({ map: SOFT_TEX, color: 0xff7a2c, transparent: true, opacity: 0.4, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }),
+  steam: new THREE.SpriteMaterial({ map: SOFT_TEX, color: 0xffe9d6, transparent: true, opacity: 0.35, depthWrite: false }),
   fog: new THREE.MeshBasicMaterial({
     color: 0xd8dcdc,
     map: SOFT_TEX,
@@ -146,18 +144,48 @@ function ambBuild(id, key, x, z, r) {
       }
     } else return null;
   } else if (id === 'ember') {
-    if (r() < 0.5) {
+    const u = r();
+    if (u < 0.44) {
       it.kind = 'vent';
-      const d = new THREE.Mesh(AMBG.quad, AMBM.glow);
+      const d = new THREE.Mesh(AMBG.quad, AMBM.glow.clone()),
+        h = new THREE.Mesh(AMBG.quad, AMBM.hot);
       d.scale.setScalar(9 + r() * 6);
       d.position.y = 0.15;
-      g.add(d);
-      for (let k = 0; k < 5; k++) {
-        const p = new THREE.Mesh(AMBG.blob, AMBM.steam);
+      h.scale.setScalar(d.scale.x * 0.42);
+      h.position.y = 0.2;
+      g.add(d, h);
+      for (let k = 0; k < 3; k++) {
+        const p = new THREE.Sprite(AMBM.steam.clone());
         g.add(p);
-        it.parts.push({ m: p, ph: k / 5 });
+        it.parts.push({ m: p, ph: k / 3 });
       }
       it.glow = d;
+    } else if (u < 0.94) {
+      // (the models: islands/ember-isles.js; the flames: life/ember-life.js)
+      it.kind = 'ember';
+      const v = r(),
+        seed = 1 + ((r() * 1000) | 0),
+        k = v < 0.24 ? 'shard' : v < 0.46 ? 'islet' : v < 0.68 ? 'bowl' : v < 0.8 ? 'pumice' : v < 0.9 ? 'hand' : 'helm',
+        o = EMBERY.sea(k, seed);
+      g.add(propLOD(o.mesh, EMBERY.sea(k, seed, true).mesh, 160));
+      if (o.fire.length) it.fire = o.fire;
+      const gl = o.glow || (o.fire[0] && [o.fire[0][0], o.fire[0][1] + 1.5, o.fire[0][2], 3.4]);
+      if (gl) {
+        const h = new THREE.Sprite(AMBM.fire);
+        h.position.set(gl[0], gl[1], gl[2]);
+        h.scale.setScalar(gl[3] * 3);
+        g.add(h);
+      }
+      if (o.r) it.solid = o.r;
+      else it.flat = 1; // (pumice: light as cork, you sail through it)
+      if (o.sit && r() < 0.6 && typeof LILM !== 'undefined') {
+        const c = LILM.perch('crow');
+        c.position.set(...o.sit);
+        c.scale.setScalar(1.7);
+        c.rotation.y = r() * TAU;
+        g.add(c);
+        it.crow = c;
+      }
     } else return null;
   } else if (id === 'frost') {
     if (r() < 0.4) return null;
@@ -267,7 +295,11 @@ function ambUpdate(dt) {
           }
         }
       }
-    } else if (it.kind === 'murk') {
+    } else if (it.kind === 'murk' || it.kind === 'ember') {
+      if (it.flat) {
+        it.g.position.y = y * 0.9;
+        it.g.rotation.y = 0.2 * Math.sin(t * 0.06 + it.bob);
+      }
       if (it.crow) it.crow.head.rotation.y = 1.1 * Math.sin(t * 0.4 + it.bob) * (Math.sin(t * 1.3 + it.bob) > 0 ? 1 : 0.4);
     } else if (it.kind === 'floe' || it.kind === 'berg') {
       it.g.position.y = y * (it.kind === 'berg' ? 0.3 : 0.9);
@@ -280,12 +312,12 @@ function ambUpdate(dt) {
         p.m.position.x += (WX.loc.wx || 0) * dt * 0.6;
       }
     else if (it.kind === 'vent') {
-      it.glow.material.opacity = 0.15 + 0.5 * night + 0.08 * Math.sin(t * 2 + it.bob);
+      it.glow.material.opacity = 0.34 + 0.4 * night + 0.08 * Math.sin(t * 2 + it.bob);
       for (const p of it.parts) {
         const ph = (t * 0.25 + p.ph) % 1;
         p.m.position.set(ph * 8 * (WX.loc.wx || 0), y + ph * 26, ph * 8 * (WX.loc.wz || 0));
-        p.m.scale.setScalar(2 + ph * 9);
-        p.m.material.opacity = 0.45 * (1 - ph);
+        p.m.scale.setScalar(5 + ph * 17);
+        p.m.material.opacity = 0.5 * (1 - ph) * smooth(0, 0.12, ph);
       }
     } else if (it.kind === 'rings')
       for (const p of it.parts) {

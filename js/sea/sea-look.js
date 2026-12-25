@@ -13,7 +13,7 @@ const SHAL = {
   witch: [0.36, 0.62, 0.4],
   drown: [0.45, 0.7, 0.75],
   murk: [0.42, 0.56, 0.46],
-  ember: [0.48, 0.76, 0.68],
+  ember: [0.26, 0.64, 0.62],
   sleep: [0.62, 0.8, 0.92],
   frost: [0.72, 0.88, 0.93],
   mael: [0.3, 0.7, 0.76]
@@ -140,10 +140,11 @@ function squallTick(dt) {
 function seaLookTick(dt) {
   const sea = SPEC.sea || 'king',
     sh = SHAL[sea] || SHAL.king,
-    k = Math.min(1, dt * 0.5);
-  SU.uShal.value.r += (sh[0] - SU.uShal.value.r) * k;
-  SU.uShal.value.g += (sh[1] - SU.uShal.value.g) * k;
-  SU.uShal.value.b += (sh[2] - SU.uShal.value.b) * k;
+    k = Math.min(1, dt * 0.5),
+    q = typeof ELT === 'undefined' ? 1 : 1 - 0.75 * ELT.k * ELT.night; // (over black sand there is nothing pale to see at night)
+  SU.uShal.value.r += (sh[0] * q - SU.uShal.value.r) * k;
+  SU.uShal.value.g += (sh[1] * q - SU.uShal.value.g) * k;
+  SU.uShal.value.b += (sh[2] * q - SU.uShal.value.b) * k;
   for (const c of ['x', 'y', 'z', 'w']) SL.k[c] += ((SEAK[sea] === c ? 1 : 0) - SL.k[c]) * k;
   SU.uSeaK.value.set(SL.k.x, SL.k.y, SL.k.z, SL.k.w);
   if (typeof MZ === 'function') {
@@ -174,7 +175,7 @@ function seaLookTick(dt) {
       if (groundH(x, z) < -1) {
         const m = new THREE.Mesh(
           SL.steamG || (SL.steamG = new THREE.PlaneGeometry(3.4, 3.4)),
-          new THREE.MeshBasicMaterial({ map: PUFF_TEX, color: 0xf6ece4, transparent: true, opacity: 0, depthWrite: false })
+          new THREE.MeshBasicMaterial({ map: SOFT_TEX, color: 0xffe6d2, transparent: true, opacity: 0, depthWrite: false })
         );
         SL.g.add(m);
         SL.steam.push({ m, x, z, t: 0 });
@@ -185,9 +186,8 @@ function seaLookTick(dt) {
     const s = SL.steam[i];
     s.t += dt;
     s.m.position.set(s.x + s.t * 0.4, seaY(s.x, s.z) + 0.5 + s.t * 1.1, s.z);
-    s.m.scale.setScalar(1 + s.t * 0.7);
+    s.m.scale.set(2.6 + s.t * 1.5, 1.2 + s.t * 0.8, 1);
     s.m.quaternion.copy(camera.quaternion);
-    s.m.rotateZ(s.x * 7 + s.t * 0.12);
     s.m.material.opacity = 0.32 * Math.sin(Math.min(1, s.t / 4) * Math.PI);
     if (s.t > 4) {
       SL.g.remove(s.m);

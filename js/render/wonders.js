@@ -327,6 +327,7 @@ SEA_TICKS.push(dt => {
   if (typeof witchLate === 'function') witchLate();
   if (typeof drownLate === 'function') drownLate();
   if (typeof murkLate === 'function') murkLate();
+  if (typeof emberLate === 'function') emberLate();
   // the shadows of the clouds: patches of shade that go over sea, land and boat together
   {
     const k = clear * (1 - night) * (1 - smooth(0.25, 0.6, KU.uCover.value)),
@@ -365,7 +366,7 @@ SEA_TICKS.push(dt => {
     const o = q.e.o;
     g.position.set(o.x, 14, o.z);
     g.scale.set(o.r * 3.2, o.r * 1.7, 1);
-    g.material.opacity = 0.62 * dk * smooth(0, 120, q.d) * smooth(1200, 800, q.d) * (0.96 + 0.04 * Math.sin(time * 1.7 + i));
+    g.material.opacity = (o.name === 'Kaminos' ? 0.16 : 0.62) * dk * smooth(0, 120, q.d) * smooth(1200, 800, q.d) * (0.96 + 0.04 * Math.sin(time * 1.7 + i));
   });
   // first light
   const F = WNDR.fl,

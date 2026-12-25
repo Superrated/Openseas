@@ -1,18 +1,18 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.228**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.229**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, has begun: the Drowned Spires (v2.227) and the Murk (v2.228) are done. Next: the Ember Sea. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, has begun: the Drowned Spires (v2.227), the Murk (v2.228) and the Ember Sea (v2.229) are done. Next: the Frozen Reach. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
 - **After that: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below.
 
 ## The recipe for the other seas
-One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227), ~~Murk~~ (done, v2.228: use all three as the example), Ember Sea, Frozen Reach, Sleeping Sea. Show the player pictures after each one and ask for a number.
+One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227), ~~Murk~~ (done, v2.228), ~~Ember Sea~~ (done, v2.229: use all four as the example), Frozen Reach, Sleeping Sea. Show the player pictures after each one and ask for a number.
 What already holds everywhere: camera, wake, bow wave, reflection, cloud shadows, long waves, sail, captain, one slip of text, a small fleet round inhabited islands (`bay-life.js`).
 1. **Look first.** Photograph six ordinary moments (arrival, open water, main harbour, dusk, night, its guardian), full size, without buttons. List what is ugly before changing anything.
 2. **Light.** Each sea its own few colours and one strong light, with a warm and a cool side. `fresh-look.js` has the Kingdoms' day (weighed by `king`); the others still run on `SEA_TINT` in `wind.js`.
@@ -87,6 +87,15 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.229** (roadmap step 7, the third of five: the Ember Sea). It was a blue sky over a brown sea, and volcanoes standing on pies.
+  *Light* (`render/ember-light.js`, `ELT`): a plum-coloured lid of smoke, a coal-orange horizon, a low copper sun, ink-black water; near a shore clear teal over black sand (`uSnd`, `SHAL.ember`, darker at night). The brown tint in the sea's shader (`uSeaK.y`) is nearly off by day.
+  *Islands* (`islands/ember-isles.js`, called through `S.ember`; ground per island in `EMBER_SET`), after the chart: Kaminos (the mountain is the Forge-Father's head: hair on fire, his mouth the furnace, his beard down to the quay; an anvil as big as a ship, a stream of fire into the harbour), Pyrgos (towers of black glass, blades and bells on top), Thera Minor (banded cliffs round a warm lake, a white village on the rim; lived in now), Ashfall (a village up to its roofs in ash, fig trees behind half rings of stone), Kalderos (raw and cracked, poles that say how high it was each year), Cinder Quay (ovens like hills, a loaf on a shovel), Sulphur Rest (white and yellow steps with bathers in them).
+  The parts are in `EMBERY` (mount, lava, cracks, cube, glassTower, shard, oven, fire, bowl, anvil, fig, crag, pole). What burns goes in `K.LG`; the bake keeps it lit, as in the Murk. `K.anim.fire` / `hammer` / `fount` are places for what moves.
+  *What moves* (`life/ember-life.js`): every flame of the sea is one drawing command (`EML.fl`, 40 at most), smoke over both mountains that you can steer by, the great hammer (a blow every 7.5 s, heard later the further off you are), Kalderos coughs sparks.
+  *Open sea* (`EMBERY.sea`): splinters of glass, small smoking rocks, bowls of fire, the hand and the helmet of a bronze giant, rafts of pumice you can sail through. Hot vents look better and work as before. *Small lives*: a man in a bathtub with a newspaper, a smith on a raft who is not satisfied, a lizard on a floating stone.
+  Cost against v2.228: open water 102k triangles (was 101k), Kaminos 176k (was 182k), four to ten commands more.
+  Against the island limits (`tests/islands.js`): Ashfall, Kalderos and Cinder Quay went from 177,000 to 189,000 triangles down to 74,000 to 100,000; Pyrgos (118,000) and Sulphur Rest (105,000) are now a little over, and four islands are over the 10 MB. For the asset pass.
+  Not judged by the player yet; the hammer has been measured, not heard. Test: `ember.js`.
 - **v2.228** (roadmap step 7, the second of five: the Murk). Fog with lamps in it. It was grey on grey, with clear weather and white clouds at sea.
   *Light* (`render/murk-light.js`, `MLT`): cool pearl fog, gold round a pale sun, peat-dark water, lamps that burn at noon (`WINGLOW` laid over the fog instead of added to it, far windows too). The fog lies on the water (`uMrk` in `lowpoly.js`: the foot of things is gone, the top is clear) and climbs into the sky (`uFgUp` in `sky.js`); no cloud towers.
   How far you see: `sea-character.js`, 185 to 400 m, at least 380 in a guardian fight; when the horn of Inis Ceo blows it opens for six seconds (`MLT.blow`, at most every 38 s).
