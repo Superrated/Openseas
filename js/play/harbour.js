@@ -148,7 +148,8 @@ hbAddRows(20, (e, L) =>
         () => {
           openTrade(e);
           $('pnlB').prepend(hbBack(e));
-          const t = lineFrom('market.hello', linesVars(e));
+          HBR.mk = (HBR.mk | 0) + 1;
+          const t = HBR.mk % 2 ? lineFrom('market.hello', linesVars(e)) : null; // (every other visit)
           if (t) say('At the market', t);
         }
       )

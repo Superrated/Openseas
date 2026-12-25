@@ -450,23 +450,23 @@ function frame(now) {
       B.knock > 0
         ? 'knocked flat'
         : B.over > 0.25
-          ? 'overpowered \u00b7 ease!'
+          ? 'too much wind'
           : B.luffT > 0.5
-            ? 'luffing \u00b7 trim in'
+            ? 'sail flapping \u00b7 pull in'
             : B.stall > 0.5
-              ? 'stalled \u00b7 ease out'
+              ? 'too tight \u00b7 let out'
               : B.ride > 1
                 ? 'surfing ' + B.ride.toFixed(1) + ' s'
                 : B.point >= 1
-                  ? 'in the groove \u25b2\u25b2'
+                  ? 'just right \u25b2\u25b2'
                   : B.lock
-                    ? 'pointing \u25b2'
+                    ? 'close to the wind \u25b2'
                     : B.surf > 0.2
                       ? 'surfing'
                       : WX.loc.lee > 0.4
                         ? 'in the lee'
                         : B.reef
-                          ? 'reefed'
+                          ? 'less sail'
                           : B.flow > 0.6
                             ? 'flying'
                             : '';

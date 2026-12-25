@@ -57,18 +57,35 @@ function evBegin(id, title, goal, tone, quiet) {
     map: (LOG.trove && LOG.trove.pieces) | 0,
     title
   };
-  if (title) {
+  if (title && /^(enc|sev)$/.test(id) && (time - SAID.t < 1.5 || SEA3.choice)) {
+    // (somebody just said it, or asks it: the same thing on a card as well is one text too many)
+    if (typeof musicCue === 'function') musicCue(tone === 'danger' ? 'danger' : 'discover');
+  } else if (title) {
     if (quiet)
       evShow(tone || 'calm', '<b>' + title + '</b>' + goal, 2.8); // the small sights: brief, no music
     else evBanner(title, goal, tone);
   }
+}
+// how it ended has just been said: it goes on the result card, so there is one text and not two
+function lineFold() {
+  if (time - SAID.t > 1) return '';
+  const q = LQ[LQ.length - 1];
+  if (q && !q[0] && !q[2] && time - q[3] < 1) return LQ.pop()[1];
+  if (!q && lineEl.style.opacity === '1' && !lineEl.querySelector('small')) {
+    lineEl.style.opacity = 0;
+    lineT = 0.3;
+    return lineEl.textContent;
+  }
+  return '';
 }
 // the result: what changed since the start (win true / false / null = it just ended)
 function evDone(id, win, text, head0) {
   const S = EVUI.snap[id];
   delete EVUI.snap[id];
   if (!S) return;
+  const f0 = /^(enc|sev)$/.test(id) && !text;
   setTimeout(() => {
+    if (f0) text = lineFold();
     const dl = [],
       dc = LOG.coins - S.coins,
       dh = Math.round(LOG.hull - S.hull),
@@ -96,6 +113,7 @@ function evDone(id, win, text, head0) {
     if (win === undefined)
       win = dc > 0 || dk > 0 || dm > 0 ? true : dc < 0 || dh < 0 || dk < 0 ? false : null;
     if (typeof labLog === 'function') labLog(S.title, win, dc, dh, dk, dm, time - S.t0);
+    if (win === null && !text && !dl.length) return; // (nothing came of it: nothing to say)
     if (S.quiet && win !== true) return; // a small sight that gave nothing: no card
     const head = head0 || (win === true ? 'Well done' : win === false ? 'That cost you' : 'Over');
     evShow(
@@ -178,7 +196,7 @@ function encChoices(E) {
           LOG.coins < fee
         ],
         [
-          goods.length ? 'Throw them a barrel' : 'Throw them a barrel (hold empty)',
+          'Throw them a barrel',
           () => {
             if (ENC.cur !== E) return;
             const g = goods[Math.floor(Math.random() * goods.length)];
@@ -199,7 +217,7 @@ function encChoices(E) {
       seaChoice('It is under the boat', 'You could feed it and hope it goes. Or hold your nerve and steer.', [
         ['Hold your nerve', () => hint('steer away from every dark ring')],
         [
-          fish.length ? 'Feed it fish' : any.length ? 'Feed it a barrel' : 'Feed it (hold empty)',
+          fish.length ? 'Feed it fish' : 'Feed it a barrel',
           () => {
             if (ENC.cur !== E) return;
             const g = (fish.length ? fish : any)[0];
@@ -346,7 +364,7 @@ SEA_TICKS.push(() => {
     if (SQ.warned && !EVUI.sqW && !ENC.cur && !SEA3.choice)
       evShow(
         'danger',
-        '<b>A squall</b>Reef the sail before the dark water reaches you. It passes in a minute.',
+        '<b>A squall</b>Tap Less sail before the dark water reaches you. It passes in a minute.',
         4
       );
     EVUI.sqW = !!SQ.warned;

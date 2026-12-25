@@ -54,7 +54,7 @@ function lanternTick(dt) {
       LTN.L.forEach(l => ((l.y = -1), (l.w = Math.random() * 26)));
       if (q.d < 500 && !dirBusy()) {
         const t = onceLine('lanterns', LINES.sec['charm.lanterns'] || []);
-        if (t) say('', t);
+        if (t) murmur(t);
       }
     }
   }

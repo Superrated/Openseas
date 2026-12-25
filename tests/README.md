@@ -39,6 +39,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node px.js out/game` | what sea and sky cost to draw |
 | `node near.js <old> <new>` | an island from the harbour, 60 m and 200 m: cost and pictures in two builds |
 | `node clean.js` | the small faults of the big review stay fixed: labels, buttons, harbour card, sideways phone |
+| `node screen3.js` | questions at sea, the great wave, logbook, market, settings, how to play: pictures and overlaps (`out/s3.jpg`) |
 | `node crawl.js` (or `node crawl.js harbour`) | opens every menu and tab and presses every button once (`out/ui_sheet*.png`) |
 | `node gallery.js` | a phone picture of every event at sea (`out/ev_*.png`) |
 | `node allisles.js 0-7` | one picture of each island from the water, a few at a time (`out/ai_*.jpg`) |

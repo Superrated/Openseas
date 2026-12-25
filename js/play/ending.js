@@ -273,7 +273,7 @@ function chaseTick(dt) {
     END.st = st;
     END.cp[st] = { x: B.x, z: B.z };
     if (st === 1) say('', 'The ice field. Weave through the floes: her flagship is too big, she has to go round.');
-    if (st === 2) say('', 'The last stretch. The wind comes down off the ice in fists. Williwaws. Like that night. Reef when they come.');
+    if (st === 2) say('', 'The last stretch. The wind comes down off the ice in fists. Williwaws. Like that night. Less sail when they come.');
   }
   // Vane steers straight for you
   const dx = B.x - V.x,
@@ -344,7 +344,7 @@ function chaseTick(dt) {
     END.will -= dt;
     if (END.will < 0 && !END.wcd) {
       END.wcd = 3.2;
-      sayNow('', 'Williwaw! It’s coming down off the ice. Reef, now!');
+      sayNow('', 'Williwaw! It’s coming down off the ice. Less sail, now!');
       if (typeof thunder === 'function') thunder(0.4, 0);
     }
     if (END.wcd) {

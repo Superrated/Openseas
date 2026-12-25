@@ -16,6 +16,9 @@ const SET = Object.assign(
     flash: true,
     text: 1,
     hints: true,
+    voice: 1, // (the small sounds people make when they talk)
+    lefty: false, // (steer with the right thumb, buttons on the left)
+    still: false, // (less movement: no shaking, no rolling, soft lightning)
     praise: false, // (the little sailing words: Gust! In the groove... off by default, a quieter screen)
     hunger: false // (food and hunger: off by default; fish are for selling)
   },
@@ -73,7 +76,8 @@ function setApply() {
   if (AU.C && AU.C.__master) AU.C.__master.gain.value = SET.master;
   D.look.music = SET.music;
   TUNE.heartVol = SET.heart ? 1 : 0;
-  TUNE.negFlash = SET.flash ? 0.55 : 0;
+  TUNE.negFlash = SET.flash && !SET.still ? 0.55 : 0;
+  document.body.classList.toggle('lefty', !!SET.lefty);
   if (typeof DYN !== 'undefined') {
     DYN.max = Math.min(devicePixelRatio || 1, { low: 1, medium: 1.5, high: 2 }[SET.quality] || 1.5);
     if (DYN.pr > DYN.max) {
@@ -245,6 +249,9 @@ function menuSettings() {
       '<div class="r"><span>Music</span><input type="range" min="0" max="1" step="0.05" value="' +
       SET.music +
       '" data-r="music"></div>' +
+      '<div class="r"><span>Voices</span><input type="range" min="0" max="1.5" step="0.05" value="' +
+      (SET.voice === undefined ? 1 : SET.voice) +
+      '" data-r="voice"></div>' +
       '<div class="r"><span>Picture quality</span>' +
       seg('quality', [
         ['low', 'Low'],
@@ -259,10 +266,16 @@ function menuSettings() {
         [1.25, 'Large']
       ]) +
       '</div>' +
-      '<div class="r"><span>Camera shake</span>' +
-      seg('shake', [
-        [true, 'On'],
-        [false, 'Off']
+      '<div class="r"><span>Movement</span>' +
+      seg('still', [
+        [false, 'Full'],
+        [true, 'Less']
+      ]) +
+      '</div>' +
+      '<div class="r"><span>Steer with</span>' +
+      seg('lefty', [
+        [false, 'Left thumb'],
+        [true, 'Right thumb']
       ]) +
       '</div>' +
       '<div class="r"><span>Phone buzz</span>' +
@@ -277,12 +290,6 @@ function menuSettings() {
         [false, 'Off']
       ]) +
       '</div>' +
-      '<div class="r"><span>Lightning flashes</span>' +
-      seg('flash', [
-        [true, 'Full'],
-        [false, 'Soft']
-      ]) +
-      '</div>' +
       '<div class="r"><span>Hints</span>' +
       seg('hints', [
         [true, 'On'],
@@ -293,12 +300,6 @@ function menuSettings() {
       seg('praise', [
         [true, 'All'],
         [false, 'Quiet']
-      ]) +
-      '</div>' +
-      '<div class="r"><span>Food and hunger</span>' +
-      seg('hunger', [
-        [true, 'On'],
-        [false, 'Off']
       ]) +
       '</div>' +
       '<p style="text-align:center;margin-top:12px"><button data-a="back">Done</button></p></div>'
@@ -321,17 +322,23 @@ function menuSettings() {
       })
   );
 }
+// how to play: six pictures and a few words each
+const HOW = [
+  ['<path d="M8 24h24l-4 7H12z"/><path d="M20 6v16M20 8l9 13H20"/><path d="M4 14l-3 3 3 3M36 14l3 3-3 3" class="a"/>', 'Steer', 'Drag on the left side. On the right side you look around; pinch to come closer.'],
+  ['<rect x="16" y="4" width="8" height="30" rx="4"/><path d="M16 15h8v7h-8z" class="g"/><path d="M12 19h16"/>', 'Set the sail', 'Stick up lets it out, down pulls it in. Keep the marker on the gold line and she sings.'],
+  ['<path d="M20 35l-9-8 18-8-18-8 9-8" class="a"/><path d="M20 3l-3 5M20 3l4 4"/>', 'Against the wind', 'You can’t sail straight into it. Zigzag. The green marks on the compass are the fast ways.'],
+  ['<path d="M2 28q5-6 9 0t9 0 9 0 9 0"/><path d="M4 10h22a5 5 0 1 0-5-5M4 16h28a5 5 0 1 1-5 5" class="a"/>', 'Too much wind', 'Dark water is a gust. She leans? Tap Less sail.'],
+  ['<path d="M20 34c-8 0-13-5-14-11M20 34c8 0 13-5 14-11M20 34V12M13 17h14"/><circle cx="20" cy="8" r="4"/>', 'Harbours', 'Come close and tap Dock. A gold star means something is waiting.'],
+  ['<path d="M8 5h20a4 4 0 0 1 4 4v26H12a4 4 0 0 1-4-4z"/><path d="M14 13h12M14 19h12M14 25h7" class="a"/>', 'Lost?', 'Tap your coins: the logbook knows where you are bound. Tap the sea on the chart to set a mark.']
+];
 function menuControls() {
   menuShow(
-    '<div class="card"><h3>How to play</h3>' +
-      '<p><b>Sailing.</b> Steer with the left side of the screen, or A and D, or the left stick. Set the sail: up eases it, down pulls it in (W and S, or the stick). Put the marker on the gold line and hold it there: she starts to sing, and goes a good deal faster. You cannot sail straight into the wind: zig-zag.</p>' +
-      '<p><b>Look around.</b> Drag the right side of the screen or the mouse, or the right stick. Pinch with two fingers (or turn the mouse wheel) to bring the camera closer or further away.</p>' +
-      '<p><b>Keys.</b> Space anchor · R reef · O oars · F fish · G spyglass, Enter snap · E let her run (the gold button) · T whistle · M chart · L logbook · Esc menu.</p>' +
-      '<p><b>Gamepad.</b> A dock · B anchor · X fish · Y spyglass, RT snap · LB chart · RB logbook · Start menu.</p>' +
-      '<p><b>At sea.</b> Clean tacks, caught gusts, a sweet trim and surfing a wave all make her faster, and a long good run turns the gold button on. Streaks on the water are currents; glassy water is a calm; pale water and foam is a reef. Fog banks: trust the compass. When a fish bites, hold the rod button to reel and keep the marker in the green.</p>' +
-      '<p><b>Harbours.</b> Close to an island, tap <b>Dock</b>: the harbourmaster, the market, the jobs board (cargo runs, bounties), the mapmaker and your room are all on the harbour card. A gold star on Dock means something is waiting.</p>' +
-      '<p><b>Out at sea.</b> Every event starts with a card that says what to do, and ends with what you won or lost. Many give you a choice (pay the pirates, feed the kraken, dive the wreck). Lighthouses: bring the keeper lamp oil and the reefs round him show at night. The floating market moves every day: harbourmasters know where. Each sea has a stream (ride it one way, it is fast) and kelp (slow going, but pirates lose you there). Convoys, fishing fleets, navy patrols and smugglers sail their own routes: help, or not. And every sea hides one great landmark, far out in open water.</p>' +
-      '<p><b>What to do.</b> The harbourmaster’s first goal is pinned near the bottom of the screen; all of them are in the logbook. Fish and trade, take bounties at the markets, help islanders, picture the wonders of the sea, and open the seas one by one, all the way to the Maelstrom.</p>' +
+    '<div class="card how"><h3>How to play</h3>' +
+      HOW.map(q => '<div class="hw"><svg viewBox="0 0 40 38" aria-hidden="true">' + q[0] + '</svg><p><b>' + q[1] + '</b><br>' + q[2] + '</p></div>').join('') +
+      (MOBILE
+        ? ''
+        : '<p><b>Keys.</b> A D steer · W S sail · Space anchor · R less sail · O oars · F fish · G spyglass, Enter picture · E gold leap · T whistle · M chart · L logbook · Esc menu</p>' +
+          '<p><b>Gamepad.</b> A dock · B anchor · X fish · Y spyglass, RT picture · LB chart · RB logbook · Start menu</p>') +
       '<p style="text-align:center"><button data-a="back">Back</button></p></div>'
   );
 }
@@ -524,7 +531,7 @@ if (typeof toggleEd === 'function') {
   };
 }
 function menuTick(dt) {
-  if (!SET.shake) {
+  if (!SET.shake || SET.still) {
     SHAKE = 0;
     DREAD.shake = 0;
     DREAD.tiltK = 0;

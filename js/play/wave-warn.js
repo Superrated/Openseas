@@ -10,7 +10,7 @@ const WWARN = { el: null, arrow: null, lab: null, rumT: 0, vibT: 0, flash: null 
   const d = document.createElement('div');
   d.id = 'waveWarn';
   d.innerHTML =
-    '<div class="ww-edge"></div><div class="ww-arrow">&#10148;</div><div class="ww-lab"><b>GREAT WAVE</b><span></span></div>';
+    '<div class="ww-edge"></div><div class="ww-arrow">&#10148;</div><div class="ww-lab"><b>A great wave</b><span></span></div>';
   document.body.append(d);
   WWARN.el = d;
   WWARN.arrow = d.querySelector('.ww-arrow');
@@ -86,11 +86,8 @@ function waveWarnTick(dt) {
     ')';
   const st = into > 0.55 ? 'ok' : into > 0.15 ? 'near' : 'bad';
   WWARN.el.dataset.st = st;
-  WWARN.lab.textContent =
-    (st === 'ok' ? 'bow-on ✔ hold her steady' : st === 'near' ? 'nearly — turn more' : 'TURN INTO IT') +
-    ' · ' +
-    Math.max(0, Math.round(W.d)) +
-    ' m';
+  const t = (st === 'ok' ? 'Good. Hold her like this.' : st === 'near' ? 'Nearly. Turn a little more.' : 'Turn your bow into it!') + ' ' + Math.max(0, Math.round(W.d)) + ' m';
+  if (WWARN.lab.textContent !== t) WWARN.lab.textContent = t;
   WWARN.edge.style.opacity = (0.35 + 0.55 * k) * (0.75 + 0.25 * Math.sin(time * (3 + 6 * k)));
   // the rumble and the shaking grow as it comes
   WWARN.rumT -= dt;

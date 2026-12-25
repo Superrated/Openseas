@@ -108,7 +108,7 @@ function sailUpdate(dt, held) {
   } else B.overT = Math.max(0, B.overT - dt);
   if (B.over > 0.2 && !B.reef && !B.told) {
     B.told = 1;
-    hint('overpowered \u00b7 tap Reef to shorten sail');
+    hint('too much wind for all that canvas \u00b7 tap Less sail');
   }
   // the upwind groove: the best angle to climb against the wind sits just outside the no-go zone.
   // Let go of the helm near it and she settles onto it by herself, and follows the wind as it shifts
@@ -244,7 +244,7 @@ function sailUpdate(dt, held) {
     if (B.ride > 2.5) {
       if (B.ride > (LOG.surf || 0)) {
         LOG.surf = +B.ride.toFixed(1);
-        say('', 'Longest surf yet: ' + LOG.surf + ' seconds on one wave.');
+        if (SET.praise === true) say('', 'Longest surf yet: ' + LOG.surf + ' seconds on one wave.');
       }
       ping(700 + 60 * Math.min(8, B.ride));
     }

@@ -18,7 +18,8 @@ function coins(n, why) {
   void coinEl.offsetWidth;
   coinEl.classList.add('pop');
   coinEl.classList.toggle('neg', n < 0);
-  if (why) say('', (n >= 0 ? '+' : '') + n + ' coins · ' + why);
+  // (during an event its result card counts the coins, and in a harbour the purse does)
+  if (why && !(EVUI.snap.enc || EVUI.snap.sev) && !(HBR.e && n < 20)) say('', (n >= 0 ? '+' : '') + n + ' coins · ' + why);
 }
 coinUI();
 const ENC = {
@@ -218,7 +219,6 @@ function encStart(k) {
         ws: WX.loc.ws
       });
       say('', again('pirates', 'A black sail astern, and she is coming about. Outrun her, and watch for the splash rings.'));
-      hint('pirates · square sails: she cannot sail as close to the wind as you · head upwind to lose her');
       E.shots = 0;
     }
   } else if (k === 'cargo') {

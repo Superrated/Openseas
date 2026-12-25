@@ -106,7 +106,7 @@ function trovePieceShow(n) {
   if (TROVE.pop) TROVE.pop.remove();
   const d = document.createElement('div');
   d.id = 'trovePop';
-  d.innerHTML = troveSVG(n, true) + '<div>A piece of an old chart · ' + n + ' of 3</div>';
+  d.innerHTML = troveSVG(n, true) + '<div>' + n + ' of 3</div>';
   document.body.append(d);
   TROVE.pop = d;
   setTimeout(() => {
@@ -124,9 +124,9 @@ function troveSVG(n, big) {
   ];
   return (
     '<svg viewBox="0 0 104 100" width="' +
-    (big ? 120 : 84) +
+    84 +
     '" height="' +
-    (big ? 116 : 81) +
+    81 +
     '">' +
     P.map(
       (d, i) =>

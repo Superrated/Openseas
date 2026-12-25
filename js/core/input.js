@@ -30,6 +30,8 @@ function zoomSet(z, done) {
     } catch (e) {}
   }
 }
+// the half of the screen that steers (Settings · Steer with)
+const steerSide = x => (typeof SET !== 'undefined' && SET.lefty ? x > innerWidth * 0.5 : x < innerWidth * 0.5);
 function pinchStart(e) {
   const P = PINCH.p;
   if (e.isPrimary) P.clear(), (PINCH.on = false); // (the first finger: nothing can be left over)
@@ -37,7 +39,7 @@ function pinchStart(e) {
   if (P.size !== 2 || e.pointerType === 'mouse') return PINCH.on;
   const [a, b] = [...P.values()],
     together = b.t - a.t < 320 && Math.hypot(a.x - a.x0, a.y - a.y0) < 26,
-    looking = a.x0 > innerWidth * 0.5 && b.x0 > innerWidth * 0.5;
+    looking = !steerSide(a.x0) && !steerSide(b.x0);
   if (!together && !looking) return false;
   PINCH.on = true;
   PINCH.d0 = Math.max(30, Math.hypot(a.x - b.x, a.y - b.y));
@@ -76,7 +78,7 @@ canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
   } catch (_) {}
   if (pinchStart(e)) return;
-  if (e.pointerType !== 'mouse' && e.clientX < innerWidth * 0.5 && joy.id === null) {
+  if (e.pointerType !== 'mouse' && steerSide(e.clientX) && joy.id === null) {
     joy.id = e.pointerId;
     joy.x0 = e.clientX;
     joy.y0 = e.clientY;

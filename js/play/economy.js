@@ -45,7 +45,7 @@ function mktNote(e, g, what) {
     say(
       '',
       lineFrom('market.prices') ||
-        'Sell a lot of one thing and its price drops (▼). Buy a lot and it rises (▲). Markets forget slowly, so spread your trade.'
+        'Sell a lot of one thing and its price drops. Buy a lot and it rises. Markets forget slowly, so spread your trade.'
     );
   }
 }

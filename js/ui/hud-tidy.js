@@ -115,6 +115,10 @@ function hudSlot(busy) {
   if (cl.contains('barOn') !== barOn) cl.toggle('barOn', barOn);
   let who = E ? 'evCard' : +lineEl.style.opacity > 0.3 ? 'line' : +($('hint').style.opacity || 0) > 0.3 && $('hint').textContent ? 'hint' : null;
   if (!who && placeEl.style.opacity !== '0' && placeEl.style.opacity !== '' && placeEl.textContent) who = 'place';
+  const ask = !!(SEA3.choice && SEA3.choice.isConnected),
+    wave = WWARN.el.classList.contains('on');
+  if (ask) who = 'seaChoice';
+  else if (wave) who = 'wave';
   if (lesson && !who) who = 'lesson';
   // (a lesson shows only when it has the slip: a new one that turns up while somebody talks is never there for even a moment)
   if (cl.contains('slotTalk') !== (who !== 'lesson')) cl.toggle('slotTalk', who !== 'lesson');
@@ -126,11 +130,11 @@ function hudSlot(busy) {
   stS($('hint'), 'visibility', who === 'hint' || !who ? '' : 'hidden');
   // (what makes way is gone at once: two slips fading through each other is still two texts)
   stS(lineEl, 'visibility', who && who !== 'line' && who !== 'lesson' ? 'hidden' : '');
-  stS(EVUI.el, 'visibility', who && !E && !big && who !== 'lesson' ? 'hidden' : '');
+  stS(EVUI.el, 'visibility', ask || wave || (who && !E && !big && who !== 'lesson') ? 'hidden' : '');
   stS(placeEl, 'visibility', who && who !== 'place' ? 'hidden' : '');
   SLOT.on = who;
   // how far down the slip reaches (for the arrows): measured only when there are other words on it
-  const el = who && (who === 'lesson' ? ($('obCard') && $('obCard').classList.contains('on') ? $('obCard') : $('crsTip')) : $(who));
+  const el = who && (who === 'lesson' ? ($('obCard') && $('obCard').classList.contains('on') ? $('obCard') : $('crsTip')) : who === 'wave' ? WWARN.el.querySelector('.ww-lab') : $(who));
   if (el) {
     const key = who + el.textContent.length + barOn;
     if (key !== SLOT.key) {
@@ -318,64 +322,6 @@ function announce(title, sub) {
   P.classList.remove('new');
   void P.offsetWidth;
   P.classList.add('new');
-}
-{
-  const _es = encStart;
-  encStart = function (k) {
-    const r = _es.apply(this, arguments);
-    try {
-      const E = ENC.cur;
-      if (E && (E.k === 'bottle' || E.k === 'cargo')) {
-        const x = E.x !== undefined ? E.x : ENC.tgt && ENC.tgt.x,
-          z = E.z !== undefined ? E.z : ENC.tgt && ENC.tgt.z;
-        if (x !== undefined)
-          setTimeout(
-            () =>
-              hint(
-                (E.k === 'bottle' ? 'a jug bobbing ' : 'cargo adrift ') +
-                  'to the ' +
-                  dirWord(x, z) +
-                  ' · follow the gold arrow'
-              ),
-            600
-          );
-      }
-    } catch (e) {}
-    return r;
-  };
-}
-{
-  const _t = SEA_TICKS;
-  let last = null;
-  _t.push(() => {
-    const S = typeof SEV !== 'undefined' ? SEV.cur : null;
-    if (S && S !== last) {
-      last = S;
-      const nm = {
-        wreck: ['A wreck', 'a wreck to the '],
-        trader: ['A rival trader', 'her sails to the '],
-        dolphins: ['Dolphins', 'dolphins at the bow · follow them '],
-        buoy: ['A bell buoy', 'a buoy rings to the ']
-      }[S.k];
-      if (nm) announce(nm[0], nm[1] + (S.k === 'dolphins' ? '' : dirWord(S.x, S.z)));
-    }
-    if (!S) last = null;
-  });
-}
-if (typeof cogStart === 'function') {
-  const _cs = cogStart;
-  cogStart = function () {
-    const was = COG.on;
-    const r = _cs.apply(this, arguments);
-    try {
-      if (!was && COG.on)
-        announce(
-          'A trading cog' + (COG.name ? ' · ' + COG.name : ''),
-          'a big trader under sail to the ' + dirWord(COG.x, COG.z)
-        );
-    } catch (e) {}
-    return r;
-  };
 }
 // ---------- your chart mark, when it sits on an island ----------
 {

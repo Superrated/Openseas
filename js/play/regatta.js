@@ -369,7 +369,7 @@ function regTick(dt) {
       if (REG.i === 1)
         say(
           '',
-          'Round the mark! Now upwind to the second. The wind is swinging: when it heads you, tack, and you gain on her.'
+          'Round the mark! Now upwind to the second. The wind is swinging: when it swings against you, turn, and you gain on her.'
         );
       if (REG.i === 2) say('', 'Round! Now a reach home. Watch the sky: weather is coming.');
     }
@@ -477,7 +477,7 @@ function regFinish(mine, hers) {
     const tip = [
       'On the run, keep the sail eased right out and the bar in the green: every boat length counts.',
       'Upwind, tack when the wind swings onto your bow. The other tack is better then: that is where she beat you.',
-      'When the squall comes, reef before it hits: she always reefs late, so that is your chance.'
+      'When the squall comes, take in sail before it hits: she is always late, so that is your chance.'
     ][Math.max(0, worst)];
     say('Admiral Vane', '“' + regFmt(hers) + '. Well sailed, but not well enough. It never is.”');
     const tired = LOG.hull < 60;

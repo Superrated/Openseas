@@ -36,11 +36,11 @@ function shiftCheck(dt) {
   const d = ar - WSH.rel0;
   if (d < -0.07) {
     LOG.feel.heads++;
-    if (LOG.feel.heads <= 3) hint('headed · the wind swung onto your bow · try the other tack');
+    if (LOG.feel.heads <= 3) hint('the wind swung against you · zigzag the other way');
     else seaPill('&#8634; <b>Headed</b> · the other tack is better now');
   } else if (d > 0.07 && !FEEL.told.lift) {
     FEEL.told.lift = 1;
-    hint('lifted · the wind swung your way · you can point higher');
+    hint('the wind swung your way · steer closer to where you want to go');
   }
 }
 // ---------- 1: the sound of the sail ----------

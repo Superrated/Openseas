@@ -82,7 +82,7 @@ SEA_TICKS.push(dt => {
       FR.gT = 24 + Math.random() * 30;
       if (!LOG.frostRun.toldGust) {
         LOG.frostRun.toldGust = 1;
-        hint('a williwaw · a sudden gust off the ice · reef or ease the sail now');
+        hint('a williwaw · a sudden gust off the ice · less sail, now');
       }
     }
   }
@@ -90,7 +90,7 @@ SEA_TICKS.push(dt => {
     FR.warn -= dt;
     if (!(typeof SEV !== 'undefined' && SEV.cur))
       seaPill(
-        '&#10052; <b>Williwaw!</b> · a gust off the ice in ' + Math.ceil(FR.warn) + ' · reef or ease the sail'
+        '&#10052; <b>Williwaw!</b> · a gust off the ice in ' + Math.ceil(FR.warn) + ' · less sail'
       );
     SHAKE = Math.max(SHAKE, 0.05);
     if (FR.warn <= 0) {

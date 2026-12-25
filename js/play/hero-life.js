@@ -9,7 +9,7 @@ function heroSay(key, chance) {
   if (HB.sayT > 0 || Math.random() > (chance || 0.35)) return;
   const t = lineFrom('me.' + key);
   if (t) {
-    say('', '“' + t + '”');
+    murmur('“' + t + '”');
     HB.sayT = 50 + Math.random() * 40;
   }
 }

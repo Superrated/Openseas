@@ -112,7 +112,7 @@ function openTrade(e) {
   box.append(t1);
   for (const [g, p] of L.sells)
     row(
-      g + (mktBuyK(e, g) > 1.1 ? ' ▲' : ''),
+      g + priceTag(p / (BASEP[g] || 8)),
       p,
       'Buy',
       () => {
@@ -139,13 +139,28 @@ function openTrade(e) {
     p.textContent = 'Your hold is empty.';
     box.append(p);
   }
+  // the whole catch in one go
+  const fish = goods.filter(isFish),
+    nf = fish.reduce((a, g) => a + LOG.hold[g], 0);
+  if (nf > 1) {
+    let sum = 0;
+    for (const g of fish) sum += sellPrice(e, g) * LOG.hold[g];
+    row('<b>All your fish</b> ×' + nf, 'about ' + sum, 'Sell all', () => {
+      for (const g of fish)
+        while (LOG.hold[g]) {
+          coins(sellPrice(e, g));
+          holdAdd(g, -1);
+          mktNote(e, g, 's');
+          questCheckSale(g);
+        }
+    });
+  }
   for (const g of goods)
     row(
       g +
         ' ×' +
         LOG.hold[g] +
-        (L.buys[g] || (isFish(g) && L.buys.fish) ? ' ★' : '') +
-        (mktSellK(e, g) < 0.9 ? ' ▼' : typeof newsK === 'function' && newsK(e, g) > 1.1 ? ' ▲' : ''),
+        (L.buys[g] || (isFish(g) && L.buys.fish) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
       sellPrice(e, g),
       'Sell',
       () => {
@@ -161,5 +176,39 @@ function openTrade(e) {
     );
   econPanel(e, box, () => openTrade(e));
   if (typeof bountyPanel === 'function') bountyPanel(e, box, () => openTrade(e));
+  trdPages(e, box);
   $('pnl').style.display = 'flex';
+}
+// is it cheap here, or dear?
+const priceTag = k => (k < 0.88 ? '<em class="tag g">cheap here</em>' : k > 1.3 ? '<em class="tag b">dear here</em>' : '');
+// goods, the shipwright, ships and sails: everything after its heading goes on its own page
+const TRD = { isl: '', page: 'goods' };
+function trdPages(e, box) {
+  if (TRD.isl !== e.o.name) Object.assign(TRD, { isl: e.o.name, page: 'goods' });
+  const P = { goods: [], yard: [], ships: [] };
+  let at = null;
+  for (const c of [...box.children]) {
+    if (c.classList.contains('th')) at = /^(Ships|Sails)/.test(c.textContent) ? 'ships' : /shipwright|refit|yard|relic|fitting/i.test(c.textContent) ? 'yard' : 'goods';
+    if (at) P[at].push(c);
+  }
+  const N = [['goods', 'Goods'], ['yard', 'Shipwright'], ['ships', 'Ships & sails']].filter(q => P[q[0]].length);
+  if (!P[TRD.page].length) TRD.page = 'goods';
+  if (N.length < 2) return;
+  const t = document.createElement('div');
+  t.className = 'tabs';
+  const show = () => {
+    for (const k in P) for (const c of P[k]) c.style.display = k === TRD.page ? '' : 'none';
+    [...t.children].forEach((b, i) => (b.className = N[i][0] === TRD.page ? 'on' : ''));
+  };
+  for (const [k, n] of N) {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.onclick = () => {
+      TRD.page = k;
+      show();
+    };
+    t.append(b);
+  }
+  P.goods[0].before(t);
+  show();
 }

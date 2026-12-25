@@ -110,7 +110,7 @@ function squallTick(dt) {
         SQ.warned = true;
         if (!SQ.told) {
           SQ.told = true;
-          hint('a squall · the dark band of water is wind and rain · reef before it reaches you');
+          hint('a squall · the dark band of water is wind and rain · tap Less sail before it reaches you');
         }
       }
     }

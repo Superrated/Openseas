@@ -153,7 +153,8 @@ SEA_TICKS.push(dt => {
       bump();
       if (hasFit('frost') && D.ice) B.speed = Math.max(B.speed, v * 0.75);
       hullWear(D.ice ? (hasFit('frost') ? 1 : 5) : 3, 'debris');
-      say(
+      // (said twice; after that the thump tells you)
+      if ((LOG.told[D.ice ? 'ice' : 'log'] | 0) < 2) say(
         '',
         D.ice ? again('ice', 'Ice grinds along the hull.') : again('log', 'A heavy thump under the bow: a drifting log in the dark.')
       );

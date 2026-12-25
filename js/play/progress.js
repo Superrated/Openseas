@@ -217,6 +217,28 @@ function collSets() {
     }))
   ];
 }
+// where and when a fish bites, in a few words
+function fishHint(id) {
+  const f = FISH.list.find(q => q.id === id);
+  if (!f) return '';
+  const seas = f.seas === '*' ? 'anywhere' : f.seas.map(s => SEA_NAME[s].replace(/^The /, '')).join(', ');
+  return seas + (f.when === 'any' ? '' : f.when === 'storm' ? ' · in a storm' : ' · by ' + f.when) + (f.w < 1 ? ' · very rare' : '');
+}
+// its shape: every kind a little different, drawn from its name
+function fishShape(id) {
+  const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7),
+    r = k => ((h >>> k) % 100) / 100,
+    ray = /ray|sole/.test(id),
+    eel = /eel/.test(id),
+    b = eel ? 3 : ray ? 10 : 5.5 + 4 * r(3),
+    L = eel ? 27 : 21 + 5 * r(7),
+    x0 = 24 - L / 2 - 2,
+    x1 = x0 + L,
+    fin = 3 + 4 * r(11);
+  return (
+    '<svg viewBox="0 0 48 24" aria-hidden="true"><path d="M' + x0 + ' 12Q' + (x0 + L * 0.35) + ' ' + (12 - b * 1.3).toFixed(1) + ' ' + x1 + ' 12L' + (x1 + 7) + ' ' + (12 - fin).toFixed(1) + 'L' + (x1 + 5) + ' 12L' + (x1 + 7) + ' ' + (12 + fin).toFixed(1) + 'L' + x1 + ' 12Q' + (x0 + L * 0.35) + ' ' + (12 + b * 1.3).toFixed(1) + ' ' + x0 + ' 12Z"/><circle cx="' + (x0 + 4.5) + '" cy="11" r="1"/></svg>'
+  );
+}
 // ---------- noticing the wonders as they happen ----------
 let _progT = 0,
   _rankShown = null;
@@ -226,8 +248,7 @@ function progMet(id) {
   saveLogSoon();
   const w = WONDERS.find(q => q[0] === id);
   if (w) {
-    hint('logbook · ' + w[1]);
-    ping(990);
+    ping(990); // (the collection has it: no words)
   }
 }
 function progNotice() {
@@ -275,7 +296,6 @@ function progTick(dt) {
       setTimeout(() => ping(1047), 160);
       saveLog();
       const nx = goalsActive()[2];
-      if (nx && nx[0] !== g[0]) setTimeout(() => hint('new goal · ' + nx[1]), 3800);
       if (g[0] === 'heart') setTimeout(progEnding, 4500);
       break;
     }
@@ -331,7 +351,7 @@ function logSections(tab, box) {
       }
 }
 function openLogbook(tab) {
-  tab = tab || 'goals';
+  tab = tab || 'story';
   for (const f of LOGBOOK_OPEN)
     try {
       f(tab);
@@ -355,11 +375,12 @@ function openLogbook(tab) {
   const tabs = document.createElement('div');
   tabs.className = 'tabs';
   for (const [k, n] of [
+    ...LOGBOOK_TABS.filter(t => t.id === 'story').map(t => [t.id, t.name]), // (the story is what it is about)
     ['goals', 'Goals'],
-    ['coll', 'Collection'],
-    ['album', 'Album'],
     ['finds', 'Finds'],
-    ...LOGBOOK_TABS.map(t => [t.id, t.name])
+    ['album', 'Album'],
+    ['coll', 'Collection'],
+    ...LOGBOOK_TABS.filter(t => t.id !== 'story').map(t => [t.id, t.name])
   ]) {
     const b = document.createElement('button');
     b.textContent = n;
@@ -438,10 +459,12 @@ function openLogbook(tab) {
       box.append(bar);
       const c = document.createElement('div');
       c.className = 'chips';
-      c.innerHTML =
-        s.items
-          .map(q => (q[2] ? '<span class="chip">' + q[1] + '</span>' : '<span class="chip no"></span>'))
-          .join('') + (LOG.sets[s.id] ? '' : '<span class="rw">' + s.reward + ' coins when full</span>');
+      const left = s.items.filter(q => !q[2]).length;
+      if (s.id === 'fish') {
+        c.className = 'fishes';
+        c.innerHTML = s.items.map(q => '<div class="' + (q[2] ? 'got1' : 'no1') + '">' + fishShape(q[0]) + '<b>' + (q[2] ? q[1] : '?') + '</b><small>' + fishHint(q[0]) + '</small></div>').join('');
+      } else c.innerHTML = s.items.filter(q => q[2]).map(q => '<span class="chip">' + q[1] + '</span>').join('') + (left ? '<span class="rw">' + left + ' more out there</span>' : '');
+      if (!LOG.sets[s.id]) c.insertAdjacentHTML('beforeend', '<span class="rw">' + s.reward + ' coins when full</span>');
       box.append(c);
     }
   } else if (tab === 'album') {
@@ -449,8 +472,9 @@ function openLogbook(tab) {
       ks = Object.keys(P);
     if (!ks.length)
       p(
-        '<span class="sub">No pictures yet. Tap the spyglass (bottom left) when something is in view.</span>'
+        '<span class="sub">No pictures yet. Tap the spyglass when something is in view.</span>'
       );
+    p('<span class="sub">A new picture of something at sea is worth 25 coins, an island 8. Look for whales, lighthouses, other ships, the wonders, and strange lights.</span>');
     const grid = document.createElement('div');
     grid.className = 'album';
     for (const k of ks) {

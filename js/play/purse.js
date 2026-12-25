@@ -83,27 +83,7 @@ function purseSection() {
         : '<p class="sub">Nothing yet. It comes back, a sea at a time.</p>')
   );
   // the purse
-  const tot = LEDGER_CATS.reduce((s, [k]) => s + (LOG.ledger[k] || 0), 0);
   let h = '<div class="th">Your purse<span class="cn">' + LOG.coins + ' coins</span></div>';
-  if (tot) {
-    h +=
-      '<div class="ledger">' +
-      LEDGER_CATS.filter(([k]) => LOG.ledger[k])
-        .map(
-          ([k, n]) =>
-            '<div class="lr"><span>' +
-            n +
-            '</span><i style="width:' +
-            Math.max(4, Math.round((100 * LOG.ledger[k]) / tot)) +
-            '%"></i><b>' +
-            LOG.ledger[k] +
-            '</b></div>'
-        )
-        .join('') +
-      '</div>';
-  } else
-    h +=
-      '<p class="sub">Nothing earned yet. Fish and sell at a market, or take a job from a harbour’s jobs board.</p>';
   const sv = savingFor();
   if (sv) {
     const k = Math.min(1, LOG.coins / sv[1]);

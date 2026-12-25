@@ -30,7 +30,7 @@ const OB_STEPS = [
     id: 'log',
     unlock: ['#bLog', '#rankB', '#qhud'],
     text: () =>
-      '<b>New: the logbook.</b> Your goals, your rank, and the Story tab, where everything you learn is kept. Tap <b>Log</b>.',
+      '<b>New: the logbook.</b> Your story, your goals and what you found. Tap your <b>coins</b>.',
     done: () => OB.logOpened
   },
   {
@@ -168,7 +168,7 @@ function obTick(dt) {
     OB.reefTold = true;
     obApply();
     obPulse(['#bReef']);
-    hint('strong wind · tap Reef to shorten the sail');
+    hint('strong wind · tap Less sail');
   }
 }
 // the logbook step needs to know it was opened

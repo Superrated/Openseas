@@ -94,7 +94,7 @@ const RULE_DO = {
     C.mood = clamp(C.mood + dt * (heel > 0.34 ? -6 * (heel - 0.3) * 4 : heel < 0.2 ? 0.5 : 0), 0, 100);
     RUL.sayCd -= dt;
     if (RUL.sayCd < 0 && !dirBusy()) {
-      RUL.sayCd = 45 + Math.random() * 25;
+      RUL.sayCd = 100 + Math.random() * 60;
       const t = lineFrom(C.mood > 70 ? 'passenger.good' : C.mood > 35 ? 'passenger.queasy' : 'passenger.bad');
       if (t) say('Your passenger', t);
     }

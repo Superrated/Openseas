@@ -246,3 +246,8 @@ for (const f of ['hudStack', 'evPinTick', 'hudSimpleTick']) { let n = 0; const o
 try { window.eval('sailsMove=()=>{}'); } catch (e) {}
 // why the event deck waits, in seconds of sailing (V.why)
 if (typeof deckHeld === 'function') SEA_TICKS.push(dt => { V.why = V.why || {}; const w = (seaAt(B.x, B.z) + ' ' + (deckHeld() || 'free').replace('busy', () => 'busy ' + (GD.on ? 'boss' : END.ph ? 'end' : CUT.on ? 'cut' : REG.on ? 'race' : EMB.armed ? 'ember' : ENC.cur ? ENC.cur.k : SEV.cur ? SEV.cur.k : SIGHT.cur ? 'sight' : COG.on ? 'cog' : HBR.e ? 'harbour' : 'wave'))); V.why[w] = (V.why[w] || 0) + dt; });
+// how many texts really came on screen (V.shown)
+{ const T = { line: '', hint: '', card: '' }; V.shown = { line: 0, hint: 0, card: 0, harbour: 0 };
+  SEA_TICKS.push(() => { const a = [['line', lineEl, +lineEl.style.opacity > .3], ['hint', $('hint'), +($('hint').style.opacity || 0) > .3], ['card', EVUI.el, EVUI.t > 0]];
+    for (const [k, e, on] of a) { const t = on ? e.textContent : ''; if (t && t !== T[k]) V.shown[k]++; if (t || k === 'hint') T[k] = t; } });
+  const _s = window.hbtShow || (typeof hbtShow === 'function' && hbtShow); if (_s) hbtShow = function () { if (!HBR.e || !HBR.e.place) V.shown.harbour++; /* (the robot opens a harbour card on a lighthouse, which a player can't) */ return _s.apply(this, arguments); }; }

@@ -12,7 +12,7 @@ const SIGHT = { cd: 35, cur: null, kinds: ['shoal', 'fisher', 'shoal', 'fisher']
   const b = document.createElement('button');
   b.className = 'rb';
   b.id = 'bChat';
-  b.textContent = 'Chat';
+  b.textContent = 'Hail'; // (one word for calling across the water, to a cog or a rowing boat)
   document.body.append(b);
   b.onclick = () => fisherChat();
 }

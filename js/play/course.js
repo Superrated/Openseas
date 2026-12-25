@@ -151,7 +151,7 @@ const CRS_TXT = [
   () =>
     '<b>Buoy 3 of ' + crsN() + ':</b> wind behind, so ease the sail out. Dark patches are <b>gusts</b>: sail into one.',
   () =>
-    '<b>Last buoy' + (CRS.atHome ? ', on the way home' : '') + ':</b> a <b>squall</b>! Rain and hard wind. Tap <b>Reef</b> to make the sail smaller, or ease out when she leans hard.'
+    '<b>Last buoy' + (CRS.atHome ? ', on the way home' : '') + ':</b> a <b>squall</b>! Rain and hard wind. Tap <b>Less sail</b>, or push the stick up when she leans hard.'
 ];
 function courseText() {
   const el = $('obCard');
@@ -301,8 +301,8 @@ SEA_TICKS.push(dt => {
     }
   }
   if (CRS.i === 3) {
-    if (B.reef) once('reefed', () => crsHint('reefed · she stands up straighter'));
-    else if ((B.over || 0) > 0.35) once('lean', () => crsHint('she’s leaning hard · tap Reef, or ease the sail out'));
+    if (B.reef) once('reefed', () => crsHint('less sail · she stands up straighter'));
+    else if ((B.over || 0) > 0.35) once('lean', () => crsHint('she’s leaning hard · tap Less sail'));
   }
   // at the buoy
   // (the squall leg: rain hides things, so after two and a half minutes the buoy counts as found)

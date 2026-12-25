@@ -14,8 +14,9 @@
 // =====================================================================
 const LIL = { cd: 22, cur: null, last: '', kind: {}, pilot: null, rider: null, riderCd: 75, kites: null, cat: null };
 const lilSay = k => {
+  if (!murmurOk()) return; // (kept for another time)
   const t = onceLine('lil.' + k, LINES.sec['little.' + k] || []);
-  if (t) say('', t);
+  if (t) murmur(t);
 };
 // (no sound yet: no cry)
 const lilCry = v => {

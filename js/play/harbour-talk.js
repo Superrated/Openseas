@@ -161,6 +161,14 @@ function hbtCards(e, box) {
   }
   for (const b of box.querySelectorAll('.hmOn')) b.remove();
   HBT.L.push(...said);
+  // short things that follow each other from the same mouth (or from nobody) share a page: fewer taps
+  for (let i = HBT.L.length - 1; i > HBT.i; i--) {
+    const a = HBT.L[i - 1], b = HBT.L[i];
+    if (!a.story && !b.story && !a.top && !b.top && (a.who || '') === (b.who || '') && !a.face === !b.face && a.html.length + b.html.length < 250) {
+      a.html += '<br><br>' + b.html;
+      HBT.L.splice(i, 1);
+    }
+  }
   if (HBT.i >= HBT.L.length) {
     HBT.on = false;
     for (const c of box.children) c.style.display = '';
@@ -275,7 +283,9 @@ function hbtBlip(v, ch) {
     m.Q.value = 3;
     m.frequency.value = v ? [1500, 1250, 1900, 850, 700, 1600][n] || 1000 : 4000;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(v ? 0.05 : 0.012, t + 0.008);
+    const vol = SET.voice === undefined ? 1 : +SET.voice;
+    if (vol < 0.02) return;
+    g.gain.linearRampToValueAtTime((v ? 0.05 : 0.012) * vol, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0005, t + (v ? 0.062 : 0.025));
     o.connect(m);
     m.connect(g);

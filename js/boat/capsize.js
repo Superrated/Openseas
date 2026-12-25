@@ -78,7 +78,7 @@ function capUpdate(dt) {
     sh.style.opacity = 0;
     if (CAP.float && CAP.float.length) lootOwn(CAP.float.slice(0, 5));
     CAP.float = [];
-    hint('righted · reef early when the wind gets up');
+    hint('up again · tap Less sail early when the wind gets up');
   }
   return true;
 }
