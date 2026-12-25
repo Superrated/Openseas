@@ -175,12 +175,8 @@ function wispStart() {
     if (!WISP.m) {
       WISP.m = WISP.list.map(() => {
         const g = new THREE.Group();
-        g.add(
-          new THREE.Mesh(
-            new THREE.SphereGeometry(0.45, 10, 8),
-            new THREE.MeshBasicMaterial({ color: 0xc8ffe8, fog: false })
-          )
-        );
+        // (kin of the stolen flames: play/flame-chase.js)
+        g.add(new THREE.Mesh(flameModel().children[0].geometry, flameModel().children[0].material));
         const s = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: SOFT_TEX,
@@ -219,6 +215,7 @@ function wispMove(dt) {
         seaY(w.x, w.z) + 1.6 + 0.5 * Math.sin(time * 1.9 + w.ph),
         w.z + Math.cos(time * 0.6 + w.ph) * 1.2
       );
+      g.children[0].scale.set(0.85, 0.85 + 0.12 * Math.sin(time * 9 + k), 0.85);
       g.children[1].material.opacity = k === WISP.i ? 0.55 + 0.3 * Math.sin(time * 5) : 0.18;
     });
   if (!WISP.on) return;

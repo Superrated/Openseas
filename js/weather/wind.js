@@ -131,12 +131,12 @@ function applyMood(dt) {
 // every sea has its own water and air: the colours of the mood are pulled toward the sea's own, keeping their brightness (so night stays night)
 const SEA_TINT = {
   witch: {
-    sea1: '#1f4a3a',
-    sea2: '#2f6a4c',
-    sea3: '#5c9a6a',
-    fog: '#a8b89a',
-    skyHor: '#b4c4a4',
-    tint: '#c8d8a0'
+    sea1: '#1c4640',
+    sea2: '#2c6250',
+    sea3: '#6c9a66',
+    fog: '#b8a890',
+    skyHor: '#c8b494',
+    tint: '#e0d0a8'
   },
   drown: { sea1: '#13464e', sea2: '#1d6a70', sea3: '#4aa4a0', fog: '#9cc0bc', skyHor: '#a8ccc8' },
   murk: {

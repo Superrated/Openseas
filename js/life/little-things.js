@@ -768,7 +768,9 @@ SEA_TICKS.push(dt => {
   }
   if (firstSail() || B.anchor || B.speed < 1.5 || DOCK.on || HBR.e || (WX.stS || 0) > 0.3 || dirBusy() || (typeof GD !== 'undefined' && GD.on) || (typeof END !== 'undefined' && END.ph)) return;
   if ((LIL.cd -= dt) > 0) return;
-  const L = Object.keys(LILV).filter(k => k !== LIL.last && LILV[k].can());
+  let L = Object.keys(LILV).filter(k => k !== LIL.last && LILV[k].can());
+  const own = L.filter(k => LILV[k].own); // (a sea's own small lives come first)
+  if (own.length && Math.random() < 0.7) L = own;
   LIL.cd = L.length && lilStart(L[Math.floor(Math.random() * L.length)]) ? 1 : 6;
 });
 // the first lesson has the sea to itself: whales, dolphins, flying fish, flotsam and butterflies come after it

@@ -1,7 +1,7 @@
 // =====================================================================
 //  EVERY SEA ASKS SOMETHING ELSE. In the Kingdoms the mapmaker wants you to see two islands. After that each
 //  sea has its own task before its guardian will have you, and its own way of sailing:
-//   Witch Waters     the lanterns are cold: their flames have run off. Chase each one down and it goes home
+//   Witch Waters     the lanterns are cold: their flames have run off. Follow each one by its rings, and it goes home (play/flame-chase.js)
 //   Drowned Spires   the old bell is in pieces under the water: they only show at low tide
 //   The Murk         three lost fog bells: no mark, no distance. Steer by ear
 //   Ember Sea        two beacons are out: fetch fire from a burning pool and carry it over before it dies
@@ -163,6 +163,9 @@ function taskBuild(s) {
 function taskDrop() {
   TSK.g.clear();
   TSK.m = [];
+  if (FLM.home) flameHome(true);
+  for (const r of FLM.rings) r.on = r.m.visible = false;
+  FLM.k = 0;
   TSK.sea = null;
   TSK.fl = null;
   TSK.fire = 0;
@@ -210,16 +213,15 @@ function taskDone(s) {
 }
 // ---------- each sea's own rules ----------
 const TASK_DO = {
-  // the flame runs: you have to out-sail it
+  // the flame runs, and leaves rings to follow it by (play/flame-chase.js)
   witch(S, dt, i, p, m, d) {
-    const lit = !!S.d[i];
+    const lit = !!S.d[i] && !(FLM.home && FLM.home.i === i);
     m.userData.glow.material.opacity = lit ? 0.7 + 0.15 * Math.sin(time * 7 + i) : 0;
-    if (lit || TSK.fl) return;
+    if (S.d[i] || TSK.fl) return;
     if (d < 46) {
-      TSK.fl = { i, x: p.x, z: p.z, h: Math.atan2(-(p.x - B.x), -(p.z - B.z)), v: 5, t: 0, m: gdGlow(0x7fffc0, 7) };
-      TSK.g.add(TSK.fl.m);
+      flameStart(i, p);
       hum(81, 0, 0.09, 0.6);
-      say('', S.ran ? 'There it goes. After it!' : 'A green flame sits on the cold lantern like a bird. It sees you, and runs. After it!');
+      say('', S.ran ? 'There it goes. After it!' : 'A green flame sits on the cold lantern like a bird. It sees you, and is off. Follow it: its rings will carry you.');
       S.ran = 1;
     }
   },
@@ -313,44 +315,7 @@ const TASK_DO = {
   }
 };
 const s0 = () => TSK.sea;
-// the runaway flame: it darts, it rests, it never goes far from home, and never dead upwind
-function flameTick(dt) {
-  const F = TSK.fl;
-  if (!F) return;
-  const p = taskPlaces('witch')[F.i],
-    d = Math.hypot(F.x - B.x, F.z - B.z),
-    home = Math.hypot(F.x - p.x, F.z - p.z);
-  F.t += dt;
-  const rest = F.t % 9 > 6.2;
-  let want = Math.atan2(-(F.x - B.x), -(F.z - B.z)) + 0.7 * Math.sin(F.t * 0.8);
-  if (home > 300) want = Math.atan2(-(p.x - F.x), -(p.z - F.z)) + 0.9;
-  const up = wrapA(want - WIND.wf);
-  if (Math.abs(up) < 0.95) want = WIND.wf + (up < 0 ? -0.95 : 0.95);
-  for (const o of [0, 0.6, -0.6, 1.2, -1.2, 2, -2])
-    if (groundH(F.x - Math.sin(want + o) * 25, F.z - Math.cos(want + o) * 25) < -3) {
-      want += o;
-      break;
-    }
-  F.h += clamp(wrapA(want - F.h), -2 * dt, 2 * dt);
-  const v = rest ? 1.6 : d > 70 ? 3.5 : clamp((B.speed || 0) * 0.8 + 0.6, 3, 8.5) * clamp(1.25 - F.t / 90, 0.4, 1); // (it tires the longer you chase)
-  F.v += (v - F.v) * Math.min(1, dt * 1.5);
-  F.x -= Math.sin(F.h) * F.v * dt;
-  F.z -= Math.cos(F.h) * F.v * dt;
-  F.m.position.set(F.x, seaY(F.x, F.z) + 1.3 + 0.5 * Math.abs(Math.sin(F.t * 3)), F.z);
-  F.m.scale.setScalar(6 + Math.sin(F.t * 11));
-  seaPill('&#10022; <b>The flame</b> · ' + Math.round(d) + ' m ' + dirWord(F.x, F.z) + (rest ? ' · it’s resting' : ''));
-  if (d < 10) {
-    TSK.g.remove(F.m);
-    TSK.fl = null;
-    splash(F.x, F.z, 0.3);
-    hum(88, 0, 0.09, 0.8);
-    taskGot('witch', F.i, 'You reach out and it jumps into your hand, cool as water. Then it is gone, and behind you the lantern is burning.');
-  } else if (d > 300) {
-    TSK.g.remove(F.m);
-    TSK.fl = null;
-    hint('the flame has slipped away · it will be back at its lantern');
-  }
-}
+// (the runaway flame itself: play/flame-chase.js)
 // the Murk: the nearest lost bell sounds now and then. Loud is close; left and right are left and right
 function murkHorn(dt, near) {
   _hornT = 6; // (the sea's own foghorn keeps quiet: one voice to follow)

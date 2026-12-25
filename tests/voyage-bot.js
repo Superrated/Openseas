@@ -161,7 +161,10 @@ function goal() {
   if (taskCur() === sea && taskLeft(sea) > 0) {
     if (TSK.sea !== sea) return here === sea ? dockT(M) : dockT(M);
     const P = taskPlaces(sea), Q = taskState(sea), n = SEA_TASKS[sea].n, near = L => nearest(L);
-    if (TSK.fl) return { x: TSK.fl.x, z: TSK.fl.z, name: 'the flame' };
+    if (TSK.fl) {
+      const r = FLM.rings.filter(r => r.on && !r.took && r.t < 13 && Math.hypot(r.x - B.x, r.z - B.z) < 55).sort((a, b) => b.t - a.t)[0] || TSK.fl;
+      return { x: r.x, z: r.z, name: 'the flame' };
+    }
     let T = sea === 'ember' ? (TSK.fire > 0 ? near(P.slice(0, n).filter((p, i) => !Q.d[i])) : near(P.slice(n))) : sea === 'frost' ? near(P.filter((p, i) => !(Q.b && Q.b[i] > 0))) : near(P.filter((p, i) => !Q.d[i]));
     if (!T) return null;
     const d = dTo(T);

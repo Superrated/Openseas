@@ -133,6 +133,7 @@ const LAB = (() => {
       wood: '#97693e'
     }
   };
+  PALETTES.Witch = WITCH_PAL; // (islands/witch-isles.js)
   const HEROES = [
       'Giant tree',
       'Lighthouse',
@@ -5529,7 +5530,9 @@ const LAB = (() => {
         );
       }
     };
-    if (heroName === 'Giant tree') {
+    if (heroName === 'Great root' || heroName === 'Hagstone' || heroName === 'Kettle') {
+      heroR = 8; // (built by islands/witch-isles.js, where the ground is known)
+    } else if (heroName === 'Giant tree') {
       heroR = 10;
       limb(T, [0, -0.5, 0], [0, 8, 0], 1.9, 1.1, BARK, 9);
       for (let k = 0; k < 7; k++) {
@@ -8111,6 +8114,7 @@ const LAB = (() => {
     let QUAYR = null;
     PPL = PEOPLE;
     let JET = null;
+    anim.great = null;
     anim.lava = [];
     anim.smoke = [];
     anim.birds = [];
@@ -8182,7 +8186,8 @@ const LAB = (() => {
     const or = rng(seed * 13 + 2),
       HM = [];
     for (let k = 2; k <= 7; k++) HM.push([k, ((or() * 2 - 1) * 0.15) / Math.pow(k, 0.75), or() * TAU]);
-    const thc = or() * TAU,
+    const thc0 = or() * TAU,
+      thc = S.aim === undefined ? thc0 : S.aim, // (which way the landing looks)
       wc = 0.26 + or() * 0.12,
       cove = ARCH === 'Hook harbour' ? Math.min(S.cove, 0.3) : S.cove;
     // the outline family: round, long, lobed, angular, with headlands, or bitten by a big bay; tabulated once, read by interpolation
@@ -8302,6 +8307,8 @@ const LAB = (() => {
       heroName =
         S.main === 'Zoutmond'
           ? 'Castle'
+          : S.fix
+            ? S.hero
           : WILD
             ? WILDH.includes(S.hero)
               ? S.hero
@@ -11160,7 +11167,15 @@ const LAB = (() => {
       });
     }
 
-    if (ARCH === 'Hook harbour' && !WILD && S.main !== 'Zoutmond') {
+    // the Witch Waters have a builder of their own: islands/witch-isles.js
+    let LG = null;
+    if (S.witch) {
+      LG = new Geo();
+      const K = { G, D: DGEO || G, GR, WG, LG, P, R, seed, thc, tha, HX, HZ, HY, rA, topY, tierK, limb, blob, loc, mix, occupied, free, wild: WILD, mg: [], smoke: [], lms: LMSL, JET: () => JET, solid: (x, z) => HULKS.push([x, z]), big: (x, y, z, s) => (anim.great = [x, y, z, s]) };
+      yield* witchIsle(S.witch, K);
+      for (const q of K.smoke) anim.smoke.push({ x: q[0], y: q[1], z: q[2], p: [], big: q[3] });
+    }
+    if (ARCH === 'Hook harbour' && !WILD && S.main !== 'Zoutmond' && S.witch !== 'bight') {
       const hb = rng(seed * 179 + 39),
         bw = 1.0;
       let nh = 0;
@@ -11645,7 +11660,8 @@ const LAB = (() => {
           z = gz + Math.sin(a) * d,
           y = topY(x, z),
           s = k === 0 ? 1.5 + gr() * 0.4 : 0.7 + gr() * 0.5;
-        if (ARCH === 'Sand cay') palmTree(G, x, y, z, s * 0.9, P, gr);
+        if (S.witch) WITCHY.tree({ G, limb, blob, mix }, x, y, z, s, P.leaf, gr);
+        else if (ARCH === 'Sand cay') palmTree(G, x, y, z, s * 0.9, P, gr);
         else if (pinish && gr() < (0.6 * pineW) / (pineW + roundW * 0.5))
           pineTree(G, x, y, z, s, P.leaf, BARK, gr);
         else roundTree(G, x, y, z, s, P.leaf, BARK, gr);
@@ -13383,11 +13399,18 @@ const LAB = (() => {
       m.receiveShadow = false;
       root.add(m);
       anim.win = wm;
-      root.add(winGlow(WG.p)); // (a warm bloom round every lit window: render/lowpoly.js)
+      root.add(winGlow(LG ? WG.p.concat(LG.p) : WG.p)); // (a warm bloom round every lit window: render/lowpoly.js)
+    }
+    if (LG && LG.p.length) {
+      const m = LG.mesh(WITCH_LIT);
+      m.castShadow = m.receiveShadow = false;
+      m.userData.noPoly = true;
+      root.add(m);
     }
     WG = null;
     PPL = null;
     root.userData.lab = {
+      great: anim.great,
       people: PEOPLE,
       finds: FINDS,
       ground: groundAt,
@@ -13548,8 +13571,9 @@ const LAB = (() => {
       R = o.reg,
       r = rng((o.seed | 0) * 53 + 11);
     if (R === 'witch') {
-      s.character = 'Lush';
-      s.palette = 'Emerald';
+      s.character = 'Green';
+      s.palette = 'Witch';
+      s.witch = WITCH_KIND[o.name] || 'isle';
       if (r() < 0.5) s.life = 'Abandoned';
       s.settle = r() < 0.5 ? 'Fishing' : 'Orchard';
     } else if (R === 'murk') {
@@ -13574,6 +13598,10 @@ const LAB = (() => {
       s.settle = 'Fishing';
     } else if (R === 'king') {
       s.character = r() < 0.5 ? 'Green' : 'Auto';
+    }
+    if (s.witch) {
+      const F = { bight: { aim: 0.12, arch: 'Hook harbour', size: 58, height: 34, cove: 0.3, stacks: 1, outline: 'Bay', falls: 'Off', feature: 'None' }, root: { hero: 'Great root', height: 14, arch: 'Mesa', falls: 'Off' }, stone: { hero: 'Hagstone', height: 16 }, kettle: { hero: 'Kettle', life: 'Inhabited' }, toad: { arch: 'Green dome', height: 17, falls: 'Off' } }[s.witch];
+      if (F) Object.assign(s, F, { fix: !!F.hero });
     }
     if (o.main && o.name === 'Zoutmond') s.main = 'Zoutmond';
     if (o.main) {

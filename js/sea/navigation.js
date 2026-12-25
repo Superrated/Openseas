@@ -26,12 +26,18 @@ function navMake() {
       break;
     }
   }
-  const fm = new THREE.MeshBasicMaterial({
-    color: 0xe9eef0,
+  // (thick in the middle, nothing at its edge or where it meets the water: it was a dome of glass)
+  const fm = new THREE.ShaderMaterial({
+    uniforms: { uC: SU.uFogC, uA: { value: 0.75 } },
     transparent: true,
-    opacity: 0.32,
     depthWrite: false,
-    side: THREE.DoubleSide
+    side: THREE.DoubleSide,
+    vertexShader: 'varying vec3 vU; varying vec3 vV; void main(){ vU=position; vec4 w=modelMatrix*vec4(position,1.0); vV=w.xyz-cameraPosition; gl_Position=projectionMatrix*viewMatrix*w; }',
+    fragmentShader: `uniform vec3 uC; uniform float uA; varying vec3 vU; varying vec3 vV;
+    void main(){ vec3 V=normalize(vec3(vV.x,0.0,vV.z)); float f=abs(dot(normalize(vec3(vU.x,0.0,vU.z)+1e-4),V))*sqrt(max(0.0,1.0-vU.y*vU.y)); float a=smoothstep(0.05,0.95,f)*smoothstep(0.02,0.30,vU.y)*(1.0-smoothstep(0.45,0.96,vU.y))*smoothstep(4.0,60.0,length(vV));
+      gl_FragColor=vec4(mix(uC,vec3(1.0),0.16),a*uA);
+      #include <colorspace_fragment>
+    }`
   });
   for (const b of NAV.banks) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 10, 0, TAU, 0, Math.PI / 2), fm);
@@ -176,7 +182,7 @@ SEA_TICKS.push(dt => {
     b.m.visible = d < b.r + 900;
     if (b.m.visible) {
       b.m.position.y = -2 + 0.4 * Math.sin(time * 0.3);
-      b.m.material.opacity = 0.32 * smooth(b.r * 0.4, b.r * 1.1, d) + 0.05;
+      b.m.material.uniforms.uA.value = 0.72 * smooth(b.r * 0.4, b.r * 1.1, d) + 0.05;
     }
   }
   if ((WX.loc.bank || 0) > 0.5) {

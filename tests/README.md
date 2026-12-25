@@ -14,7 +14,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node first-stretch.js 5` | the lesson, docking, talking, casting off with everything on screen; lists overlapping texts (`out/fs_*.png`) |
 | `node slips.js` | every kind of announcement side by side (`out/slips.png`), and a race entered with a wreck in sight |
 | `node hitch.js out/robot sail\|reg\|isle 60` | micro stutters: each frame's cost and what it sent to the graphics chip |
-| `node dock-ring.js` | docking curves at eight harbours from nine sides |
+| `node dock-ring.js` | docking curves at eight harbours from nine sides (or at the ones you name: `"name;name"`) |
 | `node intro.js 5 pics` | a robot plays a new voyage: hands off, round the course, to the quay (`out/intro_*.png`) |
 | `node assets.js out/game out/assets.jpg wreck,kraken` | a photo of every model, with its cost (leave the list out for all) |
 | `node encounters.js out/game pirates,kraken` | encounters in the running game |
@@ -39,6 +39,10 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node px.js out/game` | what sea and sky cost to draw |
 | `node near.js <old> <new>` | an island from the harbour, 60 m and 200 m: cost and pictures in two builds |
 | `node clean.js` | the small faults of the big review stay fixed: labels, buttons, harbour card, sideways phone |
+| `A=1.45 node look.js <game> <tag> <sea> [names\|isles\|fars]` | the ordinary moments of a sea without buttons: far, arrive, bay, quay, open, gold, dusk, night; `A` is the side the main harbour is seen from |
+| `node isle.js <game> <tag> "Hagstone;Ninefold" 0,1.2 95` | islands from several sides (angles from the landing) |
+| `node small.js <game> <tag> hatboat,broom,toads` | the small visitors, close by |
+| `node witch.js out/robot <tag> [chase,cauldron,wisp,guard]` | the Witch Waters’ own moments, and how long a chase takes |
 | `node spots.js <game> <tag> [names]` | the spots the review called ugly, always from the same place; `python3 sheet5.py out.png old,new ice,whirl` shows two builds above each other |
 | `node step4.js` | the empty hull, the old light, goals, bounties, finds, notice boards, errands, Kaat, the navy, the Moonraker (pictures in `out/step4`) |
 | `node sum4.js out/<folder>/*.json` | a voyage in short: tries per boss, wear, tows, coins left |

@@ -323,6 +323,8 @@ SEA_TICKS.push(dt => {
       SU.uTwn.value.set(e.o.x + q.x * 0.55, e.o.z + q.z * 0.55, 50, smooth(0.25, 0.75, f) * smooth(620, 300, d) * (1 - 0.8 * (WX.stS || 0)) * (1 - 0.55 * night) * clear);
     } else SU.uTwn.value.w = 0;
   }
+  if (SU.uTwn.value.w > 0) SU.uTwC.value.set(0.72, 0.5, 0.34, 0);
+  if (typeof witchLate === 'function') witchLate();
   // the shadows of the clouds: patches of shade that go over sea, land and boat together
   {
     const k = clear * (1 - night) * (1 - smooth(0.25, 0.6, KU.uCover.value)),

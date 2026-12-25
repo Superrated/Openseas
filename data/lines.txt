@@ -694,9 +694,9 @@ You hang it on the peg on the mast. There is already a peg there, low down. You 
 Six small things about the boat. You don't remember deciding to keep them. You have started coming about gently, so as not to knock them over.
 
 [task.witch]
-Our lanterns are cold. Three of them, out on the water. The flames run off, now and then, and nobody here is quick enough to fetch them. You look quick. Then the reefs will be safe to walk, and she'll see you.
+Our lanterns are cold. Three of them, out on the water. The flames run off, now and then, and all they want is somebody to play with. Nobody here has the legs for it. You have a boat. Then the reefs will be safe to walk, and she’ll see you.
 A lantern on a post, out on the water, unlit. All its fellows have a green flame in them.
-All three lanterns are burning. Far out over the reefs, one more light comes on, by itself, and waits. They'll talk to you now at Lantern Bight.
+All three lanterns are burning. Far out over the reefs, one more light comes on, by itself, and waits. They’ll talk to you now at Lantern Bight.
 [task.drown]
 The great bell came down with the tower, and it lies out there in three pieces. You can only see them at low water. Bring them in, and the Bell-Ringer will know somebody's listening.
 Old stones just under the surface, and something green between them. The tide has to be out to reach it.
@@ -1312,6 +1312,12 @@ One of them goes over. The others cheer.
 The mapmaker’s balloon. She says the only honest way to draw a coast is from above.
 [little.cat]
 The harbour cat has seen you coming for some time. It is not impressed.
+[little.hat]
+A hat, afloat, with a cat in it. One yellow eye opens. It decides you can stay.
+[little.broom]
+Somebody going home over the water, on a broom. The cat on the back looks round at you.
+[little.toads]
+Five toads, five lily pads. The one with the crown is speaking.
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
 
