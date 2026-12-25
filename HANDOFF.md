@@ -28,6 +28,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 | `js/core/tuning.js` | the numbers that decide how it feels |
 | `data/lines.txt` | nearly everything anyone says |
 | `tests/README.md` | the test scripts |
+| `tools/blender/README.md` | making models in Blender (a test so far: one buoy, not in the game yet) |
 | `tools/cast-viewer.html` | every character on a turntable (serve the repo, open it) |
 
 ## How to make a change

@@ -5,3 +5,4 @@ js/boat/chibi.js
 js/boat/sailor.js
 js/boat/fisher.js
 tests/*.png
+__pycache__/

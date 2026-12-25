@@ -17,6 +17,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node dock-ring.js` | docking curves at eight harbours from nine sides (or at the ones you name: `"name;name"`) |
 | `node intro.js 5 pics` | a robot plays a new voyage: hands off, round the course, to the quay (`out/intro_*.png`) |
 | `node assets.js out/game out/assets.jpg wreck,kraken` | a photo of every model, with its cost (leave the list out for all) |
+| `node model.js out/game buoy file.glb` | a .glb in its slot next to the game's own model, at sea (`out/model_*.png`) |
 | `node encounters.js out/game pirates,kraken` | encounters in the running game |
 | `node water.js out/game new noon,storm` | the sea in 14 lights and seas, without the screen's buttons (`out/new_*.png`) |
 | `node water-cost.js <old> <new>` | the old and the new sea shader in the same picture, turn about: what each costs |
