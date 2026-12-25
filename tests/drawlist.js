@@ -1,0 +1,14 @@
+// every drawing command of one picture: whose it is, and how many could go together.   node drawlist.js <game> [island] [metres off]
+(async()=>{const [root,isl='Zoutmond',off='20']=process.argv.slice(2);const k=await require('./kit.js')(root,{seed:5,dpr:1});const {pg}=k;await k.go(.5);
+console.log(await pg.evaluate(async([isl,off])=>{menuAct('play');SET.quality='high';setApply();LOG.course=1;LOG.ob=99;LOG.open=8;LOG.dist=9000;LOG.story.bookCut=1;LOG.story.beat=99;CRS.on=false;gateUpdate=function(){};
+const c=()=>{ENC.cool=SEV.cd=SIGHT.cd=COG.cd=SQ.cd=1e9;WISP.cd=1e9;SQ.on=false;ENC.cur&&encEnd(null);while(CUT.on)cutNext();for(let g=0;g<9&&SPG.on;g++){SPG.q.length=0;spgNext()}chartOpen=false;LQ.length=0};TEST.noRender=true;TEST.teleport(isl,{a:.7,d:off});B.h+=.32;const x=B.x,z=B.z,h=B.h,e=ISL.find(i=>i.o.name===isl),hold=()=>{c();B.x=x;B.z=z;B.h=h;WX.tod=.45};
+if(off<280)for(let q=0;q<1500&&!(e.lab&&!e.lab.fail);q++){hold();TEST.step(.1);await new Promise(r=>setTimeout(r,1))}for(let q=0;q<60;q++){hold();TEST.step(.2,{dt:.1})}
+// the dearest way to look
+const I=__R.info.render;let best=[0,0];for(let a=0;a<8;a++){__cam(a*Math.PI/4,.04);hold();TEST.step(.034);__R.render(scene,camera);if(I.calls>best[0])best=[I.calls,a]}__cam(best[1]*Math.PI/4,.04);hold();TEST.step(.034);
+const T=[];const all=[];scene.traverseVisible(o=>{if(o.isMesh||o.isPoints||o.isSprite||o.isLine)all.push(o)});
+const P=o=>{const p=[];for(let q=o;q&&q!==scene;q=q.parent)p.push(q);return p.reverse()};
+const own=p=>{if(p.includes(boat))return 'boat';const i=ISL.find(i=>p.includes(i.g));if(i)return i===e?'this island':'other islands';return p[0]===sky?'sky':p[0].name||p[0].userData.kind||'scene#'+scene.children.indexOf(p[0])};
+const olds=all.map(o=>[o,o.onBeforeRender]);for(const o of all){const f=o.onBeforeRender;o.onBeforeRender=function(r,s,cam,g,m){T.push([o,m]);return f.apply(this,arguments)}}__R.render(scene,camera);for(const [o,f] of olds)o.onBeforeRender=f;
+const G={};for(const [o,m] of T){const p=P(o),w=own(p),g=G[w]||(G[w]={n:0,t:0,M:new Map(),S:{}});g.n++;const q=o.geometry,fi=o.userData.fine,t=Math.min(q.index?q.index.count:q.attributes.position.count,q.drawRange.count)/3*(o.isInstancedMesh?o.count:1);g.t+=t;g.M.set(m.id,(g.M.get(m.id)||0)+1);const s=[fi?'square':o.isSkinnedMesh?'skinned':o.isInstancedMesh?'instanced':o.type,(m.transparent?'see-through ':'')+m.type.replace('Material',''),o.name||p.slice(1).map(q=>q.name).filter(Boolean).pop()||''].join(' ');(g.S[s]||(g.S[s]=[0,0]))[0]++;g.S[s][1]+=t}
+return `${isl}: ${T.length} commands\n`+Object.entries(G).sort((a,b)=>b[1].n-a[1].n).map(([w,g])=>`${w}: ${g.n} commands, ${g.M.size} materials, ${Math.round(g.t)} triangles\n`+Object.entries(g.S).sort((a,b)=>b[1][0]-a[1][0]).slice(0,w==='boat'||w==='this island'?14:3).map(([s,v])=>`      ${v[0]} x ${s} (${Math.round(v[1])})`).join('\n')).join('\n')},[isl,+off]));
+await k.end();process.exit()})().catch(e=>{console.error(e);process.exit(1)});

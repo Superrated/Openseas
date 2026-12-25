@@ -7,7 +7,7 @@ Made 25 December 2026 at v2.226, for the full graphics pass that comes after the
 | per picture, dearest view | now (v2.226) | aim | never above |
 |---|---|---|---|
 | Triangles, shadow pictures included | 336,000 at Drowse, 254,000 in the dearest main harbour [M] | 350,000 [E] | 500,000 [E] |
-| Drawing commands, shadow pictures included | 169 [M] | 150 [E] | 180 [E] |
+| Drawing commands, shadow pictures included | 169 [M] | 120 calm, 160 in an event [E] | 180 [E] |
 | Sharpness on High | starts at 1.5 | 2 | |
 | Graphics chip | not known | 11 ms [E] | 14 ms [E] |
 | Game code with handing over commands | 5.7 ms (v2.211) [M] | 7 ms [E] | 9 ms [E] |
@@ -31,7 +31,7 @@ Made 25 December 2026 at v2.226, for the full graphics pass that comes after the
 - **Triangles have room.** Up to 350,000 were drawn near islands before v2.195, and hiding the islands won nothing clear later. [M] 500,000 has never been tried.
 
 ## Where it goes (main harbour, the dearest view)
-| | now, Zoutmond [M] | aim: triangles | aim: commands |
+| | now, Zoutmond [M] | aim: triangles | never above: commands (what we aim for: `GRAPHICS-RULES.md`, 3c) |
 |---|---|---|---|
 | Sea | 71,000 / 2 | 75,000 | 3 |
 | Sky and clouds | | 10,000 | 8 |
@@ -73,7 +73,7 @@ The everyday rules, and the budget per shader, are in `GRAPHICS-RULES.md`.
 ## Order of the graphics pass
 1. One recording on the phone first (DEV > Performance), v2.226 or later, at sharpness 1.5 and 2, smooth edges on and off; and one harbour filled up to 500,000 triangles. That turns every [E] above into [M].
 2. Make pixels cheaper until sharpness 2 misses under 2%.
-3. Boat from 30 commands to 12; Zoutmond and Kaminos under 150.
+3. Commands from 165 to about 115: `GRAPHICS-RULES.md`, part 3c.
 4. Bring the 17 heavy small islands under 100,000: that frees up to 130,000 triangles right where the picture is dearest.
 5. Then spend the triangles: boat and captain, landmarks, guardians, ships.
 

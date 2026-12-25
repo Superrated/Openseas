@@ -25,8 +25,8 @@ Give it a class. Over the limit: make it simpler, or take it from something else
 7. It uses a shader that exists (part 4).
 
 ## 3. Rules for a scene
-1. Never above 180 commands and 500,000 triangles, looking any way. Aim for 150 and 350,000.
-2. An event takes its room from the scene: up to 150,000 triangles and 40 commands on open water, 40,000 and 15 in a harbour [E].
+1. Never above 180 commands and 500,000 triangles, looking any way. Aim for 120 in a calm view, 160 in an event, and 350,000.
+2. An event takes its room from the scene: up to 150,000 triangles on open water, 40,000 in a harbour, and 40 commands [E].
 3. See-through things: two layers over much of the screen, four in a small patch. Foam and glow are small shapes, not big sheets.
 4. No full-screen effects.
 5. Order: solid things, sea, clouds, sky, see-through. It is right today [M]; keep `renderOrder` that way.
@@ -36,7 +36,7 @@ All 52 counted, close by, at v2.227 or a little later (`node tests/islands.js`).
 
 | | Triangles drawn | Commands | Memory | Now |
 |---|---|---|---|---|
-| Main harbour (7) | 150,000 | 45 | 15 MB | 65,000 to 151,000; Zoutmond is the heaviest, with 22 MB |
+| Main harbour (7) | 150,000 | 45 (30 after the merging, see 3c) | 15 MB | 65,000 to 151,000; Zoutmond is the heaviest, with 22 MB |
 | Any other island (45) | 100,000 | 30 | 10 MB | 29,000 to 236,000; **17 are over 100,000** |
 | Far version, from 280 m | 3,000, harbour 6,000 | 2 | | 1,500, harbour 3,000 |
 
@@ -85,6 +85,34 @@ All the land in the picture together: 2.0 plain screens, now 2.8 (Kaminos) to 4.
 - **One-sided where the shape is closed.** The island material draws both sides of every face now; closed trees, rocks and houses do not need the inside.
 - **See-through on an island** (falls, smoke, glow): 0.2 plain screens together.
 - The contour lines and hatching in `groundMat` belong to an older look and are off: they cost nothing on today's islands.
+
+## 3c. Drawing commands
+A command costs the processor up to 0.04 ms on the A56, whether it draws 2 triangles or 50,000. [M] So: few, and big ones.
+Every command of a picture, and whose it is: `node tests/drawlist.js out/game Zoutmond`.
+
+| What | Now [M] | Aim [E] | How |
+|---|---|---|---|
+| Loose rocks in the sea (56 triangles each, all one material) | 14 to 20 | 2 | one instanced mesh for each kind of rock |
+| Your boat and captain | 28 | 12 | what never moves apart (body, mast, oars, fittings) in one mesh; the four small flat pictures in the rigging share one picture and one mesh; the captain's three loose face parts go into his own mesh; lamp and pen together |
+| Bay life at Zoutmond (strollers 9, dinghies 5 with 5 wakes, two boats with wakes) | 23 | 6 | strollers in one mesh, dinghies instanced, all wakes in one foam mesh |
+| The island you are at | 40 to 49 | 30 | 12 to 16 materials to 6 (colour sits in the corners already); then look at the size of the squares |
+| Extras at Kaminos (light rings 6, market with lanterns 7) | 13 | 4 | the rings in one mesh, the lanterns in one mesh |
+| Shadow pictures | 12 to 14 | 8 | follows from the boat |
+| Sea, sky, clouds, foam, birds, the rest | about 25 | 20 | |
+
+**Together, the dearest view: from about 165 to about 115.** The aim for a calm view is therefore 120, not 150. An event gets 40 on top; 180 stays the wall.
+That saves the processor up to 2 ms in each picture of 16.7 ms. It does little for the graphics chip: that is what parts 3b and 4 are for.
+
+1. **Same material, standing still: merge.** The colour goes in the corners, so a new colour is never a reason for a new material.
+2. **Same shape, many times: instance.** From five in view, moving or not.
+3. **Different shapes, one material, moving:** one mesh, each part moved in the shader or with bones. (`BatchedMesh` is a second choice: try it on the phone first.)
+4. **Moves by itself? Only then apart.** A flag, a sail, a rudder: yes. A lamp that goes on: no, that is a colour.
+5. **Small flat pictures share one picture** (an atlas).
+6. **Wakes, foam and glow:** one mesh for each kind for the whole sea, not one with every boat.
+7. **Do not merge too far.** What is behind you must still be skipped, so islands stay in squares. See-through things that overlap keep their order.
+8. **Invisible means `visible = false`,** not "very see-through": opacity 0 is still a command.
+
+Order: rocks, bay life and extras (easy, about 35 won), the boat (16), the materials of the islands (10 to 19).
 
 ## 4. Shaders
 **Cost now**, counted in "plain screens": one whole screen filled with the simplest material is 1. (`node tests/shaders.js`; drawn by the processor, so a comparison, not the phone's speed.)

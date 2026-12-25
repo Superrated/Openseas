@@ -34,6 +34,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `python3 voyage-sum.py out/v` | sums up a folder of voyages: length per sea, stuck spots, money, events, repeated lines |
 | `python3 deck-sum.py out/v` | what a folder of voyages met at sea, how often, and what kept the event deck waiting |
 | `node music.js out/game out/king.wav king 120 sail` | records the score of a sea to a file (`tour` = all seas) |
+| `node drawlist.js out/game [island] [metres off]` | every drawing command of the dearest view there, and whose it is |
 | `node islands.js out/game [sea,sea]` | what each island weighs close by and far off, against `docs/GRAPHICS-RULES.md` (all 52: about 13 minutes) |
 | `node shaders.js out/game [island] [metres off]` | what each shader costs per pixel against the plainest material, and the order things are drawn in; against `docs/GRAPHICS-RULES.md` |
 | `node budget.js out/game [king,ember] [bay]` | commands and triangles in every sea on High, against `docs/GRAPHICS-BUDGET.md` |

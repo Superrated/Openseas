@@ -1,7 +1,7 @@
 // what one picture costs on High, against the budget in docs/GRAPHICS-BUDGET.md: every drawing order of a frame, the shadow pictures too.
 //   node budget.js <game> [sea,sea] [open,arrive,bay,quay]      out/budget.json
 const fs=require('fs');const S={open:{open:1},arrive:{d:150},bay:{d:-8},quay:{d:52}};
-const LIM={calls:[150,180],tris:[350e3,500e3]}; // [aim, never above]
+const LIM={calls:[120,180],tris:[350e3,500e3]}; // [aim, never above]
 (async()=>{const root=process.argv[2];const k=await require('./kit.js')(root,{seed:5,dpr:2});const {pg}=k;await k.go(.5);
 const ids=await pg.evaluate(()=>{menuAct('play');SET.quality='high';setApply();LOG.course=1;LOG.ob=99;LOG.dist=9000;LOG.open=8;LOG.story.bookCut=1;CRS.on=false;LOG.story.beat=99;LOG.light.told=1;LOG.light.wrote=9;gateUpdate=function(){};
  window._cool=()=>{ENC.cool=SEV.cd=SIGHT.cd=COG.cd=SQ.cd=1e9;WISP.cd=1e9;SQ.on=false;ENC.cur&&encEnd(null);while(CUT.on)cutNext();for(let g=0;g<9&&SPG.on;g++){SPG.q.length=0;spgNext()}chartOpen=false;$('pnl').style.display='none';if(SEA3.choice)seaChoiceClose();LQ.length=0};
