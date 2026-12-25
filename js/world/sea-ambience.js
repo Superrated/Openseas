@@ -213,7 +213,36 @@ function ambBuild(id, key, x, z, r) {
       }
     } else return null;
   } else if (id === 'sleep') {
-    if (r() < 0.5) {
+    // (round stone, blossom, boats that stayed: islands/sleep-isles.js; between them the slow rings, where dreamfish rise)
+    const u = r();
+    if (u < 0.52) {
+      it.kind = 'doze';
+      const v = r(),
+        seed = 1 + ((r() * 1000) | 0),
+        k = v < 0.2 ? 'pillows' : v < 0.34 ? 'gate' : v < 0.52 ? 'isle' : v < 0.64 ? 'cradle' : v < 0.75 ? 'sleeper' : v < 0.88 ? 'lily' : 'stack',
+        o = DROWSY.sea(k, seed);
+      g.add(propLOD(o.mesh, DROWSY.sea(k, seed, true).mesh, 170));
+      if (o.r) it.solid = o.r;
+      else it.flat = 1; // (leaves: you sail through them)
+      it.line = o.line; // (the gate: only its feet are hard)
+      if (o.lamp) {
+        const h = new THREE.Sprite(AMBM.fire);
+        h.position.set(...o.lamp);
+        h.scale.setScalar(9);
+        const l = new THREE.Mesh(AMBG.lantern, AMBM.lamp);
+        l.position.set(...o.lamp);
+        l.scale.setScalar(2.2);
+        g.add(l, h);
+      }
+      if (o.sit && r() < 0.4 && typeof LILM !== 'undefined') {
+        const c = LILM.perch('gull');
+        c.position.set(...o.sit);
+        c.scale.setScalar(1.7);
+        c.rotation.y = r() * TAU;
+        g.add(c);
+        it.crow = c;
+      }
+    } else if (u < 0.84) {
       it.kind = 'rings';
       for (let k = 0; k < 3; k++) {
         const m = new THREE.Mesh(AMBG.ring, softMat(0.84, 1, { opacity: 0, torn: 0.25 }));
@@ -314,7 +343,7 @@ function ambUpdate(dt) {
           }
         }
       }
-    } else if (it.kind === 'murk' || it.kind === 'ember' || it.kind === 'ice') {
+    } else if (it.kind === 'murk' || it.kind === 'ember' || it.kind === 'ice' || it.kind === 'doze') {
       if (it.flat) {
         it.g.position.y = y * 0.9;
         it.g.rotation.y = 0.2 * Math.sin(t * 0.06 + it.bob);

@@ -53,6 +53,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node murk.js <game> <tag> ["Corran;Sruthan"] [tod] [distance] [angle]` | the islands of the Murk as you come in to them, by day (.42) or night (.97) |
 | `node ember.js <game> <tag> ["Pyrgos;Ashfall"\|sea] [tod] [distance] [angle]` | the islands of the Ember Sea as you come in to them; `sea`: what stands in its open water, side by side |
 | `node frost.js <game> <tag> ["Isvik;Rimehold"\|sea] [tod] [distance] [angle]` | the same for the Frozen Reach |
+| `node sleep.js <game> <tag> ["Hush;Drowse"\|sea] [tod] [distance] [angle]` | the same for the Sleeping Sea |
 | `python3 sheetj.py out.jpg <columns> <width> <files>` | any pictures side by side |
 | `node spots.js <game> <tag> [names]` | the spots the review called ugly, always from the same place; `python3 sheet5.py out.png old,new ice,whirl` shows two builds above each other |
 | `node step4.js` | the empty hull, the old light, goals, bounties, finds, notice boards, errands, Kaat, the navy, the Moonraker (pictures in `out/step4`) |

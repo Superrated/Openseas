@@ -329,6 +329,7 @@ SEA_TICKS.push(dt => {
   if (typeof murkLate === 'function') murkLate();
   if (typeof emberLate === 'function') emberLate();
   if (typeof frostLate === 'function') frostLate();
+  if (typeof sleepLate === 'function') sleepLate();
   // the shadows of the clouds: patches of shade that go over sea, land and boat together
   {
     const k = clear * (1 - night) * (1 - smooth(0.25, 0.6, KU.uCover.value)),

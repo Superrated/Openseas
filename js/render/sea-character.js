@@ -111,7 +111,7 @@ const SEACH_WAVES = {
   drown: [1.7, 1.25, 0.8, 0.7, 0.75, 0.85],
   murk: [0.6, 0.7, 0.8, 0.85, 0.9, 1],
   ember: [0.55, 0.8, 1.2, 1.45, 1.55, 1.35],
-  sleep: [1, 1, 1, 1, 1, 1],
+  sleep: [1.05, 0.9, 0.62, 0.42, 0.3, 0.25], // (glass, with a long slow breath in it)
   frost: [1.3, 1.25, 1.1, 1.05, 1, 1]
 };
 const SEACH_STEEP = { frost: 1.18, ember: 1.1, drown: 0.9 };
@@ -611,7 +611,7 @@ SEA_TICKS.push(dt => {
   // the Drowned Spires' tide (a two-and-a-half-minute tide, for a game)
   SEACH.tide = -1.4 + 1.4 * Math.sin((time * TAU) / 150);
   // the sky
-  KU.uAur.value = (K.frost || 0) * smooth(0.35, 0.75, night) * (1 - Math.min(1, KU.uCover.value * 2.2));
+  KU.uAur.value = (K.frost || 0) * (1 - smooth(0.05, 0.5, K.sleep || 0)) * smooth(0.35, 0.75, night) * (1 - Math.min(1, KU.uCover.value * 2.2));
   KU.uDayMoon.value = smooth(0.25, 0.75, K.witch || 0) * smooth(0.3, 0.7, day) * (1 - Math.min(1, KU.uCover.value * 1.6));
   KU.uGlow.value.set(1, 0.42, 0.2, (K.ember || 0) * (0.45 + 0.55 * night));
   KU.uPale.value = (K.murk || 0) * day;
@@ -621,6 +621,16 @@ SEA_TICKS.push(dt => {
     const s = KU.uSun.value,
       el = Math.asin(clamp(s.y, -1, 1)),
       el2 = lerp(el, Math.min(el, 0.13), K.frost),
+      h = Math.hypot(s.x, s.z) || 1,
+      c = Math.cos(el2);
+    s.set((s.x / h) * c, Math.sin(el2), (s.z / h) * c);
+    SU.uSun.value.copy(s);
+  }
+  // the Sleeping Sea: it is always early; the sun has only just come up
+  if ((K.sleep || 0) > 0.01 && KU.uSun.value.y > 0) {
+    const s = KU.uSun.value,
+      el = Math.asin(clamp(s.y, -1, 1)),
+      el2 = lerp(el, Math.min(el, 0.3), K.sleep),
       h = Math.hypot(s.x, s.z) || 1,
       c = Math.cos(el2);
     s.set((s.x / h) * c, Math.sin(el2), (s.z / h) * c);

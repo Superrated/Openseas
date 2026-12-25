@@ -605,6 +605,8 @@ function dreamStart(e) {
     DRM.note = 0;
     DRM.mem = null;
     DRM.wren = null;
+    DRM.over = false;
+    DRM.at = -1;
     GD.on = 'sleep';
     LOG.story.vane.sleep = 1;
     evBegin('sleep', 'The Dream of Pip', 'Take the oars (bottom left). Follow the humming: it’s louder the way you should go.', 'calm');
@@ -615,7 +617,9 @@ function dreamTick(dt) {
   WX.tod = clamp(WX.tod, 0.78, 0.85); // a long dusk that doesn't end
   // in the dream the oars pull well
   // the dream carries you gently; the oars carry you faster
-  B.speed = Math.max(B.speed || 0, typeof ROW !== 'undefined' && ROW.on ? 3.2 : 1.6);
+  // (and the longer she has to call, the more it carries)
+  B.speed = Math.max(B.speed || 0, typeof ROW !== 'undefined' && ROW.on ? 3.2 : 1.6 + 1.1 * smooth(15, 60, DRM.leg || 0));
+  if (DRM.over) return; // (you have found her: the last scene plays once. Drifting slowly beside her used to start it again every frame, for ever)
   const P = DRM.pts[DRM.i];
   if (!P) return;
   const d = Math.hypot(P.x - B.x, P.z - B.z),
@@ -628,7 +632,9 @@ function dreamTick(dt) {
   if (DRM.at !== DRM.i) {
     DRM.at = DRM.i;
     DRM.wait = 0;
+    DRM.leg = 0;
   }
+  DRM.leg = DRM.mem ? 0 : (DRM.leg || 0) + dt;
   if (DRM.i < 3 && !DRM.mem && d > 30 && (DRM.wait += dt) > 170) {
     for (let t = 0; t < 14; t++) {
       const a = B.h + (t % 2 ? 1 : -1) * t * 0.22,
@@ -725,6 +731,7 @@ function dreamTick(dt) {
   }
 }
 function dreamWin() {
+  DRM.over = true;
   evDone('sleep', true, '');
   {
     // a small blanket, and a crayon that rolls with the swell

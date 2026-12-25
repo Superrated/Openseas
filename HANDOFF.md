@@ -1,18 +1,18 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.230**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.231**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, has begun: the Drowned Spires (v2.227), the Murk (v2.228), the Ember Sea (v2.229) and the Frozen Reach (v2.230) are done. Next, and last: the Sleeping Sea. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
-- **After that: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
-  That is the yardstick; leave it as it is. The recipe is just below.
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, is done too: the Drowned Spires (v2.227), the Murk (v2.228), the Ember Sea (v2.229), the Frozen Reach (v2.230) and the Sleeping Sea (v2.231). Next: step 8 of the roadmap. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
+- **All seven seas have now had their turn, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
+  That is the yardstick; leave it as it is. The recipe is just below, for whoever adds a place.
 
 ## The recipe for the other seas
-One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227), ~~Murk~~ (done, v2.228), ~~Ember Sea~~ (done, v2.229), ~~Frozen Reach~~ (done, v2.230: use all five as the example), Sleeping Sea. Show the player pictures after each one and ask for a number.
+One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227), ~~Murk~~ (done, v2.228), ~~Ember Sea~~ (done, v2.229), ~~Frozen Reach~~ (done, v2.230), ~~Sleeping Sea~~ (done, v2.231). All six are examples. Show the player pictures after each one and ask for a number.
 What already holds everywhere: camera, wake, bow wave, reflection, cloud shadows, long waves, sail, captain, one slip of text, a small fleet round inhabited islands (`bay-life.js`).
 1. **Look first.** Photograph six ordinary moments (arrival, open water, main harbour, dusk, night, its guardian), full size, without buttons. List what is ugly before changing anything.
 2. **Light.** Each sea its own few colours and one strong light, with a warm and a cool side. `fresh-look.js` has the Kingdoms' day (weighed by `king`); the others still run on `SEA_TINT` in `wind.js`.
@@ -87,6 +87,14 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.231** (roadmap step 7, the last of five: the Sleeping Sea). It was a blue sky over a blue sea, black cliffs, palm trees.
+  *Light* (`render/sleep-light.js`, `ZLT`): always just after sunrise: lilac over shell pink, a sun that stays low (0.3 rad, `sea-character.js`), water like the inside of a shell, hardly any chop (`SEACH_WAVES`); by night violet, with the stars in the water. No northern lights here any more; her own lantern is dimmer on the water at night (it made a brown pool).
+  *Islands* (`islands/sleep-isles.js`, called through `S.doze`; ground per island in `SLEEP_SET`, palette `Doze`), after the chart: Hush (a four-poster bed as big as a hill, somebody asleep under a quilt of fields, her plait down to the quay, her face only from the far side; a moon for a lamp), The Long Breath (a clock with one hand, IN and OUT, turned by a float), Lull (a round pudding with one tree, and the boats that stayed), Pillow Rocks (with the dent), Stillwater Light (the keeper lets a lamp down), Drowse (hammocks as big as houses, with houses in them), Slumber (a magnifying glass over the water, high chairs).
+  The parts are in `DROWSY` (puff, pillow, bloom, house, sheets, hammock, sleeper, sloop, moon, star). All seven are far under the limits: 30,000 to 62,000 triangles, at most 21 commands.
+  *What moves* (`life/sleep-life.js`): the clock follows the slow breath the sea already had (`seaBreath`, the same wave as in `main-loop.js`); something answers the keeper's lamp from below. `K.anim.clock`, `float`, `answer` are their places. The beam of Stillwater Light comes out of its own lamp room (`navigation.js`).
+  *Open sea* (`DROWSY.sea`): pillows, round gates you sail through, an island for one tree, a stone moon with a lamp, grown-over boats, water lilies, stacked stones; the slow rings are still there. *Small lives*: a man asleep in a bed going by, sheep that jump a fence on a raft, a heron on a pillow.
+  **A real fault, fixed:** the Dream of Pip could never end if you drifted slowly up to the Wren: the last scene started again every frame (`DRM.over` now stops that). That was the robot that hung there. The dream also carries you a little faster when a stretch takes long.
+  A robot (steady:5) did the whole story, no errors, the dream in one try; it twice made no headway for a while on the way to a harbour (The Long Breath, Frostgard) and then got there with the script's help. Not judged by the player yet. Test: `sleep.js`.
 - **v2.230** (roadmap step 7, the fourth of five: the Frozen Reach). It was a blue sky over a blue sea, with grey towers and green trees.
   *Light* (`render/frost-light.js`, `FLT`): deep clear blue over an apricot horizon, the sun never off the water (`sea-character.js`), snow gold on one side and blue on the other; by night indigo under the northern lights, no brown any more. The crumbs of ice (`uSeaK.x` in `sea.js`) lie in drifts, and not right under the camera.
   *Islands* (`islands/frost-isles.js`, called through `S.rime`; ground per island in `FROST_SET`, two palettes, `Rime` and `RimeIce`), after the chart: Frostgard (a town in the ribs of a frozen whale, skull and tail still there, the tower of ice blocks with a fire behind it, and a tree of planks made by people who never saw one), Grimholm (black walls with ships' bows against the ice), Ravnsey (a rock that is a raven, posts that point the way), Jotun's Brow (a forehead, eyes shut, fingers over the edge, a rack for your lamp), Isvik (a ship that froze in), Rimehold (one enormous stove, with grass round it), Whitewater (an ice quarry, a crane, a slide), Last Kettle (a kettle as big as a house, and socks).
@@ -311,8 +319,6 @@ HUD only when a value really changes.
 - [ ] Is the gold trim line easy to hold with a thumb?
 - [ ] Witch Waters: are the runaway flames fun or annoying? A robot needed over 10 minutes for these and for the fog
       bells; both were made easier after that and not timed again.
-- [ ] Sleeping Sea, the Dream of Pip: a robot with its hands off the sail (`hands:2`, v2.227) hung there for over 8 minutes: 2 m from the humming, no wind (0.03), at about (-1088, -3498). The dream didn't go on.
-      The steady robot had no trouble. Look at `dreamTick` when that sea gets its turn.
 - [ ] Check the story lines softened in v2.19 (Bertel's first line, the early hints).
 - [ ] Never judged by a real player: how hard the bosses are, whether the twist is guessed too early, the pace of the
       later seas.

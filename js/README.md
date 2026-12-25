@@ -40,6 +40,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `islands/witch-isles.js`, `render/witch-light.js`, `life/witch-life.js` | **the Witch Waters**: its islands, its light and the great lantern, its small lives |
 | `islands/sunk-isles.js`, `render/drown-light.js`, `life/drown-life.js` | **the Drowned Spires**: its islands and the spires out at sea, its light, its small lives and what the Silent Gate does |
 | `islands/frost-isles.js`, `render/frost-light.js`, `life/frost-life.js` | **the Frozen Reach**: its islands and the ice in its open water, its light, the giant's breath, the ravens, its small lives |
+| `islands/sleep-isles.js`, `render/sleep-light.js`, `life/sleep-life.js` | **the Sleeping Sea**: its islands and what stands in its open water, its light, the breath clock, the answer from below, its small lives |
 | `islands/ember-isles.js`, `render/ember-light.js`, `life/ember-life.js` | **the Ember Sea**: its islands and what stands in the open water, its light, every flame, the smoke, the great hammer, its small lives |
 | `islands/murk-isles.js`, `render/murk-light.js`, `life/murk-life.js` | **the Murk**: its islands and what stands in the fog at sea, the fog and its lamps, its small lives, the wheels and the eye |
 | `play/flame-chase.js` | the stolen flames: a chase from ring to ring |

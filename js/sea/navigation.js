@@ -149,6 +149,11 @@ function navLight(L) {
   }
   const gh = Math.max(0, groundH(L.x, L.z));
   g.position.set(L.x, gh + (/harbour/i.test(L.q.name || '') ? 13 : 10), L.z);
+  // (Stillwater Light has a lamp room of its own, high up: the beam comes from there, without a post)
+  if (L.e.o.name === 'Stillwater Light' && L.q.id === 'light') {
+    g.position.y = (L.e.great || (L.e.lab && L.e.lab.great) || [0, 50])[1];
+    g.children[0].visible = g.children[1].visible = false;
+  }
   g.visible = false;
   scene.add(g);
   L.g = g;

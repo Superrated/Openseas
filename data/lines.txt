@@ -1358,6 +1358,16 @@ He looks at you, then at his hut, then at the water all round. He pulls his hood
 He has a suitcase, and a map. He turns the map round. It is not a map of here.
 [little.bear]
 His piece of ice was bigger this morning. He looks at you as if you had something to do with it.
+[little.adrift]
+A bed goes by, with a man in it. He is snoring, but very softly. Somebody has tucked him in.
+[little.sheep]
+A sheep jumps over the fence. Then another sheep. You get as far as four, and then you find you have been looking at nothing for some time.
+[little.heron]
+A heron, asleep on one leg, on a pillow. It opens an eye, changes legs, and shuts it.
+[little.sea]
+The whole sea goes up, slowly, with you on it. On The Long Breath the hand moves from OUT to IN. Then it all goes down again.
+[little.answer]
+The keeper's lamp hangs just over the water. Far down, something puts on a light, and puts it out again.
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
 
