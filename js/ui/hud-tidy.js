@@ -147,7 +147,7 @@ function hudSlot(busy) {
     all = ':is(.rb,#coin,#wind,#spd,#trim,#line,#hint,#obCard,#crsTip,#enc,#seaPill,#cargoHud,#qhud,#evCard,#evPin,#markPin,#place,#grunN,.seaPop)';
   st.textContent =
     `body:has(#spg.on) ${all},body.docking ${all}{opacity:0!important;pointer-events:none!important;transition:opacity .35s}` +
-    'html body.devOn #bEdit{top:auto!important;right:auto!important;left:70px!important;bottom:30px!important;height:30px;min-width:0;padding:0 12px;font-size:11px}';
+    'html body.devOn #bEdit{top:auto!important;right:auto!important;left:70px!important;bottom:30px!important;height:30px;min-width:0;padding:0 12px;font-size:11px}@media (max-height:520px){html body.devOn #bEdit{left:182px!important;bottom:14px!important}}';
   document.head.append(st);
   const _lt = lineTick;
   lineTick = function () {

@@ -292,7 +292,7 @@ html body #markPin,html body #evPin{width:300px;margin-left:-150px}
   html body #trim{top:148px;height:min(118px,calc(100vh - 230px))}
   html body #bSpy{bottom:14px;left:14px}
   html body #bWhis{bottom:14px!important;left:66px!important}
-  html body #bDev{left:122px;bottom:14px} html body.devOn #bEdit{left:182px!important;right:auto!important;top:auto!important;bottom:14px!important} html body #ver{display:none}
+  html body #bDev{left:122px;bottom:14px} html body #ver{display:none}
 }
 /* the way back from a page behind the harbour card is the button at its foot (play/dock.js) */
 #pnl .hbBack{display:none}
