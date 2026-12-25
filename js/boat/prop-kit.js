@@ -998,7 +998,8 @@ const propDeck = () => prop(81, (K, C) => {
   for (const x of [-2.2, 2.2]) for (const z of [-1.5, 1.5]) K.beam([[x, -2, z], [x, 0.7, z]], [0.15, 0.15], 6, C.woodM, [0, 0, 1]);
 });
 // the heads of a reef, all in one: L = [{x, z}, ...] in world places
-const propReef = L => prop(82, (K, C) => { for (const h of L) placed(K, { x: h.x, y: -0.7, z: h.z, ry: K.rnd() * 6 }, () => pRock(K, 0, 0, [[-1.5, 2.6], [0.2, 2.1], [0.8, 1.5], [1.15, 0.5]], 6, 0.35, i => (i < 1 ? C.wet : i === 1 ? '#5d6b5e' : C.moss), { jy: 0.15 })); });
+// (ice: in the Frozen Reach no coral, but ice that lies just under)
+const propReef = (L, ice) => prop(82, (K, C) => { for (const h of L) placed(K, { x: h.x, y: -0.7, z: h.z, ry: K.rnd() * 6 }, () => pRock(K, 0, 0, [[-1.5, 2.6], [0.2, 2.1], [0.8, 1.5], [1.15, 0.5]], 6, 0.35, ice ? i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice) : i => (i < 1 ? C.wet : i === 1 ? '#5d6b5e' : C.moss), { jy: 0.15 })); });
 // ---------- black against the lightning (play/dread.js): one mesh each, every edge hard ----------
 const DARKM = new THREE.MeshBasicMaterial({ color: 0x06080c, fog: false, side: THREE.DoubleSide });
 function propDark(kind) {

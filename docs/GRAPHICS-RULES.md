@@ -40,7 +40,9 @@ All 52 counted, close by, at v2.227 or a little later (`node tests/islands.js`).
 | Any other island (45) | 100,000 | 30 | 10 MB | 29,000 to 236,000; **17 are over 100,000** |
 | Far version, from 280 m | 3,000, harbour 6,000 | 2 | | 1,500, harbour 3,000 |
 
-**The heaviest islands are not the harbours but small ones of 55 m from middle to shore:** Drowse 236,000, Hagstone 230,000, Rimehold 215,000, Isvik 205,000,
+**Solved in v2.230.** The heavy small islands below were a bug, not a design: they were merged twice, and every triangle was drawn up to 12 times. Measured again: Zoutmond 151,000 triangles and 22 MB, everything else 100,000 or less (most 27,000 to 90,000); only Kraaienhoek (32) and Drieschouw (35) are over on commands. The numbers in the table and in the rest of this part are from before.
+
+**The heaviest islands were not the harbours but small ones of 55 m from middle to shore:** Drowse 236,000, Hagstone 230,000, Rimehold 215,000, Isvik 205,000,
 Cinder Quay 189,000, Pillow Rocks 185,000, Sruthan 184,000, Whitewater 184,000, Lull 183,000, Ashfall and Kalderos 177,000, The Long Breath 170,000, Toadstool Key 164,000.
 A village of the same size makes do with 60,000 to 85,000. Nearly all of it is in one merged mesh, mostly steep faces of 0.1 to 2 square metres, and far more of them than the cliffs
 of so small an island can have. Probably trees and rocks standing in each other, or a part that is built too fine: find that out first.

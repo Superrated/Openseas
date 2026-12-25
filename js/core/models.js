@@ -310,8 +310,8 @@ function modelsIsland(e) {
 }
 if (typeof labSwap === 'function') {
   const _ls = labSwap;
-  labSwap = function (e, on, built, ms) {
-    const r = _ls(e, on, built, ms);
+  labSwap = function (e, on, built, ms, frozen) { // (frozen: it was lost here once, and islands were merged twice: every triangle up to 12 times)
+    const r = _ls(e, on, built, ms, frozen);
     if (on) modelsIsland(e);
     else if (e.lab === null) MDL.mixers = MDL.mixers.filter(m => !m.w || m.w.parent);
     return r;

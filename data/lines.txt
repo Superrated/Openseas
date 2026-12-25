@@ -1350,6 +1350,14 @@ Somebody is having a bath, a long way from any bathroom. He nods, and goes back 
 He holds it up to the light: a fish-hook, very small. He shakes his head and starts again.
 [little.lizard]
 The stone was asleep, and there was a lizard asleep on the stone. The sea hisses a little where it went in.
+[little.brow]
+A warm wind comes off the beach, slowly, and stops. Nobody on board says anything until it comes again.
+[little.fisher]
+He looks at you, then at his hut, then at the water all round. He pulls his hood down and goes on fishing.
+[little.penguin]
+He has a suitcase, and a map. He turns the map round. It is not a map of here.
+[little.bear]
+His piece of ice was bigger this morning. He looks at you as if you had something to do with it.
 [charm.lanterns]
 They let a lantern go tonight for everyone who is still at sea. Somebody lit one for you.
 

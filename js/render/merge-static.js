@@ -108,6 +108,7 @@ function labFreeze(L) {
   return r.value;
 }
 function* labFreezeGen(L) {
+  if (L.merged !== undefined) return L.merged; // (never twice: the squares share their points, merged again each would bring all of them)
   const root = L.root,
     keep = new Set();
   const keepAll = o => o && o.isObject3D && o.traverse(c => keep.add(c));

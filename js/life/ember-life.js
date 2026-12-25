@@ -113,7 +113,7 @@ const emberHammer = () => {
 const _emC = new THREE.Color(), _emU = new THREE.Matrix4(), _emV = new THREE.Vector3(), _emQ = new THREE.Quaternion(), _emE = new THREE.Euler(), _emS = new THREE.Vector3();
 SEA_TICKS.push(dt => {
   const w0 = ELT.k,
-    on = w0 > 0.05;
+    on = Math.max(w0, FLT.k) > 0.05; // (the fires of the Frozen Reach burn here as well: islands/frost-isles.js)
   if (!on) {
     if (EML.fl.visible) EML.fl.visible = false;
     if (EML.sp.visible) EML.sp.visible = false;
@@ -127,7 +127,7 @@ SEA_TICKS.push(dt => {
     EML.t = 0.5;
     const L = [];
     for (const e of ISL) {
-      if (e.o.reg !== 'ember') continue;
+      if (e.o.reg !== 'ember' && e.o.reg !== 'frost') continue;
       const d = Math.hypot(e.o.x - camera.position.x, e.o.z - camera.position.z),
         F = e.fire || (e.lab && e.lab.fire && (e.fire = e.lab.fire));
       if (F && d < 1100) for (const f of F) L.push([e.o.x + f[0], f[1], e.o.z + f[2], f[3], d - f[3] * 60]);

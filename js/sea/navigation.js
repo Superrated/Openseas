@@ -76,7 +76,7 @@ function navMake() {
       h.p = p;
       h.ph = r() * 6;
     }
-    g.add(propReef(heads));
+    g.add(propReef(heads, e.o.reg === 'frost'));
     g.visible = false;
     scene.add(g);
     NAV.reefs.push({ e, heads, g });

@@ -2,7 +2,8 @@
 //  SEA AMBIENCE: small things on the water that tell you which sea you are in.
 //  Witch Waters: lanterns floating on the water. Drowned Spires: church towers standing up out of the sea.
 //  The Murk: black columns, lamps on posts, wrecks, banks of fog. Ember Sea: hot vents; splinters of black glass, smoking rocks, bowls of fire,
-//  pieces of a bronze giant, rafts of pumice. Frozen Reach: ice floes and bergs.
+//  pieces of a bronze giant, rafts of pumice. Frozen Reach: broken sheets of ice, tables and arches of it, a boat that froze in,
+//  black rocks with seals, posts that point the way.
 //  Sleeping Sea: slow rings spreading on glassy water. Placed on a grid, so each thing stays where it is.
 // =====================================================================
 const AMB = { cell: 150, R: 480, cells: new Map(), solid: [], t: 0 };
@@ -188,11 +189,29 @@ function ambBuild(id, key, x, z, r) {
       }
     } else return null;
   } else if (id === 'frost') {
-    if (r() < 0.4) return null;
-    const big = r() < 0.2;
-    it.kind = big ? 'berg' : 'floe';
-    const s = ambFloe(g, r, big);
-    if (s) it.solid = s.r;
+    // (the models: islands/frost-isles.js; the broken sheets: propFloes in boat/prop-kit.js)
+    const u = r();
+    if (u < 0.3) {
+      it.kind = 'floe';
+      ambFloe(g, r, false);
+    } else if (u < 0.86) {
+      it.kind = 'ice';
+      const v = r(),
+        seed = 1 + ((r() * 1000) | 0),
+        k = v < 0.24 ? 'table' : v < 0.38 ? 'arch' : v < 0.56 ? 'peaks' : v < 0.68 ? 'blue' : v < 0.76 ? 'ghost' : v < 0.87 ? 'post' : 'skerry',
+        o = FROSTY.sea(k, seed);
+      g.add(propLOD(o.mesh, FROSTY.sea(k, seed, true).mesh, 170));
+      it.solid = o.r;
+      it.line = o.line; // (an arch: only its feet are hard)
+      if (o.sit && k !== 'post' && r() < 0.4 && typeof LILM !== 'undefined') {
+        const c = LILM.perch(k === 'ghost' ? 'crow' : 'gull');
+        c.position.set(...o.sit);
+        c.scale.setScalar(1.7);
+        c.rotation.y = r() * TAU;
+        g.add(c);
+        it.crow = c;
+      }
+    } else return null;
   } else if (id === 'sleep') {
     if (r() < 0.5) {
       it.kind = 'rings';
@@ -295,7 +314,7 @@ function ambUpdate(dt) {
           }
         }
       }
-    } else if (it.kind === 'murk' || it.kind === 'ember') {
+    } else if (it.kind === 'murk' || it.kind === 'ember' || it.kind === 'ice') {
       if (it.flat) {
         it.g.position.y = y * 0.9;
         it.g.rotation.y = 0.2 * Math.sin(t * 0.06 + it.bob);

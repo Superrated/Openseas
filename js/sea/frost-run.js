@@ -28,7 +28,19 @@ function frEnds() {
 // ---------- icebergs ----------
 function bergMake() {
   const g = new THREE.Group(),
-    top = propBerg(1 + ((Math.random() * 1e6) | 0), 1, 1.25, Math.random() < 0.5);
+    k = ['peaks', 'table', 'blue', 'peaks'][(Math.random() * 4) | 0],
+    top = FROSTY.sea(k, 1 + ((Math.random() * 1000) | 0)).mesh; // (the ice of islands/frost-isles.js, brought back to one metre)
+  {
+    const q = top.geometry;
+    q.computeBoundingBox();
+    const b = q.boundingBox,
+      w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
+    q.translate(-(b.max.x + b.min.x) / 2, 0, -(b.max.z + b.min.z) / 2);
+    q.scale(1.1 / w, (k === 'peaks' ? 1.5 : 1.1) / w, 1.1 / w);
+    q.computeVertexNormals();
+    q.computeBoundingBox();
+    q.computeBoundingSphere();
+  }
   g.add(top);
   g.userData.top = top;
   scene.add(g);

@@ -65,11 +65,11 @@ Each sea has its own light, one picture to remember, its own building material a
 | Witch Waters | Violet down to amber, a sun like a lamp | The root that carries a lantern | Bent bark, hat roofs, stilts, toadstools | An hour that never ends | v2.226 |
 | Drowned Spires | Slate-green lid, old gold under it | Copper dome and leaning campanile | Pale stone, arches, bells, weed | Just after the rain, long after the flood | v2.227 |
 | The Murk | Mother-of-pearl fog, lamps at noon | The great brass horn | Black columns, thatch, rope, iron | Somebody is there | v2.228 |
-| Ember Sea | Peach sky, red rock, dark water | The volcano | Basalt, rust, terraces, glowing cracks | The ground breathes | To do |
+| Ember Sea | Plum smoke, a coal-orange horizon, black water | The mountain with a face | Black rock, white houses, fire | The ground breathes | v2.229 |
 | Sleeping Sea | Pastel dawn all day | Hush: to be found, soft and low | Round stone, pink trees, moss, cloth | Don't wake it | To do |
-| Frozen Reach | Low gold sun, blue shade | The tower of ice blocks | Ice in slabs, dark timber, furs | Clean, hard, very old | To do |
+| Frozen Reach | Low gold sun, blue shade | A town in the ribs of a whale, the tower of ice blocks behind it | Ice in slabs, black stone, dark timber | Clean, hard, very old | v2.230 |
 
-The first three to be done followed one recipe: read what the chart says about an island and build exactly that. If a name promises a bell, there is a bell.
+The first five to be done followed one recipe: read what the chart says about an island and build exactly that. If a name promises a bell, there is a bell.
 
 ## 6. Water, sky and weather
 - **Water is quiet:** broad tones, long waves, foam only where something causes it. Foam is torn brush strokes, never cells, lines, dots or a web. Asked for twice; don't bring small pattern back.
