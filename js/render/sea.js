@@ -252,9 +252,8 @@ const seaMat = new THREE.ShaderMaterial({
       // the islands stand in their own reflection: dark, broken up by the chop, gone in rough water
       if(vRef>0.01){ float rr=smoothstep(0.34,0.56,vRef*0.95+1.1*(T1.b-0.5)+0.5*(T2.b-0.5))*(1.0-max(foam,lace)); c=mix(c,c*vec3(0.56,0.60,0.66),rr*0.8*(1.0-0.75*uStorm)*smoothstep(20.0,70.0,d)*smoothstep(560.0,240.0,d));
         // (a town stands in it with all its colours: one stroke of paint for every house, pulled long and broken by the chop)
-        if(uTwn.w>0.01){ vec2 cu=normalize(p-uCamP.xz), q=uTwn.xy-p; float la=q.x*cu.y-q.y*cu.x, tk=smoothstep(uTwn.z,uTwn.z*0.72,abs(la)); if(tk>0.0&&dot(q,cu)>0.0){ float hc=la/4.2+(T1.r-0.5)*1.9+(T2.r-0.5)*1.3, id=floor(hc), hs=fract(sin(id*12.9898)*43758.5453), lum=dot(uP4,vec3(0.3,0.59,0.11));
-          vec3 hcl=hs<0.28?vec3(0.50,0.09,0.05):hs<0.50?vec3(0.92,0.86,0.76):hs<0.68?vec3(0.78,0.46,0.09):hs<0.82?vec3(0.15,0.32,0.55):vec3(0.66,0.22,0.13); float wv=texture2D(uWv,vec2(la*0.030,d*0.075-uT*0.030)).b;
-          c=mix(c,hcl*(0.18+0.80*lum),uTwn.w*0.82*tk*smoothstep(0.08,0.60,vRef)*smoothstep(0.40,0.52,wv)*(0.62-0.25*step(0.86,fract(hc)))*(1.0-max(foam,lace))*smoothstep(14.0,40.0,d)); } } }
+        if(uTwn.w>0.01){ vec2 cu=normalize(p-uCamP.xz), q=uTwn.xy-p; float la=q.x*cu.y-q.y*cu.x, tk=smoothstep(uTwn.z,uTwn.z*0.72,abs(la)); if(tk>0.0&&dot(q,cu)>0.0){ float lum=dot(uP4,vec3(0.3,0.59,0.11)), wv=T2.b+0.35*(T1.b-0.5);   // (one soft warm glow under the town, not a stripe for every house: v2.219)
+          c=mix(c,mix(c,vec3(0.72,0.50,0.34)*(0.25+0.75*lum),0.55),uTwn.w*0.55*tk*smoothstep(0.05,0.75,vRef)*smoothstep(0.30,0.62,wv)*(1.0-max(foam,lace))*smoothstep(14.0,40.0,d)); } } }
       // something very big, a long way down
       if(uGia.w>0.01&&d<220.0){ vec2 q=p-uGia.xy-0.9*n.xz*6.0; float gs=sin(uGia.z), gc2=cos(uGia.z); q=vec2(q.x*gc2-q.y*gs,q.x*gs+q.y*gc2);
         if(uKr.x>0.0){ // the kraken: a head and a mantle, two eyes that open, eight arms that never keep still. One of them reaches for where it will strike

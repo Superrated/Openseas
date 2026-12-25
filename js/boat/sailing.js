@@ -78,7 +78,7 @@ function sailUpdate(dt, held) {
     wfE = WIND.wf - Math.sign(rel0 || 1) * 0.3 * B.gB * S.gustStr;
   const pol = a => polar(a, NG);
   // sail area: reefed she carries less. Too much sail for the wind and she heels hard, fights the helm and rounds up
-  B.reefK += ((B.reef ? 1 : 0) - B.reefK) * Math.min(1, dt * 2.5);
+  B.reefK += ((typeof DOCK !== 'undefined' && DOCK.furl ? 1.3 : B.reef ? 1 : 0) - B.reefK) * Math.min(1, dt * 2.5); // (at a harbour the sail comes down: play/dock.js)
   const area = 1 - 0.42 * B.reefK,
     drive = WIND.ws * (1 + 0.85 * S.gustStr * B.gB) * area * (1 - 0.85 * B.luffT) * (1 + 0.3 * B.stall),
     a0 = Math.abs(rel0);

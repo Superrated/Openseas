@@ -69,7 +69,7 @@ storyTale = function (key) {
 const PAGE_GAP = 150;
 SEA_TICKS.push(() => {
   if (!SPG.tales.length || SPG.on || storyMoment() || lessonAhead() || // (not while the guide brings you in: the first tale is for when you sail out again)
-     (typeof HBR !== 'undefined' && HBR.e)) return;
+     (typeof HBR !== 'undefined' && HBR.e) || DOCK.on || DOCK.out || landing || LQ.length || lineEl.style.opacity === '1') return; // (well clear of the harbour, and when nobody is talking)
   if (SPG.last !== undefined && time - SPG.last < PAGE_GAP) return;
   storyPage(SPG.tales.shift());
 });

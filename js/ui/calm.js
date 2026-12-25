@@ -17,7 +17,7 @@ const calmBusy = () =>
 {
   const _ev = evShow;
   evShow = function (cls, html, secs) {
-    if (typeof CUT !== 'undefined' && CUT.on && cls !== 'danger') {
+    if ((typeof CRS !== 'undefined' && CRS.on && !/danger|lose|win/.test(cls || '')) || (typeof CUT !== 'undefined' && CUT.on && cls !== 'danger')) {
       CALM.q.push([cls, html, secs]);
       return;
     }
@@ -38,7 +38,7 @@ const calmBusy = () =>
 }
 SEA_TICKS.push(dt => {
   // the next card, after a short breath (and once the line being spoken has finished)
-  if (EVUI.t <= 0 && CALM.q.length && !(typeof CUT !== 'undefined' && CUT.on) && lineEl.style.opacity !== '1') {
+  if (EVUI.t <= 0 && CALM.q.length && !CRS.on && !(typeof CUT !== 'undefined' && CUT.on) && lineEl.style.opacity !== '1') {
     CALM.gapT += dt;
     if (CALM.gapT > 0.8) {
       CALM.gapT = 0;
@@ -73,6 +73,11 @@ SEA_TICKS.push(dt => {
       if (!/^Clean tack/.test(text) || time - (CALM.tackT || -99) < 30) return;
       CALM.tackT = time;
     }
+    // (on a phone every word has the same place, at the top: nothing floats over the boat)
+    if (innerWidth <= 600) {
+      if (kind !== 'bad' && !SLOT.on && !CRS.on) CALM.hintNow(text.charAt(0).toLowerCase() + text.slice(1));
+      return;
+    }
     return _sp.call(this, text, kind);
   };
 }
@@ -80,6 +85,7 @@ SEA_TICKS.push(dt => {
 {
   CALM.hintNow = hint;
   hint = function (t) {
+    if (CRS.on) return; // (the lesson does the talking)
     // (the first seconds of a voyage are only the sea)
     if (!calmBusy() && time > 14) return CALM.hintNow(t);
     CALM.hint = t;

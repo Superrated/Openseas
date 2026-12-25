@@ -1,7 +1,7 @@
 // =====================================================================
 //  THE PRACTICE COURSE, AND AN EASY FIRST QUARTER OF AN HOUR
-//  A new voyage starts at the quay of Zoutmond with the bow to the first buoy and the wind from the side: she sails there
-//  almost by herself. The course is a loop: out, up, down, and home across the wind, so it ends in front of the harbour,
+//  A new voyage starts out at sea off Zoutmond with the bow to the first buoy and the wind from the side: she sails there
+//  almost by herself. The course is a loop in empty water: out, up, down, and back across the wind, pointing home to the harbour,
 //  where the guide has you tie up. (Started anywhere else, by an old save, the buoys are laid round the boat instead.)
 //    1  across the wind (a reach): the fastest way; keep the sail marker in the green
 //    2  into the wind: you can't sail straight at it; zig-zag, and tack through it
@@ -44,23 +44,60 @@ function crsBuoy(n) {
   CRS.g.add(g);
   return g;
 }
-// the first voyage: at the quay of Zoutmond, bow out. The loop, and the wind that makes it one
+// the first voyage begins well out at sea, a good quarter of a mile off Zoutmond, bow away from the land: the loop lies in open water with nothing
+// else in it, and its last buoy points home. Of all the places off the harbour side it takes the emptiest. (The boat is put there by islands/lab-streaming.js)
+function crsSpot(e) {
+  if (CRS.spot) return CRS.spot;
+  const o = e.o,
+    q = (e.lms || []).find(l => l.id === 'quay') || { x: 1, z: 0 },
+    f = Math.atan2(q.z, q.x),
+    hz = { x: o.x + Math.cos(f) * 85, z: o.z + Math.sin(f) * 85 };
+  // (the lighthouses and the wonders of this sea must know their places first)
+  if (typeof plBuild === 'function') plBuild();
+  if (typeof wonBuild === 'function') wonBuild();
+  const X = [...PL.list.filter(p => p.kind === 'lh'), ...WON.list].filter(p => Math.hypot(p.x - o.x, p.z - o.z) < 1100);
+  let best = null;
+  for (const D of [440, 400, 360, 320])
+    for (const da of [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8, 1, -1, 1.2, -1.2]) {
+      const c = Math.cos(f + da),
+        s = Math.sin(f + da),
+        S = { x: o.x + c * D, z: o.z + s * D },
+        h = Math.atan2(-c, -s);
+      for (const w of [h + Math.PI / 2, h - Math.PI / 2]) {
+        const b1 = crsAt(S.x, S.z, h, 130),
+          b2 = crsAt(b1.x, b1.z, w, 170),
+          b3 = crsAt(crsAt(b2.x, b2.z, w, -190).x, crsAt(b2.x, b2.z, w, -190).z, h, 60),
+          b4 = crsAt(S.x, S.z, h, -30),
+          L = [S, b1, b2, b3, b4, hz];
+        let ok = true,
+          room = 400;
+        for (let i = 0; i < 5 && ok; i++) {
+          ok = crsWater(L[i], L[i + 1]);
+          for (let k = 0; k <= 6; k++) {
+            const x = L[i].x + ((L[i + 1].x - L[i].x) * k) / 6,
+              z = L[i].z + ((L[i + 1].z - L[i].z) * k) / 6;
+            for (const A of [ROCKS, STACKS]) for (const r of A) room = Math.min(room, Math.hypot(r.o.x - x, r.o.z - z) - (r.o.s || 1) - (i === 4 ? -40 : 0));
+            if (i < 4) for (const p of X) room = Math.min(room, Math.hypot(p.x - x, p.z - z) - 60);
+            if (i < 4) for (const n of ISL) if (n !== e && n.o.land !== false) room = Math.min(room, Math.hypot(n.o.x - x, n.o.z - z) - n.o.r);
+          }
+        }
+        if (!ok) continue;
+        const sc = Math.min(room, 190) - 60 * Math.abs(da) + (D - 300) * 0.25 - 6 * Math.abs(wrapA(w - WX.loc.wf));
+        if (!best || sc > best.sc) best = { sc, room, x: S.x, z: S.z, h, w, pts: [b1, b2, b3, b4] };
+      }
+    }
+  return (CRS.spot = best);
+}
+// nothing else at sea until he has tied up for the first time (or gone his own way): no boats, no beasts, no birds on the bow
+const firstSail = () => (LOG.course === 0 || CRS.on || (LOG.course === 1 && lessonAhead())) && !Object.keys(LOG.visited || {}).length && !(LOG.open > 1);
 function crsHome() {
   const z = ISL.find(e => e.o.name === 'Zoutmond');
   if (!z || LOG.course !== 0 || !LOG.zStart) return null;
-  const x = B.x - z.o.x,
-    zz = B.z - z.o.z,
-    l = Math.hypot(x, zz);
   if (!CRS.home) {
-    if (l > z.o.r + 60 || Object.keys(LOG.visited || {}).length) return null;
-    const h = Math.atan2(-x, -zz), // (out to sea)
-      w = [h + Math.PI / 2, h - Math.PI / 2].sort((a, b) => Math.abs(wrapA(a - WX.loc.wf)) - Math.abs(wrapA(b - WX.loc.wf)))[0],
-      S = { x: B.x, z: B.z },
-      b1 = crsAt(S.x, S.z, h, 150),
-      b2 = crsAt(b1.x, b1.z, w, 180),
-      b3 = crsAt(crsAt(b2.x, b2.z, w, -200).x, crsAt(b2.x, b2.z, w, -200).z, h, 70),
-      b4 = crsAt(S.x, S.z, h, 42);
-    CRS.home = { wf: w, pts: [b1, b2, b3, b4], ok: crsWater(S, b1) && crsWater(b1, b2) && crsWater(b2, b3) && crsWater(b3, b4) };
+    if (Object.keys(LOG.visited || {}).length) return null;
+    const P = crsSpot(z);
+    if (!P || Math.hypot(P.x - B.x, P.z - B.z) > 60) return null;
+    CRS.home = { wf: P.w, pts: P.pts, ok: true };
   }
   return CRS.home.ok ? CRS.home : null;
 }
@@ -103,6 +140,8 @@ function courseMark() {
   if (P && typeof markSet === 'function') markSet(P.x, P.z, 'Practice buoy ' + (CRS.i + 1));
   CRS.peek = CRS.i ? 1.8 : 0; // (the camera glances at the next one)
 }
+// the lesson's own short words; everybody else's tips and cards are kept back while it is out (ui/calm.js)
+const crsHint = t => !calmBusy() && CALM.hintNow(t);
 const crsN = () => CRS.b.length || 3;
 const CRS_TXT = [
   () =>
@@ -112,7 +151,7 @@ const CRS_TXT = [
   () =>
     '<b>Buoy 3 of ' + crsN() + ':</b> wind behind, so ease the sail out. Dark patches are <b>gusts</b>: sail into one.',
   () =>
-    '<b>Last buoy' + (CRS.atHome ? ', at the harbour' : '') + ':</b> a <b>squall</b>! Rain and hard wind. Tap <b>Reef</b> to make the sail smaller, or ease out when she leans hard.'
+    '<b>Last buoy' + (CRS.atHome ? ', on the way home' : '') + ':</b> a <b>squall</b>! Rain and hard wind. Tap <b>Reef</b> to make the sail smaller, or ease out when she leans hard.'
 ];
 function courseText() {
   const el = $('obCard');
@@ -157,7 +196,7 @@ function courseEnd(done) {
     say(
       '',
       CRS.atHome
-        ? 'That’s the whole of it: across, up, down the wind, and through a squall. Now bring her in.'
+        ? 'That’s the whole of it: across, up, down the wind, and through a squall. Zoutmond lies ahead. Bring her in.'
         : CRS.b.length > 3
         ? 'That’s the whole of it: across, up, down the wind, and through a squall. The rest is just more sea.'
         : 'That’s the whole of it: across, up, and down the wind. The rest is just more sea.'
@@ -166,8 +205,9 @@ function courseEnd(done) {
   // home: the harbour is right there, so that is where the guide goes on
   const z = ISL.find(e => e.o.name === 'Zoutmond');
   if (CRS.atHome && z && LOG.ob <= obAt('dock') && !LOG.visited.Zoutmond) {
-    const l = Math.hypot(CRS.home.pts[3].x - z.o.x, CRS.home.pts[3].z - z.o.z);
-    markSet(z.o.x + ((CRS.home.pts[3].x - z.o.x) * (l - 62)) / l, z.o.z + ((CRS.home.pts[3].z - z.o.z) * (l - 62)) / l, 'Zoutmond harbour');
+    const j = (z.lms || []).find(q => q.id === 'jetty') || { x: 40, z: 0 },
+      l = Math.hypot(j.x, j.z) || 1;
+    markSet(z.o.x + j.x * (1 + 16 / l), z.o.z + j.z * (1 + 16 / l), 'Zoutmond harbour');
   }
 }
 // the wind holds steady (and fair) while you sail it
@@ -236,15 +276,15 @@ SEA_TICKS.push(dt => {
   };
   if (CRS.i === 0) {
     CRS.green = (B.trimK || 0) > 0.8 ? (CRS.green || 0) + dt : 0;
-    if (CRS.green > 2) once('green', () => seaPop('That’s it. Hold it there!', 'gold'));
-    if ((B.luffT || 0) > 0.6) once('luff', () => hint('the sail is flapping: slide down to pull it in'));
+    if (CRS.green > 2) once('green', () => crsHint('that’s it · hold it there'));
+    if ((B.luffT || 0) > 0.6) once('luff', () => crsHint('the sail is flapping: slide down to pull it in'));
   }
   if (CRS.i === 1) {
     CRS.close = rel < NG && (B.speed || 0) < 2.5 ? (CRS.close || 0) + dt : 0;
     if (CRS.close > 3) once('nogo', () => sayNow('', 'Too close to the wind: the sail can’t fill. Turn away a little, about half a right angle, until it does.'));
   }
   if (CRS.i === 2) {
-    if ((B.gB || 0) > 0.5) once('gust', () => seaPop('Gust! Feel that?', 'gold'));
+    if ((B.gB || 0) > 0.5) once('gust', () => crsHint('a gust · feel that?'));
     // make sure there's a gust to find
     if (!CRS.gustAt && CRS.t - (CRS.legT || 0) > 3 && typeof GUST !== 'undefined') {
       CRS.gustAt = 1;
@@ -260,8 +300,8 @@ SEA_TICKS.push(dt => {
     }
   }
   if (CRS.i === 3) {
-    if (B.reef) once('reefed', () => seaPop('Reefed: she stands up straighter', 'gold'));
-    else if ((B.over || 0) > 0.35) once('lean', () => hint('she’s leaning hard · tap Reef, or ease the sail out'));
+    if (B.reef) once('reefed', () => crsHint('reefed · she stands up straighter'));
+    else if ((B.over || 0) > 0.35) once('lean', () => crsHint('she’s leaning hard · tap Reef, or ease the sail out'));
   }
   // at the buoy
   // (the squall leg: rain hides things, so after two and a half minutes the buoy counts as found)
@@ -272,8 +312,7 @@ SEA_TICKS.push(dt => {
     CRS.i++;
     CRS.legT = CRS.t;
     if (CRS.i >= CRS.b.length) return courseEnd(true);
-    if (CRS.i === 1 && !CRS.fb.tackOK) seaPop('Buoy 1!', 'gold');
-    // the squall: it rolls in from upwind over the last leg, a small one, and passes after the course
+        // the squall: it rolls in from upwind over the last leg, a small one, and passes after the course
     if (CRS.i === 3 && typeof spawnCell === 'function') {
       spawnCell('squall', B.x - Math.sin(WIND.wf) * 140, B.z - Math.cos(WIND.wf) * 140, 0.55);
       sayNow('', 'Look upwind: dark water and rain coming. A squall. Nothing to fear, but she’ll feel it.');
@@ -318,6 +357,7 @@ if (typeof OB_STEPS !== 'undefined') {
   if (LOG.ob > OB_STEPS.length) LOG.ob = OB_STEPS.length;
 }
 SEA_TICKS.push(() => {
+  // (while the course is out, only the lesson talks)
   // lay it out when the guide gets to it
   const k = obAt('course');
   if (MENU.title || SET.hints === false) return;

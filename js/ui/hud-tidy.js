@@ -105,7 +105,7 @@ function hudSlot(busy) {
   const E = EVUI.t > 0 && !/danger|win|lose/.test(EVUI.el.className),
     big = EVUI.t > 0 && !E;
   let who = E ? 'evCard' : big ? 'none' : +lineEl.style.opacity > 0.3 ? 'line' : +($('hint').style.opacity || 0) > 0.3 && $('hint').textContent ? 'hint' : null;
-  if (lesson && (!who || who === 'hint')) who = 'lesson';
+  if (lesson && !who) who = 'lesson';
   if (cl.contains('slotTalk') !== (lesson && who !== 'lesson')) cl.toggle('slotTalk', lesson && who !== 'lesson');
   for (const id of HUDT.order) {
     const el = $(id);
@@ -121,6 +121,20 @@ function hudSlot(busy) {
   SLOT.on = who;
   HUDT.slots = who ? 1 : 0;
   return true;
+}
+// a page of the story, or a landing: everything else is off the screen
+{
+  const st = document.createElement('style'),
+    all = ':is(.rb,#coin,#wind,#spd,#trim,#line,#hint,#obCard,#crsTip,#enc,#seaPill,#cargoHud,#qhud,#evCard,#evPin,#markPin,#place,#grunN,.seaPop)';
+  st.textContent =
+    `body:has(#spg.on) ${all},body.docking ${all}{opacity:0!important;pointer-events:none!important;transition:opacity .35s}` +
+    'html body.devOn #bEdit{top:auto!important;right:auto!important;left:70px!important;bottom:30px!important;height:30px;min-width:0;padding:0 12px;font-size:11px}';
+  document.head.append(st);
+  const _lt = lineTick;
+  lineTick = function () {
+    if (SPG.on) return; // (a line being spoken waits behind the page)
+    return _lt.apply(this, arguments);
+  };
 }
 // ---------- just sailing ----------
 // after a few seconds in which nobody taps, the buttons fade to a shade of themselves (they still work). Steering does not bring them back, a tap does
@@ -359,6 +373,11 @@ function markPinClear() {
   PINC.mk = time;
   P.style.marginTop = '0px';
   P.style.visibility = '';
+  // (there: you can see it yourself)
+  if (LOG.mark && Math.hypot(LOG.mark.x - B.x, LOG.mark.z - B.z) < 45) {
+    P.style.visibility = 'hidden';
+    return;
+  }
   const shown = el => el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.05 && (el.textContent || '').trim();
   const hit = (a, b) => !(a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top);
   const O = $('obCard');
@@ -370,7 +389,7 @@ function markPinClear() {
   if (shown(E)) {
     const pr = P.getBoundingClientRect(),
       er = E.getBoundingClientRect();
-    if (hit(pr, er)) P.style.marginTop = Math.round(er.bottom - pr.top + 6) + 'px';
+    if (hit(pr, er)) E.style.display = 'none'; // (two labels in one place: yours stays)
   }
 }
 // ---------- less on screen ----------

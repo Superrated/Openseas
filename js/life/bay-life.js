@@ -392,6 +392,7 @@ SEA_TICKS.push(dt => {
     BAY.want = ok ? q.e : null;
     if (BAY.want && BAY.want !== BAY.e && (!BAY.e || BAY.k <= 0.02)) bayOpen(BAY.want);
   }
+  if (firstSail()) BAY.want = null;
   const stay = BAY.e && BAY.want === BAY.e && !(typeof GD !== 'undefined' && GD.on) && !(typeof REG !== 'undefined' && REG.on);
   BAY.k = clamp(BAY.k + (stay ? dt / 1.5 : -dt / 3), 0, 1);
   if (BAY.k <= 0 && !stay && BAY.want !== BAY.e) {

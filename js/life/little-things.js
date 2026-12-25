@@ -497,7 +497,7 @@ const birdGone = b => {
 const _t = new THREE.Vector3();
 // the pilot: from buoy to buoy, one ahead of you, and at the end home, over the harbour
 function pilotTick(dt) {
-  const on = CRS.on && CRS.b.length > 0;
+  const on = false; // (the pilot gull is off duty: the lesson has the sea to itself)
   let P = LIL.pilot;
   if (!on && !P) return;
   if (on && !P) {
@@ -555,7 +555,7 @@ function riderTick(dt) {
   const quiet = !DOCK.on && !HBR.e && (WX.stS || 0) < 0.35 && !dirBusy() && DARK < 0.7 && !(typeof GD !== 'undefined' && GD.on) && !(typeof END !== 'undefined' && END.ph);
   let R = LIL.rider;
   if (!R || !R.on) {
-    if (CRS.on || !quiet || B.anchor || B.speed < 2) return;
+    if (firstSail() || !quiet || B.anchor || B.speed < 2) return;
     if ((LIL.riderCd -= dt) > 0) return;
     LIL.riderCd = 170 + Math.random() * 160;
     const kind = seaIs('king', 'frost', 'witch') ? 'puffin' : seaIs('murk', 'ember') ? 'crow' : 'gull';
@@ -745,7 +745,7 @@ function catTick(dt) {
   C.head.rotation.y += (clamp(r, -1.2, 1.2) - C.head.rotation.y) * Math.min(1, dt * 3);
   C.head.rotation.x = 0.15 * Math.sin(time * 0.5);
   C.tail.rotation.y = 0.35 * Math.sin(time * 1.6) * smooth(-0.2, 0.5, Math.sin(time * 0.37));
-  if (Math.hypot(B.x - C.position.x, B.z - C.position.z) < 26 && !DOCK.on && !CRS.on && !C.told) {
+  if (Math.hypot(B.x - C.position.x, B.z - C.position.z) < 26 && !DOCK.on && !firstSail() && !C.told) {
     C.told = 1;
     lilSay('cat');
   }
@@ -765,8 +765,23 @@ SEA_TICKS.push(dt => {
     }
     return;
   }
-  if (CRS.on || B.anchor || B.speed < 1.5 || DOCK.on || HBR.e || (WX.stS || 0) > 0.3 || dirBusy() || (typeof GD !== 'undefined' && GD.on) || (typeof END !== 'undefined' && END.ph)) return;
+  if (firstSail() || B.anchor || B.speed < 1.5 || DOCK.on || HBR.e || (WX.stS || 0) > 0.3 || dirBusy() || (typeof GD !== 'undefined' && GD.on) || (typeof END !== 'undefined' && END.ph)) return;
   if ((LIL.cd -= dt) > 0) return;
   const L = Object.keys(LILV).filter(k => k !== LIL.last && LILV[k].can());
   LIL.cd = L.length && lilStart(L[Math.floor(Math.random() * L.length)]) ? 1 : 6;
 });
+// the first lesson has the sea to itself: whales, dolphins, flying fish, flotsam and butterflies come after it
+{
+  const w = whaleUpdate, f = flyingFishUpdate, d = dolphinsUpdate, l = flotUpdate, b = butterflyTick;
+  whaleUpdate = dt => firstSail() || w(dt);
+  flyingFishUpdate = dt => firstSail() || f(dt);
+  dolphinsUpdate = dt => {
+    if (firstSail()) DOL.t = 0;
+    return d(dt);
+  };
+  flotUpdate = dt => {
+    if (firstSail()) return void FLOT.forEach(q => (q.live = q.m.visible = false));
+    return l(dt);
+  };
+  butterflyTick = dt => firstSail() || b(dt);
+}

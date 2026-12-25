@@ -16,17 +16,14 @@ const OB_STEPS = [
       (typeof MOBILE !== 'undefined' && MOBILE
         ? 'Drag the left side of the screen to steer, the right side to look around.'
         : 'Steer with A and D (or the left stick). Drag with the mouse to look around.') +
-      ' Sail out past the harbour wall.',
-    done: () => {
-      const z = ISL.find(e => e.o.name === 'Zoutmond');
-      return OB.sailT > 25 || (z && Math.hypot(z.o.x - B.x, z.o.z - B.z) > z.o.r + 70);
-    }
+      ' The first buoy lies straight ahead.',
+    done: () => OB.sailT > 12
   },
   {
     id: 'dock',
     unlock: [],
     text: () =>
-      '<b>Find an island.</b> Any island with a harbour. Sail close and tap <b>Dock</b>. The harbourmaster keeps a book of every boat that ties up.',
+      '<b>Sail to a harbour</b>, slow and close, and tap <b>Dock</b>.',
     done: () => Object.keys(LOG.visited || {}).length >= 1
   },
   {

@@ -144,6 +144,24 @@ function dynRes(raw) {
 // (phones like Samsung's switch the screen between 60 and 120 Hz by themselves, so an average lands in
 //  between: the cap goes on for good once the screen has shown it can refresh faster than ~95 Hz)
 const FCAP = { on: true, p: 0, iv: 16.7, fast: 0, hi: false };
+// something solid where the camera wants to hang (a lighthouse, its cottage, a mole)? Then it comes in closer, instead of filling the screen with a roof
+const CAMN = { k: 1, t: 0, to: 1 };
+function camNear(dt) {
+  if ((CAMN.t -= dt) < 0) {
+    CAMN.t = 0.12;
+    CAMN.to = 1;
+    const a = B.h + cam.yo,
+      e = ISL.find(q => q.o.land !== false && Math.hypot(q.o.x - B.x, q.o.z - B.z) < q.o.r * 1.4 + 70);
+    if (e)
+      for (const r of [16, 13, 10]) {
+        const x = B.x + Math.sin(a) * r,
+          z = B.z + Math.cos(a) * r;
+        if (groundH(x, z) > 0.7 || (e.lms || []).some(q => q.r && Math.hypot(e.o.x + q.x - x, e.o.z + q.z - z) < q.r + 3)) CAMN.to = Math.max(0.5, (r - 4) / 16);
+      }
+  }
+  CAMN.k += (CAMN.to - CAMN.k) * Math.min(1, dt * 2.2);
+  return CAMN.k;
+}
 function frame(now) {
   if (!TESTING) requestAnimationFrame(frame);
   if (!TESTING) {
@@ -208,10 +226,10 @@ function frame(now) {
     cam.z += (cam.zw - cam.z) * Math.min(1, dt * 9);
     const port = innerWidth < innerHeight,
       zo = typeof DOCK !== 'undefined' && DOCK.on ? Math.min(cam.z, 1.3) : cam.z, // (the pinch: core/input.js)
-      dist = zo * D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
+      dist = (cam.near = camNear(dt)) * zo * D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
       yaw = B.h + cam.yo + CAMA.q * (1 - (typeof SPY !== 'undefined' ? Math.min(1, SPY.k) : 0)),
       stK = Math.max(WX.stS || 0, typeof ROG !== 'undefined' && ROG.on ? Math.min(1, ROG.h / 8) : 0),
-      hh = (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h * Math.pow(zo, zo > 1 ? 1.12 : 0.75);
+      hh = (0.45 + 0.55 * cam.near) * (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h * Math.pow(zo, zo > 1 ? 1.12 : 0.75);
     let cx = B.x + Math.sin(yaw) * dist,
       cz = B.z + Math.cos(yaw) * dist,
       cy = Math.max(B.y * (0.4 + 0.45 * stK) + hh, seaY(cx, cz) + 0.9, groundH(cx, cz) + 1.2);

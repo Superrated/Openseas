@@ -11,6 +11,8 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node live.js out/game out noon` | starts the game the normal way, 50 s or more; page errors |
 | `node ui.js out/game out hud,jobs,settings` | the screens (leave the list out for all; add `wide` for a computer) |
 | `node isl.js out/game out` | the main harbour of every sea |
+| `node first-stretch.js 5` | the lesson, docking, talking, casting off with everything on screen; lists overlapping texts (`out/fs_*.png`) |
+| `node dock-ring.js` | docking curves at eight harbours from nine sides |
 | `node intro.js 5 pics` | a robot plays a new voyage: hands off, round the course, to the quay (`out/intro_*.png`) |
 | `node assets.js out/game out/assets.jpg wreck,kraken` | a photo of every model, with its cost (leave the list out for all) |
 | `node encounters.js out/game pirates,kraken` | encounters in the running game |

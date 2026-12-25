@@ -112,14 +112,15 @@ function labSwap(e, on, built, msUsed, frozen) {
     regionQuest(e);
     findsSpawn(e);
     if (e.o.main && e.o.name === 'Zoutmond' && !LOG.zStart) {
-      const q = e.lms.find(q => q.id === 'quay');
+      const q = e.lms.find(q => q.id === 'quay'),
+        P = q && crsSpot(e);
       if (q) {
         const l = Math.hypot(q.x, q.z) || 1,
           dx = q.x / l,
           dz = q.z / l;
-        B.x = e.o.x + dx * (l + 42);
-        B.z = e.o.z + dz * (l + 42);
-        B.h = Math.atan2(-dx, -dz); // (bow to the open sea: the first practice buoy lies straight ahead, play/course.js)
+        B.x = P ? P.x : e.o.x + dx * (l + 42);
+        B.z = P ? P.z : e.o.z + dz * (l + 42);
+        B.h = P ? P.h : Math.atan2(-dx, -dz); // (out at sea, bow to the first practice buoy: play/course.js)
         B.speed = 0;
         LOG.zStart = 1;
         saveLog();

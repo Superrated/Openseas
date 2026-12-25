@@ -111,7 +111,7 @@ SEA_TICKS.push(dt => {
   } else SEAM.luffT = 0;
   if (B.knock > 0 && SEAM.wasKnock <= 0) seamLose(0.4, 'Knocked flat');
   SEAM.wasKnock = B.knock;
-  if (B.hitCd > 0.85 && SEAM.wasHit <= 0.85 && B.hitCd <= 0.9) seamLose(0.12, 'Bump!');
+  if (B.hitCd > 0.85 && SEAM.wasHit <= 0.85 && B.hitCd <= 0.9) seamLose(0.12, "");
   SEAM.wasHit = B.hitCd;
   // a slow drift down, so it means "lately"
   SEAM.m = Math.max(0, SEAM.m - dt * 0.004);

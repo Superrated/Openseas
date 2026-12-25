@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 24 December 2026 at **v2.218**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.219**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -76,6 +76,11 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   Not touched: the first guardians, a hull at 0%, coins left at the end.
 - **v2.218, calmer water** (Wim, second time: "a bit too busy"): the small chop hardly cuts the tones any more, tones lie closer together, the sky lies in it as a sheen rather than patches, the boat's reflection and the green of her wake are fainter (`sea.js`, `sea-look.js`, `boat-model.js`). Don't put small pattern back.
   Five other seas were sketched and shown (clear lagoon, cut glass, painted, deep ocean, woodprint); he has not picked one, he asked for this instead.
+- **v2.219, the first stretch tidied** (Wim: "What a mess"):
+  *Lesson*: a new voyage starts 320 to 440 m off Zoutmond (`crsSpot` picks the emptiest water; the last buoy points home). Until the first docking nothing else is at sea (`firstSail`): no fleet, school, balloon, beasts, pilot gull, and no tips or cards but the lesson's own (`crsHint`). Don't put things back there.
+  *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
+  *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
+  *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

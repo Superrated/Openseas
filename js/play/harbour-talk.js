@@ -207,47 +207,94 @@ const hbtButton = () => {
   const b = document.querySelector('#pnlB .hmOn');
   if (b) b.textContent = HBT.i < HBT.L.length - 1 ? 'Go on ▾' : 'Go ashore';
 };
-// the words come one by one. All of them are laid out from the start, so nothing jumps
+// the words come letter by letter, each with a small sound of the speaker's own voice. The whole text is laid out from the start, so nothing jumps:
+// every piece of text is two pieces, what has been said and (invisible) what is still to come
 function hbtType(el, c, F) {
   hbtFinish();
   const L = [];
   const walk = n => {
     for (const k of [...n.childNodes])
       if (k.nodeType === 3) {
-        const f = document.createDocumentFragment();
-        for (const w of k.textContent.split(/(\s+)/)) {
-          if (!w) continue;
-          if (/^\s+$/.test(w)) f.append(w);
-          else {
-            const s = document.createElement('span');
-            s.textContent = w;
-            s.style.opacity = 0;
-            f.append(s);
-            L.push(s);
-          }
-        }
+        if (!k.textContent.trim()) continue;
+        const a = document.createElement('span'),
+          b = document.createElement('span'),
+          f = document.createDocumentFragment();
+        b.textContent = k.textContent;
+        b.style.opacity = 0;
+        f.append(a, b);
+        L.push({ a, b, s: k.textContent });
         k.replaceWith(f);
       } else walk(k);
   };
   walk(el);
-  const T = (HBT.type = { L, i: 0, c, F, n: 0 });
-  T.t = setInterval(() => {
-    if (!el.isConnected) return hbtFinish();
-    if (T.i >= L.length) return hbtFinish();
-    const s = L[T.i++];
-    s.style.opacity = 1;
-    T.n++;
-    if (F) c.getContext('2d').drawImage(F[/[.!?…,]["”)]?$/.test(s.textContent) ? 0 : 1 + (T.n % 2)], 0, 0);
-  }, 95);
+  const it = HBT.L[HBT.i] || {},
+    T = (HBT.type = { L, i: 0, j: 0, c, F, n: 0, v: hbtVoice(it) });
+  const step = () => {
+    if (HBT.type !== T) return;
+    if (!el.isConnected || T.i >= L.length) return hbtFinish();
+    const q = L[T.i],
+      ch = q.s[T.j++];
+    q.a.textContent = q.s.slice(0, T.j);
+    q.b.textContent = q.s.slice(T.j);
+    if (T.j >= q.s.length) T.i++, (T.j = 0);
+    let wait = 34;
+    if (/[.!?…]/.test(ch)) wait = 300;
+    else if (/[,;:]/.test(ch)) wait = 150;
+    const say = /[\p{L}\p{N}]/u.test(ch);
+    if (say && T.n++ % 2 === 0) hbtBlip(T.v, ch);
+    if (F && (T.n % 4 === 0 || wait > 100)) c.getContext('2d').drawImage(F[wait > 100 ? 0 : 1 + ((T.n >> 2) % 2)], 0, 0);
+    T.t = setTimeout(step, wait);
+  };
+  T.t = setTimeout(step, 160);
+}
+// how high somebody talks: women higher than men, everybody a little different; the text of a sign or a letter only ticks
+const HBT_LOW = /bertel|fergus|yiannis/;
+function hbtVoice(it) {
+  const f = it.face;
+  if (!f && !it.who) return 0;
+  const key = typeof f === 'string' ? f : (it.who || '') + ((f && f.seed) || ''),
+    h = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997,
+    she = typeof f === 'string' ? !HBT_LOW.test(f) : f ? f.she : FACE_SHE.test(it.who || '');
+  return (she ? 300 : 165) * (0.9 + 0.25 * h);
+}
+// one syllable: a soft reedy note through a mouth that opens and closes
+function hbtBlip(v, ch) {
+  const C = SX.C;
+  if (!C || !SX.out) return;
+  try {
+    const t = C.currentTime,
+      o = C.createOscillator(),
+      m = C.createBiquadFilter(),
+      g = C.createGain(),
+      n = 'aeiouy'.indexOf(ch.toLowerCase()),
+      f = v ? v * (1 + 0.07 * ((ch.charCodeAt(0) % 5) - 2)) : 900;
+    o.type = v ? 'sawtooth' : 'sine';
+    o.frequency.setValueAtTime(f * 1.04, t);
+    o.frequency.linearRampToValueAtTime(f * 0.96, t + 0.05);
+    m.type = 'lowpass';
+    m.Q.value = 3;
+    m.frequency.value = v ? [1500, 1250, 1900, 850, 700, 1600][n] || 1000 : 4000;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v ? 0.05 : 0.012, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0005, t + (v ? 0.062 : 0.025));
+    o.connect(m);
+    m.connect(g);
+    sxSend(g, 0, 0.04);
+    o.start(t);
+    o.stop(t + 0.08);
+  } catch (e) {}
 }
 // show all of it. True if there was still something to show
 function hbtFinish() {
   const T = HBT.type;
   if (!T) return false;
   HBT.type = null;
-  clearInterval(T.t);
+  clearTimeout(T.t);
   const more = T.i < T.L.length;
-  for (const s of T.L) s.style.opacity = 1;
+  for (const q of T.L) {
+    q.a.textContent = q.s;
+    q.b.textContent = '';
+  }
   if (T.F) T.c.getContext('2d').drawImage(T.F[0], 0, 0);
   return more;
 }
