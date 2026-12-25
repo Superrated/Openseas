@@ -24,6 +24,21 @@ def lin(c, k=1.0):
     return tuple(min(1, k * (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4)) for x in v)
 
 
+def hidden(bm, rays=160):
+    """the triangles nobody can ever see: every way out, from the middle and near each corner, is shut"""
+    tree, r, D, dead = BVHTree.FromBMesh(bm), random.Random(5), [], []
+    while len(D) < rays:
+        v = Vector([r.uniform(-1, 1) for _ in range(3)])
+        if .01 < v.length < 1:
+            D.append(v.normalized())
+    for f in bm.faces:
+        mid = f.calc_center_median()
+        spots = [mid] + [v.co.lerp(mid, .12) for v in f.verts]
+        if not any(d.dot(f.normal) > .03 and tree.ray_cast(p + f.normal * .003, d)[0] is None for p in spots for d in D):
+            dead.append(f)
+    return dead
+
+
 class Model:
     def __init__(self, seed=1):
         self.rnd = random.Random(seed)
@@ -106,6 +121,8 @@ class Model:
         """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: (z, k) darker below z"""
         bm = self.bm
         bmesh.ops.triangulate(bm, faces=bm.faces)
+        bm.normal_update()
+        bmesh.ops.delete(bm, geom=hidden(bm), context='FACES')
         bm.normal_update()
         tree = BVHTree.FromBMesh(bm)
         out = bm.loops.layers.float_color.new('Color')

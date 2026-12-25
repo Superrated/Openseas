@@ -29,6 +29,8 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 | `data/lines.txt` | nearly everything anyone says |
 | `tests/README.md` | the test scripts |
 | `docs/GRAPHICS-RULES.md` | **read before you make a model, a place, an event or a shader**: what each may cost, and how to check it |
+| `docs/DESIGN-STYLE.md` | what the game looks, moves and speaks like, sea by sea, with ten questions for anything new |
+| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass over every asset, prepared (the player, 25 December). **Starts after the roadmap.** |
 | `docs/GRAPHICS-BUDGET.md` | triangles, commands and pixels we can afford on the A56 at High. **For the full graphics pass, which waits until the current work is done** (the player, 25 December); new models wait for it too |
 | `tools/blender/README.md` | making models in Blender (a test so far: one buoy, not in the game yet) |
 | `tools/cast-viewer.html` | every character on a turntable (serve the repo, open it) |

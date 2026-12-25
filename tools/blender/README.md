@@ -5,7 +5,9 @@ Blender runs here as a Python package, without a window: `pip install bpy` (5.3.
 | file | what |
 |---|---|
 | `kit.py` | the house style in Blender: facets, planed edges, the `PROP_C` colours, soft shade baked into the corners, `.glb` export, a picture |
-| `buoy.py` | the first model, a test: a bell buoy (2,196 triangles, one mesh, no textures, 220 kB) |
+| `buoy.py` | the first model, a test: a bell buoy (1,972 triangles, one mesh, no textures, 190 kB) |
+| `assets.py` | every asset of the game with its budget and its verdict; writes `docs/ASSET-LIST.md` |
+| `check.py` | does a model keep to the rules? `python3 tools/blender/check.py buoy.glb prop` |
 | `models/` | what came out |
 
 ```
