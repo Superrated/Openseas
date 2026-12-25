@@ -1,9 +1,9 @@
 # The asset pass: everything through Blender
 
-Asked for by the player on 25 December 2026: refine or rebuild every asset in Blender, within the budget, and better in style.
+Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
 **It starts when the work of the roadmap is done.** This is the preparation: what, in what order, how, and when it is good.
 
-- What happens to each asset: `ASSET-LIST.md` (85 lines: 25 rebuild, 29 refine, 31 keep the look).
+- What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
 - Sea, sky, clouds, weather and the screen are not models, so they are not in here.
 
@@ -16,8 +16,11 @@ The game already has one hand. The pass makes it steadier; it does not change it
 5. **One detail that tells a story,** where you look first.
 6. **Then** take away: whatever is hidden, whatever is too small to see.
 
-## The rule for what is loved
-Everything gets its turn, also what scored 9 or 10. But there the old one stays until the new one wins **side by side, in the game, in your eyes**. No win, no change; then only its cost comes down.
+## What is loved is rebuilt too
+- The list says what **stays**: the thing people know it by. The captain keeps his yellow coat, Zoutmond its outline.
+- A new shape, not a new character. Somebody who was away for a month must know everything again at once.
+- The new one has to be better than the old one, side by side in the game. If it is not, it is made again, not left out.
+- Until its stage is approved, the old one is one line away (`propBaked`, stage 0).
 
 ## Stages
 A fresh chat for each stage. Pictures of old and new, and your number, before the next one begins.
@@ -57,13 +60,13 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 At the end of a stage also: one robot voyage through the whole story, islands baked again if they changed (`tools/far-bake/bake.sh`), version up, GitHub and the artifact.
 
 ## Done when
-- Every line of `ASSET-LIST.md` is replaced, or was kept on purpose.
+- Every line of `ASSET-LIST.md` is replaced.
 - No model scores under 7, and the average goes from 8 to 9.
 - Calm views stay within 120 drawing commands, and no view goes above 180 or 500,000 triangles.
 - High at sharpness 2 misses fewer than 2 in 100 frames on the A56.
 
 ## Known traps
-- Zoutmond, Lantern Bight, Aurelis Sunk and Inis Ceo are good and new: their parts only get cheaper.
+- Zoutmond, Lantern Bight, Aurelis Sunk and Inis Ceo come out of the same new parts as the rest, so they change together. Photograph them from the water before stage 7.
 - The boat's sail, rigging, wear and her things hang on named parts (`B.main`, `B.till`, `B.lamp` and so on). Keep the names.
 - People share the captain's bones. New shapes, the same bones.
 - Far islands are baked from the near ones. Changed parts mean baking all 52 again.

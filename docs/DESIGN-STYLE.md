@@ -61,7 +61,7 @@ Each sea has its own light, one picture to remember, its own building material a
 
 | Sea | Light | Picture to remember | Made of | Feels like | State |
 |---|---|---|---|---|---|
-| Kingdoms | Clear blue, warm sun | Zoutmond: castle, town, balloon | Brick, white gables, red roofs, green banks | A fine morning | Approved; leave it |
+| Kingdoms | Clear blue, warm sun | Zoutmond: castle, town, balloon | Brick, white gables, red roofs, green banks | A fine morning | Approved; rebuilt in the pass, same picture |
 | Witch Waters | Violet down to amber, a sun like a lamp | The root that carries a lantern | Bent bark, hat roofs, stilts, toadstools | An hour that never ends | v2.226 |
 | Drowned Spires | Slate-green lid, old gold under it | Copper dome and leaning campanile | Pale stone, arches, bells, weed | Just after the rain, long after the flood | v2.227 |
 | The Murk | Mother-of-pearl fog, lamps at noon | The great brass horn | Black columns, thatch, rope, iron | Somebody is there | v2.228 |
@@ -111,5 +111,7 @@ A new thing goes in with ten times yes.
 9. Is it still good at the size you really see it?
 10. Is it within its budget (`python3 tools/blender/check.py`)?
 
-## 11. Off limits
-Approved, so not changed without asking: the first stretch and Zoutmond, the boat and the captain, the night, the quiet evening with Vane, letting go, the sunsets, the great storm, and whatever else scored 9 or 10 in the review.
+## 11. What stays
+**Models:** every one is rebuilt in the asset pass (the player, 25 December 2026). What people know them by stays; `ASSET-LIST.md` says what that is.
+
+**Everything else that was approved** is not changed without asking: how the first stretch plays, how the boat sails, the night, the quiet evening with Vane, letting go, the sunsets, the great storm.
