@@ -155,6 +155,7 @@ function murkLate() {
   const g = e && (e.great || (e.lab && e.lab.great && (e.great = e.lab.great)));
   if (!g) {
     if (MLT.halo) MLT.halo.visible = false;
+    if (MLT.core) MLT.core.visible = false;
     return;
   }
   if (!MLT.halo) {
@@ -171,6 +172,15 @@ function murkLate() {
   MLT.halo.position.set(x, g[1], z);
   MLT.halo.scale.setScalar(g[3] * (3.6 + 1.2 * n + 2.2 * b + 0.07 * Math.sin(time * 2.1)));
   MLT.halo.material.opacity = (0.36 + 0.22 * n + 0.2 * b) * st * smooth(1500, 500, dd);
+  // (from afar the island is a stand-in, and its lamp is only paint: a ball of light goes in front of it)
+  if (!MLT.core) {
+    MLT.core = new THREE.Sprite(new THREE.SpriteMaterial({ map: SOFT_TEX, color: 0xffcf80, transparent: true, depthWrite: false, fog: false }));
+    scene.add(MLT.core);
+  }
+  MLT.core.visible = !(e.lab && e.lab.root && e.lab.root.visible);
+  MLT.core.position.set(x + ((camera.position.x - x) / dd) * 9, g[1], z + ((camera.position.z - z) / dd) * 9);
+  MLT.core.scale.setScalar(g[3] * 1.7);
+  MLT.core.material.opacity = 0.9 * st * smooth(1300, 350, dd);
   if (dd < 600) {
     SU.uTwn.value.set(x, z, 7 + g[3] * 0.4 + 4 * n, smooth(600, 300, dd) * 1.5 * st);
     const l = 0.55 + 0.8 * n + 0.4 * b;
