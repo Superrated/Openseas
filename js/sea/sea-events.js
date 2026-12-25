@@ -199,7 +199,10 @@ const SEV_KINDS = {
   // ---------- dolphins that lead you to a pearl bed ----------
   dolphins: {
     spawn() {
-      const p = openWater(320, 520, B.h + Math.PI, 1.0, 120);
+      // while you don't know this sea's stream yet, and it is not far, that is where they take you
+      const R = RT.streams.find(q => q.reg === seaAt(B.x, B.z) && !LOG.streams[q.reg]),
+        near = R && R.pts.map(q => ({ x: q.x, z: q.z, d: dist2(q.x, q.z) })).filter(q => q.d > 180 && q.d < 1300).sort((a, b) => a.d - b.d)[0],
+        p = near || openWater(260, 420, B.h + Math.PI, 1.0, 120);
       if (!p) return null;
       const D3 = [];
       for (let k = 0; k < 3; k++) {
@@ -213,8 +216,8 @@ const SEV_KINDS = {
         new THREE.MeshBasicMaterial({ color: 0x9fe8e0, transparent: true, opacity: 0, depthWrite: false })
       );
       SEV.g.add(bed);
-      hint('dolphins at the bow · they want you to follow');
-      return { D3, bed, x: B.x, z: B.z, gx: p.x, gz: p.z, life: 240 };
+      say('', lineFrom('sights.dolphins') || 'Dolphins at the bow. They look back at you: come on, then.');
+      return { D3, bed, x: B.x, z: B.z, gx: p.x, gz: p.z, stream: !!near, life: near ? 330 : 200 };
     },
     tick(S, dt) {
       const dG = Math.hypot(S.gx - S.x, S.gz - S.z),
@@ -238,15 +241,12 @@ const SEV_KINDS = {
         q.m.visible = Math.sin(ph) > -0.4;
       });
       S.bed.position.set(S.gx, seaY(S.gx, S.gz) + 0.08, S.gz);
-      S.bed.material.opacity = dG < 10 ? 0.35 + 0.15 * Math.sin(time * 3) : 0;
-      seaPill(
-        '&#10022; <b>Dolphins</b> · ' +
-          (dG < 10 ? 'they circle a pale patch of water · sail over it' : 'follow them') +
-          ' · ' +
-          Math.round(dB) +
-          ' m'
-      );
-      if (dG < 10 && dist2(S.gx, S.gz) < 8) {
+      S.bed.material.opacity = dG < 10 && !S.stream ? 0.35 + 0.15 * Math.sin(time * 3) : 0;
+      if (S.stream && dG < 10 && dB < 60) {
+        if (typeof progMet === 'function') progMet('dolphins');
+        return true; // (the stream says the rest itself: sea/sea-routes.js)
+      }
+      if (dG < 10 && !S.stream && dist2(S.gx, S.gz) < 8) {
         if (holdN() < HOLD_MAX) {
           holdAdd('pearl', 1);
           LOG.sev.pearls++;
@@ -255,7 +255,7 @@ const SEV_KINDS = {
         if (typeof progMet === 'function') progMet('dolphins');
         return true;
       }
-      return S.t > S.life || dB > 500;
+      return S.t > S.life || dB > 320;
     }
   },
   // ---------- a bell buoy with a plate ----------
@@ -269,14 +269,14 @@ const SEV_KINDS = {
           (typeof seaOpen !== 'function' || seaOpen(e.o.reg))
       );
       if (!unseen.length) return null;
-      const p = openWater(160, 240, B.h + Math.PI, 1.2);
+      const p = openWater(80, 130, B.h + Math.PI, 0.9);
       if (!p) return null;
       const m = prop(8, K => pBuoy(K, { col: PROP_C.red, top: 'bell' }));
       SEV.g.add(m);
       const T = unseen.sort(
         (a, b) => Math.hypot(a.o.x - p.x, a.o.z - p.z) - Math.hypot(b.o.x - p.x, b.o.z - p.z)
       )[0];
-      return { m, x: p.x, z: p.z, T, life: 240, ring: 0 };
+      return { m, x: p.x, z: p.z, T, life: 110, ring: 0 };
     },
     tick(S, dt) {
       S.m.position.set(S.x, seaY(S.x, S.z) - 0.1, S.z);
@@ -310,7 +310,7 @@ const SEV_KINDS = {
         coins(5, 'a new island on your chart');
         return true;
       }
-      return S.t > S.life || d > 600;
+      return S.t > S.life || d > 300;
     }
   }
 };

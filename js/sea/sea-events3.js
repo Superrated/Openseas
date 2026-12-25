@@ -430,7 +430,7 @@ SEV_KINDS.mirage = {
   ok: inSea('sleep'),
   pin: S => ({ x: S.x, z: S.z, name: 'A mirage' }),
   spawn() {
-    const p = openWater(300, 380, B.h + Math.PI, 0.8, 140);
+    const p = openWater(300, 380, B.h + Math.PI, 0.8, 140) || openWater(240, 420, B.h + Math.PI, 2.4, 90);
     if (!p) return null;
     const m = prop(47, (K, C) => {
       pRock(K, 0, 0, [[-1.5, 23], [1.5, 20], [4, 15], [6.5, 9], [8, 6]], 11, 0.2, (i, k) => (i < 1 ? '#f1e2c0' : k % 3 ? '#a9dcc0' : '#c9ecd6'), { jy: 0.8 });
@@ -550,7 +550,7 @@ SEV_KINDS.calve = {
 // ---------- the Maelstrom: a chain of waterspouts ----------
 SEV_KINDS.spouts = {
   w: 3,
-  ok: inSea('mael'),
+  ok: () => inSea('mael')() || inSea('frost')() || inSea('ember')(),
   pin: S => (S.i < 3 ? { x: S.G[S.i].x, z: S.G[S.i].z, name: 'Gate ' + (S.i + 1) + ' of 3' } : null),
   spawn() {
     const a = B.h + Math.PI,

@@ -188,7 +188,7 @@ function evTarget() {
   const E = ENC.cur;
   if (E) {
     const k = E.k;
-    if (k === 'bottle' && E.x !== undefined) return { x: E.x, z: E.z, name: 'A bottle' };
+    if (k === 'bottle' && E.x !== undefined) return { x: E.x, z: E.z, name: 'A jug' };
     if (k === 'cargo' && ENC.tgt) return { x: ENC.tgt.x, z: ENC.tgt.z, name: 'Drifting cargo' };
     if (k === 'pirates' && E.x !== undefined) return { x: E.x, z: E.z, name: 'Pirates', red: 1 };
     if (k === 'whirl' && E.x !== undefined) return { x: E.x, z: E.z, name: 'Whirlpool', red: 1 };
@@ -207,8 +207,6 @@ function evTarget() {
   }
   if (RACE.state === 'on' && RACE.gates[RACE.i]) return { x: RACE.gates[RACE.i].x, z: RACE.gates[RACE.i].z, name: 'Gate ' + RACE.i };
   if (typeof RUN !== 'undefined' && RUN.to && dist2(RUN.to.o.x, RUN.to.o.z) < 1500) return { x: RUN.to.o.x, z: RUN.to.o.z, name: 'Next buoy' };
-  if (typeof SIGHT !== 'undefined' && SIGHT.cur)
-    return { x: SIGHT.cur.x, z: SIGHT.cur.z, name: SIGHT.cur.kind === 'shoal' ? 'A shoal' : 'A fisher' };
   if (typeof COG !== 'undefined' && COG.on)
     return { x: COG.x, z: COG.z, name: 'A trading cog' + (COG.name ? ' · ' + COG.name : '') };
   return null;
@@ -334,7 +332,7 @@ function announce(title, sub) {
           setTimeout(
             () =>
               hint(
-                (E.k === 'bottle' ? 'a bottle bobbing ' : 'cargo adrift ') +
+                (E.k === 'bottle' ? 'a jug bobbing ' : 'cargo adrift ') +
                   'to the ' +
                   dirWord(x, z) +
                   ' · follow the gold arrow'

@@ -442,6 +442,17 @@ function propBottle(s) {
     K.turned([[0.5, 0.17], [0.56, 0.19], [0.62, 0.15]], 7, 0, 0, 0, C.rope);
   }));
 }
+// a squat jug of brown stoneware with a pale glazed shoulder, one ear, and red wax on the stopper
+function propJug() {
+  return prop(16, (K, C) => placed(K, { s: 1.15, rz: 0.16 }, () => {
+    K.turned([[-0.5, 0.26], [-0.44, 0.42], [-0.05, 0.5], [0.22, 0.44]], 9, 0, 0, 0, '#8a5630');
+    K.turned([[0.22, 0.44], [0.42, 0.3], [0.52, 0.15], [0.66, 0.13]], 9, 0, 0, 0, '#dcc498');
+    K.turned([[0.64, 0.13], [0.67, 0.19], [0.75, 0.19], [0.77, 0.12]], 8, 0, 0, 0, '#c9ab78');
+    K.turned([[0.74, 0.12], [0.86, 0.13], [0.92, 0.06]], 7, 0, 0, 0, C.red);
+    K.turned([[0.66, 0.21], [0.7, 0.23], [0.72, 0.19]], 7, 0, 0, 0, C.rope);
+    K.beam([[0.14, 0.62, 0], [0.42, 0.6, 0], [0.5, 0.36, 0], [0.4, 0.2, 0]], [0.06, 0.06], 5, '#c9ab78');
+  }));
+}
 function propCauldron() {
   return prop(18, (K, C) => {
     // a raft of logs, lashed

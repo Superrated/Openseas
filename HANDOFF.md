@@ -1,13 +1,13 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.221**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.222**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Step 1, the clean-up, is done in v2.221. Next: step 2, the right events.
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221) and 2 (the right events, v2.222) are done. Next: step 3, one calm screen; then a new player for 30 minutes.
 - **After that: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below.
 
@@ -82,6 +82,11 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.222** (roadmap step 2, the right events): one deck for everything that turns up at sea, `sea/event-deck.js`: the director says when, the deck says what. Every sea's own
+  event comes once for sure, news events while they are news, what you met lately waits (`LOG.deck`). Weights in `DECK_W`; `deckHeld()` tells why nothing comes. The old clocks (`ENC.cool`, `SEV.cd`, `SIGHT.cd`) stand still.
+  Shoals and lone fishers are scenes (a line, no card, no label), dolphins too, and the first ones take you to the sea's stream. The treasure bottle is a brown jug (`propJug`): green glass is Pip's.
+  The kraken asks its question after the eyes. Lights on the water end round the chest. A buoy run starts only if you shave past a buoy at speed. Something you sail away from lets go sooner.
+  Slow touches at a quay cost no hull any more (a robot lost 70% pinned at Low Belfry). `python3 deck-sum.py <voyages>` counts what was met.
 - **v2.221** (roadmap step 1, clean-up): the pause menu names the sea you are in; G is only the spyglass, E lets her run, and the editor is Shift+E with
   developer buttons on (E used to open it for everybody); pin labels stay inside the screen (`pinClampX` in `hud-tidy.js`) and news events have names; Finds keeps the logbook's tabs;
   one button at the foot of a card: Cast off, Back to the harbour, or Close (`dock.js`; the Cast off row is gone); harbour rows that can't do anything yet are left out;

@@ -12,7 +12,7 @@ saveDefaults({ unl: {} });
 const UNL = {
   fish: { sea: 'king', name: 'Fishing', line: 'Take this old rod, nobody’s using it. Slow down, tap the hook, and wait for the float to dip. Any market buys what you catch.' },
   bounty: { sea: 'witch', name: 'Bounties', line: 'There are bounties on the jobs board now. Folk pay well for a sailor who gets things done.' },
-  trove: { sea: 'drown', name: 'Old charts', line: 'Keep an eye out for torn bits of old charts: in bottles, wrecks, under buoys. Three make a map to something buried.' },
+  trove: { sea: 'drown', name: 'Old charts', line: 'Keep an eye out for torn bits of old charts: in old jugs, wrecks, under buoys. Three make a map to something buried.' },
   races: { sea: 'king', name: 'Races', line: '' } // (open from the start)
 };
 const unlDue = k => k !== 'fish' || LOG.open > 1 || Object.keys(LOG.visited || {}).length > 0; // (the rod: from the first harbour you tie up in)

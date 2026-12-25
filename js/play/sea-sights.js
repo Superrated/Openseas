@@ -137,7 +137,7 @@ function sightsTick(dt) {
       z = B.z + Math.cos(a) * d;
     if (groundH(x, z) > -4 || ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + 220)) return;
     const kind = SIGHT.kinds[Math.floor(Math.random() * SIGHT.kinds.length)];
-    SIGHT.cur = { kind, x, z, t: 0, life: kind === 'shoal' ? 200 : 260 };
+    SIGHT.cur = { kind, x, z, t: 0, life: 75 };
     if (kind === 'shoal') {
       if (!SHOAL.g) SHOAL.g = shoalMake();
       SHOAL.g.visible = true;
@@ -162,7 +162,14 @@ function sightsTick(dt) {
       bump();
     }
   }
-  if (S.t > S.life || d > 600) {
+  // one line as you come by, and that is all it asks of you
+  if (!S.said && d < (S.kind === 'shoal' ? 120 : 60)) {
+    S.said = 1;
+    if (S.kind === 'shoal') say('', lineFrom('sights.shoal') || 'Gulls, diving. Where they dive, there are fish.');
+    else say('A fisher', lineFrom('sights.hail') || 'Morning! Or is it evening? I’ve been out a while.');
+  }
+  // (it stays as long as you are near)
+  if ((S.t > S.life && d > 90) || S.t > 260 || d > 600) {
     if (S.kind === 'shoal') SHOAL.g.visible = false;
     else {
       FISHER.g.visible = false;

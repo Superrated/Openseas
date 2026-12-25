@@ -71,11 +71,8 @@ const labNearest = (L, f) =>
 // ---------- forcing things to happen ----------
 function labSight(kind) {
   if (typeof SIGHT === 'undefined') return;
-  const k0 = SIGHT.kinds;
-  SIGHT.kinds = [kind];
   SIGHT.cur = null;
-  SIGHT.cd = -1;
-  setTimeout(() => (SIGHT.kinds = k0), 1500);
+  for (let n = 0; n < 12 && !sightNow(kind); n++); // (it may fall on land: try again)
 }
 function labSquall() {
   const wx = Math.sin(WX.loc.wf),

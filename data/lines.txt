@@ -256,6 +256,24 @@ Quiet out here. Just how I like it.
 Saw a light out past the rocks last night. Didn't go and look.
 The fish know weather before we do. They're down deep today.
 You're a long way from home. Aren't we all.
+[sights.hail]
+Morning! Or is it evening? I've been out a while.
+Not a word about this spot in the harbour, you hear?
+I had one this long. This long! The gulls saw it.
+My wife says I love the boat more. The boat never says that.
+Shh. They're listening.
+You're sailing her nicely. Who taught you?
+If you see a hat, it's mine.
+I come out here to think. Then I fish instead. It's better.
+[sights.shoal]
+Gulls, diving. Where they dive, there are fish.
+The water boils, all silver.
+A whole street of fish, and every gull for miles has heard.
+Somewhere under there, something bigger is having dinner too.
+[sights.dolphins]
+Dolphins at the bow. They look back at you: come on, then.
+Three backs, one breath. They have something to show you.
+They could be anywhere else, and they are here.
 
 # ---- the main character: he says very little, like lines in a logbook ----
 [me.whale]
@@ -1335,14 +1353,14 @@ An old acquaintance, under the keel. Turn away from the arms!
 [again.krakgone]
 And it lets go. As if it had only wanted to look.
 Bubbles the size of houses. Then just sea.
-[again.bottle]
-A wink of glass on a wave. A bottle?
-Something small, bobbing, too green for weed.
-There. Between two waves. A bottle.
+[again.jug]
+Another of those brown jugs, riding low.
+A jug, with red wax on the neck. Somebody wanted it to stay shut.
+Brown, round, and in no hurry. A jug.
 [again.lost]
-The bottle goes its own way.
+The jug goes its own way.
 Gone behind a wave, and then behind all of them.
-Somebody else will read that one.
+Somebody else will open that one.
 [again.hit]
 That one went through the rail.
 Wood in the air. Stay out of the ring!

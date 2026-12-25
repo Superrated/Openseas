@@ -52,7 +52,7 @@ function boatSpeedK() {
 {
   const _bp = bump;
   bump = function () {
-    // a real knock (at speed) wears the hull; nudging and grinding along a shore barely does
+    // a real knock (at speed) wears the hull; slow touches at a quay, and grinding along the same one, cost nothing
     const v = B.speed,
       hit = B.hitCd < 0 && v > 1.2;
     const r = _bp.apply(this, arguments);
@@ -62,7 +62,7 @@ function boatSpeedK() {
         real = v > 3.5 && !same && (HULL.lastBump || -9) < time - 4;
       if (real) Object.assign(HULL, { bx: B.x, bz: B.z, bt: time });
       HULL.lastBump = time;
-      hullWear((hasFit('frost') ? 0.5 : 1) * (real ? 2 : 0.3) * BAL.bump, 'bump');
+      hullWear((hasFit('frost') ? 0.5 : 1) * (real ? 2 : same || v < 3 ? 0 : 0.3) * BAL.bump, 'bump');
     }
     return r;
   };

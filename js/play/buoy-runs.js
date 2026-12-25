@@ -13,10 +13,14 @@ function runUpdate(dt) {
   RUN.cd -= dt;
   if (RUN.to) {
     RUN.t += dt;
+    // you went somewhere else: forget it, without a word
+    if (RUN.t > 240 || Math.hypot(B.x - RUN.to.o.x, B.z - RUN.to.o.z) > 1500) RUN.to = RUN.from = null;
   }
   if (RUN.cd < 0)
     for (const e of BUOYS) {
-      if (Math.hypot(B.x - e.o.x, B.z - e.o.z) > 13) continue;
+      const near = Math.hypot(B.x - e.o.x, B.z - e.o.z);
+      if (near > 13) continue;
+      if (RUN.to !== e && (near > 6 || B.speed < 5)) continue; // (a run starts when you shave past a buoy at speed, not because you happened to sail by)
       if (RUN.to === e) {
         const key = RUN.from.o.id + '>' + e.o.id,
           old = BEST[key];

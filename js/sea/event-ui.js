@@ -130,7 +130,7 @@ const ENC_UI = {
     'danger'
   ],
   kraken: ['The kraken', 'Turn away from the dark rings before the arms come down. Last it out.', 'danger'],
-  bottle: ['A bottle', 'Sail over it to fish it out.', 'find']
+  bottle: ['A stoneware jug', 'Sail over it to fish it out.', 'find']
 };
 {
   const _s = encStart;
@@ -210,7 +210,7 @@ function encChoices(E) {
           !any.length
         ]
       ]);
-    }, 1500);
+    }, 5200); // (first the shadow, then the eyes, then the question)
   }
 }
 // ---------- looks and sound ----------
@@ -271,7 +271,6 @@ const SEV_UI = {
     S => 'Dock at ' + S.T.o.name + ' before her: the harbour pays the first ship in.',
     'find'
   ],
-  dolphins: ['Dolphins', 'Follow them: they lead you to something good.', 'calm'],
   buoy: ['A bell buoy', 'Pass close to read its plate: it names an island you have not found yet.', 'calm'],
   whales: ['Whales', 'Keep them company (not too close) and they lead you to rich fishing.', 'calm'],
   tow: [
@@ -290,8 +289,7 @@ const SEV_UI = {
   spouts: ['Waterspouts', 'Thread the three gates between them.', 'danger']
 };
 const SIGHT_UI = {
-  shoal: ['A shoal', 'Stop and fish here: they bite three times as fast.', 'calm'],
-  fisher: ['A fisher', 'Come close for a chat: news of an island, sometimes a fish.', 'calm']
+  // (shoals and lone fishers are scenes, not tasks: no card, only a line when you come by. play/sea-sights.js)
 };
 const evTxt = (v, S) => (typeof v === 'function' ? v(S) : v);
 SEA_TICKS.push(() => {

@@ -91,7 +91,7 @@ function trovePiece(src, chance) {
   const from =
     {
       lights: 'In the chest',
-      bottle: 'Inside the bottle',
+      bottle: 'Inside the jug',
       wreck: 'Among the wreck’s things',
       buoy: 'Tucked under the buoy’s plate',
       gossip: 'They press something into your hand',
@@ -720,7 +720,7 @@ function troveSection() {
   } else
     h +=
       T.pieces +
-      ' of 3 pieces of an old chart.<br><span class="sub">Bottles, wrecks, bell buoys, gossip and empty islands hide them.</span>';
+      ' of 3 pieces of an old chart.<br><span class="sub">Old jugs, wrecks, bell buoys, gossip and empty islands hide them.</span>';
   h += '</div></div>';
   const rel = Object.keys(RELICS).filter(s => T.relics[s] || T.fitted[s]);
   if (rel.length)

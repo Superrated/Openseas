@@ -3,8 +3,7 @@
 //  Encounters, sea events, sightings, the trading cog and the great wave each still have their own
 //  clock, but the director decides when one may start:
 //   - never two at once; after something ends, a quiet spell (longer after something big)
-//   - when nothing has happened for a while, it nudges the next thing along
-//   - near a harbour it prefers gentle things (a fisher, a buoy, the cog); out at sea, the bigger ones
+//   - WHAT comes next is drawn from one deck: sea/event-deck.js
 //  DANGER grows with you (a little is kept early, so the sea never feels tame):
 //   - the Kingdoms: never the kraken; early on pirates only rarely and once you have sailed a while;
 //     the great wave only in a real storm, and smaller
@@ -71,7 +70,7 @@ function dirBusy() {
     ENC.cur ||
     (typeof SEV !== 'undefined' && SEV.cur) ||
     (typeof SIGHT !== 'undefined' && SIGHT.cur) ||
-    (typeof COG !== 'undefined' && COG.on) ||
+    (typeof COG !== 'undefined' && COG.on && Math.hypot(COG.x - B.x, COG.z - B.z) < 150) || // (a cog that you leave to her own course holds nothing up)
     (typeof DREAD !== 'undefined' && DREAD.wave) ||
     (typeof HBR !== 'undefined' && HBR.e)
   );
@@ -100,20 +99,5 @@ SEA_TICKS.push(dt => {
     if (typeof COG !== 'undefined' && !COG.on && COG.cd < 6) COG.cd = 6;
     if (typeof DREAD !== 'undefined' && DREAD.waveCd < 6) DREAD.waveCd = 6;
     return;
-  }
-  // a long empty stretch: bring the next thing forward (gentle near harbours, anything out at sea)
-  if (DIR.quiet > DIR.maxGap && B.speed > 1.5 && !B.anchor) {
-    DIR.quiet = DIR.minGap;
-    const near = dirNearHarbour(),
-      r = Math.random();
-    if (near) {
-      if (r < 0.45 && typeof SIGHT !== 'undefined') SIGHT.cd = 0;
-      else if (r < 0.8 && typeof SEV !== 'undefined') SEV.cd = 0;
-      else if (typeof COG !== 'undefined') COG.cd = 0;
-    } else {
-      if (r < 0.35) ENC.cool = 0;
-      else if (r < 0.7 && typeof SEV !== 'undefined') SEV.cd = 0;
-      else if (typeof SIGHT !== 'undefined') SIGHT.cd = 0;
-    }
   }
 });

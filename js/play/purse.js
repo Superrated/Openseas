@@ -21,7 +21,7 @@ function ledgerCat(why) {
   const w = (why || '').toLowerCase();
   if (!w) return 'market';
   if (/bount|cargo|goal|harbour master|harbourmaster|job|help|quest|first into|set complete|rank/.test(w)) return 'jobs';
-  if (/wreck|salvage|treasure|find|pearl|barrel|bottle|chest|buoy|chart|search|crate/.test(w)) return 'sea';
+  if (/wreck|salvage|treasure|find|pearl|barrel|bottle|jug|chest|buoy|chart|search|crate/.test(w)) return 'sea';
   if (/pirate|kraken|whirl|slingshot|escap|cargo adrift|the whole cargo/.test(w)) return 'enc';
   if (/race|cup|buoy run/.test(w)) return 'race';
   if (/photo|picture|album/.test(w)) return 'photo';

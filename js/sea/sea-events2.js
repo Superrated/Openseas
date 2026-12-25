@@ -396,6 +396,24 @@ SEV_KINDS.lights = {
       say('', 'The sky pales and the lights are simply gone, as if they were never there.');
       return true;
     }
+    // the end: they close round the chest, climb, and go out one by one
+    if (S.fin !== undefined) {
+      S.fin += dt;
+      S.chest.visible = true;
+      S.chest.position.set(S.gx, seaY(S.gx, S.gz) + 0.1 + 0.8 * Math.min(1, S.fin), S.gz);
+      S.O.forEach((q, i) => {
+        const u = Math.max(0, S.fin - i * 0.5),
+          a = q.ph * 1.6 + (i * TAU) / 4,
+          r = 2.6 * Math.max(0.2, 1 - u * 0.12);
+        q.m.position.set(S.gx + Math.sin(a) * r, seaY(S.gx, S.gz) + 1.6 + u * u * 0.9, S.gz + Math.cos(a) * r);
+        q.m.scale.setScalar(1.6);
+        q.m.material.opacity = Math.max(0, 1 - u / 4.4);
+        q.m.children[0].material.opacity = 0.35 * q.m.material.opacity;
+      });
+      if (S.fin <= 5) return false;
+      trovePiece('lights', 0.5); // (its card comes when they are gone, not in front of them)
+      return true;
+    }
     if (dG < 4) {
       S.chest.visible = !S.fals;
       S.chest.position.set(S.gx, seaY(S.gx, S.gz) + 0.1, S.gz);
@@ -416,7 +434,6 @@ SEV_KINDS.lights = {
         }
         const n = 40 + Math.floor(Math.random() * 35);
         coins(n, 'what the lights showed you');
-        trovePiece('lights', 0.5);
         if (typeof progMet === 'function') progMet('lights');
         say(
           '',
@@ -426,7 +443,9 @@ SEV_KINDS.lights = {
             n +
             ' coins inside.'
         );
-        return true;
+        if (typeof chime === 'function') chime([69, 72, 76, 81], 0.3, 0.06);
+        S.fin = 0;
+        return false;
       }
     }
     return S.t > S.life || dB > 230;

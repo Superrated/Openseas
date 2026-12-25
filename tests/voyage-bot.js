@@ -244,3 +244,5 @@ window.voyageRun = async (style, wall, maxT) => {
 // (nobody looks: the buttons' layout is only worked out five times a second, and the cloth of the sail not at all)
 for (const f of ['hudStack', 'evPinTick', 'hudSimpleTick']) { let n = 0; const o = window.eval('typeof ' + f + "==='function'?" + f + ':null'); if (o) { window['_' + f] = function (dt) { if (++n % 5 === 0) return o.apply(this, arguments); }; try { window.eval(f + '=window._' + f); } catch (e) {} } }
 try { window.eval('sailsMove=()=>{}'); } catch (e) {}
+// why the event deck waits, in seconds of sailing (V.why)
+if (typeof deckHeld === 'function') SEA_TICKS.push(dt => { V.why = V.why || {}; const w = (seaAt(B.x, B.z) + ' ' + (deckHeld() || 'free').replace('busy', () => 'busy ' + (GD.on ? 'boss' : END.ph ? 'end' : CUT.on ? 'cut' : REG.on ? 'race' : EMB.armed ? 'ember' : ENC.cur ? ENC.cur.k : SEV.cur ? SEV.cur.k : SIGHT.cur ? 'sight' : COG.on ? 'cog' : HBR.e ? 'harbour' : 'wave'))); V.why[w] = (V.why[w] || 0) + dt; });

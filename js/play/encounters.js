@@ -35,7 +35,7 @@ const ENC_NAME = {
   cargo: 'Cargo adrift',
   whirl: 'Whirlpool',
   kraken: 'The kraken',
-  bottle: 'A bottle'
+  bottle: 'A jug'
 };
 // warning rings on the water: a ring that fills in as the strike comes; then a splash
 const RINGS = [];
@@ -267,12 +267,12 @@ function encStart(k) {
       say('', again('whirl', 'The sea is turning in a great slow circle. Keep your speed up, and sling yourself out of it.'));
     }
   } else if (k === 'kraken') {
-    Object.assign(E, { T: 49, ang: Math.random() * TAU, next: 6.5, arms: [] });
+    Object.assign(E, { T: 52, ang: Math.random() * TAU, next: 9.5, arms: [] });
     // (its shadow, coming up from under you, is drawn in the water itself: krakenUnder in render/wonders.js)
     E.head = krakenHead();
     E.head.visible = false;
     ENC.g.add(E.head);
-    E.headT = 11;
+    E.headT = 14;
     E.up = 0;
     document.body.classList.add('kraken');
     sayNow(
@@ -283,7 +283,7 @@ function encStart(k) {
     const p = spotFrom(55, 0.6, B.h);
     if (!p) ok = false;
     else {
-      const m = propBottle(1);
+      const m = propJug(); // (brown stoneware: Pip's bottles are the green ones)
       ENC.g.add(m);
       const gl = new THREE.Mesh(
         new THREE.RingGeometry(1.6, 2, 24).rotateX(-Math.PI / 2),
@@ -291,7 +291,7 @@ function encStart(k) {
       );
       ENC.g.add(gl);
       Object.assign(E, { m, gl, x: p.x, z: p.z });
-      say('', again('bottle', 'Something is glinting in the water ahead. A bottle?'));
+      say('', again('jug', 'Something brown is bobbing ahead. A stoneware jug, stopped with wax.'));
     }
   }
   if (!ok) {
@@ -773,17 +773,17 @@ function encUpdate(dt) {
     E.gl.position.set(E.x, seaY(E.x, E.z) + 0.1, E.z);
     E.gl.scale.setScalar(1 + 0.25 * Math.sin(time * 3));
     ENC.tgt = { x: E.x, z: E.z };
-    encHUD('<b>A bottle</b> · sail over it · ' + Math.round(d(E.x, E.z)) + ' m');
+    encHUD('<b>A stoneware jug</b> · sail over it · ' + Math.round(d(E.x, E.z)) + ' m');
     // (if you leave it, the swell takes it: otherwise no other encounter could ever come)
-    if (d(E.x, E.z) > 450 || E.t > 150) encEnd(null, again('lost', 'You lose sight of the bottle in the swell.'));
+    if (d(E.x, E.z) > 450 || E.t > 150) encEnd(null, again('lost', 'You lose sight of the jug in the swell.'));
     if (d(E.x, E.z) < 4.5 && typeof trovePiece === 'function' && !LOG.tmap) {
       const m = trovePiece('bottle', 1);
       encEnd(
         true,
         m
-          ? 'You fish the bottle out. A rolled-up scrap inside.'
+          ? 'You fish the jug out and crack the wax. A rolled-up scrap inside.'
           : 'A note inside: ' + (lineFrom('bottle.note') || '“Wish you were here.”'),
-        m ? null : [5, 'a bottle']
+        m ? null : [5, 'an old jug']
       );
       return;
     }
@@ -797,7 +797,7 @@ function encUpdate(dt) {
       if (!e) {
         encEnd(true, 'A note inside: ' + (lineFrom('bottle.note') || '“Wish you were here.”'), [
           5,
-          'a bottle'
+          'an old jug'
         ]);
         return;
       }
