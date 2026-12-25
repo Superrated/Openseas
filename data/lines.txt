@@ -751,7 +751,7 @@ Very far out, where there is no boat and no island, somebody is humming. She sou
 [light.after]
 Everything went back to where it was. But when you look out of the harbour, the light is still standing. It's the only thing you ever built that stayed.
 [light.letter]
-Skipper, they say your purse is heavy. There's a dark rock outside my window that could do with some of it. Shall the mail ship bring me a share of what you earn?
+They say your purse is heavy, skipper. There's a dark rock outside my window. Shall the mail ship bring it a share of what you earn?
 Bertel again. I'm not getting younger, and neither is that rock. You can't spend it out there anyway.
 [light.home.0]
 Off the harbour lay a rock with a broken tower on it, and gulls where the lamp had been. Nobody had ever come to light it. They steered home by the smoke of the chimneys.

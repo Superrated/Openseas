@@ -21,17 +21,9 @@ const SIGHT = { cd: 35, cur: null, kinds: ['shoal', 'fisher', 'shoal', 'fisher']
 const SHOAL = { g: null, birds: [] };
 function shoalMake() {
   const g = new THREE.Group(),
-    foam = new THREE.MeshBasicMaterial({
-      color: 0xf2f6f4,
-      transparent: true,
-      opacity: 0.7,
-      depthWrite: false
-    });
+    foam = (r => ({ g: r.geometry, m: r.material }))(softRing(0, 2.2, { color: 0xf2f6f4, opacity: 0.85, torn: 0.9, lace: 1 }));
   for (let k = 0; k < 14; k++) {
-    const m = new THREE.Mesh(
-      new THREE.CircleGeometry(0.6 + Math.random() * 0.9, 10).rotateX(-Math.PI / 2),
-      foam
-    );
+    const m = new THREE.Mesh(foam.g, foam.m);
     m.position.set((Math.random() - 0.5) * 14, 0.15, (Math.random() - 0.5) * 14);
     m.userData.ph = Math.random() * 6;
     g.add(m);

@@ -1,13 +1,13 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.224**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.225**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223) and 4 (something at stake, v2.224) are done. Next: step 5, water, ice and light. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224) and 5 (water, ice and light, v2.225) are done. Next: step 6, the Witch Waters. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
 - **After that: the other six seas, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below.
 
@@ -82,6 +82,13 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.225** (roadmap step 5, water, ice and light; the sea costs the same or a little less, same number of drawing commands).
+  *Ice*: `world/pack-ice.js`: floes with thickness come in round a boat that lies still in the Frozen Reach, push each other and slide off the hull (one instanced mesh). Drifting ice is a broken sheet (`propFloes`), the crumbs on the water have corners.
+  *Whirlpool*: one torn spiral that rides the same waves, opens and closes. *Splashes*: a crown of torn foam that rises, breaks into fingers and falls (`splashCrown`), a few small drops, foam left behind (`play/encounters.js`). `PUFF_TEX` is only for the sea's haze now.
+  *Rings*: never `RingGeometry` or `CircleGeometry` on the water any more: `softRing(r0, r1, o)` in `render/soft-rings.js`.
+  *Water*: the sail's reflection is a breath, no half-faded foam right under the camera, less glitter there in shallows. *Light*: warmer sun and cooler clouds at noon; `POLY_KNEE` bends the bright end so sunlit rock keeps its facets; rocks and lighthouses at sea have their own material (`BLIGHT.mat(false, true)`, `stoned()`), the boat's is untouched.
+  *Tide*: `POLYU.uLow`, `POLY_WET`: at low water a dark wet foot with weed and a pale line stands high on rocks and quays. *Camera*: `camSail` in `core/main-loop.js` leans aside when the mark, gate or errand is behind the sail (not with Movement off).
+  `tests/spots.js` photographs all these spots from the same place; `tests/sheet5.py` puts before above after.
 - **v2.224** (roadmap step 4, something at stake). *Hull*: a knock costs more the faster you go, too much sail costs a little all the time (`strain`), an empty hull lies deep and crawls at 45% until a cog offers a tow for a fifth of your purse (`towTick` in `boat/hull.js`). The sail shakes and she lies over seconds before any words.
   *Bosses*: the Witch goes on two wisps back instead of from the start, 7 wisps, hers trails sparks (with the sound off you could not tell them apart: that was the 23 tries). The Bell-Ringer has a second round (`bellsAgain`: go to the bell that calls). The Galleon tears loose once and charges once (`GAL.stage`, `GAL.chg`). The Wren: eight cracks, one at a time.
   *Money*: the old light in quarters (`BL_PIECES`, `blPart`), a fifth or half of everything earned goes there if you want (`LOG.light.fifth`; Bertel writes when your purse is heavy), four versions of it in the ending (`blHome`, `[light.home.*]`). The Moonraker sail. Cargo has its own pay (`cargoK`): far seas pay less extra and warehouses fill up.

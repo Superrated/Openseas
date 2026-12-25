@@ -42,13 +42,8 @@ function navMake() {
     b.m = m;
   }
   // reefs off some of the smaller islands
-  const rm = new THREE.MeshBasicMaterial({
-      color: 0x8fe0cf,
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false
-    }),
-    foam = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+  // (a pale shoal that melts into the deep, and torn foam where the heads break the surface)
+  const RS = { a: softRing(0, 9, { color: 0x8fe0cf, opacity: 0.42, torn: 0.9 }), b: softRing(1.2, 4.6, {}) };
   for (const e of ISL) {
     if (e.o.main || e.o.land === false || r() > 0.33) continue;
     const a0 = r() * TAU,
@@ -65,10 +60,10 @@ function navMake() {
     if (heads.length < 4) continue;
     const g = new THREE.Group();
     for (const h of heads) {
-      const p = new THREE.Mesh(new THREE.CircleGeometry(7, 14).rotateX(-Math.PI / 2), rm);
+      const p = new THREE.Mesh(RS.a.geometry, RS.a.material);
       p.position.set(h.x, 0.05, h.z);
       g.add(p);
-      const f = new THREE.Mesh(new THREE.CircleGeometry(3.5, 12).rotateX(-Math.PI / 2), foam.clone());
+      const f = new THREE.Mesh(RS.b.geometry, softMat(1.2, 4.6, { opacity: 0, torn: 0.9, lace: 1 }));
       f.position.set(h.x, 0.2, h.z);
       g.add(f);
       h.f = f;

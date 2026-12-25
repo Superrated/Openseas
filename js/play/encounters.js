@@ -44,14 +44,8 @@ function warnRing(x, z, r, fuse, col, cb) {
   let R = RINGS.find(q => !q.on);
   if (!R) {
     const g = new THREE.Group();
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false })
-    );
-    const fill = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })
-    );
+    const ring = softRing(0.78, 1.04, { opacity: 0.9, torn: 0.22 }),
+      fill = softRing(0, 1, { opacity: 0.3, torn: 0.3 });
     g.add(ring);
     g.add(fill);
     ring.renderOrder = fill.renderOrder = 3;
@@ -83,55 +77,129 @@ function ringsUpdate(dt) {
     }
   }
 }
-// splashes: every droplet is one copy of the same little ball, all drawn in one go (one draw call)
+// splashes: a crown of water that jumps up, leans out, breaks into fingers and falls back (torn by the same brush as her bow wave), a few
+//  small drops thrown out of it, and foam that spreads where it came down. Every crown is one copy of the same sleeve, every drop one
+//  copy of the same chip: two drawing commands for all the splashes there are
+const SPLC = { n: 16, L: [], m: null };
+{
+  // the sleeve: round (a) and from the water up (v)
+  const p = [],
+    N = 16,
+    M = 4;
+  for (let i = 0; i < N; i++)
+    for (let k = 0; k < M; k++)
+      for (const [q, w] of [[0, 0], [1, 0], [0, 1], [1, 0], [1, 1], [0, 1]]) p.push((i + q) / N, (k + w) / M, 0);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('aSp', new THREE.InstancedBufferAttribute(new Float32Array(SPLC.n * 4), 4)); // how far on (0..1), how high, how wide it opens, its own number
+  const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  m.userData.noPoly = true;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, { uWvT: SU.uWv, uP3: SU.uP3, uShal: SU.uShal });
+    sh.vertexShader =
+      'attribute vec4 aSp; varying vec3 vSp; varying vec2 vSq;\n' +
+      sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        `float an=position.x*6.28318, v=position.y, t=aSp.x, fi=0.66+0.22*sin(an*3.0+aSp.w)+0.13*sin(an*5.0-aSp.w*2.3);
+  float up=4.0*t*(1.0-t)*(1.0-0.25*t), rr=(0.40+0.30*t)+aSp.z*v*v*(0.25+1.15*t);
+  vec3 transformed=vec3(sin(an)*rr,aSp.y*fi*v*up*(1.0-0.30*v*v*t)-0.12,cos(an)*rr); vSp=vec3(position.xy,t); vSq=vec2(aSp.w,sin(an-0.7));`
+      );
+    sh.fragmentShader =
+      'uniform sampler2D uWvT; uniform vec3 uP3,uShal; varying vec3 vSp; varying vec2 vSq;\n' +
+      sh.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+  { float v=vSp.y, t=vSp.z, g=0.62*texture2D(uWvT,vec2(vSp.x*2.0+vSq.x,v*0.30-t*0.55+vSq.x)).b+0.38*texture2D(uWvT,vec2(vSp.x*5.0,v*0.75-t*1.1+vSq.x*0.7)).b;
+    float th=0.20+0.44*v*v+0.42*t*t, e=fwidth(g)+0.02, fo=smoothstep(th-e,th+e,g); if(fo<0.02) discard;
+    vec3 wc=mix(uShal,uP3,0.55); diffuseColor.rgb*=mix(vec3(0.74,0.86,0.93),vec3(1.0),smoothstep(-0.25,0.15,vSq.y+0.9*(g-0.5))); diffuseColor.rgb=mix(mix(diffuseColor.rgb,wc,0.55),diffuseColor.rgb,smoothstep(0.02,0.16,g-th)); diffuseColor.a*=fo*(1.0-smoothstep(0.82,1.0,t)); }`
+      );
+  };
+  SPLC.m = new THREE.InstancedMesh(g, m, SPLC.n);
+  SPLC.m.frustumCulled = false;
+  SPLC.m.visible = false;
+  SPLC.m.renderOrder = 3;
+  scene.add(SPLC.m);
+}
+function splashCrown(x, z, r, h, open, T) {
+  let c = SPLC.L.find(q => !q.on);
+  if (!c) {
+    if (SPLC.L.length >= SPLC.n) return;
+    SPLC.L.push((c = {}));
+  }
+  Object.assign(c, { on: true, t: 0, x, z, r, h, open, T, id: Math.random() * 6 });
+}
 const SPL = [],
-  SPL_MAX = 160,
-  // (each is a flat puff of white water that always faces you)
-  SPLI = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(2.6, 2.6),
-    new THREE.MeshBasicMaterial({ map: PUFF_TEX, transparent: true, depthWrite: false }),
-    SPL_MAX
-  ),
+  SPL_MAX = 200,
+  SPLI = (() => {
+    // a drop: a long uneven crystal, its faces in white, pale and shade
+    const p = [],
+      c = [],
+      mid = [0, 1, 2, 3].map(k => [Math.sin(k * 1.571 + 0.3) * (0.42 + 0.1 * (k % 2)), -0.12 + 0.1 * (k % 3), Math.cos(k * 1.571 + 0.3) * (0.46 - 0.08 * (k % 2))]),
+      sh = [[1, 1, 1], [0.8, 0.9, 0.97], [0.93, 0.97, 1], [0.66, 0.8, 0.92]];
+    for (let k = 0; k < 4; k++)
+      for (const [t, q] of [[[0, 1, 0], 0], [[0, -0.7, 0], 1]]) {
+        const a = mid[k],
+          b = mid[(k + 1) % 4];
+        p.push(...(q ? [...b, ...a] : [...a, ...b]), ...t);
+        for (let i = 0; i < 3; i++) c.push(...sh[(k + q) % 4]);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), SPL_MAX);
+    m.userData.noPoly = true;
+    return m;
+  })(),
+  SPLF = [], // the foam it leaves
   _splM = new THREE.Matrix4(),
   _splP = new THREE.Vector3(),
   _splS = new THREE.Vector3(),
+  _splV = new THREE.Vector3(),
+  _splU = new THREE.Vector3(0, 1, 0),
   _splQ = new THREE.Quaternion();
 SPLI.count = 0;
 SPLI.frustumCulled = false;
-// each copy fades on its own: an alpha per copy, read in the material's shader
-SPLI.geometry.setAttribute('aAlpha', new THREE.InstancedBufferAttribute(new Float32Array(SPL_MAX), 1));
-SPLI.material.onBeforeCompile = sh => {
-  sh.vertexShader =
-    'attribute float aAlpha;\nvarying float vSplA;\n' +
-    sh.vertexShader.replace(
-      '#include <project_vertex>',
-      `vSplA = aAlpha;
-  vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  { float an = 0.4 * sin(instanceMatrix[3].x * 3.0 + instanceMatrix[3].z * 2.0), sc = instanceMatrix[0].x; mvPosition.xy += mat2(cos(an), sin(an), -sin(an), cos(an)) * position.xy * sc; }
-  gl_Position = projectionMatrix * mvPosition;`
-    );
-  sh.fragmentShader =
-    'varying float vSplA;\n' +
-    sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.a *= vSplA;');
-};
 scene.add(SPLI);
 function splash(x, z, r) {
-  for (let k = 0; k < 7; k++) {
+  const big = Math.min(1, r / 5),
+    n = r < 0.12 ? 3 : r < 0.5 ? 6 : Math.round(9 + 12 * big);
+  if (r >= 0.25) {
+    // the crown, and out of the middle of a big one a column
+    const q = Math.min(3.4, 0.45 + 0.62 * r);
+    splashCrown(x, z, q, 1.15 + 0.35 * big, 1, 0.75 + 0.5 * big);
+    if (r >= 1.5) splashCrown(x, z, q * 0.62, 2.5 + 0.7 * big, 0.5, 1.05 + 0.5 * big);
+  }
+  for (let k = 0; k < n; k++) {
     let s = SPL.find(q => !q.on);
     if (!s) {
       if (SPL.length >= SPL_MAX) return;
       s = {};
       SPL.push(s);
     }
-    const a = (k / 7) * TAU;
+    const a = (k / n) * TAU + Math.random() * 0.7,
+      u = Math.random(),
+      w = Math.min(3.4, 0.7 + 0.55 * r);
     Object.assign(s, {
       on: true,
       t: 0,
-      x: x + Math.cos(a) * r * 0.4,
-      z: z + Math.sin(a) * r * 0.4,
-      vy: r < 0.5 ? 2.2 + Math.random() * 2.6 : 5 + Math.random() * 8,
-      s: Math.min(0.6 + Math.random() * r * 0.18, 0.12 + r * 0.9) // little splashes (spray) stay little
+      x: x + Math.cos(a) * r * 0.3,
+      z: z + Math.sin(a) * r * 0.3,
+      vx: Math.cos(a) * (0.5 + 0.8 * u) * w,
+      vz: Math.sin(a) * (0.5 + 0.8 * u) * w,
+      vy: r < 0.5 ? 1.6 + 1.9 * u : (3.2 + 3.6 * Math.random()) * (0.7 + 0.5 * big),
+      s: r < 0.5 ? 0.035 + 0.1 * r * (0.6 + u) : (0.05 + 0.09 * u * u) * (1 + 1.1 * big)
     });
+  }
+  if (r >= 0.6) {
+    let F = SPLF.find(q => !q.on);
+    if (!F) {
+      if (SPLF.length >= 10) return;
+      F = { m: softRing(0.25, 1, { opacity: 0, torn: 0.9, lace: 1 }) };
+      F.m.renderOrder = 2;
+      scene.add(F.m);
+      SPLF.push(F);
+    }
+    Object.assign(F, { on: true, t: 0, x, z, r: 0.7 + r * 0.9 });
   }
 }
 function splashUpdate(dt) {
@@ -139,25 +207,61 @@ function splashUpdate(dt) {
   for (const s of SPL) {
     if (!s.on) continue;
     s.t += dt;
-    if (s.t > 1.3) {
+    const vy = s.vy - 9.8 * s.t,
+      x = s.x + s.vx * s.t,
+      z = s.z + s.vz * s.t,
+      h = s.vy * s.t - 4.9 * s.t * s.t;
+    if (h < -0.25 || s.t > 3) {
       s.on = false;
       continue;
     }
-    // it rises, swells and fades
-    const y = seaYq(s.x, s.z) + s.vy * s.t - 6 * s.t * s.t,
-      k = s.s * (1 + s.t * 1.4);
-    _splP.set(s.x, y, s.z);
-    _splS.set(k, k, k);
-    _splM.compose(_splP, _splQ, _splS);
-    SPLI.geometry.attributes.aAlpha.array[n] = Math.min(1, 1.5 * (1 - s.t / 1.3));
-    SPLI.setMatrixAt(n++, _splM);
+    // stretched along its way: long on the rise and in the fall, round at the top
+    const v = Math.hypot(s.vx, vy, s.vz) || 1,
+      k = s.s * Math.min(1, 0.5 + s.t * 5) * (1 - 0.35 * Math.min(1, s.t / 2));
+    _splP.set(x, seaYq(s.x, s.z) + h, z);
+    _splS.set(k, k * (1.0 + 0.11 * Math.min(9, v)), k);
+    _splQ.setFromUnitVectors(_splU, _splV.set(s.vx / v, vy / v, s.vz / v));
+    SPLI.setMatrixAt(n++, _splM.compose(_splP, _splQ, _splS));
+  }
+  // the crowns
+  {
+    let q = 0;
+    const A = SPLC.m.geometry.attributes.aSp;
+    for (const c of SPLC.L) {
+      if (!c.on) continue;
+      c.t += dt / c.T;
+      if (c.t >= 1) {
+        c.on = false;
+        continue;
+      }
+      _splP.set(c.x, seaYq(c.x, c.z), c.z);
+      SPLC.m.setMatrixAt(q, _splM.compose(_splP, _splQ.identity(), _splS.setScalar(c.r)));
+      A.setXYZW(q++, c.t, c.h, c.open, c.id);
+    }
+    SPLC.m.count = q;
+    SPLC.m.visible = q > 0;
+    if (q) {
+      SPLC.m.instanceMatrix.needsUpdate = A.needsUpdate = true;
+      SPLC.m.material.color.copy(MC.tint);
+    }
   }
   SPLI.material.color.copy(MC.tint);
   SPLI.count = n;
   SPLI.visible = n > 0;
-  if (n) {
-    SPLI.instanceMatrix.needsUpdate = true;
-    SPLI.geometry.attributes.aAlpha.needsUpdate = true;
+  if (n) SPLI.instanceMatrix.needsUpdate = true;
+  for (const F of SPLF) {
+    if (!F.on) continue;
+    F.t += dt;
+    const u = F.t / 2.4;
+    if (u >= 1) {
+      F.on = F.m.visible = false;
+      continue;
+    }
+    F.m.visible = true;
+    F.m.position.set(F.x, seaYq(F.x, F.z) + 0.12, F.z);
+    F.m.scale.setScalar(F.r * (0.45 + 0.75 * Math.sqrt(u)));
+    F.m.material.color.copy(MC.tint);
+    F.m.material.opacity = 0.95 * (1 - u) * Math.min(1, F.t * 8);
   }
 }
 function hitBoat(n, why, grab, soft) {
@@ -250,17 +354,31 @@ function encStart(k) {
     const p = spotFrom(70, 0.5, B.h);
     if (!p) ok = false;
     else {
+      // one long spiral of torn foam, winding down into the dark. The water itself rides the same waves as the sea around it
       const R = 58,
         mat = new THREE.ShaderMaterial({
           transparent: true,
           depthWrite: false,
-          uniforms: { uT: { value: 0 } },
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          polygonOffsetUnits: -3,
+          uniforms: { uT: { value: 0 }, uTs: SU.uT, uWk: SU.uWk, uWa: SU.uWa, uWvT: SU.uWv, uP0: SU.uP0, uP1: SU.uP1, uP3: SU.uP3, uP4: SU.uP4, uIn: { value: 0 } },
           vertexShader:
-            'varying vec2 vU; void main(){ vU=uv*2.0-1.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-          fragmentShader:
-            'uniform float uT; varying vec2 vU; void main(){ float r=length(vU); if(r>1.0) discard; float a=atan(vU.y,vU.x); float s=sin(a*3.0+log(r+0.02)*9.0+uT*3.0); float arm=smoothstep(0.55,0.9,s); vec3 deep=vec3(0.04,0.12,0.2), mid=vec3(0.12,0.32,0.45); vec3 c=mix(mid,deep,smoothstep(0.9,0.1,r)); c=mix(c,vec3(0.92,0.96,0.97),arm*0.75*smoothstep(0.05,0.35,r)); float al=smoothstep(1.0,0.75,r); gl_FragColor=vec4(c,al*0.92); }'
+            'uniform vec4 uWk[6]; uniform vec2 uWa[6]; uniform float uTs; varying vec2 vU; void main(){ vU=position.xz/58.0; vec4 w=modelMatrix*vec4(position,1.0); float h=0.0; for(int i=0;i<5;i++) h+=uWa[i].x*cos(uWk[i].z*dot(uWk[i].xy,w.xz)-uWk[i].w*uTs); w.y=h+0.16; gl_Position=projectionMatrix*viewMatrix*w; }',
+          fragmentShader: `uniform float uT; uniform float uIn; uniform sampler2D uWvT; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP3; uniform vec3 uP4; varying vec2 vU;
+            void main(){ float r=length(vU); if(r>1.0) discard; float a=atan(vU.y,vU.x)/6.28318, lr=log(r+0.035);
+              float g=0.62*texture2D(uWvT,vec2(a*3.0+lr*2.7+uT*0.50,lr*1.15+uT*0.10)).b+0.38*texture2D(uWvT,vec2(a*7.0+lr*6.3+uT*1.10,lr*2.60+uT*0.16+0.4)).b;
+              float ph=a+1.25*lr+uT*0.17, f=abs(fract(ph)-0.5+0.16*(g-0.5)), wd=0.12+0.10*smoothstep(0.2,0.9,r), arm=exp(-(f*f)/(wd*wd));   // (the arm: one, and never the same width twice)
+              float rim=smoothstep(1.0,0.62,r+0.35*(g-0.5)), th=0.97-0.60*arm*smoothstep(0.04,0.16,r)*mix(0.55,1.0,rim), foam=smoothstep(th-0.05,th+0.05,g)*rim;
+              float eye=exp(-pow((r-0.085)/0.035,2.0)); foam=max(foam,smoothstep(0.62,0.74,g+0.45*eye-0.10)*eye);
+              vec3 c=mix(uP1,uP0*0.42,smoothstep(0.75,0.06,r)); c*=1.0-0.30*smoothstep(0.10,0.42,f)*smoothstep(0.95,0.3,r); c=mix(c,uP3,0.16*smoothstep(0.55,0.75,g)*(1.0-arm)*rim);   // (the hollow between two turns lies in shade)
+              c*=smoothstep(0.0,0.075,r)*0.85+0.15; c=mix(c,mix(uP3,uP4,smoothstep(0.02,0.16,g-th)),foam);
+              gl_FragColor=vec4(c,max(foam*0.95,smoothstep(1.0,0.50,r+0.30*(g-0.5))*0.93)*uIn);
+              #include <colorspace_fragment>
+            }`
         });
-      const disc = new THREE.Mesh(new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2), mat);
+      const disc = new THREE.Mesh(new THREE.RingGeometry(0.01, R, 56, 16).rotateX(-Math.PI / 2), mat);
+      disc.frustumCulled = false;
       disc.renderOrder = 2;
       ENC.g.add(disc);
       Object.assign(E, { x: p.x, z: p.z, R, disc, mat, inside: false, life: 45 });
@@ -633,7 +751,8 @@ function encUpdate(dt) {
       );
   } else if (E.k === 'whirl') {
     E.mat.uniforms.uT.value = time;
-    E.disc.position.set(E.x, seaY(E.x, E.z) + 0.12, E.z);
+    E.mat.uniforms.uIn.value = Math.min(1, E.t / 3, Math.max(0.15, E.life / 3)); // (it opens, and it closes)
+    E.disc.position.set(E.x, 0, E.z);
     const dist = d(E.x, E.z);
     if (dist < E.R) {
       E.inside = true;

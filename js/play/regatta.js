@@ -88,10 +88,7 @@ function regBuild(C) {
     REG.g.add(m);
     REG.marks.push({ m, x: p.x, z: p.z, name: n });
   }
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(7, 9, 32).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.6, depthWrite: false })
-  );
+  const ring = softRing(6.6, 9.3, { color: 0xffe08a, opacity: 0.6, torn: 0.25 });
   REG.g.add(ring);
   REG.ring = ring;
   // the legs: to A, to B, home through the line

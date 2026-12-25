@@ -62,7 +62,7 @@ const sky = new THREE.Mesh(
     void main(){ vec3 d=normalize(vD); float h=max(0.0,d.y); float k=pow(smoothstep(0.0,0.7,h),0.75); if(uStyle>1.5) k=floor(k*3.0+0.5)/3.0; float ce=uStyle<0.5?0.015:(uStyle<1.5?0.16:0.004);
       vec3 c=mix(uHor,uTop,k);
       // halfway up a fair sky is not grey: it keeps its blue; and there is a breath of warm air just over the water
-      float fair=uSunA*(1.0-uStars)*(1.0-uGoldK)*(1.0-uStorm); c+=4.0*k*(1.0-k)*vec3(-0.085,0.030,0.115)*fair; c+=vec3(0.11,0.055,-0.035)*exp(-h*11.0)*fair;
+      float fair=uSunA*(1.0-uStars)*(1.0-uGoldK)*(1.0-uStorm); c+=4.0*k*(1.0-k)*vec3(-0.085,0.030,0.115)*fair; c+=vec3(0.155,0.045,-0.055)*exp(-h*9.0)*fair;
       float s=dot(d,uSun);
       // the sun: a flat disc with two stepped rings of light
       // (at night the same spot is the moon: a small cool disc with one thin halo, no rings)

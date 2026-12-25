@@ -431,15 +431,7 @@ const nearRings = () => {
 }
 
 // ---------- the Frozen Reach: the ice closes in ----------
-const ICE = (() => {
-  const m = new THREE.Mesh(
-    new THREE.RingGeometry(2.6, 7, 28, 1).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xeaf4f8, transparent: true, opacity: 0, depthWrite: false })
-  );
-  m.renderOrder = 2;
-  scene.add(m);
-  return m;
-})();
+// (the floes themselves: world/pack-ice.js)
 let _iceTold = false;
 function specFrost(dt) {
   const fr = SPEC.sea === 'frost' && CAP.t <= 0;
@@ -460,10 +452,7 @@ function specFrost(dt) {
     } else if (!fr) SPEC.ice = Math.max(0, SPEC.ice - dt * 0.5);
   }
   if (SPEC.ice > 0.05) B.speed *= 1 - Math.min(0.8, SPEC.ice) * dt * 1.2;
-  ICE.material.opacity = Math.min(0.85, SPEC.ice * 1.1);
-  ICE.visible = SPEC.ice > 0.01;
-  ICE.position.set(B.x, seaY(B.x, B.z) + 0.12, B.z);
-  ICE.scale.setScalar(2.2 - 1.2 * SPEC.ice);
+  packIce(dt);
 }
 
 // ---------- the Maelstrom: everything turns round the centre and drifts in ----------

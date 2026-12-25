@@ -287,6 +287,7 @@ SEA_TICKS.push(dt => {
     K = (typeof SEACH !== 'undefined' && SEACH.k) || {},
     P = POLYU;
   P.uGo.value = (FRESH.gold || 0) * 0.85;
+  P.uLow.value = typeof TIDE === 'undefined' ? 0 : smooth(0.72, 0.22, TIDE.v);
   // the light on solid things comes from where the sun (or the moon) is; never from so low that the land goes flat
   {
     const s = KU.uSun.value;

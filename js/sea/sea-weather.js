@@ -34,14 +34,9 @@ function swxMake() {
     }
   }
   // the calm patches get a glassy sheen you can see from a distance
-  const mat = new THREE.MeshBasicMaterial({
-    color: 0xdff4f2,
-    transparent: true,
-    opacity: 0.13,
-    depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -2
-  });
+  const mat = softMat(0, 1, { color: 0xdff4f2, opacity: 0.13, torn: 0.6 });
+  mat.polygonOffset = true;
+  mat.polygonOffsetFactor = -2;
   for (const c of SWX.calm) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), mat);
     m.scale.setScalar(c.r * 0.92);

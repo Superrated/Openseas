@@ -29,12 +29,19 @@ const POLY = {
 };
 // the islands' own finish (material.userData.cut): no large flat face anywhere. Walls and cliffs are laid in blocks, each a hair
 // lighter or darker, fields and grass in broad patches; and whatever stands in the sea has a dark, wet foot. Gone by 260 m
+// what the tide leaves (uLow: 1 at low water, 0 at high): a dark wet foot that stands high when the sea has gone down, green with weed
+// at the bottom, with a pale line of salt and shells along the top. At high water only a hand's breadth of it shows
+const POLY_WET = `float hw=0.95+1.75*uLow, wt=1.0-smoothstep(hw-0.16,hw+0.10,wl); float wn=sin(vPolyW.x*1.7+sin(vPolyW.z*1.3)*1.4)*sin(vPolyW.z*1.9-vPolyW.x*0.6);
+        diffuseColor.rgb*=mix(vec3(1.0),vec3(0.40,0.45,0.49),wt); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.055,0.082,0.022),(1.0-smoothstep(hw*0.46,hw*0.66,wl+0.30*wn))*0.80*uLow); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.66,0.64,0.56),smoothstep(hw-0.10,hw+0.02,wl)*(1.0-smoothstep(hw+0.10,hw+0.24,wl))*0.35*uLow*step(-0.25,wn));`;
+// a facet in full sun used to run into white: all of them the same cream. The bright end is bent, so the lighter one stays the lighter one
+const POLY_KNEE = `
+  { float mx=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)); if(mx>0.62) outgoingLight*=(0.62+(mx-0.62)/(1.0+1.45*(mx-0.62)))/mx; }`;
 const POLY_CUT = `
     if(vViewPosition.z<260.0){ vec3 pa=abs(pfn); bool cv=pa.y<0.5; float ch, cfar=clamp((260.0-vViewPosition.z)*0.0067,0.0,1.0);
       vec2 cc; if(cv){ float row=floor(vPolyW.y*1.087); cc=vec2(floor((vPolyW.x*pfn.z-vPolyW.z*pfn.x)*0.645+0.5*fract(row*0.5)*2.0),row); } else cc=floor(mat2(0.25,0.19,-0.19,0.25)*vPolyW.xz)+40.0;
       if(cv){ float sb=fract(floor(vPolyW.y*0.46+vPolyW.x*0.006-vPolyW.z*0.004)*0.618); diffuseColor.rgb*=mix(vec3(1.0),mix(vec3(1.09,1.01,0.90),vec3(0.89,0.97,1.07),sb),cfar); }
       ch=fract(sin(dot(cc,vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb*=1.0+(cv?0.115:0.07)*(ch-0.5)*cfar;
-      if(cv&&vPolyW.y<1.25) diffuseColor.rgb*=mix(vec3(0.52,0.56,0.6),vec3(1.0),smoothstep(0.45,1.25,vPolyW.y+0.5*ch)); }`;
+      if(cv&&vPolyW.y<3.4){ float wl=vPolyW.y+0.5*ch; ${POLY_WET} } else if(vPolyW.y<1.5) diffuseColor.rgb*=mix(vec3(0.78,0.80,0.80),vec3(1.0),smoothstep(0.55,0.75,vPolyW.y-0.75*uLow+0.12*ch)); }`;
 // cliffs, stacks and crags: beds of warmer and cooler stone, cracks that split it into blocks of every size with a pale worn edge
 // (from the foam's cell picture: a crack is a crack), moss where a face looks up, a dark wet foot
 const POLY_ROCK = `
@@ -42,7 +49,7 @@ const POLY_ROCK = `
       float sb=fract(floor(vPolyW.y*0.40+vPolyW.x*0.012-vPolyW.z*0.009)*0.618); diffuseColor.rgb*=mix(vec3(1.10,1.02,0.90),vec3(0.88,0.95,1.05),sb);
       if(uFine>0.5&&cfar>0.0){ vec3 F=texture2D(uFr,wc*0.052).rgb, F2=vViewPosition.z<130.0?texture2D(uFr,wc*0.17+0.3).rgb:vec3(0.5,0.3,0.5); float ck=(1.0-smoothstep(0.01,0.06,F.r))*smoothstep(0.30,0.55,F2.b+0.25*F.g), c2=(1.0-smoothstep(0.02,0.09,F2.r))*step(0.52,F.b), eg=smoothstep(0.05,0.10,F.r)*(1.0-smoothstep(0.12,0.24,F.r));
         diffuseColor.rgb*=1.0+cfar*(0.20*(F.b-0.5)-0.24*ck*(1.0-up)-0.12*c2*(1.0-up)+0.09*eg); }
-      if(vPolyW.y<1.6) diffuseColor.rgb*=mix(vec3(0.46,0.52,0.56),vec3(1.0),smoothstep(0.5,1.6,vPolyW.y+0.5*sin(vPolyW.x*0.7+vPolyW.z*0.6))); }`;
+      if(vPolyW.y<3.6){ float wl=vPolyW.y+0.35*sin(vPolyW.x*0.7+vPolyW.z*0.6); ${POLY_WET} } }`;
 // the foot of an island: a line of surf that breathes, with gaps in it, thicker the further off (so it never falls between two pixels).
 // And the wave of light
 const POLY_SURF = `
@@ -68,6 +75,7 @@ const POLYU = {
   uSi: { value: new THREE.Vector4(0.6, 0.7, 0.8, 0) },
   uFl: { value: new THREE.Vector4(0, 0, 0, 0) },
   uFq: { value: new THREE.Vector2() },
+  uLow: { value: 0 }, // how far the sea has gone down (the tide)
   uPt: { value: 0 },
   uPw: { value: new THREE.Vector4(0, 1, 0.5, 0) } // which way the wind goes, how hard; how much light the water throws back
 };
@@ -81,11 +89,11 @@ function polyPatch(sh, cut, rock) {
       '#include <project_vertex>\n  #ifdef USE_INSTANCING\n  vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(transformed,1.0)).xyz;\n  #else\n  vPolyW=mat3(modelMatrix)*transformed;\n  #endif\n  { vec2 cq=((modelMatrix*vec4(transformed,1.0)).xz-uCsD*uCsT*6.0)*0.0068; vCsh=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); }'
     );
   sh.fragmentShader = sh.fragmentShader
-    .replace('void main() {', 'varying float vCsh; uniform float uCsV; varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform float uDa; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
+    .replace('void main() {', 'varying float vCsh; uniform float uCsV; varying vec3 vPolyW; vec3 polyN=vec3(0.0,1.0,0.0); uniform float uGo; uniform float uDa; uniform vec3 uSuD; uniform vec4 uSi; uniform float uPt; uniform vec4 uPw; uniform float uFine; uniform float uLow;' + (cut ? ' varying float vIsF; uniform vec4 uFl; uniform vec2 uFq; varying float vShd; uniform float uShK; uniform sampler2D uFr;' : '') + '\nvoid main() {')
     .replace('#include <opaque_fragment>', `
   ${cut ? 'outgoingLight*=mix(vec3(1.0),vec3(0.44,0.50,0.74),smoothstep(0.12,0.72,vShd)*uShK);' : ''}
   outgoingLight*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,vCsh)*uCsV);
-  if(uDa>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }${cut ? POLY_SURF : ''}
+  if(uDa>0.01){ vec3 gn=polyN; if(!gl_FrontFacing&&gn.y<-0.2) gn=-gn; float gl=smoothstep(-0.15,0.55,dot(gn,uSuD)); outgoingLight*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }${cut ? POLY_KNEE + POLY_SURF : ''}
 #include <opaque_fragment>`)
     // far land does not melt into nothing: it goes to a pale blue outline, paler the further off
     .replace('#include <fog_fragment>', `#ifdef USE_FOG

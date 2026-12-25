@@ -167,11 +167,8 @@ function debMake(ice) {
   const m = ice ? propFloe() : propLog();
   // a log is dark wood on dark water: a pale ring of foam round it (unlit, so the night can't hide it)
   if (!ice) {
-    const ring = new THREE.Mesh(
-      DEB_RING.g || (DEB_RING.g = new THREE.RingGeometry(2.2, 3.1, 20).rotateX(-Math.PI / 2)),
-      DEB_RING.m ||
-        (DEB_RING.m = new THREE.MeshBasicMaterial({ color: 0xdfe9ee, transparent: true, opacity: 0.55, depthWrite: false }))
-    );
+    const S = DEB_RING.r || (DEB_RING.r = softRing(0.9, 2.9, { color: 0xeaf2f4, opacity: 0.85, torn: 0.8, lace: 1 })),
+      ring = new THREE.Mesh(S.geometry, S.material);
     ring.position.y = 0.22;
     ring.scale.z = 1.9;
     m.add(ring);

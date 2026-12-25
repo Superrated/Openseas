@@ -982,8 +982,7 @@ function galTick(dt) {
       const b = GAL.balls[GAL.balls.length - 1];
       GAL.g.add(b.m);
       // a red ring where it will land: steer out of it
-      b.ring = new THREE.Mesh(new THREE.RingGeometry(5.5, 7, 24), new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }));
-      b.ring.rotation.x = -Math.PI / 2;
+      b.ring = softRing(5.2, 7.3, { color: 0xff3a1a, opacity: 0.8, torn: 0.2 });
       b.ring.position.set(b.tx, seaY(b.tx, b.tz) + 0.15, b.tz);
       GAL.g.add(b.ring);
     }

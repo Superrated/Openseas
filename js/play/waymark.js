@@ -32,10 +32,7 @@ function markBuild() {
     g.add(buoy);
     g.userData.buoy = buoy;
     g.userData.flag = flag;
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(6, 7, 40).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xe2573f, transparent: true, opacity: 0.6, depthWrite: false })
-    );
+    const ring = softRing(5.6, 7.2, { color: 0xe2573f, opacity: 0.6, torn: 0.25 });
     ring.position.y = 0.3;
     g.add(ring);
     g.userData.ring = ring;

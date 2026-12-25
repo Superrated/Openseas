@@ -233,11 +233,7 @@ function emberTick(dt) {
     const lead = (B.speed || 3) * 2.2,
       tx = B.x - Math.sin(B.h) * lead + (Math.random() - 0.5) * 44,
       tz = B.z - Math.cos(B.h) * lead + (Math.random() - 0.5) * 44;
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(5.5, 7, 24),
-      new THREE.MeshBasicMaterial({ color: 0xff3a1a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false })
-    );
-    ring.rotation.x = -Math.PI / 2;
+    const ring = softRing(5.2, 7.3, { color: 0xff3a1a, opacity: 0.8, torn: 0.2 });
     EMB.g.add(ring);
     const ball = gdGlow(0xff8a3a, 4);
     EMB.g.add(ball);

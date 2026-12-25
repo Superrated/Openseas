@@ -211,10 +211,7 @@ const SEV_KINDS = {
         SEV.g.add(m);
         D3.push({ m, ph: k * 1.9 });
       }
-      const bed = new THREE.Mesh(
-        new THREE.CircleGeometry(9, 24).rotateX(-Math.PI / 2),
-        new THREE.MeshBasicMaterial({ color: 0x9fe8e0, transparent: true, opacity: 0, depthWrite: false })
-      );
+      const bed = softRing(0, 11, { color: 0x9fe8e0, opacity: 0, torn: 0.8 });
       SEV.g.add(bed);
       say('', lineFrom('sights.dolphins') || 'Dolphins at the bow. They look back at you: come on, then.');
       return { D3, bed, x: B.x, z: B.z, gx: p.x, gz: p.z, stream: !!near, life: near ? 330 : 200 };

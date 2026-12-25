@@ -116,7 +116,13 @@ function applyMood(dt) {
   cloudMat.color.copy(MC.tint).lerp(MC.fog, 0.2).multiplyScalar(0.85);
   SWAY.uT.value = time;
   SWAY.uW.value.set(WX.loc.wx, WX.loc.wz);
+  // (by day the sun itself is a little warm and the shade a little cool: noon was white)
   sunL.color.copy(MC.tint);
+  {
+    const w = MC.sun * (1 - MC.stars);
+    sunL.color.r *= 1 + 0.05 * w;
+    sunL.color.b *= 1 - 0.13 * w;
+  }
   ambL.color.copy(MC.tint);
   renderer.setClearColor(MC.fog);
   B.lamp.scale.setScalar(1 + 0.5 * Math.max(MC.stars, 1 - MC.tint.g));

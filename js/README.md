@@ -36,6 +36,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `play/opening.js` | the planned moments of the first quarter of an hour |
 | `play/sea-company.js` | on the long crossings: a ship going the other way, a keepsake in the water; `onceLine()` gives a mystery line only once |
 | `play/sea-tasks.js` | **every sea asks something else** before its guardian will have you (flames, tide, fog bells, fire, dreams, signal fires) |
+| `render/soft-rings.js`, `world/pack-ice.js` | every ring and patch on the water; the floes that close in round the boat |
 | `play/rival.js` | Kaat (gate races), the navy and the smuggler: people at sea with a face |
 | `discovery/find-pics.js`, `discovery/notices.js` | the pictures of the finds; small notices, tide and sandbars |
 | `play/big-light.js` | **the old light at Zoutmond**: five steps to save up for |

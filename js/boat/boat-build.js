@@ -383,19 +383,22 @@ const BLIGHT = {
   list: [],
   mats: {},
   // sail: cloth, lit through from behind
-  mat(sail) {
-    const id = sail ? 'sail' : 'wood';
+  // stone: rocks and lighthouses out at sea: the same light, but every facet a shade of its own, the bright end bent so that sunlit stone
+  //  does not all run into one cream, and the mark of the tide round the foot (render/lowpoly.js)
+  mat(sail, stone) {
+    const id = sail ? 'sail' : stone ? 'stone' : 'wood';
     if (!sail && this.mats[id]) return this.mats[id];
     const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
     m.userData.noPoly = true;
     m.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, CAPT.u);
+      Object.assign(sh.uniforms, CAPT.u, stone ? { uLow: POLYU.uLow } : null);
       sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapR;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vCapW=(modelMatrix*vec4(transformed,1.0)).xyz; vCapR=mat3(modelMatrix)*transformed; // (vCapR: without the place on the map, so the facets stay clean far from its middle)');
       sh.fragmentShader = sh.fragmentShader
-        .replace('void main() {', CAPT.head + '\nvarying vec3 vCapW; varying vec3 vCapR;\nvoid main() {')
+        .replace('void main() {', CAPT.head + (stone ? '\nuniform float uLow;' : '') + '\nvarying vec3 vCapW; varying vec3 vCapR;\nvoid main() {')
         .replace(
           '#include <opaque_fragment>',
           `{ vec3 N=normalize(cross(dFdx(vCapR),dFdy(vCapR))); vec3 V=normalize(cameraPosition-vCapW); if(dot(N,V)<0.0) N=-N;
+    ${stone ? `{ vec3 vPolyW=vCapR; float ph=fract(sin(dot(floor(N*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=0.84+0.24*ph; if(vCapR.y<3.4&&N.y<0.93){ float wl=vCapR.y+0.3*(ph-0.5); ${POLY_WET} } }` : ''}
     float nl=dot(N,uSunW), thr=bigShadow(vCapW+N*${sail ? '0.03' : '(0.02+0.05*(1.0-abs(nl)))'}+uSunW*${sail ? '0.09' : '0.045'});
     ${
       sail
@@ -408,7 +411,7 @@ const BLIGHT = {
       c*=directionalLights[0].color/2.2;
     #endif
     c*=uDim; c+=diffuseColor.rgb*capLamp(vCapW,N);
-    outgoingLight=c+totalEmissiveRadiance; }
+    outgoingLight=c+totalEmissiveRadiance; ${stone ? POLY_KNEE : ''} }
 #include <opaque_fragment>`
         );
     };

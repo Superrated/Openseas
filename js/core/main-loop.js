@@ -162,6 +162,40 @@ function camNear(dt) {
   CAMN.k += (CAMN.to - CAMN.k) * Math.min(1, dt * 2.2);
   return CAMN.k;
 }
+// where you are going is behind the sail? Then the camera leans aside, slowly, until you see it past the mast or past the leech.
+// (never while you look round yourself, through the spyglass, in a picture, or in harbour)
+const CAMS = { q: 0, to: 0, t: 0, v: new THREE.Vector3(), w: new THREE.Vector3() };
+function camSail(dt, dist, yaw) {
+  if ((CAMS.t -= dt) < 0) {
+    CAMS.t = 0.25;
+    const T = RACE.state === 'on' ? RACE.gates[RACE.i] : LOG.mark || (ENC.tgt && isFinite(ENC.tgt.x) ? ENC.tgt : null),
+      d = T ? Math.hypot(T.x - B.x, T.z - B.z) : 0;
+    let to = 0;
+    if (d > 26 && d < 900 && cam.idle > 3 && Math.abs(cam.yo) < 0.1 && B.rig && !DOCK.on && !CUT.on && !(SPY.k > 0.01) && !B.anchor && !SET.still) {
+      // the mast and the end of the boom, and the target, as seen from where the camera would hang
+      const m = B.rig.localToWorld(CAMS.v.set(0, 1.4, 0)),
+        b = B.rig.localToWorld(CAMS.w.set(0, 1.4, 3.0)),
+        hid = q => {
+          const cx = B.x + Math.sin(yaw + q) * dist,
+            cz = B.z + Math.cos(yaw + q) * dist,
+            aim = Math.atan2(-(B.x - cx), -(B.z - cz)),
+            an = (x, z) => wrapA(Math.atan2(-(x - cx), -(z - cz)) - aim),
+            am = an(m.x, m.z),
+            ab = an(b.x, b.z),
+            t = an(T.x, T.z);
+          return t > Math.min(am, ab) - 0.03 && t < Math.max(am, ab) + 0.03;
+        };
+      // the smallest lean that clears it; the way it already leans goes first
+      if (hid(0)) {
+        const sd = Math.sign(CAMS.to || CAMS.q || 1);
+        for (let k = 1; k <= 8 && !to; k++) for (const g of [sd, -sd]) if (!to && !hid(g * k * 0.055)) to = g * (k * 0.055 + 0.02);
+      }
+    }
+    CAMS.to = to;
+  }
+  CAMS.q += (CAMS.to - CAMS.q) * Math.min(1, dt * 0.8);
+  return CAMS.q;
+}
 function frame(now) {
   if (!TESTING) requestAnimationFrame(frame);
   if (!TESTING) {
@@ -227,7 +261,8 @@ function frame(now) {
     const port = innerWidth < innerHeight,
       zo = typeof DOCK !== 'undefined' && DOCK.on ? Math.min(cam.z, 1.3) : cam.z, // (the pinch: core/input.js)
       dist = (cam.near = camNear(dt)) * zo * D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
-      yaw = B.h + cam.yo + CAMA.q * (1 - (typeof SPY !== 'undefined' ? Math.min(1, SPY.k) : 0)),
+      yaw0 = B.h + cam.yo + CAMA.q * (1 - (typeof SPY !== 'undefined' ? Math.min(1, SPY.k) : 0)),
+      yaw = yaw0 + camSail(dt, dist, yaw0),
       stK = Math.max(WX.stS || 0, typeof ROG !== 'undefined' && ROG.on ? Math.min(1, ROG.h / 8) : 0),
       hh = (0.45 + 0.55 * cam.near) * (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h * Math.pow(zo, zo > 1 ? 1.12 : 0.75);
     let cx = B.x + Math.sin(yaw) * dist,

@@ -34,11 +34,7 @@ function crsBuoy(n) {
   const glow = gdGlow(0xffd68a, 7);
   glow.position.y = 3.6;
   g.add(glow);
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(9, 10.2, 40),
-    new THREE.MeshBasicMaterial({ color: 0xffd68a, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })
-  );
-  ring.rotation.x = -Math.PI / 2;
+  const ring = softRing(8.6, 10.6, { color: 0xffd68a, opacity: 0.5, torn: 0.25 });
   g.add(ring);
   g.userData = { body, glow, ring, n };
   CRS.g.add(g);

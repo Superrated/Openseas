@@ -61,10 +61,7 @@ SEV_KINDS.whales = {
         spout: 0
       });
     }
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(14, 30, 32).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({ color: 0xbfeee6, transparent: true, opacity: 0, depthWrite: false })
-    );
+    const ring = softRing(12, 32, { color: 0xbfeee6, opacity: 0, torn: 0.8 });
     SEV.g.add(ring);
     if (typeof chime === 'function') chime([45, 52, 48], 0.5, 0.07);
     hint('whales · keep them company, but not too close');

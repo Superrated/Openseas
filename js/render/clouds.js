@@ -75,7 +75,7 @@ const CLD = { n: 15, L: [], wet: 0, t: 0 };
       float s=max(dot(V,uSun),0.0), day=1.0-uStars, dl=dot(N,normalize(uSun+vec3(0.0,0.25,0.0)));
       // three clean tones: the side in the sun, the side that turns away, the hollows and the foot
       float t=(0.5+0.5*dl)*(0.50+0.50*vL.y)+0.08*(vS.x-0.5)+0.12*smoothstep(0.0,0.6,vL.x);
-      vec3 lit=mix(vec3(1.0,0.985,0.95),uSunC*vec3(1.05,1.0,0.98),0.85*uGoldK), mid=mix(mix(uHor,vec3(1.0),0.55),mix(uSunC,vec3(1.0,0.62,0.60),0.55),0.75*uGoldK), low=mix(mix(uTop,uHor,0.55),vec3(0.86,0.88,0.96),0.42)*mix(vec3(1.0),vec3(0.86,0.72,0.92),uGoldK);
+      vec3 lit=mix(vec3(1.0,0.975,0.925),uSunC*vec3(1.05,1.0,0.98),0.85*uGoldK), mid=mix(mix(mix(uHor,vec3(1.0),0.55)*vec3(0.92,0.97,1.03),uTop,0.10),mix(uSunC,vec3(1.0,0.62,0.60),0.55),0.75*uGoldK), low=mix(mix(uTop,uHor,0.42),vec3(0.80,0.87,0.99),0.40)*mix(vec3(1.0),vec3(0.86,0.72,0.92),uGoldK);
       vec3 nl=uTop*1.5+vec3(0.17,0.20,0.29), nm=uTop*1.25+vec3(0.08,0.10,0.16), nd=uTop*1.05+vec3(0.025,0.03,0.055);
       lit=mix(lit,nl,uStars); mid=mix(mid,nm,uStars); low=mix(low,nd,uStars);
       vec3 c=mix(low,mid,smoothstep(0.30,0.47,t)); c=mix(c,lit,smoothstep(0.60,0.86,t));

@@ -521,8 +521,10 @@ function propLog() {
   });
 }
 // =================== rocks ===================
-const propRock = (seed, s, dark) => prop(seed, K => propRockInto(K, s, dark));
-const propRockFar = (seed, s) => prop(seed, K => pRock(K, 0, 0, [[-2.6, s * 1.75], [0.35, s * 1.4], [s * 0.75, s * 0.95], [s * 1.35, s * 0.25, s * 0.1]], 7, 0.34, pStone(), { jy: s * 0.1 }));
+// (stone: its own finish, see BLIGHT.mat in boat/boat-build.js)
+const stoned = m => ((m.material = BLIGHT.mat(false, true)), m);
+const propRock = (seed, s, dark) => (dark ? m => m : stoned)(prop(seed, K => propRockInto(K, s, dark)));
+const propRockFar = (seed, s) => stoned(prop(seed, K => pRock(K, 0, 0, [[-2.6, s * 1.75], [0.35, s * 1.4], [s * 0.75, s * 0.95], [s * 1.35, s * 0.25, s * 0.1]], 7, 0.34, pStone(), { jy: s * 0.1 })));
 // (returns where its flat top is)
 function propRockInto(K, s, dark) {
   const C = PROP_C;
@@ -554,7 +556,7 @@ const pSeal = (K, x, y, z, ry) =>
   });
 // =================== lights, markets, arches ===================
 function propLighthouse() {
-  return prop(33, (K, C) => {
+  return stoned(prop(33, (K, C) => {
     pRock(K, 0, 0, [[-3.2, 13.5], [0.3, 10.8], [1.6, 9.6], [2.7, 7.4], [2.9, 6.0]], 11, 0.18, (i, k) => (i === 0 ? C.wet : i === 3 ? C.moss : k % 3 === i % 3 ? C.stoneL : C.stone), { jy: 0.7 });
     pRock(K, 8.6, 4.4, [[-3, 3.4], [0.6, 2.6], [1.9, 1.5], [2.3, 0.5]], 7, 0.3, pStone());
     pRock(K, -7.8, -5.6, [[-3, 3.1], [0.8, 2.3], [1.7, 1.2], [1.9, 0.4]], 6, 0.3, pStone());
@@ -571,7 +573,7 @@ function propLighthouse() {
     K.turned([[16.4, 2.36], [16.4, 2.5], [16.52, 2.5], [16.52, 2.36]], 12, 0, 0, 0, C.iron);
     for (let k = 0; k < 6; k++) placed(K, { ry: (k * TAU) / 6 }, () => K.block(0.14, 2.6, 0.14, 0, 17.0, 1.56, C.iron, 0, 0.03));
     K.turned([[18.2, 2.15], [18.45, 2.2], [19.5, 0.9], [19.9, 0.3], [20.2, 0.34], [20.5, 0.05]], 12, 0, 0, 0, C.red);
-  });
+  }));
 }
 function propMarket() {
   return propLOD(
@@ -958,13 +960,26 @@ const propSmallBell = () => prop(63, (K, C) => { K.turned([[-0.75, 0.62], [-0.62
 // a sheet of drifting ice, some pieces with a ridge pushed up; or one berg
 function propFloes(seed, big, r) {
   if (big) return propBerg(seed, 8 + r() * 5, 13 + r() * 9, true);
-  const n = 2 + Math.floor(r() * 3);
+  // (a sheet that has broken up: plates that still fit each other, dark water in the cracks, a few crumbs round the edge)
+  const L = [],
+    a0 = r() * 6;
+  for (let i = -2; i <= 2; i++)
+    for (let j = -2; j <= 2; j++) {
+      const x = (i + 0.5 * (j & 1)) * 6.6 + (r() - 0.5) * 1.5,
+        z = j * 5.7 + (r() - 0.5) * 1.5,
+        d = Math.hypot(x, z) / 14;
+      if (d < 1.05 && r() > 0.18 + 0.45 * d) L.push([x * (1 + 0.18 * d), z * (1 + 0.18 * d), (3.5 + r() * 0.5) * (1 - 0.25 * d), 0]);
+    }
+  for (let k = 0; k < 7; k++) {
+    const a = r() * 6.3, d = 11 + r() * 8;
+    L.push([Math.cos(a) * d, Math.sin(a) * d, 0.7 + r() * 0.9, r() * 6]);
+  }
   return prop(seed, (K, C) => {
-    for (let k = 0; k < n; k++) {
-      const s = 2.5 + r() * 4, x = (r() - 0.5) * 26, z = (r() - 0.5) * 26;
-      placed(K, { x, z, ry: r() * 6 }, () => {
-        pRock(K, 0, 0, [[-0.7, s * 0.85], [-0.02, s * 1.08], [0.3, s], [0.52, s * 0.84]], 7, 0.26, i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice), { jy: 0.06 });
-        if (r() < 0.5) placed(K, { x: s * 0.2, y: 0.4, z: -s * 0.15 }, () => pRock(K, 0, 0, [[0, s * 0.34], [s * 0.16, s * 0.22], [s * 0.3, s * 0.05]], 5, 0.35, (i, q) => (q % 2 ? C.ice : C.iceD), { jy: 0.06 }));
+    for (const [x, z, s, ry] of L) {
+      const hi = 0.5 + 0.07 * s + r() * 0.25;
+      placed(K, { x: x * Math.cos(a0) - z * Math.sin(a0), z: x * Math.sin(a0) + z * Math.cos(a0), ry: ry || -a0 + (r() - 0.5) * 0.3 }, () => {
+        pRock(K, 0, 0, [[-0.8, s * 0.82], [-0.02, s * 1.0], [hi * 0.62, s * 0.99], [hi, s * 0.9]], s > 2 ? 6 : 5, 0.2, i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice), { jy: 0.05 });
+        if (s > 2 && r() < 0.3) placed(K, { x: s * 0.2, y: hi - 0.12, z: -s * 0.15 }, () => pRock(K, 0, 0, [[0, s * 0.34], [s * 0.16, s * 0.22], [s * 0.3, s * 0.05]], 5, 0.35, (i, q) => (q % 2 ? C.ice : C.iceD), { jy: 0.06 }));
       });
     }
   });

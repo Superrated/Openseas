@@ -49,7 +49,7 @@ const AMBG = {
   blob: new THREE.IcosahedronGeometry(1, 1),
   disc: new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2),
   quad: new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
-  ring: new THREE.RingGeometry(0.92, 1, 48).rotateX(-Math.PI / 2),
+  ring: new THREE.RingGeometry(0.7, 1.1, 32).rotateX(-Math.PI / 2),
   plane: new THREE.PlaneGeometry(1, 1)
 };
 // (the models are in boat/prop-kit.js: propSpire, propFloes, geoLantern)
@@ -125,7 +125,7 @@ function ambBuild(id, key, x, z, r) {
     if (r() < 0.5) {
       it.kind = 'rings';
       for (let k = 0; k < 3; k++) {
-        const m = new THREE.Mesh(AMBG.ring, AMBM.ring.clone());
+        const m = new THREE.Mesh(AMBG.ring, softMat(0.84, 1, { opacity: 0, torn: 0.25 }));
         m.position.y = 0.12;
         g.add(m);
         it.parts.push({ m, ph: k / 3 });

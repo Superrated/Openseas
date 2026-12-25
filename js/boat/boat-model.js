@@ -134,8 +134,8 @@ scene.add(boat);
   }
   // a soft shadow and a bow wave tie her to the water
   B.shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(1, 20),
-    new THREE.MeshBasicMaterial({ color: 0x06121e, transparent: true, opacity: 0.24, depthWrite: false })
+    new THREE.CircleGeometry(1.14, 20),
+    softMat(0, 1.14, { color: 0x06121e, opacity: 0.24, torn: 0.2 })
   );
   B.shadow.rotation.order = 'YXZ';
   B.shadow.renderOrder = 1;

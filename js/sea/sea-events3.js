@@ -45,11 +45,7 @@ function seaChoiceClose() {
   }
 }
 const inSea = s => () => typeof SPEC !== 'undefined' && SPEC.sea === s;
-const seaRing = (r0, r1, col, op) =>
-  new THREE.Mesh(
-    new THREE.RingGeometry(r0, r1, 40).rotateX(-Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op || 0.4, depthWrite: false })
-  );
+const seaRing = (r0, r1, col, op) => softRing(r0 * 0.94, r1 * 1.04, { color: col, opacity: op || 0.4, torn: 0.3 });
 // the lead-and-follow move used by the ferry and the phantom: it goes on when you are close, waits when you fall behind
 function leadMove(S, dt, gx, gz, near, far, fast) {
   const dG = Math.hypot(gx - S.x, gz - S.z),
