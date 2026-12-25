@@ -22,7 +22,7 @@ const SPG = { on: false, q: [], tales: [], last: undefined };
   document.body.append(d);
   const st = document.createElement('style');
   st.textContent =
-    '#spg{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(6,10,16,.62);opacity:0;transition:opacity .5s}' +
+    '#spg{position:fixed;inset:0;z-index:72;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(6,10,16,.62);opacity:0;transition:opacity .5s}' +
     '#spg.on{display:flex}#spg.show{opacity:1}' +
     '#spg .pg{max-width:min(84vw,420px);background:#f6efe0;color:#2a2620;border-radius:6px;padding:22px 22px 18px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:17px;line-height:1.5;text-align:center}' +
     '#spg .pg b{display:block;font-family:var(--fsc,serif);letter-spacing:.1em;font-size:12px;text-transform:uppercase;opacity:.6;margin-bottom:10px}' +

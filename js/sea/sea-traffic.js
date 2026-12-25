@@ -258,6 +258,7 @@ function trfConvoy(S, dt) {
 }
 // ---------- the patrol: pirates keep clear; looters are fined ----------
 function trfPatrol(S, dt) {
+  meetOnce('patrol', S);
   const d = Math.hypot(S.x - B.x, S.z - B.z);
   // pirates won't come while she's about, and break off if she arrives
   const E = typeof ENC !== 'undefined' && ENC.cur;
@@ -274,7 +275,7 @@ function trfPatrol(S, dt) {
     if (typeof evShow === 'function')
       evShow(
         'lose',
-        '<b>The navy</b>“We’ve had reports about you, skipper.” They fine you for the looting.<div class="dl"><span class="m">−' +
+        '<b>The navy</b>“Barrels that aren’t yours, skipper. That was the arrangement: 25 coins each.” And with that the slate is clean.<div class="dl"><span class="m">−' +
           f +
           ' coins</span></div>',
         5
@@ -290,6 +291,7 @@ function trfPatrol(S, dt) {
 }
 // ---------- the smuggler: night trade ----------
 function trfSmuggler(S, dt) {
+  meetOnce('smuggler', S);
   if (S.asked || !trfNear(S, 30) || B.speed > 3.5 || typeof seaChoice !== 'function') return;
   S.asked = 1;
   const goods = [
@@ -304,7 +306,7 @@ function trfSmuggler(S, dt) {
     saveLogSoon();
     say('', 'A barrel of ' + g + ' changes hands in the dark. Nobody saw. Probably.');
   };
-  seaChoice('A boat with no lights', '“Psst. Tea and spice, skipper. No questions, no customs.”', [
+  seaChoice('A boat with no lights', '“Tea and spice at half price, skipper. A barrel costs you 25 if the navy catches you, mind.”', [
     ['Tea ' + goods[0][1] + 'c', () => buy('tea', goods[0][1]), LOG.coins < goods[0][1]],
     ['Spice ' + goods[1][1] + 'c', () => buy('spice', goods[1][1]), LOG.coins < goods[1][1]],
     ['No thanks', () => {}]

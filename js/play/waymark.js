@@ -62,7 +62,7 @@ function markTick(dt) {
     pz = B.z,
     d = Math.hypot(M.x - px, M.z - pz);
   // (never in a cut scene, and not on top of a practice buoy or the quay)
-  WMK.g.visible = !(typeof CUT !== 'undefined' && CUT.on) && !/^(Practice buoy|Zoutmond harbour)/.test(M.name || '');
+  WMK.g.visible = !(typeof CUT !== 'undefined' && CUT.on) && !/^(Practice buoy|Zoutmond harbour|The bell that calls)/.test(M.name || '');
   WMK.g.position.set(M.x, seaY(M.x, M.z), M.z);
   const rr = 1 + 0.25 * Math.sin(time * 3);
   WMK.g.userData.ring.scale.set(rr, 1, rr);
@@ -77,7 +77,7 @@ function markTick(dt) {
     return;
   }
   // (a practice buoy and the first harbour keep their pin until the course or the quay takes it away: sail past, and it points back)
-  if (d < 40 && !(typeof REG !== 'undefined' && REG.on) && !/^(Practice buoy|Zoutmond harbour)/.test(M.name || '')) {
+  if (d < 40 && !(typeof REG !== 'undefined' && REG.on) && !/^(Practice buoy|Zoutmond harbour|The bell that calls)/.test(M.name || '')) {
     // (the marks a course or a boss sets need no announcement: what happens there says enough)
     if (!(typeof REG !== 'undefined' && REG.on) && !(typeof END !== 'undefined' && END.ph) && !/Practice buoy|Zoutmond harbour|The bells|start line|finish|Ember Arch|The Wren|Maelstrom|^Home$/i.test(M.name || ''))
       say('', 'You have reached your mark' + (M.name ? ' at ' + M.name : '') + '.');

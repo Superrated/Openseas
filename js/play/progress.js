@@ -61,6 +61,7 @@ const rankOf = xp => {
 // ---------- the goals: three on the board at once, in this order ----------
 const fishKinds = () => Object.keys((LOG.fishing && LOG.fishing.caught) || {}).length,
   visitedN = () => Object.keys(LOG.visited || {}).filter(n => n !== 'Zoutmond').length;
+// (eleven, one for each thing worth doing once. There were twenty-two, and half of them happened by themselves)
 const GOALS = [
   [
     'fish1',
@@ -69,7 +70,6 @@ const GOALS = [
     () => fishKinds() > 0,
     20
   ],
-  ['sell1', 'Sell something at a market', 'Any market buys fish.', () => LOG.stats.sold > 0, 15],
   [
     'visit1',
     'Dock at another island',
@@ -77,14 +77,6 @@ const GOALS = [
     () => visitedN() >= 1,
     25
   ],
-  [
-    'find1',
-    'Dig up a find',
-    'Every island hides three. Look where it glints.',
-    () => Object.values(LOG.found || {}).some(f => f[0] || f[1] || f[2] || f[3]),
-    25
-  ],
-  ['bounty1', 'Finish a bounty', 'Every market has a board of jobs.', () => LOG.stats.bounties >= 1, 30],
   [
     'quest1',
     'Help an islander',
@@ -101,40 +93,12 @@ const GOALS = [
     60
   ],
   [
-    'kinds5',
-    'Catch five kinds of fish',
-    'Different seas, different fish. Some only bite at night.',
-    () => fishKinds() >= 5,
-    40
-  ],
-  [
-    'cure',
-    'Salt or smoke your catch',
-    'Fresh fish goes bad in three days.',
-    () => LOG.stats.cured > 0 || (LOG.hold['salted fish'] || 0) + (LOG.hold['smoked fish'] || 0) > 0,
-    25
-  ],
-  [
-    'upgrade',
-    'Have the shipwright fit something',
-    'The big harbours fit sails, holds and more.',
-    () =>
-      (LOG.up.hold || 0) +
-        (LOG.fishing.gear || 0) +
-        (LOG.up.net || 0) +
-        (LOG.ship && LOG.ship.owned ? LOG.ship.owned.length - 1 : 0) +
-        (LOG.ship && LOG.ship.sails ? LOG.ship.sails.length - 1 : 0) >
-      0,
-    40
-  ],
-  [
     'photo3',
     'Take three pictures for your album',
     'Use the spyglass on whales, lighthouses, strange lights.',
     () => Object.keys(LOG.photos || {}).length >= 3,
     35
   ],
-  ['visit10', 'Visit ten islands', '', () => visitedN() >= 10, 60],
   [
     'kraken',
     'Survive the kraken',
@@ -142,16 +106,7 @@ const GOALS = [
     () => (LOG.stats.enc.kraken || 0) >= 1,
     60
   ],
-  ['win', 'Win a race', '', () => (LOG.wins || 0) >= 1, 50],
-  ['bounty5', 'Finish five bounties', '', () => LOG.stats.bounties >= 5, 60],
   ['sea5', 'Open the Ember Sea', '', () => (LOG.open || 1) >= 5, 90],
-  [
-    'wonders10',
-    'See ten wonders of the sea',
-    'The logbook lists them.',
-    () => Object.keys(LOG.met).length >= 10,
-    70
-  ],
   [
     'golden',
     'Catch a golden bream',
@@ -620,6 +575,20 @@ const bountyText = q =>
     : q.kind === 'catch'
       ? 'Bring ' + q.n + ' ' + q.good
       : 'Bring ' + q.n + ' ' + q.good + ' from another market';
+// who asks, and why: always the same person for the same job (made from its id, so old jobs have one too)
+const BTY_TRADE = ['the cooper', 'the baker', 'the netmender', 'the midwife', 'the carpenter', 'the schoolteacher', 'the ferryman', 'the innkeeper', 'the gravedigger', 'the smith’s widow'];
+const BTY_WHY = {
+  deliver: ['“The last boat had none, and the one before that sank.”', '“I promised it to somebody. Don’t ask.”', '“Before the week is out, or my sister does it her way.”', '“The roof won’t wait.”', '“I’d fetch it myself, but I get sick on a jetty.”'],
+  catch: ['“My father’s birthday. He only ever wants the one thing.”', '“For the cat. All right, for me and the cat.”', '“There’s a wedding on Sunday and nobody told the cook.”', '“I dreamt about it. Three nights now.”'],
+  cured: ['“For the winter shelf. You can hear the wind through it.”', '“My boys go out for a month. They’ll need it.”', '“The smokehouse burnt down. Smelled wonderful.”']
+};
+function bountyWho(q) {
+  const h = (hashS ? hashS(q.id) : q.id.length * 977) >>> 0,
+    e = ISL.find(i => i.o.name === q.isl),
+    N = LINES.sec['names.' + ((e && e.o.reg) || 'king')] || ['Joris'],
+    W = BTY_WHY[q.kind];
+  return { name: N[(h >>> 3) % N.length] + ', ' + BTY_TRADE[(h >>> 7) % BTY_TRADE.length], why: W[(h >>> 11) % W.length] };
+}
 const bountyHave = q =>
   q.kind === 'cured'
     ? (LOG.hold['salted fish'] || 0) + (LOG.hold['smoked fish'] || 0)
@@ -647,7 +616,7 @@ function bountyPanel(e, box, redo) {
     mine = LOG.bounty.list;
   const h = document.createElement('div');
   h.className = 'th';
-  h.textContent = 'Bounty board · new jobs each morning';
+  h.textContent = 'People who need something';
   box.append(h);
   const row = (txt, pay, btn, fn, dis) => {
     const r = document.createElement('div');
@@ -665,7 +634,7 @@ function bountyPanel(e, box, redo) {
   };
   for (const q of mine.filter(x => x.isl === e.o.name))
     row(
-      bountyText(q) + ' · you have ' + bountyHave(q),
+      '<b>' + bountyWho(q).name + '</b><br>' + bountyText(q) + ' · you have ' + bountyHave(q),
       q.pay,
       'Hand in',
       () => bountyHandIn(q),
@@ -674,14 +643,14 @@ function bountyPanel(e, box, redo) {
   for (const q of jobs) {
     if (mine.some(x => x.id === q.id) || (LOG.bounty.taken || {})[q.id]) continue;
     row(
-      bountyText(q),
+      '<b>' + bountyWho(q).name + '</b><br>' + bountyText(q) + '<br><span class="sub">' + bountyWho(q).why + '</span>',
       q.pay,
       'Take',
       () => {
         LOG.bounty.list.push(Object.assign({}, q));
         (LOG.bounty.taken = LOG.bounty.taken || {})[q.id] = 1;
         saveLog();
-        hint('bounty taken · see the logbook');
+        hint(bountyWho(q).name + ' is counting on you · it’s in the logbook');
       },
       mine.length >= 3
     );

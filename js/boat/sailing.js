@@ -92,7 +92,7 @@ function sailUpdate(dt, held) {
     if (B.knock <= 0) B.knockCd = 7;
   } else if (B.over > 0.5 && a0 > 0.9 && a0 < 2.2 && B.knockCd < 0 && !(typeof CRS !== 'undefined' && CRS.on)) {
     B.overT += dt;
-    if (B.overT > 3.2) {
+    if (B.overT > 5) {
       B.overT = 0;
       B.knock = 3.4;
       thud(0.8);
@@ -106,7 +106,9 @@ function sailUpdate(dt, held) {
         } catch (e) {}
     }
   } else B.overT = Math.max(0, B.overT - dt);
-  if (B.over > 0.2 && !B.reef && !B.told) {
+  // (the sail says it first: it shakes, she lies over and drinks at the lee rail. Words only if that goes on)
+  B.overS = B.over > 0.2 && !B.reef ? (B.overS || 0) + dt : 0;
+  if (B.overS > 4 && !B.told) {
     B.told = 1;
     hint('too much wind for all that canvas \u00b7 tap Less sail');
   }
@@ -198,7 +200,7 @@ function sailUpdate(dt, held) {
   B.belly +=
     (B.side * 0.62 * fill * (1 + 0.2 * B.grv + 0.3 * B.pop) - B.belly) *
     Math.min(1, dt * (fill > 0.5 ? 10 : 4));
-  sailsMove(dt, fill, luff, smooth(0.3, 1, B.over)); // boat/sail-cloth.js
+  sailsMove(dt, fill, luff, smooth(0.05, 0.5, B.over)); // boat/sail-cloth.js
   // the groove: a full sail at a good angle. The sail brightens and she heels
   const good = !B.anchor && (locked || perfect || (pol(ar) > 0.93 && B.speed > 2.5 && Math.abs(te) < 0.12));
   B.grv += ((good ? 1 : 0) - B.grv) * Math.min(1, dt * (good ? 1.4 : 2.5));
@@ -398,7 +400,7 @@ function sailUpdate(dt, held) {
     if (B.speed > LOG.top) LOG.top = B.speed;
   }
   capUpdate(dt);
-  boat.position.set(B.x, B.y - 0.2, B.z);
+  boat.position.set(B.x, B.y - 0.2 - TOW.low, B.z); // (an empty hull lies deep: boat/hull.js)
   // (she nods: the bow swings past the slope of the wave and comes back)
   {
     const h = Math.min(Math.max(dt, 0.001), 0.05),
@@ -439,7 +441,7 @@ function sailUpdate(dt, held) {
   // spray
   {
     const hard = Math.max(0, B.speed - 4) / 5;
-    SP.acc += dt * (hard * (26 + 30 * B.gB) + 90 * B.surf + 40 * Math.min(1, B.over) + 30 * B.point);
+    SP.acc += dt * (hard * (26 + 30 * B.gB) + 90 * B.surf + 110 * smooth(0.05, 0.6, B.over) + 30 * B.point);
     const P = SP.m.geometry.attributes.position,
       rt = [Math.cos(B.h), -Math.sin(B.h)];
     for (const q of SP.q) {

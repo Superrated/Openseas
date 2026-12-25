@@ -315,9 +315,10 @@ function gdRock(x, z, s) {
 //  At night two wisp trails run through the dark reefs: one hers, one a trick. Hers hums Pip's song and
 //  drifts smoothly; the false one flickers and darts. Sail through hers. A wrong pick dims her lantern a
 //  step and drags a reef up in front of you. Three wrong picks, or the lantern burning down: it goes out,
-//  and the trail starts again.
+//  and the trail goes on two wisps back (it used to start all over: one voyage needed 23 tries). Hers leaves a soft
+//  trail of sparks on the water, so it can be told with the sound off; after each time the false one is a little poorer.
 // =====================================================================
-const WITCH = { g: new THREE.Group(), N: 10 };
+const WITCH = { g: new THREE.Group(), N: 7, help: 0 };
 scene.add(WITCH.g);
 function witchFigure() {
   const g = new THREE.Group(),
@@ -365,10 +366,11 @@ function witchPair() {
   const ti = Math.random() < 0.5 ? 0 : 1;
   WITCH.pair = pts.map((p, i) => {
     const m = gdGlow(0x8dffb0, 7);
+    const tail = i === ti ? [0, 1, 2, 3, 4].map(k => { const q = gdGlow(0xc8ffd8, 1.5 - k * 0.2); WITCH.g.add(q); return q; }) : [];
     const core = gdGlow(0xffffff, 0.32);
     m.add(core);
     WITCH.g.add(m);
-    return { ...p, ox: p.x, oz: p.z, m, real: i === ti, ph: Math.random() * TAU };
+    return { ...p, ox: p.x, oz: p.z, m, tail, real: i === ti, ph: Math.random() * TAU };
   });
   // the witch drifts on ahead of the pair
   const c = { x: (pts[0].x + pts[1].x) / 2, z: (pts[0].z + pts[1].z) / 2 };
@@ -399,6 +401,7 @@ function witchStart(e) {
     WITCH.i = 0;
     WITCH.L = 1;
     WITCH.bad = 0;
+    WITCH.help = 0;
     WITCH.note = 0;
     WITCH.nt = 0;
     WITCH.hitCd = 0;
@@ -408,7 +411,7 @@ function witchStart(e) {
     WITCH.fz = p.z;
     GD.on = 'witch';
     witchPair();
-    const begin = () => evBegin('witch', 'The Lantern Witch', 'Two trails of wisps. One is hers: it hums, and moves gently. Sail through hers.', 'danger');
+    const begin = () => evBegin('witch', 'The Lantern Witch', 'Two trails of wisps. One is hers: it hums, moves gently and trails sparks. Sail through hers.', 'danger');
     if (WITCH.seen) return begin();
     WITCH.seen = 1;
     const F = WITCH.fig,
@@ -454,19 +457,20 @@ function witchOut(why) {
   gdHud(null);
   gdFade(why + ' The lantern goes out. In the dark, very close, someone sighs.', () => {
     witchClear();
-    WITCH.i = 0;
+    WITCH.i = Math.max(0, WITCH.i - 2);
     WITCH.L = 1;
     WITCH.bad = 0;
+    WITCH.help++;
     WITCH.fig = witchFigure();
     WITCH.fx = B.x - Math.sin(B.h) * 120;
     WITCH.fz = B.z - Math.cos(B.h) * 120;
     GD.on = 'witch';
     witchPair();
-    say('', 'The lantern flares green again, further off. The trail starts over.');
+    say('', 'The lantern flares green again, further off. She has waited for you.');
   });
 }
 function witchTick(dt) {
-  WITCH.L -= dt / 95;
+  WITCH.L -= dt / 110;
   WX.tod = Math.max(WX.tod, 0.86); // she only walks in the dark
   gdHud('Her lantern · wisp ' + Math.min(WITCH.N, WITCH.i + 1) + ' of ' + WITCH.N, WITCH.L, WITCH.L > 0.35 ? '#7fe08c' : '#e0b04a');
   // her raft drifts ahead; the lamp is as bright as the lantern is full
@@ -495,13 +499,21 @@ function witchTick(dt) {
         w.z = w.oz + Math.sin(w.ph * 1.4) * 1.5;
         w.m.material.opacity = 0.85;
         w.m.scale.setScalar(7 + 0.8 * Math.sin(w.ph * 2));
+        // (sparks drifting off behind it, where it has just been)
+        w.tail.forEach((q, k) => {
+          const u = w.ph - (k + 1) * 0.55,
+            x = w.ox + Math.sin(u * 0.7) * 3 + (k + 1) * 0.9,
+            z = w.oz + Math.sin(u * 1.4) * 1.5;
+          q.position.set(x, seaY(x, z) + 1.6 - k * 0.22, z);
+          q.material.opacity = 0.75 - k * 0.12;
+        });
       } else {
         if (Math.random() < dt * 3) {
           w.x = w.ox + (Math.random() - 0.5) * 8;
           w.z = w.oz + (Math.random() - 0.5) * 8;
         }
         w.m.material.opacity = Math.random() < 0.15 ? 0.2 : 0.9;
-        w.m.scale.setScalar(6.6 + Math.random() * 2);
+        w.m.scale.setScalar((6.6 + Math.random() * 2) * Math.max(0.4, 1 - 0.2 * WITCH.help));
       }
       w.m.position.set(w.x, seaY(w.x, w.z) + 2.4 + 0.4 * Math.sin(w.ph * 1.3), w.z);
     }
@@ -517,7 +529,7 @@ function witchTick(dt) {
   if (WITCH.pair)
     for (const w of WITCH.pair)
       if (Math.hypot(w.x - B.x, w.z - B.z) < 8) {
-        for (const q of WITCH.pair) WITCH.g.remove(q.m);
+        for (const q of WITCH.pair) for (const m of [q.m, ...q.tail]) WITCH.g.remove(m);
         WITCH.pair = null;
         if (w.real) {
           WITCH.i++;
@@ -626,10 +638,12 @@ function bellsStart(e) {
   BELLS.T = 0;
   BELLS.down = 0;
   BELLS.rs = 0;
+  BELLS.round = 1;
+  BELLS.call = null;
   GD.on = 'drown';
   if (typeof markSet === 'function') markSet(c.x, c.z, 'The bells');
   toll(0.3, 0, true);
-  evBegin('drown', 'The Bell-Ringer', 'Sail under all four bells before the tide drowns the arches. Low arches go under first.', 'danger');
+  evBegin('drown', 'The Bell-Ringer', 'Sail under all four bells before the tide drowns the arches. Low arches go under first. Then he rings, and you answer.', 'danger');
   say('', 'A toll, from nowhere and everywhere. Far above the spires, a rope you can’t see the top of starts to move.');
 }
 function bellsTick(dt) {
@@ -641,13 +655,13 @@ function bellsTick(dt) {
     gdHud('The tide drains back…', BELLS.T, '#6aa0d8');
     if (BELLS.down <= 0) {
       BELLS.T = 0;
-      for (const b of L) b.rung = false;
+      if (BELLS.round === 1) for (const b of L) b.rung = false;
       say('', 'The water has drained back. The arches stand clear again. The rope sways, waiting.');
       toll(0.25, 0, true);
     }
   } else {
     BELLS.T += dt / 200;
-    gdHud('The tide · ' + L.filter(b => b.rung).length + ' of 4 bells', BELLS.T, BELLS.T > 0.75 ? '#d86a4a' : '#6aa0d8');
+    gdHud(BELLS.round === 2 ? 'The tide · follow the bell that calls · ' + BELLS.k + ' of 3' : 'The tide · ' + L.filter(b => b.rung).length + ' of 4 bells', BELLS.T, BELLS.T > 0.75 ? '#d86a4a' : '#6aa0d8');
   }
   // the rope swings with every toll
   BELLS.rs *= Math.exp(-dt * 0.6);
@@ -660,9 +674,11 @@ function bellsTick(dt) {
     b.g.position.set(b.x, y, b.z);
     b.sw *= Math.exp(-dt * 0.8);
     b.bell.rotation.z = 0.5 * b.sw * Math.sin(time * 3.2);
-    b.glow.material.opacity = b.rung ? 0.55 + 0.2 * Math.sin(time * 2) : 0;
+    b.glow.material.opacity = b === BELLS.call ? 0.8 + 0.2 * Math.sin(time * 5) : b.rung ? 0.55 + 0.2 * Math.sin(time * 2) : 0;
     const open = sink < 0.8 && BELLS.down <= 0;
-    if (!b.rung && open && Math.hypot(b.x - B.x, b.z - B.z) < 7.5) {
+    if (BELLS.round === 2) {
+      if (open && bellsSecond(b, dt)) return;
+    } else if (!b.rung && open && Math.hypot(b.x - B.x, b.z - B.z) < 7.5) {
       b.rung = true;
       b.sw = 1;
       BELLS.rs = 1;
@@ -670,10 +686,10 @@ function bellsTick(dt) {
       toll(0.38, gdPan(b.x, b.z));
       const n = L.filter(q => q.rung).length;
       say('', n === 4 ? '' : ['One.', 'Two. The water climbs a hand higher.', 'Three. One left.'][n - 1]);
-      if (n === 4) return bellsWin();
+      if (n === 4) return bellsAgain();
     }
     // an arch going under, with its bell unrung
-    if (!b.rung && sink >= 0.8 && !b.told && BELLS.down <= 0) {
+    if (BELLS.round === 1 && !b.rung && sink >= 0.8 && !b.told && BELLS.down <= 0) {
       b.told = 1;
       say('', 'An arch goes under, its bell still silent.');
     }
@@ -692,12 +708,65 @@ function bellsTick(dt) {
     say('', 'Behind you the rope goes still. Try again from the harbour at ' + MAIN.drown + '.');
   }
 }
+// the second round: now he rings. One bell calls (it swings, it shines, you hear where it is); answer it, three times
+function bellsAgain() {
+  const L = BELLS.list;
+  BELLS.round = 2;
+  BELLS.k = 0;
+  BELLS.T = 0;
+  for (const b of L) {
+    b.close = 1.01; // (the water drops: every arch stands clear)
+    b.told = 0;
+  }
+  BELLS.rs = 1.5;
+  toll(0.5, 0, true);
+  sayNow('', 'The rope is pulled, hard, from above. The water falls. Now he is the one who rings: go to the bell that calls.');
+  bellsCall();
+}
+function bellsCall() {
+  // the next one is never the one you are under, and not the one closest by
+  const L = BELLS.list.filter(b => b !== BELLS.call).sort((a, b) => Math.hypot(a.x - B.x, a.z - B.z) - Math.hypot(b.x - B.x, b.z - B.z));
+  for (const b of BELLS.list) b.rung = false;
+  BELLS.call = L[1 + Math.floor(Math.random() * (L.length - 1))];
+  BELLS.ct = 0.8;
+  markSet(BELLS.call.x, BELLS.call.z, 'The bell that calls');
+}
+function bellsSecond(b, dt) {
+  const near = Math.hypot(b.x - B.x, b.z - B.z) < 7.5;
+  if (b === BELLS.call) {
+    BELLS.ct -= dt;
+    if (BELLS.ct < 0) {
+      BELLS.ct = 2.6;
+      b.sw = 1;
+      toll(0.24, gdPan(b.x, b.z));
+    }
+    if (!near) return false;
+    BELLS.k++;
+    BELLS.T = Math.max(0, BELLS.T - 0.05);
+    BELLS.rs = 1;
+    toll(0.4, gdPan(b.x, b.z));
+    ping(880);
+    if (BELLS.k >= 3) {
+      BELLS.call = null;
+      bellsWin();
+      return true;
+    }
+    bellsCall();
+    say('', ['It falls silent, as if satisfied. Another one starts, across the water.', 'Once more. The rope is trembling.'][BELLS.k - 1]);
+  } else if (near && !(b.cd > time)) {
+    b.cd = time + 12;
+    BELLS.T += 0.05;
+    thud(0.5);
+    say('', again('bellwrong', 'Not that one. The water comes up a hand.'));
+  }
+  return false;
+}
 function bellsWin() {
   setTimeout(() => {
     toll(0.5, 0, true);
     setTimeout(() => toll(0.35, 0.4), 700);
   }, 600);
-  evDone('drown', true, 'All four bells rang.');
+  evDone('drown', true, 'You rang his bells, and answered them.');
   gdWin(
     'drown',
     'Far above, the rope goes slack and falls, and keeps falling, and never lands. A voice like a bell, very far off: “She rang them too, once. Laughing. She asked me to keep this door shut. Go on, then. Don’t tell her I let you.”',
@@ -722,7 +791,8 @@ GUARD_DEFS.drown = {
 //  THE BLACK GALLEON (the Murk)
 //  It hunts you through the fog. It is faster than you downwind and slow upwind; its bow gun fires when you
 //  are dead ahead of it, and if it catches you it rams. It doesn't know the shallows: lead it onto them and
-//  it runs aground. Nobody aboard, ever. On the stern, under the black paint: WREN.
+//  it runs aground. The first time it tears itself loose again, and then it comes for you: one long charge, straight
+//  ahead, that you can step out of. The second time it stays. Nobody aboard, ever. On the stern, under the black paint: WREN.
 //  Sunk (hull worn right down): you wake at the harbour.
 // =====================================================================
 const GAL = { g: new THREE.Group(), balls: [] };
@@ -791,6 +861,10 @@ function galStart(e) {
   GAL.tackT = 0;
   GAL.side = 1;
   GAL.ram = 0;
+  GAL.stage = 0; // 1: it has been aground once
+  GAL.stuck = 0;
+  GAL.off = null;
+  GAL.chg = 0; // the charge: 0 not yet, 1 taking aim, 2 coming, 3 done
   GAL.aground = 0;
   GAL.lost = 0;
   GAL.told = {};
@@ -840,6 +914,7 @@ function galTick(dt) {
     d = Math.hypot(dx, dz),
     toB = Math.atan2(-dx, -dz);
   if (GAL.aground) return galGround(dt);
+  if (GAL.stuck > 0 || GAL.off) return galStuck(dt);
   GAL.age += dt;
   // sail toward you as well as the wind lets it: square-rigged, it can't point high
   const NG = 1.1;
@@ -853,19 +928,45 @@ function galTick(dt) {
     }
     want = WIND.wf + GAL.side * NG;
   }
-  GAL.h += clamp(wrapA(want - GAL.h), -0.35 * dt, 0.35 * dt);
+  // the charge: it takes aim (horn, eyes), then comes straight at where you were. It can't turn. Once only
+  if (GAL.stage && !GAL.chg && GAL.age > 6 && d < 230 && d > 60) {
+    GAL.chg = 1;
+    GAL.ct = 3.2;
+    foghorn(gdPan(GAL.x, GAL.z), 0.6);
+    sayNow('', 'The red eyes open wide. It’s going to ram. Wait for it, then turn out of its way!');
+  }
+  if (GAL.chg === 1 || GAL.chg === 2) {
+    GAL.ct -= dt;
+    if (GAL.chg === 1) {
+      GAL.h += clamp(wrapA(toB - GAL.h), -0.9 * dt, 0.9 * dt);
+      GAL.v += (1.5 - GAL.v) * Math.min(1, dt);
+      if (GAL.ct <= 0) {
+        GAL.chg = 2;
+        GAL.ct = clamp(d / 14 + 3, 5, 14);
+        thud(1);
+        SHAKE = 0.6;
+      }
+    } else {
+      GAL.v += (14 - GAL.v) * Math.min(1, dt * 0.9);
+      if (GAL.ct <= 0) {
+        GAL.chg = 3;
+        GAL.age = 9;
+        if (GAL.ram < 0) say('', 'It thunders past, and it takes a long time to turn. The shallows, now!');
+      }
+    }
+  } else GAL.h += clamp(wrapA(want - GAL.h), -0.35 * dt, 0.35 * dt);
   const ar = Math.abs(wrapA(GAL.h - WIND.wf)),
     top = (D.sail.speed || 8) * Math.max(0.35, WIND.ws),
     k = ar < NG ? 0.3 : ar < 1.6 ? 0.55 : ar < 2.3 ? 0.9 : 1.2;
   const tgt = top * k * (d > 600 ? 1.15 : 1);
-  GAL.v += (tgt - GAL.v) * Math.min(1, dt * 0.35);
+  if (GAL.chg !== 1 && GAL.chg !== 2) GAL.v += (tgt - GAL.v) * Math.min(1, dt * 0.35);
   GAL.x -= Math.sin(GAL.h) * GAL.v * dt;
   GAL.z -= Math.cos(GAL.h) * GAL.v * dt;
   GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.4, GAL.z);
   // (her eyes: they narrow and flare as she closes in)
-  GAL.m.userData.glow.forEach((q, i) => q.scale.setScalar((2.2 + 2.2 * clamp(1 - d / 160, 0, 1)) * (0.85 + 0.15 * Math.sin(time * 9 + i * 2))));
+  GAL.m.userData.glow.forEach((q, i) => q.scale.setScalar((2.2 + 2.2 * clamp(1 - d / 160, 0, 1)) * (0.85 + 0.15 * Math.sin(time * 9 + i * 2)) * (GAL.chg === 1 || GAL.chg === 2 ? 2 : 1)));
   GAL.m.rotation.set(0.04 * Math.sin(time * 0.9), GAL.h, -0.05 * Math.sign(wrapA(GAL.h - WIND.wf)));
-  gdHud('The Black Galleon · ' + Math.round(d) + ' m', clamp(1 - d / 400, 0, 1), '#d8503a');
+  gdHud((GAL.chg === 1 || GAL.chg === 2 ? 'It is ramming · ' : GAL.stage ? 'The Black Galleon, holed · ' : 'The Black Galleon · ') + Math.round(d) + ' m', clamp(1 - d / 400, 0, 1), '#d8503a');
   if (!GAL.told.up && d < 200) {
     GAL.told.up = 1;
     say('', 'Too fast to run from downwind. Head up into the wind: it can’t follow you there. And find the shallows.');
@@ -873,7 +974,7 @@ function galTick(dt) {
   // the bow gun: when you are dead ahead
   GAL.cd -= dt;
   const off = Math.abs(wrapA(toB - GAL.h));
-  if (GAL.cd < 0 && off < 0.22 && d < 170 && d > 25) {
+  if (GAL.chg !== 1 && GAL.chg !== 2 && GAL.cd < 0 && off < 0.22 && d < 170 && d > 25) {
     GAL.cd = 8;
     const t = 1.8;
     GAL.balls.push({ x: GAL.x, z: GAL.z, tx: B.x - Math.sin(B.h) * (B.speed || 0) * 0.3, tz: B.z - Math.cos(B.h) * (B.speed || 0) * 0.3, t: 0, T: t, m: gdGlow(0xffa060, 1.6) });
@@ -913,8 +1014,9 @@ function galTick(dt) {
   // the ram
   GAL.ram -= dt;
   if (d < 12 && GAL.ram < 0) {
-    GAL.ram = 8; // (a ram every 5 s at 22% each took a whole hull in half a minute: now there's time to get away)
-    hullWear(14, 'ram');
+    GAL.ram = 25; // (after that it only scrapes past: one ram is what you remember)
+    hullWear(GAL.chg === 2 ? 16 : 8, 'ram');
+    if (GAL.chg === 2) GAL.ct = Math.min(GAL.ct, 1.5);
     thud(1);
     B.speed = Math.max(B.speed, 4);
     B.h = toB + Math.PI + (Math.random() - 0.5);
@@ -929,6 +1031,16 @@ function galTick(dt) {
   for (let k = 0; k < 4 && !shoal; k++) {
     const a = GAL.h + (k * Math.PI) / 2;
     shoal = groundH(GAL.x - Math.sin(a) * 14, GAL.z - Math.cos(a) * 14) > -3;
+  }
+  if (GAL.age > 8 && shoal && !GAL.stage) {
+    GAL.stage = 1;
+    GAL.stuck = 9;
+    GAL.v = 0;
+    thud(1);
+    SHAKE = 0.6;
+    cineSfx('groan', 0.6);
+    say('', 'It runs onto the shallows with a groan you feel in your teeth. But the black sails keep pulling.');
+    return;
   }
   if (GAL.age > 8 && shoal) {
     GAL.aground = 0.01;
@@ -962,6 +1074,37 @@ function galTick(dt) {
       say('', 'You thought you’d lost it. The red lights come out of the fog behind you again.');
     }
   } else GAL.lost = 0;
+}
+// hung up on the shallows for a moment, and then off again, stern first, with a hole in her
+function galStuck(dt) {
+  if (GAL.stuck > 0) {
+    GAL.stuck -= dt;
+    GAL.m.rotation.set(0.1 + 0.02 * Math.sin(time * 7), GAL.h, 0.1 + 0.03 * Math.sin(time * 5));
+    GAL.m.position.y = seaY(GAL.x, GAL.z) - 0.2;
+    gdHud('It hangs on the shallows', 1 - GAL.stuck / 9, '#d8503a');
+    if (GAL.stuck <= 0) {
+      const w = gdWater(GAL.x, GAL.z, 45, 90, -8, 60) || { x: GAL.x + Math.sin(GAL.h) * 60, z: GAL.z + Math.cos(GAL.h) * 60 };
+      GAL.off = w;
+      thud(1);
+      splash(GAL.x, GAL.z, 1);
+      say('', 'Something tears. It drags itself loose, and turns. Lower in the water now. Angrier.');
+    }
+    return;
+  }
+  const dx = GAL.off.x - GAL.x,
+    dz = GAL.off.z - GAL.z,
+    r = Math.hypot(dx, dz);
+  if (r < 4) {
+    GAL.off = null;
+    GAL.age = 0;
+    GAL.v = 1;
+    return;
+  }
+  GAL.x += (dx / r) * 7 * dt;
+  GAL.z += (dz / r) * 7 * dt;
+  GAL.h += clamp(wrapA(Math.atan2(-(B.x - GAL.x), -(B.z - GAL.z)) - GAL.h), -0.5 * dt, 0.5 * dt);
+  GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.7, GAL.z);
+  GAL.m.rotation.set(0.05, GAL.h, 0.08);
 }
 function galGround(dt) {
   GAL.aground += dt;

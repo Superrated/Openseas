@@ -39,7 +39,7 @@ function hbNews(e) {
     if (st && (st.isl === e.o.name || (st.x !== undefined && islandAt(st.x, st.z) === e))) jobs++;
   }
   const F = foundOf(e),
-    search = L.finds !== false && [0, 1, 2].some(i => !F[i]) && !HBR.searched[e.o.name];
+    search = L.finds !== false && !F[0] && !HBR.searched[e.o.name];
   let map = false;
   if (e.o.main && LOG.open < SEA_ORDER.length) {
     const cur = SEA_ORDER[LOG.open - 1];
@@ -107,7 +107,7 @@ function openJobs(e) {
   for (const q of LOG.bounty.list)
     if (q.isl !== e.o.name)
       mine.push([
-        'Bounty for ' + q.isl + ': ' + bountyText(q) + ' · you have ' + bountyHave(q),
+        'For ' + bountyWho(q).name + ' on ' + q.isl + ': ' + bountyText(q) + ' · you have ' + bountyHave(q),
         Math.round(q.pay * ((ISL.find(i => i.o.name === q.isl) && SEA_PAY[ISL.find(i => i.o.name === q.isl).o.reg]) || 1)) + 'c',
         null,
         null
@@ -149,7 +149,7 @@ function openJobs(e) {
     }
     if (!LOG.cargo) {
       const two = [cargoOffer(e), cargoOffer(e, true)].filter(Boolean);
-      if (two.length) head('Cargo runs · one at a time');
+      if (two.length) head('Cargo runs · ' + (cargoFull(e.o.reg) ? 'the warehouses here are filling up' : 'one at a time'));
       for (const o of two) {
         row(
           o.n +

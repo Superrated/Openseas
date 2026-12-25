@@ -1,6 +1,6 @@
 // =====================================================================
 //  THE HULL, REFITS AND THE DANGERS OF THE NIGHT
-//  - The hull wears: bumps, reefs, drifting logs and ice, capsizes, and a little every minute at sea.
+//  - The hull wears: bumps (the faster the worse), too much sail for the wind, reefs, drifting logs and ice, capsizes, and a little every minute at sea.
 //    Above 60% you do not notice. Below that she gets slower, and under 25% she leaks.
 //    Any harbour with a market repairs her (coins per percent).
 //  - Refits at a shipwright, three levels each: copper bottom (speed), a bigger rudder (turning),
@@ -40,9 +40,12 @@ function hullWear(n, why) {
     say('', 'She is taking water. Get her to a harbour and have the hull seen to.');
   }
 }
+const hullEmpty = () => LOG.hull < 0.5;
 // how fast she can be: the relic keel, the copper bottom, and a tired hull
 function hullK() {
   const h = LOG.hull;
+  // (empty: she is full of water and only crawls, except in the middle of a fight, which would be lost for nothing)
+  if (hullEmpty() && !GD.on && !END.ph) return 0.45;
   return h >= 60 ? 1 : 0.72 + (0.28 * Math.max(0, h - 5)) / 55;
 }
 function boatSpeedK() {
@@ -62,7 +65,7 @@ function boatSpeedK() {
         real = v > 3.5 && !same && (HULL.lastBump || -9) < time - 4;
       if (real) Object.assign(HULL, { bx: B.x, bz: B.z, bt: time });
       HULL.lastBump = time;
-      hullWear((hasFit('frost') ? 0.5 : 1) * (real ? 2 : same || v < 3 ? 0 : 0.3) * BAL.bump, 'bump');
+      hullWear((hasFit('frost') ? 0.5 : 1) * (real ? Math.min(5, 1.2 + 1.2 * (v - 3.5)) : same || v < 3 ? 0 : 0.3) * BAL.bump, 'bump');
     }
     return r;
   };
@@ -77,18 +80,73 @@ function boatSpeedK() {
   };
 }
 SEA_TICKS.push(dt => {
+  moonTick();
   if (!B.anchor && B.speed > 1) hullWear((dt * 0.3) / 60, 'sea');
+  // driving her under too much sail opens her seams: a slow leak you can stop with one tap
+  if (!B.anchor && B.over > 0.25 && !B.reef && !GD.on && !END.ph && !REG.on) hullWear(dt * 0.45 * B.over, 'strain');
   // a reef scrape (navigation.js sets its cooldown when she hits)
   if (typeof NAV !== 'undefined') {
     if (NAV.scrapeCd > HULL.scrape0 + 1) hullWear(hasFit('murk') ? 2 : 6, 'reef');
     HULL.scrape0 = NAV.scrapeCd;
   }
   if (LOG.hull < 25 && !B.anchor)
-    seaPill('&#9888; <b>Taking water</b> · hull ' + Math.round(LOG.hull) + '% · repair at a harbour');
+    seaPill(hullEmpty() ? '&#9888; <b>Full of water</b> · she can only crawl' : '&#9888; <b>Taking water</b> · hull ' + Math.round(LOG.hull) + '% · repair at a harbour');
+  towTick(dt);
   // the rudder refit: she answers the helm quicker
   const rl = refitLv('rudder');
   if (rl && CAP.t <= 0) B.h += B.hv * dt * 0.1 * rl;
 });
+// ---------- an empty hull: she lies low and crawls, until a passing cog offers you a rope ----------
+const TOW = { t: 0, m: null, low: 0 };
+function towTo() {
+  // the nearest harbour with people in it (one you know, or a big one)
+  const L = ISL.filter(e => e.o.land !== false && seaOpen(e.o.reg) && (e.o.main || LOG.lives[e.o.name] === 'Inhabited'));
+  return L.sort((a, b) => Math.hypot(a.o.x - B.x, a.o.z - B.z) - Math.hypot(b.o.x - B.x, b.o.z - B.z))[0];
+}
+const towFee = () => (LOG.coins < 15 ? 0 : Math.round(Math.min(150, Math.max(15, LOG.coins * 0.2))));
+function towGone() {
+  if (TOW.m) scene.remove(TOW.m);
+  TOW.m = null;
+}
+function towTick(dt) {
+  // (she lies deeper the emptier the hull)
+  TOW.low += ((LOG.hull < 25 && !B.anchor ? 0.1 + 0.16 * (1 - LOG.hull / 25) : 0) - TOW.low) * Math.min(1, dt);
+  if (TOW.m) TOW.m.position.y = seaY(TOW.m.position.x, TOW.m.position.z) - 0.2;
+  if (!hullEmpty() || B.anchor || (typeof HBR !== 'undefined' && HBR.e)) {
+    TOW.t = 0;
+    if (!SEA3.choice) towGone();
+    return;
+  }
+  if (storyMoment() || GD.on || END.ph || ENC.cur || SEA3.choice) return;
+  TOW.t += dt;
+  if (TOW.t < 8) return;
+  const e = towTo();
+  if (!e) return;
+  TOW.t = -110; // (said no: she comes by again after a good while)
+  const fee = towFee();
+  towGone();
+  TOW.m = boatMesh('#6a3a24', 0xe9dcc0);
+  TOW.m.scale.setScalar(1.5);
+  TOW.m.position.set(B.x - Math.sin(B.h + 1.1) * 19, 0, B.z - Math.cos(B.h + 1.1) * 19);
+  TOW.m.rotation.y = B.h + 0.15;
+  scene.add(TOW.m);
+  seaChoice('A cog comes alongside', '“You’re more water than boat, skipper. We can tow you to ' + e.o.name + (fee ? ' for ' + fee + ' coins.”' : '. Keep your purse, there’s nothing in it.”'), [
+    [
+      'Take the tow',
+      () => {
+        if (fee) coins(-fee, 'the tow');
+        gdFade('A rope across, a nod, and a long slow way home.', () => {
+          towGone();
+          gdToHarbour(e.o.name);
+          LOG.hull = Math.max(LOG.hull, 30);
+          saveLog();
+          say('', 'They pump her out and nail a board over the worst of it. Enough to float. The rest is for a carpenter.');
+        });
+      }
+    ],
+    ['Limp on', towGone]
+  ]);
+}
 // ---------- the night: reefs you cannot see, and logs in the dark ----------
 const isNight = () => DARK > 0.45;
 SEA_TICKS.push(() => {

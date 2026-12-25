@@ -80,8 +80,8 @@ function iceBegin() {
   END.g.clear();
   END.cracks = [];
   const a0 = Math.atan2(B.x - W.x, B.z - W.z);
-  for (let k = 0; k < 5; k++) {
-    const a = a0 + (k - 2) * 0.55,
+  for (let k = 0; k < 8; k++) {
+    const a = a0 + (k - 3.5) * 0.33,
       x = W.x + Math.sin(a) * 24,
       z = W.z + Math.cos(a) * 24;
     const m = new THREE.Mesh(
@@ -92,27 +92,32 @@ function iceBegin() {
     END.g.add(m);
     END.cracks.push({ x, z, m, done: false });
   }
-  evBegin('frost', 'The Wren', 'Ram the glowing cracks in the ice, fast, to break her free.', 'find');
+  // one at a time, from side to side: you have to come round and take a run at each (it used to be over in a quarter of a minute)
+  END.cracks = [3, 7, 1, 5, 0, 6, 2, 4].map(k => END.cracks[k]);
+  evBegin('frost', 'The Wren', 'Ram the crack that glows, at speed, to break her free. Then the next.', 'find');
   say('', 'Close up she is perfect. The paint, the ropes coiled the way you coil them. The little bird on her bow. Your hands are shaking.');
 }
 function iceTick(dt) {
   const left = END.cracks.filter(c => !c.done).length;
-  gdHud('The ice · ' + (5 - left) + ' of 5 cracks broken', (5 - left) / 5, '#9fe6ff');
+  gdHud('The ice · ' + (8 - left) + ' of 8 cracks broken', (8 - left) / 8, '#9fe6ff');
+  const nx = END.cracks.find(c => !c.done);
   for (const c of END.cracks) {
     if (c.done) continue;
     c.m.position.set(c.x, seaY(c.x, c.z) + 0.2, c.z);
-    c.m.material.opacity = 0.5 + 0.4 * Math.abs(Math.sin(time * 3 + c.x));
+    c.m.material.opacity = c === nx ? 0.6 + 0.4 * Math.abs(Math.sin(time * 3)) : 0.13;
+    c.m.scale.setScalar(c === nx ? 1.25 : 0.8);
+    if (c !== nx) continue;
     if (Math.hypot(c.x - B.x, c.z - B.z) < 7) {
-      if ((B.speed || 0) > 2.2) {
+      if ((B.speed || 0) > 2.6) {
         c.done = true;
         END.g.remove(c.m);
         thud(1);
         splash(c.x, c.z, 0.5);
         hullWear(3, 'ice');
-        ping(520 + 80 * (5 - left));
+        ping(520 + 50 * (8 - left));
         B.speed *= 0.4;
         if (left === 1) return iceFree();
-        say('', ['A crack runs out across the ice like a shout.', 'The ice groans.', 'She shifts. Just a little.', 'One more.'][4 - left]);
+        say('', ['A crack runs out across the ice like a shout.', '', 'The ice groans.', '', 'She shifts. Just a little.', '', 'One more.'][8 - left]);
       } else if (!c.told) {
         c.told = 1;
         say('', 'Not like that. Back off, and hit it at speed.');
@@ -770,6 +775,7 @@ function credits() {
         from: cutBoat(-9, -26, 1.6), look: () => { const b = cutBoat(0, 0, 3)(); return [b[0] + (q.o.x - b[0]) * 0.03, b[1] + 1, b[2] + (q.o.z - b[2]) * 0.03]; },
         lines: ['And so the Wren came home to Zoutmond on a calm morning, two women at the helm, and the wind behind them all the way.']
       },
+      ...blHome(), // (the old light, as far as you built it: play/big-light.js)
       {
         grade: 'gold', lens: [28, 21], shake: 0.1, sail: true, hush: 0.7, min: 5,
         from: cutFace(END.vaneFig, { d: 3, a: -0.4, h: -0.2 }), look: cutEyes(END.vaneFig, -0.05), lines: ['Admiral Vane has her face turned up into the wind. She has not done that for twenty years.'],

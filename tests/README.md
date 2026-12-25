@@ -39,6 +39,8 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node px.js out/game` | what sea and sky cost to draw |
 | `node near.js <old> <new>` | an island from the harbour, 60 m and 200 m: cost and pictures in two builds |
 | `node clean.js` | the small faults of the big review stay fixed: labels, buttons, harbour card, sideways phone |
+| `node step4.js` | the empty hull, the old light, goals, bounties, finds, notice boards, errands, Kaat, the navy, the Moonraker (pictures in `out/step4`) |
+| `node sum4.js out/<folder>/*.json` | a voyage in short: tries per boss, wear, tows, coins left |
 | `node screen3.js` | questions at sea, the great wave, logbook, market, settings, how to play: pictures and overlaps (`out/s3.jpg`) |
 | `node crawl.js` (or `node crawl.js harbour`) | opens every menu and tab and presses every button once (`out/ui_sheet*.png`) |
 | `node gallery.js` | a phone picture of every event at sea (`out/ev_*.png`) |

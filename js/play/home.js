@@ -174,10 +174,3 @@ function homePanel(box) {
 }
 // the logbook gets a Home tab
 LOGBOOK_TABS.push({ id: 'home', name: 'Home', draw: box => homePanel(box) });
-GOALS.splice(6, 0, [
-  'home1',
-  'Buy something for your room',
-  'Your room above the harbour: logbook, Home tab.',
-  () => LOG.home.have.length > 0,
-  15
-]);

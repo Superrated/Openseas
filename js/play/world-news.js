@@ -221,7 +221,7 @@ hbAddRows(13, e =>
 hbAddRows(22, e => {
   if (!newsLives(e)) return null;
   const L = newsHere(e);
-  if (!L.length) return null;
+  if (!L.length) return hbRow('&#9998;', 'The notice board', noticeLocal(e)[0][0], () => openNews(e));
   const fresh = L.filter(A => !newsOf(A.id).seen),
     top = newsNow(fresh[0] || L[0]);
   const b = hbRow('&#9998;', 'The notice board', top[0] || 'news of the Wide Water', () => openNews(e));
@@ -261,6 +261,10 @@ function openNews(e) {
           H += '<small>&#10148; ' + (Q.n - (s.got[Q.end] | 0)) + ' ' + Q.what + ' wanted at ' + Q.at + '</small>';
     H += '</div>';
     s.seen = 1;
+  }
+  for (const [t, x, now] of noticeLocal(e)) {
+    H += '<div class="nws"><b>' + t + '</b><span>' + x + '</span></div>';
+    if (now) now();
   }
   h.innerHTML = H;
   box.append(h);

@@ -65,6 +65,17 @@ const SAILS = [
   { id: 'black', name: 'Black sails', price: 150, color: '#2a2628' },
   { id: 'racing', name: 'Racing sails (a little faster)', price: 220, color: '#fbfaf6', speed: 1.05 },
   {
+    // the one late thing: what there is to want once everything else is bought
+    id: 'moon',
+    name: 'The Moonraker',
+    note: 'Woven in the Sleeping Sea. At night she shines, and the wind likes her best of all.',
+    price: 1400,
+    rank: 4,
+    color: '#dfe7f4',
+    speed: 1.09,
+    glow: true
+  },
+  {
     id: 'seaman',
     name: 'The Seaman\u2019s cut (earned, a little faster)',
     price: 0,
@@ -154,6 +165,33 @@ function shipApply() {
   };
 }
 setTimeout(shipApply, 0);
+// the Moonraker: moonlight in the cloth, and a few sparks that stay behind on the water
+// (called every frame from boat/hull.js, which loads after the list of ticks exists)
+function moonTick() {
+  const on = !!sailNow().glow && DARK > 0.25 && !(typeof END !== 'undefined' && END.wren);
+  if (on && !SHIPX.moon) {
+    SHIPX.moon = [0, 1, 2, 3, 4].map(k => {
+      const m = gdGlow(k ? 0xcfe0ff : 0xb9ceff, k ? 0.55 : 10);
+      (k ? scene : boat).add(m);
+      if (!k) m.position.set(0, 3.6, 0.3);
+      return m;
+    });
+  }
+  if (!SHIPX.moon) return;
+  SHIPX.moon.forEach((m, k) => {
+    m.visible = on && (!k || B.speed > 1.5);
+    if (!m.visible) return;
+    if (!k) m.material.opacity = 0.3 * smooth(0.25, 0.7, DARK);
+    else {
+      const u = (time * 0.35 + k * 0.25) % 1,
+        d = 3 + 16 * u,
+        x = B.x + Math.sin(B.h) * d + Math.cos(B.h) * Math.sin(k * 9 + time * 0.3) * 1.4,
+        z = B.z + Math.cos(B.h) * d - Math.sin(B.h) * Math.sin(k * 9 + time * 0.3) * 1.4;
+      m.position.set(x, seaY(x, z) + 0.25, z);
+      m.material.opacity = 0.8 * (1 - u) * smooth(0.25, 0.7, DARK);
+    }
+  });
+}
 // ---------- at the shipwright ----------
 SHOP_SECTIONS.push(function (e, box, redo) {
   if (!(shipwrightOpen() && e.o.main)) return;
@@ -215,7 +253,8 @@ SHOP_SECTIONS.push(function (e, box, redo) {
       '<span style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #6a4a2a;vertical-align:middle;background:' +
         S.color +
         '"></span> ' +
-        S.name,
+        S.name +
+        (S.note ? '<br><span class="sub">' + S.note + (LOG.open - 1 < (S.rank || 0) ? ' · once ' + SEA_NAME[SEA_ORDER[S.rank]] + ' is on your chart' : '') + '</span>' : ''),
       own ? '' : S.price + 'c',
       on ? 'Up' : own ? 'Use' : 'Buy',
       () => {
@@ -225,7 +264,7 @@ SHOP_SECTIONS.push(function (e, box, redo) {
         }
         LOG.ship.sail = S.id;
       },
-      on || (!own && LOG.coins < S.price)
+      on || (!own && (LOG.coins < S.price || LOG.open - 1 < (S.rank || 0)))
     );
   }
 });

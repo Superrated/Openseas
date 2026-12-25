@@ -83,7 +83,12 @@ function cargoTake(o) {
   return true;
 }
 // what the harbour at the far end really pays (further seas pay more: play/sea-pay.js)
-const cargoPays = o => { const e = ISL.find(q => q.o.name === o.to); return Math.round(o.pay * ((e && typeof SEA_PAY !== 'undefined' && SEA_PAY[e.o.reg]) || 1)); };
+// what a run brings in: a far sea pays more, but not three times as much, and after a few runs in the same sea its warehouses fill up
+//  (one robot ran cargo round the Frozen Reach until it had 12,000 coins and nothing left to want)
+saveDefaults({ cargoIn: {} });
+const cargoFull = reg => (LOG.cargoIn[reg] | 0) > 3;
+const cargoK = reg => (1 + 0.4 * ((SEA_PAY[reg] || 1) - 1)) * Math.max(0.35, 1 - 0.13 * Math.max(0, (LOG.cargoIn[reg] | 0) - 3));
+const cargoPays = o => { const e = ISL.find(q => q.o.name === o.to); return Math.round(o.pay * (e ? cargoK(e.o.reg) : 1)); };
 function cargoLeft() {
   const C = LOG.cargo;
   return C ? C.limit - (time - C.t0) : 0;
@@ -114,7 +119,9 @@ function cargoDeliver(e) {
   LOG.cargo = null;
   saveLog();
   say(e.o.name, line);
-  if (pay) coins(pay, 'cargo to ' + e.o.name);
+  // (coins() puts the sea's own pay on top of everything earned there: play/sea-pay.js. Cargo has its own)
+  if (pay) coins(Math.max(1, Math.round((pay * cargoK(e.o.reg)) / (SEA_PAY[seaAt(B.x, B.z)] || 1))), 'cargo to ' + e.o.name);
+  LOG.cargoIn[e.o.reg] = (LOG.cargoIn[e.o.reg] | 0) + 1;
   return true;
 }
 function cargoDrop() {

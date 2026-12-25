@@ -418,7 +418,7 @@ const QP = { m: null, kind: null, t: 0 };
 function qpropClear() {
   if (QP.m) {
     scene.remove(QP.m);
-    QP.m = null;
+    QP.m = QP.swim = QP.boat = QP.birds = QP.kite = QP.light = null;
     QP.kind = null;
   }
 }
@@ -463,6 +463,36 @@ function qpropMake(s) {
     k.rotation.z = 0.5;
     g.add(k);
     QP.kite = k;
+  } else if (s.prop === 'sheep' || s.prop === 'stag' || s.prop === 'feather') {
+    // heads above the water (a sheep on its way out to sea, the white stag), and a feather on the wind
+    g.add(
+      prop(s.prop === 'sheep' ? 81 : s.prop === 'stag' ? 82 : 83, (K, C) => {
+        const w = '#f1ece0', d = '#4a4038';
+        if (s.prop === 'feather') {
+          K.beam([[-1.1, 1.6, 0], [0, 1.9, 0.1], [1.1, 2.5, 0]], v => 0.34 * Math.sin(Math.PI * Math.min(1, v + 0.12)) + 0.02, 5, w);
+          K.beam([[-1.8, 1.5, 0], [0, 1.9, 0.12], [1.1, 2.5, 0.02]], [0.05, 0.05], 4, d);
+          return;
+        }
+        const k = s.prop === 'stag' ? 1.5 : 1.15;
+        placed(K, { s: k }, () => {
+          K.turned([[-0.4, 0.5], [0, 0.85], [0.35, 0.78], [0.62, 0.4], [0.7, 0.05]], 8, 0, 0, 0.5, w);
+          if (s.prop === 'sheep') {
+            K.block(0.5, 0.5, 0.62, 0, 0.72, -0.55, d, 0, 0.12);
+            K.block(0.62, 0.3, 0.4, 0, 1.0, -0.42, w, 0, 0.12);
+            for (const x of [-0.36, 0.36]) K.block(0.3, 0.12, 0.18, x, 0.82, -0.42, d, 0, 0.04);
+          } else {
+            K.beam([[0, 0.3, 0], [0, 1.0, -0.45], [0, 1.35, -0.6]], v => 0.3 - 0.1 * v, 6, w);
+            K.block(0.34, 0.34, 0.75, 0, 1.45, -0.85, w, 0, 0.1);
+            for (const x of [-1, 1]) {
+              K.beam([[x * 0.12, 1.6, -0.6], [x * 0.5, 2.1, -0.45], [x * 0.55, 2.8, -0.55]], v => 0.06 - 0.035 * v, 5, '#b99a6a');
+              K.beam([[x * 0.4, 1.95, -0.5], [x * 0.75, 2.25, -0.75]], v => 0.05 - 0.03 * v, 4, '#b99a6a');
+              K.beam([[x * 0.53, 2.35, -0.5], [x * 0.9, 2.7, -0.5]], v => 0.045 - 0.03 * v, 4, '#b99a6a');
+            }
+          }
+        });
+      })
+    );
+    QP.swim = g.children[0];
   } else if (s.prop === 'bell') {
     ambSpire(g, rng((s.x * 7 + s.z * 13) | 0));
     QP.bellSpire = true;
@@ -492,6 +522,11 @@ function qpropUpdate(dt) {
   if (QP.boat) {
     QP.boat.position.y = seaY(s.x, s.z) - 0.2;
     QP.boat.rotation.set(Math.sin(t * 0.9) * 0.06, t * 0.03, Math.sin(t * 0.7) * 0.08);
+  }
+  if (QP.swim) {
+    const a = s.prop === 'feather';
+    QP.swim.position.y = seaY(s.x, s.z) + (a ? 0.6 + 0.7 * Math.sin(t * 1.1) : -0.1 + 0.08 * Math.sin(t * 2.6));
+    QP.swim.rotation.set(0.05 * Math.sin(t * 2.6), typeof ERR !== 'undefined' && ERR.h != null && s.move ? ERR.h : 0.4 * Math.sin(t * 0.3), a ? 0.5 * Math.sin(t * 0.9) : 0.06 * Math.sin(t * 1.9));
   }
   if (QP.birds)
     for (const b of QP.birds) {

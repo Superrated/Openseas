@@ -750,6 +750,19 @@ It will burn every night now, whether anyone is there to see it or not. That's w
 Very far out, where there is no boat and no island, somebody is humming. She sounds pleased.
 [light.after]
 Everything went back to where it was. But when you look out of the harbour, the light is still standing. It's the only thing you ever built that stayed.
+[light.letter]
+Skipper, they say your purse is heavy. There's a dark rock outside my window that could do with some of it. Shall the mail ship bring me a share of what you earn?
+Bertel again. I'm not getting younger, and neither is that rock. You can't spend it out there anyway.
+[light.home.0]
+Off the harbour lay a rock with a broken tower on it, and gulls where the lamp had been. Nobody had ever come to light it. They steered home by the smoke of the chimneys.
+[light.home.1]
+Off the harbour stood half a tower, with the masons' ladders still against it. He had started that. The masons put down their hammers, and took off their caps.
+[light.home.2]
+And the old light was burning, in broad daylight. Bertel had rowed out before dawn to see to it himself.
+Pip looked at it for a long time. "That was dark," she said. "When we left, that was dark."
+[light.home.3]
+And the old light was burning, in broad daylight, with every window of the keeper's house open and the bell going like a wedding.
+On top, turning in the wind, a small gold bird. Pip saw it first. "He put me on the roof," she said, and then she could not say anything for a while.
 [light.end]
 The old light was burning when we came in. He built it, coin by coin, and he never knew who it was for.
 

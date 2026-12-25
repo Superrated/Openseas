@@ -193,11 +193,11 @@ hbAddRows(45, e =>
       })
     : null
 );
-// the island's three finds: one search per visit
+// the island's one find (it is on no other island), and the chest on its sandbar
 hbAddRows(50, (e, L) => {
   if (!(L && L.finds !== false)) return null;
   const F = foundOf(e),
-    left = [0, 1, 2].filter(i => !F[i]);
+    left = F[0] ? [] : [0];
   const did = HBR.searched[e.o.name];
   if (!left.length && F[3]) return null; // (all found)
   const b = hbRow(
@@ -206,7 +206,7 @@ hbAddRows(50, (e, L) => {
     left.length
       ? did
         ? 'you have looked enough for one visit'
-        : left.length + ' thing' + (left.length > 1 ? 's' : '') + ' still hidden here'
+        : 'somebody left something here'
       : 'only the sandbar chest is left · sail over it at low tide',
     () => {
       HBR.searched[e.o.name] = 1;

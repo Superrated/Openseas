@@ -504,8 +504,7 @@ function troveCamp(e) {
   list.className = 'hbList';
   box.append(list);
   const lowT = () => {
-    const k = Math.ceil(time / 300 - 0.75);
-    return 300 * (k + 0.75) + (300 * (k + 0.75) <= time + 5 ? 300 : 0);
+    return tideLowAt();
   };
   list.append(
     hbRow('&#9660;', 'Until low tide', 'the sandbars and sea caves show at low tide', () => {

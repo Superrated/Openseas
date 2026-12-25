@@ -177,7 +177,7 @@ function startRace() {
   RACE.place = 0;
   const g0 = RACE.gates[0],
     cols = [
-      [0x24415a, 0xf2d06b],
+      [0xa8322a, 0xf6eedb], // Kaat, in the red boat
       [0x3d6b4a, 0xf6eedb]
     ];
   RACE.rivals = cols.map((c, k) => {
@@ -191,7 +191,7 @@ function startRace() {
       i: 1,
       tack: sd,
       tackT: 0,
-      skill: 0.9 + 0.05 * k + Math.random() * 0.04,
+      skill: k ? 0.9 + Math.random() * 0.04 : rivalSkill(),
       done: 0,
       wT: 0,
       wf: WX.loc.wf,
@@ -199,7 +199,7 @@ function startRace() {
       heel: 0
     });
   });
-  say('', 'Race. ' + (RACE.gates.length - 1) + ' gates, two boats against you.');
+  rivalStart(); // (who she is and why it matters: play/rival.js)
   ping(660);
   setTimeout(() => ping(880), 180);
 }
@@ -266,6 +266,7 @@ function raceUpdate(dt) {
           RACE.cool = 16;
           LOG.races = (LOG.races || 0) + 1;
           if (pl === 1) LOG.wins = (LOG.wins || 0) + 1;
+          rivalEnd(pl, RACE.rivals[0] && RACE.rivals[0].done);
           say(
             '',
             (pl === 1 ? 'First across the line' : pl === 2 ? 'Second' : 'Third and last') +

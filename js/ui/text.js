@@ -53,6 +53,7 @@ function lineTick(dt) {
         lineEl.append(s);
       }
       lineEl.append(text);
+      if (typeof seaFace === 'function') seaFace(lineEl, who);
       lineEl.style.opacity = 1;
       lineT = 2.6 + text.length * 0.055;
     }

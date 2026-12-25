@@ -14,6 +14,15 @@ const BL_STEPS = [
   { cost: 2800, name: 'Light it for good', gives: 'a light to steer home by: she sails a little faster, on every sea' }
 ];
 const blStep = () => (LOG.light && LOG.light.step) | 0;
+// every step is built in four pieces: something to pay for (and to see) every time you're home, not once in a sea
+const BL_PIECES = [
+  ['the gulls moved out', 'the first cartload', 'the second cartload', 'the last of the stones'],
+  ['a ring of stone', 'a second ring', 'the stairs', 'the top course, and a flag on it'],
+  ['the iron for the lamp room', 'the glass, packed in straw', 'the roof', 'the lamp itself'],
+  ['the walls of the little house', 'its roof and its stove', 'the frame for the bell', 'the bell'],
+  ['oil for a winter', 'oil for ten', 'a garden in the lee', 'a wren for the weathervane']
+];
+const blPart = () => (blStep() < BL_STEPS.length ? Math.min(3, Math.floor((4 * LOG.light.paid) / BL_STEPS[blStep()].cost)) : 0);
 const BL = { g: null, built: -1, lamp: null, beam: null };
 const blZ = () => ISL.find(e => e.o.name === 'Zoutmond');
 // a spot of open water a little way off the harbour, the same one every time
@@ -40,8 +49,9 @@ const blHit = (x, z, c) => {
 };
 function blBuild() {
   const p = blPlace(),
-    n = blStep();
-  if (!p || (BL.g && BL.built === n)) return;
+    n = blStep(),
+    part = blPart();
+  if (!p || (BL.g && BL.built === n + part / 10)) return;
   if (BL.g) scene.remove(BL.g);
   const g = new THREE.Group();
   g.add(
@@ -66,7 +76,7 @@ function blBuild() {
       for (let i = 0; i < 6; i++) K.block(1.9, 0.4, 0.66, 0, 1.2 + i * 0.36, 8.6 - i * 0.66, C.stoneL, 0, 0.07);
       K.turned([[2.6, 4.3], [3.3, 4.2], [3.5, 3.7]], 14, 0, 0, 0, C.stone);
       if (n === 1) {
-        pTower(K, 0, 0, 3.4, 6.8, 3.6, 3.4, 14, C.white);
+        pTower(K, 0, 0, 3.4, 6.8 + part * 4, 3.6, 3.4 - part * 0.27, 14, C.white); // (a ring higher with every piece paid for)
         for (let a = 0; a < 6; a++) placed(K, { ry: (a / 6) * TAU }, () => K.beam([[0, 2.7, 4.9], [0, 6, 4.8], [0, 10.4, 4.7]], [0.15, 0.15], 6, C.wood));
         for (const y of [5.6, 8.8]) for (let a = 0; a < 6; a++) placed(K, { ry: ((a + 0.5) / 6) * TAU }, () => {
           K.block(5.2, 0.16, 1.0, 0, y, 4.1, a % 2 ? C.woodL : C.wood, 0, 0.04);
@@ -116,11 +126,11 @@ function blBuild() {
   g.position.set(p.x, 0, p.z);
   scene.add(g);
   BL.g = g;
-  BL.built = n;
+  BL.built = n + part / 10;
 }
 SEA_TICKS.push(dt => {
   if (!ISL.length) return;
-  if (!BL.g || BL.built !== blStep()) blBuild();
+  if (!BL.g || BL.built !== blStep() + blPart() / 10) blBuild();
   if (!BL.g) return;
   const x = BL.g.position.x,
     z = BL.g.position.z,
@@ -162,6 +172,48 @@ SEA_TICKS.push(dt => {
     return _bk.apply(this, arguments) * (blStep() >= 5 ? 1.05 : 1);
   };
 }
+// ---------- a fifth of everything you earn ----------
+{
+  const _c = coins;
+  coins = function (n, why) {
+    const was = LOG.coins,
+      r = _c.apply(this, arguments),
+      got = LOG.coins - was;
+    if (got > 4 && LOG.light.fifth && blStep() < BL_STEPS.length && !/refund|wager|dice/i.test(why || '')) {
+      const S = BL_STEPS[blStep()],
+        t = Math.min(Math.round(got * (LOG.light.fifth === 2 ? 0.5 : 0.2)), S.cost - LOG.light.paid);
+      LOG.coins -= t;
+      LOG.light.paid += t;
+      if (LOG.light.paid >= S.cost) {
+        LOG.light.paid -= S.cost;
+        LOG.light.step = blStep() + 1;
+        musicLift(1.4);
+        say('A letter from Zoutmond', (LINES.sec['light.done.' + blStep()] || []).join(' '));
+      }
+      coinUI();
+      saveLogSoon();
+    }
+    return r;
+  };
+}
+// a full purse and a dark rock: he writes to you about it, once in the Kingdoms' time and once more much later
+SEA_TICKS.push(() => {
+  if (LOG.light.fifth || LOG.coins < (LOG.light.wrote ? 1500 : 700) || (LOG.light.wrote | 0) > 1 || LOG.open < 2 || blStep() >= BL_STEPS.length) return;
+  if (B.anchor || SEA3.choice || LQ.length || storyMoment() || dirBusy() || ENC.cur || SEV.cur) return;
+  LOG.light.wrote = (LOG.light.wrote | 0) + 1;
+  LOG.light.told = 1;
+  saveLogSoon();
+  const set = n => () => {
+    LOG.light.fifth = n;
+    saveLog();
+    hint('it goes home with the mail ship · you can stop it at any big harbour');
+  };
+  seaChoice('A letter from Bertel', lineFrom('light.letter', {}, LOG.light.wrote - 1), [
+    ['Send half of what I earn', set(2)],
+    ['Send a fifth', set(1)],
+    ['Not now', () => {}]
+  ]);
+});
 // ---------- at the harbour ----------
 hbAddRows(44, e => {
   // (in the other big harbours the mail ship takes money home for it: the story leads you away from Zoutmond, and nobody ever came back to pay)
@@ -170,7 +222,9 @@ hbAddRows(44, e => {
   const n = blStep(),
     S = BL_STEPS[n];
   if (away) return hbRow('&#128367;', 'Send money home for the old light', 'the mail ship sails tonight · ' + LOG.light.paid + ' of ' + S.cost + ' coins', () => blPanel(e));
-  return hbRow('&#128367;', 'The old light', S ? (n ? n + ' of 5 built · ' : 'dark for twenty years · ') + LOG.light.paid + ' of ' + S.cost + ' coins' : 'burning, every night', () => blPanel(e));
+  const b = hbRow('&#128367;', 'The old light', S ? (n ? n + ' of 5 built · ' : 'dark for twenty years · ') + LOG.light.paid + ' of ' + S.cost + ' coins' : 'burning, every night', () => blPanel(e));
+  if (S && !LOG.light.fifth && LOG.coins > 600) b.classList.add('gold');
+  return b;
 });
 function blPanel(e) {
   const box = $('pnlB'),
@@ -184,15 +238,29 @@ function blPanel(e) {
   box.append(h);
   if (S) {
     const need = S.cost - LOG.light.paid,
-      L = [...new Set([Math.min(50, need), Math.min(250, need), Math.min(LOG.coins, need)])].filter(q => q > 0);
+      piece = Math.ceil(((blPart() + 1) * S.cost) / 4) - LOG.light.paid,
+      L = [...new Set([Math.min(25, need), piece, Math.min(Math.max(LOG.coins, piece), need)])].filter(q => q > 0);
     for (const q of L.sort((a, b) => a - b)) {
       const b = document.createElement('button');
       b.className = 'big';
-      b.textContent = q === need ? 'Put in the last ' + q + ' coins' : 'Put ' + q + ' coins in the box';
+      b.textContent = (q === need ? 'Pay the last ' + q : q === piece ? 'Pay ' + q : 'Put ' + q + ' coins in the box') + (q === piece ? ' · ' + BL_PIECES[n][blPart()] : q === need ? ' coins' : '');
       b.disabled = LOG.coins < q;
       b.onclick = () => blGive(e, q);
       box.append(b);
     }
+  }
+  if (S) {
+    // a standing order: a fifth of whatever you earn goes home by itself
+    const t = document.createElement('button');
+    t.className = 'big' + (LOG.light.fifth ? ' on' : '');
+    t.textContent = LOG.light.fifth ? (LOG.light.fifth === 2 ? 'Half' : 'A fifth') + ' of what you earn goes to the light · stop that' : 'Send a fifth of everything you earn';
+    t.onclick = () => {
+      LOG.light.fifth = LOG.light.fifth ? 0 : 1;
+      saveLog();
+      ping(700);
+      blPanel(e);
+    };
+    box.append(t);
   }
   const list = document.createElement('div');
   list.innerHTML = BL_STEPS.map(
@@ -207,10 +275,14 @@ function blGive(e, q) {
   coins(-q);
   LOG.light.paid += q;
   ping(700);
-  const S = BL_STEPS[blStep()];
+  const S = BL_STEPS[blStep()],
+    was = Math.floor((4 * (LOG.light.paid - q)) / S.cost),
+    now = Math.floor((4 * LOG.light.paid) / S.cost);
   if (LOG.light.paid < S.cost) {
     saveLog();
-    return blPanel(e);
+    blPanel(e);
+    if (now > was) say('', again('lightpiece', 'Word goes round the quay:') + ' ' + BL_PIECES[blStep()][now - 1] + ', paid for.');
+    return;
   }
   LOG.light.paid -= S.cost;
   LOG.light.step = blStep() + 1;
@@ -242,3 +314,18 @@ function blGive(e, q) {
 }
 if (typeof DEV !== 'undefined' && DEV.sections[0] && DEV.sections[0][0] === 'Story & bosses')
   DEV.sections[0][1].push(['The old light: next step', () => blStep() < 5 && LOG.light.step++]);
+
+// ---------- its place in the ending: what they see when they come home (play/ending.js, credits) ----------
+function blHome() {
+  const p = blPlace(),
+    n = blStep(),
+    L = LINES.sec['light.home.' + (n >= 5 ? 3 : n >= 3 ? 2 : n ? 1 : 0)] || [];
+  if (!p || !L.length) return [];
+  const a = Math.atan2(B.x - p.x, B.z - p.z),
+    top = n >= 3 ? 26 : n >= 2 ? 20 : n ? 9 : 4;
+  const out = [
+    { grade: 'gold', lens: [34, 26], shake: 0.08, hush: 0.5, min: 7, from: cutOrbit(p.x, p.z, 58, 5, a - 0.35, a + 0.15), look: () => [p.x, top * 0.62, p.z], lines: L.slice(0, 1) }
+  ];
+  if (L[1]) out.push({ grade: 'gold', lens: [40, 30], shake: 0.06, hush: 0.6, min: 7, from: cutOrbit(p.x, p.z, 34, top + 6, a + 0.4, a + 1.1), look: () => [p.x, top, p.z], lines: L.slice(1, 2), on: () => n >= 4 && toll(0.22, 0.1) });
+  return out;
+}

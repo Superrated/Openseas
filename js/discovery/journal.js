@@ -10,23 +10,24 @@ function openJournal() {
   for (const e of ISL) {
     if (e.o.land === false) continue;
     const F = LOG.found[e.o.name];
-    tot += 3;
+    tot += 1;
     if (!F) continue;
     const ids = curiosFor(e);
-    [0, 1, 2, 3].forEach(i => {
+    if (F[0] || F[1] || F[2]) n++;
+    [0, 1, 2].forEach(i => {
       if (!F[i]) return;
-      if (i < 3) n++;
       const c = CURIOS[ids[i]],
         p = document.createElement('p');
+      p.className = 'fnd';
       p.innerHTML =
-        '<b>' +
+        findPic(ids[i], 52) +
+        '<span><b>' +
         c[0] +
         '</b> <span class="sub">· ' +
         e.o.name +
-        (i === 3 ? ', the sandbar' : '') +
         '</span><br><i>' +
         c[1] +
-        '</i>';
+        '</i></span>';
       box.append(p);
     });
   }

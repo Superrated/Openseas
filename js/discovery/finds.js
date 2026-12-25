@@ -1,5 +1,5 @@
 // =====================================================================
-//  DISCOVERY: three finds on every island, a chest on the sandbar at low tide, a chart that fills in
+//  DISCOVERY: one find on every island (its picture: discovery/find-pics.js), a chest on the sandbar at low tide, a chart that fills in
 //  as you sail, islanders who gossip about other islands, and small moments when you step ashore
 // =====================================================================
 saveDefaults({ found: {}, fogc: [], seen: {}, rumor: {}, visited: {} });
@@ -178,11 +178,17 @@ function findCollect(e, i, how) {
   ping(990);
   setTimeout(() => ping(1320), 140);
   musicLift(1);
-  placeEl.textContent = 'Found ' + c[0];
-  placeEl.style.opacity = 1;
-  placeT = 4;
-  say('', c[1]);
-  coins(i === 3 ? 25 : 6, how || 'a find on ' + e.o.name);
+  if (i === 3) {
+    placeEl.textContent = 'A chest on the sandbar';
+    placeEl.style.opacity = 1;
+    placeT = 4;
+    say('', 'Dry sand where there was sea an hour ago, and a chest, and one set of footprints. They stop halfway.');
+    return coins(40, how);
+  }
+  // in the harbour: a page with its picture; at sea a line
+  if (HBR.e && typeof storyPage === 'function') storyPage(findPic(curiosFor(e)[i], 116) + '<b>' + c[0].replace(/^./, q => q.toUpperCase()) + '</b><i>' + c[1] + '</i>');
+  else say('', 'Found: ' + c[0] + '. ' + c[1]);
+  coins(15, how || 'a find on ' + e.o.name);
 }
 function findsUpdate(dt) {
   TIDE.v = 0.5 + 0.5 * Math.sin((time * TAU) / 300);
