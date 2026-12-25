@@ -68,6 +68,8 @@ One mesh and one material per thing; what stands in numbers is instanced. A tria
 5. Shadow and shade baked into the corners, as in `tools/blender/kit.py`: it costs nothing per pixel.
 6. Few new shaders: there are 63 to 73 already. [M]
 
+The everyday rules, and the budget per shader, are in `GRAPHICS-RULES.md`.
+
 ## Order of the graphics pass
 1. One recording on the phone first (DEV > Performance), v2.226 or later, at sharpness 1.5 and 2, smooth edges on and off; and one harbour filled up to 500,000 triangles. That turns every [E] above into [M].
 2. Make pixels cheaper until sharpness 2 misses under 2%.
