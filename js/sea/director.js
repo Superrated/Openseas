@@ -51,6 +51,20 @@ function storyMoment() {
     (typeof EMB !== 'undefined' && EMB.armed)
   );
 }
+// clear the sea: everything that is going on out there ends, without a word (a race begins)
+function seaClear() {
+  if (ENC.cur) encEnd(null);
+  if (typeof SEV !== 'undefined' && SEV.cur) sevClear();
+  if (typeof SIGHT !== 'undefined' && SIGHT.cur) SIGHT.cur.t = 1e9; // (its own tick puts it away)
+  if (typeof COG !== 'undefined' && COG.on) {
+    COG.on = false;
+    COG.g.visible = false;
+  }
+  if (typeof RUN !== 'undefined') RUN.to = RUN.from = null;
+  if (typeof GFL !== 'undefined') gflClear();
+  if (typeof CALM !== 'undefined') CALM.q.length = 0;
+  seaPill('');
+}
 function dirBusy() {
   return !!(
     storyMoment() ||

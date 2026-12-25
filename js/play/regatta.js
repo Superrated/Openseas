@@ -246,6 +246,8 @@ function regOffer() {
   }
   regBuild(C);
   REG.C = C;
+  seaClear(); // (whatever was going on out there makes way: a wreck once took the arrow away from the next mark)
+  if (LOG.mark && !/start line|first mark|second mark|finish line/.test(LOG.mark.name || '')) REG.kept = LOG.mark; // (your own mark comes back afterwards)
   REG.ws = clamp(WX.loc.ws * MC.wind, 0.6, 0.8); // a good sailing breeze, whatever the weather was doing
   REG.on = true;
   REG.st = 'toLine';
@@ -295,6 +297,8 @@ function regEnd(msg) {
   REG.g.clear();
   REG.v = null;
   if (LOG.mark && /start line|mark|finish/i.test(LOG.mark.name || '')) markClear();
+  if (REG.kept && !LOG.mark) markSet(REG.kept.x, REG.kept.z, REG.kept.name);
+  REG.kept = null;
   if (msg) say('', msg);
 }
 function regTick(dt) {
@@ -311,6 +315,11 @@ function regTick(dt) {
   REG.ring.position.set(tgt.x, seaY(tgt.x, tgt.z) + 0.1, tgt.z);
   REG.ring.material.opacity = 0.35 + 0.25 * Math.sin(time * 3);
   REG.ring.scale.setScalar(tgt.r ? tgt.r / 9 : 3.5);
+  // the arrow always points at the next mark, whatever anybody else wants from it
+  {
+    const nm = REG.st === 'race' && leg ? leg.name : REG.st === 'toLine' ? 'The start line' : '';
+    if (nm && (!LOG.mark || LOG.mark.name !== nm)) markSet(tgt.x, tgt.z, nm);
+  }
   // which side of the start line you are on (negative: behind it)
   const q = (B.x - C.S.x) * C.dx + (B.z - C.S.z) * C.dz,
     lat = Math.abs((B.x - C.S.x) * C.px + (B.z - C.S.z) * C.pz);

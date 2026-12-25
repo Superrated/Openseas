@@ -22,11 +22,11 @@ function stS(el, k, v) {
 }
 function hudStack() {
   const small = innerWidth <= 600,
-    max = small ? 1 : 2,
-    z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) || 1;
+    max = small ? 1 : 2;
   const reel = typeof REEL !== 'undefined' && REEL.on,
     busy = reel || (typeof SPY !== 'undefined' && SPY.on) || $('pnl').style.display === 'flex';
   if (small && hudSlot(busy)) return;
+  const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--uiz')) || 1;
   let slot = 0,
     off = 30;
   for (const id of HUDT.order) {
@@ -67,19 +67,26 @@ function hudStack() {
 // Everything that has something to say, says it in the same spot: a slip of paper at the top, next to the compass. One slip at a time (a lesson
 // steps aside for it). The boat, her sail and the water stay clear, and no text runs under a button any more.
 // Order: a card, the spoken line, a hint, then what you are busy with.
-const SLOT = { on: null };
+const SLOT = { on: null, bot: 96, key: '' };
 {
+  // ONE LOOK for everything that speaks: the same slip of paper, the same width, the same letter, the title in small red capitals above it.
+  // It does not matter who is talking (a card, a line, a tip, the lesson, a race, a place): it is the same slip with other words on it
   const st = document.createElement('style'),
-    slip = 'background:var(--paper);color:var(--ink);text-shadow:none;border:1.5px solid var(--ink);border-radius:7px;box-shadow:var(--lift)',
-    at = 'left:86px!important;right:12px!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 64px)!important;transform:none!important;margin:0 auto!important;width:fit-content;box-sizing:border-box';
+    ALL = ':is(#line,#hint,#enc,#seaPill,#cargoHud,#qhud,#evCard,#obCard,#crsTip,#place)';
   st.textContent =
-    `html body.slotOn :is(#line,#hint,#enc,#seaPill,#cargoHud,#qhud,#evCard:not(.danger):not(.win):not(.lose)){${at};max-width:300px!important}` +
-    `html body.slotOn #line{${slip};padding:7px 12px 8px;font-size:15.5px;line-height:1.28;text-align:left;transition:opacity .45s}` +
-    'html body.slotOn #line small{font-size:12.5px;color:var(--red);margin-bottom:1px;opacity:1}' +
-    `html body.slotOn #hint{${slip};padding:4px 12px;font-size:14px;transition:opacity .6s}` +
-    'body.slotTalk :is(#obCard,#crsTip){opacity:0!important;pointer-events:none;transition:opacity .12s!important}#hint:empty{display:none}html body.slotOn #spd{max-width:72px;font-size:12px;line-height:1.2;letter-spacing:.04em}' +
-    'html body.slotOn #evCard{min-width:0;padding:6px 13px 8px;font-size:14.5px;line-height:1.27}html body.slotOn #evCard b{font-size:16px;margin-bottom:0}' +
-    'html body.slotOn :is(#enc,#seaPill,#cargoHud,#qhud){white-space:normal}' +
+    `html body.slotOn ${ALL}{position:fixed!important;left:86px!important;right:12px!important;bottom:auto!important;top:calc(env(safe-area-inset-top,0px) + 64px)!important;transform:none!important;margin:0!important;width:auto!important;min-width:0!important;max-width:none!important;box-sizing:border-box;` +
+    'background:var(--paper)!important;color:var(--ink)!important;text-shadow:none!important;border:1.5px solid var(--ink)!important;border-radius:7px!important;box-shadow:var(--lift)!important;padding:8px 13px 9px!important;' +
+    'font:15px/1.3 var(--fe)!important;font-style:normal!important;letter-spacing:0!important;text-transform:none!important;text-align:left!important;white-space:normal!important;overflow:visible!important;zoom:1!important;z-index:6;animation:none!important;transition:opacity .3s!important}' +
+    // (a race or a guardian has its own bar at the top: the slip hangs under it)
+    `html body.slotOn.barOn ${ALL}{top:calc(env(safe-area-inset-top,0px) + 112px)!important}` +
+    // titles
+    `html body.slotOn :is(#line small,#evCard>b:first-child,#obCard .ttl>b:first-child,#crsTip.ttl>b:first-child){display:block;font:400 14px/1.2 var(--fsc)!important;letter-spacing:.05em!important;text-transform:none!important;color:var(--red)!important;opacity:1!important;margin:0 0 2px!important;padding:0!important;border:0!important}html body.slotOn #hint::first-letter{text-transform:uppercase}` +
+    'html body.slotOn #place{font:400 17px/1.2 var(--fsc)!important;letter-spacing:.04em!important}' +
+    `html body.slotOn ${ALL} b{font-weight:400;font-family:var(--fsc);color:var(--red)}html body.slotOn ${ALL} i{font-style:normal}` +
+    'html body.slotOn #evCard .dl{font:15px/1.3 var(--fe)!important;margin-top:3px}html body.slotOn #evCard .dl span{margin:0 12px 0 0}' +
+    'body.slotTalk :is(#obCard,#crsTip){opacity:0!important;pointer-events:none;transition:opacity .12s!important}#hint:empty,body.slotOn #place:empty{display:none}html body.slotOn #spd{max-width:72px;font-size:12px;line-height:1.2;letter-spacing:.04em}' +
+    // the bar of a guardian: the same paper
+    'html body #gdHud{left:86px!important;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px)!important;transform:none!important;box-sizing:border-box;padding:5px 13px 8px;background:var(--paper);color:var(--ink)!important;text-shadow:none!important;border:1.5px solid var(--ink);border-radius:7px;box-shadow:var(--lift);font:14px/1.2 var(--fsc)!important;letter-spacing:.04em!important;text-align:left!important}html body #gdHud div{width:100%!important;box-shadow:none!important;background:var(--paper3)!important}' +
     // just sailing: the buttons and the small words step back; touch the screen and they are there
     '.rb,#coin,#trim,#spd,#wind{transition:opacity .9s}body.seaQuiet :is(.rb:not(#bShore):not(#bReef):not(#bRow),#coin){opacity:.26}body.seaQuiet #trim span{opacity:0}#trim span{transition:opacity .9s}body.seaQuiet #trim{opacity:.62}';
   document.head.append(st);
@@ -93,20 +100,24 @@ function hudSlot(busy) {
       !(typeof HBR !== 'undefined' && HBR.e) &&
       !(typeof REEL !== 'undefined' && REEL.on) &&
       !(typeof END !== 'undefined' && END.ph) &&
-      !(typeof GD !== 'undefined' && GD.on) &&
       !cl.contains('ntOn');
   if (cl.contains('slotOn') !== on) {
     cl.toggle('slotOn', on);
-    for (const id of HUDT.order.concat('line', 'hint', 'evCard')) for (const k of ['visibility', 'bottom', 'top', 'left', 'right', 'transform', 'maxWidth']) stS($(id), k, '');
+    for (const id of HUDT.order.concat('line', 'hint', 'evCard', 'place')) for (const k of ['visibility', 'bottom', 'top', 'left', 'right', 'transform', 'maxWidth']) stS($(id), k, '');
   }
   if (!on) return false;
   // a lesson and a slip never hang there together: the spoken line and the cards go first and the lesson comes back after them; everything else waits for it
   const lesson = ['obCard', 'crsTip'].some(id => $(id) && $(id).classList.contains('on') && !$(id).classList.contains('fold'));
-  const E = EVUI.t > 0 && !/danger|win|lose/.test(EVUI.el.className),
-    big = EVUI.t > 0 && !E;
-  let who = E ? 'evCard' : big ? 'none' : +lineEl.style.opacity > 0.3 ? 'line' : +($('hint').style.opacity || 0) > 0.3 && $('hint').textContent ? 'hint' : null;
+  const E = EVUI.t > 0,
+    big = false,
+    bar = $('gdHud'),
+    barOn = !!bar && +bar.style.opacity > 0;
+  if (cl.contains('barOn') !== barOn) cl.toggle('barOn', barOn);
+  let who = E ? 'evCard' : +lineEl.style.opacity > 0.3 ? 'line' : +($('hint').style.opacity || 0) > 0.3 && $('hint').textContent ? 'hint' : null;
+  if (!who && placeEl.style.opacity !== '0' && placeEl.style.opacity !== '' && placeEl.textContent) who = 'place';
   if (lesson && !who) who = 'lesson';
-  if (cl.contains('slotTalk') !== (lesson && who !== 'lesson')) cl.toggle('slotTalk', lesson && who !== 'lesson');
+  // (a lesson shows only when it has the slip: a new one that turns up while somebody talks is never there for even a moment)
+  if (cl.contains('slotTalk') !== (who !== 'lesson')) cl.toggle('slotTalk', who !== 'lesson');
   for (const id of HUDT.order) {
     const el = $(id);
     if (!who && !busy && hudShown(el)) who = id;
@@ -116,9 +127,17 @@ function hudSlot(busy) {
   // (what makes way is gone at once: two slips fading through each other is still two texts)
   stS(lineEl, 'visibility', who && who !== 'line' && who !== 'lesson' ? 'hidden' : '');
   stS(EVUI.el, 'visibility', who && !E && !big && who !== 'lesson' ? 'hidden' : '');
-  // the name of a place is large, and shares the sky with nothing
-  if (who && placeEl.style.opacity !== '0' && who !== 'qhud' && who !== 'hint' && who !== 'lesson') placeEl.style.opacity = 0;
+  stS(placeEl, 'visibility', who && who !== 'place' ? 'hidden' : '');
   SLOT.on = who;
+  // how far down the slip reaches (for the arrows): measured only when there are other words on it
+  const el = who && (who === 'lesson' ? ($('obCard') && $('obCard').classList.contains('on') ? $('obCard') : $('crsTip')) : $(who));
+  if (el) {
+    const key = who + el.textContent.length + barOn;
+    if (key !== SLOT.key) {
+      SLOT.key = key;
+      SLOT.bot = el.getBoundingClientRect().bottom;
+    }
+  }
   HUDT.slots = who ? 1 : 0;
   return true;
 }
@@ -165,6 +184,7 @@ SEA_TICKS.push(dt => {
 const _ev = new THREE.Vector3();
 function evTarget() {
   if (typeof HBR !== 'undefined' && HBR.e) return null;
+  if (REG.on || CRS.on) return null; // (one arrow: the next mark)
   const E = ENC.cur;
   if (E) {
     const k = E.k;
@@ -224,6 +244,8 @@ function evPinTick() {
   let Y = (sy * 0.5 + 0.5) * innerHeight;
   Y = pinClampY(Y);
   stS(P, 'display', 'block');
+  P._x = X;
+  P._y = Y;
   stS(P, 'transform', `translate(${X.toFixed(0)}px, ${Y.toFixed(0)}px)`);
   if (P.classList.contains('red') !== !!T.red) P.classList.toggle('red', !!T.red);
   stS(P.firstChild, 'transform', `rotate(${(off ? Math.atan2(sx, -sy) : Math.PI).toFixed(2)}rad)`);
@@ -244,6 +266,11 @@ function pinClampY(Y) {
   return Math.max(PINC.top, Math.min(PINC.bot, Y));
 }
 function pinMeasure(Y) {
+  if (document.body.classList.contains('slotOn')) {
+    PINC.top = SLOT.on ? SLOT.bot + 18 : 96;
+    PINC.bot = innerHeight * 0.84;
+    return;
+  }
   let top = 96,
     bot = innerHeight * 0.84;
   const vis = id => {
@@ -272,6 +299,7 @@ function pinMeasure(Y) {
 }
 // ---------- announcements: when something turns up, say so ----------
 function announce(title, sub) {
+  if (innerWidth <= 600 && EVUI.t > 0) return; // (its card says it already)
   placeEl.textContent = title;
   placeEl.style.opacity = 1;
   placeT = 3.2;
@@ -348,7 +376,7 @@ if (typeof cogStart === 'function') {
   const _mt = markTick;
   markTick = function (dt) {
     const M = LOG.mark;
-    if (M && !/^(Practice buoy|Zoutmond harbour)/.test(M.name || '')) {
+    if (M && !REG.on && !/^(Practice buoy|Zoutmond harbour)/.test(M.name || '')) {
       const e = ISL.find(q => Math.hypot(q.o.x - M.x, q.o.z - M.z) < q.o.r + 30);
       if (e && Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 70) {
         if (!(typeof END !== 'undefined' && END.ph)) say('', 'You have reached ' + (M.name || e.o.name) + '.');
@@ -374,8 +402,17 @@ function markPinClear() {
   P.style.marginTop = '0px';
   P.style.visibility = '';
   // (there: you can see it yourself)
-  if (LOG.mark && Math.hypot(LOG.mark.x - B.x, LOG.mark.z - B.z) < 45) {
+  if (LOG.mark && Math.hypot(LOG.mark.x - B.x, LOG.mark.z - B.z) < (REG.on ? 18 : 45)) {
     P.style.visibility = 'hidden';
+    return;
+  }
+  // (at sea on a phone nothing is measured: every text hangs at the top, and both pins know where they are)
+  if (document.body.classList.contains('slotOn')) {
+    const E = $('evPin');
+    if (E.style.display === 'block' && E._x !== undefined) {
+      const w = 7 * ((P.lastChild.textContent.length + E.lastChild.textContent.length) / 2) + 16;
+      if (Math.abs(E._x - P._x) < w && Math.abs(E._y - P._y) < 36) stS(E, 'display', 'none');
+    }
     return;
   }
   const shown = el => el && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.05 && (el.textContent || '').trim();
@@ -402,11 +439,13 @@ SEA_TICKS.push(dt => {
   evPinTick();
   if (HUDT.t < 0) {
     HUDT.t = 0.1;
+    HUDT.ran = performance.now();
     hudStack();
   }
 });
 // the stack also runs when not at sea (ashore or on the title, the bars just hide)
 setInterval(() => {
+  if (performance.now() - (HUDT.ran || 0) < 400) return; // (at sea it runs anyway)
   try {
     hudStack();
   } catch (e) {}

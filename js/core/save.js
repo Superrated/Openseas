@@ -41,7 +41,20 @@ function saveDefaults(d) {
 function saveMigration(v, fn) {
   SAVE.migs.push([v, fn]);
 }
+// writing to the phone's storage can hold up a frame: at sea it waits a moment and is then done when the phone has nothing better to do.
+// In a menu, when the game is put away, and before a reload it is done at once
+let _saveT = 0;
 function saveLog() {
+  if (document.hidden || typeof MENU === 'undefined' || MENU.title || MENU.paused || TESTING) return saveNow();
+  if (_saveT) return;
+  _saveT = setTimeout(() => {
+    if (window.requestIdleCallback) requestIdleCallback(saveNow, { timeout: 1500 });
+    else saveNow();
+  }, 400);
+}
+function saveNow() {
+  clearTimeout(_saveT);
+  _saveT = 0;
   try {
     LOG._v = SAVE.v;
     LOG._t = Date.now();
@@ -190,6 +203,6 @@ saveMigration(4, L => {
 saveDefaults({ surf: 0, wins: 0, races: 0 });
 setInterval(saveLog, 15000);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) saveLog();
+  if (document.hidden) saveNow();
 });
-window.addEventListener('pagehide', saveLog);
+window.addEventListener('pagehide', saveNow);

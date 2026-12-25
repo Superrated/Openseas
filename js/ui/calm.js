@@ -47,7 +47,7 @@ SEA_TICKS.push(dt => {
     }
   } else CALM.gapT = 0;
   // a big title (a place, a ship) never sits under a card
-  if (typeof placeEl !== 'undefined' && placeEl.style.opacity !== '0' && (EVUI.t > 0 || ($('obCard') && $('obCard').classList.contains('on') && $('obCard').style.opacity !== '0'))) placeEl.style.opacity = 0;
+  if (innerWidth > 600 && placeEl.style.opacity !== '0' && (EVUI.t > 0 || ($('obCard') && $('obCard').classList.contains('on') && $('obCard').style.opacity !== '0'))) placeEl.style.opacity = 0;
   // a waiting hint
   if (CALM.hint) {
     CALM.hintT += dt;

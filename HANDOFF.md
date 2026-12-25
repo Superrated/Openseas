@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.219**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.220**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -81,6 +81,10 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.220** (Wim: a wreck took the arrow in a regatta; micro stutters; text boxes don't match):
+  *A race is a race*: `regOffer` clears the sea (`seaClear`, director.js), the event pin is off in a race and in the lesson (`evTarget`), the red arrow is always the next mark (kept in `regTick`), and only the race speaks in the pill. Your own mark comes back afterwards.
+  *One slip*: on a phone every announcement (line, tip, card, danger, result, lesson, pill, place name, guardian bar) has one look, set in one rule in `hud-tidy.js` (`ALL`). New texts: use one of those, don't style them. `tests/slips.js` photographs all of them.
+  *Stutters*, found with `tests/hitch.js` (every frame: script, kB sent, shaders, saves, layout reads): an island up close was sent to the graphics chip in one frame (6 to 12 MB) and is now sent in slices of half a MB beforehand (`upStart`/`upTick`, lab-streaming.js); the stand-in shows until it is all there. Nothing measures the page at sea any more. Saving waits for an idle moment (`saveLog` → `saveNow`).
 - The mast has no stays (ropes clipped through the sail). The lantern hangs at the stern, clear of the front sail.
 - Admiral Vane is a woman, silver braid.
 - Interface: old chart paper, ink, one icon set (`ui/icons.js`, `ui/house-style.js`). **Nothing big in the middle of the

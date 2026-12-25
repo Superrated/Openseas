@@ -40,6 +40,12 @@ SEA_TICKS.push(() => {
     el._open = time;
     el.classList.remove('fold');
   }
+  // (a title in front goes above the words, as on every other slip)
+  const ob = el.querySelector('.obT');
+  if (ob && ob._t !== ob.innerHTML.length) {
+    ob._t = ob.innerHTML.length;
+    ob.classList.toggle('ttl', /^\s*<b>/.test(ob.innerHTML));
+  }
   // a new step opens it again
   if (el.dataset.step !== String(LOG.ob)) {
     el.dataset.step = String(LOG.ob);

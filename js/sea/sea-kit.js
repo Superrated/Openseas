@@ -51,6 +51,7 @@ function fmtM(d) {
 let _pillT = 0;
 function seaPill(html) {
   const p = $('seaPill');
+  if (html && typeof REG !== 'undefined' && REG.on && !/^&#9872;/.test(html)) return; // (in a race only the race speaks here)
   if (!html) {
     p.style.opacity = 0;
     return;

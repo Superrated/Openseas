@@ -385,6 +385,7 @@ function frame(now) {
   rainbowUpdate(dt);
   raceUpdate(dt);
   labStep(MOBILE ? 5 : 7);
+  upTick();
   ambUpdate(dt);
   if (typeof obTick === 'function') obTick(dt);
   if (typeof seaTicks === 'function') seaTicks(dt);
@@ -515,7 +516,7 @@ function frame(now) {
   }
   {
     // (your own mark, or the practice buoy, goes before a race that only waits)
-    const tg = RACE.state === 'on' ? RACE.gates[RACE.i] : ENC.tgt || markTgt() || (raceWaiting() ? RACE.gates[0] : null);
+    const tg = RACE.state === 'on' ? RACE.gates[RACE.i] : REG.on && LOG.mark ? LOG.mark : ENC.tgt || markTgt() || (raceWaiting() ? RACE.gates[0] : null);
     if (tg) {
       tgtG.style.display = '';
       tgtG.setAttribute(

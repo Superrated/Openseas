@@ -174,6 +174,7 @@ function crsTip(t) {
     document.body.append(d);
   }
   if (t) d.innerHTML = t;
+  d.classList.toggle('ttl', /^\s*<b>/.test(d.innerHTML));
   d.classList.toggle('on', !!t);
   clearTimeout(_crsTipT);
   if (t) _crsTipT = setTimeout(() => d.classList.remove('on'), 11000);

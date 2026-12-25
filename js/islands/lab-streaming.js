@@ -50,6 +50,104 @@ function labStep(budget) {
   }
   J.ms += performance.now() - t0;
 }
+// ---------- to the graphics chip, a bite at a time ----------
+// An island up close is ten million numbers and more. Sent in one frame (the first in which it is drawn) that was a freeze you could feel. So before
+// it may show itself its arrays are sent one after the other, half a megabyte a frame. (How: three.js sends an array the first time any shape that has it
+// is drawn, so a shape of nothing borrows them in turn, and is 'drawn' into a picture of one pixel.)
+const UPQ = { q: [], g: null, s: null, m: null, rt: null, cam: null };
+function upStart(e) {
+  const L = e.lab;
+  if (!L || L.fail || !L.root || L.up !== undefined) return;
+  L.up = 0;
+  const seen = new Set();
+  L.root.traverse(m => {
+    if (!m.geometry || !(m.isMesh || m.isLine || m.isPoints)) return;
+    const G = m.geometry;
+    for (const a of [...Object.values(G.attributes), G.index])
+      if (a && a.array && !a.isInterleavedBufferAttribute && !seen.has(a) && a.array.byteLength > 4000) {
+        seen.add(a);
+        L.up++;
+        UPQ.q.push({ e, L, a, ix: a === G.index });
+      }
+  });
+}
+function upTick() {
+  if (!UPQ.q.length) return;
+  if (!UPQ.g) {
+    UPQ.g = new THREE.BufferGeometry();
+    UPQ.g.setDrawRange(0, 0);
+    UPQ.p0 = new THREE.BufferAttribute(new Float32Array(9), 3);
+    UPQ.m = new THREE.Mesh(UPQ.g, new THREE.MeshBasicMaterial());
+    UPQ.m.frustumCulled = false;
+    UPQ.s = new THREE.Scene();
+    UPQ.s.add(UPQ.m);
+    UPQ.cam = new THREE.Camera();
+    UPQ.rt = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  }
+  let left = 520000,
+    n = 0,
+    room = false;
+  const now = [],
+    g = UPQ.g;
+  g.attributes = { position: UPQ.p0 };
+  g.index = null;
+  while (UPQ.q.length && (left > 0 || !n)) {
+    const u = UPQ.q[0];
+    if (u.e.lab !== u.L) {
+      UPQ.q.shift();
+      continue;
+    }
+    if (u.ix && g.index) break;
+    const big = u.a.array.byteLength > 900000;
+    if (n && (big || u.a.array.byteLength > left)) break;
+    if (big) {
+      // one long list: first only the room for it, then a slice each frame
+      const bpe = u.a.array.BYTES_PER_ELEMENT,
+        per = Math.floor(520000 / bpe);
+      if (u.at === undefined) {
+        u.at = 0;
+        room = true;
+      } else {
+        u.a.addUpdateRange(u.at, Math.min(per, u.a.array.length - u.at));
+        u.a.needsUpdate = true;
+        u.at += per;
+      }
+      if (u.ix) g.index = u.a;
+      else g.attributes.a0 = u.a;
+      n++;
+      if (u.at >= u.a.array.length) {
+        UPQ.q.shift();
+        now.push(u);
+      }
+      break;
+    }
+    UPQ.q.shift();
+    if (u.ix) g.index = u.a;
+    else g.attributes['a' + n] = u.a;
+    left -= u.a.array.byteLength;
+    n++;
+    now.push(u);
+  }
+  if (!n) return;
+  const rt = renderer.getRenderTarget(),
+    sh = renderer.shadowMap.autoUpdate;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.setRenderTarget(UPQ.rt);
+  const gl = renderer.getContext(),
+    bd = gl.bufferData;
+  if (room) gl.bufferData = (t, a, u) => bd.call(gl, t, a.byteLength > 900000 ? a.byteLength : a, u);
+  try {
+    renderer.render(UPQ.s, UPQ.cam);
+  } finally {
+    if (room) {
+      if (Object.prototype.hasOwnProperty.call(gl, 'bufferData')) delete gl.bufferData;
+      if (gl.bufferData !== bd) gl.bufferData = bd; // (a test may have wrapped it)
+    }
+  }
+  renderer.setRenderTarget(rt);
+  renderer.shadowMap.autoUpdate = sh;
+  for (const u of now) u.L.up--;
+}
 function labBegin(e) {
   if (LABQ.job) return false;
   LABQ.job = { e, it: LAB.makeGen(e.o), ms: 0 };
@@ -126,6 +224,14 @@ function labSwap(e, on, built, msUsed, frozen) {
         saveLog();
       }
     }
+    // (the light stand-in keeps showing until all of it has been sent)
+    if (!labInit && Math.hypot(e.o.x - B.x, e.o.z - B.z) - e.o.r > 60) {
+      e.lab.lodFar = true;
+      L.root.visible = false;
+      e.g.children.forEach(ch => {
+        if (ch !== L.root) ch.visible = true;
+      });
+    }
     e.lab.ms = Math.round((msUsed || 0) + performance.now() - t0);
   } else {
     findsClear(e);
@@ -171,7 +277,8 @@ function labTick(px, pz) {
     // a built island far off is drawn as its light stand-in (the far island); close again, the real thing
     if (e.lab && !e.lab.fail && e.lab.root) {
       const lodD = MOBILE ? 280 : 480, // (the stand-in is the island itself, simplified: far-baked.js)
-        far = e.lab.lodFar ? d0 > lodD - 40 : d0 > lodD;
+        far = e.lab.lodFar ? d0 > lodD - 40 || (e.lab.up !== 0 && d0 > 40) : d0 > lodD;
+      if (d0 < lodD + 220) upStart(e);
       if (e.lab.lodFar !== far) {
         e.lab.lodFar = far;
         e.lab.root.visible = !far;
@@ -193,7 +300,7 @@ function labTick(px, pz) {
       else if (labBegin(e)) n++;
     } else if (e.lab && !e.lab.fail && d > 1050) labSwap(e, false);
   }
+  labInit = false;
   if (LABQ.job && Math.hypot(LABQ.job.e.o.x - px, LABQ.job.e.o.z - pz) - LABQ.job.e.o.r > 1050)
     LABQ.job = null;
-  labInit = false;
 }
