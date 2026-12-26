@@ -110,7 +110,7 @@ def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', bear
             M.hull([h + f * i + a * j * .095 + b * c * .06 for i, t in ((-.05, 1), (.14, .8)) for j in (-t, t) for c in (-t, t)], skin); fine and M.hull([h + f * i + a * j + b * c for i, j, c in ((-.04, .07, -.04), (-.04, .07, .04), (.06, .07, 0), (.03, .16, -.03), (.03, .16, .03), (.1, .13, 0))], skin, .96)
         if fine: M.loft([ring(.375, .325, .02), ring(.39, .34, .055), ring(.39, .34, .085), ring(.37, .32, .1)], 'dark', caps=False)      # a belt
         with M.at(0, .03, up + .86, s=1.3):
-            hn = 9 if fine else 7; HR = ((-.26, .1, .1), (-.2, .205, .19), (-.08, .268, .245), (.09, .264, .245), (.22, .19, .175)); M.loft([[(rx * math.cos(TAU * (j + .5) / hn), ry * math.sin(TAU * (j + .5) / hn), z_) for j in range(hn)] for z_, rx, ry in HR], skin)
+            hn = 9 if fine else 7; HR = ((-.26, .1, .1), (-.2, .205, .19), (-.08, .268, .245), (.09, .264, .245), (.22, .19, .175)); M.soft = 1; M.loft([[(rx * math.cos(TAU * (j + .5) / hn), ry * math.sin(TAU * (j + .5) / hn), z_) for j in range(hn)] for z_, rx, ry in HR], skin); M.soft = 0
             def fy(x, z_):
                 for a, b in zip(HR, HR[1:]):
                     if z_ <= b[0]: break

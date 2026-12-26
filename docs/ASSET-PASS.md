@@ -86,7 +86,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 - Bright stone burns out: planed edges on it turn into lines. Make the stone darker, not the edge thinner.
 - Known, and older than this stage: `seen.js` says LOOK at Frostgard, Nettlewick and The Long Breath (one view each; the same before stage 6).
 
-### Stage 6 (v2.256, refined in v2.257): people, chibi; waiting for a number
+### Stage 6 (v2.256, refined in v2.257, soft faces in v2.260): people, chibi; waiting for a number
 **The rules, from the references the player asked for** (Sketchfab's chibi tag, CGTrader's rigged chibi base, Clip Studio's guides). They hold for everybody, the captain too:
 - Two to two and a half heads tall. The head is wider than the shoulders; the body a small bell; short thick arms and legs, big round boots.
 - Eyes big, tall and round-cornered, **low on the face and wide apart**, one light and one small gleam. Shut or laughing eyes: a bow. Brows short and loose above them.
@@ -97,7 +97,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 **What the refining taught (v2.257; the player: "mostly ok, Pip not good, refine each model"):**
 - **Hair, beards, caps, boots, hands and scarves are not made of melted balls** (`Skin`): cut down to few triangles they get crumpled facets. Rings (`tubes`, `lathe`, `F.loft`), round things (`ball`) and **locks** (`clump`: thick, tapered, a point at the end) stay clean. In `folk.py` the same: `cap_` and `lock`. `Skin` is for animals.
 - Eyes have a colour (`iris`), a dark middle, a lighter bow below and two lights; everybody their own colour. Faces (part 6) take only 30 percent of the baked shade, so they stay bright under a hat.
-- **Faces, still open.** The player on v2.257: "face too geometrically round"; on v2.258 (a pointed chin, a jaw line, corners at the cheekbones, a dent at the temples): "wow no, those look worse". So: no bony or angular heads. Taken back in v2.259. Show him a few shapes side by side before changing everybody.
+- **A face has no facets.** The player on v2.257: "face too geometrically round"; v2.258 gave every head a hard chin, jaw and cheekbones: "wow no, those look worse". Of three softer ones side by side he chose **A: the same round shape, with smooth skin** (v2.260). So: hair, hats and clothes low-poly, skin of the face smooth, never bony. In Blender `M.soft = 1` round what is a face (kit.py); the game (`bakedUnpack`, `b.sm`) gives its corners one light and one colour, normals 2 long, so that BLIGHT, which finds each facet itself, believes them. Islanders carry it in `D.soft` (folk.js, `folkInto`, `folkMesh`), the captain by `nrm` in captain.js. Show him a few shapes side by side before changing everybody.
 - One person, one clear idea at small size: Pip has two plaits that stick out with red ribbons, a cowlick and a gap in her teeth; Maud a big headscarf; Ottilie a bun full of pencils; Nell a striped nightcap.
 - To look closely: `bash closeup.sh out/x.jpg pip,maud 560` from `tests/` (front, three quarters, behind). Always look from behind too.
 

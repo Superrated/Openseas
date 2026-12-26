@@ -8,7 +8,7 @@
 function facetKit(seed0) {
   let seed = seed0 || 11;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647),
-    D = { p: [], c: [], tag: [], j: [] },
+    D = { p: [], c: [], tag: [], j: [], soft: [] }, // (soft: [corner, nx, ny, nz], the faces without facets: baked.js)
     CC = new Map(),
     cl = h => CC.get(h) || (CC.set(h, new THREE.Color(h)), CC.get(h)),
     nrm = v => {
@@ -102,6 +102,7 @@ function facetKit(seed0) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(D.p, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(D.c, 3));
     g.computeVertexNormals();
+    for (const q of D.soft) g.attributes.normal.setXYZ(...q);
     const m = new THREE.Mesh(g, mat);
     m.userData.noPoly = true;
     m.userData.D = D;
@@ -396,16 +397,16 @@ const BLIGHT = {
     m.userData.noPoly = true;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, CAPT.u, stone ? { uLow: POLYU.uLow } : null);
-      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapR;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 capP=vec4(transformed,1.0); mat3 capM=mat3(modelMatrix);\n  #ifdef USE_INSTANCING\n  capP=instanceMatrix*capP; capM=capM*mat3(instanceMatrix);\n  #endif\n  vCapW=(modelMatrix*capP).xyz; vCapR=capM*transformed; // (vCapR: without the place on the map, so the facets stay clean far from its middle)');
+      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapR; varying vec3 vCapN;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 capP=vec4(transformed,1.0); mat3 capM=mat3(modelMatrix);\n  #ifdef USE_INSTANCING\n  capP=instanceMatrix*capP; capM=capM*mat3(instanceMatrix);\n  #endif\n  vCapW=(modelMatrix*capP).xyz; vCapR=capM*transformed; vCapN=capM*objectNormal; // (vCapR: without the place on the map, so the facets stay clean far from its middle)');
       if (beast) {
         Object.assign(sh.uniforms, beast);
         sh.vertexShader = BEAST_BEND(sh.vertexShader);
       }
       sh.fragmentShader = sh.fragmentShader
-        .replace('void main() {', CAPT.head + (stone ? '\nuniform float uLow;' : '') + '\nvarying vec3 vCapW; varying vec3 vCapR;\nvoid main() {')
+        .replace('void main() {', CAPT.head + (stone ? '\nuniform float uLow;' : '') + '\nvarying vec3 vCapW; varying vec3 vCapR; varying vec3 vCapN;\nvoid main() {')
         .replace(
           '#include <opaque_fragment>',
-          `{ vec3 N=normalize(cross(dFdx(vCapR),dFdy(vCapR))); vec3 V=normalize(cameraPosition-vCapW); if(dot(N,V)<0.0) N=-N;
+          `{ vec3 N=normalize(cross(dFdx(vCapR),dFdy(vCapR))); float nn=dot(vCapN,vCapN); if(nn>2.2) N=vCapN/sqrt(nn); vec3 V=normalize(cameraPosition-vCapW); if(nn<2.2&&dot(N,V)<0.0) N=-N;
     ${stone ? `{ vec3 vPolyW=vCapR; float ph=fract(sin(dot(floor(N*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453); diffuseColor.rgb*=0.84+0.24*ph; if(vCapR.y<3.4&&N.y<0.93){ float wl=vCapR.y+0.3*(ph-0.5); ${POLY_WET} } }` : ''}
     float nl=dot(N,uSunW), thr=bigShadow(vCapW+N*${sail ? '0.03' : '(0.02+0.05*(1.0-abs(nl)))'}+uSunW*${sail ? '0.09' : '0.045'});
     ${

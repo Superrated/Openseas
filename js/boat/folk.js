@@ -42,6 +42,7 @@ function folkPart(D, name, cols, w, hy, dy, flip, k, map) {
   const g = bakedGeo('folk ' + name),
     P = g.attributes.position.array,
     C = g.attributes.color.array,
+    N = g.attributes.normal.array,
     dye = BAKED['folk ' + name].dye || [],
     q = folkPart.q || (folkPart.q = new THREE.Color());
   let end = 0,
@@ -56,6 +57,7 @@ function folkPart(D, name, cols, w, hy, dy, flip, k, map) {
     const on = c < 5;
     for (const j of flip ? [0, 6, 3] : [0, 3, 6]) {
       const a = i + j;
+      if (D.soft && N[a] * N[a] + N[a + 1] * N[a + 1] + N[a + 2] * N[a + 2] > 2) D.soft.push([D.p.length / 3, flip ? -N[a] : N[a], N[a + 1], N[a + 2]]);
       D.p.push(P[a] * w * k * (flip ? -1 : 1), dy + (map ? map(P[a + 1]) : k === 1 ? P[a + 1] * hy : 1.13 + (P[a + 1] - 1.13) * k), P[a + 2] * w * k);
       if (on) D.c.push(C[a] * 2 * q.r, C[a + 1] * 2 * q.g, C[a + 2] * 2 * q.b);
       else D.c.push(C[a], C[a + 1], C[a + 2]);
@@ -97,7 +99,7 @@ function folkNew(rg, o) {
     legs = v === 1 ? (t.top === 'smock' ? 'legs s' : pick(['legs s', 'legs w'])) : kid || r() < 0.25 ? 'legs r' : 'legs t',
     cols = [d.skin, t.coat, v === 1 ? (t.top === 'smock' ? t.coat : pick(L.skirt)) : v === 2 ? pShade(t.coat, 0.8) : pick(L.leg), hair, v === 2 ? t.coat : trim],
     bare = v !== 2 && (kid || t.top === 'shirt' || t.top === 'bodice' || r() < 0.35),
-    K = { D: { p: [], c: [] } },
+    K = { D: { p: [], c: [], soft: [] } },
     parts = [],
     part = (n, f) => {
       const a = K.D.p.length;

@@ -59,6 +59,7 @@ class Model:
         # (the rule for every asset, the player, 26 December: "edge lines too thick". Edges are thin and soft: the light finds them, they are not drawn)
         self.part = self.bm.faces.layers.int.new('part')
         self.dye = 0
+        self.soft = 0; self.sl = self.bm.faces.layers.int.new('soft')      # (M.soft = 1: a face. The game shows no facets on it)
         self.many = False
 
     @contextlib.contextmanager
@@ -93,6 +94,7 @@ class Model:
         new = [self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces]
         self._paint(new, (lambda g, i, L=[f[was] for f in part.faces]: col(g, L[i])) if callable(col) else col, k, 0 if round and plane else .03)
         for f, g in zip(part.faces, new):
+            g[self.sl] = self.soft
             if f[worn]:
                 g[self.col] = tuple(min(1, q * self.wear + .012) for q in g[self.col])
         part.free()
@@ -220,8 +222,8 @@ class Model:
         for f in bm.faces:
             for l in f.loops:
                 # (shared with the faces that lie nearly in the same plane: else the two halves of every plank get another shade, a row of teeth)
-                g = [h for m, h in AO[l.vert.index] if m.dot(f.normal) > (-1 if f[self.part] == 8 else .86)] or [0]; hit = sum(g) / len(g)
-                k = 1 - shade * (.3 if f[self.part] in (6, 8) else 1) * min(1, 1.25 * hit / rays)      # (6: a face, or what lies on it: no dirt in it)
+                g = [h for m, h in AO[l.vert.index] if m.dot(f.normal) > (-1 if f[self.sl] else .86)] or [0]; hit = sum(g) / len(g)
+                k = 1 - shade * (.3 if f[self.part] == 6 else 1) * min(1, 1.25 * hit / rays)      # (6: a face, or what lies on it: no dirt in it)
                 z = l.vert.co.z
                 u = min(1, max(0, (z - lo) / (hi - lo)))
                 k *= rise[0] + (rise[1] - rise[0]) * u
@@ -246,8 +248,13 @@ class Model:
         n = [sum(f[self.part] == q for f in bm.faces) for q in range(1, 6)]
         dyed = n if self.many else n[0]  # (what is made while M.dye = 1 comes first, so the game can give it another colour: bakedDye)
         if dyed: bm.faces.sort(key=lambda f: f[self.part] or 9)
-        soft = sum(f[self.part] == 8 for f in bm.faces)      # (8: a face. No facets: the game smooths it. They come last)
-        if soft: bm.faces.sort(key=lambda f: f[self.part] == 8)
+        soft = []; bm.faces.ensure_lookup_table()      # (what is a face lies together: [from, how many, ...] in triangles)
+        if any(f[self.sl] for f in bm.faces):
+            bm.faces.sort(key=lambda f: ((f[self.part] or 9) if dyed else 0) * 2 + f[self.sl]); bm.faces.ensure_lookup_table()
+            for i, f in enumerate(bm.faces):
+                if f[self.sl]:
+                    if soft and soft[-2] + soft[-1] == i: soft[-1] += 1
+                    else: soft += [i, 1]
         if post: post(bm)
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me); bm.free()
@@ -273,7 +280,7 @@ def fresh():
 
 def far(ob, n, name=None):
     """the same thing from afar, in about n triangles"""
-    o = ob.copy(); o.data = ob.data.copy(); o.name = name or ob.name + '_far'
+    o = ob.copy(); o.pop('soft', None); o.data = ob.data.copy(); o.name = name or ob.name + '_far'
     bpy.context.scene.collection.objects.link(o)
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio = n / len(o.data.polygons)
     me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
@@ -344,7 +351,7 @@ def pack(ob):
             g = sorted(((q.weight, q.group) for q in v.groups if q.weight > .004), reverse=True)[:3]; t = sum(w for w, _ in g) or 1
             for i, (w, k) in enumerate(g): S[v.index, i] = k; S[v.index, 3 + i] = round(255 * w / t)
         more = dict(s=base64.b64encode(S.tobytes()).decode(), J=json.loads(ob['joints']))
-    if 'soft' in ob: more['sm'] = ob['soft']
+    if 'soft' in ob: more['sm'] = list(ob['soft'])
     return dict(**more, **({'dye': ob['dyed'] if isinstance(ob['dyed'], int) else list(ob['dyed'])} if 'dyed' in ob else {}), v=len(V), t=len(I) // 3, lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 4) for x in sp], d=base64.b64encode(b).decode())
 
 

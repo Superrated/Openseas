@@ -503,7 +503,14 @@ function captainBuild(cc) {
   // (chibi, like everybody since v2.256: a big head, big eyes low and wide apart, a button of a nose. ?oldmodels: as he was)
   const chibi = typeof BAKE === 'undefined' || !BAKE.off,
     oval = (x, y, w, h) => [[-0.28, -0.5], [0.28, -0.5], [0.5, -0.25], [0.5, 0.25], [0.28, 0.5], [-0.28, 0.5], [-0.5, 0.25], [-0.5, -0.25]].map(q => [x + q[0] * w, y + q[1] * h]);
-  tris(M, loft(HR, 16, { box: HB2 }), C.skin, H.head, { jit: 0.05 });
+  // (no facets on a face, like everybody: each corner looks straight out of the shape it lies on)
+  tris(M, loft(HR, 20, { box: HB2 }), C.skin, H.head, !chibi ? { jit: 0.05 } : { jit: 0, nrm: q => {
+    const a = HR.reduce((m, r) => (Math.abs(r[0] - q[1]) < Math.abs(m[0] - q[1]) ? r : m)),
+      f = (v, r) => (Math.sign(v) * Math.pow(Math.min(1, Math.abs(v) / r), PH - 1)) / r,
+      x = f(q[0], a[1]), z = f(q[2] - a[3], a[2]), y = q[1] < 0.9 ? (q[1] - 0.9) * 60 : 0,
+      l = Math.hypot(x, y, z) || 1;
+    return [x / l, y / l, z / l];
+  } });
   each(k => tris(M, loft([[0.92, 0.016, 0.022, -0.004, k * 0.16], [0.944, 0.027, 0.034, -0.004, k * 0.163], [0.99, 0.028, 0.036, -0.004, k * 0.163], [1.01, 0.018, 0.024, -0.004, k * 0.16]], 6), C.skin, H.head));
   // hair: round the back and down in front of the ears
   tris(M, loft([[0.915, 0.128, 0.108, -0.045], [0.95, 0.156, 0.122, -0.038], [1.07, 0.166, 0.13, -0.034]], 12, { box: HB2 }), C.hair, H.head);

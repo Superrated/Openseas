@@ -37,6 +37,23 @@ function bakedUnpack(b) {
   g.setAttribute('position', new THREE.BufferAttribute(p, 3));
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   g.computeVertexNormals();
+  // a face has no facets (M.soft in Blender; b.sm = [from, how many, ...] in triangles): one light and one colour in every corner. Its normals are 2 long, so that a shader
+  // that finds each facet's own normal (BLIGHT) knows that these are to be believed
+  if (b.sm) {
+    const n = g.attributes.normal.array,
+      at = {},
+      each = f => {
+        for (let q = 0; q < b.sm.length; q += 2) for (let i = b.sm[q] * 3, e = i + b.sm[q + 1] * 3; i < e; i++) f(i * 3, at[I[i]] || (at[I[i]] = [0, 0, 0, 0, 0, 0, 0]));
+      };
+    each((i, a) => {
+      for (let k = 0; k < 3; k++) (a[k] += n[i + k]), (a[3 + k] += c[i + k]);
+      a[6]++;
+    });
+    each((i, a) => {
+      const l = Math.hypot(a[0], a[1], a[2]) / 2 || 1;
+      for (let k = 0; k < 3; k++) (n[i + k] = a[k] / l), (c[i + k] = a[3 + k] / a[6]);
+    });
+  }
   g.userData.keep = true; // (shared: whoever clears up after an event leaves it alone)
   return g;
 }

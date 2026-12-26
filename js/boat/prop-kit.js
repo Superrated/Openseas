@@ -34,6 +34,8 @@ function placed(K, o, f) {
     P[i + 1] = v.y;
     P[i + 2] = v.z;
   }
+  for (const q of K.D.soft || [])
+    if (q[0] * 3 >= i0) v.set(q[1], q[2], q[3]).transformDirection(m), (q[1] = v.x * 2), (q[2] = v.y * 2), (q[3] = v.z * 2);
 }
 // a carved thing up close, a plain one from d metres on (three swaps them by itself)
 function propLOD(near, far, d) {
@@ -881,6 +883,11 @@ function folkInto(F, x, y, z, ry, coat, rg, s, v, std) {
   const k = (s || 1) * 1.02,
     { K, parts } = folkMake(rg, { v, s, std, last: F.last || (F.last = []), coat: coat ? '#' + new THREE.Color().setRGB(coat[0], coat[1], coat[2]).getHexString() : null }),
     P = K.D.p, a = Math.PI - ry, c = Math.cos(a), n = Math.sin(a), ph = ((a % TAU) + TAU) % TAU; // (which way they face is also what sets each one's own time)
+  if (F.l) {
+    const b = F.p.length / 3; // (their faces have no facets: baked.js)
+    F.soft = F.soft || [];
+    for (const q of K.D.soft || []) F.soft.push([b + q[0], q[1] * c + q[3] * n, q[2], -q[1] * n + q[3] * c]);
+  }
   for (const [i0, i1, q] of parts)
     for (let i = i0; i < i1; i += 3) {
       F.p.push(x + (P[i] * c + P[i + 2] * n) * k, y + P[i + 1] * k, z + (-P[i] * n + P[i + 2] * c) * k);
@@ -890,16 +897,21 @@ function folkInto(F, x, y, z, ry, coat, rg, s, v, std) {
 }
 let _folkMat = null;
 const FOLK_U = { uEcho: { value: 0 }, uBoat: { value: new THREE.Vector3() } }; // (after the reset: play/echoes.js)
+// (the light turns with the head, and after the reset with all of them)
+const FOLK_TURN = `#include <beginnormal_vertex>
+  { float part=floor(aLive.w/10.0), ph=aLive.w-part*10.0, t=0.0; if(part>1.5&&part<2.5) t=0.55*sin(uT*0.37+ph*2.0)*smoothstep(-0.3,0.4,sin(uT*0.21+ph));
+    if(uEcho>0.5){ vec3 D=(inverse(modelMatrix)*vec4(uBoat,1.0)).xyz-aLive.xyz; t+=atan(-D.x,-D.z)-ph; }
+    float c=cos(t), s=sin(t); objectNormal.xz=vec2(objectNormal.x*c+objectNormal.z*s,-objectNormal.x*s+objectNormal.z*c); }`;
 function folkMat() {
   if (_folkMat) return _folkMat;
-  const m = new THREE.MeshToonMaterial({ vertexColors: true, flatShading: true, gradientMap: POLY.gm, side: THREE.DoubleSide });
+  const m = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: POLY.gm, side: THREE.DoubleSide }); // (every facet has its own normals, a face shared ones)
   m.userData.noPoly = true;
   m.onBeforeCompile = sh => {
     sh.uniforms.uT = SU.uT;
     Object.assign(sh.uniforms, FOLK_U);
     sh.vertexShader =
       'attribute vec4 aLive; uniform float uT, uEcho; uniform vec3 uBoat;\n' +
-      sh.vertexShader.replace(
+      sh.vertexShader.replace('#include <beginnormal_vertex>', FOLK_TURN).replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
   { float part=floor(aLive.w/10.0), ph=aLive.w-part*10.0; vec3 q=transformed-aLive.xyz; float h=q.y;
@@ -920,6 +932,7 @@ function folkMesh(F) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(F.c, 3));
   g.setAttribute('aLive', new THREE.Float32BufferAttribute(F.l, 4));
   g.computeVertexNormals();
+  for (const q of F.soft || []) g.attributes.normal.setXYZ(...q);
   return new THREE.Mesh(g, folkMat());
 }
 // =================== birds, flying fish and the small finds ===================

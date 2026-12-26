@@ -377,12 +377,11 @@ def mapmaker():
     with F.on(F.wT):
         F.loft([[(x, zs(x, h) + .01, h) for x in (-w, -w / 3, w / 3, w)] + [(x, zs(x, h) - .004, h) for x in (w, w / 3, -w / 3, -w)] for h, w in ((.425, .06), (.45, .078), (.6, .078), (.66, .078))], '#74495a'); [F.plate([(q * .078, .65), (q * .01, .6), (q * .078, .74)], lambda x, h: zs(x, h) + .004, .014, '#86586a', .05) for q in (-1, 1)]; [F.chunk(0, zs(0, h) + .014, h, .009, .007, .009, C['gold'], n=6) for h in (.47, .52, .57)]; tube(F, [(-.062, .152, .54), (-.03, .166, .5), (.01, .17, .487), (.062, .152, .535)], (.0055,) * 4, C['gold'], 4)
     F.collar(BL, .72); F.lapels(BL); F.pockets(z, .3, '#90643f', BL); F.arms(B, cuff=BL, w=.97, tip='#4a5f8a', tipz=.288)     # (ink on his fingers)
-    zf = F.face(iris='#8a6844', jaw=.96, nose=1.1, nosec='#d8906c', brow='#f1ede4', browin=.006, my=.893, mw=.03, mz=lambda x, h: .15, mend=.006); tache(F, '#f1ede4', .92, y=.158)
+    zf = F.face(iris='#8a6844', bald=True, jaw=.96, nose=1.1, nosec='#d8906c', brow='#f1ede4', browin=.006, my=.893, mw=.03, mz=lambda x, h: .15, mend=.006); tache(F, '#f1ede4', .92, y=.158)
     with F.on(HD, 'head'):
         y = zf(.078, .958) + .018; n = 12
         for q in (-1, 1): ring = [[(q * .078 + r * math.cos(TAU * j / n), y + e, .958 + r * math.sin(TAU * j / n)) for r, e in ((.049, -.006), (.059, -.006), (.059, .006), (.049, .006))] for j in range(n)]; F.loft(ring + [ring[0]], C['gold'], caps=False); F.beam([(q * .134, y - .012, .965), (q * .166, .1, .975), (q * .17, -.0, .98)], .005, C['gold'], n=4)
         F.beam([(-.02, y, .964), (.02, y, .964)], .005, C['gold'], n=4)
-        F.dye = 6; F.loft([[(rx * pw(math.sin(TAU * (j + .5) / 16), .9), y_ + ry * pw(math.cos(TAU * (j + .5) / 16), .9), h) for j in range(16)] for h, rx, ry, y_ in ((1.108, .1475, .1415, 0), (1.145, .134, .128, -.003), (1.178, .1, .096, -.006), (1.194, .045, .044, -.008))], F.Q['skin']); F.dye = 0
         for x, y, h, r_ in ((.168, .0, 1.03, .042), (.182, -.02, .975, .052), (.17, -.085, 1.035, .05), (.158, -.1, .96, .054), (.1, -.145, 1.03, .052), (.092, -.15, .955, .052)): [F.ball((q * x, y, h), (r_, r_, r_ * .92), F.Q['hair'], (.4 * q, .3, 0), 7, 4) for q in (-1, 1)]
         F.ball((0, -.165, 1.03), .052, F.Q['hair'], n=7, k=4); F.ball((0, -.168, .955), .05, F.Q['hair'], n=7, k=4)
     with F.on({'torso': 1}):      # charts in a case on his back
