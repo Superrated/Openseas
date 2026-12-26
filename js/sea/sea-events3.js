@@ -296,7 +296,7 @@ SEV_KINDS.phantom = {
     if (!p) return null;
     const g = waterAhead(p.x, p.z, 400, 560, Math.atan2(p.x - B.x, p.z - B.z), 1.6);
     if (!g) return null;
-    const m = boatMesh('#5a6268', 0x9aa4aa);
+    const m = bakedMesh('phantom') || boatMesh('#5a6268', 0x9aa4aa);
     m.traverse(o => {
       if (o.material) {
         o.material = o.material.clone();

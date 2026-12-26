@@ -4,6 +4,7 @@
 //    bakedLOD(name, d)        the same, with its far version from d metres on
 //    bakedGeo(name)           only the shape (made once, shared by everybody)
 //    bakedDye(name, col)      the shape with its first part (what was made while M.dye = 1) in another colour
+//                             or, for a ship: [hull, sail, stripe, pennant], what was painted '@1', '@2' ... in Blender
 //    bakedInto(K, name)       puts its triangles into a facetKit: for what is merged by hand, and with placed()
 //    bakedCrowd(name, col)    one of many: a bare object you move, show and throw away like a mesh; all of a kind are one drawing command
 //  Each one near you gets a wet line and torn foam where it stands in the water (SKIRT, below).
@@ -54,7 +55,33 @@ function bakedLOD(name, d) {
     far = near && bakedMesh(name, true);
   return far ? propLOD(near, far, d) : near;
 }
-function bakedDye(name, col) {
+function bakedDye(name, col, far) {
+  const D = BAKED[name] && (far ? BAKED[name].far : BAKED[name]).dye;
+  if (Array.isArray(D) && col) {
+    const g = bakedGeo(name, far);
+    if (!g) return null;
+    const cs = col.map(pHex),
+      k = name + (far ? '|far|' : '|') + cs.join();
+    if (BAKE.geo[k]) return BAKE.geo[k];
+    // (the same shape, only its own colours)
+    const h = new THREE.BufferGeometry(),
+      C = g.attributes.color.array.slice(),
+      q = new THREE.Color();
+    let i = 0;
+    D.forEach((n, p) => {
+      q.set(cs[p] || cs[0]);
+      for (const e = i + n * 9; i < e; i += 3) {
+        C[i] *= 2 * q.r;
+        C[i + 1] *= 2 * q.g;
+        C[i + 2] *= 2 * q.b;
+      }
+    });
+    h.setAttribute('position', g.attributes.position);
+    h.setAttribute('normal', g.attributes.normal);
+    h.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    h.userData.keep = true;
+    return (BAKE.geo[k] = h);
+  }
   const g = bakedGeo(name),
     n = g && BAKED[name].dye * 3;
   if (!n || !col) return g;
@@ -70,6 +97,18 @@ function bakedDye(name, col) {
   }
   h.userData.keep = true;
   return (BAKE.geo[k] = h);
+}
+// a ship in her own colours, with her far version from d metres on
+function bakedShip(name, cols, d) {
+  const make = far => {
+    const g = bakedDye(name, cols, far);
+    if (!g) return null;
+    const m = new THREE.Mesh(g, BLIGHT.mat());
+    m.castShadow = true;
+    return far ? m : skirtOn(m, name);
+  };
+  const near = make();
+  return near && BAKED[name].far ? propLOD(near, make(true), d || 200) : near;
 }
 function bakedInto(K, name) {
   const g = bakedGeo(name);
@@ -301,6 +340,10 @@ function bakedShow(stage) {
         [big(() => propBottle(0.62), 1.6), 0.5], [big(propJug, 1), 0.5], [big(propLog, 1), 1.2], [big(propKelp, 1), 0.4], [big(() => propFloat(), 1.6), 0.5], [big(propBundle, 2), 0.5],
         [() => propSandbar(4), 0.5], [() => propDeck(), 0.5], [() => propReef([{ x: 0, z: 0 }]), 0.5],
         ...Object.keys(KEEP).map(s => [keep(s), 2.6])
+      ],
+      3: [
+        ...[['sloop', '#2f5a8a', '#eadfc4'], ['smack', '#8a3a2a', '#c98a5a'], ['cutter', '#e9eef0', '#2f5f8a'], ['cog', '#7a4a2a', '#efe2c4'], ['lugger', '#3a3638', '#6a5048']].map(q => [() => propBoat(...q), 1.9]),
+        ...[propFisher, propFerry, propBarge, propWreck].map(f => [f, 1.9]), [flagShip, 1.9], [galleonShip, 1.9]
       ]
     },
     L = kinds[stage || 2],
@@ -311,8 +354,8 @@ function bakedShow(stage) {
     for (const n of [0, 1]) {
       BAKE.off = !n;
       const g = make(),
-        a = 26 + i * (stage === 1 ? 20 : 14),
-        s = (n ? 1 : -1) * (stage === 1 ? 6 : 4);
+        a = 26 + i * (stage === 1 ? 20 : stage === 3 ? 24 : 14),
+        s = (n ? 1 : -1) * (stage === 1 ? 6 : stage === 3 ? (i > 8 ? 16 : 8) : 4);
       g.position.set(B.x + f[0] * a + r[0] * s, 0, B.z + f[1] * a + r[1] * s);
       g.rotation.y = B.h + turn;
       g.visible = true;

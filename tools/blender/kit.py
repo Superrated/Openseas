@@ -20,6 +20,8 @@ TAU = math.tau
 
 
 def lin(c, k=1.0):
+    if c[0] == '@':  # '@2' or '@2:.9': the game's own colour number 2 (bakedDye), here a plain grey
+        return (.5 * k * float((c.split(':') + ['1'])[1]),) * 3
     h = C.get(c, c).lstrip('#')
     v = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple(min(1, k * (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4)) for x in v)
@@ -49,6 +51,7 @@ class Model:
         self.wear = 1.55
         self.part = self.bm.faces.layers.int.new('part')
         self.dye = 0
+        self.many = False
 
     @contextlib.contextmanager
     def at(self, x=0, y=0, z=0, rx=0, ry=0, rz=0, s=1):
@@ -62,7 +65,9 @@ class Model:
             if callable(col):
                 f.normal_update()
             c = col(f, i) if callable(col) else col
-            f[self.col] = lin(c, k * self.rnd.uniform(.95, 1.05))
+            f[self.col] = lin(c, k * self.rnd.uniform(.97, 1.03))
+            f[self.part] = int(c[1:].split(':')[0]) if c[0] == '@' else self.dye
+            if c[0] == '@': self.many = True
 
     def _add(self, part, col, k=1.0, plane=0):
         """a loose part joins the model; plane: how much of its edges is shaved off"""
@@ -76,7 +81,6 @@ class Model:
         part.verts.index_update()
         new = [self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces]
         self._paint(new, col, k)
-        for g in new: g[self.part] = self.dye
         for f, g in zip(part.faces, new):
             if f[worn]:
                 g[self.col] = tuple(min(1, q * self.wear + .012) for q in g[self.col])
@@ -213,8 +217,9 @@ class Model:
                     c = [max(0, g + (q - g) * (1 + .3 * w)) for q in c]
                 l[out] = (*[min(1, q) for q in c], 1)
         bm.faces.layers.float_vector.remove(self.col)
-        dyed = sum(f[self.part] for f in bm.faces)  # (what is made while M.dye = 1 comes first, so the game can give it another colour: bakedDye)
-        if dyed: bm.faces.sort(key=lambda f: 1 - f[self.part])
+        n = [sum(f[self.part] == q for f in bm.faces) for q in range(1, 6)]
+        dyed = n if self.many else n[0]  # (what is made while M.dye = 1 comes first, so the game can give it another colour: bakedDye)
+        if dyed: bm.faces.sort(key=lambda f: f[self.part] or 9)
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me); bm.free()
         me.color_attributes.active_color = me.color_attributes['Color']
@@ -301,7 +306,7 @@ def pack(ob):
     Q = np.round((V - lo) / sp * 65535).astype(np.uint16)
     assert len(V) < 65536
     b = Q.T.tobytes() + I.tobytes() + K.T.tobytes()
-    return dict(**({'dye': ob['dyed']} if 'dyed' in ob else {}), v=len(V), t=len(I) // 3, lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 4) for x in sp], d=base64.b64encode(b).decode())
+    return dict(**({'dye': ob['dyed'] if isinstance(ob['dyed'], int) else list(ob['dyed'])} if 'dyed' in ob else {}), v=len(V), t=len(I) // 3, lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 4) for x in sp], d=base64.b64encode(b).decode())
 
 
 def preview(ob, path, size=900, turn=.6, water=False):

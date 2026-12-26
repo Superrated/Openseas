@@ -28,20 +28,20 @@ Pip's keepsakes: toy boat, bell, mitten, slate, rabbit|8|98-695|1|prop|900|REBUI
 Pip's yellow hat|8|132|1|prop|700|REBUILD|A sou'wester: long at the back, turned up in front, a chin strap **Done (v2.238): "looks fine now"**
 her things aboard|-|?|?|prop|300|REBUILD|The same as the keepsakes, small **Done (v2.238): "looks fine now"**
 # 3 | Boats and ships
-working boat, trader, toll cutter, fleet boat|8|1723-1985|1|ship|3500|REBUILD|One good hull, three characters: load, patches, name board, people who do something
-rival boat, ketch|7|1517|7|ship|3500|REBUILD|Merge; her racing look: slimmer, higher boom
-pirate sloop|7|2387|7|ship|4000|REBUILD|Meaner: raked mast, jagged bulwark, a ram, torn dark sail, three who lean out
-trading cog|8|2279|5|ship|4500|REBUILD|Fatter, higher ends, cargo you could name
-rowing fisherman|9|1175|2|prop|1600|REBUILD|Clinker boat, a basket of fish, a pipe. Stays: straw hat, red shirt, his patience
-sloop to tow|9|1570|2|ship|2500|REBUILD|A broken mast you can see the break of, a bucket in use. Stays: arms in the air
-ghost ferry|7|2508|4|ship|3500|REBUILD|Long black hull, a lamp on a hook, passengers as shapes behind glass
-phantom ship|7|4678|2|ship|2500|REBUILD|Half as heavy: outline and torn sails; what is see-through needs no inside
-stone barge|7|1184|1|ship|2500|REBUILD|Deep in the water, blocks with a mason's mark, a small tired crew
-wreck, wreck afloat|7|1926-2284|1-6|ship|3500|REBUILD|One clear shape: a bow and a rib cage, not loose bits
-Admiral Vane's flagship|8|8490|3|big|12000|REBUILD|Gun ports, stern windows that glow, her colours at the top
-The Black Galleon|8|11256|4|big|12000|REBUILD|Readable inside the black: rims of worn edge, dull red ports, holes with sky behind
-children's dinghies, paper boats, model Wren|8|937|1|prop|900|REBUILD|Dinghies too small for who sits in them; instanced. Stays: one bright sail each
-far versions of all ships|7|58-100|1|far|300|REBUILD|Made from the new ones: the same sail shape and colours
+working boat, trader, toll cutter, fleet boat|8|1723-1985|1|ship|3500|REBUILD|One good hull, three characters: load, patches, name board, people who do something **Made (v2.239), waits for the number**
+rival boat, ketch|7|1517|7|ship|3500|REBUILD|Merge; her racing look: slimmer, higher boom **Made (v2.239), waits for the number**
+pirate sloop|7|2387|7|ship|4000|REBUILD|Meaner: raked mast, jagged bulwark, a ram, torn dark sail, three who lean out **Made (v2.239), waits for the number**
+trading cog|8|2279|5|ship|4500|REBUILD|Fatter, higher ends, cargo you could name **Made (v2.239), waits for the number**
+rowing fisherman|9|1175|2|prop|1600|REBUILD|Clinker boat, a basket of fish, a pipe. Stays: straw hat, red shirt, his patience **Made (v2.239), waits for the number**
+sloop to tow|9|1570|2|ship|2500|REBUILD|A broken mast you can see the break of, a bucket in use. Stays: arms in the air **Made (v2.239), waits for the number**
+ghost ferry|7|2508|4|ship|3500|REBUILD|Long black hull, a lamp on a hook, passengers as shapes behind glass **Made (v2.239), waits for the number**
+phantom ship|7|4678|2|ship|2500|REBUILD|Half as heavy: outline and torn sails; what is see-through needs no inside **Made (v2.239), waits for the number**
+stone barge|7|1184|1|ship|2500|REBUILD|Deep in the water, blocks with a mason's mark, a small tired crew **Made (v2.239), waits for the number**
+wreck, wreck afloat|7|1926-2284|1-6|ship|3500|REBUILD|One clear shape: a bow and a rib cage, not loose bits **Made (v2.239), waits for the number**
+Admiral Vane's flagship|8|8490|3|big|12000|REBUILD|Gun ports, stern windows that glow, her colours at the top **Made (v2.239), waits for the number**
+The Black Galleon|8|11256|4|big|12000|REBUILD|Readable inside the black: rims of worn edge, dull red ports, holes with sky behind **Made (v2.239), waits for the number**
+children's dinghies, paper boats, model Wren|8|937|1|prop|900|REBUILD|Dinghies too small for who sits in them; instanced. Stays: one bright sail each **Made (v2.239), waits for the number**
+far versions of all ships|7|58-100|1|far|300|REBUILD|Made from the new ones: the same sail shape and colours **Made (v2.239), waits for the number**
 # 4 | Rock, ice and buildings at sea
 loose rocks (world rocks)|7|592|1|prop|900|REBUILD|Five shapes, instanced; a wet foot, a pale shoulder, a crack
 icebergs, calving berg, ice debris|7|56-274|1-3|prop|2000|REBUILD|Six shapes: table, tooth, arch, ruin, saddle, split; blue in the cracks

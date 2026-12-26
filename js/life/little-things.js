@@ -164,7 +164,7 @@ const LILM = {
     return g;
   },
   paper(k) {
-    return prop(31 + k, K => {
+    return bakedShip('paper boat', [['#f4efe2', '#e9d9b4', '#f2c6b0', '#cfe0e6'][k % 4]]) || prop(31 + k, K => {
       const c = ['#f4efe2', '#e9d9b4', '#f2c6b0', '#cfe0e6'][k % 4], d = pShade(c, 0.86);
       for (const s of [-1, 1]) {
         K.quad([0, 0, -0.34], [s * 0.2, 0.2, -0.16], [s * 0.2, 0.2, 0.16], [0, 0, 0.34], s < 0 ? c : d);

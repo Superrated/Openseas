@@ -268,6 +268,9 @@ function pJetty(K, x, y, z0, len, w) {
 // =================== boats ===================
 //  propBoat(kind, hull, sail): bow -z, about 6 m, mast about 7 m.   kinds: sloop cog smack cutter lugger
 function propBoat(kind, hull, sail, o) {
+  o = o || {};
+  const nw = bakedShip(kind, [hull, sail, kind === 'cog' ? o.stripe || PROP_C.red : PROP_C.cream, kind === 'cutter' ? PROP_C.blue : o.pen || (kind === 'lugger' ? '#2a282c' : PROP_C.red)], 230);
+  if (nw) return nw;
   const sq = kind === 'cog' || kind === 'lugger';
   return propLOD(
     propBoatNear(kind, hull, sail, o),
@@ -342,6 +345,8 @@ function propBoatNear(kind, hull, sail, o) {
 }
 // the hull, deck and crew of a boat whose sails and rig are worked elsewhere (the racers, pirates, the trading cog)
 function propRacer(kind, col, sailCol) {
+  const nw = kind === 'pirate' ? bakedMesh('pirate') : bakedShip(kind === 'cog' ? 'tradecog' : 'racer', [col, sailCol]);
+  if (nw) return nw;
   const h = pHex(col), s = pHex(sailCol), pir = kind === 'pirate', cog = kind === 'cog';
   return prop(pir ? 77 : cog ? 78 : 79, (K, C) => {
     pHull(K, { L: 5.1, z0: -2.95, b: cog ? 1.16 : 1.0, d: 0.5, free: 0.98, sheer: 0.4, full: cog ? 0.52 : 0.64, taper: cog ? 0.12 : 0.26, hull: h, bottom: pir ? '#6a2620' : '#8a3f2e', stripe: pir ? C.redD : cog ? C.gold : s, wood: pir ? '#7a5a3e' : C.wood, deck: 0.74 });
@@ -381,7 +386,7 @@ function propRacer(kind, col, sailCol) {
 }
 // a small open boat with somebody fishing
 function propFisher() {
-  return prop(51, (K, C) => {
+  return bakedMesh('fisher') || prop(51, (K, C) => {
     pHull(K, { L: 3.6, b: 0.78, d: 0.3, free: 0.42, sheer: 0.3, hull: C.teal, bottom: '#8a3f2e', stripe: C.cream, wood: C.wood, deck: 0.12, NS: 7, railW: 0.07, boards: 4 });
     for (const z of [-0.7, 0.5]) K.block(1.36, 0.09, 0.34, 0, 0.32, z, C.woodL, 0, 0.03);
     pSailor(K, 0, 0.42, 0.5, { coat: C.red, hat: 'straw', beard: '#d8d0c0', arm: s => [s * 0.16, 0.36, -0.42] });
@@ -392,7 +397,7 @@ function propFisher() {
 }
 // what is left of a sloop: the bow half still floats, ribs where the rest was
 function propWreck() {
-  return prop(63, (K, C) => {
+  return bakedMesh('wreck') || prop(63, (K, C) => {
     const g = '#6f5a48', g2 = '#574536';
     const H = pHull(K, { L: 4.6, z0: -3.6, b: 1.35, d: 0.7, free: 0.85, sheer: 0.7, taper: 0.02, hull: g, bottom: '#4b4a3c', stripe: '#8a4a36', wood: '#8a7258', deck: 0.42 });
     void H;
@@ -473,7 +478,7 @@ function propCauldron() {
   });
 }
 function propFerry() {
-  return prop(21, (K, C) => {
+  return bakedMesh('ferry') || prop(21, (K, C) => {
     pHull(K, { L: 8, b: 1.6, d: 0.6, free: 0.75, sheer: 0.55, full: 0.4, taper: 0.1, hull: '#5b6a72', bottom: '#38434a', stripe: '#9aa8a6', wood: '#77736a', deck: 0.4 });
     K.block(2.2, 1.3, 2.7, 0, 1.05, 0.2, '#6b7a80', 0, 0.08);
     for (const s of [-1, 1]) for (const z of [-0.6, 0.2, 1.0]) K.block(0.1, 0.55, 0.5, s * 1.1, 1.2, z, '#ffe6a6', 0, 0.02);
@@ -488,7 +493,7 @@ function propFerry() {
   });
 }
 function propBarge() {
-  return prop(24, (K, C) => {
+  return bakedMesh('barge') || prop(24, (K, C) => {
     pHull(K, { L: 9, b: 1.85, d: 0.7, free: 0.5, sheer: 0.3, full: 0.34, taper: 0.06, hull: '#7a5a3e', bottom: '#4f3b2a', stripe: '#a07a50', wood: C.woodM, deck: 0.3 });
     // cut stone for the harbour wall
     [[-0.7, -2.4, 1.3, 0.1], [0.75, -1.9, 1.2, -0.12], [-0.65, -0.7, 1.35, -0.05], [0.7, -0.3, 1.25, 0.1], [-0.6, 1.0, 1.3, 0.08], [0.7, 1.3, 1.35, -0.06], [0, 2.7, 1.2, 0.3]].forEach(([x, z, s, r], i) => K.block(s, 0.95, s * 0.95, x, 0.8, z, i % 2 ? C.stoneL : C.stone, r, 0.09));

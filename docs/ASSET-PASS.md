@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 is under way.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 is made (v2.239) and waits for his number; after that stage 4.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -50,12 +50,18 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. **Before stage 7: the island shader split** (`GRAPHICS-RULES.md`, 3b). Things at sea have their own light, so it doesn't hold up stages 1 to 6.
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
-### Start of stage 3, boats and ships (a fresh chat, once stage 2 has its number)
-1. `git pull`; `pip install bpy --break-system-packages` if Blender is not there. Read this page, `DESIGN-STYLE.md`, the stage 3 table in `ASSET-LIST.md` and `tools/blender/README.md`. Examples: `models/small_things.py` (45 small ones, many tricks), `hulk` in `models/first_four.py` (a hull).
-2. A new script `tools/blender/models/ships.py`, its data in `js/baked/ships.js` (add it to `FILES` in `index.html`).
-3. These are looked at for long, so an 8 is not the bar. One good hull first, judged by itself, then the characters on it. Sails, flags and people that move stay apart: keep the names and places the code hangs them on (`js/boat/ship-build.js`, `ships.js`, `propRacer`, `propBoat`).
-4. Keep `B.boom` and the like alone: her own boat is stage 9.
-5. A dinghy that comes in a fleet: `bakedCrowd`. Sheet: `node tests/close.js`, at most ten things in one run (longer, and the sea's own events come through the picture).
+### Start of stage 4, rock, ice and buildings at sea (once stage 3 has its number)
+1. `git pull`; `pip install bpy --break-system-packages`. Read this page, the stage 4 table in `ASSET-LIST.md`, and "Learnt" below. A new script `tools/blender/models/rocks.py`, its data in `js/baked/` and in `FILES` in `index.html`.
+2. Loose rocks, floes and ice: many of a kind, so `bakedCrowd` (it saves 14 to 20 commands). Rocks are solid: keep the sizes the code bumps into. `stoned()` gives stone its tide mark; try without, the kit bakes a wet foot.
+3. The old light has six stages the player pays for: each must show what the last one paid for.
+4. `node close.js out/game x.png 3 ...` is the pattern for the sheet: add a list for stage 4. Turn things the way you meet them, not from behind.
+5. First find out why `tests/assets.js` can't show "old light 1".
+
+### Learnt in stage 3
+- One good hull (`Hull` in `ships.py`), lofted as one skin, and everything else is character: what she carries, who is aboard, one odd thing in the outline.
+- Little ledges between planks throw saw teeth of shade: keep a painted side flush. Sails from few big cloths; more facets only make blocks of light and dark.
+- "Black" must stay black (the first new Galleon went brown): dark planes, and only the worn edges lighter.
+- Who is aboard says more than the cargo: one task, one direction to look in.
 
 ### Learnt in stage 2
 - **What made it a 6, and holds for every stage:** (1) colours that alternate from facet to facet read as a checkerboard: one colour for a surface, a slow change from foot to top, the light does the rest. (2) Strings, stitches, drips, chains and tufts of weed are noise from a boat: nothing thinner than about a tenth of the thing. (3) A clever idea nobody can name is worse than a plain one that everybody can: say aloud what you see, at 400 pixels, before going on. (4) A light part in a dark frame reads better than more parts.

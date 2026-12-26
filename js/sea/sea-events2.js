@@ -191,7 +191,7 @@ SEV_KINDS.tow = {
     const T = mk[Math.floor(Math.random() * Math.min(3, mk.length))].e,
       p = openWater(150, 240, fwdA(), 1.8, 120);
     if (!p) return null;
-    const m = prop(27, (K, C) => {
+    const m = bakedMesh('tow') || prop(27, (K, C) => {
       pHull(K, { L: 6.4, b: 1.12, d: 0.55, free: 0.74, sheer: 0.55, hull: '#5d7a5a', bottom: '#8a3f2e', stripe: C.cream, deck: 0.42 });
       // the stump of her mast, splintered; the rest lies over the side in its own sail
       K.beam([[0, 0.4, 0.6], [0.03, 1.7, 0.6]], [0.13, 0.12], 7, C.wood);

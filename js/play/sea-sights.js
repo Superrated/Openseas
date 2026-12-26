@@ -86,7 +86,7 @@ function fisherMake() {
   );
   rod.position.set(0.5, 1.6, -0.8);
   rod.rotation.x = -0.9;
-  g.add(rod);
+  if (BAKE.off) g.add(rod); // (the new one holds his own)
   scene.add(g);
   return g;
 }

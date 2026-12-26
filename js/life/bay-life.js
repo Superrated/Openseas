@@ -48,7 +48,7 @@ function bayBoat(i) {
 }
 function bayDinghy(i) {
   const c = ['#d8472f', '#f0b93a', '#3f86c0', '#5f9a4a', '#a0559a'][i % 5];
-  return prop(80 + i, (K, C) => {
+  return bakedShip('dinghy', [c]) || prop(80 + i, (K, C) => {
     pHull(K, { L: 2.5, b: 0.6, d: 0.2, free: 0.34, sheer: 0.16, full: 0.35, taper: 0.12, hull: '#efe7da', bottom: c, stripe: c, wood: C.woodL, deck: 0.1, NS: 6, railW: 0.06, boards: 3 });
     K.beam([[0, 0.3, -0.75], [0, 2.75, -0.75]], [0.045, 0.03], 5, C.woodM);
     K.beam([[0.02, 0.62, -0.75], [0.28, 0.66, 0.95]], [0.03, 0.03], 4, C.woodL);

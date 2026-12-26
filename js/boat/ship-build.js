@@ -412,7 +412,7 @@ function flagShip() {
     K.block(1.5, 0.2, 1.4, 0, 1.65, -3.6, '#5a4a3a', 0, 0.04);
     for (const x of [-0.45, -0.15, 0.15, 0.45]) K.block(0.2, 0.04, 1.26, x, 1.77, -3.6, '#a08c70', 0, 0.01);
   }
-  g.add(K.mesh(BLIGHT.mat()));
+  g.add(bakedMesh('flag hull') || K.mesh(BLIGHT.mat()));
   // ---------- masts, yards, dark square sails ----------
   const R = facetKit(54),
     SL = facetKit(55),
@@ -455,7 +455,8 @@ function flagShip() {
     }
   // the admiral's pennant
   R.plate([[0, 0.3], [2.6, 0.06], [2.2, 0], [2.6, -0.06], [0, -0.3]], (a, b, t) => [0.012 * t, 15.0 + b, -1.45 + a], '#c8432f');
-  rig.add(R.mesh(BLIGHT.mat()), SL.mesh(BLIGHT.mat(true)));
+  if (bakedGeo('flag rig')) rig.add(bakedMesh('flag rig'), new THREE.Mesh(bakedGeo('flag sails'), BLIGHT.mat(true)));
+  else rig.add(R.mesh(BLIGHT.mat()), SL.mesh(BLIGHT.mat(true)));
   g.add(rig);
   g.rotation.order = 'YXZ';
   g.userData.rig = rig;
@@ -568,6 +569,15 @@ function cutterShip() {
 // burnt, drowned and still sailing: charred planks with holes in them, ribs bare, sails in ribbons, weed on everything.
 // Two gun ports high on the bow burn red. Under the soot on her stern: WREN.
 function galleonShip() {
+  if (bakedGeo('galleon hull')) {
+    const g = new THREE.Group(),
+      em = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+    em.userData.noPoly = true;
+    g.add(bakedMesh('galleon hull'), bakedMesh('galleon rig'), new THREE.Mesh(bakedGeo('galleon sails'), BLIGHT.mat(true)), new THREE.Mesh(bakedGeo('galleon glow'), em));
+    g.userData.eyes = [[-1.55, 3.63, -7.86], [1.55, 3.63, -7.86]]; // (tools/blender/models/ships.py: galleonglow says where)
+    g.userData.lit = [[-0.42, 4.9, 9.3], [-1.26, 3.55, 9.3], [0.42, 3.55, 9.3], [1.26, 2.25, 9.3]];
+    return g;
+  }
   const K = facetKit(71),
     g = new THREE.Group(),
     B0 = '#1c1918',
