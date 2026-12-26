@@ -182,7 +182,7 @@ class Model:
         bm.normal_update()
         bmesh.ops.delete(bm, geom=hidden(bm), context='FACES')
         bm.normal_update()
-        tree = BVHTree.FromBMesh(bm)
+        tree = BVHTree.FromBMesh(bm); bm.verts.index_update()
         out = bm.loops.layers.float_color.new('Color')
         zs = [v.co.z for v in bm.verts]
         lo, hi = max(-.3, min(zs)), max(zs)
@@ -192,6 +192,7 @@ class Model:
             v = Vector([r.uniform(-1, 1) for _ in range(3)])
             if .01 < v.length < 1:
                 dirs.append(v.normalized())
+        AO = {}
         for f in bm.faces:
             mid, n = f.calc_center_median(), f.normal
             for l in f.loops:
@@ -202,6 +203,11 @@ class Model:
                     h = tree.ray_cast(p, q, reach)
                     if h[0] is not None:
                         hit += 1 - h[3] / reach
+                AO.setdefault(l.vert.index, []).append((n, hit))
+        for f in bm.faces:
+            for l in f.loops:
+                # (shared with the faces that lie nearly in the same plane: else the two halves of every plank get another shade, a row of teeth)
+                g = [h for m, h in AO[l.vert.index] if m.dot(f.normal) > .86] or [0]; hit = sum(g) / len(g)
                 k = 1 - shade * min(1, 1.25 * hit / rays)
                 z = l.vert.co.z
                 u = min(1, max(0, (z - lo) / (hi - lo)))

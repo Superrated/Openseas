@@ -574,7 +574,7 @@ function galleonShip() {
       em = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
     em.userData.noPoly = true;
     g.add(bakedMesh('galleon hull'), bakedMesh('galleon rig'), new THREE.Mesh(bakedGeo('galleon sails'), BLIGHT.mat(true)), new THREE.Mesh(bakedGeo('galleon glow'), em));
-    g.userData.eyes = [[-1.55, 3.63, -7.86], [1.55, 3.63, -7.86]]; // (tools/blender/models/ships.py: galleonglow says where)
+    g.userData.eyes = [[-2.5, 3.77, -6.59], [2.5, 3.77, -6.59]]; // (tools/blender/models/ships.py: galleonglow says where)
     g.userData.lit = [[-0.42, 4.9, 9.3], [-1.26, 3.55, 9.3], [0.42, 3.55, 9.3], [1.26, 2.25, 9.3]];
     return g;
   }

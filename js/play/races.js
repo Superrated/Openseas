@@ -120,9 +120,13 @@ function mkRival(col, sailCol, kind) {
     ),
     new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
   );
-  pen.position.set(0, 6.85, -0.5);
+  pen.position.set(0, 6.1, -0.5);
   g.add(pen);
   g.userData.pen = pen;
+  // (short and round, like the hulls under them)
+  rig.scale.set(1.5, 0.86, 0.93);
+  jb.scale.set(1.4, 0.84, 0.72);
+  jb.position.y = 0.55;
   rivalDress(g, rig, col, sailCol, kind);
   g.scale.setScalar(1.15);
   scene.add(g);
