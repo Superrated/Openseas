@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 is made (v2.237) and waits for his number; after that stage 3.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and waits for a new number; after that stage 3.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -58,6 +58,8 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 5. A dinghy that comes in a fleet: `bakedCrowd`. Sheet: `node tests/close.js`, at most ten things in one run (longer, and the sea's own events come through the picture).
 
 ### Learnt in stage 2
+- **What made it a 6, and holds for every stage:** (1) colours that alternate from facet to facet read as a checkerboard: one colour for a surface, a slow change from foot to top, the light does the rest. (2) Strings, stitches, drips, chains and tufts of weed are noise from a boat: nothing thinner than about a tenth of the thing. (3) A clever idea nobody can name is worse than a plain one that everybody can: say aloud what you see, at 400 pixels, before going on. (4) A light part in a dark frame reads better than more parts.
+- Judge every model big, one by one, before making the sheet. The sheet hides sloppiness.
 - **`build.py ... --quick`** skips the Cycles picture; `node assets.js out/game out/x.jpg baked:keep,buoy 2.9` shows models in the game's own light, from any side, in seconds. Then `close.js` at sea, then `small-things.js` for the places where they really turn up.
 - **A thing thinned out by itself falls to pieces** as soon as it has poles, cages or boards (the bell buoy of stage 1 did, unseen). Give it a far version of its own: `FARS` in the script, 120 to 220 triangles.
 - **Many of a kind:** `bakedCrowd(name, colour)` gives a bare object you move like a mesh; all of a kind are one command, also with foam. It has no geometry of its own: whoever throws it away must not call `m.geometry.dispose()` (a robot found that one).

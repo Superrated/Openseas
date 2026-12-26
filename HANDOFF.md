@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.237**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.238**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -30,7 +30,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 | `tests/README.md` | the test scripts |
 | `docs/GRAPHICS-RULES.md` | **read before you make a model, a place, an event or a shader**: what each may cost, and how to check it |
 | `docs/DESIGN-STYLE.md` | what the game looks, moves and speaks like, sea by sea, with ten questions for anything new |
-| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). **Under way: stage 1 got an 8; stage 2 (the small things at sea) is in v2.237 and waits for the player's number.** |
+| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). **Under way: stage 1 got an 8; stage 2 (the small things at sea) got a 6, was reworked in v2.238 and waits for a new number.** |
 | `docs/GRAPHICS-BUDGET.md` | triangles, commands and pixels we can afford on the A56 at High. **For the full graphics pass, which waits until the current work is done** (the player, 25 December); new models wait for it too |
 | `tools/blender/README.md` | making models in Blender (a test so far: one buoy, not in the game yet) |
 | `tools/cast-viewer.html` | every character on a turntable (serve the repo, open it) |
@@ -87,6 +87,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.238** (stage 2 again, after a 6: "a bit sloppy and not easy to read"). Nearly all 45 rebuilt with fewer, bigger shapes and one calm colour per surface; about a fifth fewer triangles. New: the race post is a chequered drum, your mark a big red cross, the bell piece a cracked bell, the reef a row of teeth, the crates light boards in a dark frame. The vent's fire lies between its stones now. "A look at her things" picks a side without sail or mast in between (`lookScene`).
 - **v2.237** (the asset pass, stage 2: everything small at sea, 45 models). Buoys as one family, each with its own top (lamp cage, crown, two cones, a cross); the things the seas ask for (the bell piece is a piece of a bell now, not a chest); cargo, bottle, jug, driftwood, kelp, glass floats, paper lanterns; sandbar with an open chest and a spade, reef, lamp post, the remembered quay; Pip's keepsakes, seen close.
   *Many of a kind* are one drawing command (`bakedCrowd` in `boat/baked.js`), and light falls right on things that are instanced (`BLIGHT.mat(.., crowd)`; it turned along with them before). Kelp behind you is not drawn. The bell buoy has a far version that holds together.
   *Faults on the way:* drifting trunks stood upright in the water; in "a look at her things" the boom hid the toy boat and the jib the bell (`LOOK_AT`). Old ones: DEV > New models. How, and what stage 3 needs: `docs/ASSET-PASS.md`. Test: `small-things.js`.

@@ -79,7 +79,19 @@ function lookScene(s) {
       HB.look = { x: v[0], z: v[2], p: y < 1.6 ? 0.45 : -0.25 };
       HB.lookT = 9;
     };
-  const [cx, cy, cz] = LOOK_AT[s];
+  // (from the first side where neither sail nor boom hangs in between)
+  const E = LOOK_AT[s],
+    ray = new THREE.Raycaster(),
+    at = new THREE.Vector3(...P(0, 0.05, 0)()),
+    clear = e => {
+      const v = new THREE.Vector3(...P(...e)()),
+        d = at.clone().sub(v);
+      ray.set(v, d.clone().normalize());
+      ray.far = d.length() - 0.25;
+      ray.camera = camera;
+      return ![B.main, B.jib, s === 'drown' && B.mastM].some(m => m && m.visible && ray.intersectObject(m, true).length);
+    },
+    [cx, cy, cz] = [E, [E[0] * 0.65, E[1], E[2] * 0.65], [-E[0], E[1], E[2]], [E[0], E[1], -E[2]], [-E[0], E[1], -E[2]], [E[0] * 1.3, E[1], 0], [-E[0] * 1.3, E[1], 0], [0.2, E[1] - 0.2, -0.75]].find(clear) || E;
   cutPlay([
     { cut: 'fade', grade: 'gold', lens: [34, 26], shake: 0.06, hush: 0.6, sail: true, min: 4.5, from: P(cx, cy, cz), look: P(0, 0.05, 0), lines: L.slice(0, 1), on: look },
     { grade: 'gold', lens: [32, 25], shake: 0.08, hush: 0.8, sail: true, min: 4, from: cutFace(B.hero, { d: 2.7, a: 0.4, h: -0.3 }), look: cutEyes(B.hero, -0.06), lines: L.slice(1).length ? L.slice(1) : [''], on: look }

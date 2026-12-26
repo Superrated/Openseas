@@ -37,27 +37,17 @@ def weed(M, r, z, n, long=(.16, .34), w=.06):
 
 
 def float_(M, main, deep, band='white', N=10, patch=7, line=True, lift=.3):
-    """the family of the bell buoy: a fat float of staves, a proud rim with eyes in it, a grab line, weed where the water works"""
+    """the family of the bell buoy: a fat float, one proud rim, a dark wet foot. Nothing thin on it: from a boat that is only noise"""
     M.M = M.M @ Matrix.Translation((0, 0, lift))
     M.turned([(-.95, .26), (-.6, .74)], N, 'wet')
-    M.turned([(-.6, .74), (-.12, 1.03), (-.02, 1.05)], N, deep)
-    M.turned([(-.03, 1.07), (.08, 1.08)], N, 'moss', .8)
-    M.turned([(.07, 1.05), (.14, 1.09), (.19, 1.17), (.41, 1.15), (.47, 1.05)], N, lambda i, j: 'whiteD' if (j in (3, 8) and band == 'white') else band)
-    M.turned([(.45, 1.01), (.57, .92), (.8, .66), (.86, .58)], N, lambda i, j: 'woodL' if j == patch and i == 1 else main)
+    M.turned([(-.6, .74), (-.12, 1.03), (.02, 1.06)], N, deep)
+    M.turned([(.0, 1.08), (.06, 1.18), (.38, 1.18), (.46, 1.05)], N, band)
+    M.turned([(.44, 1.0), (.58, .92), (.84, .6)], N, main)
     for j in range(0, N, 2):
-        with M.at(rz=TAU * j / N): M.beam([(1.02, 0, .48), (.94, 0, .6), (.66, 0, .84)], .045, 'iron', up=(0, 1, 0))
-    E = 5
-    for k in range(E):
-        a = TAU * (k + .25) / E
-        with M.at(rz=a):
-            with M.at(1.17, 0, .31): M.box(.13, .16, .17, 'iron', plane=.03)
-        if line:
-            L = []
-            for q in range(4):
-                t = q / 3; b = a + TAU * t / E
-                L.append((1.21 * math.cos(b), 1.21 * math.sin(b), .31 - .2 * math.sin(math.pi * t)))
-            cord(M, L, .034)
-    weed(M, 1.08, .06, 7)
+        with M.at(rz=TAU * j / N): M.beam([(1.0, 0, .47), (.93, 0, .62), (.64, 0, .86)], .06, 'iron', up=(0, 1, 0))
+    for k in range(5):
+        with M.at(rz=TAU * (k + .25) / 5):
+            with M.at(1.19, 0, .22): M.box(.16, .24, .22, 'iron', plane=.04)
 
 
 def knees(M, n, r, z, h, col='dark', turn=.4, w=.07):
@@ -93,65 +83,63 @@ def practice():
 
 
 def crown(M, z, r, col='gold'):
-    M.turned([(z - .05, r * .82), (z, r * 1.04), (z + .12, r * 1.04), (z + .14, r * .98)], 10, col)
+    """five fat points on a fat band: a child would draw it like this"""
+    N = 10
+    R = [[(q * math.cos(TAU * j / N), q * math.sin(TAU * j / N), h) for j in range(N)] for h, q in ((z, r * .92), (z + .05, r), (z + .3, r * 1.04))]
+    R.append([(r * 1.2 * math.cos(TAU * j / N), r * 1.2 * math.sin(TAU * j / N), z + (.86 if j % 2 else .42)) for j in range(N)])
+    R.append([(r * 1.02 * math.cos(TAU * j / N), r * 1.02 * math.sin(TAU * j / N), z + (.84 if j % 2 else .4)) for j in range(N)])
+    R.append([(r * .84 * math.cos(TAU * j / N), r * .84 * math.sin(TAU * j / N), z + .3) for j in range(N)])
+    M.loft(R, lambda i, j: '#d99a3a' if i == 0 else col)
+    M.turned([(z + .25, r * .86), (z + .5, r * .6), (z + .62, .08)], 8, 'red')
     for k in range(5):
-        a = TAU * k / 5
-        p = lambda t, q, h: (r * q * math.cos(a + t), r * q * math.sin(a + t), z + h)
-        M.hull([p(-.55, 1, .13), p(.55, 1, .13), p(-.55, .8, .13), p(.55, .8, .13), p(-.1, 1.2, .5), p(.1, 1.2, .5), p(0, 1.05, .52)], col, 1.06, plane=.012)
-        with M.at(*p(0, 1.16, .57)): M.box(.12, .12, .12, 'cream', plane=.03)
-    M.turned([(z + .1, r * .8), (z + .34, r * .55), (z + .42, .05)], 8, 'redD')
+        a = TAU * (2 * k + 1) / N
+        with M.at(1.12 * r * math.cos(a), 1.12 * r * math.sin(a), z + .9): M.chunk(0, 0, 0, .11, .11, .11, 'cream', n=10, sq=1)
 
 
 def royal(main, deep):
-    """the Admiral's own: a gilded crown on top, whatever the colour under it"""
+    """the Admiral's own: a big gilded crown on a short strong mast, and a gold pennant"""
     def f():
         M = Model(12); M.M = Matrix.Scale(1.15, 4)
-        float_(M, main, deep, band='#e0b14a', patch=-1)
-        knees(M, 4, .5, .82, .55, 'cream')
-        M.turned([(.8, .5), (.88, .52), (.94, .44)], 10, 'iron')
-        M.beam([(0, 0, .8), (.015, 0, 2.0), (0, 0, 3.3)], .115, 'cream', n=7, end=.085)
-        for z in (1.5, 1.95, 2.4): M.turned([(z, .13), (z + .2, .125)], 7, main)
-        pennant(M, 0, -.08, 2.86, 1.35, .74, 'gold', second='#d99a3a')
-        crown(M, 3.3, .36)
-        # a coat of arms on the shoulder: a shield with a ship's wheel of three nails
-        with M.at(0, -.86, .72, rx=-.75):
-            M.hull([(-.2, 0, .2), (.2, 0, .2), (-.2, -.05, .2), (.2, -.05, .2), (-.18, 0, -.05), (.18, 0, -.05), (-.17, -.05, -.05), (.17, -.05, -.05), (0, 0, -.25), (0, -.05, -.23)], 'gold', plane=.012)
-        return M.finish('royal', wet=(-.1, .25))
+        float_(M, main, deep, band='#e0b14a')
+        M.turned([(.78, .52), (.95, .5), (1.12, .24)], 8, 'cream')
+        M.turned([(1.0, .19), (3.05, .15)], 8, 'cream')
+        for z in (1.35, 2.35): M.turned([(z, .21), (z + .34, .2)], 8, main)
+        M.turned([(2.95, .17), (3.05, .3), (3.12, .3)], 8, '#d99a3a')
+        crown(M, 3.1, .42)
+        pennant(M, 0, -.14, 2.5, 1.55, .95, 'gold')
+        return M.finish('royal', wet=(-.1, .2))
     return f
 
 
+def checks(M, z, r, h, n, rows):
+    for i in range(rows): M.turned([(z + h * i / rows, r), (z + h * (i + 1) / rows, r)], n, lambda a, j, i=i: 'cream' if (i + j) % 2 else 'ink', turn=TAU / n / 2)
+
+
 def racepost():
-    """the start and the gates: two cones, point to point, under a tall flag (the flag is the game's own)"""
+    """the start and the gates: a fat drum in black and white checks. (The flag above it is the game's own)"""
     M = Model(13); M.M = Matrix.Scale(.9, 4)
-    float_(M, ORANGE, '#a84f22', patch=3)
-    knees(M, 4, .46, .82, .5)
-    M.turned([(.8, .48), (.88, .5), (.94, .42)], 10, 'iron')
-    P = [(0, 0, .8), (.03, .02, 2.6), (.0, 0, 4.3), (0, 0, 6.2)]
-    M.beam(P, .115, 'woodM', n=6, end=.062)
-    for a, b in ((2.2, 3.0), (4.0, 3.2)):   # tip to tip
-        s = 1 if b > a else -1
-        M.turned(sorted([(a, .42), (a + s * .1, .43), (b, .07)]), 8, lambda i, j: 'cream' if j % 4 == 0 else 'ink')
-    for z in (4.35, 4.62): M.turned([(z, .11), (z + .12, .105)], 6, 'cream')
-    M.turned([(6.15, .07), (6.24, .15), (6.36, .14), (6.44, .03)], 7, 'gold')
-    coil(M, .15, 1.35, .035, 'rope', turns=3, n=15, drop=.2)
-    return M.finish('racepost', wet=(-.1, .25))
+    float_(M, ORANGE, '#a84f22')
+    M.turned([(.78, .5), (.95, .48), (1.2, .2)], 8, 'dark')
+    M.beam([(0, 0, .9), (.02, 0, 3.4), (0, 0, 6.2)], .16, 'woodM', n=6, end=.08)
+    checks(M, 1.95, .62, 1.5, 8, 3)
+    M.turned([(1.86, .5), (1.87, .69), (1.97, .69)], 8, ORANGE); M.turned([(3.42, .69), (3.54, .69), (3.72, .2)], 8, ORANGE)
+    M.turned([(6.12, .09), (6.24, .19), (6.4, .18), (6.52, .04)], 8, 'gold')
+    return M.finish('racepost', wet=(-.1, .2))
 
 
 def markbuoy():
-    """your own mark: a cross of two boards, nailed to a spar by somebody in a hurry"""
+    """your own mark: a red cross as on a treasure map, big enough to find"""
     M = Model(14)
-    float_(M, 'red', 'redD', patch=5)
-    M.turned([(.8, .5), (.88, .52), (.94, .44)], 10, 'iron')
-    M.turned([(.85, .27), (1.0, .27), (2.1, .16), (2.2, .2), (2.34, .2), (2.38, .14)], 8, lambda i, j: 'dark' if i < 3 else 'iron')
-    M.beam([(0, 0, .8), (.05, 0, 3), (.03, 0, 5), (0, 0, 7.05)], .11, 'wood', n=6, end=.06)
-    for s, q in ((1, .02), (-1, .12)):
-        with M.at(.05, -.13 - q, 3.75, ry=s * .8 + .05):
-            M.box(.3, .085, 1.72 if s > 0 else 1.55, 'cream' if s > 0 else 'white', plane=.03)
-            with M.at(0, -.01, .0): M.box(.12, .1, .12, 'iron', plane=0)
-            for t in (-.62, .62):
-                with M.at(0, 0, t): M.box(.32, .1, .2, 'red', plane=.02)
-    M.turned([(6.98, .07), (7.05, .14), (7.17, .13), (7.24, .03)], 6, 'gold')
-    return M.finish('mark', wet=(-.1, .25))
+    float_(M, 'red', 'redD')
+    M.turned([(.78, .5), (.95, .48), (1.3, .24), (2.1, .19)], 8, 'dark')
+    M.beam([(0, 0, .9), (.03, 0, 4), (0, 0, 7.05)], .14, 'wood', n=6, end=.075)
+    for s in (1, -1):
+        with M.at(0, -.2 - .03 * s, 3.55, ry=s * .8):
+            M.box(.56, .12, 2.5, 'cream', plane=.03)
+            with M.at(0, -.075, 0): M.box(.36, .1, 2.3, 'red', plane=.03)
+    with M.at(0, -.33, 3.55): M.box(.2, .1, .2, 'iron', plane=.04)
+    M.turned([(6.98, .09), (7.08, .18), (7.22, .17), (7.32, .04)], 8, 'gold')
+    return M.finish('mark', wet=(-.1, .2))
 
 
 def polefar(main, band, h, scale=1.0, top='gold', mark=None):
@@ -173,194 +161,141 @@ def practicefar():
 
 def far_x(M):
     for s in (1, -1):
-        with M.at(.05, -.15, 3.75, ry=s * .8): M.box(.3, .09, 1.65, 'cream', plane=0)
+        with M.at(0, -.2, 3.55, ry=s * .8): M.box(.46, .12, 2.4, 'red', plane=0)
 
 
 def far_cones(M):
-    M.turned([(2.2, .43), (3.05, .07), (3.15, .07), (4.0, .43)], 6, 'ink')
+    M.turned([(1.9, .66), (2.4, .66)], 6, 'ink'); M.turned([(2.4, .66), (3.0, .66)], 6, 'cream'); M.turned([(3.0, .66), (3.55, .66)], 6, 'ink')
 
 
 def far_crown(M):
-    M.turned([(3.25, .32), (3.4, .38), (3.7, .46)], 6, 'gold'); pennant(M, 0, -.08, 2.86, 1.35, .74, 'gold')
+    M.turned([(3.05, .42), (3.4, .46), (3.9, .56)], 6, 'gold'); pennant(M, 0, -.14, 2.5, 1.55, .95, 'gold')
 
 
 # ------------------------------------------------------------------ what the seas ask for (play/sea-tasks.js)
 def fogbell():
-    """a bell in a little roofed frame, off her chain: green with age, bright only where the clapper strikes"""
+    """a great green bell in a little roofed frame; the lip worn bright where the clapper strikes"""
     M = Model(15); M.M = Matrix.Scale(1.22, 4)
-    float_(M, '#8a4434', '#5e2f28', band='#b9ab92', patch=6, lift=.24)
-    M.turned([(.8, .7), (.86, .78), (.96, .78), (1.0, .68)], 10, 'dark')
+    float_(M, '#8a4434', '#5e2f28', band='#c4b69c', lift=.24)
+    M.turned([(.78, .76), (.84, .86), (.98, .86), (1.04, .74)], 10, 'dark')
     for s in (-1, 1):
-        for q in (-1, 1): M.beam([(s * .66, q * .46, .9), (s * .6, q * .22, 2.0), (s * .58, q * .1, 2.52)], .1, 'woodM' if s * q > 0 else 'dark', up=(0, 1, 0), end=.085)
-        with M.at(s * .63, 0, 1.52): M.box(.13, .72, .12, 'dark', plane=.025)
-    rod(M, (-.86, 0, 2.5), (.86, 0, 2.5), .11, 'dark', n=6)
-    # the bell
-    M.turned([(1.16, .46), (1.2, .53), (1.3, .52), (1.46, .4), (1.86, .32), (2.1, .24), (2.2, .1)], 10, lambda i, j: ['#c9a24a', '#b98f3f', '#6f8a6a', '#7f9a78', '#6f8a6a', '#5d7560'][min(5, i)])
-    M.ring(.385, 1.62, .03, .06, 10, '#5d7560')
-    M.turned([(2.16, .09), (2.44, .09)], 5, 'iron')
-    rod(M, (.03, 0, 1.4), (.1, 0, 1.06), .04, 'iron', n=4); M.turned([(.96, .04), (1.02, .11), (1.1, .1), (1.14, .03)], 6, 'iron')
-    # a roof of boards that have been out here too long
+        for q in (-1, 1): M.beam([(s * .74, q * .5, .95), (s * .7, q * .2, 2.55)], .12, 'woodM', up=(0, 1, 0))
+    rod(M, (-1.0, 0, 2.52), (1.0, 0, 2.52), .13, 'dark', n=6)
+    M.turned([(1.12, .5), (1.17, .6), (1.32, .58)], 10, '#d8ab48')
+    M.turned([(1.3, .57), (1.5, .44), (1.95, .36), (2.2, .27), (2.34, .1)], 10, lambda i, j: ['#5f8570', '#6b937d', '#7ba48c', '#6b937d'][i])
+    M.ring(.4, 1.72, .04, .08, 10, '#4c6c5a')
+    rod(M, (0, 0, 1.4), (.06, 0, 1.08), .05, 'iron', n=4); M.chunk(.06, 0, 1.06, .13, .13, .12, 'iron', n=10, sq=1)
+    # two slabs of roof, thick, with a proud ridge: one shape
     for s in (-1, 1):
-        for i in range(4):
-            if s > 0 and i == 2: continue
-            x = -.84 + i * .56
-            with M.at(x, 0, 2.94, rx=s * -.72):
-                with M.at(0, s * .5, -.02 + .015 * (i % 2)): M.box(.53, .98 + .1 * ((i * 3) % 2), .1, ['#7d705a', '#8a7a60', '#6b604e', '#94856a'][i], plane=.022)
-    with M.at(0, 0, 2.96, rz=.02): M.box(2.3, .16, .14, 'dark', plane=.03)
-    for x in (-.6, .6): M.hull([(x - .04, -.46, 2.54), (x - .04, .46, 2.54), (x + .04, -.46, 2.54), (x + .04, .46, 2.54), (x - .04, 0, 2.92), (x + .04, 0, 2.92)], '#6b604e')
-    M.chunk(-.5, -.42, 2.72, .26, .2, .06, 'moss', n=8); M.chunk(.62, .5, 2.64, .22, .22, .06, 'moss', n=8)
-    # the end of a broken chain
-    for q in range(4):
-        with M.at(1.18 + .02 * q, -.5, .2 - q * .17, rz=.4, rx=(q % 2) * 1.57): M.ring(.045, 0, .04, .05, 5, 'iron')
-    return M.finish('fogbell', wet=(-.1, .28))
+        with M.at(0, 0, 3.08, rx=s * -.7):
+            for i in range(3):
+                with M.at((i - 1) * .8, s * .56, -.02): M.box(.78, 1.16, .16, ['#7f4a38', '#8d5542', '#774333'][i], plane=.03)
+    with M.at(0, 0, 3.08): M.box(2.6, .24, .2, 'dark', plane=.04)
+    return M.finish('fogbell', wet=(-.1, .24))
 
 
 def coldlantern():
     """a crook of a tree on a float, with an iron lantern that has lost its flame. The lantern hangs at x = 1.0, 2.75 to 4.2 up"""
     M = Model(16)
-    float_(M, '#5a4a6a', '#3e3450', band='#9a8f6a', patch=4)
+    float_(M, '#5a4a6a', '#3e3450', band='#a2966e')
     M.M = Matrix()
-    bark = lambda i, j: ['#6b4f45', '#59413b', '#7a5c4c'][(i + j) % 3]
-    M.beam([(-.06, 0, 1.05), (-.16, .05, 1.9), (.02, -.03, 2.9), (-.12, .04, 3.9), (.1, 0, 4.7), (.62, 0, 5.12), (1.08, 0, 4.98), (1.16, 0, 4.7), (.98, 0, 4.58)], .25, bark, n=6, up=(0, 1, 0), end=.07)
+    bark = lambda i, j: '#6b4f45' if j % 2 else '#5c443d'
+    M.beam([(-.06, 0, 1.05), (-.16, .05, 1.9), (.0, -.03, 2.9), (-.12, .04, 3.9), (.1, 0, 4.75), (.62, 0, 5.2), (1.1, 0, 5.02), (1.0, 0, 4.72)], .3, bark, n=6, up=(0, 1, 0), end=.1)
     for k in range(5):
         a = TAU * k / 5 + .3
-        M.beam([(-.1, 0, 1.7), (.34 * math.cos(a), .34 * math.sin(a), 1.32), (.66 * math.cos(a), .66 * math.sin(a), 1.12), (.95 * math.cos(a), .95 * math.sin(a), .86)], .13, bark, n=4, end=.045)
-    M.beam([(-.08, .03, 3.5), (-.5, .1, 3.86), (-.62, .12, 4.24)], .1, bark, n=4, end=.03)
-    M.beam([(-.5, .1, 3.86), (-.8, .02, 3.94)], .05, bark, n=3, end=.015)
-    # the lantern
+        M.beam([(-.1, 0, 1.75), (.4 * math.cos(a), .4 * math.sin(a), 1.3), (.9 * math.cos(a), .9 * math.sin(a), .92)], .17, bark, n=5, end=.07)
+    M.beam([(-.08, .03, 3.4), (-.55, .1, 3.8), (-.7, .12, 4.3)], .13, bark, n=5, end=.04)
     with M.at(1.0, 0, 0):
-        with M.at(0, 0, 4.5, rx=1.57): M.ring(.07, 0, .045, .05, 6, 'iron')
-        M.turned([(4.18, .07), (4.44, .05)], 5, 'iron')
-        M.turned([(3.72, .5), (3.76, .64), (3.84, .63), (4.0, .4), (4.12, .3), (4.24, .09)], 6, lambda i, j: 'iron' if j % 2 else '#4a4a5c')
-        M.turned([(2.62, .1), (2.68, .3), (2.76, .54), (2.86, .55), (2.88, .44)], 6, 'iron')
+        with M.at(0, 0, 4.62, rx=1.57): M.ring(.08, 0, .07, .08, 6, 'iron')
+        M.turned([(3.72, .56), (3.76, .74), (3.88, .73), (4.12, .4), (4.3, .3), (4.52, .1)], 6, 'iron')
+        M.turned([(2.56, .14), (2.64, .4), (2.72, .66), (2.86, .66), (2.9, .5)], 6, 'iron')
         for k in range(6):
-            with M.at(rz=TAU * k / 6): M.beam([(.48, 0, 2.84), (.58, 0, 3.3), (.5, 0, 3.76)], .045, 'iron', up=(0, 1, 0))
-        M.ring(.52, 3.3, .06, .05, 6, 'iron')
-        M.turned([(2.86, .1), (3.02, .09), (3.05, .02)], 6, 'cream', .9)   # what is left of a candle
-    # a bundle of herbs hung up to dry, and a ribbon for luck
-    cord(M, [(-.62, .12, 4.1), (-.63, .12, 3.8)], .02)
-    for k in range(5):
-        a = TAU * k / 5
-        M.beam([(-.63, .12, 3.84), (-.63 + .07 * math.cos(a), .12 + .07 * math.sin(a), 3.6), (-.63 + .17 * math.cos(a), .12 + .17 * math.sin(a), 3.28)], .035, ['#8a9a4c', '#6d7b3c', '#a08fc0'][k % 3], n=3, end=.06)
-    M.ring(.05, 3.76, .04, .06, 5, 'red')
-    pennant(M, .0, -.2, 2.55, .55, .2, '#b04a56'); M.turned([(2.46, .235), (2.62, .23)], 6, '#b04a56')
-    return M.finish('coldlantern', wet=(-.1, .28))
+            with M.at(rz=TAU * k / 6): M.beam([(.56, 0, 2.84), (.66, 0, 3.3), (.58, 0, 3.78)], .07, 'iron', up=(0, 1, 0))
+        M.turned([(2.86, .15), (3.12, .14), (3.16, .04)], 7, 'cream')
+    return M.finish('coldlantern', wet=(-.1, .24))
 
 
 def bellpiece():
-    """a piece of the great bell, stood on its lip between the stones of a drowned tower. (The game sinks it 0.6 to 1.5 m at low water)"""
+    """the great bell, cracked and tilted on what is left of her own tower, a piece out of the lip. (The game sinks it 0.6 to 1.5 m at low water)"""
     M = Model(17); M.M = Matrix.Translation((0, 0, 1.35))
-    pale, mid, deep = '#aaa28c', '#8d8674', '#5f5d50'
-    st = lambda f, i: 'wet' if f.calc_center_median().z < 1 else pale if f.normal.z > .6 else mid if f.normal.z > -.1 else deep
-    M.hull([(-2.6, -1.9, -3), (2.5, -2.1, -3), (2.7, 1.7, -3), (-2.3, 2.2, -3), (-2.1, -1.4, .9), (1.9, -1.7, .7), (2.1, 1.3, 1.1), (-1.7, 1.7, .8), (0, -1.9, .8)], st, plane=.1)
-    # cut blocks, still in their courses on one side
-    for x, y, z, sx, sy, sz, a in ((-1.1, .75, 1.25, 1.3, 1.0, .8, .06), (.35, 1.0, 1.35, 1.35, .9, .84, -.05), (-1.15, .8, 2.02, 1.0, .85, .74, .22), (1.5, .5, 1.1, .9, 1.0, .7, .5), (1.6, -1.2, .75, .8, .7, .6, 1.0)):
-        with M.at(x, y, z, rz=a, ry=.03): M.box(sx, sy, sz, lambda f, i: pale if f.normal.z > .5 else mid, plane=.07)
-    # half a pillar, fluted
-    with M.at(-1.5, -.7, .8, ry=-.14, rx=.05):
+    pale, mid = '#b3ab95', '#8f8876'
+    st = lambda f, i: 'wet' if f.calc_center_median().z < 1 else pale if f.normal.z > .6 else mid
+    M.hull([(-2.6, -1.9, -3), (2.5, -2.1, -3), (2.7, 1.9, -3), (-2.3, 2.2, -3), (-2.2, -1.5, .75), (2.0, -1.8, .6), (2.3, 1.5, .85), (-1.9, 1.8, .8), (0, -2.0, .65)], st, plane=.12)
+    # an arch of the tower: one post whole, one broken, the start of the curve
+    for x, h in ((-1.95, 3), (2.0, 1)):
+        for i in range(h):
+            with M.at(x + .04 * (-1) ** i, 1.0, 1.1 + .78 * i, rz=.05 * (-1) ** i): M.box(.95, .95, .74, pale if i % 2 else mid, plane=.09)
+    with M.at(-1.55, 1.0, 3.42, ry=.4): M.box(1.05, .92, .62, pale, plane=.09)
+    P = [(0, 1.5), (.14, 1.52), (.34, 1.34), (.8, 1.08), (1.5, .9), (2.0, .76), (2.25, .5)]
+    G = ['#e0b14a', '#e0b14a', '#5f8f7c', '#679a85', '#73a892', '#679a85']
+    with M.at(.15, -.45, .85, rx=.12, ry=.27, s=1.12):
+        n = 14; gap = {0: .5, 1: 1.0, 2: .45}      # how much of the lip is gone, side by side
         R = []
-        for z, r in ((-.2, .56), (.12, .5), (.2, .42), (1.0, .4), (1.7, .38)):
-            R.append([((r * (1 if j % 2 else .88)) * math.cos(TAU * j / 12), (r * (1 if j % 2 else .88)) * math.sin(TAU * j / 12), z + (.22 * math.cos(TAU * j / 12) + M.rnd.uniform(-.1, .1) if z > 1.5 else 0)) for j in range(12)])
-        M.loft(R, lambda i, j: pale if j % 2 else mid)
-    # the bronze
-    G = ['#5f8f7c', '#4f7c6e', '#74a38c']
-    P = [(0, 1.12, .1), (.16, 1.14, .13), (.34, 1.02, .1), (.8, .84, .08), (1.35, .74, .08), (1.8, .68, .07)]
-    with M.at(.3, -.15, .92, rx=-.2, ry=.16, rz=-.12, s=1.3):
-        n = 8; a0, a1 = -math.pi / 2 - 1.05, -math.pi / 2 + .95
-        top = [1.2, 1.62, 1.75, 1.45, 1.66, 1.35, .95, 1.1, .7]
-        R = []
-        for j in range(n + 1):
-            a = a0 + (a1 - a0) * j / n; h = top[j]
-            Q = [q for q in P if q[0] < h - .12]
-            r = Q[-1][1] - (h - Q[-1][0]) * .16
-            ring = [(q[1], q[0]) for q in Q] + [(r, h)] * (len(P) - len(Q)) + [(r - .08, h)] * (len(P) - len(Q)) + [(q[1] - q[2], q[0]) for q in Q[::-1]]
-            R.append([(u * math.cos(a), u * math.sin(a) + .45, v) for u, v in ring])
-        M.loft(R, lambda i, j: '#c79a45' if j in (0, 1) else G[(i + j) % 3] if j < 6 else '#3f6459')
-        # half a saint: a halo and a raised hand, in relief
-        with M.at(-.12, -.42, .92, rx=.14):
-            with M.at(0, -.02, .36, rx=1.57):
-                M.ring(.15, 0, .06, .06, 9, '#d0a552'); M.turned([(-.05, .1), (.06, .09)], 7, '#8fbba4')
-            M.hull([(-.2, .02, -.36), (.18, .02, -.36), (-.12, -.09, -.36), (.12, -.09, -.36), (-.1, -.06, .2), (.1, -.06, .2), (-.12, .02, .2), (.12, .02, .2)], '#8fbba4')
-            M.beam([(.1, -.05, .1), (.28, -.05, .16), (.3, -.05, .42)], .05, '#8fbba4', n=4)
-    for x, y, z in ((-1.9, -1.2, .8), (1.9, .9, 1.1), (.1, -1.75, .75), (-.4, 1.55, .95)):
-        for k in range(3):
-            p = Vector((x + .22 * k - .2, y, z)); o = Vector((x, y, 0)).normalized() * .3
-            M.beam([p - o * .5, p + o + Vector((0, 0, -.3)), p + o * 1.4 + Vector((0, 0, -1.0))], .11, 'moss', M.rnd.uniform(.75, 1.05), n=3, end=.02)
-    return M.finish('bellpiece', shade=.6, wet=(1.4, 2.3))
+        def at(j, h, r, out): a = TAU * j / n - math.pi / 2 - .1; return (out * r * math.cos(a), out * r * math.sin(a), h)
+        rad = lambda h: next(q[1] + (p[1] - q[1]) * (h - q[0]) / (p[0] - q[0]) for q, p in zip(P, P[1:]) if h <= p[0] + 1e-6)
+        for h, _ in P: R.append([at(j, max(h, gap.get(j, 0)), rad(max(h, gap.get(j, 0))), 1) for j in range(n)])
+        for h, _ in P[:-1][::-1]: R.append([at(j, max(h, gap.get(j, 0)) + .02, rad(max(h, gap.get(j, 0))), .88) for j in range(n)])
+        M.loft(R + [R[0]], lambda i, j: '#2f4f47' if i > 5 else ('#5f8f7c' if j in (0, 1, 2) else G[i]) if i < 2 else G[i], caps=False)
+        M.ring(.93, 1.36, .07, .12, n, '#4d7a69')
+        M.turned([(2.2, .52), (2.3, .3)], 8, '#679a85')
+        M.beam([(-.28, 0, 2.2), (-.3, 0, 2.62), (.3, 0, 2.62), (.28, 0, 2.2)], .12, '#4d7a69', n=5, up=(0, 1, 0))
+    M.chunk(-1.5, -1.3, .85, .55, .4, .18, 'moss', n=10); M.chunk(1.7, .1, .9, .4, .6, .16, 'moss', n=10)
+    return M.finish('bellpiece', shade=.6, wet=(1.4, 2.1))
 
 
 def beacon(ice):
-    """a cairn with a fire basket; the wood in it is dry, somebody still climbs up to see to that"""
+    """a cairn with a basket of dry wood on top, waiting for a fire"""
     def f():
         M = Model(18 + ice)
-        if ice: lo, mid, hi, wet, B = '#8fb6c8', '#b9d6e2', '#e6f1f4', '#6f9fb4', ['#8d9fae', '#a3b3bf', '#7c8e9e']
-        else: lo, mid, hi, wet, B = '#443c3c', '#5a4f4b', '#7a6c64', '#2e2828', ['stoneD', 'stone', '#7a7166']
+        if ice: lo, mid, hi, wet, B = '#8fb6c8', '#b9d6e2', '#e6f1f4', '#6f9fb4', ['#8d9fae', '#9dafbc']
+        else: lo, mid, hi, wet, B = '#443c3c', '#5a4f4b', '#7a6c64', '#2e2828', ['#847c70', '#938a7c']
         st = lambda f, i: wet if f.calc_center_median().z < .15 else hi if f.normal.z > .62 else mid if f.normal.z > .1 else lo
         r = M.rnd
         def lump(cx, cy, a, z0, z1, n, t):
             P = []
             for j in range(n):
-                q = TAU * j / n + r.uniform(-.2, .2)
-                k = r.uniform(.86, 1.1)
+                q = TAU * j / n + r.uniform(-.2, .2); k = r.uniform(.86, 1.1)
                 P += [(cx + a * 1.28 * k * math.cos(q), cy + a * 1.28 * k * math.sin(q), z0), (cx + a * k * math.cos(q), cy + a * k * math.sin(q), z0 + (z1 - z0) * .62), (cx + a * t * k * math.cos(q), cy + a * t * k * math.sin(q), z1 + r.uniform(-.1, .1))]
-            M.hull(P, st, plane=.12)
-        lump(0, 0, 2.7, -2.8, 1.15, 9, .72)
-        lump(2.1, 1.3, 1.25, -2.4, .85, 7, .6); lump(-2.0, -1.5, 1.15, -2.4, .55, 7, .6); lump(-1.4, 2.0, 1.0, -2.4, .7, 6, .5)
-        # the cairn: heavy at the foot, every course turned a little
-        for v, (z, R, n, w) in enumerate(((1.35, 1.32, 8, 1.06), (2.0, 1.12, 7, 1.04), (2.62, .95, 6, 1.02), (3.18, .82, 6, .9))):
+            M.hull(P, st, plane=.14)
+        lump(0, 0, 2.7, -2.8, 1.15, 9, .72); lump(2.1, 1.3, 1.25, -2.4, .9, 7, .6); lump(-2.0, -1.5, 1.15, -2.4, .55, 7, .6)
+        # three courses of big stones, each turned half a stone
+        for v, (z, R, h) in enumerate(((1.45, 1.36, .84), (2.24, 1.1, .8), (2.98, .9, .74))):
+            n = 6
             for q in range(n):
-                if v == 3 and q == 2: continue
-                with M.at(rz=TAU * q / n + v * .45):
-                    with M.at(R * .72, 0, z, ry=.1, rz=r.uniform(-.08, .08)): M.box(R * .7, w * r.uniform(.9, 1.02), .66 if v < 3 else .56, B[(q + v) % 3], plane=.075)
-        M.turned([(1.1, .55), (3.4, .5)], 6, B[0])
-        if ice:   # snow that stayed on the lee side
-            for x, y, z, q in ((.75, .7, 1.72, .5), (.2, 1.0, 2.36, .4), (1.9, 1.2, .95, .8)): M.chunk(x, y, z, q, q * .8, .16, '#f0f4f2', n=9)
-        # the basket
-        M.turned([(3.42, .4), (3.5, .62), (3.58, .6)], 8, 'iron')
+                with M.at(rz=TAU * (q + .5 * (v % 2)) / n):
+                    with M.at(R * .66, 0, z, ry=.08): M.box(R * .8, R * 1.08, h, B[(q + v) % 2], plane=.09)
+        M.turned([(1.1, .6), (3.3, .5)], 6, B[0])
+        # the basket: eight fat ribs, two hoops; three logs that stick out
+        M.turned([(3.32, .45), (3.42, .72), (3.54, .7)], 8, 'iron')
         for k in range(8):
-            with M.at(rz=TAU * k / 8): M.beam([(.56, 0, 3.5), (.96, 0, 3.86), (1.16, 0, 4.4), (1.3, 0, 4.52)], .06, 'iron', up=(0, 1, 0))
-        M.ring(.92, 3.9, .1, .1, 8, 'iron', turn=TAU / 16); M.ring(1.14, 4.34, .1, .12, 8, 'iron', turn=TAU / 16)
-        for k, (a, z, t) in enumerate(((.2, 3.78, .1), (1.3, 3.96, -.12), (2.4, 4.12, .16), (.75, 4.28, .2))):
+            with M.at(rz=TAU * k / 8): M.beam([(.62, 0, 3.46), (1.08, 0, 3.86), (1.32, 0, 4.5)], .085, 'iron', up=(0, 1, 0))
+        M.ring(1.02, 3.92, .12, .13, 8, 'iron', turn=TAU / 16); M.ring(1.22, 4.42, .13, .16, 8, 'iron', turn=TAU / 16)
+        for a, t, z, l in ((.3, .1, 3.86, .95), (2.4, -.1, 4.1, 1.0), (1.35, .5, 4.3, 1.05)):
             with M.at(0, 0, z, rz=a, ry=t):
-                M.beam([(-.92, 0, 0), (.95, .04, .03)], .15, 'wood' if k % 2 else 'dark', n=6)
-                with M.at(.96, .04, .03, ry=1.57): M.turned([(0, .11), (.02, .1)], 6, 'woodL')
-        # a ladder, tied on, and a rung that is new
-        with M.at(-.15, -1.15, 1.0, rx=-.12, ry=.06):
-            for s in (-1, 1): rod(M, (s * .3, -.4, -.8), (s * .24, .0, 2.5), .065, 'woodM', n=4)
-            for k in range(7):
-                z = -.5 + k * .44
-                rod(M, (-.36, -.37 + (z + .8) * .12, z), (.36, -.37 + (z + .8) * .12, z), .045, '#e0b47a' if k == 4 else 'dark', n=4)
-        return M.finish('beacon', shade=.6, wet=(-.1, .55))
+                M.beam([(-l, 0, 0), (l, 0, 0)], .21, 'woodM', n=7)
+                for s in (-1, 1): M.beam([(s * l * .98, 0, 0), (s * (l + .025), 0, 0)], .17, 'woodL', n=7)
+        return M.finish('beacon', shade=.6, wet=(-.1, .5))
     return f
 
 
 def vent(glow):
-    """hot rock that has crusted over; it cracks, and the cracks glow (the glow is a mesh of its own, that no night makes darker)"""
+    """hot rock that has crusted over; fire between the stones. (The fire is a mesh of its own, that no night makes darker)"""
     def f():
-        M = Model(19); r = M.rnd; N = 11
+        M = Model(19); r = M.rnd; N = 9
         if glow:
-            R = []
-            for z, q in ((.34, 3.75), (.4, 2.5), (.46, 1.2)): R.append([(q * r.uniform(.93, 1.07) * math.cos(TAU * j / 14), q * r.uniform(.93, 1.07) * math.sin(TAU * j / 14), z) for j in range(14)])
-            M.loft(R, lambda i, j: ['#e2521c', '#ff8a2e', '#ffb84a'][min(2, i + (j % 3 == 0))])
-            M.turned([(.44, 1.3), (.5, .6)], 9, '#ffd873')
-            for j in range(N):   # the cracks between the slabs
-                a = TAU * (j + .5) / N; w = .2 + .1 * (j % 3)
-                c, s = math.cos(a), math.sin(a)
-                p = lambda q, o, z: (q * c - o * s, q * s + o * c, z)
-                M.hull([p(3.2, -w, .25), p(3.2, w, .25), p(3.2, -w, .56), p(3.2, w, .56), p(4.35, -w * .7, .62), p(4.35, w * .7, .62), p(5.35, -.07, -.1), p(5.35, .07, -.1), p(4.6, -w * .7, .1), p(4.6, w * .7, .1)], '#ff7422' if j % 2 else '#f05a1c')
+            ring = lambda q, z, n=18: [(q * math.cos(TAU * j / n), q * math.sin(TAU * j / n), z) for j in range(n)]
+            M.loft([ring(5.15, -.25), ring(4.3, .3), ring(3.5, .42)], lambda i, j: ['#d8481a', '#f0651f'][i], caps=False)
+            M.loft([ring(3.5, .42), ring(2.3, .5)], '#ff8a2e', caps=False); M.loft([ring(2.3, .5), ring(1.1, .56)], '#ffb040', caps=False)
+            M.turned([(.5, 1.12), (.6, .9)], 12, '#ffd873')
             return M.finish('ventglow', shade=0, wet=None, rise=(1, 1))
-        D = ['#3a3031', '#4a3d3b', '#2f2729', '#54443f']
         for j in range(N):
-            a0, a1 = TAU * j / N + .045, TAU * (j + 1) / N - .045
-            h = .82 + r.uniform(-.2, .42); q = r.uniform(.92, 1.08); inn = r.uniform(2.9, 3.6)
+            w = .1; a0, a1 = TAU * j / N + w, TAU * (j + 1) / N - w
+            h = [1.25, .85, 1.1, .8, 1.3, .95, .8, 1.2, .9][j]; inn = 3.3 + .25 * (j % 2)
             p = lambda a, R, z: (R * math.cos(a), R * math.sin(a), z)
-            M.hull([p(a0, inn, .2), p(a1, inn, .2), p(a0 + .06, inn + .16, h), p(a1 - .06, inn + .16, h * .92), p(a0, 4.25 * q, h * 1.12), p(a1, 4.25 * q, h), p(a0, 5.0 * q, .3), p(a1, 5.0 * q, .3), p(a0 + .02, 6.1, -1.9), p(a1 - .02, 6.1, -1.9), p(a0, inn, -1)],
-                   lambda f, i, j=j: '#7a2f1c' if f.normal.z < .3 and f.calc_center_median().xy.length < inn + .35 else D[(j + i) % 4] if f.normal.z > .2 else '#2a2224', plane=.1)
-        for k in range(6):   # crust that floats
-            a, q = TAU * k / 6 + .4, r.uniform(1.0, 2.6)
-            M.chunk(q * math.cos(a), q * math.sin(a), .46, r.uniform(.35, .75), r.uniform(.3, .6), .11, '#3a2c2a', n=8, sq=.8)
-        for a, z in ((.6, .9), (2.9, 1.0), (4.6, .85)):   # yellow where the smoke came out
-            M.chunk(4.1 * math.cos(a), 4.1 * math.sin(a), z, .42, .36, .12, '#c9a548', n=8)
+            M.hull([p(a0, inn, -.2), p(a1, inn, -.2), p(a0 + .05, inn + .3, h), p(a1 - .05, inn + .3, h * .94), p(a0 + .02, 4.3, h * 1.08), p(a1 - .02, 4.3, h), p(a0, 5.1, .1), p(a1, 5.1, .1), p(a0, 6.1, -1.9), p(a1, 6.1, -1.9), p(a0, inn, -1), p(a1, inn, -1)],
+                   lambda f, i: '#5a2c22' if f.normal.z < .4 and f.calc_center_median().xy.length < inn + .4 else '#54443f' if f.normal.z > .6 else '#3b3032', plane=.13)
+        for a, q, s in ((.5, 1.9, .8), (2.7, 2.1, .95), (4.6, 1.7, .7)):   # rafts of crust
+            M.chunk(q * math.cos(a), q * math.sin(a), .52, s, s * .7, .14, '#40302e', n=11, sq=.8, plane=.04)
         return M.finish('vent', shade=.5, wet=(-.1, .3))
     return f
 
@@ -370,71 +305,54 @@ WD = ['#c99a5e', '#b98650', '#d4a56a']
 
 
 def flagstick(M, x, y, z0, col):
-    M.beam([(x, y, z0), (x + .05, y, 1.5), (x, y, 2.42)], .05, 'dark', n=3)
-    pennant(M, x, y - .03, 2.16, .8, .46, col)
+    M.beam([(x, y, z0), (x + .04, y, 1.5), (x, y, 2.5)], .065, 'dark', n=4)
+    pennant(M, x, y - .04, 2.16, 1.0, .62, col)
 
 
 def crate(kind, flag=True):
-    """a crowd piece, so few facets: boards on a dark inside, a broken corner, a rope, a stamp"""
+    """light boards in a dark frame, so you see a crate and not a block; a: one board gone; b: long, with the castle's stamp; strong: gold bands and a lock"""
     def f():
-        M = Model({'a': 21, 'b': 22, 'strong': 23}[kind]); r = M.rnd
-        w, d, h = {'a': (1.08, 1.08, 1.04), 'b': (1.4, .9, .84), 'strong': (1.2, .94, .9)}[kind]
-        z0 = .26 - h / 2
-        with M.at(0, 0, 0, ry=.03):
-            with M.at(0, 0, .26): M.box(w - .16, d - .16, h - .14, '#4a3322', plane=0)
-            n = 3
-            for s in (-1, 1):
-                for i in range(n):
-                    z = z0 + h * (i + .5) / n; t = h / n - .035
-                    if kind == 'a' and i == 2 and s < 0:    # the corner that got it
-                        with M.at(-.18, s * d / 2, z, ry=.0): M.box(w - .44, .08, t, WD[1], plane=0)
-                        with M.at(.42, s * d / 2 - .1, z - .02, rz=-.55, ry=.2): M.box(.4, .07, t * .8, WD[2], plane=0)
-                    else:
-                        with M.at(0, s * d / 2, z): M.box(w - .06, .08, t, WD[(i + s) % 3], plane=0)
-                    with M.at(s * w / 2, 0, z): M.box(.08, d - .06, t, WD[(i + s + 1) % 3], .94, plane=0)
+        M = Model({'a': 21, 'b': 22, 'strong': 23}[kind])
+        w, d, h = {'a': (1.15, 1.15, 1.1), 'b': (1.5, 1.0, .9), 'strong': (1.4, 1.0, .9)}[kind]
+        z0 = .44 - h / 2; frame = '#7a5230'; bd = ['#d09c61', '#c69057']
+        with M.at(0, 0, .44): M.box(w - .14, d - .14, h - .12, '#3d2a1e', plane=0)
+        for s in (-1, 1):
             for i in range(3):
-                with M.at(0, d * (i - 1) / 3, z0 + h, rz=.03 * (i - 1)): M.box(w - .02, d / 3 - .03, .08, WD[i], 1.06, plane=0)
-            post = 'gold' if kind == 'strong' else '#8a6238'
-            for sx in (-1, 1):
-                for sy in (-1, 1):
-                    if kind == 'a' and sx > 0 and sy < 0: hh, zz = h * .62, z0 + h * .3
-                    else: hh, zz = h + .1, .26
-                    with M.at(sx * w / 2, sy * d / 2, zz): M.box(.16, .16, hh, post, plane=0)
-            if kind == 'a':       # rope round it, with a tail
-                for z in (.3,): M.loft([[(sx * (w / 2 + q), sy * (d / 2 + q), z + e) for q, e in ((.05, -.045), (.1, 0), (.05, .045))] for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))], '#cdb27c', caps=False)
-                cord(M, [(-.2, -d / 2 - .08, .3), (-.27, -d / 2 - .07, .08), (-.22, -d / 2 - .07, -.12)], .045, '#cdb27c')
-            elif kind == 'b':     # slats and a stamp: the castle of Zoutmond
-                for x in (-.42, .42):
-                    with M.at(x, 0, .26): M.box(.14, d + .14, h + .12, '#8a6238', plane=0)
-                for x, z, sx, sz in ((0, .22, .36, .22), (-.14, .4, .09, .16), (0, .38, .09, .12), (.14, .4, .09, .16)):
-                    with M.at(x, -d / 2 - .05, z): M.box(sx, .03, sz, '#7d2f22', plane=0)
-            else:
-                for x in (-.3, .3):
-                    with M.at(x, 0, .26): M.box(.15, d + .16, h + .14, 'gold', plane=0)
-                with M.at(0, -d / 2 - .07, .4): M.box(.26, .1, .28, 'iron', plane=.02)
-                with M.at(0, -d / 2 - .13, .38): M.box(.07, .03, .12, 'gold', plane=0)
-        if flag: flagstick(M, .2, -.2, .6, 'gold' if kind == 'strong' else FLAG)
-        return M.finish('crate', shade=.6, reach=.5, rays=64, wet=(-.12, .2))
+                z = z0 + h * (i + .5) / 3 + (.06 if i == 0 else 0); t = h / 3 - (.15 if i == 0 else .03)
+                if not (kind == 'a' and i == 2 and s < 0):
+                    with M.at(0, s * d / 2, z): M.box(w - .1, .07, t, bd[i % 2], plane=0)
+                with M.at(s * w / 2, 0, z): M.box(.07, d - .1, t, bd[i % 2], plane=0)
+        for i in range(3):
+            with M.at(0, d * (i - 1) / 3, z0 + h): M.box(w - .06, d / 3 - .03, .08, bd[i % 2], plane=0)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                with M.at(sx * w / 2, sy * d / 2, .44): M.box(.2, .2, h + .12, frame, plane=0)
+            for z in (z0 + .06, z0 + h):
+                with M.at(0, sx * (d / 2 + .02), z): M.box(w - .2, .12, .16, frame, plane=0)
+                with M.at(sx * (w / 2 + .02), 0, z): M.box(.12, d - .2, .16, frame, plane=0)
+        if kind == 'b':
+            for x, z, sx, sz in ((0, .4, .5, .28), (-.19, .63, .12, .2), (0, .63, .12, .2), (.19, .63, .12, .2)):
+                with M.at(x, -d / 2 - .05, z): M.box(sx, .03, sz, 'redD', plane=0)
+        if kind == 'strong':
+            for x in (-.38, .38):
+                with M.at(x, 0, .44): M.box(.2, d + .22, h + .2, 'gold', plane=0)
+            with M.at(0, -d / 2 - .1, .54): M.box(.36, .12, .38, 'gold', plane=.03)
+            with M.at(0, -d / 2 - .17, .52): M.box(.1, .03, .18, 'ink', plane=0)
+        if flag: flagstick(M, .2, -.1, .6, 'gold' if kind == 'strong' else FLAG)
+        return M.finish('crate', shade=.6, reach=.5, rays=64, wet=(-.15, .12))
     return f
 
 
 def barrel(lie):
-    """upright with a flag, or on its side: the bung out, a hoop that has slipped"""
+    """fat in the middle, two broad hoops; upright with a flag, or on its side"""
     def f():
-        M = Model(24); N = 8
-        with M.at(0, 0, 0 if lie else .3, rx=math.pi / 2 if lie else 0, s=1 if lie else 1.05):
-            M.turned([(-.6, .41), (-.25, .55), (.25, .55), (.6, .41)], N, lambda i, j: '#e0b47a' if j == 2 and i == 1 else ['#b27a45', '#9c6a3c'][j % 2])
-            for z, r, t in ((-.4, .5, 0), (.12, .56, .07), (.43, .485, 0)):
-                with M.at(0, 0, z, rx=t): M.ring(r - .02, 0, .055, .1, N, 'iron')
-            for s in (-1, 1):
-                with M.at(0, 0, s * .555):
-                    M.turned([(-.02, .4), (.02, .4)], N, 'woodM')
-                    for x in (-.13, .13):
-                        with M.at(x, 0, 0): M.box(.23, .62, .07, 'woodL' if x > 0 else 'wood', plane=0)
-            with M.at(rz=-math.pi / 2 if lie else 0): M.beam([(.54, 0, 0), (.66, 0, 0)], .07, 'dark', n=5)
-        if not lie: flagstick(M, .16, -.16, .8, FLAG)
-        else: weed(M, .5, .05, 3, (.2, .3), .05)
-        return M.finish('barrel', shade=.55, reach=.4, rays=64, wet=(-.12, .2))
+        M = Model(24); N = 10
+        with M.at(0, 0, .12 if lie else .42, rx=math.pi / 2 if lie else 0, s=1.05):
+            M.turned([(-.66, .42), (-.3, .56), (.3, .56), (.66, .42)], N, lambda i, j: '#b98048' if j % 2 else '#ab7440')
+            for z, r in ((-.42, .52), (.42, .52)): M.turned([(z - .09, r + (.03 if z > 0 else -.01)), (z + .09, r - (.01 if z > 0 else -.03))], N, 'iron')
+            for s in (-1, 1): M.turned(sorted([(s * .6, .34), (s * .665, .35)]), N, 'woodL')
+        if not lie: flagstick(M, .12, -.12, .85, FLAG)
+        return M.finish('barrel', shade=.5, reach=.4, rays=64, wet=(-.15, .12))
     return f
 
 
@@ -455,78 +373,50 @@ def plank(kind):
 
 
 def bottle():
-    """Pip's: thick green glass with a neck that came out bent; the letter shows through it, and its red ribbon"""
-    M = Model(27); N = 10
-    with M.at(0, 0, .17, ry=.16, s=.66):
-        Z = [(-.62, .2, 0), (-.57, .34, 0), (-.46, .38, 0), (-.3, .37, 0), (-.02, .37, 0), (.09, .37, 0), (.3, .36, 0), (.46, .28, .01), (.6, .165, .03), (.8, .13, .07), (.96, .12, .12)]
-        G, light, paper, rib = ['#3f7a55', '#478a60', '#3a6f50'], '#8fcf9f', '#cfd49a', '#a8573c'
+    """Pip's: green glass, a neck that came out a little bent, and one thing inside: a rolled letter with a red ribbon"""
+    M = Model(27); N = 12
+    with M.at(0, 0, .3, ry=.2, s=.82):
+        Z = [(-.62, .24, 0), (-.56, .36, 0), (-.4, .39, 0), (-.28, .39, 0), (-.04, .39, 0), (.1, .39, 0), (.32, .38, 0), (.5, .28, 0), (.64, .16, .01), (.86, .135, .04), (1.0, .13, .07)]
         def c(i, j):
-            front = j in (6, 7, 8)           # (to -y, and round to the sides)
-            if i in (3, 5) and front: return paper
-            if i == 4 and front: return rib
-            if i == 1 or i == 9: return light
-            if j in (4, 9) and 2 <= i <= 6: return light if j == 9 else '#66a878'
-            if j in (1, 2) and i in (3, 4, 5): return '#a9bd86' if i != 4 else '#7d6440'
-            return G[(i * 2 + j) % 3]
+            front = j in (7, 8, 9)
+            if front and i in (3, 5): return '#efe0b0'
+            if front and i == 4: return 'red'
+            if j == 6 and 1 <= i <= 7: return '#a5dcb0'          # one long highlight
+            return ['#2f6a48', '#357350', '#3a7b56', '#3a7b56', '#3a7b56', '#3a7b56', '#408560', '#478f69', '#478f69', '#4f9a72'][i]
         M.loft([[(x + r * math.cos(TAU * j / N), r * math.sin(TAU * j / N), z) for j in range(N)] for z, r, x in Z], c)
-        with M.at(.125, 0, 0, ry=.12):
-            M.turned([(.9, .14), (.94, .2), (1.02, .2), (1.05, .13)], 8, light)
-            M.turned([(1.03, .1), (1.14, .13), (1.22, .11)], 7, 'woodL')
-            M.turned([(1.0, .15), (1.09, .14)], 8, '#b03a2c')
-            with M.at(.12, -.06, .97): M.beam([(0, 0, .02), (.03, -.02, -.12), (.02, -.02, -.24)], .045, '#b03a2c', n=4, end=.02)   # wax that ran
-        coil(M, .19, .6, .035, 'rope', turns=2.2, n=12, drop=.09)
-        cord(M, [(.1, -.17, .62), (.16, -.3, .45), (.12, -.36, .28)], .025)
-        with M.at(.12, -.385, .16, rx=.12, ry=.2): M.box(.17, .03, .22, 'cream', plane=.012)
-    return M.finish('bottle', shade=.35, reach=.3, wet=None, rise=(.82, 1.2))
+        with M.at(.075, 0, 0, ry=.06):
+            M.turned([(.94, .16), (.98, .215), (1.08, .215), (1.12, .15)], 10, '#8fcf9f')
+            M.turned([(1.1, .115), (1.3, .15), (1.34, .13)], 8, 'woodL')
+    return M.finish('bottle', shade=.3, reach=.3, wet=None, rise=(.86, 1.15))
 
 
 def jug():
-    """treasure: brown stoneware, a chip out of the lip, a blue gull somebody brushed on"""
+    """treasure: brown stoneware below, cream above, a round ear and a red seal"""
     M = Model(28); N = 12
-    with M.at(ry=.16, s=1.12):
-        M.turned([(-.52, .3), (-.5, .4), (-.44, .43), (-.2, .5), (.02, .52), (.2, .47)], N, lambda i, j: ['#74482a', '#8a5630', '#96603a'][(i + j) % 3] if i else '#5c3a24')
-        M.turned([(.2, .475), (.28, .43), (.42, .31), (.52, .18), (.66, .145)], N, lambda i, j: ['#dcc498', '#e6d2aa', '#d3b988'][(i + j) % 3])
-        R = []
-        for z, r in ((.63, .15), (.67, .215), (.75, .215), (.78, .14)):
-            R.append([(r * (.72 if j in (8, 9) and z > .66 else 1) * math.cos(TAU * j / N), r * (.72 if j in (8, 9) and z > .66 else 1) * math.sin(TAU * j / N), z - (.045 if j in (8, 9) and z > .7 else 0)) for j in range(N)])
-        M.loft(R, lambda i, j: '#b06a48' if j in (7, 8, 9) and i else '#c9ab78')
-        M.turned([(.74, .125), (.86, .14), (.93, .07)], 7, 'red')
-        for a in (-1.9, -.4, 1.4): M.beam([(.13 * math.cos(a), .13 * math.sin(a), .8), (.225 * math.cos(a), .225 * math.sin(a), .73), (.2 * math.cos(a), .2 * math.sin(a), .58)], .04, 'red', n=4, end=.02)
-        coil(M, .175, .585, .035, 'rope', turns=1.3, n=9)
-        M.beam([(.14, .02, .6), (.38, .02, .66), (.54, .02, .5), (.5, .02, .3), (.38, .02, .24)], .075, '#c9ab78', n=5, up=(0, 1, 0))
-        # the gull: two strokes of blue on the shoulder
-        for s in (-1, 1): M.beam([(-.02 , -.4, .37), (s * .11 - .02, -.41, .43), (s * .22 - .02, -.42, .32)], .028, '#3b5d8c', n=3, end=.012)
-        for z in (.05, .11): M.ring(.497 - (z - .05) * .3, z, .015, .03, N, '#3b2a20')
-    return M.finish('jug', shade=.4, reach=.4, wet=(-.45, -.1), rise=(.85, 1.14))
+    with M.at(0, 0, .16, ry=.16, s=1.2):
+        M.turned([(-.52, .32), (-.46, .44), (-.2, .53), (.06, .54), (.2, .49)], N, lambda i, j: ['#7a4c2c', '#845232', '#8f5b38', '#8f5b38'][i])
+        M.turned([(.18, .5), (.3, .43), (.46, .27), (.56, .17), (.72, .15)], N, '#e2cda2')
+        M.ring(.485, .16, .04, .07, N, '#33507a')
+        M.turned([(.68, .16), (.72, .23), (.82, .23), (.85, .15)], 10, '#cdb07c')
+        M.turned([(.82, .15), (.96, .17), (1.03, .08)], 8, 'red')
+        M.beam([(.14, 0, .66), (.42, 0, .74), (.64, 0, .56), (.62, 0, .32), (.42, 0, .22)], .1, '#cdb07c', n=6, up=(0, 1, 0))
+    return M.finish('jug', shade=.4, reach=.4, wet=(-.4, 0), rise=(.88, 1.12))
 
 
 def driftwood():
-    """a whole young tree: the plate of its roots still on, the other end torn off. Lies along y"""
-    M = Model(29); r = M.rnd
-    c = ['#8f7a62', '#7a6550', '#a08a70']
-    R = []
-    P = [(-2.9, .02, .0, .27), (-2.0, .1, .06, .31), (-.8, -.08, .1, .35), (.5, .06, .06, .39), (1.5, 0, .04, .45), (2.1, 0, .02, .62), (2.32, 0, 0, .7)]
-    for y, x, z, q in P: R.append([(x + q * r.uniform(.92, 1.06) * math.cos(TAU * j / 9), y, z + q * .92 * r.uniform(.92, 1.06) * math.sin(TAU * j / 9)) for j in range(9)])
-    M.loft(R, lambda i, j: '#b9a68a' if (i + 2 * j) % 7 == 0 else c[(i + j) % 3])
-    for k in range(7):   # splinters
-        a = TAU * k / 7
-        p = Vector((.02 + .16 * math.cos(a), -2.84, .16 * math.sin(a)))
-        M.beam([p, p + Vector((.02 * math.cos(a), -r.uniform(.25, .7), .05 * math.sin(a)))], .11, '#c9a878', n=3, end=.012)
-    for k in range(9):   # roots
-        a = TAU * k / 9 + r.uniform(-.2, .2); l = r.uniform(.6, 1.05) * (1.1 if math.sin(a) > 0 else .8)
-        u, v = math.cos(a), math.sin(a)
-        M.beam([(.35 * u, 2.1, .35 * v), (.75 * u, 2.42, .7 * v), ((.75 + l * .6) * u + .1 * v, 2.5 + r.uniform(-.1, .25), (.7 + l * .5) * v), ((.8 + l) * u, 2.75 + r.uniform(-.3, .5), (.75 + l * .85) * v)], .17, c[k % 3], n=4, end=.025)
-    M.chunk(0, 2.36, 0, .62, .22, .58, '#5c4a3a', n=12)
-    M.beam([(.1, .6, .3), (.5, .9, .85), (.62, 1.3, 1.3)], .13, c[0], n=5, end=.04); M.beam([(.5, .9, .85), (.9, .8, 1.05)], .06, c[2], n=3, end=.015)
-    M.beam([(-.1, -1.0, .15), (-.6, -1.35, .4), (-.95, -1.4, .42)], .11, c[1], n=4, end=.05)
-    # a rope somebody tied her up with once; moss, shells
-    for q in range(2):
-        with M.at(.0, -.35 - .09 * q, .08, rx=math.pi / 2): coil(M, .4, 0, .045, 'rope', n=9)
-    cord(M, [(.3, -.4, .32), (.62, -.55, .18), (.8, -.9, .05), (.75, -1.3, .02)], .04)
-    M.chunk(-.05, 1.0, .42, .3, .5, .09, 'moss', n=9); M.chunk(.1, -1.7, .36, .2, .34, .07, 'moss', n=8)
-    for k in range(5):
-        with M.at(-.36 + .02 * k, .1 + .17 * k, .1 + .04 * (k % 2), ry=-1.4): M.turned([(0, .07), (.07, .03)], 5, 'bone')
-    return M.finish('driftwood', shade=.5, reach=.6, wet=(-.1, .22))
+    """a bleached trunk: a plate of thick roots at one end, one bare branch. Lies along y"""
+    M = Model(29); r = M.rnd; M.M = Matrix.Translation((0, 0, .14))
+    side = ['#a4907a', '#94806b']
+    P = [(-2.9, .05, .0, .26), (-1.6, .08, .05, .34), (.2, -.03, .06, .42), (1.5, 0, .05, .54), (2.2, 0, .04, .8)]
+    M.loft([[(x + q * math.cos(TAU * j / 8), y, z + q * .95 * math.sin(TAU * j / 8)) for j in range(8)] for y, x, z, q in P], lambda i, j: side[j % 2])
+    M.beam([(.05, -2.88, 0), (.05, -2.93, 0)], .23, '#d8bf98', n=8)
+    for k, l in enumerate((1.0, .8, 1.15, .9, 1.1, .75, .9)):
+        a = TAU * k / 7 + .35; u, v = math.cos(a), math.sin(a)
+        M.beam([(.4 * u, 2.0, .4 * v), (.8 * u, 2.4, .78 * v), ((.8 + l * .5) * u, 2.55, (.78 + l * .5) * v), ((.85 + l) * u, 2.95, (.82 + l * .9) * v)], .24, side[k % 2], n=5, end=.06)
+    M.chunk(0, 2.36, 0, .72, .26, .7, '#6b5847', n=12)
+    M.beam([(0, -.5, .25), (.35, -.75, .95), (.3, -1.1, 1.5)], .17, side[0], n=5, end=.05); M.beam([(.34, -.72, .9), (.85, -.6, 1.25)], .1, side[1], n=4, end=.03)
+    M.chunk(-.05, .85, .5, .34, .62, .12, 'moss', n=10)
+    return M.finish('driftwood', shade=.5, reach=.6, wet=(-.05, .3))
 
 
 def strap(M, P, w, c0, c1, seg):
@@ -543,27 +433,20 @@ def strap(M, P, w, c0, c1, seg):
 
 
 def kelp():
-    """torn loose: straps that all trail the same way, with their bladders in pairs"""
+    """torn loose: six broad straps that trail side by side, each with a row of round bladders"""
     M = Model(30); r = M.rnd
-    # (no middle they all come from: that reads as a palm leaf. A drift of them, combed by the same current)
-    for k in range(10):
-        x0 = (k - 4.5) * .27 + r.uniform(-.12, .12); y0 = 2.4 + r.uniform(-1.5, .7); l = r.uniform(3.0, 4.9)
-        P = []
-        for i in range(8):
-            y = y0 - l * i / 7
-            P.append((x0 * (1 - .3 * i / 7) + .5 * math.sin(y * 1.05 + .6) + .1 * math.sin(i * 1.9 + k), y, .06 + .035 * (k % 3)))
-        strap(M, P, r.uniform(.13, .2), ['#4f5a22', '#5f6a2a', '#6d6f2a'][k % 3], '#98923c', '#7f8536')
-        for i in (1, 3, 5)[k % 2:]:
-            x, y, z = P[i]
-            with M.at(x + .15 * (-1) ** (i // 2), y + .06, z + .07): M.chunk(0, 0, 0, .1, .13, .09, '#b3a048', n=6, sq=1)
-    # something came along for the ride: a small red crab
-    with M.at(.2, .3, .24, rz=.5, s=1.3):
-        M.chunk(0, 0, 0, .17, .13, .08, 'red', n=9, sq=.8)
-        for s in (-1, 1):
-            M.beam([(s * .12, -.06, 0), (s * .26, -.16, .02), (s * .2, -.27, .05)], .04, 'red', n=3, end=.06)
-            for q in (-.02, .06): M.beam([(s * .12, q, .02), (s * .26, q + .03, .05), (s * .32, q + .05, -.05)], .022, 'redD', n=3, end=.012)
-            with M.at(s * .05, -.1, .1): M.box(.03, .03, .07, 'ink', plane=0)
-    return M.finish('kelp', shade=.4, reach=.35, wet=None, rise=(.85, 1.15))
+    for k, (o, l) in enumerate(((-.9, 3.2), (.4, 5.4), (-.5, 4.6), (.9, 5.8), (-1.3, 4.2), (.1, 3.6))):
+        x0 = (k - 2.5) * .42; y0 = 2.4 + o
+        P = [(x0 * (1 + .1 * math.sin(i)) + .55 * math.sin((y0 - l * i / 8) * 1.0 + .5), y0 - l * i / 8, .1 + .02 * (k % 2)) for i in range(9)]
+        R = []
+        for i, p in enumerate(P):
+            t = i / 8; p = Vector(p); d = (Vector(P[min(i + 1, 8)]) - Vector(P[max(i - 1, 0)])).normalized(); s = Vector((d.y, -d.x, 0)).normalized()
+            q = .22 * math.sin(math.pi * (.12 + .82 * t)) ** .6
+            R.append([p - s * q, p + Vector((0, 0, .07)), p + s * q])
+        M.loft(R, lambda i, j, k=k: ['#4a5524', '#525e27', '#5b682a', '#64712c', '#6e7a2f', '#7b8433', '#8b9039', '#9c9b42'][i])
+        for i in (2, 4, 6):
+            M.chunk(P[i][0] + .1 * (-1) ** (i // 2), P[i][1], .19, .1, .15, .09, '#a3a046', n=9, sq=1)
+    return M.finish('kelp', shade=.35, reach=.35, wet=None, rise=(.9, 1.12))
 
 
 def kelpblade():
@@ -581,30 +464,24 @@ def kelpblade():
 
 
 def glassfloat():
-    """blown glass in a knotted net. The glass is dyed in the game, a colour for every sea"""
-    M = Model(32); q = .6
-    Z = [-1, -.8, -.38, .1, .52, .84, 1]
+    """blown glass in a net of thick rope. The glass is dyed in the game, a colour for every sea"""
+    M = Model(32); q = .62; C0 = .12
     M.dye = 1
-    ring = lambda u, n=10: [(q * math.sqrt(max(.004, 1 - u * u)) * math.cos(TAU * j / n), q * math.sqrt(max(.004, 1 - u * u)) * math.sin(TAU * j / n), .1 + q * u) for j in range(n)]
-    M.loft([ring(u) for u in Z], lambda i, j: '#ffffff' if (i, j) in ((4, 6), (4, 7), (3, 6)) else '#8f8f8f' if i < 2 else ['#adadad', '#a0a0a0', '#b9b9b9'][(i + j) % 3])
-    M.chunk(-.3, -.44, .3, .09, .07, .1, '#ffffff', n=8, sq=1); M.chunk(.16, -.56, -.04, .05, .04, .05, '#ececec', n=7, sq=1)   # bubbles
+    Z = [-1, -.78, -.3, .22, .62, .88, 1]
+    ring = lambda u, n=12: [(q * math.sqrt(max(.004, 1 - u * u)) * math.cos(TAU * j / n), q * math.sqrt(max(.004, 1 - u * u)) * math.sin(TAU * j / n), C0 + q * u) for j in range(n)]
+    M.loft([ring(u) for u in Z], lambda i, j: '#ffffff' if i == 3 and j == 7 else ['#8c8c8c', '#969696', '#a2a2a2', '#aeaeae', '#bababa', '#c4c4c4'][i])
     M.dye = 0
-    on = lambda u, a, k=1.045: Vector((k * q * math.sqrt(max(0, 1 - u * u)) * math.cos(a), k * q * math.sqrt(max(0, 1 - u * u)) * math.sin(a), .1 + k * q * u))
-    B, n = [-.62, .04, .72], 6
-    c = ['#c9ab74', '#b8965c']
-    for b in range(2):
+    on = lambda u, a, k=1.05: Vector((k * q * math.sqrt(max(0, 1 - u * u)) * math.cos(a), k * q * math.sqrt(max(0, 1 - u * u)) * math.sin(a), C0 + k * q * u))
+    c, n = '#cfae76', 6
+    for b, (u0, u1) in enumerate(((-.7, .08), (.08, .74))):
         for j in range(n):
-            a = TAU * (j + .5 * (b % 2)) / n
-            for s in (-.5, .5):
-                p0, p1 = on(B[b], a), on(B[b + 1], a + s * TAU / n)
-                M.beam([p0, on((B[b] + B[b + 1]) / 2, a + s * .5 * TAU / n, 1.06), p1], .024, c[(j + b) % 2], n=3)
-            p = on(B[b], a, 1.06)
-            with M.at(*p, rz=a): M.box(.075, .08, .085, 'rope', plane=0)
-    for b, w in ((0, .03), (2, .04)):
-        u = B[b]; R = q * math.sqrt(1 - u * u) * 1.06
-        with M.at(0, 0, .1 + q * u * 1.05): coil(M, R, 0, w, 'rope', n=9)
-    M.beam([on(.72, 0), (.1, 0, .82), (-.06, 0, .92), (-.12, .05, .82), on(.72, 2.6)], .035, 'rope', n=3)
-    return M.finish('glassfloat', shade=.35, reach=.3, wet=None, rise=(.8, 1.15))
+            a = TAU * (j + .5 * b) / n
+            for s in (-.5, .5): M.beam([on(u0, a), on((u0 + u1) / 2, a + s * .5 * TAU / n, 1.07), on(u1, a + s * TAU / n)], .042, c, n=4)
+        for j in range(n):
+            with M.at(*on(u1, TAU * (j + .5 * (1 - b)) / n, 1.05), rz=TAU * (j + .5 * (1 - b)) / n): M.chunk(0, 0, 0, .07, .08, .08, '#e0c592', n=8, sq=.8)
+    with M.at(0, 0, C0 + q * .74 * 1.05): coil(M, q * math.sqrt(1 - .74 ** 2) * 1.07, 0, .06, '#e0c592', n=10, k=5)
+    M.chunk(0, 0, C0 + q * 1.04, .12, .12, .12, '#e0c592', n=10, sq=1)
+    return M.finish('glassfloat', shade=.35, reach=.3, wet=None, rise=(.84, 1.12))
 
 
 def bag():
@@ -629,22 +506,18 @@ def bag():
 
 
 def lanternframe():
-    """a paper house on a raft: ribs that bow out, an eave that turns up. (The paper: 'lantern paper', lit from inside)"""
+    """a paper house on a raft: four bowed posts, an eave that turns up. (The paper: 'lantern paper', lit from inside)"""
     M = Model(34)
-    for i in range(4):
-        with M.at(0, -.33 + i * .22, .02, rz=.02 * (i % 2)): M.box(.96 - .05 * (i % 2), .2, .1, ['wood', 'woodM', 'woodL', 'wood'][i], plane=0)
-    for y in (-.2, .2):
-        with M.at(0, y, -.05): M.box(.9, .1, .07, 'dark', plane=0)
+    for i in range(3):
+        with M.at(0, -.32 + i * .32, .0): M.box(1.02, .3, .15, ['wood', 'woodL', 'wood'][i], plane=0)
     for k in range(4):
-        with M.at(rz=TAU * k / 4 + TAU / 8): M.beam([(.33, 0, .06), (.42, 0, .3), (.33, 0, .56)], .032, 'dark', up=(0, 1, 0))
-    for z, r in ((.3, .425),): M.loft([[(r * q[0] / .7071 * .7071 * s, r * q[1] * s, z + e) for s, e in ((1, -.014), (1.05, 0), (1, .014))] for q in ((.7, .7), (-.7, .7), (-.7, -.7), (.7, -.7), (.7, .7))], 'dark', caps=False)
+        with M.at(rz=TAU * k / 4 + TAU / 8): M.beam([(.36, 0, .06), (.46, 0, .32), (.36, 0, .6)], .05, 'dark', up=(0, 1, 0))
     R = []
-    for z, c, m, up in ((.54, .5, .4, .1), (.58, .52, .42, .12), (.7, .27, .25, .02), (.86, .11, .1, 0), (.9, .04, .04, 0)):
+    for z, c, m, up in ((.56, .54, .42, .12), (.62, .57, .44, .15), (.78, .28, .26, .02), (.98, .1, .1, 0)):
         R.append([(m * a[0] * (1 if 0 in a else c / m), m * a[1] * (1 if 0 in a else c / m), z + (0 if 0 in a else up)) for a in ((1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1))])
-    M.loft(R, lambda i, j: 'redD' if i == 0 else 'gold' if i == 4 else 'red' if j % 2 else '#b03a2a')
-    M.turned([(.88, .03), (.94, .07), (1.0, .05), (1.06, .01)], 6, 'gold')
-    M.beam([(.45, -.45, .62), (.47, -.47, .42)], .012, 'gold', n=3); M.beam([(.47, -.47, .44), (.47, -.47, .32)], .022, 'gold', n=4, end=.03)   # one tassel left
-    return M.finish('lanternframe', shade=.45, reach=.3, wet=(-.06, .1))
+    M.loft(R, lambda i, j: 'gold' if i == 0 else 'red')
+    M.chunk(0, 0, 1.03, .09, .09, .11, 'gold', n=10, sq=1)
+    return M.finish('lanternframe', shade=.45, reach=.3, wet=(-.06, .06))
 
 
 def lanternpaper():
@@ -656,77 +529,61 @@ def lanternpaper():
 
 # ------------------------------------------------------------------ places
 def chest(M):
-    """half sunk, its lid a hand open"""
-    M.hull([(x * (.66 if z else .6), y * (.42 if z else .37), z * .52 - .02) for x in (-1, 1) for y in (-1, 1) for z in (0, 1)], 'woodM', plane=.025)
-    for i in range(3):
-        for s in (-1, 1):
-            with M.at(0, s * .4, .1 + .16 * i, rx=s * -.09): M.box(1.22 + .03 * i, .05, .13, ['wood', 'woodM', 'woodL'][i], plane=0)
-    for x in (-.5, .5):
-        with M.at(x, 0, .25): M.box(.13, .92, .58, 'gold', plane=0)
-    with M.at(0, 0, .5): M.box(1.2, .72, .05, '#ffd45e', 1.3, plane=0)
-    for x, y, q in ((-.3, -.2, .1), (.1, -.25, .12), (.36, -.12, .09), (-.05, -.28, .08)): M.chunk(x, y, .54, q * 1.5, q * 1.5, .07, '#ffdc78', n=6)
-    with M.at(0, .4, .54, rx=-.34):          # the lid hangs on its hinges at the back
+    """an old sea chest, lid thrown open on a heap of gold"""
+    M.hull([(x * (.72 if z else .64), y * (.46 if z else .4), z * .58 - .02) for x in (-1, 1) for y in (-1, 1) for z in (0, 1)], 'woodM', plane=.04)
+    for x in (-.52, .52):
+        with M.at(x, 0, .28): M.box(.17, .98, .64, 'gold', plane=.02)
+    for x in (-.24, .24):
+        for z in (.2, .4):
+            with M.at(0, -.43 - (.012 if z > .3 else 0), z): M.box(.84, .05, .03, 'dark', plane=0)
+    M.chunk(0, -.02, .58, .6, .36, .22, '#ffd25a', n=18, sq=.8, k=1.15)
+    for x, y, z in ((-.25, -.25, .7), (.2, -.2, .78), (.0, .05, .82), (.42, -.12, .68)):
+        with M.at(x, y, z, rx=.5, ry=x): M.turned([(-.03, .11), (.03, .11)], 8, '#ffe08a')
+    with M.at(0, .43, .6, rx=-1.0):
         n = 6
-        def arc(x, r): return [(x, -.4 + r * math.cos(math.pi * j / n), .0 + r * .72 * math.sin(math.pi * j / n)) for j in range(n + 1)]
-        M.loft([arc(x, .42) for x in (-.66, -.2, .2, .66)], lambda i, j: ['wood', 'woodL', 'woodM'][(j + i) % 3])
-        for x in (-.5, .5): M.loft([arc(x + q, .455) for q in (-.065, .065)], 'gold')
-        with M.at(0, -.84, .02): M.box(.24, .08, .26, 'iron', plane=.025)
+        arc = lambda x, r: [(x, -.43 + r * math.cos(math.pi * j / n), r * .8 * math.sin(math.pi * j / n)) for j in range(n + 1)]
+        M.loft([arc(x, .45) for x in (-.72, .72)], 'wood')
+        for x in (-.52, .52): M.loft([arc(x + q, .5) for q in (-.085, .085)], 'gold')
+        with M.at(0, -.9, .04): M.box(.28, .1, .3, 'iron', plane=.03)
 
 
 def sandbar():
-    """what the ebb leaves: ripples, a pool, the chest, and the spade of somebody who heard the water come back"""
+    """what the ebb leaves: long ripples, a dark wet edge, the chest, and a spade somebody forgot"""
     M = Model(36); r = M.rnd
-    A, B_, n, m = 12.0, 5.6, 34, 11
+    A, B_ = 12.0, 5.6
     def h(x, y):
-        q = math.hypot(x / A, y / B_ * (1 + .14 * math.sin(x * .5)))
-        z = -1.2 + 2.85 * (1 - q ** 2.1) if q < 1 else -1.2
-        rip = .15 * math.sin(1.75 * y + 1.0 * math.sin(x * .55) + .35 * x) * min(1, max(0, (1 - q) * 5)) * (1 if q > .22 else .4)
-        pool = .3 * math.exp(-(((x + 4.4) / 1.5) ** 2 + ((y + .6) / .8) ** 2))
-        return z + rip - pool
-    R = []
-    b = bmesh.new()
-    G = []
-    for i in range(m + 1):
-        q = (i / m) ** .85
-        ring = []
-        for j in range(n if i else 1):
-            a = TAU * (j + .5 * (i % 2)) / n
-            x, y = A * q * math.cos(a) * r.uniform(.98, 1.02), B_ * q * math.sin(a) * r.uniform(.97, 1.03)
-            ring.append(b.verts.new((x, y, h(x, y))))
-        G.append(ring)
-    for j in range(n): b.faces.new((G[0][0], G[1][j], G[1][(j + 1) % n]))
-    for i in range(1, m):
-        o = i % 2
-        for j in range(n):
-            a, c, d, e = G[i][j], G[i][(j + 1) % n], G[i + 1][(j + o) % n], G[i + 1][(j + o - 1) % n]
-            b.faces.new((a, d, c)); b.faces.new((a, e, d))
+        q = math.hypot(x / A, y / (B_ * (1 + .12 * math.sin(x * .5))))
+        z = -1.2 + 2.8 * (1 - q ** 2.2) if q < 1 else -1.2
+        return z + .1 * math.cos(TAU * (y + .5 * math.sin(x * .45)) / 1.5) * min(1, max(0, (1 - q) * 4))
+    # rows along the ripples: a crest, a trough, a crest: no fan from the middle
+    b = bmesh.new(); rows = []
+    ny, nx = 15, 13
+    for i in range(ny + 1):
+        y0 = -B_ * 1.1 + 2.2 * B_ * i / ny; row = []
+        for k in range(nx + 1):
+            u = -1 + 2 * k / nx
+            y = y0 - .5 * math.sin(u * A * .45) * (1 - (i / ny * 2 - 1) ** 2)
+            half = A * math.sqrt(max(.02, 1 - (y0 / (B_ * 1.13)) ** 2))
+            x = u * half
+            row.append(b.verts.new((x, y, h(x, y))))
+        rows.append(row)
+    for a, c in zip(rows, rows[1:]):
+        for k in range(nx): b.faces.new((a[k], a[k + 1], c[k + 1], c[k]))
     def col(f, i):
         z = f.calc_center_median().z
-        if z < .62: return '#a88d5e'
-        if z < .95: return '#c4a970'
-        s = f.normal.y + f.normal.x * .4
-        return '#ead7a4' if s > .05 else '#c2a66e' if s < -.05 else '#d9c38f'
-    M._add(b, col)
-    M.hull([(-5.4, -.6, 1.02), (-3.4, -.5, 1.02), (-4.4, -1.25, 1.02), (-4.4, .1, 1.02), (-5.0, -1.1, 1.02), (-3.8, .0, 1.02), (-4.4, -.6, .9)], '#4f9a96', 1.1)     # the pool, and a starfish in it
-    with M.at(-4.2, -.5, 1.07):
-        for k in range(5):
-            a = TAU * k / 5; M.beam([(0, 0, .02), (.3 * math.cos(a), .3 * math.sin(a), 0)], .09, ORANGE, n=4, end=.03)
-    with M.at(0, 0, 1.6, rz=.4, ry=-.1, s=1.12): chest(M)
-    # the spade, still standing in its hole
-    M.chunk(2.3, -.6, 1.42, .55, .42, .3, '#c9af78', n=10); M.chunk(1.5, -.95, 1.3, .3, .3, .16, '#a88d5e', n=8)
-    with M.at(1.55, -.75, 1.42, ry=.3, rx=.12):
-        rod(M, (0, 0, 0), (0, 0, 1.15), .05, 'woodL', n=5); rod(M, (-.17, 0, 1.18), (.17, 0, 1.18), .05, 'dark', n=4)
-        for s in (-1, 1): rod(M, (0, 0, 1.0), (s * .15, 0, 1.18), .032, 'dark', n=3)
-        with M.at(0, 0, -.12): M.hull([(-.19, -.02, .2), (.19, -.02, .2), (-.19, .03, .2), (.19, .03, .2), (-.17, 0, -.2), (.17, 0, -.2), (0, 0, -.34)], 'iron')
-    # the line the last tide left: weed, shells, a bit of wood
-    for k in range(13):
-        a = TAU * k / 13 + r.uniform(-.15, .15); q = .66 + r.uniform(-.03, .03)
-        x, y = A * q * math.cos(a), B_ * q * math.sin(a); z = h(x, y)
-        if k % 3: M.chunk(x, y, z + .03, r.uniform(.4, .8), r.uniform(.2, .34), .1, ['moss', '#5f6a2e'][k % 2], n=8)
-        else:
-            with M.at(x, y, z + .02, rz=a): M.hull([(-.2, 0, 0), (.2, 0, 0), (0, -.16, 0), (.12, .14, 0), (-.12, .14, 0), (0, .0, .15)], 'cream')
-    with M.at(6.0, .6, h(6, .6) + .1, rz=.5): M.beam([(-.9, 0, 0), (0, .1, .08), (.8, 0, .02)], .13, '#8f7a62', n=5, end=.05)
-    return M.finish('sandbar', shade=.5, reach=.9, wet=(.5, 1.05), rise=(.94, 1.06))
+        if z < .55: return '#a1865a'
+        if z < .85: return '#c0a56c'
+        return '#e0cd9a' if f.normal.y < 0 else '#ccb57e'
+    bmesh.ops.triangulate(b, faces=b.faces); M._add(b, col)
+    with M.at(0, .1, 1.52, rz=.35, ry=-.08, s=1.25): chest(M)
+    M.chunk(2.5, -.9, 1.35, .75, .55, .4, '#dcc793', n=12)
+    with M.at(1.7, -.7, 1.95, ry=.32, rx=.1, s=1.35):
+        rod(M, (0, 0, -.1), (0, 0, .95), .06, 'woodL', n=6); M.beam([(-.2, 0, .98), (.2, 0, .98)], .06, 'dark', n=5)
+        M.hull([(-.22, -.03, 0), (.22, -.03, 0), (-.22, .04, 0), (.22, .04, 0), (-.2, 0, -.4), (.2, 0, -.4), (0, 0, -.62)], 'iron')
+    for x, y, s in ((-5.5, 1.2, 1.1), (5.6, -1.3, .9), (-2.6, -2.7, .8)): M.chunk(x, y, h(x, y) + .04, s, s * .5, .16, 'moss', n=10)
+    with M.at(-3.4, -1.0, h(-3.4, -1.0) + .08, rz=.3):
+        for k in range(5): M.beam([(0, 0, .04), (.5 * math.cos(TAU * k / 5), .5 * math.sin(TAU * k / 5), 0)], .15, ORANGE, n=4, end=.05)
+    return M.finish('sandbar', shade=.5, reach=.9, wet=(.5, .95), rise=(.95, 1.05))
 
 
 def deck():
@@ -759,33 +616,27 @@ def deck():
 
 def lamppost():
     """a light where there is no lighthouse: timber on a foot of stone, a lamp room of iron. z = 0 is the flame, the ground is 10 to 13 m lower"""
-    M = Model(38); r = M.rnd
-    for v, (z, q) in enumerate(((-14.2, 1.5), (-12.9, 1.36), (-11.6, 1.24), (-10.3, 1.12), (-9.3, 1.0))):
-        n = 7; hh = 1.32 if v < 4 else .7
-        R = [[(k * q * math.cos(TAU * (j + .5 * (v % 2)) / n), k * q * math.sin(TAU * (j + .5 * (v % 2)) / n), z + t) for j in range(n)] for t, k in ((-hh / 2, .95), (-hh / 2 + .1, 1.02), (hh / 2 - .1, 1.0), (hh / 2, .92))]
-        M.loft(R, lambda i, j, v=v: ['stoneD', 'stone', 'stoneL'][(j * 2 + v) % 3])
-    M.beam([(0, 0, -9.4), (.12, 0, -6), (.04, 0, -1.0)], .42, 'dark', n=6, end=.27)
+    M = Model(38)
+    for v, (z, q) in enumerate(((-13.8, 1.6), (-12.1, 1.42), (-10.4, 1.24))):
+        n = 8; hh = 1.7
+        R = [[(k * q * math.cos(TAU * (j + .5 * (v % 2)) / n), k * q * math.sin(TAU * (j + .5 * (v % 2)) / n), z + t) for j in range(n)] for t, k in ((-hh / 2, .95), (-hh / 2 + .12, 1.02), (hh / 2 - .12, 1.0), (hh / 2, .92))]
+        M.loft(R, lambda i, j, v=v: ['stoneD', 'stone', 'stoneL'][v])
+    M.beam([(0, 0, -9.7), (.1, 0, -6), (.0, 0, -1.2)], .5, 'dark', n=6, end=.34)
     for k in range(3):
         with M.at(rz=TAU * k / 3 + .3):
-            M.beam([(.85, 0, -9.1), (.24, 0, -6.6)], .15, 'woodM', n=4, up=(0, 1, 0), end=.12)
-            M.beam([(.9, 0, -1.02), (.22, 0, -2.1)], .1, 'woodM', n=4, up=(0, 1, 0))
-    for z in (-7.0, -4.4): M.turned([(z, .4), (z + .22, .39)], 6, 'iron')
-    for k in range(12):
-        z = -8.8 + k * .64; rod(M, (.05 - .3, -.4, z), (.05 + .34, -.4, z), .045, 'iron', n=3)
-    # the gallery and the lamp room
+            M.beam([(.95, 0, -9.5), (.26, 0, -6.8)], .19, 'woodM', n=4, up=(0, 1, 0)); M.beam([(1.15, 0, -1.3), (.26, 0, -2.7)], .14, 'woodM', n=4, up=(0, 1, 0))
+    M.turned([(-6.9, .5), (-6.55, .49)], 6, 'iron'); M.turned([(-4.1, .46), (-3.75, .45)], 6, 'iron')
     M.M = Matrix.Scale(1.3, 4)
-    M.turned([(-1.12, .5), (-1.0, 1.12), (-.86, 1.16), (-.82, 1.05)], 8, 'woodM')
+    M.turned([(-1.16, .55), (-1.02, 1.18), (-.84, 1.2), (-.8, 1.05)], 8, 'woodM')
     for k in range(8):
-        with M.at(rz=TAU * (k + .5) / 8): rod(M, (1.04, 0, -.86), (1.06, 0, -.28), .04, 'iron', n=3)
-    M.ring(1.03, -.3, .06, .06, 8, 'iron', turn=TAU / 16)
-    M.turned([(-.84, .72), (-.74, .74), (-.7, .64)], 6, 'iron')
+        with M.at(rz=TAU * (k + .5) / 8): rod(M, (1.06, 0, -.86), (1.08, 0, -.34), .06, 'iron', n=4)
+    M.ring(1.03, -.33, .1, .1, 8, 'iron', turn=TAU / 16)
+    M.turned([(-.84, .74), (-.7, .74), (-.66, .62)], 6, 'iron')
     for k in range(6):
-        with M.at(rz=TAU * k / 6): rod(M, (.64, 0, -.75), (.64, 0, .72), .055, 'iron', n=4)
-    M.ring(.6, 0, .07, .06, 6, 'iron')
-    M.turned([(.68, .66), (.74, .92), (.84, .94), (1.12, .56), (1.4, .3), (1.52, .24)], 8, lambda i, j: 'red' if j % 2 else 'redD')
-    M.turned([(1.5, .16), (1.62, .2), (1.74, .16), (1.8, .04)], 6, 'gold')
-    rod(M, (0, 0, 1.75), (0, 0, 2.3), .035, 'iron', n=3); pennant(M, 0, 0, 2.16, .6, .24, 'cream', split=False)
-    return M.finish('lamppost', shade=.55, reach=.8, wet=(-14.6, -13.2), rise=(.86, 1.1))
+        with M.at(rz=TAU * k / 6): rod(M, (.63, 0, -.75), (.63, 0, .72), .075, 'iron', n=4)
+    M.turned([(.68, .68), (.74, 1.0), (.86, 1.02), (1.2, .56), (1.62, .16)], 8, 'red')
+    M.chunk(0, 0, 1.72, .18, .18, .2, 'gold', n=12, sq=1)
+    return M.finish('lamppost', shade=.5, reach=.8, wet=(-14.6, -13.2), rise=(.88, 1.08))
 
 
 def lampglass():
@@ -795,32 +646,22 @@ def lampglass():
 
 
 def reef(kind, ice=False):
-    """a head of a reef: low blades of rock, all leaning the way the swell goes. The water stands at z = 0.7"""
+    """the teeth of a reef: a row of broken points, all leaning one way, a wet black foot. The water stands at z = 0.5"""
     def f():
         M = Model(40 + kind + 5 * ice); r = M.rnd
-        dk, md, top = ('#7fb2c6', '#a9cfdd', '#e4f1f6') if ice else ('#3a3b3c', '#59605a', '#7b7b64')
-        st = lambda f, i: dk if f.calc_center_median().z < .45 else top if f.normal.z > .62 else md
-        L = [[(-1.0, -.8, 1.5, 1.0), (.2, -.1, 2.1, 1.42), (-.1, .75, 1.7, 1.12), (1.2, 1.2, .9, .8)], [(.3, -.75, 1.6, 1.2), (-.4, .05, 2.0, 1.0), (.5, .8, 1.5, 1.45)], [(.9, -1.0, 1.1, .85), (0, -.3, 1.9, 1.2), (-.8, .5, 1.6, 1.5), (.6, 1.0, 1.4, .95)]][kind]
-        for x, y, l, h in L:
-            a = .3 + r.uniform(-.12, .12); c, s = math.cos(a), math.sin(a); t = .55 * h
-            p = lambda u, v, z: (x + u * c - v * s, y + u * s + v * c, z)
-            w = .42
-            q = [r.uniform(-.1, .1) for _ in range(6)]
-            M.hull([p(-l, -w, -1.5), p(l, -w, -1.5), p(-l, w * 1.5, -1.5), p(l, w * 1.5, -1.5), p(-l * .96, -w * .5, .35), p(l * .98, -w * .4, .3), p(-l * .9, w * 1.5, .3), p(l * .92, w * 1.55, .35),
-                    p(-l * .62, t - .12, h * .72 + q[0]), p(-l * .2, t, h + q[1]), p(l * .3, t + .04, h * .86 + q[2]), p(l * .7, t - .06, h * .6 + q[3]), p(-l * .3, t + .24, h * .8 + q[4]), p(l * .3, t + .26, h * .7 + q[5])], st, plane=.06)
-        if ice: return M.finish('reef', shade=.55, reach=.8, wet=(.45, .95))
-        # shells in a line where the water comes and goes; weed that hangs down with it
-        for k in range(16):
-            a = TAU * k / 16 + r.uniform(-.1, .1); d = Vector((-math.cos(a), -math.sin(a), 0))
-            o = Vector((4 * math.cos(a), 4 * math.sin(a), 0))
-            q = M.touch(o + Vector((0, 0, .8 + r.uniform(-.05, .05))), d)
-            if q:
-                M.chunk(*q, .15, .15, .07, 'bone', n=6)
-                e = Vector((-d.y, d.x, 0)) * .2; M.chunk(*(q + e - Vector((0, 0, .06))), .08, .08, .05, '#cfc5ae', n=6)
-            if k % 2:
-                q = M.touch(o + Vector((0, 0, 1.0)), d + Vector((.15, 0, 0)))
-                if q: M.beam([q + d * .1 + Vector((0, 0, .06)), q - d * .1 - Vector((0, 0, .15)), q - d * .22 - Vector((0, 0, .6))], .15, ['moss', '#5f7038', '#67762f'][k % 3], r.uniform(.8, 1.1), n=3, end=.03)
-        return M.finish('reef', shade=.55, reach=.8, wet=(.45, .95))
+        dk, md, top = ('#7fb2c6', '#a9cfdd', '#e4f1f6') if ice else ('#33363a', '#6a6f6c', '#a09c8c')
+        st = lambda f, i: dk if f.calc_center_median().z < .75 else top if f.normal.z > .5 else md
+        L = [[(-1.5, .1, .6, 1.5), (-.4, -.15, .8, 2.3), (.75, .1, .65, 1.75), (1.6, -.2, .5, 1.2), (.2, .9, .55, 1.35)], [(-1.1, -.2, .7, 1.8), (.2, .1, .85, 2.5), (1.35, -.1, .55, 1.4), (-.4, .95, .5, 1.25)], [(-1.6, 0, .5, 1.25), (-.7, .1, .7, 1.95), (.45, -.2, .6, 1.5), (1.3, .2, .75, 2.2), (.3, .95, .5, 1.2)]][kind]
+        for x, y, w, h in L:
+            lean = .34 * h; n = 5; a0 = r.uniform(0, 1); P = []
+            for j in range(n):
+                a = TAU * j / n + a0 + r.uniform(-.15, .15); c, s = math.cos(a), math.sin(a)
+                P += [(x + 1.35 * w * c, y + 1.35 * w * s, -1.5), (x + w * c, y + w * s, .5), (x + lean * .5 + .62 * w * c, y + .62 * w * s, .5 + (h - .5) * .55)]
+            P += [(x + lean - .1, y - .05, h), (x + lean + .13, y + .07, h - .16)]
+            M.hull(P, st, plane=.06)
+        if not ice:
+            for x, y in ((-1.0, -.8), (.9, -.75), (.2, 1.5)): M.chunk(x, y, .55, .55, .34, .22, 'moss', n=10)
+        return M.finish('reef', shade=.55, reach=.8, wet=(.45, .8))
     return f
 
 
@@ -866,7 +707,6 @@ def toyboat():
     for s in (1, -1):
         q = lambda u, v, m=0: cl(.92 - u if s > 0 and not m else u, v) + Vector((s * .022, 0, 0))   # (readable from both sides)
         letter(M, [(q(.3, .06), q(.32, .44)), (q(.32, .44), q(.62, .4)), (q(.62, .4), q(.62, .26)), (q(.62, .26), q(.31, .24))], .02, 'red')
-        stitches(M, [q(.96, v, 1) for v in (.08, .22, .36, .5, .64)], .009, .05, '#a8875a', (1, 0, 0))
     pennant(M, .05, .03, 1.36, .34, .15, 'red')
     M.beam([(.0, .7, .5), (.03, .06, 1.24)], .01, 'ropeD', n=3); M.beam([(-.0, -.7, .36), (.05, .04, 1.26)], .01, 'ropeD', n=3)
     # the skipper
@@ -884,59 +724,51 @@ def toyboat():
 
 
 def bell():
-    """the ship's own small bell: worn bright on one side, where a hand could reach"""
-    M = Model(51); N = 12
-    with M.at(0, 0, .7, ry=.2, s=.42):
-        G = ['#d9a63a', '#e6b548', '#c8952f']
-        M.turned([(-1.74, .98), (-1.7, 1.1), (-1.6, 1.13), (-1.48, 1.02), (-1.2, .8), (-.85, .64), (-.4, .54), (-.12, .42), (.06, .2)], N, lambda i, j: '#ffd772' if j in (7, 8) and 2 < i < 7 else '#b98a2c' if i == 0 else G[(i * 2 + j) % 3])
-        M.turned([(-1.73, .97), (-1.2, .7), (-.9, .55)], N, '#6b4d1e', caps=False)
-        for z, r in ((-1.3, .86), (-.52, .57)): M.ring(r - .02, z, .06, .07, N, '#f3cd6a')
-        # letters round the waist: PIP
-        for k, L in enumerate((((-.1, -.2, -.1, .2), (-.1, .2, .1, .15), (.1, .15, .1, .02), (.1, .02, -.1, -.01)), ((0, -.2, 0, .2),), ((-.1, -.2, -.1, .2), (-.1, .2, .1, .15), (.1, .15, .1, .02), (.1, .02, -.1, -.01)))):
-            with M.at(rz=(k - 1) * .42):
-                for a, b, c, d in L: M.beam([(a, -.64 + b * .12, -.88 + b), (c, -.64 + d * .12, -.88 + d)], .035, '#8a6220', n=3)
-        M.beam([(.02, 0, -.6), (.2, .0, -1.72)], .06, 'iron', n=5)
-        with M.at(.22, 0, -1.8): M.chunk(0, 0, 0, .19, .19, .19, 'iron', n=12, sq=.9)
-        # the loop, and what it hung from
-        M.beam([(-.17, 0, .02), (-.2, 0, .3), (0, 0, .46), (.2, 0, .3), (.17, 0, .02)], .07, '#c8952f', n=5, up=(0, 1, 0))
-        # a ribbon, tied by small fingers: one loop too big
-        with M.at(0, -.1, .34):
-            for s, q in ((-1, 1.25), (1, .85)):
-                M.beam([(0, 0, 0), (s * .3 * q, -.08, .22 * q), (s * .52 * q, -.06, .04), (s * .3 * q, -.02, -.1 * q), (0, 0, 0)], .06, 'red', n=4, up=(0, 1, 0))
-                M.beam([(0, 0, 0), (s * .16, -.14, -.3), (s * .3 * q, -.3, -.66 * q)], .065, 'redD', n=4, up=(0, 1, 0), end=.09)
-            with M.at(0, -.05, 0): M.box(.17, .17, .16, 'red', plane=.03)
-    return M.finish('bell', shade=.45, reach=.22, wet=None, rise=(.88, 1.12))
+    """the ship's own small bell, polished by hands; a red ribbon"""
+    M = Model(51); N = 14
+    with M.at(0, 0, .74, ry=.2, s=.43):
+        M.turned([(-1.76, 1.0), (-1.7, 1.14), (-1.58, 1.16), (-1.44, 1.02)], N, '#f0c355')
+        M.turned([(-1.46, 1.0), (-1.15, .78), (-.8, .66), (-.35, .57), (-.08, .44), (.08, .2)], N, lambda i, j: ['#d9a63a', '#dfac40', '#e4b246', '#e8b84c', '#ecbf55'][i])
+        M.turned([(-1.75, .99), (-1.2, .72), (-.9, .55)], N, '#6b4d1e', caps=False)
+        M.ring(.6, -.62, .07, .1, N, '#f7d479')
+        M.chunk(.16, 0, -1.84, .22, .22, .22, 'iron', n=12, sq=1)
+        M.beam([(-.17, 0, .02), (-.22, 0, .34), (0, 0, .52), (.22, 0, .34), (.17, 0, .02)], .1, '#c8952f', n=6, up=(0, 1, 0))
+        for f in (-1, 1):     # the bow, on both sides
+            with M.at(0, f * .24, .16):
+                for s in (-1, 1):
+                    M.hull([(0, 0, .06), (0, 0, -.06), (s * .5, 0, .3), (s * .62, 0, .02), (s * .46, 0, -.2), (s * .36, f * .16, .06)], 'red', plane=.02)
+                    M.hull([(0, 0, 0), (s * .08, f * .2, 0), (s * .16, f * .58, -.8), (s * .44, f * .54, -.7), (s * .3, f * .66, -.76), (s * .16, f * .1, -.06)], 'redD', plane=.015)
+                with M.at(0, f * .06, 0): M.box(.22, .2, .22, 'red', plane=.05)
+    return M.finish('bell', shade=.42, reach=.22, wet=None, rise=(.9, 1.1))
 
 
 def mitten():
-    """knitted, red with a cream wave; the thumb worn through and mended in blue. Lies on its back, fingers to +y"""
-    M = Model(52); r = M.rnd; N = 10
-    prof = [(-.2, .22, .1), (-.06, .27, .12), (.08, .295, .125), (.22, .295, .12), (.36, .265, .11), (.47, .19, .085), (.53, .08, .05)]
-    R = [[(w * math.cos(TAU * j / N) * (1 + .02 * (-1) ** (i + j)), y, .16 + d * math.sin(TAU * j / N)) for j in range(N)] for i, (y, w, d) in enumerate(prof)]
-    M.loft(R, lambda i, j: ['red', '#cb4834', '#b83c2b'][(i + 2 * j) % 3])
-    # rows of knitting: ridges over the back, two of them in cream
-    for y in (-.15, -.07, .4):
-        q = next(k for k in range(len(prof) - 1) if prof[k + 1][0] >= y); t = (y - prof[q][0]) / (prof[q + 1][0] - prof[q][0])
-        w, d = [prof[q][e] + (prof[q + 1][e] - prof[q][e]) * t for e in (1, 2)]
-        M.beam([(w * 1.02 * math.cos(a), y, .16 + d * 1.03 * math.sin(a)) for a in [.35 + (math.pi - .7) * k / 6 for k in range(7)]], .024 if y < 0 else .013, 'cream' if y < 0 else '#9c3324', n=3, up=(0, 1, 0))
-    # thumb
-    T = [(.12, -.14, .16), (.34, -.06, .165), (.5, .06, .17), (.56, .19, .17), (.565, .25, .17)]
-    M.beam(T, .12, lambda i, j: ['red', '#cb4834', '#b83c2b'][(i + j) % 3] if i < 2 else '#4f7396', n=8, end=.055)
-    stitches(M, [(.46, .07, .262), (.5, .055, .27), (.54, .045, .26)], .01, .06, 'cream', (0, 0, 1))
-    for a in (0, 1, 2): M.beam([(.5 + .035 * a, .1 - .01 * a, .262 - .008 * a), (.525 + .03 * a, .18, .235 - .008 * a)], .009, '#8fb0c8', n=3)
-    # cuff, ribbed
-    C = 16
-    R = []
-    for y, w, d in ((-.18, .215, .135), (-.21, .26, .17), (-.38, .275, .18), (-.43, .25, .165)):
-        R.append([(w * (1.05 if j % 2 else .95) * math.cos(TAU * j / C), y, .165 + d * (1.05 if j % 2 else .95) * math.sin(TAU * j / C)) for j in range(C)])
-    M.loft(R, lambda i, j: 'cream' if j % 4 < 2 else '#d8ccb4', caps=False)
-    M.loft([[(w * math.cos(TAU * j / C), y, .165 + w * .64 * math.sin(TAU * j / C)) for j in range(C)] for y, w in ((-.43, .235), (-.3, .19))], '#5a2018')
-    # her P on the back of the hand, and the string that went through both sleeves
-    for A, B in (((-.1, .06), (-.1, .34)), ((-.1, .34), (.05, .33)), ((.05, .33), (.07, .22)), ((.07, .22), (-.1, .2))):
-        P = [Vector(A).lerp(Vector(B), t) for t in (0, .5, 1)]
-        M.beam([M.touch((*q, 1), (0, 0, -1), .004) for q in P], .021, '#33456b', n=3)
-    cord(M, [(-.2, -.4, .3), (-.34, -.5, .16), (-.3, -.62, .03), (-.1, -.7, .02), (.08, -.62, .02)], .017, '#c0432f')
-    return M.finish('mitten', shade=.42, reach=.16, wet=None, rise=(.8, 1.12))
+    """a child's mitten: one plain red shape with a thumb, a fat ribbed cuff, and a patch in the captain's blue. Lies flat, fingers to +y"""
+    M = Model(52)
+    # drawn as an outline, then puffed up
+    O = [(-.2, -.24), (-.29, -.02), (-.31, .2), (-.24, .42), (-.08, .56), (.1, .55), (.23, .42), (.26, .22), (.25, .02)]
+    T = [(.44, .16), (.6, .26), (.72, .2), (.7, .05), (.52, -.12), (.32, -.22), (.2, -.24)]
+    P = O + T; n = len(P); m = Vector((.03, .1))
+    def lay(k, z): return [(m.x + (x - m.x) * k, m.y + (y - m.y) * k, z) for x, y in P]
+    M.loft([lay(.86, .04), lay(1.0, .12), lay(1.0, .19), lay(.88, .27)], 'red', caps=False)
+    b = bmesh.new()      # back and palm: two pillows
+    for z0, z1 in ((.27, .33), (.04, .02)):
+        V = [b.verts.new(p) for p in lay(.88 if z0 > .1 else .86, z0)]; c0 = b.verts.new((-.02, .14, z1)); c1 = b.verts.new((.52, .06, z1 - .02))
+        th = set(range(9, 15))
+        for j in range(n):
+            k = (j + 1) % n; b.faces.new((V[j], V[k], c1 if j in th and k in th else c0))
+        b.faces.new((V[9], c1, c0)); b.faces.new((V[14], c0, c1))
+    M._add(b, '#cb4834')
+    C = 14; R = []
+    for y, w, d in ((-.2, .2, .13), (-.22, .28, .19), (-.44, .3, .2), (-.48, .26, .17)): R.append([(w * (1.06 if j % 2 else .95) * math.cos(TAU * j / C), y, .17 + d * (1.06 if j % 2 else .95) * math.sin(TAU * j / C)) for j in range(C)])
+    M.loft(R, 'cream', caps=False)
+    M.loft([[(w * math.cos(TAU * j / C), y, .17 + w * .64 * math.sin(TAU * j / C)) for j in range(C)] for y, w in ((-.48, .25), (-.3, .2))], '#5a2018')
+    with M.at(-.04, .16, .322, rz=.25):
+        M.box(.24, .24, .04, '#3f6a96', plane=.008)
+        for a, bb in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            for q in (-.07, .07):
+                with M.at(a * .12 + (0 if a else q), bb * .12 + (q if a else 0), .012): M.box(.06 if a else .018, .018 if a else .06, .022, 'cream', plane=0)
+    return M.finish('mitten', shade=.42, reach=.16, wet=None, rise=(.84, 1.1))
 
 
 def slate():
@@ -952,10 +784,9 @@ def slate():
     S = [((-.38, -.16, -.24, -.16), (-.24, -.16, -.32, .04)), ((-.17, -.06, -.05, -.06), (-.11, -.12, -.11, .0)), ((.14, -.16, .03, -.16), (.03, -.16, .03, -.07), (.03, -.07, .13, -.05), (.13, -.05, .11, .04), (.11, .04, .02, .04)), ((.2, -.09, .3, -.09), (.2, -.03, .3, -.03)),
          ((-.38, .1, -.38, .24),), ((-.31, .11, -.22, .11), (-.22, .11, -.22, .16), (-.22, .16, -.31, .24), (-.31, .24, -.21, .24))]
     for L in S:
-        for a, b, c, d in L: M.beam([(a, -b, y), (c, -d, y)], .013, 'cream', n=3)
+        for a, b, c, d in L: M.beam([(a, -b, y), (c, -d, y)], .02, 'cream', n=3)
     # the boat she drew when the sum was done
-    for a, b, c, d in ((.0, .21, .3, .21), (.0, .21, .06, .27), (.06, .27, .26, .27), (.26, .27, .3, .21), (.14, .21, .14, .07), (.14, .07, .26, .18), (.26, .18, .14, .18)): M.beam([(a, -b, y), (c, -d, y)], .01, '#dcd6c6', n=3)
-    for a in range(3): M.beam([(-.12 + .035 * a, -.2 + .01 * a, y - .004), (-.05 + .03 * a, -.27, y - .004)], .012, '#6d7683', n=3)   # where a sleeve rubbed something out
+    for a, b, c, d in ((.0, .21, .3, .21), (.0, .21, .06, .27), (.06, .27, .26, .27), (.26, .27, .3, .21), (.14, .21, .14, .07), (.14, .07, .26, .18), (.26, .18, .14, .18)): M.beam([(a, -b, y), (c, -d, y)], .014, '#dcd6c6', n=3)
     # P, cut into the frame
     letter(M, [((-.04, .345, .222), (-.04, .4, .222)), ((-.04, .4, .222), (.0, .395, .222)), ((.0, .395, .222), (.0, .37, .222)), ((.0, .37, .222), (-.04, .368, .222))], .008, 'dark')
     # chalk on a string
@@ -969,7 +800,7 @@ def rabbit():
     """sewn from sailcloth, one ear up and one chewed flat; button eyes that don't match, a blue patch, his red scarf. Looks to +y"""
     M = Model(54); r = M.rnd; N = 10
     S, SD, SL = '#eadfc4', '#d3c39c', '#f3ead4'
-    c = lambda i, j: [S, SD, S, SL][(i * 3 + j) % 4]
+    c = lambda i, j: S
     def body(P, n=N, y=0): return [[(w * math.cos(TAU * j / n), y + e + d * math.sin(TAU * j / n), z) for j in range(n)] for z, w, d, e in P]
     M.loft(body([(0, .16, .13, 0), (.03, .23, .2, 0), (.13, .275, .235, .015), (.26, .235, .21, .01), (.38, .16, .15, 0), (.46, .1, .1, 0)]), c)
     # head: wide in the cheeks, a snout
@@ -993,7 +824,7 @@ def rabbit():
             w = (w0 + (w1 - w0) * u) * (1 + .55 * math.sin(math.pi * u))
             f = Vector((0, 1, 0)) * t
             R.append([p - s * w - f * .3, p - s * w * .55 + f, p + s * w * .55 + f, p + s * w - f * .3, p + s * w * .5 - f, p - s * w * .5 - f])
-        M.loft(R, lambda i, j: '#dba79a' if j == 1 and 0 < i < len(P) - 1 else [S, SD][(i + j) % 2])
+        M.loft(R, lambda i, j: '#dba79a' if j == 1 and 0 < i < len(P) - 1 else S)
     ear([(-.08, 0, .77), (-.11, -.01, .92), (-.13, .0, 1.06), (-.115, .03, 1.2), (-.09, .05, 1.28)], .05, .028, .026)
     ear([(.08, 0, .77), (.15, .0, .9), (.25, .02, .94), (.33, .05, .84), (.36, .07, .73)], .05, .036, .02)
     # arms, one of them losing its stuffing; legs stuck out
@@ -1030,7 +861,7 @@ def souwester():
         return L
     # brim: under, edge, top, then the crown in six gores
     R = [ring(.1, .33, .33, .38), ring(.05, .47, .44, .72, .16, .03), ring(.035, .59, .5, .98, .34, .05), ring(.065, .605, .505, 1.0, .35, .05), ring(.085, .48, .44, .74, .2, .02), ring(.12, .355, .36, .41, .02), ring(.3, .345, .35, .385), ring(.43, .29, .295, .32), ring(.53, .17, .175, .19), ring(.565, .05, .05, .055)]
-    M.loft(R, lambda i, j: '#7d5424' if i < 1 else '#a8762a' if i == 1 else YL if i == 2 else [Y, YL, Y, YD][(j + (i > 5)) % 4] if i < 5 else [Y, YD, Y][(i + j) % 3], caps=True)
+    M.loft(R, lambda i, j: '#7d5424' if i < 1 else '#a8762a' if i == 1 else YL if i == 2 else Y, caps=True)
     # the seams stand up a little
     for k in range(6):
         a = TAU * k / 6 + .26; s, c = math.cos(a), math.sin(a)
@@ -1061,7 +892,7 @@ def farfog():
     M.turned([(-.6, .6), (.05, 1.08), (.14, 1.15), (.44, 1.12), (.84, .72), (.98, .7)], 7, lambda i, j: ['#8a4434', '#b9ab92', '#b9ab92', '#8a4434', 'dark'][i])
     for s in (-1, 1): M.beam([(s * .66, 0, .9), (s * .6, 0, 2.6)], .16, 'dark', n=3)
     M.turned([(1.16, .5), (1.5, .4), (2.2, .16)], 6, '#6f8a6a')
-    M.hull([(x, y, 2.5) for x in (-1.12, 1.12) for y in (-.8, .8)] + [(-1.12, 0, 3.05), (1.12, 0, 3.05)], '#7d705a')
+    M.hull([(x, y, 2.5) for x in (-1.12, 1.12) for y in (-.8, .8)] + [(-1.12, 0, 3.05), (1.12, 0, 3.05)], '#7f4a38')
     return M.finish('far', rays=24, wet=(-.1, .28))
 
 
