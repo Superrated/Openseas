@@ -46,6 +46,7 @@ class Model:
         self.bm = bmesh.new()
         self.col = self.bm.faces.layers.float_vector.new('col')
         self.M = Matrix()
+        self.wear = 1.55
 
     @contextlib.contextmanager
     def at(self, x=0, y=0, z=0, rx=0, ry=0, rz=0, s=1):
@@ -59,16 +60,22 @@ class Model:
             if callable(col):
                 f.normal_update()
             c = col(f, i) if callable(col) else col
-            f[self.col] = lin(c, k * self.rnd.uniform(.93, 1.07))
+            f[self.col] = lin(c, k * self.rnd.uniform(.95, 1.05))
 
     def _add(self, part, col, k=1.0, plane=0):
         """a loose part joins the model; plane: how much of its edges is shaved off"""
+        worn = part.faces.layers.int.new('worn')
         if plane:
-            bmesh.ops.bevel(part, geom=part.edges[:], offset=plane, segments=1, affect='EDGES')
+            for f in bmesh.ops.bevel(part, geom=part.edges[:], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
+                f[worn] = 1
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
         vs = {v: self.bm.verts.new(self.M @ v.co) for v in part.verts}
         part.verts.index_update()
-        self._paint([self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces], col, k)
+        new = [self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces]
+        self._paint(new, col, k)
+        for f, g in zip(part.faces, new):
+            if f[worn]:
+                g[self.col] = tuple(min(1, q * self.wear + .012) for q in g[self.col])
         part.free()
 
     def loft(self, rings, col, k=1.0, caps=True, plane=0, facet=False):
@@ -95,7 +102,7 @@ class Model:
         vs = [b.verts.new(p) for p in pts]
         r = bmesh.ops.convex_hull(b, input=vs)
         bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context='VERTS')
-        bmesh.ops.dissolve_limit(b, angle_limit=.12, verts=b.verts, edges=b.edges)
+        bmesh.ops.dissolve_limit(b, angle_limit=.3, verts=b.verts, edges=b.edges)
         self._add(b, col, k, plane)
 
     def chunk(self, x, y, z, sx, sy, sz, col, n=16, k=1.0, plane=0, sq=.6):
@@ -154,8 +161,8 @@ class Model:
                 b.faces.new((V[j][q], V[(j + 1) % n][q], V[(j + 1) % n][(q + 1) % 4], V[j][(q + 1) % 4]))
         self._add(b, col, k)
 
-    def finish(self, name, shade=.55, reach=.9, rays=96, wet=None):
-        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: (z, k) darker below z"""
+    def finish(self, name, shade=.55, reach=.9, rays=96, wet=(.0, .38), rise=(.8, 1.14)):
+        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; rise: how much darker the foot is than the top"""
         bm = self.bm
         bmesh.ops.triangulate(bm, faces=bm.faces)
         bm.normal_update()
@@ -163,6 +170,8 @@ class Model:
         bm.normal_update()
         tree = BVHTree.FromBMesh(bm)
         out = bm.loops.layers.float_color.new('Color')
+        zs = [v.co.z for v in bm.verts]
+        lo, hi = max(-.3, min(zs)), max(zs)
         r = random.Random(3)
         dirs = []
         while len(dirs) < rays:
@@ -180,9 +189,19 @@ class Model:
                     if h[0] is not None:
                         hit += 1 - h[3] / reach
                 k = 1 - shade * min(1, 1.25 * hit / rays)
-                if wet and l.vert.co.z < wet[0]:
-                    k *= wet[1]
-                l[out] = (*[c * k for c in f[self.col]], 1)
+                z = l.vert.co.z
+                u = min(1, max(0, (z - lo) / (hi - lo)))
+                k *= rise[0] + (rise[1] - rise[0]) * u
+                w = 0 if not wet else 1 - min(1, max(0, (z - wet[0]) / (wet[1] - wet[0])))
+                k *= 1 - .42 * w
+                # shade is a colour: the darker, the more violet; and the top leans to the sun
+                d = min(1, max(0, 1 - k))
+                tint = (1 - .16 * d + .05 * u, 1 - .1 * d + .015 * u, 1 + .3 * d - .05 * u)
+                c = [q * k * t for q, t in zip(f[self.col], tint)]
+                if w:  # (wet things are deeper in colour, not only darker)
+                    g = sum(c) / 3
+                    c = [max(0, g + (q - g) * (1 + .3 * w)) for q in c]
+                l[out] = (*[min(1, q) for q in c], 1)
         bm.faces.layers.float_vector.remove(self.col)
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me); bm.free()
@@ -221,6 +240,36 @@ def export(ob, path):
     bpy.ops.export_scene.gltf(filepath=str(path), export_format='GLB', use_selection=True, export_yup=True,
                               export_vertex_color='ACTIVE', export_animations=False, export_texcoords=False)
     print(ob.name, len(ob.data.polygons), 'triangles')
+
+
+def waterline(ob, levels=(-.6, 0, .6), n=36, over=0):
+    """how far the thing reaches from its middle, all round, with the water at a few heights (js/boat/baked.js: SKIRT)"""
+    me = ob.data
+    out = []
+    # over: a belly that hangs out this far above the water: the foam comes out from under it, not hidden below it
+    up = waterline(ob, [h + over for h in levels], n)['r'] if over else None
+    for h in levels:
+        R = [0.] * n
+        for e in me.edges:
+            a, b = me.vertices[e.vertices[0]].co, me.vertices[e.vertices[1]].co
+            if (a.z - h) * (b.z - h) > 0 or a.z == b.z: continue
+            p = a.lerp(b, (h - a.z) / (b.z - a.z))
+            d = math.hypot(p.x, p.y); t = math.atan2(p.x, -p.y) / TAU * n  # (the game: angle from +z to +x)
+            for k in (math.floor(t), math.ceil(t)): R[k % n] = max(R[k % n], d)
+        if max(R) == 0: R = list(out[-1]) if out else R
+        # between two corners: along the straight side
+        good = [k for k in range(n) if R[k] > 0]
+        for i, k in enumerate(good):
+            m = good[(i + 1) % len(good)]; g = (m - k) % n or n
+            pa, pb = [Vector((math.sin(q * TAU / n), math.cos(q * TAU / n))) * R[q] for q in (k, m)]
+            for j in range(1, g):
+                q = (k + j) % n; u = Vector((math.sin(q * TAU / n), math.cos(q * TAU / n))); e = pb - pa
+                den = u.x * e.y - u.y * e.x
+                R[q] = max(.05, abs((pa.x * e.y - pa.y * e.x) / den)) if abs(den) > 1e-4 and g < n / 2 else pa.length + (pb.length - pa.length) * j / g
+        R = [max(R[k], .5 * (R[k - 1] + R[(k + 1) % n]) * .92) for k in range(n)]
+        out.append([round(q, 2) for q in R])
+    if up: out = [[round(max(a, .97 * b), 2) for a, b in zip(p, q)] for p, q in zip(out, up)]
+    return dict(h=list(levels), r=out)
 
 
 def pack(ob):

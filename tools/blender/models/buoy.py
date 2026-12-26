@@ -22,8 +22,9 @@ def gull(M):
         M.beam([(.0, s * .05, .06), (.01, s * .05, -.12)], .016, 'ochre', n=3)
 
 
-def buoy(col='red'):
+def buoy(col='red', lift=0):
     M = Model(10)
+    M.M = Matrix.Translation((0, 0, lift))
     main, deep = ('red', 'redD') if col == 'red' else ('buoyG', '#235f42')
     N = 10
     # the float: a dark foot, a weed line, painted staves with one that was replaced
@@ -94,7 +95,7 @@ def buoy(col='red'):
     with M.at(rz=-.95):
         with M.at(.8, 0, .74, rz=.9, s=1.25):
             gull(M)
-    return M.finish('buoy_' + col, wet=(-.01, .8))
+    return M.finish('buoy_' + col, wet=(-.05, .3))
 
 
 if __name__ == '__main__':

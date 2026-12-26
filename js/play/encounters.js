@@ -502,6 +502,7 @@ function krakenArmNew(geo) {
   m.bind(new THREE.Skeleton(segs));
   m.frustumCulled = false; // (it bends far outside its own box, and is only there for a moment)
   m.castShadow = true;
+  skirtOn(m, 'kraken arm', 1.5);
   return { g, segs, baked: true };
 }
 function krakenArmOff(a) {

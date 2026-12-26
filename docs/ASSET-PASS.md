@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234).** Stage 1 is made and waits for the player's number; nothing after it before that. This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** Stage 1 is made and waits for the player's number; nothing after it before that. This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -48,6 +48,11 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
 ### Learnt in stage 1
+- **Nothing may just stick out of the water.** The build measures the outline at a few heights (`LEVELS`; `OVER` for a belly that hangs over) and `SKIRT` in `js/boat/baked.js` lays a wet line and torn foam round it, in one command for everything near you. `bakedMesh` does it by itself; for a mesh of your own: `skirtOn(mesh, name, wildness)`.
+- Edges are lighter than faces (`wear`), shade goes to violet and not to black, the foot is dark and wet, the top catches light. The kit does this (`finish`).
+- An outline must hold: broken things keep one unbroken line (the top strake), and break inside it.
+- A figure in rock needs one thing you name at once: a crown, a staff with a lantern, a belly.
+- Look at it from her boat, near and by low sun: `node tests/close.js`. Far from the boat the drawn sea is coarser than the waves and things on the water sink into it.
 - A rock with a face needs few, large shapes and a deep shadow under the brow. Judge it with the sea round it (`WATER` in the script): half of it is under water.
 - What bends goes on bones as one skin (`krakenArmNew`), from 13 commands to 1. It needs its own material (`BLIGHT.mat(false, false, true)`).
 - Rings of points that lie half a step round from each other (`hide`) don't show as rings.

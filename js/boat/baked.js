@@ -3,6 +3,7 @@
 //    bakedMesh(name)          a mesh with her light (BLIGHT), or null: then the caller builds the old model itself
 //    bakedLOD(name, d)        the same, with its far version from d metres on
 //    bakedGeo(name)           only the shape (made once, shared by everybody)
+//  Each one near you gets a wet line and torn foam where it stands in the water (SKIRT, below).
 //  Everything is unpacked the first time it is asked for. The old models are one switch away: DEV > New models, or ?oldmodels.
 // =====================================================================
 const BAKED = {};
@@ -42,6 +43,7 @@ function bakedMesh(name, far) {
   if (!g) return null;
   const m = new THREE.Mesh(g, BLIGHT.mat());
   m.castShadow = true;
+  if (!far) skirtOn(m, name);
   return m;
 }
 function bakedLOD(name, d) {
@@ -49,6 +51,138 @@ function bakedLOD(name, d) {
     far = near && bakedMesh(name, true);
   return far ? propLOD(near, far, d) : near;
 }
+// =====================================================================
+//  SKIRT: where a thing stands in the sea. A dark wet line close to it, and torn foam that comes and goes with every wave, following
+//  the outline of the thing (measured by Blender at a few heights of the water) and the shape of the waves. The nearest ten things that
+//  were in the last picture share one mesh: one drawing command for all of them.
+//    skirtOn(mesh, name, k)    this mesh gets one (k: how wild the foam is, 1 = ordinary)
+// =====================================================================
+const SKIRT = { seen: new Set(), N: 10, n: 36, m: null, col: { value: new THREE.Color(0.86, 0.91, 0.92) } };
+function skirtOn(m, name, k) {
+  const w = BAKED[name] && BAKED[name].w;
+  if (!w) return m;
+  m._skirt = { w, k: k || 1 };
+  const old = m.onBeforeRender;
+  m.onBeforeRender = function () {
+    SKIRT.seen.add(m); // (drawn in this picture, so it is near and not behind you)
+    return old.apply(this, arguments);
+  };
+  return m;
+}
+function skirtMake() {
+  const { N, n } = SKIRT,
+    V = N * n * 3,
+    g = new THREE.BufferGeometry(),
+    I = [];
+  for (let q = 0; q < N; q++)
+    for (let k = 0; k < n; k++)
+      for (const r of [0, 1]) {
+        const a = (q * n + k) * 3 + r,
+          b = (q * n + ((k + 1) % n)) * 3 + r;
+        I.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+  g.setIndex(I);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(V * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aS', new THREE.BufferAttribute(new Float32Array(V * 3), 3).setUsage(THREE.DynamicDrawUsage)); // out (0 at the thing, 1 at the edge), how high the water stands, strength
+  const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  m.userData.noPoly = true;
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uWvT = SU.uWv;
+    sh.uniforms.uTr = SU.uT;
+    sh.uniforms.uSkC = SKIRT.col;
+    sh.vertexShader = 'attribute vec3 aS; varying vec3 vS; varying vec2 vSw;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vS=aS; vSw=position.xz;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\n { float d=max(1.0,-mvPosition.z); vec4 q=projectionMatrix*vec4(mvPosition.xyz*(1.0-min(0.4,0.12+d*0.006)/d),1.0); gl_Position.z=q.z/q.w*gl_Position.w; }') // a little nearer for the depth test only: the drawn sea is coarser than the waves;
+    sh.fragmentShader =
+      'uniform sampler2D uWvT; uniform float uTr; uniform vec3 uSkC; varying vec3 vS; varying vec2 vSw;\n' +
+      sh.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+  { float g=0.6*texture2D(uWvT,vSw*0.16+uTr*vec2(0.012,0.017)).b+0.4*texture2D(uWvT,vSw.yx*0.37-uTr*0.02+0.3).b;
+    float o=vS.x+(g-0.5)*0.55, reach=0.34+0.36*vS.y, e=fwidth(o)+0.02;                       // a wave that climbs throws the foam further out
+    float g2=texture2D(uWvT,vSw*0.9+uTr*vec2(-0.03,0.02)).b;
+    float foam=1.0-smoothstep(reach-e,reach+e,o); foam*=smoothstep(0.52,0.56,g+0.34*(1.0-vS.x)*(0.5+0.6*vS.y)-0.10*g2);
+    float lip=(0.02+0.42*g2+0.06*vS.y);                             // and always a thin torn lip, also in a calm patch
+    foam=max(foam,1.0-smoothstep(lip-fwidth(vS.x)-0.01,lip+fwidth(vS.x)+0.01,vS.x));
+    float lace=(1.0-smoothstep(0.55,0.98,o))*smoothstep(0.60,0.63,g)*step(reach,o)*0.8;       // flakes that have come loose
+    float wet=(1.0-smoothstep(0.0,0.85,vS.x))*0.46;
+    float f=max(foam,lace); vec3 c=mix(vec3(0.02,0.07,0.12),uSkC,f);
+    diffuseColor=vec4(c,max(f*(0.62+0.26*g2+0.1*max(0.0,vS.y)),wet)*vS.z); if(diffuseColor.a<0.01) discard; }`
+      );
+  };
+  m.customProgramCacheKey = () => 'skirt';
+  const o = new THREE.Mesh(g, m);
+  o.frustumCulled = false;
+  o.renderOrder = 2;
+  o.visible = false;
+  scene.add(o);
+  return (SKIRT.m = o);
+}
+const _skV = new THREE.Vector3(),
+  _skC = new THREE.Color(),
+  _skW = new THREE.Color(1, 1, 1);
+function skirtTick(dt) {
+  const M = SKIRT.m || skirtMake(),
+    { N, n } = SKIRT,
+    L = [];
+  for (const m of SKIRT.seen) {
+    _skV.setFromMatrixPosition(m.matrixWorld);
+    const d = Math.hypot(_skV.x - B.x, _skV.z - B.z);
+    if (d < 95) L.push([d, m]);
+  }
+  SKIRT.seen.clear();
+  L.sort((a, b) => a[0] - b[0]);
+  const P = M.geometry.attributes.position.array,
+    S = M.geometry.attributes.aS.array,
+    c = Math.min(N, L.length);
+  for (let q = 0; q < c; q++) {
+    const m = L[q][1],
+      e = m.matrixWorld.elements,
+      { w, k } = m._skirt,
+      s = Math.hypot(e[0], e[1], e[2]),
+      yaw = Math.atan2(e[8], e[10]),
+      str = Math.min(1, (95 - L[q][0]) / 25),
+      hold = m._skirt,
+      y0 = seaYq(e[12], e[14]);
+    // is the water climbing up it, or falling away?
+    const lv = (y0 - e[13]) / s;
+    hold.v = (hold.v || 0) + (Math.max(-1, Math.min(1, ((lv - (hold.l === undefined ? lv : hold.l)) / Math.max(dt, 0.008)) * 1.6)) - (hold.v || 0)) * Math.min(1, dt * 4);
+    hold.l = lv;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU,
+        x = Math.sin(a + yaw),
+        z = Math.cos(a + yaw);
+      let r = w.r[0][i] * s;
+      // the outline at the height the water really has here
+      const y1 = seaYq(e[12] + x * r, e[14] + z * r),
+        h = (y1 - e[13]) / s,
+        H = w.h;
+      let j = 0;
+      while (j < H.length - 2 && h > H[j + 1]) j++;
+      const f = Math.max(0, Math.min(1, (h - H[j]) / (H[j + 1] - H[j])));
+      r = (w.r[j][i] + (w.r[j + 1][i] - w.r[j][i]) * f) * s;
+      const wide = (0.7 + 0.15 * Math.min(3, r)) * k;
+      for (let t = 0; t < 3; t++) {
+        const v = ((q * n + i) * 3 + t) * 3,
+          R = t === 0 ? r * 0.86 : r + wide * (t === 1 ? 0.45 : 1.25),
+          px = e[12] + x * R,
+          pz = e[14] + z * R;
+        P[v] = px;
+        P[v + 1] = (t === 0 ? y1 : seaYq(px, pz)) + 0.05;
+        P[v + 2] = pz;
+        S[v] = t === 0 ? 0 : t === 1 ? 0.36 : 1;
+        S[v + 1] = hold.v;
+        S[v + 2] = str;
+      }
+    }
+  }
+  // (foam has the colour of the light that falls on it)
+  const q = Math.min(1, 0.3 + 0.32 * sunL.intensity);
+  SKIRT.col.value.setRGB(0.80, 0.88, 0.90).multiply(_skC.copy(sunL.color).lerp(_skW, 0.45)).multiplyScalar(q);
+  M.visible = c > 0;
+  M.geometry.setDrawRange(0, c * n * 12);
+  M.geometry.attributes.position.needsUpdate = M.geometry.attributes.aS.needsUpdate = true;
+}
+SKIRT.tick = skirtTick;
 // ---------- to judge them: old and new next to each other on the water, off the bow. Again: gone ----------
 const BAKE_SHOW = { L: [] };
 function bakedShow() {

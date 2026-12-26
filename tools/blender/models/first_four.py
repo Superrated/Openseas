@@ -32,10 +32,11 @@ def hulk(age, burnt=False):
     cream = '#4a3a30' if burnt else ['#e0d3b8', '#b9b09a', '#8f9480'][min(2, int(age * 2.4))]
     red = '#5a2a1e' if burnt else ['#b04a36', '#8d5244', '#6e5a4c'][min(2, int(age * 2.4))]
     N, S = 9, 6
-    # which planks are left: whole ones low down, holes that keep together, one side worse than the other
-    hole = [(1, .56, .62, .2 + .22 * age), (-1, .3, .8, .1 + .3 * age)] + ([(1, .82, .9, .24), (-1, .72, .4, .26)] if age > .7 or burnt else [])
+    # which planks are left: the top strake makes the outline, so it stays, broken once; below it the holes keep together
+    hole = [(1, .55, .55, .13 + .1 * age), (-1, .34, .6, .1 + .14 * age)] + ([(-1, .74, .5, .13)] if age > .7 or burnt else [])
     def gone(s, u, v):
-        return any(s == h[0] and ((u - h[1]) / h[3]) ** 2 + ((v - h[2]) / (h[3] * 2.1)) ** 2 < 1 for h in hole)
+        if v > .8: return s > 0 and abs(u - .57) < .07 + .05 * age
+        return any(s == h[0] and ((u - h[1]) / h[3]) ** 2 + ((v - h[2]) / (h[3] * 2.6)) ** 2 < 1 for h in hole)
     for s in (-1, 1):
         for q in range(S):
             v0, v1 = q / S, (q + 1) / S
@@ -50,7 +51,8 @@ def hulk(age, burnt=False):
                         n = Vector((s, 0, 0))
                         R.append([a, b, b - n * .075, a - n * .075])
                     c = red if q == S - 2 else cream if q == S - 1 else wood[(q * 2 + (s > 0)) % 3]
-                    M.loft(R, c)
+                    edge = '#5a4438' if burnt else '#f3ead4' if q == S - 1 else '#d2a06c' if age < .3 else '#b5ab92'
+                    M.loft(R, lambda i, j, c=c: edge if j == 1 else c)
                 run.clear()
             for i in range(N + 1):
                 u = i / N
@@ -63,7 +65,7 @@ def hulk(age, burnt=False):
         # ribs, longer than the planks where those are gone
         for i in range(1, 8):
             u = i / 8 - .02
-            top = 1.0 + (.12 + .2 * r.random()) * (r.random() < .35 + .5 * age)
+            top = 1.0 + .16 * r.random() * (r.random() < .3)
             P = [side(u, v, s, -.1) for v in (.05, .4, .75, 1)]
             P.append(P[-1] + Vector((s * .03, 0, (top - 1) * 1.6 + .02)))
             M.beam(P, .075, inner if i % 2 else wood[2], up=(0, 1, 0), end=.055)
@@ -86,7 +88,7 @@ def hulk(age, burnt=False):
     # a thwart, and what is still lying about
     with M.at(0, -.2, .42, ry=.03 + .2 * age): M.box(1.85, .3, .09, wood[1], plane=.015)
     # the mast: broken off, splinters up, the rest hanging in its rope
-    mh = 2.5 if burnt else [3.9, 2.6, 1.5][min(2, int(age * 2.4))]
+    mh = 2.5 if burnt else [3.9, 2.8, .95][min(2, int(age * 2.4))]
     lean = .1 + .12 * age
     top = Vector((lean * mh * .5, .5 - .05 * mh, mh))
     M.beam([(0, .5, -.4), (lean * mh * .22, .5, mh * .5), top], .13, wood[1], n=6, end=.105)
@@ -122,18 +124,28 @@ def hulk(age, burnt=False):
             l = r.uniform(.3, .75)
             M.beam([p, p + Vector((s * .05, .04, -l * .5)), p + Vector((-s * .04, -.03, -l))], .085, 'moss', r.uniform(.6, .95), n=3, end=.02)
     if age > .7:
-        # earth has gathered, and something grows
-        M.chunk(-.1, -1.5, .3, .72, 1.0, .3, '#6d7d42', n=14)
-        M.chunk(.1, 1.5, .35, .5, .7, .26, '#7d8a4a', n=12)
-        M.beam([(-.15, -1.5, .5), (-.05, -1.45, 1.05), (.12, -1.4, 1.45)], .07, 'dark', n=5, end=.04)
-        for x, y, z, q in ((.1, -1.35, 1.75, .5), (-.28, -1.62, 1.5, .34), (.42, -1.5, 1.45, .3)):
-            M.chunk(x, y, z, q, q, q * .72, '#5d7a45', n=12)
+        # earth has gathered, and a tree has taken the place of the mast: it leans with the wind, its roots hang over the side
+        for x, y, z, a, b, c in ((0, -1.3, .34, .74, 1.25, .4), (.05, 1.3, .4, .6, 1.0, .34)): M.chunk(x, y, z, a, b, c, '#66793b', n=18)
+        T = [Vector(q) for q in ((-.05, -1.0, .5), (.06, -.95, 1.3), (.34, -.8, 2.1), (.8, -.6, 2.7))]
+        M.beam(T, .17, '#6a5240', n=6, end=.08)
+        M.beam([T[1], T[1] + Vector((-.35, -.3, .55)), T[1] + Vector((-.55, -.5, 1.05))], .09, '#6a5240', n=5, end=.05)
+        for x, y, z, q in ((.95, -.55, 3.05, .95), (.25, -.9, 2.85, .72), (1.55, -.2, 2.75, .62), (.8, .15, 2.6, .55), (-.62, -1.5, 2.5, .6)):
+            M.chunk(x, y, z, q, q * 1.05, q * .62, lambda f, i: '#8a9a4c' if f.normal.z > .55 else '#5d7a42' if f.normal.z > -.2 else '#3f5a3a', n=18, sq=.72)
+        for a, b in ((-1, -1.5), (1, -1.1), (1, -1.75), (-1, -.7)):
+            w = table(BEAM, (b + 3.3) / 6.6)
+            M.beam([(a * .1, -1.0, .75), (a * w * .8, b, 1.0), (a * (w + .1), b, .72), (a * (w + .06), b + .1, .1)], .06, '#6a5240', n=4, end=.02)
     if burnt:
         # still glowing along the edges
-        for k in range(16):
-            s = r.choice((-1, 1)); p = side(r.uniform(.1, .85), r.uniform(.5, 1), s, .02)
-            with M.at(*p, rz=r.uniform(-.3, .3)): M.box(.1, r.uniform(.14, .34), .07, '#ff7a2a', plane=0)
-    return M.finish('hulk', shade=.6, reach=.8)
+        for h in hole:
+            for a in range(9):
+                t = a / 9 * TAU + r.uniform(-.2, .2)
+                u, v = h[1] + math.cos(t) * h[3] * 1.05, h[2] + math.sin(t) * h[3] * 2.7
+                if .5 < v < 1:
+                    p = side(u, v, h[0], .03)
+                    with M.at(*p, rx=r.uniform(-.6, .6)): M.box(.09, r.uniform(.12, .3), .07, r.choice(('#ff8a30', '#ff6a20', '#ffb050')), 1.2, plane=0)
+        for z in (.9, 1.5, 2.2):
+            with M.at(lean * z * .45, .4, z, rz=z): M.box(.29, .1, .16, '#ff7a28', 1.2, plane=0)
+    return M.finish('hulk', shade=.62, reach=.8, wet=(-.05, .42))
 
 
 # ------------------------------------------------------------------ an arm of the kraken
@@ -141,7 +153,7 @@ def hulk(age, burnt=False):
 def arm():
     M = Model(8)
     r, H = M.rnd, 16.4
-    skin = ['#6a3350', '#5a2a48', '#743a58', '#4c2440']
+    skin = ['#7a3350', '#6a2b4a', '#8a3e58', '#5d2746']
     n, L = 9, []
     z = 0.
     while z < H - .15:
@@ -180,111 +192,142 @@ def arm():
             w = .3 * a + .06
             M.hull([(s * a * .82, -.42 * a, z0), (s * b * .82, -.42 * b, z1), (s * (a * .95 + w * .6), -.5 * a, z0 + .12), (s * (b * .95 + w * r.uniform(.7, 1.1)), -.52 * b, z0 + .55),
                     (s * a * .85, -.2 * a, z0 + .1), (s * b * .85, -.2 * b, z1 - .1)], '#a85d68', r.uniform(.85, 1))
-    # suckers: two rows that lean out, big to small, each a cup with a dark mouth
-    z, k = .75, 0
-    while z < H - 1.1:
+    # suckers: two rows that crowd together and change in size, wide cups at the root, beads near the tip; pale, not white
+    z, k = .7, 0
+    while z < H - .8:
         q = rad(z)
         s = 1 if k % 2 else -1
-        u = .34 * q + .02
-        with M.at(s * q * .4, -.63 * q - .03, z, rx=math.pi / 2, rz=0):
-            m = 7 if q > .5 else 5
-            M.turned([(-.1 * u, u * .84), (.42 * u, u), (.58 * u, u * .74)], m, '#f2d2bd', turn=k, caps=False)
-            M.turned([(.3 * u, u * .5), (.56 * u, u * .73)], m, '#c27a78', turn=k, caps=False)
-            M.turned([(.26 * u, u * .1), (.3 * u, u * .55)], m, '#5a2a3c', turn=k)
-        z += u * 1.12 + .03; k += 1
+        u = (.3 * q + .025) * r.uniform(.78, 1.16)
+        x = s * q * r.uniform(.36, .5)
+        with M.at(x, -.62 * q - .03, z, rx=math.pi / 2 + r.uniform(-.12, .12), ry=s * .3):
+            m = 8 if q > .7 else 6 if q > .35 else 5
+            M.turned([(-.12 * u, u * 1.06), (.3 * u, u * .94), (.52 * u, u * .98), (.6 * u, u * .72)], m, lambda a, b: ['#c98374', '#dba08c', '#efc3aa'][min(2, a)], turn=k, caps=False)
+            M.turned([(.2 * u, u * .3), (.58 * u, u * .72)], m, '#a85a5e', turn=k)
+        z += u * .98 + .02; k += 1
     # scars and warts on the back
     for _ in range(16):
         z = r.uniform(.6, 11); q = rad(z); a = r.uniform(.3, 2.8)
         w = (.1 + .13 * r.random()) * (.5 + q * .6)
         M.chunk(math.cos(a) * q * .97, math.sin(a) * q * .97, z, w, w, w * 1.3, '#a3657a', n=8)
-    return M.finish('arm', shade=.5, reach=.9, wet=None)
+    return M.finish('arm', shade=.55, reach=.9, wet=None, rise=(.72, 1.35))
 
 
 # ------------------------------------------------------------------ guardian rocks: a face, if you look twice
 # For a rock with s = 1; the game makes it bigger. The foot goes down to -2.6, the waterline is z = 0. The face looks to -y.
-DARK, MID, PALE, WET, WEED, HOLE = '#45424d', '#5a5763', '#8b8691', '#26242b', '#5d6a3e', '#1e1a26'
+DARK, MID, PALE, WET, WEED, HOLE, LICHEN = '#57525e', '#77717c', '#a9a29f', '#3a3742', '#5f7038', '#231e2b', '#c79a45'
 
 
 def stone(f, i):
     c, n = f.calc_center_median(), f.normal
-    if c.z < .1: return WET
-    if c.z < .45 and n.z < .75: return '#33313a'
-    return PALE if n.z > .7 else MID if n.z > .05 or i % 3 == 0 else DARK
+    if c.z < .05: return WET
+    return PALE if n.z > .62 else MID if n.z > -.05 else DARK
 
 
-def feet(M, L):
-    """a few low blocks at the waterline, where they don't stand in front of the face"""
-    for x, y, w, h in L:
-        M.chunk(x, y, -.7, w, w * .9, .7 + h, stone, n=12)
-    for k in range(7):
-        x, y, w, h = L[k % len(L)]
-        M.chunk(x + M.rnd.uniform(-.5, .5) * w, y + M.rnd.uniform(-.5, .5) * w, h * .92, w * .5, w * .45, .12, WEED, n=8, k=M.rnd.uniform(.85, 1.15))
+def dress(M, tops, falls, low):
+    """what the sea and the birds did to it: lichen and droppings on top, weed hanging at the tide line, small stones at the foot"""
+    for x, y, z, q, c in tops: M.chunk(x, y, z, q, q * .85, q * .22, c, n=8)
+    for x, y, a, l in falls:
+        ux, uy = math.cos(a), math.sin(a)
+        for k in range(3):
+            o = (k - 1) * .2 + M.rnd.uniform(-.05, .05)
+            p = Vector((x - uy * o, y + ux * o, .26 + M.rnd.uniform(0, .14)))
+            q = l * M.rnd.uniform(.7, 1.1)
+            M.beam([p, p + Vector((ux * .1, uy * .1, -q * .5)), p + Vector((ux * .14, uy * .14, -q))], .1, WEED, M.rnd.uniform(.8, 1.15), n=3, end=.015)
+    for x, y, w, h in low: M.chunk(x, y, -.7, w, w * .9, .7 + h, stone, n=13, plane=.05)
 
 
-def rock_bowed():
-    """an old king who has sunk to his moustache"""
+def rock_king():
+    """a king who has sunk to his moustache; the crown is still on, a little askew"""
     M = Model(21)
-    M.hull([(-1.3, -1.0, 1.2), (1.35, -1.0, 1.2), (-1.55, -1.1, -2.6), (1.6, -1.1, -2.6), (-1.6, 1.5, -2.6), (1.6, 1.5, -2.6), (-1.35, 1.3, 1.3), (1.3, 1.35, 1.3), (-1.65, .2, .2), (1.68, .3, .1)], stone)
-    M.hull([(-1.45, -1.45, 1.12), (1.5, -1.42, 1.22), (0, -1.72, 1.3), (-1.6, .4, 1.25), (1.62, .4, 1.3), (-1.1, 1.4, 1.35), (1.1, 1.4, 1.4), (-1.42, -1.3, 1.62), (1.42, -1.25, 1.74), (0, -1.5, 1.86),
-            (-1.2, -.5, 2.3), (1.15, -.4, 2.45), (-.2, -.9, 2.42), (-.9, .9, 2.3), (.9, .9, 2.4), (.1, .2, 2.75)], stone)
-    M.hull([(-.24, -1.25, 1.3), (.24, -1.25, 1.3), (-.4, -1.1, .22), (.42, -1.1, .22), (-.36, -1.78, .3), (.36, -1.78, .3), (0, -2.05, .42), (0, -1.75, 1.2), (0, -1.5, .1)], stone, 1.12)
+    P = .085
+    M.hull([(-1.12, -.95, 1.9), (1.12, -.95, 1.9), (-1.42, -1.1, -2.6), (1.42, -1.1, -2.6), (-1.5, 1.4, -2.6), (1.5, 1.4, -2.6), (-1.1, 1.15, 2.0), (1.1, 1.15, 2.0), (-1.4, .2, .5), (1.42, .2, .4)], stone, plane=P)
+    with M.at(0, 0, 1.92, rx=-.07, ry=.1):
+        M.hull([(-1.28, -1.28, -.12), (1.28, -1.28, -.12), (0, -1.5, -.06), (-1.3, 1.25, 0), (1.3, 1.25, 0), (-1.24, -1.2, .34), (1.24, -1.2, .34), (0, -1.42, .4), (-1.26, 1.2, .36), (1.26, 1.2, .36)], stone, plane=P)      # the band
+        for k in range(9):
+            a = TAU * k / 9 - math.pi / 2
+            h = [1.0, .72, .9, .3, .8, .95, .5, .85, .66][k]
+            x, y = 1.1 * math.cos(a), 1.08 * math.sin(a)
+            M.hull([(x - .3 * math.sin(a), y + .3 * math.cos(a), .28), (x + .3 * math.sin(a), y - .3 * math.cos(a), .28), (x * .74, y * .74, .28), (x * 1.12, y * 1.12, .28), (x * 1.04, y * 1.04, .3 + h), (x * .92, y * .92, .3 + h * .92)], stone, 1.06, plane=.05)
+        M.chunk(0, .1, .42, .85, .85, .5, stone, n=16, plane=.06)
+    M.hull([(-.22, -.95, 1.72), (.22, -.95, 1.72), (-.36, -1.0, .52), (.36, -1.0, .52), (-.32, -1.6, .6), (.32, -1.6, .6), (0, -1.86, .72), (0, -1.42, 1.6)], stone, 1.12, plane=.06)
     for s in (-1, 1):
-        with M.at(s * .82, -1.02, .84, rz=s * .1): M.box(.78, .2, .5, HOLE, plane=.03)
-        with M.at(s * .82, -1.12, 1.03, rz=s * .1, rx=.3): M.box(.8, .16, .16, MID, plane=.02)
-        M.hull([(s * .5, -1.05, .52), (s * 1.35, -.95, .6), (s * .55, -1.5, .22), (s * 1.3, -1.35, .26), (s * .5, -1.3, -.5), (s * 1.5, -1.1, -.5)], stone)
-        M.hull([(s * .05, -1.62, .12), (s * .75, -1.62, .02), (s * 1.25, -1.45, -.3), (s * .1, -1.5, -.3), (s * .6, -1.75, -.2), (s * .5, -1.2, .1)], PALE)      # moustache, just awash
-        M.hull([(s * 1.5, -.35, 1.2), (s * 1.78, -.2, 1.05), (s * 1.8, .1, .1), (s * 1.55, .15, 1.2), (s * 1.5, -.3, .1), (s * 1.82, -.25, .3)], stone)       # ears
-    for x, y, z, q in ((-.5, .1, 2.42, .5), (.55, .5, 2.5, .4)): M.chunk(x, y, z, q, q, .16, WEED, n=9)
-    feet(M, [(-2.0, .5, .55, .35), (1.9, 1.0, .6, .5), (.3, 1.9, .8, .7)])
-    return M.finish('rock_bowed', shade=.62, reach=.9)
+        with M.at(s * .66, -.98, 1.26, rz=s * .12): M.box(.66, .16, .4, HOLE, plane=0)
+        with M.at(s * .68, -1.12, 1.52, ry=s * .22, rz=s * .12): M.box(.86, .4, .26, stone, plane=.05)                          # brows, sad
+        with M.at(s * .66, -1.06, 1.12, rz=s * .12): M.box(.6, .16, .12, MID, plane=.03)
+        M.hull([(s * .42, -1.0, .92), (s * 1.2, -.85, .98), (s * .5, -1.42, .62), (s * 1.18, -1.2, .6), (s * .4, -1.3, -.4), (s * 1.4, -1.05, -.4)], stone, plane=.06)
+        M.hull([(s * .02, -1.62, .56), (s * .62, -1.72, .44), (s * 1.3, -1.45, .02), (s * 1.62, -1.2, -.35), (s * .04, -1.4, .1), (s * .7, -1.42, -.2), (s * .3, -1.88, .36), (s * 1.0, -1.3, .32)], PALE, 1.08, plane=.05)   # the moustache floats
+    dress(M, [(.5, .4, 2.78, .4, LICHEN), (-1.0, .3, 2.32, .3, '#e6dfcf')], [(1.42, .3, 0, .8), (-1.4, .7, math.pi, .7), (.2, 1.42, 1.57, .9)], [(-1.9, 1.0, .5, .35), (2.0, .5, .55, .5), (1.2, 1.9, .6, .3)])
+    return M.finish('rock_king', shade=.66, reach=.9)
 
 
-def rock_sleeper():
-    """somebody on his back, just awash: brow, nose, lips, chin"""
+def rock_giant():
+    """somebody big, asleep on his back in the shallows: a face, a belly, ten toes"""
     M = Model(33)
+    P = .06
     R = []
-    for x, h, w in [(-2.5, -.1, .7), (-2.15, .8, 1.15), (-1.5, 1.45, 1.35), (-.95, 1.6, 1.35), (-.55, 1.42, 1.25), (-.3, .98, 1.2), (.45, .95, 1.15), (.78, .8, 1.0), (.92, 1.08, .8), (1.08, 1.1, .75), (1.14, .84, .78), (1.22, 1.02, .75), (1.38, .98, .72), (1.5, .66, .78), (1.72, 1.05, .72), (2.02, 1.02, .6), (2.3, .3, .55), (2.45, -.6, .6)]:
-        q = M.rnd.uniform(-.04, .04)
-        R.append([(x, -w * 1.12, -2.4), (x, -w, min(.1, h * .3)), (x, -w * .72, h * .74), (x, -w * .26, h + q), (x, w * .28, h - q), (x, w * .74, h * .72), (x, w, min(.1, h * .3)), (x, w * 1.12, -2.4)])
+    for x, h, w in [(-2.9, -.2, .5), (-2.68, .62, .82), (-2.2, 1.08, .95), (-1.8, 1.16, .95), (-1.5, 1.0, .9), (-1.32, .7, .88), (-.8, .68, .84), (-.58, .6, .74), (-.48, .84, .56), (-.34, .84, .54), (-.28, .64, .56), (-.22, .78, .54), (-.1, .74, .52), (.0, .5, .56), (.16, .86, .5), (.38, .82, .42), (.6, .1, .4), (.7, -.7, .4)]:
+        q = M.rnd.uniform(-.02, .02)
+        R.append([(x, -w * 1.12, -2.4), (x, -w, min(.05, h * .3)), (x, -w * .74, h * .74), (x, -w * .26, h + q), (x, w * .28, h - q), (x, w * .74, h * .72), (x, w, min(.05, h * .3)), (x, w * 1.12, -2.4)])
     M.loft(R, stone, facet=True)
-    M.hull([(-.42, -.16, 1.1), (-.42, .16, 1.1), (.3, -.24, 1.85), (.34, .24, 1.85), (.46, 0, 1.98), (.55, -.36, .85), (.55, .36, .85), (.62, 0, 1.4), (-.1, 0, 1.45)], stone, 1.1)
+    M.hull([(-1.42, -.12, .8), (-1.42, .12, .8), (-.86, -.18, 1.38), (-.84, .18, 1.38), (-.74, 0, 1.5), (-.68, -.27, .6), (-.68, .27, .6), (-.62, 0, 1.05), (-1.15, 0, 1.08)], stone, 1.1, plane=.05)
     for s in (-1, 1):
-        with M.at(-.18, s * .58, .98, rx=-s * .5): M.box(.62, .42, .12, HOLE, plane=.02)
-        with M.at(-.24, s * .57, 1.05, rx=-s * .5, ry=-.12): M.box(.5, .44, .1, MID, plane=.02)
-        M.hull([(-.6, s * 1.22, .75), (-.1, s * 1.3, .8), (-.55, s * 1.45, .1), (0, s * 1.42, .1), (-.3, s * 1.2, .9)], stone)
-    for x, y, z, q in ((-1.7, .3, 1.42, .5), (-2.0, -.4, 1.0, .4), (1.85, .1, 1.04, .26)): M.chunk(x, y, z, q, q * .8, .14, WEED, n=9)
-    feet(M, [(-2.6, 1.0, .6, .4), (2.9, -.3, .5, .3), (.6, 1.9, .6, .3)])
-    return M.finish('rock_sleeper', shade=.62, reach=.9)
+        with M.at(-1.2, s * .42, .7, rx=-s * .5): M.box(.44, .3, .1, HOLE, plane=0)
+        with M.at(-1.25, s * .41, .76, rx=-s * .5, ry=-.1): M.box(.38, .33, .09, MID, plane=0)
+        with M.at(-1.55, s * .42, .98, rx=-s * .5, rz=s * .2): M.box(.2, .5, .16, PALE, plane=0)
+        M.hull([(-1.5, s * .86, .55), (-1.1, s * .95, .6), (-1.45, s * 1.04, .0), (-1.0, s * 1.02, .0), (-1.3, s * .86, .66)], stone, plane=.04)
+        # a hand on the belly's edge, and the feet far away
+        with M.at(3.0, s * .42, -.05, rz=s * .16):
+            M.hull([(-.35, -.3, -.8), (-.35, .3, -.8), (.4, -.3, -.8), (.4, .3, -.8), (-.12, -.26, .5), (-.12, .26, .5), (.22, -.28, .55), (.22, .28, .5)], stone, plane=.06)
+            for k in range(5):
+                q = [.17, .12, .115, .105, .09][k]
+                M.chunk(.06, -s * (.24 - k * .13), .62 + [.1, .06, .03, -.02, -.08][k], q * 1.15, q, q * 1.35, stone, n=10, k=1.2)
+    M.chunk(1.75, 0, -.55, .95, .98, 1.12, stone, n=28, sq=.85, plane=P)
+    M.chunk(1.7, -.02, .57, .1, .1, .06, HOLE, n=7)  # (his navel)
+    dress(M, [(1.45, .35, .5, .26, LICHEN), (-2.15, -.3, 1.08, .24, LICHEN), (2.0, -.4, .45, .2, '#e6dfcf')], [(-2.45, .72, 1.9, .5), (-1.9, -.9, -1.57, .5)], [(-2.5, 1.35, .4, .25), (.9, 1.35, .42, .3)])
+    return M.finish('rock_giant', shade=.64, reach=.8)
 
 
 def rock_hood():
-    """a hooded one, leaning over the water; under the hood nothing"""
+    """a hooded one who waits, bent over a staff with a dead lantern; under the hood nothing"""
     M = Model(47)
     R = []
-    for z, a, b, y in [(-2.6, 2.0, 1.8, .3), (.0, 1.8, 1.6, .25), (.7, 1.62, 1.4, .2), (1.25, 1.2, 1.05, .15), (2.2, .8, .7, .2)]:
-        R.append([(a * math.cos(TAU * j / 9 + .2) * M.rnd.uniform(.93, 1.07), y + b * math.sin(TAU * j / 9 + .2) * M.rnd.uniform(.93, 1.07), z + M.rnd.uniform(-.1, .1)) for j in range(9)])
-    M.loft(R, lambda i, j: WET if i == 0 else ['#33313a', DARK, MID, MID][min(3, i)] if j % 2 else [WET, DARK, MID, PALE][min(3, i)])
-    with M.at(0, -.55, 1.9, rx=.1): M.box(1.2, .9, 1.5, HOLE, plane=.1)
+    for z, a, b, y in [(-2.6, 1.85, 1.7, .35), (-.1, 1.62, 1.5, .3), (.5, 1.45, 1.32, .26), (1.3, 1.15, 1.02, .2), (2.1, .86, .74, -.02), (2.7, .62, .56, -.3)]:
+        ring = []
+        for j in range(12):
+            t = TAU * j / 12 + .1
+            f = (1.09 if j % 2 else .93) if z < 2 else 1 + .03 * (-1) ** j      # folds that run down the cloak
+            ring.append((a * f * math.cos(t), y + b * f * math.sin(t), z + M.rnd.uniform(-.06, .06)))
+        R.append(ring)
+    M.loft(R, lambda i, j: WET if i == 0 else (PALE if j % 4 == 0 else MID) if j % 2 else DARK)
+    with M.at(0, -.42, 2.5, rx=.32):
+        with M.at(0, -.42, .12): M.box(.92, .5, 1.12, HOLE, plane=.05)
+        for s in (-1, 1):
+            M.hull([(s * .42, -.86, .72), (s * .76, -.1, .85), (s * .44, -.9, -.6), (s * .74, -.62, -.66), (s * .92, .0, -.6), (s * .82, -.5, .2), (s * .4, -.98, .1), (s * .72, .5, .5), (s * .75, .5, -.4)], stone, plane=.06)
+        M.hull([(-.5, -.92, .6), (.5, -.92, .6), (0, -1.32, .84), (-.78, -.1, .72), (.78, -.1, .72), (-.7, .5, .4), (.7, .5, .4), (-.36, -.6, 1.16), (.36, -.6, 1.16), (0, -.1, 1.42), (0, .7, .9), (0, .95, .3)], stone, plane=.07)
+    # sleeves that meet round the staff
     for s in (-1, 1):
-        M.hull([(s * .5, -1.32, 2.7), (s * .86, -.4, 2.75), (s * .56, -1.42, 1.1), (s * .92, -1.25, 1.05), (s * 1.12, -.3, 1.0), (s * 1.02, -.95, 1.9), (s * .5, -1.38, 1.9), (s * .9, .4, 2.2), (s * .95, .4, 1.1)], stone)
-    M.hull([(-.62, -1.4, 2.5), (.62, -1.4, 2.55), (0, -1.78, 2.86), (-.9, -.5, 2.6), (.9, -.45, 2.65), (-.85, .5, 2.2), (.85, .5, 2.25), (-.45, -.9, 3.2), (.5, -.85, 3.25), (.05, -.3, 3.55), (0, .65, 2.75)], stone)
-    M.hull([(-.55, -1.3, 1.12), (.55, -1.3, 1.12), (-1.3, -1.45, .15), (1.3, -1.45, .15), (0, -1.72, .3), (-.9, -.6, 1.15), (.9, -.6, 1.15), (0, -1.45, 1.0)], stone)     # the breast of the cloak
-    for s in (-1, 1): M.hull([(s * .1, -1.62, .72), (s * .95, -1.3, .9), (s * .15, -1.95, .42), (s * 1.0, -1.7, .3), (s * .12, -1.6, .2), (s * 1.1, -1.2, .3)], stone, .95)   # folded sleeves
-    for x, y, z, q in ((.75, .55, 2.0, .4), (-1.2, .2, 1.1, .4)): M.chunk(x, y, z, q, q, .14, WEED, n=9)
-    feet(M, [(-2.0, .8, .6, .45), (2.05, .3, .6, .3), (.6, 2.0, .7, .5)])
-    return M.finish('rock_hood', shade=.62, reach=.9)
+        M.hull([(s * 1.0, -.35, 1.95), (s * 1.18, -.1, 1.5), (s * .82, -.5, 1.4), (s * .5, -1.4, 1.62), (s * .34, -1.5, 1.2), (s * .62, -1.25, .9), (s * .75, -1.0, 1.75)], stone, plane=.06)
+        M.chunk(s * .16 + .08, -1.55, 1.42 + s * .1, .17, .16, .13, PALE, n=10, plane=.02)
+    M.beam([(.12, -1.72, -.8), (.06, -1.6, .8), (.08, -1.55, 2.2), (-.06, -1.62, 3.3), (-.3, -1.8, 3.72), (-.62, -1.86, 3.66)], .085, '#6a5038', n=6, end=.05)
+    M.beam([(-.62, -1.86, 3.66), (-.64, -1.86, 3.38)], .02, 'iron', n=3)
+    with M.at(-.64, -1.86, 3.12, ry=.14):
+        M.turned([(-.26, .13), (-.21, .17), (-.17, .13)], 6, 'iron'); M.turned([(-.17, .115), (.12, .13)], 6, '#59615f'); M.turned([(.12, .18), (.2, .12), (.28, .03)], 6, 'iron')
+    dress(M, [(.05, .15, 3.1, .3, '#e6dfcf'), (.95, .4, 1.75, .26, LICHEN), (-.9, .75, 1.5, .24, LICHEN)], [(1.5, .5, .1, .7), (-1.45, .8, 2.9, .7), (.2, 1.75, 1.57, .8)], [(-1.9, .6, .5, .4), (1.95, .0, .5, .25), (.8, 2.0, .55, .4)])
+    return M.finish('rock_hood', shade=.66, reach=.9)
 
 
-WATER = {'rock bowed', 'rock sleeper', 'rock hood'}  # (photographed with the sea round them)
+WATER = {'rock king', 'rock giant', 'rock hood'}  # (photographed with the sea round them)
 MODELS = {
-    'bell buoy': ('prop', lambda: buoy('red'), 220),
+    'bell buoy': ('prop', lambda: buoy('red', .42), 220),
     'hulk new': ('ship', lambda: hulk(0), 200),
     'hulk grey': ('ship', lambda: hulk(.5), 200),
     'hulk green': ('ship', lambda: hulk(.95), 220),
     'hulk burnt': ('ship', lambda: hulk(.3, True), 180),
     'kraken arm': ('big', arm, 0),
-    'rock bowed': ('prop', rock_bowed, 0),
-    'rock sleeper': ('prop', rock_sleeper, 0),
+    'rock king': ('prop', rock_king, 0),
+    'rock giant': ('prop', rock_giant, 0),
     'rock hood': ('prop', rock_hood, 0),
 }
-TURN = {'kraken arm': .7, 'rock sleeper': .35, 'rock bowed': .4, 'rock hood': .4, 'hulk new': 1.9, 'hulk grey': 1.9, 'hulk green': 1.9, 'hulk burnt': 1.9}
+TURN = {"kraken arm": .7, "rock giant": .5, "rock king": .45, "rock hood": .5, "hulk new": 1.9, "hulk grey": 1.9, "hulk green": 1.2, "hulk burnt": 1.9}
+OVER = {'bell buoy': .4}
+LEVELS = {'bell buoy': (-.42, -.3, -.15, 0, .3, .6), 'kraken arm': (0, 1.2, 3, 7, 12)}

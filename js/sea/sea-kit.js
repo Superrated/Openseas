@@ -6,6 +6,7 @@
 //   seaPop()    a short gold word that floats up: "Clean tack!", "Gust!", "+12"
 // =====================================================================
 const SEA_TICKS = [];
+SEA_TICKS.push(dt => skirtTick(dt)); // (foam round what stands in the sea: boat/baked.js)
 function seaTicks(dt) {
   if ((typeof MENU !== 'undefined' && MENU.title)) return;
   for (const f of SEA_TICKS) {

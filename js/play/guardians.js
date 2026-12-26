@@ -304,10 +304,10 @@ function gdGlow(col, s) {
 }
 function gdRock(x, z, s) {
   // three rocks with a face in them, for who looks twice; it is half turned to you
-  const nw = bakedMesh(['rock bowed', 'rock sleeper', 'rock hood'][BAKE.pick != null ? BAKE.pick++ % 3 : (Math.random() * 3) | 0]),
+  const nw = bakedMesh(['rock king', 'rock giant', 'rock hood'][BAKE.pick != null ? BAKE.pick++ % 3 : (Math.random() * 3) | 0]),
     m = nw || propRock(1 + ((Math.random() * 1e6) | 0), 1.75 * s, true);
   if (nw) m.scale.setScalar(s);
-  m.rotation.y = nw ? Math.atan2(B.x - x, B.z - z) + (Math.random() - 0.5) * 1.8 : Math.random() * TAU;
+  m.rotation.y = nw ? Math.atan2(B.x - x, B.z - z) + (Math.random() - 0.5) * 1.3 : Math.random() * TAU;
   m.position.set(x, 0, z);
   m.userData = { x, z, r: 2.2 * s };
   return m;

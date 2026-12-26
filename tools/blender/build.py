@@ -22,6 +22,8 @@ def main(mod, only):
         print(name + ':', say)
         if not ok: bad += 1; continue
         d = pack(ob)
+        lv = getattr(S, 'LEVELS', {}).get(name, (-.6, 0, .6))
+        if lv: d['w'] = waterline(ob, lv, over=getattr(S, 'OVER', {}).get(name, 0))
         if nf: d['far'] = pack(far(ob, nf))
         old[name] = json.dumps(d, separators=(',', ':'))
         preview(ob, pics / (name + '.png'), 600, turn=getattr(S, 'TURN', {}).get(name, .6), water=name in getattr(S, 'WATER', ()))
