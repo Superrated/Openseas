@@ -110,15 +110,22 @@ def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', bear
             M.hull([h + f * i + a * j * .095 + b * c * .06 for i, t in ((-.05, 1), (.14, .8)) for j in (-t, t) for c in (-t, t)], skin); fine and M.hull([h + f * i + a * j + b * c for i, j, c in ((-.04, .07, -.04), (-.04, .07, .04), (.06, .07, 0), (.03, .16, -.03), (.03, .16, .03), (.1, .13, 0))], skin, .96)
         if fine: M.loft([ring(.375, .325, .02), ring(.39, .34, .055), ring(.39, .34, .085), ring(.37, .32, .1)], 'dark', caps=False)      # a belt
         with M.at(0, .03, up + .86, s=1.3):
-            hn = 9 if fine else 7; HR = ((-.26, .1, .1), (-.2, .205, .19), (-.08, .268, .245), (.09, .264, .245), (.22, .19, .175)); M.loft([[(rx * math.cos(TAU * (j + .5) / hn), ry * math.sin(TAU * (j + .5) / hn), z_) for j in range(hn)] for z_, rx, ry in HR], skin)
+            HR = ((-.29, .06, .14, .04, 1), (-.225, .15, .215, .13, 1), (-.115, .274, .247, .21, 1), (0, .254, .238, .25, 0), (.125, .274, .247, .25, 0), (.22, .19, .175, .18, 0)) if fine else ((-.27, .08, .14, .06, 1), (-.115, .272, .247, .21, 1), (.11, .266, .245, .25, 0), (.22, .19, .175, .18, 0)); HA = (.36, 1.02, 1.62, 2.45)
+            def hring(r):
+                z_, w, f, b, k = r; g = [(w * math.sin(a) ** (.72 if a < 1.5 else .92), math.copysign(abs(math.cos(a)) ** (.72 if a < 1.5 else .92), math.cos(a)) * (f if a < 1.5 else b), z_ + (max(0, -.1 - z_) * .6 if a > 1.5 else 0)) for a in HA]; return [(-x, y_, h) for x, y_, h in g] + g[::-1]
+            M.loft([hring(q) for q in HR], skin)      # (a chin, a jaw, cheeks: not a ball)
             def fy(x, z_):
                 for a, b in zip(HR, HR[1:]):
                     if z_ <= b[0]: break
-                t = max(0, min(1, (z_ - a[0]) / (b[0] - a[0]))); return (a[2] + (b[2] - a[2]) * t) * math.sqrt(max(.03, 1 - (x / (a[1] + (b[1] - a[1]) * t)) ** 2))
+                t = max(0, min(1, (z_ - a[0]) / (b[0] - a[0]))); g = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(hring(a)[::-1], hring(b)[::-1])][:3]; x = min(abs(x), g[2][0])
+                if x <= g[0][0]: return g[0][1]
+                for (x0, y0), (x1, y1) in zip(g, g[1:]):
+                    if x <= x1: return y0 + (y1 - y0) * (x - x0) / max(1e-6, x1 - x0)
+                return g[2][1]
             def lie(L, th, c): M.loft([[(x, fy(x, z_) + e, z_) for x, z_ in L] for e in (-.04, th)], c)
             M.chunk(0, (.3 if hat == "hood" else .245), -.085, .03, .035, .028, skin, n=8 if fine else 5, k=.95, sq=1)
             for q in (-1, 1):
-                lie([(q * .118 + .08 * a, -.02 + .135 * b) for a, b in (((-.28, -.5), (.28, -.5), (.5, -.24), (.5, .24), (.28, .5), (-.28, .5), (-.5, .24), (-.5, -.24)) if fine else ((-.4, -.4), (.4, -.4), (.4, .4), (-.4, .4)))], .008, 'ink'); fine and lie([(q * .118 + a, -.03 + b) for a, b in ((-.02, -.045), (.02, -.045), (.029, 0), (.02, .04), (-.02, .04), (-.029, 0))], .0105, '#7d5a3a'); fine and lie([(q * .118 - .015 + a, .012 + b) for a, b in ((-.014, -.018), (.014, -.018), (.014, .018), (-.014, .018))], .013, '#f2ead9'); fine and lie([(q * .172 + a, -.12 + b) for a, b in ((-.034, 0), (0, -.017), (.034, 0), (0, .017))], .004, '#d2735c')
+                lie([(q * .118 + .08 * a, -.02 + .135 * b) for a, b in (((-.28, -.5), (.28, -.5), (.5, -.24), (.5, .24), (.28, .5), (-.28, .5), (-.5, .24), (-.5, -.24)) if fine else ((-.4, -.4), (.4, -.4), (.4, .4), (-.4, .4)))], .008, 'ink'); fine and lie([(q * .118 + a, -.03 + b) for a, b in ((-.02, -.045), (.02, -.045), (.029, 0), (.02, .04), (-.02, .04), (-.029, 0))], .0105, '#7d5a3a'); fine and lie([(q * .118 - .015 + a, .012 + b) for a, b in ((-.014, -.018), (.014, -.018), (.014, .018), (-.014, .018))], .013, '#f2ead9'); fine and lie([(q * .172 + a, -.12 + b) for a, b in ((-.034, 0), (0, -.017), (.034, 0), (0, .017))], .014, '#d2735c')
                 if fine and hat != 'hood': M.hull([(q * x, y_, h) for x, y_, h in ((.24, .05, .06), (.24, -.08, .07), (.24, -.05, -.09), (.31, -.06, .07), (.305, -.06, -.04))], skin, .95)      # ears
                 if fine and hat in ('straw', 'none', '', 'scarf'): lie([(q * .118 + a, .083 + b) for a, b in ((-.045, -.012), (.045, -.012), (.04, .012), (-.04, .012))], .016, beard or hair)
             if fine and not beard: lie([(-.045, -.14), (-.018, -.152), (.018, -.152), (.045, -.14), (.018, -.142), (-.018, -.142)], .008, '#8a4a3c')

@@ -86,7 +86,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 - Bright stone burns out: planed edges on it turn into lines. Make the stone darker, not the edge thinner.
 - Known, and older than this stage: `seen.js` says LOOK at Frostgard, Nettlewick and The Long Breath (one view each; the same before stage 6).
 
-### Stage 6 (v2.256, refined in v2.257): people, chibi; waiting for a number
+### Stage 6 (v2.256, refined in v2.257 and v2.258): people, chibi; waiting for a number
 **The rules, from the references the player asked for** (Sketchfab's chibi tag, CGTrader's rigged chibi base, Clip Studio's guides). They hold for everybody, the captain too:
 - Two to two and a half heads tall. The head is wider than the shoulders; the body a small bell; short thick arms and legs, big round boots.
 - Eyes big, tall and round-cornered, **low on the face and wide apart**, one light and one small gleam. Shut or laughing eyes: a bow. Brows short and loose above them.
@@ -97,6 +97,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 **What the refining taught (v2.257; the player: "mostly ok, Pip not good, refine each model"):**
 - **Hair, beards, caps, boots, hands and scarves are not made of melted balls** (`Skin`): cut down to few triangles they get crumpled facets. Rings (`tubes`, `lathe`, `F.loft`), round things (`ball`) and **locks** (`clump`: thick, tapered, a point at the end) stay clean. In `folk.py` the same: `cap_` and `lock`. `Skin` is for animals.
 - Eyes have a colour (`iris`), a dark middle, a lighter bow below and two lights; everybody their own colour. Faces (part 6) take only 30 percent of the baked shade, so they stay bright under a hat.
+- **A head is not a ball** (the player on v2.257: "face too geometrically round"). `Fig.skull`: a small chin, a jaw that climbs to the ear, full cheeks low down, a dent at the temples, a flat front, a high forehead; few rows, and the corners where a face has them, so an eye lies on one facet. Everybody has other numbers (`jaw`, `chin`, `cheek`, `square` in `F.face`). Rings of equal facets round a face read as a globe: never again. The islanders (`HR`, `hring` in `folk.py`) and the crews (`sailor`) are made the same way. `zf`/`fy` gives the front on the facet itself. The hair's crown is a little uneven too (`wob`).
 - One person, one clear idea at small size: Pip has two plaits that stick out with red ribbons, a cowlick and a gap in her teeth; Maud a big headscarf; Ottilie a bun full of pencils; Nell a striped nightcap.
 - To look closely: `bash closeup.sh out/x.jpg pip,maud 560` from `tests/` (front, three quarters, behind). Always look from behind too.
 
