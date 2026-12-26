@@ -1,8 +1,8 @@
 """A bell buoy, the first model made in Blender. Fits the 'buoy' slot of js/core/meshy.js.
-    python3 tools/blender/buoy.py out.glb [red|green] [picture.png]
+    python3 tools/blender/models/buoy.py out.glb [red|green] [picture.png]
 The game's own blinking lamp sits at 2.72 m, inside the lantern on top."""
 import sys, math, pathlib
-sys.path.insert(0, str(pathlib.Path(__file__).parent))
+sys.path.insert(0, str(pathlib.Path(__file__).parent.parent))
 from kit import *
 
 

@@ -5,10 +5,10 @@ import pathlib
 # id | score | triangles now | commands now | class | triangles aim | do | what
 RAW = """
 # 1 | Proof: four things, judged before anything else is made
-bell buoy, red (sea event, world buoy)|8|554|1|prop|2200|REBUILD|The test model of 25 December: planks, bell, gull, weed
-hulk in the Maelstrom (three ages, one burnt)|5|200-272|1|ship|3000|REBUILD|Ribs and broken strakes, a deck you see into, a hull with a turn in it; each age further gone
-kraken arm|8|2130|13|big|3000|REBUILD|One skin on bones, thick to thin, a flat side with suckers, a curl at the tip; no rings
-guardian rock|7|224|1|prop|1500|REBUILD|A rock with a face you only half see; three shapes
+bell buoy, red (sea event, world buoy)|8|554|1|prop|2200|REBUILD|The test model of 25 December: planks, bell, gull, weed. **Made in v2.234, waits for a number**
+hulk in the Maelstrom (three ages, one burnt)|5|200-272|1|ship|3000|REBUILD|Ribs and broken strakes, a deck you see into, a hull with a turn in it; each age further gone. **Made in v2.234, waits for a number**
+kraken arm|8|2130|13|big|3000|REBUILD|One skin on bones, thick to thin, a flat side with suckers, a curl at the tip; no rings. **Made in v2.234, waits for a number**
+guardian rock|7|224|1|prop|1500|REBUILD|A rock with a face you only half see; three shapes. **Made in v2.234, waits for a number**
 # 2 | Small things at sea
 practice buoy|8|572|4|prop|1500|REBUILD|Fatter, planks and a proud rim, a cage for its light. Stays: the light you see from far
 regatta buoy, race post, mark buoy|7|387-569|1-4|prop|1500|REBUILD|One family with the bell buoy, each its own top so the job reads without colour

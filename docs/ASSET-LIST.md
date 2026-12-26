@@ -12,10 +12,10 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| bell buoy, red (sea event, world buoy) | 8 | 554 / 1 | 2,200 | The test model of 25 December: planks, bell, gull, weed |
-| hulk in the Maelstrom (three ages, one burnt) | 5 | 200-272 / 1 | 3,000 | Ribs and broken strakes, a deck you see into, a hull with a turn in it; each age further gone |
-| kraken arm | 8 | 2130 / 13 | 3,000 | One skin on bones, thick to thin, a flat side with suckers, a curl at the tip; no rings |
-| guardian rock | 7 | 224 / 1 | 1,500 | A rock with a face you only half see; three shapes |
+| bell buoy, red (sea event, world buoy) | 8 | 554 / 1 | 2,200 | The test model of 25 December: planks, bell, gull, weed. **Made in v2.234, waits for a number** |
+| hulk in the Maelstrom (three ages, one burnt) | 5 | 200-272 / 1 | 3,000 | Ribs and broken strakes, a deck you see into, a hull with a turn in it; each age further gone. **Made in v2.234, waits for a number** |
+| kraken arm | 8 | 2130 / 13 | 3,000 | One skin on bones, thick to thin, a flat side with suckers, a curl at the tip; no rings. **Made in v2.234, waits for a number** |
+| guardian rock | 7 | 224 / 1 | 1,500 | A rock with a face you only half see; three shapes. **Made in v2.234, waits for a number** |
 
 ## Stage 2. Small things at sea
 

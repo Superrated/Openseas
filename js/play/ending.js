@@ -459,7 +459,7 @@ function maelBegin() {
     const age = f;
     const m = propHulk(age);
     m.rotation.order = 'YXZ';
-    m.rotation.set(0.2 * age, Math.random() * TAU, 0.3 + 0.6 * age);
+    m.rotation.set(0.12 * age, Math.random() * TAU, 0.15 + 0.3 * age);
     END.g.add(m);
     END.wrecks.push({ x, z, m, age });
   }
@@ -567,7 +567,7 @@ function maelTick(dt) {
   const M = END.M,
     d = Math.hypot(M.x - B.x, M.z - B.z),
     inEye = d < END.eye;
-  for (const W of END.wrecks) W.m.position.set(W.x, seaY(W.x, W.z) - 0.6 - W.age * 1.2, W.z);
+  for (const W of END.wrecks) W.m.position.set(W.x, seaY(W.x, W.z) - 0.3 - W.age * 0.5, W.z);
   if (!END.toldWreck) {
     const w = END.wrecks.find(W => Math.hypot(W.x - B.x, W.z - B.z) < 40);
     if (w) {

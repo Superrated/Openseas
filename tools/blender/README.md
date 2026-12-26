@@ -4,23 +4,14 @@ Blender runs here as a Python package, without a window: `pip install bpy` (5.3.
 
 | file | what |
 |---|---|
-| `kit.py` | the house style in Blender: facets, planed edges, the `PROP_C` colours, soft shade baked into the corners, `.glb` export, a picture |
-| `buoy.py` | the first model, a test: a bell buoy (1,972 triangles, one mesh, no textures, 190 kB) |
-| `assets.py` | every asset of the game with its budget and its verdict; writes `docs/ASSET-LIST.md` |
-| `check.py` | does a model keep to the rules? `python3 tools/blender/check.py buoy.glb prop` |
-| `models/` | what came out |
+| `kit.py` | the house style in Blender: facets, planed edges, stone, hide, the `PROP_C` colours, soft shade baked in, what is hidden cut away, far versions |
+| `models/*.py` | the models, a script for each group |
+| `build.py` | makes them, checks them, photographs them (`tests/out/blender/`), writes `js/baked/*.js` |
+| `check.py` | does a model keep to the rules? |
+| `assets.py` | every asset of the game with its budget; writes `docs/ASSET-LIST.md` |
 
-```
-python3 tools/blender/buoy.py out.glb red picture.png       # or green
-cd tests && bash prep.sh && node model.js out/game buoy ../tools/blender/models/buoy.glb     # old and new in the game
-```
+    python3 tools/blender/build.py first_four                 # all of them
+    python3 tools/blender/build.py first_four "kraken arm"     # one
+    bash tests/prep.sh && cd tests && node pair.js out/game    # old and new at sea
 
-On the phone: DEV → Models (Meshy) → Buoys → choose `buoy.glb`, then its "Show me" button puts one off the bow.
-
-**Know before you use it**
-- It is a test: nothing in the game loads it yet.
-- The `buoy` slot only reaches the buoys of worlds made in the editor. The ones you meet are built elsewhere:
-  `crsBuoy` (course.js), `regBuoy` (regatta.js), races.js, waymark.js and the bell buoy in sea-events.js.
-- A slot has one colour, so red and green buoys would become the same.
-- The slot has no far version (`propLOD`), which the house style asks for above 1,000 triangles.
-- `tools/meshy-bake.mjs`, named in `assets/meshy/README.md`, is not in the repo.
+How they get into the game: `js/boat/baked.js`. The plan: `docs/ASSET-PASS.md`.

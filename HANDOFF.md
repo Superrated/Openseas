@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.233**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.234**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -30,7 +30,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 | `tests/README.md` | the test scripts |
 | `docs/GRAPHICS-RULES.md` | **read before you make a model, a place, an event or a shader**: what each may cost, and how to check it |
 | `docs/DESIGN-STYLE.md` | what the game looks, moves and speaks like, sea by sea, with ten questions for anything new |
-| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). Starts after the roadmap. |
+| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). **Under way: stage 1 is in v2.234 and waits for the player's number.** |
 | `docs/GRAPHICS-BUDGET.md` | triangles, commands and pixels we can afford on the A56 at High. **For the full graphics pass, which waits until the current work is done** (the player, 25 December); new models wait for it too |
 | `tools/blender/README.md` | making models in Blender (a test so far: one buoy, not in the game yet) |
 | `tools/cast-viewer.html` | every character on a turntable (serve the repo, open it) |
@@ -87,6 +87,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.234** (the asset pass, stage 1). From Blender: the red bell buoy, the wrecks in the Maelstrom (her own boats, in three ages and burnt; they lie a little higher and straighter now, so you see them), the arm of the kraken (one skin on bones, 13 commands to 1) and three guardian rocks with a face in them, half turned to you. Loader: `boat/baked.js`. Old ones: DEV > New models.
 - **v2.233** (roadmap step 9, sound: the half that needs no ears).
   *Three ways into the mix* (`audio/soundscape.js`): `C.destination` is the sea and everything at sea (slider "Sea and wind", `SET.sea`), `C.__mus` the score, `C.__front` what is close to you (heartbeat, Pip's song, the whistle, voices). A hush in a cut scene used to turn all of it down: her song in the eye came out at -54 dB. Now it goes quiet round her.
   *Silence* (`audio/silence.js`): the eye of the Maelstrom until you let go is really zero for sea and score; `END.let` lifts it, and the first thing you hear is the wind. The eye used to play on at -25 dB.

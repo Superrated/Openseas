@@ -268,7 +268,7 @@ const SEV_KINDS = {
       if (!unseen.length) return null;
       const p = openWater(80, 130, B.h + Math.PI, 0.9);
       if (!p) return null;
-      const m = prop(8, K => pBuoy(K, { col: PROP_C.red, top: 'bell' }));
+      const m = bakedLOD('bell buoy', 90) || prop(8, K => pBuoy(K, { col: PROP_C.red, top: 'bell' }));
       SEV.g.add(m);
       const T = unseen.sort(
         (a, b) => Math.hypot(a.o.x - p.x, a.o.z - p.z) - Math.hypot(b.o.x - p.x, b.o.z - p.z)

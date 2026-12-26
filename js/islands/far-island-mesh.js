@@ -1247,7 +1247,7 @@ function buildRock(o) {
 function buildBuoy(o) {
   const green = ((o && o.id) || 0) % 2 === 0;
   const g = new THREE.Group();
-  g.add(prop(10, K => pBuoy(K, { col: green ? '#2f7a55' : PROP_C.red, top: 'cage' })));
+  g.add((!green && bakedLOD('bell buoy', 90)) || prop(10, K => pBuoy(K, { col: green ? '#2f7a55' : PROP_C.red, top: 'cage' })));
   const l = new THREE.Mesh(
     new THREE.SphereGeometry(0.17, 6, 4),
     new THREE.MeshBasicMaterial({ color: green ? 0x9dffb0 : 0xffd27a, fog: false })

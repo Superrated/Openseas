@@ -462,7 +462,7 @@ function encEnd(win, text, reward) {
   }
   if (E.head) ENC.g.remove(E.head);
   document.body.classList.remove('kraken');
-  for (const a of E.arms || []) ENC.g.remove(a.g);
+  for (const a of E.arms || []) krakenArmOff(a);
   if (E.m) ENC.g.remove(E.m);
   if (E.gl) ENC.g.remove(E.gl);
   for (const R of RINGS) {
@@ -475,8 +475,51 @@ function encEnd(win, text, reward) {
 }
 const fmtS = t => Math.max(0, Math.ceil(t)) + ' s';
 // a kraken arm: a curling chain of segments with pale suckers, rising out of the sea and slamming down
+const KRA = []; // (arms that are down, for the next strike)
+function krakenArmNew(geo) {
+  // one skin on thirteen bones. How much each corner follows which bone: between the middles of two of them
+  if (!geo.attributes.skinIndex) {
+    const P = geo.attributes.position, I = new Uint8Array(P.count * 4), W = new Float32Array(P.count * 4);
+    for (let i = 0; i < P.count; i++) {
+      const u = Math.min(12, Math.max(0, P.getY(i) / 1.15 - 0.5)), k = Math.min(11, Math.floor(u));
+      I[i * 4] = k;
+      I[i * 4 + 1] = k + 1;
+      W[i * 4 + 1] = u - k;
+      W[i * 4] = 1 - W[i * 4 + 1];
+    }
+    geo.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4));
+    geo.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
+  }
+  const g = new THREE.Group(), segs = [], m = new THREE.SkinnedMesh(geo, BLIGHT.mat(false, false, true));
+  for (let i = 0; i < 13; i++) {
+    const b = new THREE.Bone();
+    b.position.y = i ? 1.15 : 0;
+    (i ? segs[i - 1] : m).add(b);
+    segs.push(b);
+  }
+  g.add(m);
+  g.updateMatrixWorld(true);
+  m.bind(new THREE.Skeleton(segs));
+  m.frustumCulled = false; // (it bends far outside its own box, and is only there for a moment)
+  m.castShadow = true;
+  return { g, segs, baked: true };
+}
+function krakenArmOff(a) {
+  if (!a.baked) return ENC.g.remove(a.g);
+  a.g.visible = false;
+  KRA.push({ g: a.g, segs: a.segs, baked: true });
+}
 const KRJ = []; // (the joints are cut once; every arm shares them)
 function krakenArm(x, z, face) {
+  const geo = bakedGeo('kraken arm');
+  if (geo) {
+    const a = KRA.pop() || krakenArmNew(geo);
+    a.g.position.set(x, 0, z);
+    a.g.rotation.y = face;
+    a.g.visible = true;
+    ENC.g.add(a.g);
+    return Object.assign(a, { t: 0, x, z });
+  }
   const g = new THREE.Group(),
     segs = [];
   let parent = g;
@@ -868,7 +911,7 @@ function encUpdate(dt) {
     }
     for (let i = E.arms.length - 1; i >= 0; i--)
       if (E.arms[i].t > 2.6) {
-        ENC.g.remove(E.arms[i].g);
+        krakenArmOff(E.arms[i]);
         E.arms.splice(i, 1);
       }
     encHUD(

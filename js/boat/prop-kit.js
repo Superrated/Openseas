@@ -973,6 +973,8 @@ const geoLantern = () => prop(64, (K, C) => {
 // =================== the last of it: hulks, dream islands, reefs, and the black shapes in the lightning ===================
 // a boat of an old loop (play/ending.js) or a burning one (guardians2.js). age 0 fresh .. 1 grown over: planks gone, mast shorter, weed
 function propHulk(age, hull, burnt) {
+  const nw = bakedLOD(burnt ? 'hulk burnt' : age < 0.3 ? 'hulk new' : age < 0.7 ? 'hulk grey' : 'hulk green', 80);
+  if (nw) return nw;
   return prop(1 + ((Math.random() * 1000) | 0), (K, C) => {
     const h = burnt ? '#33241c' : hull || (age < 0.5 ? C.woodM : age < 0.8 ? '#5e5a44' : '#46564a'), d = pShade(h, 0.6), mh = burnt ? 4.6 : 5.4 * (1 - 0.6 * age);
     farBoat(K, { hull: h, deckC: d, sails: [], masts: [] });

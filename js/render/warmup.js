@@ -42,6 +42,11 @@ function shaderWarm() {
   } catch (e) {
     console.warn('warm: cog', e);
   }
+  try {
+    if (typeof krakenArm === 'function' && !KRA.length && !BAKE.off) krakenArmOff(krakenArm(0, -9999, 0));
+  } catch (e) {
+    console.warn('warm: arm', e);
+  }
   const hidden = [];
   scene.traverse(o => {
     if (!o.visible) {

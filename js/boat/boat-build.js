@@ -385,8 +385,9 @@ const BLIGHT = {
   // sail: cloth, lit through from behind
   // stone: rocks and lighthouses out at sea: the same light, but every facet a shade of its own, the bright end bent so that sunlit stone
   //  does not all run into one cream, and the mark of the tide round the foot (render/lowpoly.js)
-  mat(sail, stone) {
-    const id = sail ? 'sail' : stone ? 'stone' : 'wood';
+  // skin: the same as wood, for what bends on bones (its own material: one that is used both ways is looked up again at every draw)
+  mat(sail, stone, skin) {
+    const id = sail ? 'sail' : stone ? 'stone' : skin ? 'skin' : 'wood';
     if (!sail && this.mats[id]) return this.mats[id];
     const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
     m.userData.noPoly = true;
