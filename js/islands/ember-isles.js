@@ -326,6 +326,9 @@ const EMBERY = (() => {
   // ---------- out at sea: one of six ----------
   const SEA = ['shard', 'islet', 'bowl', 'hand', 'helm', 'pumice'];
   const sea = (kind, seed, far) => {
+    // (from Blender: tools/blender/models/far_seas.py; what follows is the old one)
+    const nw = seaPlace('ember ' + (kind === 'bowl' ? (seed % 2 ? 'tripod' : 'pillar') : kind), seed, far);
+    if (nw) return nw;
     const o = { r: 2, sit: null, fire: [], glow: null };
     o.mesh = prop(seed, P => {
       const G = new SUNKY.PropGeo(P),

@@ -122,7 +122,7 @@ function bakedInto(K, name, far) {
   for (let i = 0; i < n; i++) K.D.tag.push(''), K.D.j.push(1);
   return true;
 }
-// o: how wide it is, where a bird can sit, what is hard about it (line: only its feet), where its lamps hang. All in the model's own places; they come back turned
+// o: how wide it is, where a bird can sit, what is hard about it (line: only its feet), where its lamps hang, where it burns (fire: x, y, z, how big; glow: a haze of light). All in the model's own places; they come back turned
 function bakedSea(name, seed, far, o) {
   const m = bakedMesh(name, far);
   if (!m) return null;
@@ -134,9 +134,15 @@ function bakedSea(name, seed, far, o) {
     T = p => [p[0] * c + p[2] * n, p[1] * s, -p[0] * n + p[2] * c];
   m.rotation.y = a;
   m.scale.setScalar(s);
-  return { mesh: m, s, r: o.r * s, sit: o.sit ? T(o.sit) : null, line: o.line && o.line.map(p => T([p[0], 0, p[1]])).map(p => [p[0], p[2]]), lamps: (o.lamps || []).map(T), bell: o.bell ? T(o.bell) : null, bs: (o.bs || 1) * s };
+  const lit = !far && bakedGeo(name + ' glow'); // (fire in a crack, a lamp behind a window: it needs no sun)
+  if (lit) {
+    const g = new THREE.Mesh(lit, (BAKE.glow = BAKE.glow || Object.assign(new THREE.MeshBasicMaterial({ vertexColors: true }), { userData: { noPoly: true } })));
+    g.userData.noPoly = true;
+    m.add(g);
+  }
+  return { mesh: m, s, fire: (o.fire || []).map(q => [...T(q), q[3] * s]), glow: o.glow ? [...T(o.glow), o.glow[3] * s] : null, r: o.r * s, sit: o.sit ? T(o.sit) : null, line: o.line && o.line.map(p => T([p[0], 0, p[1]])).map(p => [p[0], p[2]]), lamps: (o.lamps || []).map(T), bell: o.bell ? T(o.bell) : null, bs: (o.bs || 1) * s };
 }
-// what stands in the open water of the Drowned Spires and the Murk (tools/blender/models/sunken.py). Places in the model's own metres: across, up, to the front
+// what stands in the open water: the Drowned Spires and the Murk (tools/blender/models/sunken.py), the Ember Sea, the Sleeping Sea and the Frozen Reach (far_seas.py). Places in the model's own metres: across, up, to the front
 const SEA_PLACES = {
   'spire square': { r: 3.1, sit: [1.12, 19.9, -0.4], bell: [0.76, 13.9, -0.28], bs: 1.45 },
   'spire round': { r: 3.0, sit: [-2.3, 18.9, 0.57], bell: [-1.7, 14.3, 0.43], bs: 1.4 },
@@ -152,7 +158,23 @@ const SEA_PLACES = {
   'murk pair': { r: 1.1, line: [[-6.5, 0], [6.5, 0]], sit: [-6.05, 9.8, 0], lamps: [[-7.86, 7.88, 0], [7.83, 8.49, 0]], feet: 0.76 },
   'murk ribs': { r: 2.6, line: [[-5, 0], [0, 0], [5, 0]], sit: [10.0, 6.6, 0] },
   'murk bow': { r: 6, sit: [-4.7, 11.3, 0.35] },
-  'murk sign': { r: 1.0, sit: [0.72, 9.65, -0.38] }
+  'murk sign': { r: 1.0, sit: [0.72, 9.65, -0.38] },
+  'ember shard': { r: 4.5 },
+  'ember islet': { r: 7.1, glow: [0, 8.2, 0, 4.6] },
+  'ember pillar': { r: 3.0, fire: [[0, 8.75, 0, 1.55]] },
+  'ember tripod': { r: 3.0, fire: [[0, 9.1, 0, 1.5]] },
+  'ember hand': { r: 3.3 },
+  'ember helm': { r: 6.9, sit: [1.40, 15.59, 1.60] },
+  'ember pumice': { r: 0 },
+  'doze pillows': { r: 6.4, sit: [-2.6, 10.78, -0.6] },
+  'doze gate': { r: 2.2, line: [[-9, 0], [9, 0]], sit: [-1.40, 11.99, -0.00], feet: 1.95 },
+  'doze isle': { r: 7.0 },
+  'doze cradle': { r: 5.0, lamps: [[5.59, 8.89, -0.00]] },
+  'doze sleeper': { r: 4.6, line: [[-3.4, 0], [0, 0], [3.4, 0]], sit: [0.04, 12.34, 3.11] },
+  'doze lily': { r: 0 },
+  'doze stack': { r: 4.7, line: [[0, 0], [2.3, 0.8]], sit: [0.00, 10.15, -0.10] },
+  'frost post': { r: 2.7 },
+  'frost skerry': { r: 3.6, line: [[2, -1], [-3.6, -1.8], [5, 1.2], [2.8, -4.2], [-0.6, 3.4], [-1.2, 6.4], [5.4, 4.6]], sit: [3.60, 8.72, -1.40] }
 };
 const seaPlace = (name, seed, far) => {
   const P = SEA_PLACES[name],

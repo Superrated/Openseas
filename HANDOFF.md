@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.251**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.252**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -30,7 +30,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 | `tests/README.md` | the test scripts |
 | `docs/GRAPHICS-RULES.md` | **read before you make a model, a place, an event or a shader**: what each may cost, and how to check it |
 | `docs/DESIGN-STYLE.md` | what the game looks, moves and speaks like, sea by sea, with ten questions for anything new |
-| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). **Under way: stage 1 got an 8; stage 2 (the small things at sea) got a 6, was reworked in v2.238 and is approved. Stage 3 (boats and ships) got a 6.5 and then a 7 ("too generic, they need to be charming and cute"), got faces in v2.241 ("boats aren't characters, a bit too much, stay in the game's style") and was made in the game's own style in v2.242 and is approved ("good enough", 26 December). Stage 4: rock and ice approved, buildings and spires made in v2.245, waiting for a number.** |
+| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). **Under way: stage 1 got an 8; stage 2 (the small things at sea) got a 6, was reworked in v2.238 and is approved. Stage 3 (boats and ships) got a 6.5 and then a 7 ("too generic, they need to be charming and cute"), got faces in v2.241 ("boats aren't characters, a bit too much, stay in the game's style") and was made in the game's own style in v2.242 and is approved ("good enough", 26 December). Stage 4: everything is made (the last sixteen in v2.252); rock, ice and the edges are approved, the buildings, spires and v2.252 wait for a number. Next: stage 5, creatures.** |
 | `docs/PLAY-PLAN.md` | **the plan for puzzles on the water** (26 December, the player likes it; not built yet): the rope and what Pip's six things can do |
 | `docs/GRAPHICS-BUDGET.md` | triangles, commands and pixels we can afford on the A56 at High. **For the full graphics pass, which waits until the current work is done** (the player, 25 December); new models wait for it too |
 | `tools/blender/README.md` | making models in Blender (a test so far: one buoy, not in the game yet) |
@@ -94,6 +94,11 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.252** (the asset pass, stage 4, the end: what was left in open water; `tools/blender/models/far_seas.py`). Sixteen models; waits for the player's number.
+  *Ember Sea*: black glass where somebody shaves, a volcano just hot enough for a kettle, a fire on a pillar with its ladder and wood, a fire on three legs with fish over the smoke, the bronze hand with a nest in the crook of its thumb, his helmet with somebody living in it, pumice with a flag on it.
+  *Sleeping Sea*: three pillows and a night-cap, the stone gate with flags, a tree with a man who was going to catch something, a stone moon with a quilt, the boat that stayed, lily leaves of which one has been slept on, stacked stones with the ladder still there.
+  *Frozen Reach*: the post (raven, scarf), the black rock with a slide and a sledge.
+  What gives light by itself is `'<name> glow'`: `bakedSea` hangs it on by itself. Fire, lamps and birds: `SEA_PLACES`. Nothing in open water is old any more.
 - **v2.249** ("wrong on the lighthouse tower, it is actually round"). Approved ("yes good", 26 December). **Round things get no edges down their sides**, only on their rims, and 16 sides: lighthouse, old light, the leaning tower, the dome's drum, lamp room roofs. `round` in `kit.py`; `turned` does it by itself.
 - **v2.248** (the island shader split, needed before stage 7 of the asset pass). The land costs less than half per picture, with the same picture (0.2% of its pixels differ, by a hair).
   *Two shaders* (`render/land.js`): close by and on the horizon. Light, shade and tint of a facet per corner; cracks, blocks, surf, wind over the grass per pixel. three.js does not light it: `landLight()` hands over sun and soft light just before each picture. A lamp that stands near land goes in `LAND.lamps`. `render/lowpoly.js` is only for loose things now.

@@ -20,7 +20,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node close.js out/game <out.png> [name ...]` | the new models close by, next to her boat, by day and by low sun, on one sheet |
 | `node close.js out/game <out.png> 2 [name ...]` | stage 2: old by day, new by day, new by low sun; at most ten names a run |
 | `node close.js out/game <out.png> 3 [name ...]` | the same for stage 3, boats and ships |
-| `node close.js out/game <out.png> 4 [name ...]` | the same for stage 4, each thing in its own sea; `T=old,day,low,night` picks the lights, `C=4` the columns, `TURN=2.6` turns the things |
+| `node close.js out/game <out.png> 4 [name ...]` | the same for stage 4, each thing in its own sea; `T=old,day,low,night` picks the lights, `C=4` the columns, `TURN=2.6` turns the things; `e_`, `d_`: Ember and Sleeping Sea; `a_pillar`, `a_cradle` ...: with flame, lamp and bird |
 | `bash m.sh <out.jpg> "rock a,berg " [side]` | models straight from Blender, big, in seconds |
 | `node small-things.js out/game <out.png> [cargo,floats,kelp,lanterns,bar,reef,adrift,look]` | the small things where they belong in the game, and a look at each of her things |
 | `node pair.js out/game [pairs] [kraken] [whirl]` | old and new models side by side at sea, an arm that strikes, the wrecks of the Maelstrom, with their cost |

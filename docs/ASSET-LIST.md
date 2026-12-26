@@ -74,6 +74,9 @@
 | mirage island | 7 | 604 / 2 | 900 | A place too good to be true: one palm, one peak, upside down in its own haze. Stays: see-through. **Made (v2.245), waits for a number** |
 | cauldron raft | 9 | 1350 / 2 | 2,000 | Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles. **Made (v2.245), waits for a number** |
 | dream isle | 6 | 366 / 1 | 2,500 | An island as a child draws it: one hill, one tree, one door. **Made (v2.245), waits for a number** |
+| Ember Sea: black glass, volcano, two fires, hand, helmet, pumice | - | ? / 1 | 2,500 | One sign of a user each. Stays: what each of them is. **Made (v2.252), waits for a number** |
+| Sleeping Sea: pillows, gate, tree, moon, boat, lilies, stack | - | ? / 1 | 2,500 | Round and soft, somebody slept here. **Made (v2.252), waits for a number** |
+| Frozen Reach: post, skerry | - | ? / 1 | 2,500 | A raven, a scarf; a slide with a sledge. **Made (v2.252), waits for a number** |
 
 ## Stage 5. Creatures
 

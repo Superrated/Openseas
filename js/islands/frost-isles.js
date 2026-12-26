@@ -189,7 +189,7 @@ const FROSTY = (() => {
 
   // ---------- out at sea: one of seven ----------
   const SEA = ['table', 'arch', 'peaks', 'blue', 'ghost', 'post', 'skerry'];
-  // (from Blender: tools/blender/models/rocks.py and sunken.py. The places in the model's own metres)
+  // (from Blender: tools/blender/models/rocks.py and far_seas.py. The places in the model's own metres)
   const BERG = {
     table: { n: 'table', r: 11.6, sit: [-5, 6.2, 2] },
     arch: { n: 'arch', r: 4.7, line: [[-10, 0], [10.2, 0]], sit: [5, 13.6, 0] },
@@ -210,7 +210,7 @@ const FROSTY = (() => {
     return o;
   };
   const sea = (kind, seed, far) => {
-    const nw = berg(kind, seed, far);
+    const nw = berg(kind, seed, far) || seaPlace('frost ' + kind, seed, far);
     if (nw) return nw;
     const o = { r: 2, sit: null };
     o.mesh = prop(seed, P => {

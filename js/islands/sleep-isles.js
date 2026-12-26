@@ -170,6 +170,9 @@ const DROWSY = (() => {
   // ---------- out at sea: one of seven ----------
   const SEA = ['pillows', 'gate', 'isle', 'cradle', 'sleeper', 'lily', 'stack'];
   const sea = (kind, seed, far) => {
+    // (from Blender: tools/blender/models/far_seas.py; what follows is the old one)
+    const nw = seaPlace('doze ' + kind, seed, far);
+    if (nw) return Object.assign(nw, { lamp: nw.lamps[0] });
     const o = { r: 2, sit: null };
     o.mesh = prop(seed, P => {
       const G = new SUNKY.PropGeo(P), rg = rng(seed * 31 + 5), hexs = c => '#' + new THREE.Color(...c).getHexString(),
