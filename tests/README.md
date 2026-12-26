@@ -53,6 +53,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node clean.js` | the small faults of the big review stay fixed: labels, buttons, harbour card, sideways phone |
 | `A=1.45 node look.js <game> <tag> <sea> [names\|isles\|fars]` | the ordinary moments of a sea without buttons: far, arrive, bay, quay, open, gold, dusk, night; `A` is the side the main harbour is seen from |
 | `node isle.js <game> <tag> "Hagstone;Ninefold" 0,1.2 95` | islands from several sides (angles from the landing) |
+| `node smart.js out/game [fight\|often]` | the camera that looks about: a fight on both sides, glances, a thumb, the off switch; `fight`: three real fights, and what they cost to draw; `often`: how often it looks at something by itself |
 | `node small.js <game> <tag> hatboat,broom,toads` | the small visitors, close by |
 | `node witch.js out/robot <tag> [chase,cauldron,wisp,guard]` | the Witch Waters’ own moments, and how long a chase takes |
 | `node bare.js <game> <tag> "Saltgate;Low Belfry" 0.15,2.6 110` | islands by themselves on a flat sea, in seconds: for judging a shape while you build it |

@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.249**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.250**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -46,6 +46,11 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 6. Update the artifact: send **only the changed files**, keep the same paths. (`tests/` and `tools/` don't go there.)
 
 ## Agreed on, so don't undo
+**The camera looks about** (v2.250, the player's idea, 26 December; `render/camera-director.js`, test `smart.js`)
+- Built: the broadside (guns aboard and pirates abeam: both ships in the picture) and "his eyes" (he looks, the camera follows, 25 degrees at the most). A thumb always wins, never near rocks, in races, lessons, harbours or guardians. Settings, Camera.
+- The skull flag is the pirates' (`jollyRoger`, `ships.js`): never on his own boat, also not on the pirate sloop he can buy (26 December).
+- Suggested, **not built, ask first**: looking back when chased, pulling back for guardians and the kraken, an island's first sight, side by side with dolphins and rivals, the rope's swing, and very rarely a look at something he doesn't look at (Pip).
+
 **Look**
 - Low-poly, chunky, flat facets, in the style of the captain (blocky, navy anchor cap, grey beard, yellow coat).
 - No outlines and no contour lines on islands. No web of light on the water. No round clouds. No stripes or dots for

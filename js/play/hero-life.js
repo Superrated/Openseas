@@ -18,12 +18,16 @@ function heroPickLook() {
   const add = (x, z, w, key) => {
     const d = Math.hypot(x - B.x, z - B.z);
     if (d < 6 || d > 600) return;
-    c.push({ x, z, w: w * (1 - d / 700), key });
+    // (rather something the camera can turn to with him: render/camera-director.js)
+    const a = Math.abs(camdOff({ x, z }));
+    c.push({ x, z, w: w * (1 - d / 700) * (a < 0.7 ? 2.5 : 1), key });
   };
   if (ENC.cur && ENC.cur.k === 'kraken' && ENC.cur.up > 0) add(ENC.cur.hx, ENC.cur.hz, 9, 'kraken');
   if (typeof COG !== 'undefined' && COG.on) add(COG.x, COG.z, 2, 'cog');
   if (typeof SIGHT !== 'undefined' && SIGHT.cur) add(SIGHT.cur.x, SIGHT.cur.z, 2, SIGHT.cur.kind);
   if (typeof WH !== 'undefined' && WH.g && WH.g.visible) add(WH.g.position.x, WH.g.position.z, 4, 'whale');
+  if (SEV.cur && isFinite(SEV.cur.x)) add(SEV.cur.x, SEV.cur.z, 3, SEV.cur.k); // (whatever has turned up between the islands)
+  if (ENC.cur && ENC.cur.k === 'pirates') add(ENC.cur.x, ENC.cur.z, 6, 'pirates');
   for (const e of ISL) {
     const d = Math.hypot(e.o.x - B.x, e.o.z - B.z);
     if (d < e.o.r + 500) add(e.o.x, e.o.z, 1.2, 'island');

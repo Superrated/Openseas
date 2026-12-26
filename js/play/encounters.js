@@ -307,8 +307,11 @@ function encStart(k) {
     else {
       const r = mkRival(0x262428, 0x3a3436);
       r.g.scale.setScalar(1.9);
-      r.g.userData.pen.scale.setScalar(2.2);
-      r.g.userData.pen.material.color.setHex(0xc0392b);
+      // (the skull at the masthead, instead of a pennant: you know her from afar)
+      const jr = jollyRoger();
+      jr.position.copy(r.g.userData.pen.position);
+      r.g.userData.pen.visible = false;
+      r.g.add(jr);
       Object.assign(E, {
         ship: r,
         x: p.x,

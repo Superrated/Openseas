@@ -20,6 +20,7 @@ const SET = Object.assign(
     voice: 1, // (the small sounds people make when they talk)
     lefty: false, // (steer with the right thumb, buttons on the left)
     still: false, // (less movement: no shaking, no rolling, soft lightning)
+    camSmart: true, // (the camera turns to a fight, and follows his eyes: render/camera-director.js)
     praise: false, // (the little sailing words: Gust! In the groove... off by default, a quieter screen)
     hunger: false // (food and hunger: off by default; fish are for selling)
   },
@@ -275,6 +276,12 @@ function menuSettings() {
       seg('still', [
         [false, 'Full'],
         [true, 'Less']
+      ]) +
+      '</div>' +
+      '<div class="r"><span>Camera</span>' +
+      seg('camSmart', [
+        [true, 'Looks about'],
+        [false, 'Stays behind']
       ]) +
       '</div>' +
       '<div class="r"><span>Steer with</span>' +

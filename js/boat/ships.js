@@ -89,7 +89,42 @@ const shipNow = () => SHIPS.find(s => s.id === LOG.ship.boat) || SHIPS[0],
 const shipSpeedK = () =>
   shipNow().speed * (sailNow().speed || 1) * (typeof boatSpeedK === 'function' ? boatSpeedK() : 1);
 // ---------- dressing the boat ----------
-const SHIPX = { guns: null, flag: null };
+const SHIPX = { guns: null };
+// the jolly roger: a skull and crossbones on a black flag. Only the pirates fly it, never you (whatever you sail)
+let _jolly = null;
+function jollyRoger() {
+  if (!_jolly) {
+    const cv = document.createElement('canvas');
+    cv.width = 96;
+    cv.height = 64;
+    const x = cv.getContext('2d');
+    x.fillStyle = '#141214';
+    x.fillRect(0, 0, 96, 64);
+    x.fillStyle = '#f4f1ea';
+    x.beginPath();
+    x.arc(48, 26, 13, 0, Math.PI * 2);
+    x.fill();
+    x.fillRect(40, 34, 16, 8);
+    x.fillStyle = '#141214';
+    x.beginPath();
+    x.arc(43, 25, 4, 0, Math.PI * 2);
+    x.arc(53, 25, 4, 0, Math.PI * 2);
+    x.fill();
+    x.strokeStyle = '#f4f1ea';
+    x.lineWidth = 5;
+    x.beginPath();
+    x.moveTo(26, 46);
+    x.lineTo(70, 58);
+    x.moveTo(70, 46);
+    x.lineTo(26, 58);
+    x.stroke();
+    _jolly = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide });
+  }
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1), _jolly);
+  f.geometry.rotateY(Math.PI / 2).translate(0, 0, 0.78);
+  f.userData.noPoly = true;
+  return f;
+}
 function shipApply() {
   const S = shipNow(),
     C = sailNow();
@@ -117,43 +152,8 @@ function shipApply() {
       }
     boat.add(g);
     SHIPX.guns = g;
-    // the jolly roger at the masthead: a skull and crossbones painted on a black flag
-    const cv = document.createElement('canvas');
-    cv.width = 96;
-    cv.height = 64;
-    const x = cv.getContext('2d');
-    x.fillStyle = '#141214';
-    x.fillRect(0, 0, 96, 64);
-    x.fillStyle = '#f4f1ea';
-    x.beginPath();
-    x.arc(48, 26, 13, 0, Math.PI * 2);
-    x.fill();
-    x.fillRect(40, 34, 16, 8);
-    x.fillStyle = '#141214';
-    x.beginPath();
-    x.arc(43, 25, 4, 0, Math.PI * 2);
-    x.arc(53, 25, 4, 0, Math.PI * 2);
-    x.fill();
-    x.strokeStyle = '#f4f1ea';
-    x.lineWidth = 5;
-    x.beginPath();
-    x.moveTo(26, 46);
-    x.lineTo(70, 58);
-    x.moveTo(70, 46);
-    x.lineTo(26, 58);
-    x.stroke();
-    const f = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.1, 0.72),
-      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide })
-    );
-    f.position.set(0, 6.3, -0.5 + 0.58);
-    f.rotation.y = Math.PI / 2;
-    f.userData.noPoly = true;
-    boat.add(f);
-    SHIPX.flag = f;
   }
   SHIPX.guns.visible = !!S.cannons;
-  SHIPX.flag.visible = !!S.cannons;
   if (typeof holdMaxSet === 'function') holdMaxSet();
 }
 {

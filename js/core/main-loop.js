@@ -150,7 +150,7 @@ function camNear(dt) {
   if ((CAMN.t -= dt) < 0) {
     CAMN.t = 0.12;
     CAMN.to = 1;
-    const a = B.h + cam.yo,
+    const a = B.h + cam.yo + CAMD.q,
       e = ISL.find(q => q.o.land !== false && Math.hypot(q.o.x - B.x, q.o.z - B.z) < q.o.r * 1.4 + 70);
     if (e)
       for (const r of [16, 13, 10]) {
@@ -171,7 +171,7 @@ function camSail(dt, dist, yaw) {
     const T = RACE.state === 'on' ? RACE.gates[RACE.i] : LOG.mark || (ENC.tgt && isFinite(ENC.tgt.x) ? ENC.tgt : null),
       d = T ? Math.hypot(T.x - B.x, T.z - B.z) : 0;
     let to = 0;
-    if (d > 26 && d < 900 && cam.idle > 3 && Math.abs(cam.yo) < 0.1 && B.rig && !DOCK.on && !CUT.on && !(SPY.k > 0.01) && !B.anchor && !SET.still) {
+    if (d > 26 && d < 900 && cam.idle > 3 && Math.abs(cam.yo) < 0.1 && !CAMD.mode && B.rig && !DOCK.on && !CUT.on && !(SPY.k > 0.01) && !B.anchor && !SET.still) {
       // the mast and the end of the boom, and the target, as seen from where the camera would hang
       const m = B.rig.localToWorld(CAMS.v.set(0, 1.4, 0)),
         b = B.rig.localToWorld(CAMS.w.set(0, 1.4, 3.0)),
@@ -258,10 +258,11 @@ function frame(now) {
       if (typeof SET !== 'undefined' && SET.zoom) cam.z = cam.zw = clamp(SET.zoom, ZOOM[0], ZOOM[1]);
     }
     cam.z += (cam.zw - cam.z) * Math.min(1, dt * 9);
+    camDirect(dt); // (what it turns to by itself: render/camera-director.js)
     const port = innerWidth < innerHeight,
       zo = typeof DOCK !== 'undefined' && DOCK.on ? Math.min(cam.z, 1.3) : cam.z, // (the pinch: core/input.js)
-      dist = (cam.near = camNear(dt)) * zo * D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d, // (CAMA: render/wonders.js)
-      yaw0 = B.h + cam.yo + CAMA.q * (1 - (typeof SPY !== 'undefined' ? Math.min(1, SPY.k) : 0)),
+      dist = (cam.near = camNear(dt)) * zo * D.sail.camDist * (port ? 1.2 : 1) * (1 + DREAD.pull) * CAMA.d * CAMD.d, // (CAMA: render/wonders.js)
+      yaw0 = B.h + cam.yo + CAMD.q + CAMA.q * (1 - CAMD.f) * (1 - (typeof SPY !== 'undefined' ? Math.min(1, SPY.k) : 0)),
       yaw = yaw0 + camSail(dt, dist, yaw0),
       stK = Math.max(WX.stS || 0, typeof ROG !== 'undefined' && ROG.on ? Math.min(1, ROG.h / 8) : 0),
       hh = (0.45 + 0.55 * cam.near) * (D.sail.camH * (1 + cam.po * 1.6) + 1) * (1 - 0.3 * stK) * CAMA.h * Math.pow(zo, zo > 1 ? 1.12 : 0.75);
@@ -271,7 +272,8 @@ function frame(now) {
     {
       const f0 =
         (1 - 0.74 * (typeof SPY !== 'undefined' ? SPY.k : 0)) *
-        ((port ? 68 : 56) + 9 * B.surf + 4 * B.flow + 3 * Math.min(1, B.over) + 5 * B.point);
+        ((port ? 68 : 56) + 9 * B.surf + 4 * B.flow + 3 * Math.min(1, B.over) + 5 * B.point) *
+        (1 - CAMD.z);
       if (Math.abs(camera.fov - f0) > 0.05) {
         camera.fov += (f0 - camera.fov) * Math.min(1, dt * 3);
         camera.updateProjectionMatrix();
@@ -279,8 +281,9 @@ function frame(now) {
     }
     camera.rotation.order = 'XYZ';
     camera.position.set(cx, cy, cz);
-    const la = (4 + CAMA.a) * Math.min(1, zo * zo * 1.1) * Math.max(0.15, Math.cos(cam.yo)); // (looking round, she stays in the picture)
-    camera.lookAt(B.x - Math.sin(B.h) * la, B.y + 3.1 + CAMA.y + (zo > 1 ? 0.8 * (zo - 1) : 2.0 * (zo - 1)), B.z - Math.cos(B.h) * la);
+    const la = (4 + CAMA.a) * Math.min(1, zo * zo * 1.1) * Math.max(0.15, Math.cos(cam.yo + CAMD.q)); // (looking round, she stays in the picture)
+    const aim = camdAim(cx, cz, B.x - Math.sin(B.h) * la, B.z - Math.cos(B.h) * la);
+    camera.lookAt(aim.x, B.y + 3.1 + CAMA.y + (zo > 1 ? 0.8 * (zo - 1) : 2.0 * (zo - 1)), aim.z);
     if (stK > 0.05) camera.rotateZ(B.rollW * 0.55 * stK);
     if (typeof SPY !== 'undefined' && SPY.k > 0.01) {
       const k = SPY.k,
