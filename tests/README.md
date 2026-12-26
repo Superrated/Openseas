@@ -94,6 +94,7 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node isle-dice.js <old> <new>` (in `tests/`): do people, animals, quests, finds and stacks stand where they stood on every island? Run it after changing a part of an island; only `smoke` may differ.
 - `node same-light.js <game> out/x.jpg [.42,.3,.74,.95]` (in `tests/`): things from the sea in front, parts of islands behind, in the same light: they must look alike.
 - `node edges.js <game> out/x.jpg [sea things] [island parts]` (in `tests/`): the edges close up, sea above, land below, at the same size on the screen. They must be equally thin. **Look at this before showing a model.**
+- `node parts.js <game> out/x.jpg "witch house,town hall" [columns] [size] [side]` (in `tests/`): parts of islands on their own, big, with their lights on, in the light of the game.
 - `node isle-light.js <game> out/x.jpg [island] [metres] [noon,gold,dusk,night,fog,cloud,rain,storm]` (in `tests/`): one island in eight lights: does it follow the sun and the weather?
 - `node next.js out/game out/x.jpg` (in `tests/`): the next step at every point of the story in words, the harbour menu, a finished job at sea, in harbour and on the board.
 - `node clouds.js out/game` (in `tests/`): fifteen minutes of sailing: no cloud may jump, shrink or come close.

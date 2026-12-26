@@ -276,13 +276,14 @@ function* sleepIsle(kind, K) {
     homes = (n, s0, s1) => scatter(n, 5, 3.9 * s1, (x, z, k) => W.house(K, x, topY(x, z), z, face(x, z) + (rg() - 0.5) * 0.8, s0 + rg() * (s1 - s0), k + (seed % 5))),
     trees = (n, s0, s1) => scatter(n, 3.5, 2.2, (x, z, k) => W.bloom(K, x, topY(x, z), z, s0 + rg() * (s1 - s0), k + (seed % 7))),
     // moss like cushions, a round stone here and there
-    tufts = n => scatter(n, 2, 1.2, (x, z, k) => { const s = 0.7 + rg() * 1.1, A = at(K, x, topY(x, z), z, k); W.puff(A, 0, 0.1, 0, 1.7 * s, 0.75 * s, 1.4 * s, k % 4 ? MOSS : STONE, k, { low: 1 }); }),
+    tufts = n => scatter(n, 2, 1.2, (x, z, k) => { const s = 0.7 + rg() * 1.1, A = at(K, x, topY(x, z), z, k); if (!seaSet(K, 'sleep cushion3', [(k % 4 ? MOSS : STONE)[1]], x, topY(x, z), z, k, 1.5 * s, 1.35 * s, 1.35 * s)) W.puff(A, 0, 0.1, 0, 1.7 * s, 0.75 * s, 1.4 * s, k % 4 ? MOSS : STONE, k, { low: 1 }); }),
     // the shore: round stones in heaps, all round but not at the landing
     shore = function* (n, big) {
       for (let k = 0; k < n; k++) {
         const a = thc + 0.55 + ((k + 0.5 * hsh(k, 4)) / n) * (TAU - 1.1), [x, z] = pol(a, rA(a) + 0.5 + 2.2 * hsh(k, 2)), r = big * (0.65 + 0.6 * hsh(k, 6));
         if (jetNear(x, z, 7)) continue;
         const A = at(K, x, 0, z, a), c = k % 3 ? STONE : WHITE;
+        if (seaSet(K, 'sleep cushion' + (k % 2 ? 2 : 1), [c[1]], x, 0, z, a + k, r * 1.05, r, r * 1.1)) { seaSet(K, 'sleep cushion1', [STONE[1]], x + Math.cos(a + 1.2) * 1.3 * r, 0, z + Math.sin(a + 1.2) * 1.3 * r, k, r * 0.5); continue; }
         W.puff(A, 0, 0.5, 0, r, r * 0.72, r * 1.15, c, k, { n: 8, j: 0.09 });
         if (k % 2) W.puff(A, -0.35 * r, r * 0.95, 0.15 * r, r * 0.62, r * 0.46, r * 0.7, k % 4 === 1 ? MOSS : c, k + 9, { j: 0.09, low: k % 4 === 1 });
         W.puff(A, 0.8 * r, 0.1, 1.15 * r, r * 0.5, r * 0.42, r * 0.5, STONE, k + 4, { low: 1 });

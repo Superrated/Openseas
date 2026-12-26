@@ -7453,6 +7453,8 @@ const LAB = (() => {
       }
     } else if (heroName === 'Castle') {
       heroR = 13; // Zoutmond's castle: a curtain wall with round towers, a gatehouse toward the town, a tall keep with a flag
+      const NW = typeof ISLE !== 'undefined' && ISLE.castle && ISLE.castle(T, { WG, P, tha, da, STONE, mix, mul, col });
+      const old = T => {
       const WLc = mix(STONE, col('#d8ccb2'), 0.45),
         PLc = mix(STONE, col('#7d7466'), 0.55),
         RFc = col('#3e4e62'),
@@ -7651,8 +7653,10 @@ const LAB = (() => {
           col('#f4f1ea'),
           null
         );
-        smoke.push([kx + 2, 15, kz + 2]);
       }
+      };
+      if (!NW) old(T);
+      smoke.push([-dX * 1.5 + 2, 15, -dZ * 1.5 + 2]);
       for (let k = 0; k < 6; k++) {
         const a = hr() * TAU,
           r = 4 + hr() * 3;
@@ -7660,8 +7664,8 @@ const LAB = (() => {
       }
       HG.add(T.mesh());
       people.push(
-        [Math.cos(da) * (R0 + 2.5), Math.sin(da) * (R0 + 2.5), 0],
-        [Math.cos(da) * (R0 + 2.5) + 1.2, Math.sin(da) * (R0 + 2.5), 1]
+        [Math.cos(da) * 12.5, Math.sin(da) * 12.5, 0],
+        [Math.cos(da) * 12.5 + 1.2, Math.sin(da) * 12.5, 1]
       );
     } else if (heroName === 'Chapel') {
       heroR = 8; // a little stone chapel with a bell tower, a walled garden, beehives
@@ -8056,6 +8060,9 @@ const LAB = (() => {
       feature: 'None'
     }
   };
+  // (small things that are set down in the middle of the land's own code)
+  const HP = { col, mul, mix },
+    SMALL = typeof ISLE !== 'undefined' && !!ISLE.log && !BAKE.off;
   // the new models (isle-parts.js) take the place of the old ones: the old one is run without drawing, for its dice and its people, and says where the smoke goes
   {
     const H = { col, mul, mix, loc, lerp, good: g => col((GOODS[g] || { c: '#999' }).c), now: () => ({ main: S.main, DECAY, WILD, LAMPC, WG, DG: DGEO }) },
@@ -8104,6 +8111,9 @@ const LAB = (() => {
     marketStall = neu('marketStall', marketStall);
     fenceRun = neu('fenceRun', fenceRun);
     stairs = neu('stairs', stairs);
+    guildHall = neu('guildHall', guildHall);
+    saltMoonFountain = neu('saltMoonFountain', saltMoonFountain);
+    grandStair = neu('grandStair', grandStair);
   }
   // the triangle count test (tests): which helper made how many triangles
   {
@@ -10477,6 +10487,7 @@ const LAB = (() => {
           ry = Math.atan2(-(ZB.x - x), ZB.z - z),
           L = loc(x, y, z, ry),
           ST = mix(P.rock[0], col('#d9d2c4'), 0.45);
+        const old = G => {
         G.box(...L(0, -2, 0), 4.2, 16, 4.2, ST, ry);
         G.box(...L(0, 14, 0), 4.6, 0.4, 4.6, mul(ST, 0.9), ry);
         G.frustum(...L(0, 14.4, 0), 3.4, 0.15, 5, 4, col('#3e4e5e'), { rot: ry + Math.PI / 4 });
@@ -10488,6 +10499,8 @@ const LAB = (() => {
           limb(G, L2(0, 11.7, 2.2), L2(0.5, 11.8, 2.2), 0.05, 0.05, INK, 3);
         }
         G.box(...L(0, 0, 2.12), 1.4, 2.4, 0.08, mul(P.wood, 0.8), ry);
+        };
+        if (!(typeof ISLE !== 'undefined' && ISLE.great && ISLE.great(G, WG, 'town clock', { P, mix, mul, col }, x, y, z, ry))) old(G);
         occupied.push([x, z, 3.5]);
         LMSL.push({ x, z, r: 3, name: 'the harbourmaster’s tower', id: 'harbourmaster' });
       }
@@ -10497,8 +10510,13 @@ const LAB = (() => {
         const WC = mix(P.rock[0], col('#cfc4ad'), 0.4),
           WD = mul(WC, 0.8),
           RFc = col('#3e4e62'),
-          rr = ZB.r + WALLR;
-        let lastT = -9;
+          rr = ZB.r + WALLR,
+          TN = typeof ISLE !== 'undefined' && ISLE.great && !BAKE.off ? (n, x, y, z, ry) => ISLE.great(GW, WG, n, { P, mix, mul, col, wall: WC }, x, y, z, ry) : null,
+          GW = G;
+        let lastT = -9,
+          TGATE = null;
+        {
+        const G = TN ? NUL : GW;
         for (let an = axA - SPAN - 0.3; an <= axA + SPAN + 0.3; an += 1.8 / rr) {
           const [x, z] = ring(WALLR, an);
           if (
@@ -10509,12 +10527,14 @@ const LAB = (() => {
             continue;
           const y = topY(x, z),
             ry = an;
+          if (TN) TN('town wall', x, y, z, ry - Math.PI / 2);
           G.box(x, y - 2, z, 1.5, 6.3, 2.05, WC, ry);
           G.box(x, y - 2.2, z, 2.1, 2.4, 2.1, WD, ry);
           const L = loc(x, y, z, ry);
           for (const q of [-0.5, 0.5]) G.box(...L(0.45, 4.3, q), 0.6, 0.7, 0.55, mul(WC, 0.92), ry);
           if (an - lastT > 0.28 && perpTo(x, z, axA) > 7) {
             lastT = an;
+            if (TN) TN('town tower', x, y, z, ry - Math.PI / 2 + Math.PI);
             G.frustum(x, y - 2.2, z, 2.3, 2.0, 9.2, 10, mul(WC, 1.04));
             G.frustum(x, y + 6.4, z, 2.35, 2.35, 0.4, 10, WD);
             G.frustum(x, y + 6.8, z, 2.5, 0.1, 3.2, 10, RFc);
@@ -10529,6 +10549,7 @@ const LAB = (() => {
           gy0 = topY(gx, gz),
           gry = Math.atan2(-Math.cos(axA), Math.sin(axA)),
           GL = loc(gx, gy0, gz, gry);
+        if (TN) TN('town gatehouse', gx, gy0, gz, gry);
         for (const sd of [-1, 1]) {
           const t = GL(sd * 3.6, 0, 0);
           G.frustum(t[0], gy0 - 2.2, t[2], 2.4, 2.1, 10.5, 12, mul(WC, 1.05));
@@ -10560,8 +10581,11 @@ const LAB = (() => {
           G.box(b[0], b[1] - 1.6, b[2], 0.6, 0.6, 0.04, col('#e2b84a'), gry);
         }
         LMSL.push({ x: gx, z: gz, r: 4, name: 'the town gate', id: 'towngate' });
+        TGATE = [gx, gz];
+        }
         // the road on from the gate, up the castle hill to the castle gate
-        const cg = [HX + Math.cos(tha + Math.PI) * 16.5, HZ + Math.sin(tha + Math.PI) * 16.5],
+        const [gx, gz] = TGATE,
+          cg = [HX + Math.cos(tha + Math.PI) * 16.5, HZ + Math.sin(tha + Math.PI) * 16.5],
           [ox, oz] = ring(WALLR + 1.5, axA),
           mid = [
             (ox + cg[0]) / 2 + Math.cos(axA + Math.PI / 2) * 6,
@@ -10704,8 +10728,14 @@ const LAB = (() => {
       // ---- the embankment: one curved wall of pale stone behind the quay, up to the edge of the town, with a promenade along the top. Vaults with
       //      painted doors in it, buttresses, ivy hanging down, a parapet with flower tubs. (The bare terraces of the cliff used to show here)
       {
-        const D = DGEO || G,
-          W0 = mix(P.rock[0], col('#efdcb6'), 0.8),
+        const QN = typeof ISLE !== 'undefined' && ISLE.great && !BAKE.off,
+          G0 = G,
+          D0 = DGEO || G,
+          WG0 = WG;
+        const MG = QN ? isleMade(G0) : G0,
+          MD = QN ? isleMade(D0) : D0;
+        const D = QN ? NUL : D0,
+          W0 = QN ? mix(P.rock[0], col('#f6ecd8'), 0.86) : mix(P.rock[0], col('#efdcb6'), 0.8),
           W1 = mul(W0, 0.93),
           CAP = mix(P.rock[0], col('#f2ebdc'), 0.8),
           PAVE = mix(P.rock[0], col('#d8cdb6'), 0.6),
@@ -10727,7 +10757,7 @@ const LAB = (() => {
             // the wall turns the corner where the stair or the beach cuts through it
             for (const [b, o] of [[a, a + da], [a + da, a]]) if (ok(b) && !ok(o)) {
               const f = at(b, 3.25), q = at(b, -3.0), t = topAt(b);
-              G.quad([f[0], 0.6, f[1]], [q[0], 0.6, q[1]], [q[0], t, q[1]], [f[0], t, f[1]], W1, null);
+              MG.quad([f[0], 0.6, f[1]], [q[0], 0.6, q[1]], [q[0], t, q[1]], [f[0], t, f[1]], W1, null);
             }
             continue;
           }
@@ -10744,17 +10774,17 @@ const LAB = (() => {
             out = Math.sign((L(0, 0, 1)[0] - m[0]) * Math.cos(am) + (L(0, 0, 1)[2] - m[1]) * Math.sin(am)) || 1,
             ryb = Math.atan2(f1[1] - f0[1], f1[0] - f0[0]);
           // a darker foot, the wall leaning back a little, a cornice, the promenade
-          G.quad([f0[0], 0.6, f0[1]], [f1[0], 0.6, f1[1]], [f1[0], 2.0, f1[1]], [f0[0], 2.0, f0[1]], mul(W0, 0.78), [0, 0, 0]);
-          G.quad([f0[0], 2.0, f0[1]], [f1[0], 2.0, f1[1]], [g1[0], tb, g1[1]], [g0[0], ta, g0[1]], k % 2 ? W0 : W1, [0, 0, 0]);
-          G.box(m[0], tm - 0.24, m[1], wd + 0.1, 0.3, 0.62, CAP, ryb);
+          MG.quad([f0[0], 0.6, f0[1]], [f1[0], 0.6, f1[1]], [f1[0], 2.0, f1[1]], [f0[0], 2.0, f0[1]], mul(W0, 0.78), [0, 0, 0]);
+          MG.quad([f0[0], 2.0, f0[1]], [f1[0], 2.0, f1[1]], [g1[0], tb, g1[1]], [g0[0], ta, g0[1]], k % 2 ? W0 : W1, [0, 0, 0]);
+          MG.box(m[0], tm - 0.24, m[1], wd + 0.1, 0.3, 0.62, CAP, ryb);
           // courses of stone, a few blocks standing out or gone dark with the damp
           for (let y = 2.0, r = 0; y < tm - 0.9; y += 0.62, r++)
             for (let q = 0; q < 3; q++)
               if (zr() < 0.34) {
                 const u = (q - 1 + (r % 2 ? 0.25 : -0.25)) * (wd / 3), bw = wd / 3 - 0.1, f = (y - 2.0) / Math.max(1, tm - 2.0), v = (xx, yy) => { const g = (yy - 2.0) / Math.max(1, tm - 2.0) * 0.25; return L(xx, yy, out * (0.05 - g)); };
-                D.quad(v(u - bw / 2, y), v(u + bw / 2, y), v(u + bw / 2, y + 0.52), v(u - bw / 2, y + 0.52), mul(W0, zr() < 0.5 ? 1.07 : 0.86), [0, 0, 0]);
+                MD.quad(v(u - bw / 2, y), v(u + bw / 2, y), v(u + bw / 2, y + 0.52), v(u - bw / 2, y + 0.52), mul(W0, zr() < 0.5 ? 1.07 : 0.86), [0, 0, 0]);
               }
-          G.quad([g0[0], ta + 0.03, g0[1]], [g1[0], tb + 0.03, g1[1]], [q1[0], tb + 0.03, q1[1]], [q0[0], ta + 0.03, q0[1]], k % 2 ? PAVE : mul(PAVE, 0.95), [0, -50, 0]);
+          MG.quad([g0[0], ta + 0.03, g0[1]], [g1[0], tb + 0.03, g1[1]], [q1[0], tb + 0.03, q1[1]], [q0[0], ta + 0.03, q0[1]], k % 2 ? PAVE : mul(PAVE, 0.95), [0, -50, 0]);
           {
             const w1 = at(am, 0.9);
             PROM.push([w1[0], tm + 0.03, w1[1]]);
@@ -10762,8 +10792,8 @@ const LAB = (() => {
           // the parapet
           {
             const pp = at(am, 2.82);
-            G.box(pp[0], tm + 0.5, pp[1], wd + 0.06, 0.13, 0.26, CAP, ryb);
-            for (const u of [-0.33, 0, 0.33]) D.box(pp[0] + Math.cos(ryb) * u * wd, tm, pp[1] + Math.sin(ryb) * u * wd, 0.17, 0.52, 0.17, CAP, ryb);
+            MG.box(pp[0], tm + 0.5, pp[1], wd + 0.06, 0.13, 0.26, CAP, ryb);
+            for (const u of [-0.33, 0, 0.33]) MD.box(pp[0] + Math.cos(ryb) * u * wd, tm, pp[1] + Math.sin(ryb) * u * wd, 0.17, 0.52, 0.17, CAP, ryb);
           }
           const h = tm - 1.3,
             pane = (T, u, y0, ww, y1, c, o2) => {
@@ -10773,6 +10803,9 @@ const LAB = (() => {
           if (k % 4 === 1 && h > 2.4) {
             // a vault: a pale arch, a painted double door, a lamp over it
             const aw = Math.min(1.9, wd * 0.8), ah = Math.min(2.5, h * 0.72), dc = pick(zr, DOOR);
+            if (QN) ISLE.quay(G0, WG0, 'quay vault', { CAP, W0, W1, dc }, L(0, 1.3, out * 0.03), ryb + (out > 0 ? Math.PI : 0), aw / 1.9, ah / 2.5);
+            const G = QN ? NUL : G0,
+              WG = QN ? null : WG0;
             pane(G, 0, 1.3, aw + 0.5, 1.3 + ah * 0.78, CAP, 0.1);
             pane(G, 0, 1.3 + ah * 0.78, aw * 0.72 + 0.4, 1.3 + ah + 0.16, CAP, 0.1);
             pane(G, 0, 1.3, aw, 1.3 + ah * 0.76, dc, 0.15);
@@ -10781,11 +10814,14 @@ const LAB = (() => {
             for (const s2 of [-1, 1]) pane(D, s2 * aw * 0.25, 1.3 + ah * 0.42, aw * 0.3, 1.3 + ah * 0.66, mul(dc, 1.3), 0.18);
             if (WG) pane(WG, 0, 1.3 + ah * 0.8, aw * 0.4, 1.3 + ah * 0.95, CLOTH, 0.19);
           } else if (k % 4 === 3) {
-            const c = L(0, 0, out * 0.3);
+            const c = L(0, 0, out * 0.3),
+              G = QN ? NUL : G0;
+            if (QN) ISLE.quay(G0, null, 'quay buttress', { CAP, W0, W1 }, L(0, 0.9, 0), ryb + (out > 0 ? Math.PI : 0), 1, (h * 0.86 + 0.2) / 3.1);
             G.box(c[0], 0.9, c[2], 0.75, h * 0.86, 0.9, W1, ryb);
             G.box(c[0], 0.9 + h * 0.86, c[2], 0.9, 0.2, 1.05, CAP, ryb);
           } else if (k % 2 === 0 && zr() < 0.62) {
             // ivy over the edge, longest in the middle
+            if (QN) ISLE.quay(G0, null, 'quay ivy' + (1 + (k >> 1) % 2), { ivy: IVY[(k >> 1) % 3] }, L(0, tm + 0.1, out * 0.12), ryb + (out > 0 ? Math.PI : 0), 0.9, Math.min(1.5, h / 2.6));
             for (let q = 0; q < 7; q++) {
               const u = (q - 3) * 0.3 + (zr() - 0.5) * 0.2, len = (0.5 + zr() * 0.6) * h * 0.62 * (1 - Math.abs(q - 3) / 4.6);
               for (let y = 0; y < len; y += 0.42) {
@@ -10799,6 +10835,7 @@ const LAB = (() => {
             const t = at(am, 1.7);
             D.frustum(t[0], tm, t[1], 0.36, 0.46, 0.5, 7, col('#a8593a'));
             const fl = pick(zr, FLW);
+            if (QN) ISLE.quay(D0, null, 'quay tub', { fl }, [t[0], tm, t[1]], k, 1, 1);
             for (let q = 0; q < 6; q++) D.box(t[0] + (zr() - 0.5) * 0.6, tm + 0.48 + zr() * 0.25, t[1] + (zr() - 0.5) * 0.6, 0.27, 0.27, 0.27, q % 3 ? fl : IVY[1], q);
           }
         }
@@ -10815,7 +10852,7 @@ const LAB = (() => {
             blob(G, bx, by + sz * 0.3, bz, sz * 1.15, sz * 0.85, sz, IVY[Math.floor(zr() * 3)], q, 0.2);
             if (zr() < 0.6) {
               const fl = pick(zr, FLW);
-              for (let f = 0; f < 5; f++) D.box(bx + Math.cos(a) * sz * 0.7 + (zr() - 0.5) * sz * 1.4, by + sz * (0.3 + 0.7 * zr()), bz + Math.sin(a) * sz * 0.7 + (zr() - 0.5) * sz * 1.4, 0.2, 0.2, 0.2, fl, f);
+              for (let f = 0; f < 5; f++) D0.box(bx + Math.cos(a) * sz * 0.7 + (zr() - 0.5) * sz * 1.4, by + sz * (0.3 + 0.7 * zr()), bz + Math.sin(a) * sz * 0.7 + (zr() - 0.5) * sz * 1.4, 0.2, 0.2, 0.2, fl, f);
             }
           }
         }
@@ -11057,6 +11094,7 @@ const LAB = (() => {
         const r = rA(a) + 4.7,
           x = Math.cos(a) * r,
           z = Math.sin(a) * r;
+        if (SMALL && seaSet({ G, WG }, 'town lamp', [], x, 1.3, z, a, 1)) continue;
         limb(G, [x, 1.3, z], [x, 4.1, z], 0.07, 0.06, INK, 5);
         limb(G, [x, 4.0, z], [x + Math.cos(a) * 0.55, 4.0, z + Math.sin(a) * 0.55], 0.035, 0.035, INK, 3);
         const lx = x + Math.cos(a) * 0.55,
@@ -11945,6 +11983,7 @@ const LAB = (() => {
           critter(root, 'puffin', x, topY(x, z), z, a + Math.PI / 2 + (wl() - 0.5) * 2, wl);
         }
       // fallen logs, toadstools, a pond of wildflowers
+      const G1 = G;
       for (let k = 0; k < 5; k++)
         for (let t = 0; t < 20; t++) {
           const a = wl() * TAU,
@@ -11953,7 +11992,8 @@ const LAB = (() => {
             z = Math.sin(a) * d;
           if (!free(x, z, 2)) continue;
           const b = wl() * TAU,
-            y = topY(x, z);
+            y = topY(x, z),
+            G = SMALL && ISLE.log(HP, G1, x, y, z, b, P) ? NUL : G1;
           limb(
             G,
             [x - Math.cos(b) * 1.6, y + 0.25, z - Math.sin(b) * 1.6],
@@ -12612,9 +12652,10 @@ const LAB = (() => {
           const [x, z] = sp,
             y = topY(x, z);
           for (let k = 0; k < 18; k++) {
-            const a = (k / 18) * TAU;
+            const a = (k / 18) * TAU,
+              nw = SMALL && !(k % 2 && k % 3) && ISLE.springStone(HP, G, x + Math.cos(a) * 2.7, y - 0.25, z + Math.sin(a) * 2.3, 0.5 + 0.25 * isleDie(x, k, 2), P);
             rock(
-              G,
+              SMALL ? NUL : G,
               x + Math.cos(a) * 2.6,
               y - 0.1,
               z + Math.sin(a) * 2.2,

@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.263**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.264**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -94,6 +94,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.264** (the asset pass, stage 7, second half: the other six seas, and Zoutmond's great buildings). Houses, trees and small things of the six other seas come from Blender, and so do Zoutmond's castle, town wall, gatehouse, guild hall, clock tower, fountain, grand stair and quay. New: `js/islands/sea-parts.js`, `js/baked/sea-homes.js`, `js/baked/town.js`. The cliffs are still old; the 42 small landmarks turned out to stand nowhere and were dropped (`ASSET-PASS.md`, stage 7).
 - **v2.263** (four things the player named, 26 December: "clouds disappear weirdly", "islands' lighting doesn't follow the weather, sun, night", "jobs on an island: not clear you finished them", "simplify the menu when docking, give better guidance what to do next in the main quest").
   *Clouds* (`clouds.js`): they keep their place in the sky and go round slowly; none is ever sailed up to, so none has to vanish. Test: `clouds.js`.
   *Light*: at night, at dusk and under a grey sky there is less colour to see (`moodLight` in `land.js`, `uMood`): one number for land, boat and all that floats; the shallows no longer shine at night or in a storm (`sea-look.js`); the pennant has the light of the hour. Test: `isle-light.js`.

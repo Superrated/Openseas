@@ -78,8 +78,8 @@ class Model:
             f[self.part] = int(c[1:].split(':')[0]) if c[0] == '@' else self.dye
             if c[0] == '@': self.many = True
 
-    def _add(self, part, col, k=1.0, plane=0, crisp=0, round=False):
-        """a loose part joins the model; plane: how much of its edges is shaved off; crisp: only where it really turns, by more than this (radians): not the joints in a flat wall; round: only its rims, never down its sides (a round thing has no corners there)"""
+    def _add(self, part, col, k=1.0, plane=0, crisp=0, round=False, asis=False):
+        """a loose part joins the model; asis: a single face that looks the way it was drawn (Blender can only guess which side of a lone face is the outside); plane: how much of its edges is shaved off; crisp: only where it really turns, by more than this (radians): not the joints in a flat wall; round: only its rims, never down its sides (a round thing has no corners there)"""
         worn = part.faces.layers.int.new('worn'); was = part.faces.layers.int.new('was')
         for i, f in enumerate(part.faces): f[was] = i      # (shaving puts the faces in another order)
         plane *= self.edge
@@ -87,8 +87,8 @@ class Model:
         if plane > .004:
             for f in bmesh.ops.bevel(part, geom=[e for e in part.edges if (not crisp or e.calc_face_angle(9) > crisp) and not (round and abs(e.verts[0].co.z - e.verts[1].co.z) > 1e-4)], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
                 f[worn] = 1
-        bmesh.ops.recalc_face_normals(part, faces=part.faces)
-        if all(e.is_manifold for e in part.edges) and part.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(part, faces=part.faces)  # (it can guess wrong where a skin folds)
+        if not asis: bmesh.ops.recalc_face_normals(part, faces=part.faces)
+        if not asis and all(e.is_manifold for e in part.edges) and part.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(part, faces=part.faces)  # (it can guess wrong where a skin folds)
         vs = {v: self.bm.verts.new(self.M @ v.co) for v in part.verts}
         part.verts.index_update()
         new = [self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces]
