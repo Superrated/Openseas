@@ -53,13 +53,35 @@ function islandAt(x, z) {
   return best;
 }
 // ---------- the market ----------
+// what a harbour is short of. Every island used to ask for lamp oil and for something no other island had, so no trip ever paid.
+// Now: one thing its neighbours make, and one from the chandler or from far away (tea and spice come with the trading cog)
+const TRADE_LOCAL = ['wool', 'cheese', 'sea salt', 'wool', 'dressed stone', 'cheese', 'basalt slabs', 'eggs'];
+function mktWants(e) {
+  const E = e.lab.econ;
+  if (E.want) return E.want;
+  let h = 7;
+  for (const c of e.o.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const L = TRADE_LOCAL.filter(g => !E.sells.some(q => q[0] === g)),
+    a = L[h % L.length],
+    far = E.buys.filter(q => q[0] !== 'lamp oil' && q[0] !== a),
+    b = h % 3 === 0 || !far.length ? E.buys[0] : far[0];
+  return (E.want = [[a, Math.round(BASEP[a] * 1.4)], b]);
+}
+// where you have been that is short of this (they told you when you were there)
+saveDefaults({ short: {} });
+function shortOf(g, not) {
+  const L = Object.keys(LOG.short).filter(n => n !== not && LOG.short[n].includes(g));
+  return L.length ? L.map(n => [n, ISL.find(e => e.o.name === n)]).filter(q => q[1]).sort((a, b) => dist2(a[1].o.x, a[1].o.z) - dist2(b[1].o.x, b[1].o.z)).map(q => q[0])[0] : '';
+}
 function priceList(e) {
   const E = e.lab.econ,
+    want = mktWants(e),
     sells = E.sells.map(([g, p]) => [g, p]);
+  // (chandlers' goods are for sale everywhere, but not where they are short of them)
   for (const g of ['lamp oil', 'rope', 'timber'])
-    if (!sells.some(q => q[0] === g)) sells.push([g, Math.round(BASEP[g] * 1.15)]);
+    if (!sells.some(q => q[0] === g) && !want.some(q => q[0] === g)) sells.push([g, Math.round(BASEP[g] * 1.15)]);
   const buys = {};
-  for (const [g, p] of E.buys) buys[g] = isFish(g) || /fish/.test(g) ? p : Math.round(p * TUNE.wantPay);
+  for (const [g, p] of want) buys[g] = isFish(g) || /fish/.test(g) ? p : Math.round(p * TUNE.wantPay);
   return { sells: sells.map(([g, p]) => [g, Math.round(p * mktBuyK(e, g))]), buys };
 }
 function sellPrice(e, g) {
@@ -77,6 +99,7 @@ function sellPrice(e, g) {
 function openTrade(e) {
   const L = priceList(e),
     box = $('pnlB');
+  if (ISL.includes(e)) LOG.short[e.o.name] = Object.keys(L.buys); // (not the trading cog)
   box.innerHTML = '';
   const h = document.createElement('div');
   h.innerHTML =
@@ -112,7 +135,7 @@ function openTrade(e) {
   box.append(t1);
   for (const [g, p] of L.sells)
     row(
-      g + priceTag(p / (BASEP[g] || 8)),
+      g + priceTag(p / (BASEP[g] || 8)) + (shortOf(g, e.o.name) ? '<em class="tag g">short in ' + shortOf(g, e.o.name) + '</em>' : ''),
       p,
       'Buy',
       () => {

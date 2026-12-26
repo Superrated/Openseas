@@ -75,3 +75,6 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node lands.js out/game [seat,look,fog,chart,war,stall,chase,round,room,wake,wonder]` (in `tests/`): the moments of step 8, started by themselves where that is possible; pictures in `out/ln_*.png`.
 - `node pip.js out/game [things|night|vane|go]` (in `tests/`): the whistle, her things, the night, the evening with Vane and letting go, with a real press of the thumb. Run the tests one at a time: they share a browser.
 - `node pinch.js out/game` (in `tests/`): real two-finger touches: zooming, remembering it, and that steering plus looking round is no pinch.
+- `node release.js` (in `tests/`): builds the version for strangers into `out/release` and looks for anything of the workshop in it.
+- `node start.js [out/release]`: opens it as a stranger does: real time, real taps; the sound, a phone without WebGL 2, a piece that does not arrive.
+- `node pad.js [game]`: a pretend gamepad plays every kind of screen. `node hand.js [game] [fish,trade,hail,spy]`: those four with a real touch, and which trade trips pay.

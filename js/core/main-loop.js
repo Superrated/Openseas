@@ -216,8 +216,8 @@ function frame(now) {
     if (typeof bootDone === 'function') bootDone();
     else $('boot').remove();
   }
+  gpTick(); // (also while the world waits: a page, the chart, the menu)
   if (chartOpen || WC.open || MENU.paused || (typeof SPG !== 'undefined' && SPG.on)) {
-    if (MENU.paused) gpTick();
     time -= dt;
     seaT -= dt;
     DYN.skip = ((DYN.skip || 0) + 1) % 6;
@@ -252,7 +252,7 @@ function frame(now) {
   {
     // chase camera: behind the boat, turn it by dragging; it drifts back behind her when left alone
     cam.idle += dt;
-    if (cam.idle > 4 && look.id === null) cam.yo += wrapA(0 - cam.yo) * Math.min(1, dt * 0.8);
+    if (cam.idle > 4 && look.id === null && !SPY.on) cam.yo += wrapA(0 - cam.yo) * Math.min(1, dt * 0.8);
     if (cam.first === undefined) {
       cam.first = 1;
       if (typeof SET !== 'undefined' && SET.zoom) cam.z = cam.zw = clamp(SET.zoom, ZOOM[0], ZOOM[1]);

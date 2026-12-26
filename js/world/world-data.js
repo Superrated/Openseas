@@ -313,7 +313,7 @@ function worldDefaults(d) {
 }
 let D = worldDefaults(defaultData());
 try {
-  const s = localStorage.getItem(KEY);
+  const s = !window.OPEN_SEA_RELEASE && localStorage.getItem(KEY);
   if (s) {
     const j = JSON.parse(s);
     if (j && j.v === 1 && Array.isArray(j.objs)) D = fixData(j);

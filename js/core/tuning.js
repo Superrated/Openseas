@@ -36,7 +36,7 @@ const BAL0 = {
 };
 const BAL = Object.assign({}, BAL0);
 try {
-  Object.assign(BAL, JSON.parse(localStorage.getItem('openSeaBal') || '{}'));
+  if (!window.OPEN_SEA_RELEASE) Object.assign(BAL, JSON.parse(localStorage.getItem('openSeaBal') || '{}'));
 } catch (e) {}
 const balSave = () => {
   try {

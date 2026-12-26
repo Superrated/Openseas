@@ -104,8 +104,9 @@ canvas.addEventListener('pointermove', e => {
       dy = e.clientY - look.ly;
     look.lx = e.clientX;
     look.ly = e.clientY;
-    cam.yo -= dx * 0.007;
-    cam.po = clamp(cam.po + dy * 0.005, -0.35, 0.9);
+    const k = SPY.on ? 0.4 : 1; // (through the spyglass everything is near: a small drag is a big one)
+    cam.yo -= dx * 0.007 * k;
+    cam.po = clamp(cam.po + dy * 0.005 * k, -0.35, 0.9);
     cam.idle = 0;
   }
 });

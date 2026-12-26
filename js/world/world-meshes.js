@@ -1,3 +1,4 @@
+var mapIslCache = new Map(); // (island pictures for the charts: islThumb below)
 // ---------- the world: meshes kept in step with the data ----------
 // far islands are drawn at the size their storybook version will be, so they do not jump when they swap
 const worldG = new THREE.Group();
@@ -107,4 +108,34 @@ function groundH(x, z) {
     }
   }
   return h;
+}
+// the small picture of an island on the charts (kept until the world changes)
+function islThumb(e) {
+  let c = mapIslCache.get(e.o.id);
+  if (c) return c;
+  const n = 44;
+  c = document.createElement('canvas');
+  c.width = c.height = n;
+  const x2 = c.getContext('2d'),
+    im = x2.createImageData(n, n),
+    R = e.o.r * 1.35,
+    P = PALS[e.o.pal] || PALS.green;
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i < n; i++) {
+      const y = e.f(-R + (2 * R * (i + 0.5)) / n, -R + (2 * R * (j + 0.5)) / n),
+        q = (j * n + i) * 4;
+      if (y <= 0) {
+        im.data[q + 3] = y > -2 ? 70 : 0;
+        im.data[q] = im.data[q + 1] = im.data[q + 2] = 230;
+        continue;
+      }
+      const col = y < 1 ? P.sand : y > e.o.h * 0.55 ? P.top : P.low;
+      im.data[q] = col[0] * 255;
+      im.data[q + 1] = col[1] * 255;
+      im.data[q + 2] = col[2] * 255;
+      im.data[q + 3] = 255;
+    }
+  x2.putImageData(im, 0, 0);
+  mapIslCache.set(e.o.id, c);
+  return c;
 }

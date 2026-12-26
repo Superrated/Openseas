@@ -123,7 +123,7 @@ html body #menu .slotRow{background:var(--card);border:1px solid var(--ink2);bor
 html body #menu .bs button{min-height:46px;padding:9px 22px} html body #menu .bs button.sec{background:rgba(30,22,14,.42);border-color:rgba(239,226,194,.75);color:var(--light);text-shadow:0 1px 3px rgba(0,0,0,.5)} html body #menu .bs button.sec:active{background:rgba(30,22,14,.65)}
 /* under a menu or a card nothing else talks */
 body:has(#menu.on) :is(#line,#place,#hint,#qhud,#enc,#seaPill,#cargoHud,#evCard,#gdHud,#obCard,#evPin,#markPin,.seaPop),body:has(#pnl[style*="flex"]) :is(#line,#place,#hint,#evCard,#gdHud,#obCard,.seaPop){opacity:0!important}
-body.spyOn :is(#coin,#bRow,#bShore,#bReef,#trim,#wind,#gdHud,#evCard){opacity:0!important;pointer-events:none!important}
+body.spyOn :is(#markPin,#evPin,#coin,#bRow,#bShore,#bReef,#trim,#wind,#gdHud,#evCard){opacity:0!important;pointer-events:none!important}
 /* events and guardians: the same paper as everything else; the title carries the colour */
 html body #evCard{top:calc(env(safe-area-inset-top,0px) + 118px);background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;box-shadow:var(--lift),var(--frame);font:16px/1.38 var(--fe);padding:13px 20px 14px;min-width:210px;max-width:min(80vw,380px)}
 html body #evCard b{font-size:20px;font-variant:normal;letter-spacing:.05em;margin:0 0 4px;padding-bottom:4px;border-bottom:1px solid var(--ink3);color:var(--ink)}

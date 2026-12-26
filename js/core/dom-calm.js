@@ -1,3 +1,5 @@
+// the version for strangers: made by tools/release.js, or ?release in the address to see it from here
+if (/[?&]release\b/.test(location.search)) window.OPEN_SEA_RELEASE = true;
 // (fast Math.hypot: the built-in one makes a little garbage on every call, and the game calls it
 //  thousands of times a frame; on a phone that garbage is what the small stutters are made of)
 {

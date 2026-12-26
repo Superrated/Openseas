@@ -314,7 +314,7 @@ async function meshyStored() {
 
 // ---------- at the start: the game's own baked models, then the ones on this phone ----------
 async function meshyStart() {
-  if (TEST.on && !TEST.meshy) return;
+  if ((TEST.on && !TEST.meshy) || window.OPEN_SEA_RELEASE) return;
   let man = null;
   try {
     const r = await fetch('assets/meshy/manifest.json', { cache: 'no-cache' });
@@ -523,4 +523,4 @@ function meshyShow(id) {
   setTimeout(() => scene.remove(g), 40000);
   return g;
 }
-DEV.sections.push(['Models', [['Models (Meshy)…', () => meshyPanel()]]]);
+if (typeof DEV !== 'undefined') DEV.sections.push(['Models', [['Models (Meshy)…', () => meshyPanel()]]]);

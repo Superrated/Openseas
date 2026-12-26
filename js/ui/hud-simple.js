@@ -8,7 +8,7 @@
 //  Gone from the screen: the rank (in the logbook), the tide words (on the chart), the separate Log button,
 //  and Edit and DEV (Menu > Settings > Developer buttons).
 // =====================================================================
-if (SET.dev === undefined) SET.dev = false;
+if (SET.dev === undefined || RELEASE) SET.dev = false;
 // the coins open the logbook
 coinEl.onclick = () => {
   openLogbook();
@@ -39,15 +39,18 @@ function hudSimpleTick(dt) {
     row = $('bRow'),
     docked = typeof DOCK !== 'undefined' && DOCK.on;
   const dockOn = !!(dock && !docked && dock.offsetWidth > 0),
-    rowOn = !dockOn && !!row && row.style.display !== 'none';
-  const reefOn = !dockOn && !rowOn && !!((typeof CRS !== 'undefined' && CRS.on && CRS.i === 3) || B.reef || WIND.ws > 0.95 || B.over > 0.15 || (WX.stS || 0) > 0.4);
-  const k = +dockOn + '' + +rowOn + +reefOn + +!!SET.dev;
+    // (somebody to hail: that comes before the oars and the sail)
+    hailOn = !dockOn && ($('bHail').style.display === 'flex' || $('bChat').style.display === 'flex'),
+    rowOn = !dockOn && !hailOn && !!row && row.style.display !== 'none';
+  const reefOn = !dockOn && !rowOn && !hailOn && !!((typeof CRS !== 'undefined' && CRS.on && CRS.i === 3) || B.reef || WIND.ws > 0.95 || B.over > 0.15 || (WX.stS || 0) > 0.4);
+  const k = +dockOn + '' + +rowOn + +reefOn + +hailOn + +!!SET.dev;
   if (k !== HUDS.k) {
     HUDS.k = k;
     const cl = document.body.classList;
     cl.toggle('ctxDock', dockOn);
     cl.toggle('ctxRow', rowOn);
     cl.toggle('ctxReef', reefOn);
+    cl.toggle('ctxHail', hailOn);
     cl.toggle('devOn', !!SET.dev);
   }
   const t = $('trim');
@@ -68,7 +71,7 @@ SEA_TICKS.push(hudSimpleTick);
     const r = _ms.apply(this, arguments);
     try {
       const card = document.querySelector('#menu .card');
-      if (card && !card.querySelector('[data-s=dev]')) {
+      if (card && !RELEASE && !card.querySelector('[data-s=dev]')) {
         const d = document.createElement('div');
         d.className = 'r';
         d.innerHTML =

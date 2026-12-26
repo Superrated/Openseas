@@ -4,7 +4,7 @@
 //   release mode (?release in the address, or the desktop build): the editor, the DEV menu and the purse shortcut are hidden.
 //   settings are kept on this device under 'opensea.settings'.
 // =====================================================================
-const RELEASE = !!window.OPEN_SEA_RELEASE || /[?&]release\b/.test(location.search);
+const RELEASE = !!window.OPEN_SEA_RELEASE;
 const SET = Object.assign(
   {
     master: 0.9,
@@ -342,8 +342,8 @@ function menuControls() {
       HOW.map(q => '<div class="hw"><svg viewBox="0 0 40 38" aria-hidden="true">' + q[0] + '</svg><p><b>' + q[1] + '</b><br>' + q[2] + '</p></div>').join('') +
       (MOBILE
         ? ''
-        : '<p><b>Keys.</b> A D steer · W S sail · Space anchor · R less sail · O oars · F fish · G spyglass, Enter picture · E gold leap · T whistle · M chart · L logbook · Esc menu</p>' +
-          '<p><b>Gamepad.</b> A dock · B anchor · X fish · Y spyglass, RT picture · LB chart · RB logbook · Start menu</p>') +
+        : '<p><b>Keys.</b> A D steer · W S sail · Space anchor · R less sail · O oars · F fish · G spyglass, Enter picture · E gold leap · T whistle · M chart · L logbook · Esc menu</p>') +
+      (MOBILE && !GP.any ? '' : '<p><b>Gamepad.</b> ' + PAD_HELP + '</p>') +
       '<p style="text-align:center"><button data-a="back">Back</button></p></div>'
   );
 }
@@ -460,52 +460,7 @@ addEventListener('keydown', e => {
 const GP = { prev: [], any: false };
 // (no pad plugged in, no asking for them every frame: a browser only reports pads after one is touched anyway)
 addEventListener('gamepadconnected', () => (GP.any = true));
-function gpTick() {
-  if (!GP.any) return;
-  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  let p = null;
-  for (const q of pads)
-    if (q && q.connected) {
-      p = q;
-      break;
-    }
-  if (!p) return;
-  const ax = i => {
-      const v = p.axes[i] || 0;
-      return Math.abs(v) < 0.16 ? 0 : v;
-    },
-    bt = i => !!(p.buttons[i] && p.buttons[i].pressed),
-    press = i => bt(i) && !GP.prev[i];
-  if (joy.id === null) {
-    joy.x = ax(0);
-    joy.y = ax(1);
-  }
-  if (ax(2) || ax(3)) {
-    cam.yo -= ax(2) * 0.05;
-    cam.po = clamp(cam.po + ax(3) * 0.03, -0.35, 0.9);
-    cam.idle = 0;
-  }
-  if (press(9)) menuPause(!MENU.paused);
-  else if (MENU.title) {
-    if (press(0)) menuAct('play');
-  } else if (!MENU.paused) {
-    if (press(0)) {
-      const s = $('bShore');
-      if (s.style.display !== 'none') s.click();
-    }
-    if (press(1)) toggleAnchor();
-    if (press(2)) fishTap();
-    if (press(3)) spyToggle();
-    if (press(7) && SPY.on) spySnap();
-    if (press(4)) {
-      if (WC.open) WC.hide();
-      else WC.show();
-    }
-    if (press(5)) openLogbook();
-    if (press(6) && $('bFire').style.display !== 'none') gunFire();
-  }
-  GP.prev = p.buttons.map(b => b.pressed);
-}
+function gpTick() {} // (what the buttons do: ui/pad.js)
 // ---------- achievements (the desktop build passes them to Steam; elsewhere they are only kept in the save) ----------
 saveDefaults({ ach: {} });
 function achUnlock(id) {
@@ -547,15 +502,7 @@ function menuTick(dt) {
     MENU.applied = 1;
     setApply();
   }
-  gpTick();
   achTick(dt);
-  if (RELEASE) {
-    const c = $('coin');
-    if (c && c.onclick) {
-      c.onclick = null;
-      c.style.cursor = 'default';
-    }
-  }
   if (MENU.title) {
     // (behind the title the boat lies still: no drifting into the quay, no knocks, no buzzing)
     B.speed = 0;

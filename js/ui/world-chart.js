@@ -1886,6 +1886,14 @@ const WC = { open: false };
     },
     { passive: false }
   );
+  // for the gamepad: the chart moves under the cross in the middle, and a press is a tap there (ui/pad.js)
+  WC.pan = (dx, dy) => {
+    view.x += dx / view.s;
+    view.y += dy / view.s;
+    clampView();
+    dirty = true;
+  };
+  WC.press = () => tap(innerWidth / 2, innerHeight / 2);
   let lastTap = 0;
   function tap(px, py) {
     const [x, y] = toW(px, py),

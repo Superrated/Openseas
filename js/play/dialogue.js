@@ -31,7 +31,7 @@ LINES.def = '';
 (async () => {
   let own = null;
   try {
-    own = localStorage.getItem('opensea.lines');
+    if (!window.OPEN_SEA_RELEASE) own = localStorage.getItem('opensea.lines');
   } catch (e) {}
   try {
     const r = await fetch('data/lines.txt', { cache: 'no-cache' });
@@ -87,7 +87,7 @@ function linesVars(e) {
       Math.round(((Math.atan2(dx, -dz) / TAU + 1) % 1) * 8) % 8
     ],
     good: E && E.sells[0] ? E.sells[0][0] : 'fish',
-    want: E && E.buys[0] ? E.buys[0][0] : 'lamp oil'
+    want: E ? mktWants(e)[0][0] : 'lamp oil'
   };
 }
 const hashS = s => {
