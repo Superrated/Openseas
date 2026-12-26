@@ -462,6 +462,8 @@ const SUNKY = (() => {
     }
   }
   const sea = (kind, seed, far) => {
+    const nw = seaPlace('spire ' + kind, seed, far);
+    if (nw) return nw;
     const o = { r: 3, sit: null, bell: null };
     o.mesh = prop(seed, P => {
       const G = new PropGeo(P);

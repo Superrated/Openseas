@@ -23,7 +23,7 @@ const BL_PIECES = [
   ['oil for a winter', 'oil for ten', 'a garden in the lee', 'a wren for the weathervane']
 ];
 const blPart = () => (blStep() < BL_STEPS.length ? Math.min(3, Math.floor((4 * LOG.light.paid) / BL_STEPS[blStep()].cost)) : 0);
-const blKey = () => blStep() + blPart() / 10 + (LOG.story.end ? 100 : 0);
+const blKey = () => blStep() + blPart() / 10 + (LOG.story.end ? 100 : 0) + (BAKE.off ? 1000 : 0);
 const BL = { g: null, built: -1, lamp: null, beam: null };
 const blZ = () => ISL.find(e => e.o.name === 'Zoutmond');
 // a spot of open water a little way off the harbour, the same one every time
@@ -48,6 +48,23 @@ const blHit = (x, z, c) => {
   const p = LOG.light && LOG.light.at;
   return !!p && Math.hypot(p.x - x, p.z - z) < 14 + (c || 0);
 };
+// what stands there now, piece by piece (tools/blender/models/buildings.py): everything that has been paid for is there to see
+function blPieces(n, part) {
+  if (n < 1) return ['rock', 'ruin', part < 1 && 'gulls', part < 2 && 'stones a', part < 3 && 'stones b'];
+  if (n === 1) return ['rock', 'foot', 'wall a', part > 0 && 'wall b', part > 1 && 'wall c', part < 3 && 'scaffold a', part === 2 && 'scaffold b', part > 2 && 'stair'];
+  return [
+    'rock', 'foot', 'tower',
+    n === 2 && part < 1 && 'flag', (n > 2 || part > 0) && 'iron', n === 2 && part === 2 && 'crates', (n > 2 || part > 2) && 'cap',
+    (n > 3 || (n === 3 && part > 0)) && 'house', (n > 3 || (n === 3 && part > 1)) && 'roof', (n > 3 || (n === 3 && part > 2)) && 'frame', n > 3 && 'bell',
+    (n > 4 || (n === 4 && part > 0)) && 'oil a', n === 4 && part > 1 && 'oil b', (n > 4 || (n === 4 && part > 2)) && 'garden', n > 4 && 'wren'
+  ];
+}
+function blNew(n, part) {
+  if (!bakedGeo('old rock')) return null;
+  const L = blPieces(n, part).filter(Boolean),
+    make = far => prop(1, K => L.forEach(q => (far && q !== 'ruin' && !/^wall/.test(q) ? bakedInto(K, 'old ' + q, true) : bakedInto(K, 'old ' + q))));
+  return propLOD(skirtOn(make(), 'old rock'), make(true), 300);
+}
 function blBuild() {
   const p = blPlace(),
     n = blStep(),
@@ -56,7 +73,7 @@ function blBuild() {
   if (BL.g) scene.remove(BL.g);
   const g = new THREE.Group();
   g.add(
-    prop(120, (K, C) => {
+    blNew(n, part) || prop(120, (K, C) => {
       const old = '#b3ab9b';
       pRock(K, 0, 0, [[-5, 15.5], [0.4, 12.6], [1.8, 11], [2.8, 8.8], [3.0, 7.0]], 11, 0.17, (i, k) => (i === 0 ? C.wet : i === 3 ? C.moss : k % 3 === i % 3 ? C.stoneL : C.stone), { jy: 0.7 });
       pRock(K, 10.2, 4.8, [[-4, 4], [0.6, 3], [2.2, 1.7], [2.6, 0.5]], 7, 0.3, pStone());
@@ -129,7 +146,7 @@ function blBuild() {
   // after the end somebody has hung a lantern on the rock, however far the tower got: it is not dark there any more
   BL.hang = null;
   if (n < 3 && LOG.story.end) {
-    const y = n === 2 ? 25.2 : n === 1 ? 10.6 + part * 4 : 5.4,
+    const y = n === 2 ? 25.2 : n === 1 ? (BAKE.off ? 10.6 + part * 4 : [7.7, 11.9, 15.9, 15.9][part]) : BAKE.off ? 5.4 : 4.9,
       m = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 0.9, 6), new THREE.MeshBasicMaterial({ color: 0xffdf9a }));
     m.position.set(0, y, n ? 0 : 3.2);
     BL.hang = gdGlow(0xffc878, 12);

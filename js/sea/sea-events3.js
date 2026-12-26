@@ -428,7 +428,7 @@ SEV_KINDS.mirage = {
   spawn() {
     const p = openWater(300, 380, B.h + Math.PI, 0.8, 140) || openWater(240, 420, B.h + Math.PI, 2.4, 90);
     if (!p) return null;
-    const m = prop(47, (K, C) => {
+    const m = bakedMesh('mirage') || prop(47, (K, C) => {
       pRock(K, 0, 0, [[-1.5, 23], [1.5, 20], [4, 15], [6.5, 9], [8, 6]], 11, 0.2, (i, k) => (i < 1 ? '#f1e2c0' : k % 3 ? '#a9dcc0' : '#c9ecd6'), { jy: 0.8 });
       pRock(K, 0, 0, [[7, 6.5], [11, 4.2], [15.5, 0.4]], 8, 0.25, (i, k) => (k % 2 ? '#8fcdb6' : '#b4e2cf'), { jy: 0.6 });
       for (const [x, z, h] of [[6, 3, 7], [-7, 4, 6], [9, -4, 5]]) {

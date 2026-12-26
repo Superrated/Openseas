@@ -8,6 +8,7 @@
 //    bakedInto(K, name)       puts its triangles into a facetKit: for what is merged by hand, and with placed()
 //    bakedCrowd(name, col)    one of many: a bare object you move, show and throw away like a mesh; all of a kind are one drawing command
 //    bakedSea(name, seed, far, o) what stands in the open sea: turned and sized by a dice, with the places that belong to it (o: r, sit, line, lamps)
+//    seaPlace(name, seed, far)  the same for the spires and the Murk: their places are in SEA_PLACES. feetOn(mesh, L, r): foam round every foot
 //  Each one near you gets a wet line and torn foam where it stands in the water (SKIRT, below).
 //  Everything is unpacked the first time it is asked for. The old models are one switch away: DEV > New models, or ?oldmodels.
 // =====================================================================
@@ -134,6 +135,43 @@ function bakedSea(name, seed, far, o) {
   m.rotation.y = a;
   m.scale.setScalar(s);
   return { mesh: m, s, r: o.r * s, sit: o.sit ? T(o.sit) : null, line: o.line && o.line.map(p => T([p[0], 0, p[1]])).map(p => [p[0], p[2]]), lamps: (o.lamps || []).map(T), bell: o.bell ? T(o.bell) : null, bs: (o.bs || 1) * s };
+}
+// what stands in the open water of the Drowned Spires and the Murk (tools/blender/models/sunken.py). Places in the model's own metres: across, up, to the front
+const SEA_PLACES = {
+  'spire square': { r: 3.1, sit: [1.12, 19.9, -0.4], bell: [0.76, 13.9, -0.28], bs: 1.45 },
+  'spire round': { r: 3.0, sit: [-2.3, 18.9, 0.57], bell: [-1.7, 14.3, 0.43], bs: 1.4 },
+  'spire needle': { r: 2.4, sit: [1.42, 20.0, 1.0], bell: [0.37, 10.6, 0.53], bs: 1.1 },
+  'spire dome': { r: 6.5, sit: [0.5, 14.5, -0.45] },
+  'spire broken': { r: 3.7, sit: [-0.7, 13.2, -3.2] },
+  'spire aqueduct': { r: 1.6, line: [[-9.75, 0], [-3.25, 0], [3.25, 0], [9.75, 0]], sit: [8.6, 10.1, 0.95], feet: 1.25 },
+  'spire saint': { r: 2.7, sit: [3.46, 6.85, 2.5] },
+  'spire roof': { r: 4.3, line: [[-4.6, 0], [0, 0], [4.6, 0]], sit: [4.8, 7.7, -1] },
+  'murk stack': { r: 4.7, sit: [0.78, 15.6, -0.46] },
+  'murk stool': { r: 5.6, sit: [3.46, 7.85, -2.14] },
+  'murk lamp': { r: 1.1, sit: [0.8, 8.7, 0.3], lamps: [[2.34, 6.45, 0.2]] },
+  'murk pair': { r: 1.1, line: [[-6.5, 0], [6.5, 0]], sit: [-6.05, 9.8, 0], lamps: [[-7.86, 7.88, 0], [7.83, 8.49, 0]], feet: 0.76 },
+  'murk ribs': { r: 2.6, line: [[-5, 0], [0, 0], [5, 0]], sit: [10.0, 6.6, 0] },
+  'murk bow': { r: 6, sit: [-4.7, 11.3, 0.35] },
+  'murk sign': { r: 1.0, sit: [0.72, 9.65, -0.38] }
+};
+const seaPlace = (name, seed, far) => {
+  const P = SEA_PLACES[name],
+    o = P && bakedSea(name, seed, far, P);
+  if (o && P.feet && !far) feetOn(o.mesh, P.line, P.feet);
+  return o;
+};
+// foam round each foot of something that stands on more than one. L: [[x, z], ...] in its own metres, r: how thick a foot is
+function feetOn(m, L, r) {
+  const w = { h: [-1, 1], r: [0, 1].map(() => Array(SKIRT.n).fill(r)) },
+    F = L.map(p => {
+      const o = new THREE.Object3D();
+      o.position.set(p[0], 0, p[1]);
+      o._skirt = { w, k: 0.8 };
+      m.add(o);
+      return o;
+    });
+  m.onBeforeRender = () => F.forEach(o => SKIRT.seen.add(o));
+  return m;
 }
 // ---------- many of a kind ----------
 // The game keeps moving separate objects about; just before a picture is made the ones that are there are written into one instanced mesh.

@@ -65,15 +65,15 @@
 | loose rocks (world rocks) | 7 | 592 / 1 | 900 | Five shapes, instanced; a wet foot, a pale shoulder, a crack. **Done (v2.243): "really good"** |
 | icebergs, calving berg, ice debris | 7 | 56-274 / 1-3 | 2,000 | Six shapes: table, tooth, arch, ruin, saddle, split; blue in the cracks. **Done (v2.243): "really good"** |
 | floes | 7 | 958 / 1 | 60 | Slabs with a blue break and snow on top, five shapes. Stays: thickness. **Done (v2.243): "really good"** |
-| lighthouse rock | 9 | 2600 / 2 | 4,500 | A tower with a waist, a path cut in the rock, washing on the line. Stays: red and white, the cottage |
-| the old light, all stages | 9 | 1727-3862 / 1-5 | 5,000 | Every stage built on the last, scaffolding in between. Stays: blue and white, the story from a mile off |
-| floating market | 9 | 13452 / 15 | 13,000 | Every boat another trade, 15 commands to 4, far version 1,500. Stays: the ring, the awnings, the flagpole |
-| broken pillar, bell arch | 8 | 1078-2032 / 3-4 | 3,500 | Chipped edges, one thing carved |
-| spires in the open sea (eight kinds) | - | 750-970 / 2-6 | 2,000 | Eight outlines, each leaning its own way; merged. Stays: bells and arches in open water |
-| columns, wrecks, signposts of the Murk | - | ? / ? | 1,500 | Heavier at the foot, thin at the top, where the fog leaves them. Stays: signposts that disagree |
-| mirage island | 7 | 604 / 2 | 900 | A place too good to be true: one palm, one peak, upside down in its own haze. Stays: see-through |
-| cauldron raft | 9 | 1350 / 2 | 2,000 | Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles |
-| dream isle | 6 | 366 / 1 | 2,500 | An island as a child draws it: one hill, one tree, one door |
+| lighthouse rock | 9 | 2600 / 2 | 4,500 | A tower with a waist, a path cut in the rock, washing on the line. Stays: red and white, the cottage. **Made (v2.245), waits for a number** |
+| the old light, all stages | 9 | 1727-3862 / 1-5 | 5,000 | Every stage built on the last, scaffolding in between. Stays: blue and white, the story from a mile off. **Made (v2.245), waits for a number** |
+| floating market | 9 | 13452 / 15 | 13,000 | Every boat another trade, 15 commands to 4, far version 1,500. Stays: the ring, the awnings, the flagpole. **Made (v2.245), waits for a number** |
+| broken pillar, bell arch | 8 | 1078-2032 / 3-4 | 3,500 | Chipped edges, one thing carved. **Made (v2.245), waits for a number** |
+| spires in the open sea (eight kinds) | - | 750-970 / 2-6 | 2,000 | Eight outlines, each leaning its own way; merged. Stays: bells and arches in open water. **Made (v2.245), waits for a number** |
+| columns, wrecks, signposts of the Murk | - | ? / ? | 1,500 | Heavier at the foot, thin at the top, where the fog leaves them. Stays: signposts that disagree. **Made (v2.245), waits for a number** |
+| mirage island | 7 | 604 / 2 | 900 | A place too good to be true: one palm, one peak, upside down in its own haze. Stays: see-through. **Made (v2.245), waits for a number** |
+| cauldron raft | 9 | 1350 / 2 | 2,000 | Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles. **Made (v2.245), waits for a number** |
+| dream isle | 6 | 366 / 1 | 2,500 | An island as a child draws it: one hill, one tree, one door. **Made (v2.245), waits for a number** |
 
 ## Stage 5. Creatures
 

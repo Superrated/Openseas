@@ -459,7 +459,7 @@ function propJug() {
   }));
 }
 function propCauldron() {
-  return prop(18, (K, C) => {
+  return bakedMesh('cauldron raft') || prop(18, (K, C) => {
     // a raft of logs, lashed
     for (let i = -3; i <= 3; i++) K.beam([[i * 0.62, 0, -2.1 - 0.25 * K.rnd()], [i * 0.62, 0.02, 0], [i * 0.62, 0, 2.1 + 0.25 * K.rnd()]], [0.31, 0.29], 7, i % 2 ? '#7a5c3e' : '#6a4e34');
     for (const z of [-1.5, 1.5]) K.block(4.5, 0.13, 0.24, 0, 0.32, z, C.dark, 0, 0.04);
@@ -568,7 +568,7 @@ const pSeal = (K, x, y, z, ry) =>
   });
 // =================== lights, markets, arches ===================
 function propLighthouse() {
-  return stoned(prop(33, (K, C) => {
+  return bakedLOD('lighthouse', 260) || stoned(prop(33, (K, C) => {
     pRock(K, 0, 0, [[-3.2, 13.5], [0.3, 10.8], [1.6, 9.6], [2.7, 7.4], [2.9, 6.0]], 11, 0.18, (i, k) => (i === 0 ? C.wet : i === 3 ? C.moss : k % 3 === i % 3 ? C.stoneL : C.stone), { jy: 0.7 });
     pRock(K, 8.6, 4.4, [[-3, 3.4], [0.6, 2.6], [1.9, 1.5], [2.3, 0.5]], 7, 0.3, pStone());
     pRock(K, -7.8, -5.6, [[-3, 3.1], [0.8, 2.3], [1.7, 1.2], [1.9, 0.4]], 6, 0.3, pStone());
@@ -587,8 +587,30 @@ function propLighthouse() {
     K.turned([[18.2, 2.15], [18.45, 2.2], [19.5, 0.9], [19.9, 0.3], [20.2, 0.34], [20.5, 0.05]], 12, 0, 0, 0, C.red);
   }));
 }
+// seven boats with seven trades, in a ring round a deck with a mast on it (tools/blender/models/buildings.py): all of it one mesh
+const MARKET = ['fish', 'fruit', 'cloth', 'baker', 'pots', 'birds', 'lamps'];
+function marketNew() {
+  if (!bakedGeo('market fish')) return null;
+  const at = (i, r) => ({ x: Math.cos((i / 7) * TAU) * r, z: Math.sin((i / 7) * TAU) * r, ry: (-i / 7) * TAU }),
+    near = prop(1, K => {
+      MARKET.forEach((n, i) => {
+        placed(K, at(i, 12), () => bakedInto(K, 'market ' + n));
+        placed(K, at(i, 6.7), () => bakedInto(K, 'market raft ' + 'ab'[i % 2]));
+      });
+      bakedInto(K, 'market middle');
+    }),
+    feet = MARKET.map((n, i) => {
+      const o = new THREE.Object3D(), p = at(i, 12);
+      o.position.set(p.x, 0, p.z);
+      o.rotation.y = p.ry;
+      near.add(o);
+      return skirtOn(o, 'market ' + n, 0.7);
+    });
+  near.onBeforeRender = () => feet.forEach(o => SKIRT.seen.add(o)); // (foam round every boat)
+  return propLOD(near, bakedMesh('market far'), 170);
+}
 function propMarket() {
-  return propLOD(
+  return marketNew() || propLOD(
     propMarketNear(),
     prop(5, (K, C) => {
       const cols = [C.red, C.ochre, C.teal, '#7a4f86', C.green, '#d06a34', C.blue];
@@ -644,6 +666,8 @@ function propMarketNear() {
 }
 // an old gate of stones with room for a bell
 function propArch() {
+  const nw = bakedMesh('bell arch');
+  if (nw) return feetOn(nw, [[-3.75, 0], [3.75, 0]], 1.2);
   return prop(39, (K, C) => {
     for (const s of [-1, 1]) {
       let y = -3;
@@ -662,7 +686,7 @@ function propArch() {
     K.block(0.2, 0.4, 0.2, 0, 8.6, 0, C.iron, 0, 0.04);
   });
 }
-const propBell = () => prop(40, (K, C) => {
+const propBell = () => bakedMesh('big bell') || prop(40, (K, C) => {
   K.turned([[-1.75, 1.02], [-1.65, 1.12], [-1.5, 0.98], [-0.9, 0.62], [-0.45, 0.5], [-0.2, 0.32], [-0.05, 0.12], [0.1, 0.12]], 10, 0, 0, 0, '#d0983a');
   K.turned([[-1.32, 0.9], [-1.28, 0.95], [-1.18, 0.86]], 10, 0, 0, 0, '#a8742a');
   K.turned([[-2.0, 0.05], [-1.9, 0.18], [-1.75, 0.18], [-1.6, 0.05]], 6, 0, 0, 0, C.iron);
@@ -963,7 +987,7 @@ const propFloat = col => bakedCrowd('glass float', col || '#6fb5a8') || prop(5, 
 });
 // ---------- what floats or stands in each sea (world/sea-ambience.js) ----------
 // (the spires of the Drowned Spires: islands/sunk-isles.js)
-const propSmallBell = () => prop(63, (K, C) => { K.turned([[-0.75, 0.62], [-0.62, 0.52], [-0.2, 0.38], [0.05, 0.3], [0.12, 0.05]], 8, 0, 0, 0, C.gold); K.block(0.12, 0.3, 0.12, 0, -0.75, 0, C.iron, 0, 0.03); });
+const propSmallBell = () => { const g = bakedGeo('big bell'); if (g) { const m = bakedMesh('big bell'), o = new THREE.Group(); m.scale.setScalar(0.52); o.add(m); return o; } return prop(63, (K, C) => { K.turned([[-0.75, 0.62], [-0.62, 0.52], [-0.2, 0.38], [0.05, 0.3], [0.12, 0.05]], 8, 0, 0, 0, C.gold); K.block(0.12, 0.3, 0.12, 0, -0.75, 0, C.iron, 0, 0.03); }); };
 // a sheet of drifting ice, some pieces with a ridge pushed up; or one berg
 function propFloes(seed, big, r) {
   if (big) return propBerg(seed, 8 + r() * 5, 13 + r() * 9, true);
@@ -1022,7 +1046,8 @@ function propHulk(age, hull, burnt) {
     if (age > 0.4) for (let k = 0; k < 4; k++) placed(K, { x: (K.rnd() - 0.5) * 1.5, y: 0.75, z: (K.rnd() - 0.5) * 4 }, () => pRock(K, 0, 0, [[0, 0.5], [0.2, 0.4], [0.34, 0.1]], 5, 0.4, C.moss, { jy: 0.05 }));
   });
 }
-const propDreamIsle = seed => prop(seed, (K, C) => {
+// (from Blender: islands as a child draws them, three of them)
+const propDreamIsle = seed => bakedMesh('dream ' + 'abc'[((seed - 3) / 7) % 3 | 0]) || prop(seed, (K, C) => {
   const r = 10 + K.rnd() * 5;
   pRock(K, 0, 0, [[-3, r * 1.05], [0.3, r], [1.6, r * 0.86], [3.2, r * 0.45], [4, r * 0.1]], 9, 0.24, i => [C.wet, C.stoneL, '#6d8a6a', '#7d9a72'][Math.min(3, i)], { jy: 0.3 });
   for (const [x, z, s] of [[0, 0, 1.2], [-r * 0.35, r * 0.2, 0.8], [r * 0.3, r * 0.3, 0.7]]) {

@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Next: stage 4.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4: rock and ice approved, the buildings made in v2.245 and waiting for a number.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -57,13 +57,18 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. `node close.js out/game x.png 3 ...` is the pattern for the sheet: add a list for stage 4. Turn things the way you meet them, not from behind.
 5. Done: `tests/assets.js` shows "old light 1" and "life puffin" again (the test forgot what was paid, and asked for the wrong part of the bird); there is no "wonder 7".
 
-### Stage 4, where it stands (v2.243)
-**Approved (26 December, "really good"):** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Still to make:** lighthouse, the old light, floating market, bell arch, spires, the Murk's columns and signposts, mirage, cauldron raft, dream isle. A script of their own (`buildings.py`, `sunken.py`), added to `FILES`.
+### Stage 4, where it stands (v2.245)
+**Approved (26 December, "really good"):** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Made, waiting for the player's number (v2.245):** lighthouse, the old light, floating market, cauldron raft (`buildings.py`); bell arch and bell, eight spires, seven things of the Murk, mirage, three dream isles (`sunken.py`).
+**Still old, and not in the list:** what stands in the Ember and Sleeping Sea (`EMBERY.sea`, `DROWSY.sea`: thirteen kinds), and the post and skerry of the Frozen Reach. Make them the same way: a model, a line in `SEA_PLACES` (`js/boat/baked.js`), one line at the top of `sea()`.
+- Towers, arches, windows, houses and tiled roofs are parts now (`shaft`, `archwall`, `window`, `house`, `roof2`, `jetty` in `buildings.py`): stage 7 can use them.
+- Places on a leaning model: `ry` moves the top by z·ry to the right, `rx` by z·rx towards the front (the game's +z).
+- Never thin out columns, ribs or strakes: every model here with a far version builds its own (`FARS`, most with `far=True`).
+- `TURN=2.6 node close.js ...` turns the things, `T=night` shows them at night, `SZ=440 C=4 node assets.js ...` makes big studio pictures.
 - **"Edge lines too thick" (the player, 26 December).** Planed edges in a light colour draw a net over things. **It holds for every asset**, so it is in the tools now: `M.edge` (.42 of the asked width) and `M.wear` (1.2) in `kit.py`, `block` in `boat-build.js`. Leave them alone; everything of stages 1 to 3 was built again with it (v2.244).
 - A tall face runs slowly from one colour to the next: `finish(grad=[(z, colour, how much), ...])`. This is what makes the ice.
 - `bakedSea(name, seed, far, {r, sit, line, lamps})` for what stands in the open sea: turned and sized by a dice, its places come back turned.
 - What sits on a rock is a crowd of its own (`on nest`, `on mark` ...), or it would grow with the rock.
-- The old light: `blPart()` counts four pieces a step, but only step 1 shows them. Make small pieces and merge them with `bakedInto`, then every coin paid is there to see.
+- The old light: 25 small pieces, put together by `blPieces(step, part)` in `big-light.js` into one mesh. Every quarter that is paid for is there to see.
 - The last pillar (`wonPillar`) is never built in the game: the Maelstrom has no islands, so `wonBuild` skips it.
 - Not in the list, but also standing in open water: the things of the Ember and Sleeping Sea (`EMBERY.sea`, `DROWSY.sea`) and the post and skerry of the Frozen Reach.
 - `bash m.sh out/x.jpg "berg ,rock a"` builds nothing but shows models big in seconds; `T=old,day C=4 node close.js out/game out/x.png 4 table ghost` puts them at sea in their own waters.

@@ -46,15 +46,15 @@ far versions of all ships|7|58-100|1|far|300|REBUILD|Made from the new ones: the
 loose rocks (world rocks)|7|592|1|prop|900|REBUILD|Five shapes, instanced; a wet foot, a pale shoulder, a crack. **Done (v2.243): "really good"**
 icebergs, calving berg, ice debris|7|56-274|1-3|prop|2000|REBUILD|Six shapes: table, tooth, arch, ruin, saddle, split; blue in the cracks. **Done (v2.243): "really good"**
 floes|7|958|1|crowd|60|REBUILD|Slabs with a blue break and snow on top, five shapes. Stays: thickness. **Done (v2.243): "really good"**
-lighthouse rock|9|2600|2|big|4500|REBUILD|A tower with a waist, a path cut in the rock, washing on the line. Stays: red and white, the cottage
-the old light, all stages|9|1727-3862|1-5|big|5000|REBUILD|Every stage built on the last, scaffolding in between. Stays: blue and white, the story from a mile off
-floating market|9|13452|15|big|13000|REBUILD|Every boat another trade, 15 commands to 4, far version 1,500. Stays: the ring, the awnings, the flagpole
-broken pillar, bell arch|8|1078-2032|3-4|big|3500|REBUILD|Chipped edges, one thing carved
-spires in the open sea (eight kinds)|-|750-970|2-6|big|2000|REBUILD|Eight outlines, each leaning its own way; merged. Stays: bells and arches in open water
-columns, wrecks, signposts of the Murk|-|?|?|prop|1500|REBUILD|Heavier at the foot, thin at the top, where the fog leaves them. Stays: signposts that disagree
-mirage island|7|604|2|prop|900|REBUILD|A place too good to be true: one palm, one peak, upside down in its own haze. Stays: see-through
-cauldron raft|9|1350|2|prop|2000|REBUILD|Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles
-dream isle|6|366|1|big|2500|REBUILD|An island as a child draws it: one hill, one tree, one door
+lighthouse rock|9|2600|2|big|4500|REBUILD|A tower with a waist, a path cut in the rock, washing on the line. Stays: red and white, the cottage. **Made (v2.245), waits for a number**
+the old light, all stages|9|1727-3862|1-5|big|5000|REBUILD|Every stage built on the last, scaffolding in between. Stays: blue and white, the story from a mile off. **Made (v2.245), waits for a number**
+floating market|9|13452|15|big|13000|REBUILD|Every boat another trade, 15 commands to 4, far version 1,500. Stays: the ring, the awnings, the flagpole. **Made (v2.245), waits for a number**
+broken pillar, bell arch|8|1078-2032|3-4|big|3500|REBUILD|Chipped edges, one thing carved. **Made (v2.245), waits for a number**
+spires in the open sea (eight kinds)|-|750-970|2-6|big|2000|REBUILD|Eight outlines, each leaning its own way; merged. Stays: bells and arches in open water. **Made (v2.245), waits for a number**
+columns, wrecks, signposts of the Murk|-|?|?|prop|1500|REBUILD|Heavier at the foot, thin at the top, where the fog leaves them. Stays: signposts that disagree. **Made (v2.245), waits for a number**
+mirage island|7|604|2|prop|900|REBUILD|A place too good to be true: one palm, one peak, upside down in its own haze. Stays: see-through. **Made (v2.245), waits for a number**
+cauldron raft|9|1350|2|prop|2000|REBUILD|Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles. **Made (v2.245), waits for a number**
+dream isle|6|366|1|big|2500|REBUILD|An island as a child draws it: one hill, one tree, one door. **Made (v2.245), waits for a number**
 # 5 | Creatures
 kraken, head and eyes|8|1808|5|big|5000|REBUILD|A brow that frowns, skin with folds; the eyes stay exactly as they are
 whale|8|606|1|big|2500|REBUILD|Throat grooves, barnacles, a scar; the same bend

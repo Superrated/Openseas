@@ -335,6 +335,8 @@ const MURKY = (() => {
   // ---------- out at sea: one of six ----------
   const SEA = ['stack', 'lamp', 'ribs', 'sign', 'bow', 'pair'];
   const sea = (kind, seed, far) => {
+    const nw = seaPlace('murk ' + (kind === 'stack' && seed % 2 ? 'stool' : kind), seed, far);
+    if (nw) return nw;
     const o = { r: 2, sit: null, lamps: [] };
     o.mesh = prop(seed, P => {
       const G = new SUNKY.PropGeo(P),
