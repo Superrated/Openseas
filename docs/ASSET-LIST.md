@@ -2,7 +2,7 @@
 
 *Made by `tools/blender/assets.py`: change it there. How the pass works: `ASSET-PASS.md`.*
 
-85 lines. **Everything is rebuilt, also what scored 9 or 10** (the player, 25 December 2026).
+86 lines. **Everything is rebuilt, also what scored 9 or 10** (the player, 25 December 2026).
 
 - **Stays:** what people must still recognise. The rest may change.
 - **Score:** the complete review of v2.220; "-" is newer than that, or was never scored. **Now:** triangles / drawing commands; "?" is not counted yet.
@@ -82,18 +82,19 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| kraken, head and eyes | 8 | 1808 / 5 | 5,000 | A brow that frowns, skin with folds; the eyes stay exactly as they are |
-| whale | 8 | 606 / 1 | 2,500 | Throat grooves, barnacles, a scar; the same bend |
-| dolphin | 8 | 274 / 1 | 350 | A smile, a proper beak, a bend in the back. Stays: size and swimming |
-| gull, crow, cormorant | 7 | 53-186 / 1-4 | 150 | A bent wing, a tail that opens; cormorant from 4 parts to 1 |
-| puffin | 7 | ? / ? | 400 | A rounder chest, a beak you laugh at. Stays: that he comes along |
-| flying fish, butterflies | 7 | 46 / 1 | 60 | A better wing. Stays: next to no triangles |
-| ducklings, seal, otters, turtle, cat | 8 | 152-704 / 1-5 | 800 | The seal gets shoulders, the otters hands. Stays: their habits, the crab on the turtle |
-| toads and their king, hat boat | - | 422-466 / 1-4 | 800 | Bellies that hang, a crown too big, a hat with a patch. Stays: who they are |
-| sheep on the islet, rower, lamplighter, diver, movers, witch on her broom | - | 610-872 / 2-6 | 1,200 | Merged, one posture you never forget each. Stays: the joke |
-| sea shapes in the dark | 7 | 180-2224 / 1 | 600 | A better outline only. Stays: how little you see |
-| balloon | - | 775 / 3 | 1,500 | Merge; ropes, a basket with somebody in it |
-| island animals: deer, rabbit, fox, seal, puffin, crow, chicken, sheep | - | ? / ? | 250 | The same hand as the small lives at sea |
+| kraken, head and eyes | 8 | 1808 / 5 | 5,000 | A brow that frowns, skin with folds; the eyes stay exactly as they are **Made (v2.254), waits for a number** |
+| whale | 8 | 606 / 1 | 2,500 | Throat grooves, barnacles, a scar; the same bend **Made (v2.254), waits for a number** |
+| dolphin | 8 | 274 / 1 | 350 | A smile, a proper beak, a bend in the back. Stays: size and swimming **Made (v2.254), waits for a number** |
+| gull, crow, cormorant | 7 | 53-186 / 1-4 | 150 | A bent wing, a tail that opens; cormorant from 4 parts to 1 **Made (v2.254), waits for a number** |
+| puffin | 7 | ? / ? | 400 | A rounder chest, a beak you laugh at. Stays: that he comes along **Made (v2.254), waits for a number** |
+| flying fish, butterflies | 7 | 46 / 1 | 60 | A better wing. Stays: next to no triangles **Made (v2.254), waits for a number** |
+| ducklings, seal, otters, turtle, cat | 8 | 152-704 / 1-5 | 800 | The seal gets shoulders, the otters hands. Stays: their habits, the crab on the turtle **Made (v2.254), waits for a number** |
+| toads and their king, hat boat | - | 422-466 / 1-4 | 800 | Bellies that hang, a crown too big, a hat with a patch. Stays: who they are **Made (v2.254), waits for a number** |
+| sheep on the islet, rower, lamplighter, diver, movers, witch on her broom | - | 610-872 / 2-6 | 1,200 | Merged, one posture you never forget each. Stays: the joke **Made (v2.254), waits for a number** |
+| sea shapes in the dark | 7 | 180-2224 / 1 | 600 | A better outline only. Stays: how little you see **Made (v2.254), waits for a number** |
+| balloon | - | 775 / 3 | 1,500 | Merge; ropes, a basket with somebody in it **Made (v2.254), waits for a number** |
+| island animals: deer, rabbit, fox, seal, puffin, crow, chicken, sheep | - | ? / ? | 250 | The same hand as the small lives at sea **Made (v2.254), waits for a number** |
+| tub, smith, lizard, fisher, penguin, bear, bed, sheep and fence, heron | - | 466-1,600 / 3-7 | 2,500 | The visitors of the Ember Sea, the Frozen Reach and the Sleeping Sea; one command each. Stays: the joke. **Made (v2.254), waits for a number** |
 
 ## Stage 6. People
 

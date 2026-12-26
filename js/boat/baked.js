@@ -8,6 +8,8 @@
 //    bakedInto(K, name)       puts its triangles into a facetKit: for what is merged by hand, and with placed()
 //    bakedCrowd(name, col)    one of many: a bare object you move, show and throw away like a mesh; all of a kind are one drawing command
 //    bakedSea(name, seed, far, o) what stands in the open sea: turned and sized by a dice, with the places that belong to it (o: r, sit, line, lamps)
+//    bakedRig([[name, 'joint', [x, y, z], 'on which joint'], ...])   a creature of several parts that move, in ONE drawing command: each part hangs stiffly on a joint of its own
+//                             (g.joint: turn, move or scale that; not there = scale 0, not visible = false: rigShow(joint, on))
 //    seaPlace(name, seed, far)  the same for the spires and the Murk: their places are in SEA_PLACES. feetOn(mesh, L, r): foam round every foot
 //  Each one near you gets a wet line and torn foam where it stands in the water (SKIRT, below).
 //  Everything is unpacked the first time it is asked for. The old models are one switch away: DEV > New models, or ?oldmodels.
@@ -122,6 +124,66 @@ function bakedInto(K, name, far) {
   for (let i = 0; i < n; i++) K.D.tag.push(''), K.D.j.push(1);
   return true;
 }
+// a creature or a small scene of parts that move. Each part is drawn where its joint is; the joints are ordinary objects, so the code that moves them needn't know
+function bakedRig(L) {
+  if (!L.every(q => bakedGeo(q[0]))) return null;
+  const key = 'rig|' + L.map(q => q[0] + (q[4] ? ':' + q[4].map(pHex).join() : '')).join('|'); // (q[4]: its own colours, as in bakedDye)
+  let geo = BAKE.geo[key];
+  if (!geo) {
+    const G = L.map(q => bakedDye(q[0], q[4])),
+      n = G.reduce((a, g) => a + g.attributes.position.count, 0),
+      I = new Uint8Array(n * 4),
+      W = new Float32Array(n * 4);
+    geo = BAKE.geo[key] = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'color']) {
+      const A = new Float32Array(n * 3);
+      let o = 0;
+      for (const g of G) A.set(g.attributes[k].array, o), (o += g.attributes[k].array.length);
+      geo.setAttribute(k, new THREE.BufferAttribute(A, 3));
+    }
+    let o = 0;
+    G.forEach((g, i) => { for (const e = o + g.attributes.position.count; o < e; o++) (I[o * 4] = i), (W[o * 4] = 1); });
+    geo.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4));
+    geo.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
+    geo.userData.keep = true;
+  }
+  const g = new THREE.Group(),
+    m = new THREE.SkinnedMesh(geo, BLIGHT.mat(false, false, true)),
+    S = new THREE.Box3(),
+    J = L.map(([name, id, at, on]) => {
+      const b = new THREE.Bone(),
+        q = bakedGeo(name);
+      if (at) b.position.set(...at);
+      b.on = on;
+      if (id) g[id] = b;
+      if (!q.boundingBox) q.computeBoundingBox();
+      const v = b.position.clone();
+      for (let p = on && g[on]; p; p = p.on && g[p.on]) v.add(p.position);
+      S.union(q.boundingBox.clone().translate(v));
+      return b;
+    });
+  J.forEach(b => (b.on ? g[b.on] : m).add(b));
+  m.bind(new THREE.Skeleton(J, J.map(() => new THREE.Matrix4())), new THREE.Matrix4());
+  m.boundingSphere = S.getBoundingSphere(new THREE.Sphere());
+  m.boundingSphere.radius *= 1.3; // (they move about)
+  m.castShadow = true;
+  skirtOn(m, L[0][0]);
+  g.add(m);
+  g.skin = m;
+  return g;
+}
+// into the geometry of an island (islands/geo-kit.js, lab-islands.js), standing at x, y, z and turned by ry; s: how big
+function bakedLand(G, name, cols, x, y, z, ry, s) {
+  const g = bakedDye(name, cols);
+  if (!g) return false;
+  const P = g.attributes.position.array,
+    C = g.attributes.color.array,
+    c = Math.cos(ry) * s,
+    n = Math.sin(ry) * s;
+  for (let i = 0; i < P.length; i += 3) G.p.push(x + P[i] * c + P[i + 2] * n, y + P[i + 1] * s, z - P[i] * n + P[i + 2] * c), G.c.push(C[i], C[i + 1], C[i + 2]);
+  return true;
+}
+const rigShow = (b, on) => (b.isBone ? b.scale.setScalar(on ? b.full || 1 : 1e-4) : (b.visible = !!on));
 // o: how wide it is, where a bird can sit, what is hard about it (line: only its feet), where its lamps hang, where it burns (fire: x, y, z, how big; glow: a haze of light). All in the model's own places; they come back turned
 function bakedSea(name, seed, far, o) {
   const m = bakedMesh(name, far);
@@ -252,11 +314,12 @@ scene.onBeforeRender = () => {
 //  were in the last picture share one mesh: one drawing command for all of them.
 //    skirtOn(mesh, name, k)    this mesh gets one (k: how wild the foam is, 1 = ordinary)
 // =====================================================================
-const SKIRT = { seen: new Set(), N: 10, n: 36, m: null, col: { value: new THREE.Color(0.86, 0.91, 0.92) } };
+// (soft: what lies in the water without a care makes hardly a ripple)
+const SKIRT = { soft: { otters: 0.3, turtle: 0.4, duck: 0.35, pillow: 0.45, bed: 0.55, hatboat: 0.5, 'kraken head': 2.2 }, seen: new Set(), N: 10, n: 36, m: null, col: { value: new THREE.Color(0.86, 0.91, 0.92) } };
 function skirtOn(m, name, k) {
   const w = BAKED[name] && BAKED[name].w;
   if (!w) return m;
-  m._skirt = { w, k: k || 1 };
+  m._skirt = { w, k: k || SKIRT.soft[name] || 1 };
   const old = m.onBeforeRender;
   m.onBeforeRender = function () {
     SKIRT.seen.add(m); // (drawn in this picture, so it is near and not behind you)
@@ -420,6 +483,10 @@ function bakedShow(stage) {
       3: [
         ...[['sloop', '#2f5a8a', '#eadfc4'], ['smack', '#8a3a2a', '#c98a5a'], ['cutter', '#e9eef0', '#2f5f8a'], ['cog', '#7a4a2a', '#efe2c4'], ['lugger', '#3a3638', '#6a5048']].map(q => [() => propBoat(...q), 1.9]),
         ...[propFisher, propFerry, propBarge, propWreck].map(f => [f, 1.9]), [flagShip, 1.9], [galleonShip, 1.9]
+      ],
+      5: [
+        ...['seal', 'otters', 'turtle', 'duck', 'cat', 'hatboat', 'broom', 'diver', 'blind', 'islet', 'tub', 'smith', 'lizard', 'fisher', 'penguin', 'bear', 'adrift', 'heron'].map(k => [big(() => LILM[k](), 1.4), 2.9]),
+        [big(() => LILM.toad(0), 1.8), 2.9], ...['puffin', 'gull', 'crow'].map(k => [big(() => LILM.perch(k), 2.4), 2.9]), [big(cormorant, 1), 2.9], [() => dolphinMake(), 1.9], [() => whaleMake(0.6), 1.9]
       ]
     },
     L = kinds[stage || 2],

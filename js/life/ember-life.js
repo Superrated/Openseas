@@ -244,6 +244,8 @@ const emberPuffs = (L, k) => L.forEach(s => {
 });
 Object.assign(LILM, {
   tub() {
+    const nw = bakedRig([['tub'], ['tubman', 'man', [0, 0.34, 0.72]], ['paper', 'pap', [0, 1.12, -0.02]]]);
+    if (nw) return Object.assign(nw, { puff: emberPuff(nw, 0, 0.8, -0.2, 3) });
     const g = new THREE.Group(),
       b = prop(361, (K, C) => {
         const n = 12, r = (y, a, c) => [...Array(n)].map((_, i) => { const t = (i / n) * TAU; return [Math.sin(t) * a, y + 0.16 * Math.max(0, Math.cos(t)) * (y > 0.5 ? 1 : 0), Math.cos(t) * c]; });
@@ -282,6 +284,14 @@ Object.assign(LILM, {
     return g;
   },
   smith() {
+    const nw = bakedRig([['smithraft'], ['smith', 'man', [0, 0.86, 0.35]], ['hammerarm', 'arm', [0.36, 1.6, 0.28]], ['hook', 'hook']]);
+    if (nw) {
+      const l = gdGlow(0xff8a3a, 2.6);
+      l.position.set(-1.2, 1.2, 0.5);
+      nw.add(l);
+      nw.arm.scale.setScalar(1.25);
+      return nw;
+    }
     const g = new THREE.Group(),
       b = prop(364, (K, C) => {
         for (let q = 0; q < 6; q++) K.beam([[-1.6 + q * 0.64, 0, -2.0 + 0.2 * (q % 2)], [-1.6 + q * 0.64, 0, 2.0 - 0.25 * (q % 3)]], [0.34, 0.34], 6, q % 2 ? C.wood : C.woodM, [0, 1, 0]);
@@ -318,6 +328,12 @@ Object.assign(LILM, {
     return g;
   },
   lizard() {
+    const nw = bakedRig([['hotstone'], ['lizard', 'lz', [0, 0.5, 0]], ['lizeyes', 'eye', [0, 0.275, -0.78], 'lz']]);
+    if (nw) {
+      nw.lz.scale.setScalar(1.25);
+      nw.lz.full = 1.25;
+      return Object.assign(nw, { puff: emberPuff(nw, 0, 0.2, -1.6, 3) });
+    }
     const g = new THREE.Group(),
       b = prop(368, K => {
         const n = 10, r = (R, y, w) => [...Array(n)].map((_, i) => { const a = (i / n) * TAU, k = 1 + 0.14 * Math.sin(i * 2.1 + 1); return [Math.cos(a) * R * k * 0.85, y + 0.07 * Math.sin(i * 1.7) * w, Math.sin(a) * R * k * 1.25]; });
@@ -443,7 +459,7 @@ Object.assign(LILV, {
         q = smooth(0, 1.3, t);
       m.lz.position.set(0.06 * Math.sin(time * 9) * q * (1 - q) * 4, 0.5 + 0.02 * Math.sin(time * 1.6) - 0.02 * q - 1.7 * smooth(0.75, 1.5, t), -2.5 * q);
       m.lz.rotation.x = -0.7 * smooth(0.6, 1.2, t);
-      m.lz.visible = t < 1.6;
+      rigShow(m.lz, t < 1.6);
       if (t > 1.05 && !V.hiss) {
         V.hiss = 1;
         const c = Math.cos(V.h), s = Math.sin(V.h);

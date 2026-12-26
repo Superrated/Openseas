@@ -56,18 +56,19 @@ mirage island|7|604|2|prop|900|REBUILD|A place too good to be true: one palm, on
 cauldron raft|9|1350|2|prop|2000|REBUILD|Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles. **Made (v2.245), waits for a number**
 dream isle|6|366|1|big|2500|REBUILD|An island as a child draws it: one hill, one tree, one door. **Made (v2.245), waits for a number**
 # 5 | Creatures
-kraken, head and eyes|8|1808|5|big|5000|REBUILD|A brow that frowns, skin with folds; the eyes stay exactly as they are
-whale|8|606|1|big|2500|REBUILD|Throat grooves, barnacles, a scar; the same bend
-dolphin|8|274|1|crowd|350|REBUILD|A smile, a proper beak, a bend in the back. Stays: size and swimming
-gull, crow, cormorant|7|53-186|1-4|crowd|150|REBUILD|A bent wing, a tail that opens; cormorant from 4 parts to 1
-puffin|7|?|?|prop|400|REBUILD|A rounder chest, a beak you laugh at. Stays: that he comes along
-flying fish, butterflies|7|46|1|crowd|60|REBUILD|A better wing. Stays: next to no triangles
-ducklings, seal, otters, turtle, cat|8|152-704|1-5|prop|800|REBUILD|The seal gets shoulders, the otters hands. Stays: their habits, the crab on the turtle
-toads and their king, hat boat|-|422-466|1-4|prop|800|REBUILD|Bellies that hang, a crown too big, a hat with a patch. Stays: who they are
-sheep on the islet, rower, lamplighter, diver, movers, witch on her broom|-|610-872|2-6|prop|1200|REBUILD|Merged, one posture you never forget each. Stays: the joke
-sea shapes in the dark|7|180-2224|1|far|600|REBUILD|A better outline only. Stays: how little you see
-balloon|-|775|3|prop|1500|REBUILD|Merge; ropes, a basket with somebody in it
-island animals: deer, rabbit, fox, seal, puffin, crow, chicken, sheep|-|?|?|crowd|250|REBUILD|The same hand as the small lives at sea
+kraken, head and eyes|8|1808|5|big|5000|REBUILD|A brow that frowns, skin with folds; the eyes stay exactly as they are **Made (v2.254), waits for a number**
+whale|8|606|1|big|2500|REBUILD|Throat grooves, barnacles, a scar; the same bend **Made (v2.254), waits for a number**
+dolphin|8|274|1|crowd|350|REBUILD|A smile, a proper beak, a bend in the back. Stays: size and swimming **Made (v2.254), waits for a number**
+gull, crow, cormorant|7|53-186|1-4|crowd|150|REBUILD|A bent wing, a tail that opens; cormorant from 4 parts to 1 **Made (v2.254), waits for a number**
+puffin|7|?|?|prop|400|REBUILD|A rounder chest, a beak you laugh at. Stays: that he comes along **Made (v2.254), waits for a number**
+flying fish, butterflies|7|46|1|crowd|60|REBUILD|A better wing. Stays: next to no triangles **Made (v2.254), waits for a number**
+ducklings, seal, otters, turtle, cat|8|152-704|1-5|prop|800|REBUILD|The seal gets shoulders, the otters hands. Stays: their habits, the crab on the turtle **Made (v2.254), waits for a number**
+toads and their king, hat boat|-|422-466|1-4|prop|800|REBUILD|Bellies that hang, a crown too big, a hat with a patch. Stays: who they are **Made (v2.254), waits for a number**
+sheep on the islet, rower, lamplighter, diver, movers, witch on her broom|-|610-872|2-6|prop|1200|REBUILD|Merged, one posture you never forget each. Stays: the joke **Made (v2.254), waits for a number**
+sea shapes in the dark|7|180-2224|1|far|600|REBUILD|A better outline only. Stays: how little you see **Made (v2.254), waits for a number**
+balloon|-|775|3|prop|1500|REBUILD|Merge; ropes, a basket with somebody in it **Made (v2.254), waits for a number**
+island animals: deer, rabbit, fox, seal, puffin, crow, chicken, sheep|-|?|?|crowd|250|REBUILD|The same hand as the small lives at sea **Made (v2.254), waits for a number**
+tub, smith, lizard, fisher, penguin, bear, bed, sheep and fence, heron|-|466-1600|3-7|prop|2500|REBUILD|The visitors of the Ember Sea, the Frozen Reach and the Sleeping Sea; one command each. Stays: the joke. **Made (v2.254), waits for a number**
 # 6 | People
 Pip, in the water, grown up|9 / 8 / 8|2314-2999|4|person|3500|REBUILD|Hands with fingers, a dress with folds, a lighter step. Stays: plaits, stripes, bird; three ages of one face
 the mother|6|2317|4|person|3500|REBUILD|One thing of her own that Pip has too: the red kerchief, tied another way; hair that came loose, flour on her hands

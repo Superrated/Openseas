@@ -130,6 +130,7 @@ const FROSTY = (() => {
   };
   // ---- a seal, asleep or looking up. Its nose to +x ----
   const seal = (K, x, y, z, ry, s, i) => {
+    if (typeof bakedLand === 'function' && bakedLand(K.D, 'isle seal still', [['#7d8790', '#8d857a', '#a9b0b0'][i % 3]], x, y, z, ry + Math.PI / 2, s * 1.45)) return;
     const A = at(K, x, y, z, ry), up = i % 3 ? 0 : 0.75, c = [C('#7d8790'), C('#8d857a'), C('#a9b0b0')][i % 3], n = 6;
     A.skin([[-1.6, 0.16, 0.1, 0.06], [-1.1, 0.26, 0.3, 0.22], [-0.3, 0.42, 0.55, 0.42], [0.5, 0.42 + up * 0.3, 0.45, 0.4], [0.95, 0.4 + up, 0.3, 0.3], [1.25, 0.38 + up * 1.1, 0.22, 0.2], [1.42, 0.34 + up * 1.1, 0.06, 0.06]].map(q => [...Array(n)].map((_, k) => { const a = (k / n) * TAU; return [q[0] * s, (q[1] + Math.cos(a) * q[3]) * s, Math.sin(a) * q[2] * s]; })), (k, j) => mul(c, j === 0 || j === 5 ? 1.06 : 0.9), null, K.D);
     for (const q of [-1, 1]) { A.tri([-1.5 * s, 0.18 * s, 0], [-2.1 * s, 0.14 * s, q * 0.5 * s], [-1.95 * s, 0.12 * s, 0], mul(c, 0.8), null, K.D); A.tri([0.4 * s, 0.3 * s, q * 0.4 * s], [0.0 * s, 0.05 * s, q * 0.95 * s], [0.65 * s, 0.05 * s, q * 0.7 * s], mul(c, 0.8), null, K.D); }

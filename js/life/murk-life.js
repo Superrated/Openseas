@@ -23,8 +23,23 @@ const murkLamp = (g, x, y, z, s) => {
   g.add(l, h);
   return [l, h];
 };
+const lighterPost = () => {
+  const M = MURKY.sea('lamp', 4),
+    pst = new THREE.Group(),
+    q = M.lamps[0];
+  pst.add(M.mesh);
+  pst.lit = murkLamp(pst, q[0], q[1] - 0.95, q[2], 2.2);
+  pst.q = q;
+  scene.add(pst);
+  return pst;
+};
 Object.assign(LILM, {
   blind() {
+    const nw = bakedRig([['blindboat'], ['blindman', 'man', [0, 0.3, 0.2]], ['oar', 'oL'], ['oar', 'oR']]);
+    if (nw) {
+      murkLamp(nw, 0, 1.75, 1.8, 0.7);
+      return nw;
+    }
     const g = new THREE.Group(),
       b = prop(330, (K, C) => {
         murkBoat(K, C);
@@ -54,6 +69,11 @@ Object.assign(LILM, {
     return g;
   },
   islet() {
+    const nw = bakedRig([['islet'], ['wool', 'sheep', [0.7, 1.36, -0.5]], ['sheephead', 'head', [0, 1.12, -0.52], 'sheep']]);
+    if (nw) {
+      nw.sheep.scale.setScalar(1.35);
+      return nw;
+    }
     const g = new THREE.Group(),
       b = prop(333, K => {
         const n = 11, r = (R, y, w) => [...Array(n)].map((_, i) => { const a = (i / n) * TAU, k = 1 + 0.13 * Math.sin(i * 2.3 + 1) + 0.06 * Math.sin(i * 4.1); return [Math.cos(a) * R * k * 1.25, y + 0.16 * Math.sin(i * 1.7) * w, Math.sin(a) * R * k]; });
@@ -86,6 +106,11 @@ Object.assign(LILM, {
     return g;
   },
   lighter() {
+    const nw = bakedRig([['lightboat'], ['lighter', 'man', [0, 0.1, 0]], ['tophat', 'hat', [0, 2.08, 0.02]], ['pole', 'pole', [0.34, 1.5, -0.15]]]);
+    if (nw) {
+      nw.post = lighterPost();
+      return nw;
+    }
     const g = new THREE.Group(),
       b = prop(336, (K, C) => {
         murkBoat(K, C);
@@ -97,17 +122,11 @@ Object.assign(LILM, {
       }),
       hat = prop(338, K => K.turned([[0, 0.3], [0.05, 0.3], [0.05, 0.19], [0.42, 0.21], [0.44, 0.02]], 9, 0, 0, 0, (i, k) => (i === 2 && k % 2 ? '#2b2730' : '#33303a'))),
       pole = prop(339, (K, C) => { K.beam([[0, -0.9, 0], [0, 4.4, 0]], [0.045, 0.03], 5, C.woodL, [1, 0, 0]); K.beam([[0, 4.3, 0], [0.12, 4.55, 0], [0, 4.7, 0]], [0.03, 0.02], 4, C.iron, [0, 0, 1]); }),
-      M = MURKY.sea('lamp', 4),
-      pst = new THREE.Group();
+      pst = lighterPost();
     man.position.set(0, 0.18, 0);
     hat.position.set(0, 2.08, 0.02);
     pole.position.set(0.34, 1.5, -0.15);
     g.add(b, man, hat, pole);
-    pst.add(M.mesh);
-    const q = M.lamps[0];
-    pst.lit = murkLamp(pst, q[0], q[1] - 0.95, q[2], 2.2);
-    pst.q = q;
-    scene.add(pst);
     Object.assign(g, { hat, pole, man, post: pst });
     return g;
   }

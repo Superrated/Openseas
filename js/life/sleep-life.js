@@ -83,6 +83,8 @@ SEA_TICKS.push(dt => {
 // ---------- the small lives ----------
 Object.assign(LILM, {
   adrift() {
+    const nw = bakedRig([['bed'], ['quilt', 'q'], ['sleeper', 'head', [0, 1.02, 1.2]], ['nightcap', 'cap', [0, 1.02, 1.2]]]);
+    if (nw) return nw;
     const g = new THREE.Group(),
       b = prop(414, (K, C) => {
         // brass and wood; his head is at the back (+z)
@@ -122,6 +124,8 @@ Object.assign(LILM, {
     return g;
   },
   sheep() {
+    const nw = bakedRig([['meadow'], ...[0, 1, 2, 3].map(i => [i === 2 ? 'dark lamb' : 'lamb', 's' + i])]);
+    if (nw) return Object.assign(nw, { sh: [nw.s0, nw.s1, nw.s2, nw.s3] });
     const g = new THREE.Group(),
       b = prop(418, (K, C) => {
         // a raft with grass on it, a fence across the middle
@@ -147,6 +151,8 @@ Object.assign(LILM, {
     return g;
   },
   heron() {
+    const nw = bakedRig([['pillow'], ['heronbody'], ['heronhead', 'hd', [0, 1.86, -0.24]], ['heronleg', 'l0', [-0.09, 1.36, 0.04]], ['heronleg', 'l1', [0.09, 1.36, 0.04]]]);
+    if (nw) return Object.assign(nw, { L: [nw.l0, nw.l1] });
     const g = new THREE.Group(),
       b = prop(422, K => {
         // the pillow, a tassel at each corner

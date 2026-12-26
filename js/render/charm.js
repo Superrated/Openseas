@@ -99,14 +99,17 @@ function lanternTick(dt) {
 // ---------- butterflies ----------
 const BTF = { n: 6, L: [], k: 0 };
 {
-  // two wings of two facets each; the body is the fold between them
+  // a fore and a hind wing on each side, with a dark hem; the body is the fold between them
+  BTF.W = [[0, 0.09], [0.2, 0.27], [0.27, 0.13], [0, 0.09], [0.27, 0.13], [0.17, 0.02], [0, 0.09], [0.17, 0.02], [0, 0.0], [0.2, 0.27], [0.3, 0.3], [0.27, 0.13], [0, 0.03], [0.17, 0.02], [0.2, -0.1], [0, 0.03], [0.2, -0.1], [0.09, -0.19], [0, 0.03], [0.09, -0.19], [0, -0.06], [0.17, 0.02], [0.24, -0.06], [0.2, -0.1]];
   const g = new THREE.BufferGeometry(),
     col = [];
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BTF.n * 36), 3));
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BTF.n * BTF.W.length * 6), 3));
   for (let i = 0; i < BTF.n; i++) {
     const a = new THREE.Color(['#f2a33a', '#f6efe0', '#6fa8dc', '#e8743b', '#f3d25a', '#c58ad6'][i]),
       d = a.clone().multiplyScalar(0.62);
-    for (let s = 0; s < 2; s++) for (const c of [a, a, d, d, a, d]) col.push(c.r, c.g, c.b);
+    const h = a.clone().multiplyScalar(0.16),
+      e = a.clone().multiplyScalar(0.84);
+    for (let s = 0; s < 2; s++) for (const c of [a, a, a, h, e, e, d, h]) for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b);
     BTF.L.push({ x: 0, y: 2, z: 0, a: Math.random() * TAU, ph: Math.random() * 9, on: false });
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -154,11 +157,11 @@ function butterflyTick(dt) {
     const f = 0.25 + 1.05 * Math.abs(Math.sin(time * 11 + b.ph * 7)), // (how far the wings are up)
       c = Math.cos(b.a),
       s = Math.sin(b.a);
-    let o = i * 36;
+    let o = i * BTF.W.length * 6;
     for (const w of [-1, 1]) {
       const X = Math.cos(f) * w,
         Y = Math.sin(f);
-      for (const [u, z] of [[0, 0.1], [0.27, 0.22], [0.22, 0.01], [0, 0.04], [0.19, -0.02], [0.1, -0.17]]) {
+      for (const [u, z] of BTF.W) {
         const lx = u * X;
         A[o++] = b.x + lx * c + z * s;
         A[o++] = b.y + u * Y;

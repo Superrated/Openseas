@@ -59,6 +59,16 @@ function bayDinghy(i) {
   });
 }
 function bayBalloon() {
+  const nw = bakedMesh('balloon');
+  if (nw) {
+    const g = new THREE.Group();
+    g.add(nw);
+    g.gl = gdGlow(0xffa050, 17);
+    g.gl.position.y = 7.5;
+    g.gl.material.opacity = 0;
+    g.add(g.gl);
+    return g;
+  }
   const g = new THREE.Group(),
     N = 14,
     R = [[3.1, 0.75], [3.7, 1.25], [4.9, 2.35], [6.6, 3.65], [8.5, 4.35], [10.3, 4.25], [11.8, 3.35], [12.9, 1.95], [13.3, 0.5]],

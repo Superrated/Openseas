@@ -2369,6 +2369,26 @@ const LAB = (() => {
   // every critter faces +z; returns {g, head, tail, kind}
   function mkCritter(kind, rg, o) {
     o = o || {};
+    if (typeof bakedRig === 'function' && !BAKE.off) {
+      // from Blender (tools/blender/models/far_visitors.py), one drawing command each; the dice fall as they always did
+      const D = (a, b, c) => { const f = [a, b, c]; return f; },
+        hx = c => '#' + new THREE.Color(c).getHexString();
+      let L;
+      if (kind === 'deer') {
+        const k = o.white ? 1 : 0.92 + rg() * 0.15,
+          C = [o.white ? '#f6f2ea' : pShade('#b0743f', k), o.white ? '#f0d27a' : '#d8c6a0'];
+        L = [['deer', 0, 0, 0, C], [o.stag ? 'staghead' : 'deerhead', 'head', [0, 1.42, 0.6], 0, C]];
+      } else if (kind === 'rabbit') {
+        const C = [pick(rg, D('#a07a5a', '#c8b898', '#6a5a4a').concat('#efe8dc'))];
+        L = [['rabbit', 0, 0, 0, C], ['rabbithead', 'head', [0, 0.3, 0.14], 0, C]];
+      } else if (kind === 'fox') L = [['fox'], ['foxhead', 'head', [0, 0.56, 0.4]], ['foxtail', 'tail', [0, 0.42, -0.36]]];
+      else if (kind === 'seal') {
+        const C = [pick(rg, D('#7d848c', '#8e8676', '#5e646c'))];
+        L = [['isleseal', 0, 0, 0, C], ['islesealhead', 'head', [0, 0.5, 0.5], 0, C]];
+      } else L = kind === 'puffin' ? [['isle puffin'], ['isle puffinhead', 'head', [0, 0.36, 0.12]]] : [['isle crow'], ['isle crowhead', 'head', [0, 0.36, 0.12]]];
+      const g = bakedRig(L);
+      if (g) return { g, head: g.head || null, tail: g.tail || null, kind };
+    }
     const g = new THREE.Group();
     let head = null,
       tail = null;
@@ -3503,6 +3523,12 @@ const LAB = (() => {
       const q = rg();
       v = q < 0.12 ? 1 : q < 0.5 ? 2 : 0;
     }
+    if (typeof bakedLand === 'function' && !BAKE.off) {
+      // (from Blender; as many throws of the dice as before, or the rest of the island would change)
+      const k = v === 1 ? 1 : 0.95 + rg() * 0.06;
+      for (let i = 0; i < 7; i++) rg();
+      if (bakedLand(G, v === 2 ? 'isle sheep grazing' : 'isle sheep', v === 1 ? ['#4a4142', '#2f2a2e'] : [pShade('#f0eadc', k), '#3a3338'], x, y, z, ry - Math.PI / 2, 1.42)) return;
+    }
     const W = v === 1 ? col('#3a3434') : mul(col('#f6f2e8'), 0.95 + rg() * 0.06),
       D = col('#2a2626'),
       L = loc(x, y, z, ry - Math.PI / 2);
@@ -4584,7 +4610,9 @@ const LAB = (() => {
   }
   function chicken(G, x, y, z, ry, rg) {
     const L = loc(x, y, z, ry),
-      c = rg() < 0.6 ? col('#f2ece0') : col('#b8652e');
+      w = rg() < 0.6,
+      c = w ? col('#f2ece0') : col('#b8652e');
+    if (typeof bakedLand === 'function' && bakedLand(G, 'isle hen', [w ? '#f2ece0' : '#b8652e'], x, y, z, ry, 1)) return;
     blob(G, ...L(0, 0.28, 0), 0.2, 0.17, 0.26, c, 1, 0.05);
     blob(G, ...L(0, 0.47, 0.18), 0.1, 0.11, 0.1, c, 2, 0);
     blob(G, ...L(0, 0.58, 0.18), 0.03, 0.05, 0.07, col('#d23a2a'), 3, 0);
@@ -13739,5 +13767,5 @@ const LAB = (() => {
     const s = settingsFor(o);
     return s.life === 'Auto' ? weighted(LIFES, lifeWeight, rng(s.seed * 197 + 42)()) : s.life;
   }
-  return { make, makeGen, animate, settingsFor, lifeOf, MAT };
+  return { make, makeGen, animate, settingsFor, lifeOf, MAT, critter: mkCritter };
 })();

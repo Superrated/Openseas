@@ -1,5 +1,5 @@
 // =====================================================================
-//  DOLPHINS AND WHALES, cut from the same chunky facets as the captain and the boats.
+//  DOLPHINS AND WHALES (from Blender: tools/blender/models/beasts.py; the shapes built here are the old ones).
 //   dolphinMake()      about 2.7 m    whaleMake(size)   about 17 m at size 1
 //  Both face -z like the boat, and their back halves really bend: beastSwim(g, phase, amount, lift) moves the wave
 //  through the body and the flukes (lift raises the tail, for a dive). The bending is done on the graphics chip.
@@ -60,25 +60,20 @@ function beastBuild(rings, n, P, o) {
   return g;
 }
 const BEASTG = {};
-function beastMesh(kind, L) {
-  const u = { uBPh: { value: 0 }, uBAm: { value: 0 }, uBLi: { value: 0 } };
-  const m = new THREE.MeshToonMaterial({ vertexColors: true, flatShading: true, gradientMap: gm, side: THREE.DoubleSide });
-  m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, u);
-    sh.vertexShader =
-      'uniform float uBPh; uniform float uBAm; uniform float uBLi;\n' +
-      sh.vertexShader.replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-  { // the back half bends along an arc, flukes and all; the head nods a little against it
-    float z0=${(0.02 * L).toFixed(2)}, lt=${(0.5 * L).toFixed(2)}, l=position.z-z0;
+// the back half bends along an arc, flukes and all; the head nods a little against it
+const BEAST_BEND = v =>
+  'uniform float uBPh; uniform float uBAm; uniform float uBLi; uniform float uBLe;\n' +
+  v.replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+  { float z0=0.02*uBLe, lt=0.5*uBLe, l=position.z-z0;
     if(l>0.0){ float A=uBAm*0.55*sin(uBPh)+uBLi*1.25; A=abs(A)<0.01?0.01:A; float k=A/lt, a=k*l*min(1.0,0.35+0.65*l/lt)+uBAm*0.3*sin(uBPh-1.3)*smoothstep(0.7,1.1,l/lt), r=a/l; r=abs(r)<0.0005?0.0005:r;
       transformed.y=(1.0-cos(a))/r+position.y*cos(a); transformed.z=z0+sin(a)/r-position.y*sin(a); }
     else { float n=l/lt; transformed.y+=n*n*lt*uBAm*0.07*sin(uBPh+0.9); } }`
-      );
-  };
-  m.customProgramCacheKey = () => 'beast-' + kind;
-  const me = new THREE.Mesh(BEASTG[kind], m);
+  );
+function beastMesh(kind, L) {
+  const u = { uBPh: { value: 0 }, uBAm: { value: 0 }, uBLi: { value: 0 }, uBLe: { value: L } };
+  const me = new THREE.Mesh(bakedGeo(kind) || BEASTG[kind], BLIGHT.mat(false, false, false, false, u));
   const g = new THREE.Group();
   g.add(me);
   g.rotation.order = 'YXZ';
@@ -93,7 +88,7 @@ const beastSwim = (g, ph, am, li) => {
 };
 function dolphinMake() {
   const P = BEAST_PAL.dolphin;
-  if (!BEASTG.dolphin)
+  if (!BEASTG.dolphin && !bakedGeo('dolphin'))
     BEASTG.dolphin = beastBuild(
       [
         [-1.46, -0.09, 0.03, 0.025],
@@ -130,7 +125,7 @@ function dolphinMake() {
 }
 function whaleMake(size) {
   const P = BEAST_PAL.whale;
-  if (!BEASTG.whale) {
+  if (!BEASTG.whale && !bakedGeo('whale')) {
     const R = [
       [-8.7, -0.3, 0.85, 0.55],
       [-8.35, -0.25, 1.6, 1.1],

@@ -714,7 +714,7 @@ function propKrakenTip(r0, len) {
 // the head: the same animal as the shadow under your boat (render/sea.js). A narrow face at the water, the eyes on it, and above it a
 // great soft bag of a mantle leaning back; long arms lie curled on the water all round. Dark above, warm below; faces +z
 function propKrakenHead() {
-  return prop(88, K => {
+  return bakedMesh('kraken head') || prop(88, K => {
     const n = 12,
       prof = [[-2.5, 8.4, 7.4, 0], [0, 7.4, 6.6, 0], [2.3, 6.3, 5.7, 0], [4.5, 6.3, 5.6, -0.5], [7.0, 7.5, 6.7, -2.2], [9.8, 7.3, 6.7, -4.0], [12.2, 5.3, 5.2, -5.8], [13.7, 2.2, 2.4, -7.2]],
       tone = ['#8a4a5e', '#8a4a5e', '#7c3f57', '#6a3350', '#5f2e4b', '#552846', '#4c2440'];
@@ -924,6 +924,24 @@ function folkMesh(F) {
 // a gull (or a crow) with real wings; -z is where it is going. birdFlap(m, f) beats them: f = how far the tips are up
 function propBird(o) {
   o = o || {};
+  const cc = pHex(o.col || PROP_C.white),
+    nw = bakedDye('bird', [cc, o.back || (o.col ? pShade(cc, 1.3) : '#aab6bd'), o.tip || (o.col ? pShade(cc, 0.7) : '#3a3d42')]);
+  if (nw) {
+    // (the same bird in her own colours; every bird her own points, because the wings are bent here)
+    const g = new THREE.BufferGeometry(),
+      A = nw.attributes.position.array.slice(),
+      W = [];
+    g.setAttribute('position', new THREE.BufferAttribute(A, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('normal', nw.attributes.normal);
+    g.setAttribute('color', nw.attributes.color);
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.3);
+    for (let i = 0; i < A.length; i += 3) if (Math.abs(A[i]) > 0.16 || (Math.abs(A[i]) > 0.044 && Math.abs(A[i + 1] - 0.05) < 0.0125 && A[i + 2] < 0.15)) W.push(i, Math.abs(A[i]), A[i + 1]);
+    const m = new THREE.Mesh(g, BLIGHT.mat());
+    m.userData.wing = W;
+    m.userData.step = 3;
+    if (o.s) m.scale.setScalar(o.s);
+    return m;
+  }
   const m = prop(3 + ((Math.random() * 1e4) | 0), (K, C) => {
     const c = pHex(o.col || C.white), b = pHex(o.back || (o.col ? pShade(c, 1.3) : '#aab6bd')), t = pHex(o.tip || (o.col ? pShade(c, 0.7) : '#3a3d42'));
     K.beam([[0, 0, 0.3], [0, 0.0, 0.02], [0, 0.04, -0.24], [0, 0.03, -0.36]], u => [0.03, 0.09, 0.07, 0.03][Math.round(u * 3)] || 0.06, 5, c);
@@ -945,6 +963,15 @@ function propBird(o) {
 }
 function birdFlap(m, f) {
   const a = m.geometry.attributes.position, P = a.array, W = m.userData.wing;
+  if (m.userData.step === 3) {
+    // the arm goes up first, the hand hangs behind; between beats the wing is an open M
+    for (let k = 0; k < W.length; k += 3) {
+      const x = W[k + 1], h = Math.max(0, x - 0.52);
+      P[W[k] + 1] = W[k + 2] + f * 1.05 * Math.min(x, 0.52) + 0.22 * Math.min(x, 0.52) + (0.62 * f - 0.3) * h;
+    }
+    a.needsUpdate = true;
+    return;
+  }
   // the inner wing leads, the tip follows
   for (let k = 0; k < W.length; k += 2) {
     const x = W[k + 1];
@@ -952,7 +979,7 @@ function birdFlap(m, f) {
   }
   a.needsUpdate = true;
 }
-const propFlyFish = () => prop(77, (K, C) => {
+const propFlyFish = () => bakedMesh('flyfish') || prop(77, (K, C) => {
   K.beam([[0, 0, -0.42], [0, 0.01, -0.2], [0, 0, 0.1], [0, 0, 0.34]], u => [0.03, 0.1, 0.08, 0.025][Math.round(u * 3)] || 0.06, 5, '#5f93ae');
   for (const s of [-1, 1]) {
     K.quad([s * 0.06, 0.03, -0.2], [s * 0.6, 0.12, 0.0], [s * 0.5, 0.1, 0.12], [s * 0.05, 0.03, 0.0], '#cfe3ea');
@@ -1067,6 +1094,8 @@ const propReef = (L, ice) => prop(82, (K, C) => { for (const h of L) placed(K, {
 // ---------- black against the lightning (play/dread.js): one mesh each, every edge hard ----------
 const DARKM = new THREE.MeshBasicMaterial({ color: 0x06080c, fog: false, side: THREE.DoubleSide });
 function propDark(kind) {
+  const nw = bakedGeo('dark ' + kind);
+  if (nw) return new THREE.Mesh(nw, DARKM);
   const K = facetKit(kind.length * 7), k = '#000000';
   if (kind === 'arms') {
     for (let a = 0; a < 4; a++) {

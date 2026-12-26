@@ -1,9 +1,9 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Next: stage 5, creatures.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is made (v2.254) and waits for the player's number.** This page says what, in what order, how, and when it is good.
 
-- What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
+- What happens to each asset: `ASSET-LIST.md` (86 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
 - Sea, sky, clouds, weather and the screen are not models, so they are not in here.
 
@@ -76,7 +76,22 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 - The last pillar (`wonPillar`) is never built in the game: the Maelstrom has no islands, so `wonBuild` skips it.
 - `bash m.sh out/x.jpg "berg ,rock a"` builds nothing but shows models big in seconds; `T=old,day C=4 node close.js out/game out/x.png 4 table ghost` puts them at sea in their own waters.
 
-### Start of stage 5, creatures (start here, in a fresh chat)
+### Stage 5, where it stands (v2.254): all made, waits for a number
+- **An animal is one skin.** `tools/blender/models/skin.py`: `Skin` takes balls and limbs that flow into each other (`k`: how softly), `put(M, n, colour, paint)` cuts it down to n big facets, the same left and right, and cuts the skin along each colour line, so markings end clean. Eyes: `eye`, `pupil`. This is what made the difference; use it for faces, hands and clothes in stage 6.
+- Scripts: `small_lives.py` (birds, seal, otters, turtle, cat, ducks, toads), `beasts.py` (whale, dolphin, kraken's head, birds on the wing, flying fish, dark shapes), `visitors.py` (Witch Waters, Spires, Murk), `far_visitors.py` (Ember, Frozen, Sleeping, the balloon, island animals).
+- **What moves in parts is one command now:** `bakedRig([[model, 'joint', [x, y, z], 'on which joint', colours], ...])` in `boat/baked.js`. The joints are ordinary objects, so the code that moved the old parts still does. Not there = `rigShow(joint, false)`.
+- Whale and dolphin have the boat's own light now (`BLIGHT.mat(.., beast)`), the bend is as it was. Birds: `bakedDye('bird', [body, back, tips])`, wings bent in `birdFlap`.
+- Sheep, hens and seals on islands go in through `bakedLand`; the dice are thrown as often as before, so nothing else on the island moves. Changed one? Bake those islands again (`node tests/seen.js` names them).
+- To look: `bash life.sh out/x.jpg "life seal,life cat"` (studio), `node life.js out/game out/x.jpg seal,tub,kraken` (at sea, in action). DEV > New models > Creatures: old and new.
+- Bright stone burns out: planed edges on it turn into lines. Make the stone darker, not the edge thinner.
+- Known, and older than this stage: `seen.js` says LOOK at Frostgard (one view of 16 differs).
+
+### Start of stage 6, people (start here, in a fresh chat, once stage 5 is approved)
+1. `git pull`; `pip install bpy scikit-image --break-system-packages`. Read this page, the stage 6 table in `ASSET-LIST.md`, `DESIGN-STYLE.md`.
+2. People share the captain's bones (`people/cast.js`, `boat/figure-kit.js`): new shapes, the same bones. The islanders are one mesh with their own shader (`folkMat`).
+3. Sailors on boats (`sailor` in `ships.py`) are approved: the new islanders are their family.
+
+### The brief for stage 5, as it was
 1. `git pull`; `pip install bpy --break-system-packages`. Read this page, the stage 5 table in `ASSET-LIST.md`, `DESIGN-STYLE.md`.
 2. They move: bones and bends stay in code (`krakenArmNew` is the example). Look first how each one is moved, and keep its size and its parts.
 3. These are looked at for long and loved: an 8 is not the bar here.

@@ -86,6 +86,8 @@ const frostPlate = (seed, r, long) => prop(seed, (K, C) => {
 });
 Object.assign(LILM, {
   fisher() {
+    const nw = bakedRig([['fisherice'], ['fisherman', 'man', [-0.9, 0.98, 0.0]], ['fishrod', 'rod', [-0.9, 1.5, -0.5]]]);
+    if (nw) return Object.assign(nw, { puff: emberPuff(nw, 2.2, 4.3, 2.0, 3) });
     const g = new THREE.Group(),
       b = prop(391, (K, C) => {
         // the hut: planks, a red door, a pipe with a cap, snow on the roof
@@ -119,6 +121,13 @@ Object.assign(LILM, {
     return g;
   },
   penguin() {
+    const nw = bakedRig([['penguinice'], ['penguin', 'p', [0, 0.46, 0]], ['penguinhead', 'head', [0, 1.3, 0], 'p'], ['map', 'map', [0, 0.85, -0.62], 'p'], ['pflip', 'f0', [-0.36, 0.95, 0], 'p'], ['pflip', 'f1', [0.36, 0.95, 0], 'p']]);
+    if (nw) {
+      nw.map.rotation.x = -0.35;
+      nw.f0.rotation.set(1.1, 0, -0.18);
+      nw.f1.rotation.set(1.1, 0, 0.18);
+      return nw;
+    }
     const g = new THREE.Group(),
       b = prop(395, (K, C) => {
         const n = 9, R = (y, r, z) => [...Array(n)].map((_, i) => { const a = (i / n) * TAU; return [Math.sin(a) * r, y, (z || 0) - Math.cos(a) * r * 0.92]; });
@@ -156,6 +165,11 @@ Object.assign(LILM, {
     return g;
   },
   bear() {
+    const nw = bakedRig([['bearice'], ['bear', 'p', [0, 0.4, 0]], ['bearhead', 'head', [0, 0.86, -0.85], 'p']]);
+    if (nw) {
+      nw.p.scale.setScalar(1.15);
+      return nw;
+    }
     const g = new THREE.Group(),
       W1 = '#efe6d2', W2 = '#e2d6bd', W3 = '#f6efde',
       b = prop(401, K => {

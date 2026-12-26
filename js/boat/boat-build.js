@@ -388,14 +388,19 @@ const BLIGHT = {
   //  does not all run into one cream, and the mark of the tide round the foot (render/lowpoly.js)
   // skin: the same as wood, for what bends on bones (its own material: one that is used both ways is looked up again at every draw)
   // crowd: the same as wood, for what is instanced (its own material for the same reason)
-  mat(sail, stone, skin, crowd) {
-    const id = sail ? 'sail' : stone ? 'stone' : skin ? 'skin' : crowd ? 'crowd' : 'wood';
-    if (!sail && this.mats[id]) return this.mats[id];
+  // beast: the same as wood, for a whale or a dolphin: its own numbers (life/sea-beasts.js) bend the back half along an arc
+  mat(sail, stone, skin, crowd, beast) {
+    const id = sail ? 'sail' : stone ? 'stone' : skin ? 'skin' : crowd ? 'crowd' : beast ? 'beast' : 'wood';
+    if (!sail && !beast && this.mats[id]) return this.mats[id];
     const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
     m.userData.noPoly = true;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, CAPT.u, stone ? { uLow: POLYU.uLow } : null);
       sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapR;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 capP=vec4(transformed,1.0); mat3 capM=mat3(modelMatrix);\n  #ifdef USE_INSTANCING\n  capP=instanceMatrix*capP; capM=capM*mat3(instanceMatrix);\n  #endif\n  vCapW=(modelMatrix*capP).xyz; vCapR=capM*transformed; // (vCapR: without the place on the map, so the facets stay clean far from its middle)');
+      if (beast) {
+        Object.assign(sh.uniforms, beast);
+        sh.vertexShader = BEAST_BEND(sh.vertexShader);
+      }
       sh.fragmentShader = sh.fragmentShader
         .replace('void main() {', CAPT.head + (stone ? '\nuniform float uLow;' : '') + '\nvarying vec3 vCapW; varying vec3 vCapR;\nvoid main() {')
         .replace(
@@ -419,7 +424,7 @@ const BLIGHT = {
         );
     };
     m.customProgramCacheKey = () => 'boat-' + id;
-    return sail ? m : (this.mats[id] = m);
+    return sail || beast ? m : (this.mats[id] = m);
   },
   // who throws shadows in the big picture
   add(...ms) {

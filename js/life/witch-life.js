@@ -6,6 +6,11 @@
 // =====================================================================
 Object.assign(LILM, {
   hatboat() {
+    const nw = bakedRig([['hatboat'], ['curled', 'body'], ['black head', 'head', [0.3, 0.56, -0.42]], ['slits', 'eyes', null, 'head']]);
+    if (nw) {
+      nw.head.scale.setScalar(1.3);
+      return nw;
+    }
     const g = new THREE.Group(),
       F = '#4a3560',
       b = prop(240, K => {
@@ -32,6 +37,14 @@ Object.assign(LILM, {
     return g;
   },
   broom() {
+    const nw = bakedRig([['broom'], ['broomcat', 'cat', [0, 0.06, 0.85]], ['black head', 'head', [0, 0.5, -0.05], 'cat'], ['slits', 'eyes', null, 'head']]);
+    if (nw) {
+      const l = gdGlow(0xffc060, 1.7);
+      l.position.set(0, -0.42, -2.08);
+      nw.add(l);
+      nw.scale.setScalar(1.5);
+      return nw;
+    }
     const g = new THREE.Group(),
       b = prop(244, (K, C) => {
         K.beam([[0, 0, -2.1], [0.05, 0.05, -0.8], [0, 0, 0.6], [0, 0.03, 1.5]], [0.07, 0.07], 5, C.woodL, [0, 1, 0]);
@@ -73,7 +86,7 @@ Object.assign(LILM, {
     return g;
   },
   pad(i) {
-    return prop(250 + i, K => {
+    return bakedMesh('pad ' + i) || prop(250 + i, K => {
       const n = 11, cut = 0.35, R = 1.25 + 0.2 * (i % 3), c = ['#5f8a48', '#6f9a4e', '#527c4a'][i % 3];
       for (let k = 0; k < n; k++) {
         const a = cut + (k / n) * (TAU - 2 * cut), b = cut + ((k + 1) / n) * (TAU - 2 * cut), p = (w, r, y) => [Math.sin(w) * r, y, Math.cos(w) * r];
@@ -84,7 +97,7 @@ Object.assign(LILM, {
     });
   },
   toad(i) {
-    return prop(256 + i, K => {
+    return bakedMesh('toad ' + i) || prop(256 + i, K => {
       const c = ['#7a8a3e', '#8a6a42', '#5f7f52', '#94863e', '#6f6a4a'][i], b = '#d8cf9a', d = pShade(c, 0.75);
       lilBody(K, [[-0.44, 0.26, 0.2, 0.1], [-0.3, 0.3, 0.36, 0.22], [0.0, 0.32, 0.46, 0.32], [0.3, 0.22, 0.36, 0.24], [0.46, 0.14, 0.12, 0.1]], 9, (q, k) => ((q * 5 + k * 3) % 7 ? c : d), { at: -0.25, c: b });
       for (const s of [-1, 1]) {
@@ -131,7 +144,7 @@ Object.assign(LILV, {
       const a = wrapA(Math.atan2(-(B.x - V.x), -(B.z - V.z)) - V.h);
       m.head.position.y = 0.52 + 0.2 * V.w;
       m.head.rotation.set(0.35 * (1 - V.w), clamp(a, -2.2, 2.2) * V.w, 0.3 * (1 - V.w));
-      m.eyes.visible = V.w > 0.35 && Math.sin(time * 0.7) < 0.96;
+      rigShow(m.eyes, V.w > 0.35 && Math.sin(time * 0.7) < 0.96);
       m.body.scale.y = 1 + 0.05 * Math.sin(time * 1.7);
       lilShow(m, true);
       if (d < 19 && !V.told) {

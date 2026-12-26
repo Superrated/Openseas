@@ -8,6 +8,13 @@
 //  water, and The Hundred Bells ring when the swell runs high.
 // =====================================================================
 function cormorant() {
+  const nw = bakedRig([['corm body'], ['corm neck', 'h', [0, 0.6, -0.16]], ['corm wing', 'l', [0.1, 0.62, -0.05]], ['corm wing', 'r', [-0.1, 0.62, -0.05]]]);
+  if (nw) {
+    nw.r.scale.x = -1;
+    nw.scale.setScalar(1.5);
+    Object.assign(nw.userData, { h: nw.h, l: nw.l, r: nw.r });
+    return nw;
+  }
   const g = new THREE.Group(),
     k = '#23262b',
     d = '#2f343b',
@@ -57,6 +64,14 @@ const drownPerson = (K, o) => {
 };
 Object.assign(LILM, {
   mover() {
+    const nw = bakedRig([['moverboat'], ['mover', 'man', [0, 0.32, 0.15]], ['oar', 'oL'], ['oar', 'oR'], ['towrope', 'rope', [0, 0.2, 2.5]]]);
+    if (nw) {
+      nw.chair = bakedRig([['moverraft'], ['gran', 'gran', [0, 0.84, 0.12]], ['pins', 'pins', [0, 0.84, 0.12]]]);
+      nw.pins = nw.chair.pins;
+      nw.gran = nw.chair.gran;
+      scene.add(nw.chair);
+      return nw;
+    }
     const g = new THREE.Group(),
       boat = prop(310, (K, C) => {
         const q = (w, y, l) => [[0, y + 0.1, -l], [w, y, -l * 0.45], [w * 1.05, y, l * 0.35], [w * 0.75, y + 0.05, l], [-w * 0.75, y + 0.05, l], [-w * 1.05, y, l * 0.35], [-w, y, -l * 0.45]];
@@ -123,6 +138,8 @@ Object.assign(LILM, {
   },
   chair: () => LIL.kind.mover.chair,
   diver() {
+    const nw = bakedRig([['diver'], ['diverarm', 'arm', [0.5, -0.1, 0]]]);
+    if (nw) return nw;
     const g = new THREE.Group(),
       b = prop(320, (K, C) => {
         const BR = '#c98f3e', BL = '#e0ab55';
@@ -248,7 +265,7 @@ Object.assign(LILV, {
       m.scale.setScalar(1.45);
       const k = smooth(4.2, 5.2, s);
       m.arm.rotation.set(0, 0, 1.9 * (1 - k) + 0.1 * Math.sin(time * 5) * k);
-      m.arm.visible = k > 0.03;
+      rigShow(m.arm, k > 0.03);
       lilShow(m, V.up > 0.02);
       if (s > 4.6 && !V.told && d < 34) {
         V.told = 1;

@@ -41,6 +41,8 @@ const lilEye = (K, x, y, z, s, c) => {
 const LILM = {
   // a bird sitting: the body, and the head apart so it can look round. kind: gull, puffin, crow
   perch(kind) {
+    const nw = bakedRig([[kind + ' sit'], [kind + ' head', 'head', [0, 0.36, -0.12]]]);
+    if (nw) return nw;
     const P = { gull: ['#f3efe6', '#a9b6be', '#e0a13a', '#f3efe6'], puffin: ['#f6f1e6', '#2c2b33', '#e8743b', '#f6f1e6'], crow: ['#34323a', '#26252c', '#5a5560', '#34323a'] }[kind];
     const g = new THREE.Group(),
       b = prop(21, K => {
@@ -66,7 +68,7 @@ const LILM = {
     return g;
   },
   duck(small) {
-    return prop(small ? 24 : 23, K => {
+    return bakedMesh(small ? 'duckling' : 'duck') || prop(small ? 24 : 23, K => {
       const c = small ? '#f0cf5a' : '#8a6a45', w = small ? '#e2b93e' : '#6d5236', hd = small ? '#f4d869' : '#7a5c3a';
       lilBody(K, [[-0.3, 0.12, 0.05, 0.05], [-0.22, 0.12, 0.17, 0.15], [0.05, 0.12, 0.2, 0.17], [0.26, 0.17, 0.1, 0.09], [0.38, 0.26, 0.02, 0.02]], 7, c, small ? '#f7e6a0' : '#a98a62');
       for (const s of [-1, 1]) K.quad([s * 0.18, 0.24, -0.14], [s * 0.22, 0.12, -0.02], [s * 0.12, 0.17, 0.28], [s * 0.08, 0.27, 0.2], w);
@@ -79,7 +81,7 @@ const LILM = {
     });
   },
   seal() {
-    return prop(25, K => {
+    return bakedMesh('seal up') || prop(25, K => {
       const c = '#7d8790', b = '#a9b0b0';
       K.turned([[-0.9, 0.42], [-0.35, 0.4], [0.05, 0.31], [0.3, 0.27]], 9, 0, 0, 0.08, c);
       placed(K, { y: 0.42, z: -0.03 }, () => {
@@ -92,7 +94,7 @@ const LILM = {
   },
   // two otters on their backs, side by side, holding hands
   otters() {
-    return prop(26, K => {
+    return bakedMesh('otters') || prop(26, K => {
       for (const s of [-1, 1])
         placed(K, { x: s * 0.36, ry: s * 0.09 }, () => {
           const c = s < 0 ? '#7a5638' : '#8b6644', f = '#d9bf98';
@@ -113,6 +115,14 @@ const LILM = {
   },
   // the turtle's shell with the crab on it; the flippers are a second mesh that rows
   turtle() {
+    const nw = bakedRig([['turtle'], ['flipper', 'fl0', [-0.75, 0, -0.62]], ['flipper', 'fl1', [0.75, 0, -0.62]], ['crab', 'crab', [0.05, 0.44, 0.1]], ['claw', 'claw', [0.12, 0.1, -0.08], 'crab']]);
+    if (nw) {
+      nw.fl0.scale.x = -1;
+      nw.crab.rotation.y = 0.5;
+      nw.crab.claw = nw.claw;
+      nw.fl = [nw.fl0, nw.fl1];
+      return nw;
+    }
     const g = new THREE.Group(),
       b = prop(27, K => {
         K.turned([[-0.12, 0.86], [0.04, 1.0], [0.2, 0.86], [0.36, 0.55], [0.44, 0.16]], 8, 0, 0, 0, '#6d7a44');
@@ -142,6 +152,8 @@ const LILM = {
     return g;
   },
   crab() {
+    const nw = bakedRig([['crab'], ['claw', 'claw', [0.12, 0.1, -0.08]]]);
+    if (nw) return nw;
     const g = new THREE.Group(),
       b = prop(29, K => {
         K.turned([[0.03, 0.12], [0.09, 0.17], [0.15, 0.12], [0.17, 0.03]], 7, 0, 0, 0, '#d3522f');
@@ -175,6 +187,8 @@ const LILM = {
     });
   },
   cat() {
+    const nw = bakedRig([['cat body'], ['cat head', 'head', [0, 0.53, -0.04]], ['cat tail', 'tail']]);
+    if (nw) return nw;
     const g = new THREE.Group(),
       c = '#d98a3f',
       b = prop(36, K => {
@@ -373,7 +387,7 @@ const LILV = {
       m.scale.setScalar(1.15);
       m.fl.forEach((f, i) => f.rotation.set(0, (i ? -1 : 1) * (0.35 * Math.sin(time * 2.2) - 0.15), (i ? 1 : -1) * 0.35 * Math.sin(time * 2.2 + 1)));
       m.crab.claw.rotation.z = d < 20 ? 0.5 * Math.sin(time * 9) : 0.1;
-      m.crab.visible = end < 0.3; // (it lets go before the dive)
+      rigShow(m.crab, end < 0.3); // (it lets go before the dive)
       lilShow(m, end < 1);
       if (d < 16 && !V.told) {
         V.told = 1;
