@@ -87,8 +87,23 @@ function castBaked(H, id, bones, mat, Q, yy) {
         const l = C[i] * 0.3 + C[i + 1] * 0.59 + C[i + 2] * 0.11;
         for (let q = 0; q < 3; q++) C[i + q] = (l + (C[i + q] - l) * 0.94) * 0.99;
       }
+    const Nn = g0.attributes.normal.array.slice();
+    // (a face has no facets: what comes last, b.sm triangles, is smoothed over: light and colour)
+    if (b.sm) {
+      const at = {};
+      for (let i = n - b.sm * 3; i < n; i++) {
+        const a = (at[I[i]] = at[I[i]] || [0, 0, 0, 0, 0, 0, 0]);
+        for (let k = 0; k < 3; k++) (a[k] += Nn[i * 3 + k]), (a[3 + k] += C[i * 3 + k]);
+        a[6]++;
+      }
+      for (let i = n - b.sm * 3; i < n; i++) {
+        const a = at[I[i]],
+          l = Math.hypot(a[0], a[1], a[2]) || 1;
+        for (let k = 0; k < 3; k++) (Nn[i * 3 + k] = a[k] / l), (C[i * 3 + k] = a[3 + k] / a[6]);
+      }
+    }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-    g.setAttribute('normal', g0.attributes.normal);
+    g.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
     g.setAttribute('color', new THREE.BufferAttribute(C, 3));
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
     g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));

@@ -210,13 +210,29 @@ class Fig(Model):
             s.ball((0, .172 * w, .782), (.03, .024, .026), dark, n=7, k=4)
 
     # ------------------------------------------------------------ the head: his plain block, and faces as they were
+    def skull(s, jaw=1, chin=1):
+        """the shape of a head: soft, no facets (part 8), never a pointed chin"""
+        import os; o = os.environ.get('HEAD', 'A'); j2 = .55 + .45 * jaw; c2 = .5 + .5 * chin
+        #          z    half width  half depth  y   squareness
+        HR = dict(A=[(.806, .02, .02, .012, .1), (.818, .075, .07, .011, .1), (.84, .118, .11, .007, .1), (.862, .143, .13, .004, .1), (.93, .163, .15, 0, .1), (1.03, .158, .149, 0, .1), (1.11, .147, .141, 0, .1)],
+            B=[(.806, .03, .03, .012, .12), (.812, .092, .078, .012, .16), (.83, .138, .118, .008, .22), (.86, .165, .14, .004, .26), (.9, .1745, .149, 0, .28), (.95, .172, .1495, 0, .27), (1.0, .164, .148, 0, .24), (1.05, .158, .147, 0, .18), (1.11, .148, .141, 0, .12)],
+            C=[(.798, .018, .022, .026, .05), (.808, .056, .058, .024, .08), (.83, .098, .098, .014, .12), (.862, .135, .128, .006, .16), (.9, .158, .1445, .002, .2), (.95, .167, .1495, 0, .22), (1.0, .166, .15, 0, .2), (1.05, .161, .149, 0, .16), (1.11, .148, .141, 0, .12)])[o]
+        HR = [(z, w * (j2 if z < .95 else 1) * (c2 if z < .85 else 1), d, y, e) for z, w, d, y, e in HR]; s.hz = [r[0] for r in HR]
+        def at(z):
+            for a, b in zip(HR, HR[1:]):
+                if z <= b[0]: break
+            t = max(0, min(1, (z - a[0]) / (b[0] - a[0]))); return [p + (q - p) * t for p, q in zip(a, b)]
+        def hpt(a, z): _, w, d, y, e = at(z); return (w * pw(math.sin(a), 1 - e), y + d * pw(math.cos(a), 1 - e), z)
+        def zf(x, z): _, w, d, y, e = at(z); p = 2 / (1 - e); return y + d * max(.001, 1 - min(.999, abs(x) / w) ** p) ** (1 / p)
+        s.hpt = hpt; return zf
+
     def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, tired=False, iris='#8a5a30', gap=False):
-        Q = s.Q; bx = .1; j2 = .55 + .45 * jaw; HR = [(.822, .098 * j2 * (.5 + .5 * chin), .092, .01), (.862, .143 * j2, .13, .004), (.93, .163 * j2, .15, 0), (1.03, .158, .149, 0), (1.11, .147, .141, 0)]; zf = s.front(HR, bx); n = 16; hd = {'head': 1}; mz = mz or zf; ink = eye; ew *= 1.95; eh *= 1.6; ex += .0065; ey -= .03; my -= .006
+        Q = s.Q; bx = .1; n = 20; zf = s.skull(jaw, chin); hd = {'head': 1}; mz = mz or zf; ink = eye; ew *= 1.95; eh *= 1.6; ex += .0065; ey -= .03; my -= .006
         mix = lambda a, b, t: '#%02x%02x%02x' % tuple(round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (1, 3, 5))
         oval = lambda x, z, w, h: [(x + w * a, z + h * b) for a, b in ((-.27, -.5), (.27, -.5), (.5, -.27), (.5, .27), (.27, .5), (-.27, .5), (-.5, .27), (-.5, -.27))]
         s.dye = 6
         with s.on(hd, 'head'):
-            s.loft([[(rx * pw(math.sin(TAU * (j + .5) / n), 1 - bx), y + ry * pw(math.cos(TAU * (j + .5) / n), 1 - bx), z) for j in range(n)] for z, rx, ry, y in ((.812, .05, .05, .012), *HR)], Q['skin'])
+            s.dye = 8; s.loft([[s.hpt(TAU * (j + .5) / n, z) for j in range(n)] for z in s.hz], Q['skin']); s.dye = 6
             if ears:
                 S = Skin(.01); S.ball(.158, -.004, .972, .017, .034, .042); S.ball(.17, .002, .978, .01, .016, .02, cut=True, k=.008); S.put(s, 70, Q['skin'], res=40)
             if nose:
