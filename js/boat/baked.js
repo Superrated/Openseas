@@ -487,6 +487,10 @@ function bakedShow(stage) {
       5: [
         ...['seal', 'otters', 'turtle', 'duck', 'cat', 'hatboat', 'broom', 'diver', 'blind', 'islet', 'tub', 'smith', 'lizard', 'fisher', 'penguin', 'bear', 'adrift', 'heron'].map(k => [big(() => LILM[k](), 1.4), 2.9]),
         [big(() => LILM.toad(0), 1.8), 2.9], ...['puffin', 'gull', 'crow'].map(k => [big(() => LILM.perch(k), 2.4), 2.9]), [big(cormorant, 1), 2.9], [() => dolphinMake(), 1.9], [() => whaleMake(0.6), 1.9]
+      ],
+      6: [
+        ...Object.keys(CAST_DEF).map(k => [big(() => castFigure(k), 1.8), 0]),
+        ...[3, 11, 19].map(k => [big(() => { const F = { p: [], c: [], l: [] }, q = rng(k); for (let i = 0; i < 3; i++) folkInto(F, (i - 1) * 1.3, 0, 0, Math.PI, null, q, i === 2 ? 0.7 : 1); return folkMesh(F); }, 1.8), 0])
       ]
     },
     L = kinds[stage || 2],

@@ -85,7 +85,7 @@ class Hull:
 
 
 
-def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', beard=None, hair='#5a3a24', arms=None, stand=False, legs='#4a4238', skin=SKIN, scarf=None):
+def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', beard=None, hair='#5a3a24', arms=None, stand=False, legs='#4a4238', skin=SKIN, scarf=None, fine=True):
     """a cousin of the captain: half of him is head. Round, a button nose, pink cheeks. Looks to +y. z: the seat, or the deck when he stands"""
     with M.at(x, y, z, rz=rz, s=s * BIG):
         up = .44 if stand else 0
@@ -98,24 +98,34 @@ def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', bear
                 with M.at(q * .16, .46, -.22): M.box(.22, .34, .17, 'dark', plane=.03)
         def ring(w, d, h): return [(w * a, d * b, up + h) for a, b in ((1, .5), (.55, 1), (-.55, 1), (-1, .5), (-1, -.5), (-.55, -1), (.55, -1), (1, -.5))]
         M.loft([ring(.3, .26, -.02), ring(.38, .33, .12), ring(.35, .29, .36), ring(.2, .17, .58)], coat, plane=0)
+        if fine and hat != 'hood':     # a collar that folds over, and three buttons
+            for q in (-1, 1): M.hull([(q * x, y_, up + z_) for x, y_, z_ in ((.03, .2, .46), (.13, .27, .4), (.24, .16, .5), (.2, .06, .62), (.05, .17, .62))], coat, 1.18)
+        if fine and not scarf and not beard:
+            for z_ in (.16, .28): M.hull([(x, y_, up + z_ + e) for x in (-.03, .03) for e in (-.03, .03) for y_ in (.27, .345 - z_ * .06)], 'gold')
         A = arms or (lambda q: (q * .36, .42, .3))
         for q in (-1, 1):
             h = Vector(A(q)); h.z += up; sh = Vector((q * .3, 0, .44 + up)); el = (sh + h) / 2 + Vector((q * .1, -.05, -.07 if h.z < sh.z else 0))
-            M.beam([sh, el, h], .125, coat, n=6, end=.11); M.chunk(*h, .13, .13, .13, skin, n=8, sq=1)
+            w = h - (h - el).normalized() * .05; M.beam([sh, el, w], .13, coat, n=6, end=.105); f = (h - el).normalized(); fine and M.beam([w - f * .05, w + f * .035], .135, coat, .86, n=6, end=.13)   # a cuff
+            a = Vector((-q, .0, .25)); a = (a - f * a.dot(f)).normalized(); b = f.cross(a)      # a hand with a thumb
+            M.hull([h + f * i + a * j * .095 + b * c * .06 for i, t in ((-.05, 1), (.14, .8)) for j in (-t, t) for c in (-t, t)], skin); fine and M.hull([h + f * i + a * j + b * c for i, j, c in ((-.04, .07, -.04), (-.04, .07, .04), (.06, .07, 0), (.03, .16, -.03), (.03, .16, .03), (.1, .13, 0))], skin, .96)
+        if fine: M.loft([ring(.375, .325, .02), ring(.39, .34, .055), ring(.39, .34, .085), ring(.37, .32, .1)], 'dark', caps=False)      # a belt
         with M.at(0, .03, up + .86, s=1.3):
             M.box(.5, .46, .5, skin, plane=.11)
-            with M.at(0, .26, -.03): M.box(.13, .14, .14, skin, .95, plane=.03)
+            with M.at(0, .3 if hat == "hood" else .26, -.03): M.box(.13, .14, .14, skin, .95, plane=.03)
             for q in (-1, 1):
                 with M.at(q * .125, .232, .07): M.box(.075, .02, .1, 'ink', plane=0)
-            if beard: M.hull([(-.26, .06, .0), (.26, .06, .0), (-.25, .25, -.07), (.25, .25, -.07), (-.18, .3, -.27), (.18, .3, -.27), (0, .25, -.42), (-.21, .05, -.26), (.21, .05, -.26)], beard)
+                if fine and hat != 'hood': M.hull([(q * x, y_, h) for x, y_, h in ((.24, .05, .06), (.24, -.08, .07), (.24, -.05, -.09), (.31, -.06, .07), (.305, -.06, -.04))], skin, .95)      # ears
+                if fine and hat in ('straw', 'none', '', 'scarf'): M.hull([(q * .125 + x, y_, h) for x in (-.065, .065) for h in (.145, .185) for y_ in (.2, .262)], beard or hair)
+            if fine and not beard: M.hull([(x, y_, h) for x in (-.06, .06) for h in (-.155, -.135) for y_ in (.2, .245)], '#8a4a3c')
+            if beard: M.hull([(-.26, .06, .0), (.26, .06, .0), (-.25, .25, -.07), (.25, .25, -.07), (-.18, .3, -.27), (.18, .3, -.27), (0, .25, -.42), (-.21, .05, -.26), (.21, .05, -.26)], beard); [M.hull([(q * x, y_, h) for x, y_, h in ((0, .27, -.05), (0, .33, -.07), (0, .3, -.13), (.13, .29, -.08), (.19, .24, -.17), (.1, .32, -.12))], beard, 1.14) for q in (-1, 1)]
             elif hat != 'hood': M.hull([(q * .27, y_, h) for q in (-1, 1) for y_, h in ((-.26, -.17), (.05, .0), (.06, .18), (-.26, .2))], hair)
             if hat == 'cap':
-                M.turned([(.13, .3), (.19, .33), (.32, .37), (.41, .27)], 9, hatc)
-                with M.at(0, .31, .17, rx=-.15): M.box(.4, .2, .055, 'ink', plane=.02)
+                M.turned([(.12, .31), (.2, .33)], 9, hatc, .75, caps=False); M.turned([(.19, .33), (.31, .385), (.4, .27)], 9, hatc)
+                with M.at(0, .3, .2, rx=-.12): M.box(.38, .15, .05, 'ink', plane=.02)
             elif hat == 'straw':
                 M.turned([(.11, .6), (.17, .63), (.21, .32), (.4, .24)], 10, '#e8c75a'); M.turned([(.2, .335), (.28, .315)], 10, 'red')
             elif hat == 'scarf':
-                M.turned([(.06, .3), (.18, .325), (.34, .2)], 9, hatc)
+                M.turned([(.1, .345), (.2, .355), (.36, .2)], 9, hatc)
                 with M.at(.22, -.28, .08, rz=.4): M.box(.17, .15, .25, hatc, plane=.03)
             elif hat == 'tricorn':
                 M.turned([(.14, .32), (.4, .24)], 9, hatc)
@@ -123,10 +133,10 @@ def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', bear
                     with M.at(rz=TAU * k / 3 + math.pi):
                         with M.at(0, -.32, .26, rx=.25): M.box(.66, .09, .26, hatc, 1.25, plane=.03)
             elif hat == 'hood':
-                M.loft([[(w * math.cos(TAU * j / 8), -.05 + d * math.sin(TAU * j / 8), h) for j in range(8)] for w, d, h in ((.34, .3, -.34), (.36, .33, 0), (.31, .3, .24), (.1, .12, .46))], hatc)
-                with M.at(0, .235, 0): M.box(.36, .1, .36, skin, plane=.04)
+                M.loft([[(w * math.cos(TAU * j / 8), -.05 + d * math.sin(TAU * j / 8), h) for j in range(8)] for w, d, h in ((.34, .3, -.34), (.38, .36, 0), (.39, .37, .22), (.12, .13, .48))], hatc)
+                with M.at(0, .28, 0): M.box(.4, .1, .4, skin, plane=.04)
                 for q in (-1, 1):
-                    with M.at(q * .09, .29, .03): M.box(.07, .02, .11, 'ink', plane=0)
+                    with M.at(q * .1, .335, .05): M.box(.07, .02, .11, 'ink', plane=0)
         if scarf: M.turned([(up + .5, .26), (up + .64, .22)], 9, scarf)
 
 

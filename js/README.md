@@ -114,7 +114,7 @@ A file can use anything defined by files before it at load time, and anything at
 `data/lines.txt` holds every line anyone says; edit it, or use the editor's Lines tab.
 
 ## Better models later (`core/models.js`, `assets/`)
-The islanders are built in code (`folkMake` in `boat/prop-kit.js`), the captain in `boat/captain.js`. To replace them with real 3D models: put a rigged `.glb` in `assets/`, then fill in `MODELS.hero` or add to `MODELS.people` in `js/core/models.js` (file, height, clip names). Nothing else changes; if a file fails to load the built-in figures stay.
+The islanders are put together from parts made in Blender (`boat/folk.js`, `baked/folk.js`; the old ones: `folkMake` in `boat/prop-kit.js`), the people of the story are baked too (`baked/cast.js`, hung on their bones by `castBaked`), the captain in `boat/captain.js`. To replace them with real 3D models: put a rigged `.glb` in `assets/`, then fill in `MODELS.hero` or add to `MODELS.people` in `js/core/models.js` (file, height, clip names). Nothing else changes; if a file fails to load the built-in figures stay.
 
 ## Adding a feature
 1. Write `js/<folder>/<name>.js`.

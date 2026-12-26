@@ -715,7 +715,7 @@ def raft():
     with M.at(-1.62, -.2, 0):
         with M.at(0, 0, .62): M.box(.8, .7, .5, 'woodM', plane=.05)
         with M.at(.02, .03, .95, rz=.25): M.box(.6, .5, .16, 'redD', plane=.03)
-        sailor(M, 0, 0, 1.06, rz=-math.pi / 2, s=.82, coat='#5f4270', hat='none', hair='#c9c4b4', skin='#a9b483', legs='#3a3346', arms=lambda q: (q * .2, .55, .52))
+        sailor(M, 0, 0, 1.06, rz=-math.pi / 2, s=.82, fine=False, coat='#5f4270', hat='none', hair='#c9c4b4', skin='#a9b483', legs='#3a3346', arms=lambda q: (q * .2, .55, .52))
         with M.at(.03, 0, 1.06 + 1.42 * .82 * 1.2 * .86, rz=-math.pi / 2):      # the hat, larger than she is
             M.turned([(-.03, .56), (.02, .62), (.07, .6)], 9, '#463354'); M.loft([[(dx + q * math.cos(TAU * j / 8), dy + q * math.sin(TAU * j / 8), z) for j in range(8)] for z, q, dx, dy in ((.04, .36, 0, 0), (.36, .27, .02, -.02), (.66, .18, .08, -.08), (.86, .1, .24, -.16), (.84, .02, .44, -.2))], '#523c62'); M.turned([(.06, .375), (.17, .345)], 8, '#b5793a')
     M.beam([(-1.0, -.2, 1.62), (-.2, -.1, 1.95), (.42, .05, 1.2)], .07, 'woodL', n=5)

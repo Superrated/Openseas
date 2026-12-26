@@ -23,6 +23,114 @@ const CAST_DEF = {
   sigrun: { hl: 0.41, tl: 0.39, ws: 1.16, wh: 1.12, d: 1.14, hs: 1.02, k: 1.18, nk: 0.035, skin: '#e2b595', hair: '#c9a659' },
   mapmaker: { hl: 0.37, tl: 0.37, ws: 1.0, wh: 1.04, d: 1.04, hs: 1.04, k: 1.12, nk: 0.035, skin: '#cf9672', hair: '#cfcabf' }
 };
+// The people as they were made in Blender (tools/blender/models/cast.py): everybody on the same bones, and what moves by itself on them
+// (brows, lids, mouths, a cat, a book) on a bone of its own: one drawing command each. What is below in castBuild is how they were before (?oldmodels)
+const castShow = (o, on) => (o.isBone ? (on ? o.scale.x || o.scale.setScalar(1) : o.scale.setScalar(0)) : (o.visible = on));
+function castBaked(H, id, bones, mat, Q, yy) {
+  const b = BAKED['cast ' + id],
+    g0 = b && bakedGeo('cast ' + id);
+  if (!g0) return false;
+  const joints = b.J.map(([name, par, at]) => {
+    const j = new THREE.Bone();
+    j.name = name;
+    j.position.set(...at);
+    j.userData.par = par;
+    return j;
+  });
+  const m = new THREE.SkinnedMesh(undefined, mat);
+  m.frustumCulled = false;
+  m.userData.noPoly = true;
+  m.add(H.body);
+  joints.forEach(j => (j.userData.par === 'root' ? m : H[j.userData.par]).add(j));
+  H.flip.add(m);
+  H.g.updateMatrixWorld(true);
+  // where each of those bones is while they stand straight: their corners lie round it
+  const back = m.matrixWorld.clone().invert(),
+    home = joints.map(j => new THREE.Vector3().setFromMatrixPosition(j.matrixWorld).applyMatrix4(back));
+  let g = b.geo;
+  if (!g) {
+    g = b.geo = new THREE.BufferGeometry();
+    const P = g0.attributes.position.array.slice(),
+      C = g0.attributes.color.array.slice(),
+      n = P.length / 3,
+      S = Uint8Array.from(atob(b.s), c => c.charCodeAt(0)),
+      I = new Uint16Array(Uint8Array.from(atob(b.d), c => c.charCodeAt(0)).buffer, b.v * 6, n),
+      si = new Uint8Array(n * 4),
+      sw = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      const o = I[i] * 6,
+        w = S[o + 3] + S[o + 4] + S[o + 5] || 1;
+      for (let k = 0; k < 3; k++) (si[i * 4 + k] = S[o + k]), (sw[i * 4 + k] = S[o + 3 + k] / w);
+      const h = home[S[o] - bones.length];
+      if (h) (P[i * 3] += h.x), (P[i * 3 + 1] += h.y), (P[i * 3 + 2] += h.z);
+    }
+    // (their colours are weathered: nothing here is brighter than his coat)
+    if (id !== 'pipsea')
+      for (let i = 0; i < C.length; i += 3) {
+        const l = C[i] * 0.3 + C[i + 1] * 0.59 + C[i + 2] * 0.11;
+        for (let q = 0; q < 3; q++) C[i + q] = (l + (C[i + q] - l) * 0.88) * 0.97;
+      }
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+    g.setAttribute('normal', g0.attributes.normal);
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
+    g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+    g.userData.keep = true; // (everybody who is this one shares it)
+    delete BAKE.geo['cast ' + id];
+  }
+  m.geometry = g;
+  const inv = bones.map(q => q.matrixWorld.clone().invert());
+  home.forEach(h => inv.push(back.clone().premultiply(new THREE.Matrix4().makeTranslation(-h.x, -h.y, -h.z))));
+  m.bind(new THREE.Skeleton(bones.concat(joints), inv), m.matrixWorld);
+  H.mesh = m;
+  H.tris = b.t;
+  const J = n => joints.find(j => j.name === n),
+    two = n => [J(n + 0), J(n + 1)].filter(Boolean);
+  H.brows = two('brow');
+  H.brows.forEach(q => (q.userData.y0 = q.position.y));
+  H.lids = two('lid');
+  H.mouth = J('mouth');
+  H.smile = J('smile');
+  H.open = J('open');
+  [...H.lids, H.smile, H.open].forEach(q => q && castShow(q, false));
+  if (J('catb')) H.cat = { body: J('catb'), head: J('cath'), tail: J('catt') };
+  if (J('dogb')) H.dog = { body: J('dogb'), head: J('dogh'), tail: J('dogt') };
+  if ((H.log = J('log'))) H.log.position.set(-0.225 * Q.ws, yy[1], -0.05);
+  if ((H.chart = J('chart'))) H.chart.position.set(0, yy[2], -0.36), (H.chart.rotation.x = -0.75);
+  if (id === 'bertel') castSmoke(H);
+  if (id === 'witch') {
+    castEyes(H);
+    castFlame(H, [0, -0.31, -0.685]);
+  }
+  H.p = castPose();
+  H.pose = {};
+  return true;
+}
+const castPose = () => ({ act: 'idle', t: Math.random() * 20, blinkT: 2, blink: 0, smile: 0, talk: 0, lookY: 0, lookX: 0, look: null, wind: 0.4, worry: 0 });
+// what shines or blows away is no part of the skin
+function castSmoke(H) {
+  H.smoke = [0, 1, 2].map(i => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.03, 0), new THREE.MeshBasicMaterial({ color: 0xe8e4da, transparent: true, opacity: 0.5, depthWrite: false }));
+    m.userData = { ph: i / 3, noPoly: true };
+    H.head.add(m);
+    return m;
+  });
+}
+function castEyes(H) {
+  H.eyesGlow = [-1, 1].map(k => {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.012), new THREE.MeshBasicMaterial({ color: 0xa8ffc0, fog: false }));
+    e.userData.noPoly = e.material.userData.noPoly = true;
+    e.position.set(k * 0.052, 0.17, -0.128);
+    H.head.add(e);
+    return e;
+  });
+}
+function castFlame(H, at) {
+  H.flame = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color: 0xb8ffc8, fog: false }));
+  H.flame.userData.noPoly = H.flame.material.userData.noPoly = true;
+  H.flame.position.set(...at);
+  H.hands[1].add(H.flame);
+}
 function castBuild(id) {
   const Q = CAST_DEF[id],
     H = { g: new THREE.Group(), flip: new THREE.Group(), id, tris: 0, Q };
@@ -82,6 +190,7 @@ function castBuild(id) {
     H.knees.push(bone(H.legs[H.legs.length - 1], n, l));
   }
   H.hipY = hipP[1];
+  if (castBaked(H, id, bones, mat, Q, [0, Y(0.56) - hipP[1], Y(0.55) - hipP[1]])) return H;
   const bi = b => bones.indexOf(b),
     seed = 11 + id.length * 97 + id.charCodeAt(0) * 13,
     kit = capKit(H, bi, mat, seed),
@@ -595,14 +704,7 @@ function castBuild(id) {
     Hd(loft([[0.83, 0.09, 0.08, 0.004], [0.95, 0.13, 0.12, 0], [1.1, 0.12, 0.11, 0]], 10), '#12181a');
     H.brows = [];
     H.lids = [];
-    H.eyesGlow = [];
-    each(k => {
-      const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.012), new THREE.MeshBasicMaterial({ color: 0xa8ffc0, fog: false }));
-      e.userData.noPoly = e.material.userData.noPoly = true;
-      e.position.set(k * 0.052, 0.17, -0.128);
-      H.head.add(e);
-      H.eyesGlow.push(e);
-    });
+    castEyes(H);
     // the veil: open in front, falling to the elbows
     const vr = [[0.52, 0.245, 0.225, -0.03, 0, 1.15], [0.7, 0.23, 0.21, -0.024, 0, 0.98], [0.86, 0.196, 0.18, -0.014, 0, 0.78], [1.0, 0.184, 0.176, -0.004, 0, 0.62], [1.12, 0.17, 0.168, 0, 0, 0.5]],
       wV = (x, y) => [[H.head, sm(0.72, 0.95, y)], [H.torso, 1 - sm(0.72, 0.95, y)]],
@@ -626,13 +728,10 @@ function castBuild(id) {
     held(1, lz(0.56)(loft([[0, 0.05, 0.05], [0.02, 0.064, 0.064], [0.035, 0.064, 0.064]], 6)), C.gold);
     held(1, lz(0.56)(loft([[0.18, 0.07, 0.07], [0.2, 0.066, 0.066], [0.25, 0.024, 0.024], [0.28, 0.008, 0.008]], 6)), C.gold);
     for (let i = 0; i < 3; i++) held(1, lz(0.56)(loft([[0.03, 0.006, 0.006, Math.cos((i / 3) * TAU) * 0.056, Math.sin((i / 3) * TAU) * 0.056], [0.18, 0.006, 0.006, Math.cos((i / 3) * TAU) * 0.056, Math.sin((i / 3) * TAU) * 0.056]], 4)), C.ink);
-    H.flame = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color: 0xb8ffc8, fog: false }));
-    H.flame.userData.noPoly = H.flame.material.userData.noPoly = true;
     {
       const p = sp(0, -0.25, 0.665);
-      H.flame.position.set(p[0] - hh[0], p[1] - hh[1], -(p[2] - hh[2]));
+      castFlame(H, [p[0] - hh[0], p[1] - hh[1], -(p[2] - hh[2])]);
     }
-    H.hands[1].add(H.flame);
   }
   if (id === 'bertel') {
     legs({ trousers: '#4a4f58', boot: '#4a3a30' });
@@ -656,12 +755,7 @@ function castBuild(id) {
     Hd(loft([[0.9, 0.006, 0.006, 0.18, 0.05], [0.906, 0.006, 0.006, 0.18, 0.05]], 4).concat(spike([0.04, 0.905, 0.17], [0.07, 0.895, 0.235], [0.078, 0.9, 0.26], 0.008, 0.008, [0, 2, 0], { n: 3, fat: 1 })), C.ink);
     Hd(loft([[0.885, 0.018, 0.018, 0.268, 0.08], [0.905, 0.026, 0.026, 0.268, 0.08], [0.945, 0.024, 0.024, 0.268, 0.08]], 7), '#6b4630');
     void pi;
-    H.smoke = [0, 1, 2].map(i => {
-      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.03, 0), new THREE.MeshBasicMaterial({ color: 0xe8e4da, transparent: true, opacity: 0.5, depthWrite: false }));
-      m.userData = { ph: i / 3, noPoly: true };
-      H.head.add(m);
-      return m;
-    });
+    castSmoke(H);
   }
   if (id === 'maud') {
     legs({ boot: '#54423a', trousers: '#6a4d5c' });
@@ -932,7 +1026,7 @@ each(k => lock([k * 0.1, 1.06, 0.15], [k * 0.15, 1.03, 0.16], [k * 0.155, 0.95, 
   H.g.updateMatrixWorld(true);
   m.bind(new THREE.Skeleton(bones));
   H.mesh = m;
-  H.p = { act: 'idle', t: rnd() * 20, blinkT: 2, blink: 0, smile: 0, talk: 0, lookY: 0, lookX: 0, look: null, wind: 0.4, worry: 0 };
+  H.p = castPose();
   // the pose now and the pose wanted, bone by bone
   H.pose = {};
   return H;
@@ -1163,8 +1257,8 @@ function castTick(H, dt) {
   p.blink = Math.max(0, p.blink - dt);
   const L = p.blink > 0 ? 1 : lid;
   H.lids.forEach(l => {
-    l.scale.y = Math.max(0.05, L);
-    l.visible = L > 0.2;
+    castShow(l, L > 0.2);
+    if (L > 0.2 || !l.isBone) l.scale.y = Math.max(0.05, L);
   });
   p.worry += (worry - p.worry) * e6;
   H.brows.forEach((b, i) => {
@@ -1172,9 +1266,10 @@ function castTick(H, dt) {
     b.position.y = b.userData.y0 + 0.008 * (smile - p.worry * 0.4) + (mouth ? 0.004 : 0);
   });
   if (H.mouth) {
-    H.open.visible = !!mouth;
-    H.smile.visible = !mouth && smile > 0.7;
-    H.mouth.visible = !H.open.visible && !H.smile.visible;
+    const grin = !mouth && smile > 0.7;
+    castShow(H.open, !!mouth);
+    castShow(H.smile, grin);
+    castShow(H.mouth, !mouth && !grin);
   }
   if (H.light.seaT) H.light.seaT.value = t;
 }
@@ -1213,12 +1308,13 @@ const castHabit = {
     }
     return { smile: 0.8, lift: 0.004 * s(t * 5) };
   },
-  // straight as a mast, hands behind her back; and the one hand that shakes
+  // straight as a mast, a hand on the hilt; and the one hand that shakes
   vane(H, { t, s, arm, P }, A) {
     P.torso[0] = 0.05 - 0.01 * s(t * 1.7);
     P.torso[2] = 0;
     if (A === 'idle') {
-      arm(0, -0.42, 0.1, 0.85);
+      // one hand behind her back; the other lies on the hilt, and does not like it there
+      arm(0, -0.16 + 0.01 * s(t * 1.7), 0.2, 1.6);
       arm(1, -0.42, 0.1, 0.85);
     } else if (A === 'hold') {
       // at the rail
@@ -1340,7 +1436,7 @@ const castHabit = {
   // reads his own chart, turns it a little, finds a mistake
   mapmaker(H, { t, s, set }, A) {
     const read = A === 'idle' || A === 'talk';
-    H.chart.visible = read;
+    castShow(H.chart, read);
     if (!read) return { smile: 0.5 };
     set('arms0', 0.72, 0.32, 0.02);
     set('arms1', 0.72, -0.32, -0.02);

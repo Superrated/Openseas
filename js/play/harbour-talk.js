@@ -52,7 +52,7 @@ function faceMake(who, bg) {
       const make = open => {
         const F = { p: [], c: [], l: [] },
           rg = rng(who.seed * 7 + 3);
-        folkInto(F, 0, 0, 0, 0, null, rg, 1, who.she ? 1 : 0);
+        folkInto(F, 0, 0, 0, 0, null, rg, 1, who.she ? 1 : 0, true);
         for (let i = 3; i < F.l.length; i += 4) F.l[i] = Math.min(F.l[i], 9.9); // (nobody looks away or waves in a portrait)
         const y = 1.18, w = open ? 0.055 : 0.075, h = open ? 0.034 : 0.011, z = 0.214, q = [0.24, 0.12, 0.1];
         for (const [a, b] of [[-w, -h], [w, -h], [w, h], [-w, -h], [w, h], [-w, h]]) {

@@ -120,6 +120,7 @@ function pSailor(K, x, y, z, o) {
       kitArm(K, [[s * 0.29, 0.55, 0], [s * 0.4, 0.38, -0.08], a], c);
       kitBox(K, 0.14, 0.14, 0.14, a[0], a[1], a[2] - 0.03, o.skin);
     }
+    if (o.hat !== 'tricorn' && folkSit(K, o)) return;
     kitForm(K, [[0, 0.24, 0.2], [0.48, 0.29, 0.22], [0.67, 0.15, 0.13]].map(q => [[-1, -0.55], [-0.55, -1], [0.55, -1], [1, -0.55], [1, 0.55], [0.55, 1], [-0.55, 1], [-1, 0.55]].map(p => [p[0] * q[1], q[0], p[1] * q[2]])), c);
     if (o.scarf) kitTurn(K, [[0.6, 0.21], [0.72, 0.17]], 6, 0, 0, 0, o.scarf);
     kitChunk(K, 0.39, 0.38, 0.37, 0, 0.88, -0.01, o.skin, 0.92);
@@ -767,6 +768,7 @@ const FOLK = {
   hats: ['#33456b', '#8a2f24', '#4a5a40', '#5a4632', '#2f5f6a']
 };
 function folkMake(rg, o) {
+  if (bakedGeo('folk head a')) return folkNew(rg, o); // (from Blender: boat/folk.js)
   const pick = a => a[Math.floor(rg() * a.length) % a.length],
     K = facetKit(1 + Math.floor(rg() * 1e6)),
     C = PROP_C,
@@ -875,9 +877,9 @@ function folkMake(rg, o) {
   return { K, parts };
 }
 // into the island's own lists: F = { p, c, l } (places, colours, and what the graphics chip needs to know), or a plain Geo (p, c) for a still figure
-function folkInto(F, x, y, z, ry, coat, rg, s, v) {
+function folkInto(F, x, y, z, ry, coat, rg, s, v, std) {
   const k = (s || 1) * 1.02,
-    { K, parts } = folkMake(rg, { v, s, coat: coat ? '#' + new THREE.Color().setRGB(coat[0], coat[1], coat[2]).getHexString() : null }),
+    { K, parts } = folkMake(rg, { v, s, std, last: F.last || (F.last = []), coat: coat ? '#' + new THREE.Color().setRGB(coat[0], coat[1], coat[2]).getHexString() : null }),
     P = K.D.p, a = Math.PI - ry, c = Math.cos(a), n = Math.sin(a), ph = ((a % TAU) + TAU) % TAU; // (which way they face is also what sets each one's own time)
   for (const [i0, i1, q] of parts)
     for (let i = i0; i < i1; i += 3) {

@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Next: stage 6, people.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Stage 6, people, is made (v2.255) and waits for the player's number. Then: stage 7, island parts.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (86 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -84,12 +84,17 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 - Sheep, hens and seals on islands go in through `bakedLand`; the dice are thrown as often as before, so nothing else on the island moves. Changed one? Bake those islands again (`node tests/seen.js` names them).
 - To look: `bash life.sh out/x.jpg "life seal,life cat"` (studio), `node life.js out/game out/x.jpg seal,tub,kraken` (at sea, in action). DEV > New models > Creatures: old and new.
 - Bright stone burns out: planed edges on it turn into lines. Make the stone darker, not the edge thinner.
-- Known, and older than this stage: `seen.js` says LOOK at Frostgard (one view of 16 differs).
+- Known, and older than this stage: `seen.js` says LOOK at Frostgard, Nettlewick and The Long Breath (one view each; the same before stage 6).
 
-### Start of stage 6, people (start here, in a fresh chat, once stage 5 is approved)
-1. `git pull`; `pip install bpy scikit-image --break-system-packages`. Read this page, the stage 6 table in `ASSET-LIST.md`, `DESIGN-STYLE.md`.
-2. People share the captain's bones (`people/cast.js`, `boat/figure-kit.js`): new shapes, the same bones. The islanders are one mesh with their own shader (`folkMat`).
-3. Sailors on boats (`sailor` in `ships.py`) are approved: the new islanders are their family.
+### Stage 6 (v2.255): made, waiting for a number
+- **The story people** (`tools/blender/models/cast.py`, drawn with `Fig` in `figure.py`): one skin each on the bones they had, so every pose and habit in `people/cast.js` still works. What moves by itself (brow, lid, mouth, cat, dog, book, chart) is a joint of its own (`with F.joint(...)`); from 4 to 7 drawing commands to 1 (Bertel and the Witch 4: smoke and light). `castBaked` hangs them on the bones, `castShow` shows or hides a joint. Never set `.visible` on a joint: use `castShow`.
+- `Fig` draws for the captain's body (x right, y front, z up, 1.25 high) and moves each point to the body of who it is. `F.on(rule)` says which bones a part follows. Faces are the old ones, point for point (`face`). What is held is drawn `'free'`, from the hand.
+- What can never be seen is cut away (`hide=may`), but not on arms and shins: they move out from under a coat.
+- Thin stripes on a skin get lost (the facets are bigger than the stripe): knit them ring by ring (`arms(stripe=...)`).
+- **The islanders** (`folk.py`, `js/boat/folk.js`): 69 parts, put together and coloured in code: 3 builds, 4 kinds of legs, 7 tops, 9 poses, 3 faces, 7 heads of hair, 7 hats, 3 beards, 16 jobs. About 500 triangles each (the list said 350; Zoutmond went from 245k to 251k). Whoever stands next to you has another hat, job and top (`last`). **They throw the island's dice exactly as often as the old ones** (`folkDice`; test: `node folk-dice.js out/game`), so no island moved and no list of `seen.js` had to be made again.
+- **Crews**: `sailor` in `ships.py` got hands with a thumb, cuffs, a collar, a belt, buttons, ears and brows; who sits in a boat made in code (`pSailor`) is put together from the islanders' parts (`folkSit`).
+- To look: `ACT=idle bash life.sh out/x.jpg "cast vane,cast islanders" .4 700 3` (`ACT` any act, `AT` the moment, `CYAW` the side), `node folk-faces.js out/game Zoutmond` (all portraits, and islanders at home). DEV > New models > People.
+- An old man with a white beard gets no red cap: Santa again.
 
 ### The brief for stage 5, as it was
 1. `git pull`; `pip install bpy --break-system-packages`. Read this page, the stage 5 table in `ASSET-LIST.md`, `DESIGN-STYLE.md`.

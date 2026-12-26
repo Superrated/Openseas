@@ -27,9 +27,15 @@ def lin(c, k=1.0):
     return tuple(min(1, k * (x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4)) for x in v)
 
 
-def hidden(bm, rays=160):
+def solid(bm, ghost=None):
+    """what shuts out light and sight. ghost(face): not this one (an eyelid that is nearly always open)"""
+    if not ghost: return BVHTree.FromBMesh(bm)
+    bm.verts.index_update(); return BVHTree.FromPolygons([v.co for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces if not ghost(f)])
+
+
+def hidden(bm, rays=160, ghost=None):
     """the triangles nobody can ever see: every way out, from the middle and near each corner, is shut"""
-    tree, r, D, dead = BVHTree.FromBMesh(bm), random.Random(5), [], []
+    tree, r, D, dead = solid(bm, ghost), random.Random(5), [], []
     while len(D) < rays:
         v = Vector([r.uniform(-1, 1) for _ in range(3)])
         if .01 < v.length < 1:
@@ -180,16 +186,16 @@ class Model:
                 b.faces.new((V[j][q], V[(j + 1) % n][q], V[(j + 1) % n][(q + 1) % 4], V[j][(q + 1) % 4]))
         self._add(b, col, k)
 
-    def finish(self, name, shade=.55, reach=.9, rays=96, wet=(.0, .38), rise=(.8, 1.14), grad=None):
-        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; rise: how much darker the foot is than the top;
+    def finish(self, name, shade=.55, reach=.9, rays=96, wet=(.0, .38), rise=(.8, 1.14), grad=None, hide=True, post=None, ghost=None):
+        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; hide: throw away what nobody can see (or a rule: which of those faces may go; somebody who moves shows more); rise: how much darker the foot is than the top;
         grad: [(z, colour, how much of it), ...] from the bottom up: a tall face runs slowly from one colour to the next"""
         bm = self.bm
         bm.normal_update()  # (a wall with a hole in it is only cut up right when it knows which way it looks)
         bmesh.ops.triangulate(bm, faces=bm.faces)
         bm.normal_update()
-        bmesh.ops.delete(bm, geom=hidden(bm), context='FACES')
+        if hide: bmesh.ops.delete(bm, geom=[f for f in hidden(bm, ghost=ghost) if hide is True or hide(f)], context='FACES')
         bm.normal_update()
-        tree = BVHTree.FromBMesh(bm); bm.verts.index_update()
+        tree = solid(bm, ghost); bm.verts.index_update()
         out = bm.loops.layers.float_color.new('Color')
         zs = [v.co.z for v in bm.verts]
         lo, hi = max(-.3, min(zs)), max(zs)
@@ -240,6 +246,7 @@ class Model:
         n = [sum(f[self.part] == q for f in bm.faces) for q in range(1, 6)]
         dyed = n if self.many else n[0]  # (what is made while M.dye = 1 comes first, so the game can give it another colour: bakedDye)
         if dyed: bm.faces.sort(key=lambda f: f[self.part] or 9)
+        if post: post(bm)
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me); bm.free()
         me.color_attributes.active_color = me.color_attributes['Color']
@@ -326,7 +333,15 @@ def pack(ob):
     Q = np.round((V - lo) / sp * 65535).astype(np.uint16)
     assert len(V) < 65536
     b = Q.T.tobytes() + I.tobytes() + K.T.tobytes()
-    return dict(**({'dye': ob['dyed'] if isinstance(ob['dyed'], int) else list(ob['dyed'])} if 'dyed' in ob else {}), v=len(V), t=len(I) // 3, lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 4) for x in sp], d=base64.b64encode(b).decode())
+    more = {}
+    if 'joints' in ob:   # (somebody with bones: for each corner the three it follows most, and how much; models/figure.py)
+        import json
+        S = np.zeros((len(me.vertices), 6), np.uint8)
+        for v in me.vertices:
+            g = sorted(((q.weight, q.group) for q in v.groups if q.weight > .004), reverse=True)[:3]; t = sum(w for w, _ in g) or 1
+            for i, (w, k) in enumerate(g): S[v.index, i] = k; S[v.index, 3 + i] = round(255 * w / t)
+        more = dict(s=base64.b64encode(S.tobytes()).decode(), J=json.loads(ob['joints']))
+    return dict(**more, **({'dye': ob['dyed'] if isinstance(ob['dyed'], int) else list(ob['dyed'])} if 'dyed' in ob else {}), v=len(V), t=len(I) // 3, lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 4) for x in sp], d=base64.b64encode(b).decode())
 
 
 def preview(ob, path, size=900, turn=.6, water=False):

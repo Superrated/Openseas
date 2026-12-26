@@ -22,7 +22,7 @@ def judge(M, cls):
     if cmd > PARTS.get(cls, 1): bad.append(f'{cmd} drawing commands, {PARTS.get(cls, 1)} allowed')
     if any(i.type == 'IMAGE' for i in bpy.data.images): bad.append('has a picture (colour belongs in the corners)')
     if any(not o.data.color_attributes for o in M): bad.append('no colours in the corners')
-    hid = len(hidden(bm))
+    hid = 0 if any('joints' in o for o in M) else len(hidden(bm))  # (somebody with bones shows more when they move: models/figure.py throws away what never shows)
     lo, hi = [Vector([g(v.co[i] for v in bm.verts) for i in range(3)]) for g in (min, max)]
     q = min((hi - lo).length, 10)
     tiny = sum(f.calc_area() < (q * .006) ** 2 / 2 and max(e.calc_length() for e in f.edges) < q * .025 for f in bm.faces)  # (a long thin strip is a planed edge: that is meant)

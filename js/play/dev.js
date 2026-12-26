@@ -594,6 +594,7 @@ DEV.sections.splice(1, 0, [
   [
     ['Small things: old and new side by side (again: gone)', () => { devStop(); bakedShow(2); }],
     ['Creatures: old and new side by side (again: gone)', () => { devStop(); bakedShow(5); }],
+    ['People: old and new side by side (again: gone)', () => { devStop(); bakedShow(6); }],
     ['Boats and ships: old and new side by side (again: gone)', () => { devStop(); bakedShow(3); }],
     ['Wrecks, rocks, arm: old and new side by side (again: gone)', () => { devStop(); bakedShow(1); }],
     ['Old models / new models', () => { BAKE.off = !BAKE.off; hint(BAKE.off ? 'old models, for what appears from now on' : 'new models, for what appears from now on'); }]
