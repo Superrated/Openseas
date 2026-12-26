@@ -89,6 +89,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `render/land.js` | **the land**: the two shaders for everything on an island (close by, and on the horizon); worked out per corner |
 | `islands/seen.js`, `islands/seen-baked.js` | what of every island is ever seen; the rest is not drawn (made by `tools/seen/bake.sh`) |
 | `audio/silence.js`, `audio/small-voices.js`, `audio/listen.js` | real silence and the sea slider; what the animals say; the listening round |
+| `boat/pirate-gear.js` | the pirate sloop he can buy: everything laid over his own boat, her guns' kick, her cloth |
 | `render/camera-director.js` | **the camera that looks about**: swings round in a fight with guns, follows his eyes, gives way to your thumb; Settings, Camera |
 | `play/small-moments.js` | the empty seat, one look at each of her things, what he wonders about the whistle; `smallOk()`: is it quiet enough for something small; `askOver()`: a question over a picture |
 | `play/vane-fog.js`, `play/last-chart.js` | Vane alongside in the Murk; the last of the old charts |

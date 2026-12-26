@@ -33,6 +33,7 @@ function wrenBoard() {
   boat.add(W);
   W.traverse(o => o.isMesh && BLIGHT.add(o)); // (she throws a shadow too)
   END.wren = W;
+  shipApply(); // (nothing of the pirate sloop on her)
 }
 // she is bigger and faster than the little boat
 {

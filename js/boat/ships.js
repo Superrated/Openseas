@@ -50,11 +50,11 @@ const SHIPS = [
     rank: 2,
     speed: 1.06,
     hold: 4,
-    hull: '#2a2628',
-    stripe: '#8a2a22',
-    bottom: '#141214',
+    hull: '#2f2b34',
+    stripe: '#97321f',
+    bottom: '#4a2622',
     cannons: true,
-    note: 'Black hull, four cannons. Pirates think twice.'
+    note: 'Black sails, four cannons, a crow\u2019s nest, and a parrot who came with her. Pirates think twice.'
   }
 ];
 const SAILS = [
@@ -89,7 +89,7 @@ const shipNow = () => SHIPS.find(s => s.id === LOG.ship.boat) || SHIPS[0],
 const shipSpeedK = () =>
   shipNow().speed * (sailNow().speed || 1) * (typeof boatSpeedK === 'function' ? boatSpeedK() : 1);
 // ---------- dressing the boat ----------
-const SHIPX = { guns: null };
+const SHIPX = {};
 // the jolly roger: a skull and crossbones on a black flag. Only the pirates fly it, never you (whatever you sail)
 let _jolly = null;
 function jollyRoger() {
@@ -131,29 +131,10 @@ function shipApply() {
   D.boat.hull = S.hull;
   D.boat.stripe = S.stripe;
   D.boat.bottom = S.bottom;
-  D.boat.sail = C.color;
+  D.boat.sail = typeof pirateOn === 'function' && pirateOn() ? '#ffffff' : C.color; // (hers has its colour in the picture: pirateCloth)
   if (B.paint) B.paint();
-  if (!SHIPX.guns) {
-    const g = new THREE.Group(),
-      iron = toon(0x1c1a1c),
-      wood = toon(0x5a3a24);
-    for (const sd of [-1, 1])
-      for (const zz of [-0.6, 0.5]) {
-        const c = new THREE.Group();
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.75, 7), iron);
-        barrel.rotation.z = Math.PI / 2;
-        barrel.position.x = sd * 0.25;
-        c.add(barrel);
-        const cart = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.3), wood);
-        cart.position.y = -0.1;
-        c.add(cart);
-        c.position.set(sd * 0.72, 1.0, zz);
-        g.add(c);
-      }
-    boat.add(g);
-    SHIPX.guns = g;
-  }
-  SHIPX.guns.visible = !!S.cannons;
+  if (typeof pirateDress === 'function') pirateDress(); // (what makes the pirate sloop one: boat/pirate-gear.js)
+  if (typeof SIGN !== 'undefined') signsPaint();
   if (typeof holdMaxSet === 'function') holdMaxSet();
 }
 {
@@ -251,9 +232,9 @@ SHOP_SECTIONS.push(function (e, box, redo) {
     if (S.earned && !own) continue;
     row(
       '<span style="display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #6a4a2a;vertical-align:middle;background:' +
-        S.color +
+        (S.id === 'plain' && pirateOn() ? '#38333e' : S.color) +
         '"></span> ' +
-        S.name +
+        (S.id === 'plain' && pirateOn() ? 'Her own black sails' : S.name) +
         (S.note ? '<br><span class="sub">' + S.note + (LOG.open - 1 < (S.rank || 0) ? ' · once ' + SEA_NAME[SEA_ORDER[S.rank]] + ' is on your chart' : '') + '</span>' : ''),
       own ? '' : S.price + 'c',
       on ? 'Up' : own ? 'Use' : 'Buy',
@@ -295,7 +276,8 @@ function gunFire() {
     sz = B.z - Math.sin(B.h) * sd * -1.2;
   thud(0.9);
   SHAKE = Math.max(SHAKE, 0.35);
-  splash(sx, sz, 0.5);
+  if (typeof gunSmoke === 'function') gunSmoke(sx, sz, E.x - B.x, E.z - B.z);
+  if (typeof pirateKick === 'function') pirateKick(-sd);
   const hit = broad && gap < 130 && Math.random() < (gap < 70 ? 0.85 : 0.6),
     miss = hit ? 0 : 6 + Math.random() * 10,
     tx = E.x + (Math.random() - 0.5) * miss,

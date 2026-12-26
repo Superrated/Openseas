@@ -76,6 +76,7 @@ scene.add(boat);
   boat.add(W.body, W.mast, W.oars);
   B.mastM = W.mast;
   B.body = W.body;
+  B.station = station; // (how wide and how high she is along her length: boat/pirate-gear.js)
   B.oarsIn = W.oars;
   B.oarsOut = W.row;
   // an unseen lid at the rail: it keeps the sea from showing inside her when a crest comes up

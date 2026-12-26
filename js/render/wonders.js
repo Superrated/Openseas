@@ -98,10 +98,21 @@ const SIGNS = {
 };
 function signsPaint() {
   const has = Object.keys(SIGNS).filter(s => (s === 'king' ? LOG.vane && LOG.vane.won : s === 'wren' ? LOG.story.wren : LOG.guard[s])),
-    k = has.join();
+    pir = pirateOn(),
+    k = has.join() + (pir ? '|' + LOG.ship.sail : '');
   if (k === SIGN.k) return;
   SIGN.k = k;
   const x = SIGN.c.getContext('2d');
+  // (the pirate sloop has a cloth of her own, with holes in it: boat/pirate-gear.js)
+  if (B.sailMat.alphaTest !== (pir ? 0.5 : 0)) {
+    B.sailMat.alphaTest = pir ? 0.5 : 0;
+    B.sailMat.needsUpdate = true;
+  }
+  if (pir) {
+    pirateCloth(x, has);
+    SIGN.tex.needsUpdate = true;
+    return;
+  }
   x.globalCompositeOperation = 'source-over';
   x.fillStyle = '#fff';
   x.fillRect(0, 0, 512, 512);
