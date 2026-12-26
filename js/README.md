@@ -86,6 +86,8 @@ A file can use anything defined by files before it at load time, and anything at
 | `life/little-things.js` | small lives next to yours: the pilot gull on the practice buoys, a puffin on the bow, ducklings, a seal, otters, a turtle, paper boats, kites, the harbour cat |
 | `ui/pad.js` | the gamepad: sailing, and the ring that goes from button to button on every card |
 | `audio/wake.js` | the sound starts and wakes within a tap (iPhones), and sleeps out of sight |
+| `render/land.js` | **the land**: the two shaders for everything on an island (close by, and on the horizon); worked out per corner |
+| `islands/seen.js`, `islands/seen-baked.js` | what of every island is ever seen; the rest is not drawn (made by `tools/seen/bake.sh`) |
 | `audio/silence.js`, `audio/small-voices.js`, `audio/listen.js` | real silence and the sea slider; what the animals say; the listening round |
 | `play/small-moments.js` | the empty seat, one look at each of her things, what he wonders about the whistle; `smallOk()`: is it quiet enough for something small; `askOver()`: a question over a picture |
 | `play/vane-fog.js`, `play/last-chart.js` | Vane alongside in the Murk; the last of the old charts |

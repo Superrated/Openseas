@@ -66,6 +66,7 @@ function momentStart(e) {
   } else if (kind === 'bonfire') {
     const L = new THREE.PointLight(0xffa040, 2.5, 26);
     L.position.y = 1.5;
+    LAND.lamps.push(L);
     g.add(L);
     g.add(
       prop(71, (K, C) => {

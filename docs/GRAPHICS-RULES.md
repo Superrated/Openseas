@@ -68,7 +68,20 @@ of so small an island can have. Probably trees and rocks standing in each other,
 | Everything small | 20,000 | 10,000 | |
 | **Together** | **150,000** | **100,000** | |
 
-### Island shaders [E]
+### Island shaders
+**Split in v2.248** (`js/render/land.js`, `js/islands/seen.js`). [M], in plain screens, same place and light:
+
+| All land in the picture | Before | Now |
+|---|---|---|
+| Zoutmond, 20 m off | 14.7 | 6.4 |
+| Kaminos, 20 m off | 11.2 | 5.7 |
+| Kaminos, 420 m off (far versions) | 1.4 | 0.9 |
+| Whole picture, Zoutmond / Kaminos | 580 / 530 ms | 415 / 440 ms |
+
+*(Measured with today's `shaders.js` on one machine; the older figures in this file came from another one, so compare the ratio: less than half.)*
+How: a facet is flat, so its light, its shade and its own tint are worked out per corner; per pixel is left what is thinner than a triangle or moves. The insides of things, half of all that was drawn,
+are left out, because for every triangle it is known what of it can be seen. Far land has its own small shader. The table below is where it came from.
+
 All the land in the picture together: 2.0 plain screens, now 2.8 (Kaminos) to 4.2 (Zoutmond) [M]. "x plain" is the price of one pixel against the simplest material.
 
 | | Price per pixel | Texture reads | What it may do |
@@ -84,7 +97,8 @@ All the land in the picture together: 2.0 plain screens, now 2.8 (Kaminos) to 4.
 - **Baked into the corners:** soft shade, stone beds, moss, wet foot, the difference between one facet and the next.
 - **Stays per pixel:** only what is thinner than a triangle (cracks, the edge of the surf) or moves.
 - **Per corner:** cloud shadow (it is already) and the light off the water.
-- **One-sided where the shape is closed.** The island material draws both sides of every face now; closed trees, rocks and houses do not need the inside.
+- **One-sided where nobody sees the other side:** done by `islands/seen.js`, per triangle, from a list. **Changed an island? `bash tools/seen/bake.sh "Name"`.** Without its list an island is drawn whole: right, but dearer.
+- Land triangles never share corners, and carry their own normal (`landLoose` takes a net apart).
 - **See-through on an island** (falls, smoke, glow): 0.2 plain screens together.
 - The contour lines and hatching in `groundMat` belong to an older look and are off: they cost nothing on today's islands.
 
@@ -142,9 +156,9 @@ About 6 is what sharpness 2 needs to cost the same as 1.5 does today. Parts unde
 8. **A price tag with every change:** run `tests/shaders.js` before and after, and write both numbers in the commit.
 
 **Where to win first, in this order**
-1. Land: one heavy shader does ground, cliffs, houses and trees alike: cut blocks, stone beds, moss, wet foot, surf, wind over the grass, light off the water, cloud shadow, all per pixel. Split and bake it: see the island shader budget in 3b.
+1. ~~Land~~ (done in v2.248, see 3b): one heavy shader did ground, cliffs, houses and trees alike: cut blocks, stone beds, moss, wet foot, surf, wind over the grass, light off the water, cloud shadow, all per pixel. Split and bake it: see the island shader budget in 3b.
 2. Sea: colour from depth, cloud shadow and the glow in the wave tops per corner; the rare things out.
-3. Land far off: the same shader as close by, about 30 times the plainest per pixel, for a few pale pixels.
+3. ~~Land far off~~ (done in v2.248): the same shader as close by, about 30 times the plainest per pixel, for a few pale pixels.
 4. See-through things: about 30 times the plainest per pixel [M]; smaller shapes, simpler material.
 
 ## 5. Checks

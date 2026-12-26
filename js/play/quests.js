@@ -502,6 +502,7 @@ function qpropMake(s) {
   } else if (s.prop === 'lantern') {
     const L = new THREE.PointLight(0xffc070, 3, 30);
     L.position.y = 2;
+    LAND.lamps.push(L);
     g.add(L);
     const m = new THREE.Mesh(AMBG.paper, AMBM.lamp), cp = new THREE.Mesh(AMBG.lanternCap, BLIGHT.mat());
     for (const q of [m, cp]) {

@@ -84,3 +84,5 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node release.js` (in `tests/`): builds the version for strangers into `out/release` and looks for anything of the workshop in it.
 - `node start.js [out/release]`: opens it as a stranger does: real time, real taps; the sound, a phone without WebGL 2, a piece that does not arrive.
 - `node pad.js [game]`: a pretend gamepad plays every kind of screen. `node hand.js [game] [fish,trade,hail,spy]`: those four with a real touch, and which trade trips pay.
+- `node land.js <old> <new> [names] [near,bay,mid,far,gold,night,storm]` (in `tests/`): the land in two builds, same place, moment and light: pictures and how far they differ.
+- `node seen.js out/game [names] [views]` (in `tests/`): has every island still its list of what is seen (**run this after changing an island**), what does it save, and does nothing go missing.

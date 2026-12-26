@@ -159,6 +159,7 @@ function* labFreezeGen(L) {
       M.depthTest,
       M.blending,
       M.alphaTest,
+      M.userData.cut ? 'land' : '',
       M.userData.rock ? 'rock' : '',
       M.map ? M.map.uuid : '',
       M.gradientMap ? M.gradientMap.uuid : '',

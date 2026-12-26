@@ -208,11 +208,9 @@ const LAB = (() => {
     t.needsUpdate = true;
     return t;
   })();
-  const MAT = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: GM, side: THREE.DoubleSide });
+  const MAT = LAND.near(false); // (render/land.js: walls and cliffs in cut blocks, a wet foot at the sea)
   // the rock of cliffs and stacks has its own: cracks, moss on its shoulders (render/lowpoly.js)
-  const MATR = MAT.clone();
-  MATR.userData = { cut: true, rock: true };
-  MAT.userData.cut = true; // (render/lowpoly.js: walls and cliffs in cut blocks, a wet foot at the sea)
+  const MATR = LAND.near(true);
   const SEA = { uR: { value: 0 } },
     camera = { position: { set() {} } },
     controls = { target: { set() {} }, minDistance: 0 },
@@ -13659,14 +13657,14 @@ const LAB = (() => {
     S = settingsFor(o);
     const root = build(),
       L = Object.assign({ root }, root.userData.lab);
-    for (const _ of islandShade(root, L));
+    for (const _ of islandShade(root, L, o));
     return L;
   }
   function* makeGen(o) {
     S = settingsFor(o);
     const root = yield* buildGen(),
       L = Object.assign({ root }, root.userData.lab);
-    yield* islandShade(root, L);
+    yield* islandShade(root, L, o);
     return L;
   }
   function animate(anim, dt, time, dark) {

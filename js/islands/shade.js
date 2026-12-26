@@ -12,7 +12,7 @@ function sunAt(tod) {
     az = lerp(1.25, -1.25, clamp((tod - 0.2) / 0.6, 0, 1));
   return [Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)];
 }
-function* islandShade(root, L) {
+function* islandShade(root, L, o) {
   const skip = new Set(),
     A = (L && L.anim) || {};
   for (const b of A.birds || []) skip.add(b.m);
@@ -115,7 +115,7 @@ function* islandShade(root, L) {
           const e = (at(ox + sx * t, oz + sz * t) - oy - sy * t) / (0.25 + 0.07 * t);
           if (e > o) o = e;
         }
-      s = s * 256 + Math.round(Math.min(1, o) * 250);
+      s = s * 256 + Math.round(Math.min(1, o) * 125) * 2; // (even: the last bit is for islands/seen.js)
     }
     return Math.round(ao * 500) * 4294967296 + s; // (one number: no rubbish to clear away later)
   };
@@ -149,7 +149,9 @@ function* islandShade(root, L) {
       S[i * 4 + 3] = s & 255;
     }
     g.setAttribute('aSh', new THREE.BufferAttribute(S, 4, true));
+    if (g.index) yield* landLoose(m); // (the ground is a net with shared corners)
   }
+  yield* landSeen(root, L, list, o);
   // the grass and flowers that stand about: a little darker where it is dark
   const T = new THREE.Matrix4(),
     c = new THREE.Color();
@@ -165,6 +167,51 @@ function* islandShade(root, L) {
     }
     m.instanceColor.needsUpdate = true;
   });
+}
+// every triangle its own three corners, with the triangle's own normal: the land shader works per corner (render/land.js)
+function* landLoose(m) {
+  const g = m.geometry,
+    I = g.index.array,
+    n = I.length,
+    h = new THREE.BufferGeometry();
+  let tS = performance.now();
+  for (const k in g.attributes) {
+    if (k === 'normal') continue;
+    const a = g.attributes[k],
+      s = a.itemSize,
+      A = a.array,
+      O = new A.constructor(n * s);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < s; j++) O[i * s + j] = A[I[i] * s + j];
+      if ((i & 2047) === 0 && performance.now() - tS > 2) {
+        yield 'loose 1';
+        tS = performance.now();
+      }
+    }
+    h.setAttribute(k, new THREE.BufferAttribute(O, s, a.normalized));
+  }
+  const p = h.attributes.position.array,
+    N = new Float32Array(p.length);
+  for (let i = 0; i < p.length; i += 9) {
+    const ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2],
+      vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2],
+      nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx,
+      l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+    for (let k = 0; k < 9; k += 3) {
+      N[i + k] = nx / l;
+      N[i + k + 1] = ny / l;
+      N[i + k + 2] = nz / l;
+    }
+    if (i % 4608 === 0 && performance.now() - tS > 2) {
+      yield 'loose 2';
+      tS = performance.now();
+    }
+  }
+  h.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  h.boundingBox = g.boundingBox;
+  h.boundingSphere = g.boundingSphere;
+  g.dispose();
+  m.geometry = h;
 }
 // how much each of the four counts, now
 function shadeWeights(tod, out) {

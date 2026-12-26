@@ -47,7 +47,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 1. **Done: a pack.** `build.py` writes `js/baked/<script>.js` (a model of 2,000 triangles is about 45 kB before zipping). `js/boat/baked.js` unpacks it at first use: `bakedMesh('name')`, `bakedLOD('name', metres)`, `bakedGeo('name')`. They give null when there is no new model, and the caller then builds the old one.
 2. **Done: old beside new.** DEV > New models: both on the water off the bow, and a switch back to the old ones. `?oldmodels` in the address does the same.
 3. **Done: rocks, hide and far versions** in `kit.py` (`hull`, `chunk`, `hide`, `far`), `check.py` asked for every model by `build.py`.
-4. **Before stage 7: the island shader split** (`GRAPHICS-RULES.md`, 3b). Things at sea have their own light, so it doesn't hold up stages 1 to 6.
+4. **Done (v2.248): the island shader split** (`GRAPHICS-RULES.md`, 3b). For stage 7: everything on an island is `LAB.MAT` (land) or its rock; triangles with their own corners and normals; finish with `bash tools/seen/bake.sh` and `tools/far-bake/bake.sh`. While ships that lie at a quay are being changed: bake those islands again too (`node tests/seen.js` names them).
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
 ### Start of stage 4, rock, ice and buildings at sea (stage 3 is approved: start here)

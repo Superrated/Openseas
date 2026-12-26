@@ -212,7 +212,7 @@ function farBuild(o) {
     h.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
     g.add(new THREE.Mesh(h, mat));
   };
-  part(0, nt - nl, LAB.MAT);
+  part(0, nt - nl, LAND.far());
   part(nt - nl, nt, farWinMat);
   if (nl) g.add(winGlow(g.children[g.children.length - 1].geometry.attributes.position.array)); // (and the light round them)
   return { g, f: islandFn(o), lamps: [], stacks: stacks.map(q => ({ ...q })), vill: null, lms: lms.map(q => ({ ...q })), baked: true, topY: top / 100 };
