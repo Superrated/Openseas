@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Next: stage 2.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 is made (v2.237) and waits for his number; after that stage 3.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -50,13 +50,23 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. **Before stage 7: the island shader split** (`GRAPHICS-RULES.md`, 3b). Things at sea have their own light, so it doesn't hold up stages 1 to 6.
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
-### Start of stage 2 (a fresh chat)
-1. `git pull`; `pip install bpy --break-system-packages` if Blender is not there. Read this page, `DESIGN-STYLE.md`, the stage 2 table in `ASSET-LIST.md` and `tools/blender/README.md`. Look at `tools/blender/models/first_four.py` as the example.
-2. A new script `tools/blender/models/small_things.py`, its data in `js/baked/small-things.js` (add it to `FILES` in `index.html`). All 17 are filler, but Pip's keepsakes and her hat are seen close: give those the most time.
-3. In groups: buoys and task things; drifting things; places (sandbar, jetty, lamp post, reef); Pip's things. After each group one sheet with `tests/close.js`.
-4. What stands or floats in the water gets its foam by itself. `SKIRT` serves the nearest ten; crates that are instanced need their own answer.
-5. `tests/assets.js` fails on a few old models ("float things" is one): look at that first, it makes the old pictures.
-6. Show the player one sheet, old beside new, and ask one number for the stage.
+### Start of stage 3, boats and ships (a fresh chat, once stage 2 has its number)
+1. `git pull`; `pip install bpy --break-system-packages` if Blender is not there. Read this page, `DESIGN-STYLE.md`, the stage 3 table in `ASSET-LIST.md` and `tools/blender/README.md`. Examples: `models/small_things.py` (45 small ones, many tricks), `hulk` in `models/first_four.py` (a hull).
+2. A new script `tools/blender/models/ships.py`, its data in `js/baked/ships.js` (add it to `FILES` in `index.html`).
+3. These are looked at for long, so an 8 is not the bar. One good hull first, judged by itself, then the characters on it. Sails, flags and people that move stay apart: keep the names and places the code hangs them on (`js/boat/ship-build.js`, `ships.js`, `propRacer`, `propBoat`).
+4. Keep `B.boom` and the like alone: her own boat is stage 9.
+5. A dinghy that comes in a fleet: `bakedCrowd`. Sheet: `node tests/close.js`, at most ten things in one run (longer, and the sea's own events come through the picture).
+
+### Learnt in stage 2
+- **`build.py ... --quick`** skips the Cycles picture; `node assets.js out/game out/x.jpg baked:keep,buoy 2.9` shows models in the game's own light, from any side, in seconds. Then `close.js` at sea, then `small-things.js` for the places where they really turn up.
+- **A thing thinned out by itself falls to pieces** as soon as it has poles, cages or boards (the bell buoy of stage 1 did, unseen). Give it a far version of its own: `FARS` in the script, 120 to 220 triangles.
+- **Many of a kind:** `bakedCrowd(name, colour)` gives a bare object you move like a mesh; all of a kind are one command, also with foam. It has no geometry of its own: whoever throws it away must not call `m.geometry.dispose()` (a robot found that one).
+- **Another colour for a part:** `M.dye = 1` while you build it, grey, then `bakedDye` or `bakedCrowd(name, colour)`.
+- **What glows** is a mesh of its own without light (`vent glow`), or the night makes it dark.
+- **Letters and stitches on a round thing:** `M.touch(point, direction)` puts them on the skin. Letters on a sail: turned round for the other side.
+- A cross on a button eye makes a toy look dead: two holes. Checks on knitting read as a flag. Straps from one middle read as a palm leaf.
+- Things that lie flat on the sea need to stand 0.1 m higher than looks right, or the drawn waves close over them.
+- An instanced mesh that is never culled is drawn when it is behind you too: two kelp fields were 60,000 triangles for nobody.
 
 ### Learnt in stage 1
 - **Nothing may just stick out of the water.** The build measures the outline at a few heights (`LEVELS`; `OVER` for a belly that hangs over) and `SKIRT` in `js/boat/baked.js` lays a wet line and torn foam round it, in one command for everything near you. `bakedMesh` does it by itself; for a mesh of your own: `skirtOn(mesh, name, wildness)`.
@@ -94,4 +104,4 @@ At the end of a stage also: one robot voyage through the whole story, islands ba
 - Far islands are baked from the near ones. Changed parts mean baking all 52 again.
 - The seas that are still to be done in the roadmap (Ember, Sleeping, Frozen) may change the list. Run `tools/blender/assets.py` again after them.
 - `?` in the list is not counted yet: island parts are made inside `lab-islands.js` and need a small script to stand alone (stage 7 starts with that).
-- `tests/assets.js` can't show "old light 1", "wonder 7", "float things" and "life puffin" (the first gives an error: "Invalid array length"). Find out why before stage 4.
+- `tests/assets.js` can't show "old light 1" (an error: "Invalid array length"), "wonder 7" and "life puffin". Find out why before stage 4.

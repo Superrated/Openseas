@@ -217,7 +217,7 @@ SEA_TICKS.push(dt => {
     }
     if (D.t > 70 || d > 260) {
       HULL.g.remove(D.m);
-      D.m.geometry.dispose();
+      if (D.m.geometry) D.m.geometry.dispose(); // (a log is one of a crowd: boat/baked.js)
       HULL.deb.splice(i, 1);
     }
   }

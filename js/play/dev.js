@@ -592,7 +592,8 @@ DEV.sections = [
 DEV.sections.splice(1, 0, [
   'New models (Blender)',
   [
-    ['Old and new side by side (again: gone)', () => { devStop(); bakedShow(); }],
+    ['Small things: old and new side by side (again: gone)', () => { devStop(); bakedShow(2); }],
+    ['Wrecks, rocks, arm: old and new side by side (again: gone)', () => { devStop(); bakedShow(1); }],
     ['Old models / new models', () => { BAKE.off = !BAKE.off; hint(BAKE.off ? 'old models, for what appears from now on' : 'new models, for what appears from now on'); }]
   ]
 ]);

@@ -65,7 +65,7 @@ function regCourse() {
 }
 const TEST_ISL = n => ISL.find(e => e.o.name === n);
 function regBuoy(col, big) {
-  return prop(6, K => placed(K, { s: big ? 1.15 : 0.9 }, () => pBuoy(K, { col, top: 'flag', flag: PROP_C.gold, h: 3.7 })));
+  return bakedLOD(col === '#b8432f' ? 'royal red' : 'royal blue', 130) || prop(6, K => placed(K, { s: big ? 1.15 : 0.9 }, () => pBuoy(K, { col, top: 'flag', flag: PROP_C.gold, h: 3.7 })));
 }
 function regBuild(C) {
   REG.g.clear();

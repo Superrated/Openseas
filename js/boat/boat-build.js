@@ -386,14 +386,15 @@ const BLIGHT = {
   // stone: rocks and lighthouses out at sea: the same light, but every facet a shade of its own, the bright end bent so that sunlit stone
   //  does not all run into one cream, and the mark of the tide round the foot (render/lowpoly.js)
   // skin: the same as wood, for what bends on bones (its own material: one that is used both ways is looked up again at every draw)
-  mat(sail, stone, skin) {
-    const id = sail ? 'sail' : stone ? 'stone' : skin ? 'skin' : 'wood';
+  // crowd: the same as wood, for what is instanced (its own material for the same reason)
+  mat(sail, stone, skin, crowd) {
+    const id = sail ? 'sail' : stone ? 'stone' : skin ? 'skin' : crowd ? 'crowd' : 'wood';
     if (!sail && this.mats[id]) return this.mats[id];
     const m = new THREE.MeshToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
     m.userData.noPoly = true;
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, CAPT.u, stone ? { uLow: POLYU.uLow } : null);
-      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapR;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vCapW=(modelMatrix*vec4(transformed,1.0)).xyz; vCapR=mat3(modelMatrix)*transformed; // (vCapR: without the place on the map, so the facets stay clean far from its middle)');
+      sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vCapW; varying vec3 vCapR;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\n  vec4 capP=vec4(transformed,1.0); mat3 capM=mat3(modelMatrix);\n  #ifdef USE_INSTANCING\n  capP=instanceMatrix*capP; capM=capM*mat3(instanceMatrix);\n  #endif\n  vCapW=(modelMatrix*capP).xyz; vCapR=capM*transformed; // (vCapR: without the place on the map, so the facets stay clean far from its middle)');
       sh.fragmentShader = sh.fragmentShader
         .replace('void main() {', CAPT.head + (stone ? '\nuniform float uLow;' : '') + '\nvarying vec3 vCapW; varying vec3 vCapR;\nvoid main() {')
         .replace(

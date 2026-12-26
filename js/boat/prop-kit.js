@@ -414,16 +414,16 @@ function propWreck() {
     for (const [x, y, z] of [[1.36, 0.0, -1], [-1.3, -0.1, 0.3], [-1.1, 0, -2.2]]) K.turned([[-0.12, 0.2], [0, 0.26], [0.1, 0.12]], 6, x, y, z, C.moss);
   });
 }
-const propPlank = k => prop(5 + k, (K, C) => {
+const propPlank = k => bakedCrowd('plank ' + (k % 2)) || prop(5 + k, (K, C) => {
   const l = 2.2 + K.rnd() * 1.2;
   K.block(0.55, 0.16, l, 0, 0, 0, k % 2 ? '#7a624c' : '#8f7458', 0, 0.05);
   K.block(0.6, 0.1, 0.2, 0, 0.1, l * 0.28, '#5d4a3a', 0.1, 0.03);
 });
-const propBarrel = (lie, col) => prop(9, K => pBarrel(K, 0, 0, 0, 1, { lie, col }));
+const propBarrel = (lie, col) => (lie && !col && bakedCrowd('barrel lying')) || prop(9, K => pBarrel(K, 0, 0, 0, 1, { lie, col }));
 
 // =================== things that float ===================
 function propCargo(i, kind) {
-  return prop(12 + (i % 9), (K, C) => {
+  return bakedCrowd(kind === 'barrel' ? 'barrel' : kind === 'strong' ? 'crate strong' : i % 2 ? 'crate b' : 'crate a') || prop(12 + (i % 9), (K, C) => {
     if (kind === 'barrel') pBarrel(K, 0, 0.28, 0, 1.05);
     else pCrate(K, 0, 0.26, 0, 1.2, { ry: 0, strong: kind === 'strong', col: ['#c99a5e', '#b98650', '#d4a56a'][i % 3] });
     // a stick with a flag on it, so you find it between the waves
@@ -432,7 +432,7 @@ function propCargo(i, kind) {
   });
 }
 function propBottle(s) {
-  return prop(15, (K, C) => placed(K, { s, rz: 0.16 }, () => {
+  return (s === 0.62 && bakedMesh('bottle')) || prop(15, (K, C) => placed(K, { s, rz: 0.16 }, () => {
     K.turned([[-0.55, 0.2], [-0.5, 0.33], [0.2, 0.35], [0.42, 0.26], [0.56, 0.14], [0.8, 0.12]], 8, 0, 0, 0, C.glass);
     K.turned([[0.78, 0.12], [0.8, 0.17], [0.88, 0.17], [0.9, 0.12]], 8, 0, 0, 0, pShade(C.glass, 1.25));
     K.turned([[0.88, 0.09], [1.02, 0.12], [1.1, 0.1]], 7, 0, 0, 0, C.woodL);
@@ -444,7 +444,7 @@ function propBottle(s) {
 }
 // a squat jug of brown stoneware with a pale glazed shoulder, one ear, and red wax on the stopper
 function propJug() {
-  return prop(16, (K, C) => placed(K, { s: 1.15, rz: 0.16 }, () => {
+  return bakedMesh('jug') || prop(16, (K, C) => placed(K, { s: 1.15, rz: 0.16 }, () => {
     K.turned([[-0.5, 0.26], [-0.44, 0.42], [-0.05, 0.5], [0.22, 0.44]], 9, 0, 0, 0, '#8a5630');
     K.turned([[0.22, 0.44], [0.42, 0.3], [0.52, 0.15], [0.66, 0.13]], 9, 0, 0, 0, '#dcc498');
     K.turned([[0.64, 0.13], [0.67, 0.19], [0.75, 0.19], [0.77, 0.12]], 8, 0, 0, 0, '#c9ab78');
@@ -511,7 +511,7 @@ function propFloe() {
   return prop(1 + ((Math.random() * 1000) | 0), (K, C) => pRock(K, 0, 0, [[-0.45, 1.5], [-0.05, 2.1], [0.2, 1.95], [0.34, 1.5]], 7, 0.3, i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice), { jy: 0.05, sx: 1.1 }));
 }
 function propLog() {
-  return prop(1 + ((Math.random() * 1000) | 0), (K, C) => {
+  return bakedCrowd('driftwood') || prop(1 + ((Math.random() * 1000) | 0), (K, C) => {
     const l = 2.4 + K.rnd();
     K.beam([[0.1, 0, -l], [-0.08, 0.05, -l * 0.3], [0.1, 0.02, l * 0.4], [0, 0, l]], u => 0.36 - 0.1 * u, 8, C.dark);
     K.block(0.42, 0.42, 0.05, 0.1, 0, -l - 0.02, C.woodL, 0, 0.14);
@@ -924,16 +924,31 @@ const propFlyFish = () => prop(77, (K, C) => {
   }
 });
 // a wrapped bundle with a cord round it; a chest on its sandbar
-const propBundle = () => prop(61, (K, C) => {
+const propBundle = () => bakedMesh('lucky bag') || prop(61, (K, C) => {
   K.skin([[0, 0.24], [0.1, 0.33], [0.26, 0.28], [0.36, 0.1], [0.42, 0.06], [0.5, 0.13]].map(q => [...Array(7)].map((_, k) => [Math.sin((k / 7) * TAU) * q[1], q[0], Math.cos((k / 7) * TAU) * q[1]])), (i, k) => (k % 3 ? C.woodL : C.ochre));
   K.turned([[0.35, 0.09], [0.38, 0.12], [0.42, 0.09]], 7, 0, 0, 0, C.red);
 });
-const propSandbar = seed => prop(seed, (K, C) => {
+// (from Blender: with the chest already on it)
+const propSandbar = seed => bakedMesh('sandbar') || prop(seed, (K, C) => {
   pRock(K, 0, 0, [[-1.2, 12], [0.2, 10.4], [1.0, 7.4], [1.5, 3.4]], 12, 0.12, i => ['#c9b27c', '#d6bf88', '#e6d3a0', '#ecdcae'][Math.min(3, i)], { jy: 0.12, sx: 1 });
   for (let i = 0; i < K.D.p.length; i += 3) K.D.p[i + 2] *= 0.46;
   for (let k = 0; k < 6; k++) placed(K, { x: (K.rnd() - 0.5) * 13, y: 0.55, z: (K.rnd() - 0.5) * 5 }, () => pRock(K, 0, 0, [[0, 0.7], [0.3, 0.55], [0.5, 0.15]], 5, 0.4, C.moss, { jy: 0.05 }));
 });
 const propChestAlone = () => prop(62, K => pChest(K, 0, 0.3, 0, 1.1, 0));
+// a raft of weed with its little floats; a glass float in its net (col: every sea has its own)
+const propKelp = () => bakedCrowd('kelp') || prop(4, (K, C) => {
+  for (let k = 0; k < 7; k++) placed(K, { ry: (k * TAU) / 7 + K.rnd() * 0.5 }, () => {
+    const l = 1.4 + K.rnd() * 1.1;
+    K.quad([0, 0.08, 0], [0.32, 0.12, l * 0.5], [0.05, 0.04, l], [-0.28, 0.1, l * 0.55], k % 2 ? '#5f6a2e' : '#7d8638');
+    K.turned([[-0.1, 0.04], [0, 0.12], [0.1, 0.04]], 5, 0.16, 0.14, l * 0.6, '#a39a4a');
+  });
+  K.turned([[-0.1, 0.4], [0.12, 0.34], [0.24, 0.08]], 7, 0, 0.05, 0, '#6d7434');
+});
+const propFloat = col => bakedCrowd('glass float', col || '#6fb5a8') || prop(5, (K, C) => {
+  K.turned([[-0.58, 0.12], [-0.38, 0.44], [0, 0.6], [0.38, 0.44], [0.58, 0.12]], 9, 0, 0.1, 0, '#6fb5a8');
+  for (let k = 0; k < 3; k++) placed(K, { y: 0.1, ry: (k * Math.PI) / 3 }, () => K.beam([...Array(9)].map((_, q) => [Math.sin((q / 8) * TAU) * 0.62, Math.cos((q / 8) * TAU) * 0.62, 0]), [0.035, 0.035], 4, C.rope, [0, 0, 1]));
+  K.turned([[-0.04, 0.6], [0.04, 0.64], [0.08, 0.6]], 9, 0, 0.1, 0, C.rope);
+});
 // ---------- what floats or stands in each sea (world/sea-ambience.js) ----------
 // (the spires of the Drowned Spires: islands/sunk-isles.js)
 const propSmallBell = () => prop(63, (K, C) => { K.turned([[-0.75, 0.62], [-0.62, 0.52], [-0.2, 0.38], [0.05, 0.3], [0.12, 0.05]], 8, 0, 0, 0, C.gold); K.block(0.12, 0.3, 0.12, 0, -0.75, 0, C.iron, 0, 0.03); });
@@ -965,7 +980,7 @@ function propFloes(seed, big, r) {
   });
 }
 // the wooden float and roof of a drifting lantern (the light in it is its own mesh)
-const geoLantern = () => prop(64, (K, C) => {
+const geoLantern = () => bakedGeo('lantern frame') || prop(64, (K, C) => {
   K.block(0.85, 0.13, 0.85, 0, 0.02, 0, C.wood, 0, 0.04);
   for (const x of [-0.24, 0.24]) for (const z of [-0.24, 0.24]) K.block(0.06, 0.5, 0.06, x, 0.32, z, C.dark, 0, 0.012);
   K.skin([[0.56, 0.42], [0.62, 0.42], [0.82, 0.1]].map(q => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(p => [p[0] * q[1], q[0], p[1] * q[1]])), C.red);
@@ -994,14 +1009,14 @@ const propDreamIsle = seed => prop(seed, (K, C) => {
   }
 });
 // a piece of a quay, remembered
-const propDeck = () => prop(81, (K, C) => {
+const propDeck = () => bakedMesh('deck') || prop(81, (K, C) => {
   for (let k = 0; k < 8; k++) K.block(0.6, 0.16, 3.5 + 0.3 * (K.rnd() - 0.5), -2.2 + k * 0.63, 0.06, 0, k % 3 ? C.wood : C.woodL, 0, 0.03);
   for (const z of [-1.3, 1.3]) K.block(5, 0.2, 0.22, 0, -0.12, z, C.dark, 0, 0.04);
   for (const x of [-2.2, 2.2]) for (const z of [-1.5, 1.5]) K.beam([[x, -2, z], [x, 0.7, z]], [0.15, 0.15], 6, C.woodM, [0, 0, 1]);
 });
 // the heads of a reef, all in one: L = [{x, z}, ...] in world places
 // (ice: in the Frozen Reach no coral, but ice that lies just under)
-const propReef = (L, ice) => prop(82, (K, C) => { for (const h of L) placed(K, { x: h.x, y: -0.7, z: h.z, ry: K.rnd() * 6 }, () => pRock(K, 0, 0, [[-1.5, 2.6], [0.2, 2.1], [0.8, 1.5], [1.15, 0.5]], 6, 0.35, ice ? i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice) : i => (i < 1 ? C.wet : i === 1 ? '#5d6b5e' : C.moss), { jy: 0.15 })); });
+const propReef = (L, ice) => prop(82, (K, C) => { for (const h of L) placed(K, { x: h.x, y: BAKE.off ? -0.7 : -0.5, z: h.z, ry: K.rnd() * 6 }, () => bakedInto(K, ice ? 'reef ice ' + ((K.rnd() * 2) | 0) : 'reef ' + ((K.rnd() * 3) | 0)) || pRock(K, 0, 0, [[-1.5, 2.6], [0.2, 2.1], [0.8, 1.5], [1.15, 0.5]], 6, 0.35, ice ? i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice) : i => (i < 1 ? C.wet : i === 1 ? '#5d6b5e' : C.moss), { jy: 0.15 })); });
 // ---------- black against the lightning (play/dread.js): one mesh each, every edge hard ----------
 const DARKM = new THREE.MeshBasicMaterial({ color: 0x06080c, fog: false, side: THREE.DoubleSide });
 function propDark(kind) {

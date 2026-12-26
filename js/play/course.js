@@ -27,16 +27,18 @@ const crsWater = (a, b) => {
   }
   return true;
 };
+const crsBody = () => bakedLOD('practice buoy', 110) || prop(4, K => pBuoy(K, { col: PROP_C.red, top: 'cone' }));
 function crsBuoy(n) {
   const g = new THREE.Group();
-  const body = prop(4, K => pBuoy(K, { col: PROP_C.red, top: 'cone' }));
+  const body = crsBody();
   g.add(body);
   const glow = gdGlow(0xffd68a, 7);
-  glow.position.y = 3.6;
+  const lamp = BAKE.off ? 3.6 : 2.75; // (where its light sits)
+  glow.position.y = lamp;
   g.add(glow);
   const ring = softRing(8.6, 10.6, { color: 0xffd68a, opacity: 0.5, torn: 0.25 });
   g.add(ring);
-  g.userData = { body, glow, ring, n };
+  g.userData = { body, glow, ring, n, lamp, top: BAKE.off ? 3.0 : 3.66 };
   CRS.g.add(g);
   return g;
 }
@@ -255,7 +257,7 @@ SEA_TICKS.push(dt => {
     // (the one you are heading for stands taller from far off)
     const tall = cur ? flagTall(Math.hypot(P.x - B.x, P.z - B.z)) : 1;
     U.body.scale.setScalar(tall);
-    U.glow.position.y = 3.6 * tall;
+    U.glow.position.y = U.lamp * tall;
     U.glow.visible = cur;
     U.ring.visible = cur;
     U.ring.material.opacity = 0.3 + 0.25 * Math.sin(time * 3);

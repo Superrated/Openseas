@@ -47,6 +47,8 @@ class Model:
         self.col = self.bm.faces.layers.float_vector.new('col')
         self.M = Matrix()
         self.wear = 1.55
+        self.part = self.bm.faces.layers.int.new('part')
+        self.dye = 0
 
     @contextlib.contextmanager
     def at(self, x=0, y=0, z=0, rx=0, ry=0, rz=0, s=1):
@@ -69,14 +71,22 @@ class Model:
             for f in bmesh.ops.bevel(part, geom=part.edges[:], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
                 f[worn] = 1
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
+        if all(e.is_manifold for e in part.edges) and part.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(part, faces=part.faces)  # (it can guess wrong where a skin folds)
         vs = {v: self.bm.verts.new(self.M @ v.co) for v in part.verts}
         part.verts.index_update()
         new = [self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces]
         self._paint(new, col, k)
+        for g in new: g[self.part] = self.dye
         for f, g in zip(part.faces, new):
             if f[worn]:
                 g[self.col] = tuple(min(1, q * self.wear + .012) for q in g[self.col])
         part.free()
+
+    def touch(self, p, d, off=0):
+        """where a line from p along d meets what is there already (off: this far back out), or None"""
+        d = Vector(d).normalized()
+        h = BVHTree.FromBMesh(self.bm).ray_cast(self.M @ Vector(p), self.M.to_3x3() @ d)[0]
+        return None if h is None else self.M.inverted() @ h - d * off
 
     def loft(self, rings, col, k=1.0, caps=True, plane=0, facet=False):
         """skin over rings of equally many points. col may be a function of (ring, side), or with facet of the facet itself"""
@@ -203,6 +213,8 @@ class Model:
                     c = [max(0, g + (q - g) * (1 + .3 * w)) for q in c]
                 l[out] = (*[min(1, q) for q in c], 1)
         bm.faces.layers.float_vector.remove(self.col)
+        dyed = sum(f[self.part] for f in bm.faces)  # (what is made while M.dye = 1 comes first, so the game can give it another colour: bakedDye)
+        if dyed: bm.faces.sort(key=lambda f: 1 - f[self.part])
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me); bm.free()
         me.color_attributes.active_color = me.color_attributes['Color']
@@ -215,6 +227,7 @@ class Model:
         N.links.new(a.outputs['Color'], bs.inputs['Base Color'])
         me.materials.append(mt)
         ob = bpy.data.objects.new(name, me)
+        if dyed: ob['dyed'] = dyed
         bpy.context.scene.collection.objects.link(ob)
         return ob
 
@@ -288,7 +301,7 @@ def pack(ob):
     Q = np.round((V - lo) / sp * 65535).astype(np.uint16)
     assert len(V) < 65536
     b = Q.T.tobytes() + I.tobytes() + K.T.tobytes()
-    return dict(v=len(V), t=len(I) // 3, lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 4) for x in sp], d=base64.b64encode(b).decode())
+    return dict(**({'dye': ob['dyed']} if 'dyed' in ob else {}), v=len(V), t=len(I) // 3, lo=[round(float(x), 4) for x in lo], sp=[round(float(x), 4) for x in sp], d=base64.b64encode(b).decode())
 
 
 def preview(ob, path, size=900, turn=.6, water=False):

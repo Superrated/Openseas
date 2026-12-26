@@ -138,7 +138,7 @@ function keepDrop(sea) {
       z = B.z - Math.cos(a) * r;
     if (groundH(x, z) > -3) continue;
     keepGone();
-    const m = prop(150, KEEP_MESH[sea]);
+    const m = bakedMesh('keep ' + sea) || prop(150, KEEP_MESH[sea]);
     m.scale.setScalar(1.7); // (small things, drawn big enough to see from a boat)
     const gl = gdGlow(0xffe9a8, 5);
     gl.position.y = 0.6;

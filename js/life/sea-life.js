@@ -208,22 +208,9 @@ const FLOT = (() => {
     const t = i % 4,
       m = [
         () => propLog(),
-        () => prop(2 + i, K => pCrate(K, 0, 0, 0, 1.15, { ry: 0.3 })),
-        // a raft of weed with its little floats
-        () => prop(2 + i, (K, C) => {
-          for (let k = 0; k < 7; k++) placed(K, { ry: (k * TAU) / 7 + K.rnd() * 0.5 }, () => {
-            const l = 1.4 + K.rnd() * 1.1;
-            K.quad([0, 0.08, 0], [0.32, 0.12, l * 0.5], [0.05, 0.04, l], [-0.28, 0.1, l * 0.55], k % 2 ? '#5f6a2e' : '#7d8638');
-            K.turned([[-0.1, 0.04], [0, 0.12], [0.1, 0.04]], 5, 0.16, 0.14, l * 0.6, '#a39a4a');
-          });
-          K.turned([[-0.1, 0.4], [0.12, 0.34], [0.24, 0.08]], 7, 0, 0.05, 0, '#6d7434');
-        }),
-        // a glass float in its net
-        () => prop(2 + i, (K, C) => {
-          K.turned([[-0.58, 0.12], [-0.38, 0.44], [0, 0.6], [0.38, 0.44], [0.58, 0.12]], 9, 0, 0.1, 0, '#6fb5a8');
-          for (let k = 0; k < 3; k++) placed(K, { y: 0.1, ry: (k * Math.PI) / 3 }, () => K.beam([...Array(9)].map((_, q) => [Math.sin((q / 8) * TAU) * 0.62, Math.cos((q / 8) * TAU) * 0.62, 0]), [0.035, 0.035], 4, C.rope, [0, 0, 1]));
-          K.turned([[-0.04, 0.6], [0.04, 0.64], [0.08, 0.6]], 9, 0, 0.1, 0, C.rope);
-        })
+        () => bakedCrowd('crate loose') || prop(2 + i, K => pCrate(K, 0, 0, 0, 1.15, { ry: 0.3 })),
+        () => propKelp(),
+        () => propFloat()
       ][t]();
     m.rotation.order = 'YXZ';
     scene.add(m);
@@ -256,9 +243,9 @@ function flotUpdate(dt) {
     const y = seaYq(f.x, f.z);
     f.m.position.set(f.x, y + (f.t === 2 ? 0.02 : -0.05), f.z);
     f.m.rotation.set(
-      (f.t === 0 ? Math.PI / 2 : 0) + 0.2 * Math.sin(time * 1.1 + f.r),
+      (f.t === 2 ? 0.05 : 0.2) * Math.sin(time * 1.1 + f.r),
       f.r,
-      0.2 * Math.cos(time * 0.9 + f.r * 2)
+      (f.t === 2 ? 0.05 : 0.2) * Math.cos(time * 0.9 + f.r * 2)
     );
     // bump: the boat shoves them aside
     if (d < 3.2) {

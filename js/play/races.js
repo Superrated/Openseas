@@ -11,7 +11,7 @@ const RACE = {
 };
 scene.add(RACE.g);
 const postMake = () =>
-  prop(3, (K, C) => {
+  bakedLOD('race post', 120) || prop(3, (K, C) => {
     placed(K, { s: 0.82, y: -0.05 }, () => pBuoy(K, { col: '#e8792b', top: 'post', h: 7.1 }));
   });
 const FLAGG = (() => {

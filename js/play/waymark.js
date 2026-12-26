@@ -16,14 +16,15 @@ function markClear() {
   if (WMK.g) WMK.g.visible = false;
   if (WMK.pin) WMK.pin.style.display = 'none';
 }
+const markSpar = () => bakedLOD('mark buoy', 120) || prop(7, (K, C) => {
+  pBuoy(K, { col: C.red, top: 'post', h: 7.3 });
+  K.turned([[0.5, 0.2], [2.2, 0.12], [2.25, 0.17], [2.4, 0.17], [2.45, 0.1]], 7, 0, 0, 0, C.dark);
+});
 function markBuild() {
   if (!WMK.g) {
     const g = new THREE.Group();
     // a red spar buoy with a pennant (it used to be a pillar of light)
-    const buoy = prop(7, (K, C) => {
-      pBuoy(K, { col: C.red, top: 'post', h: 7.3 });
-      K.turned([[0.5, 0.2], [2.2, 0.12], [2.25, 0.17], [2.4, 0.17], [2.45, 0.1]], 7, 0, 0, 0, C.dark);
-    });
+    const buoy = markSpar();
     const flag = new THREE.Mesh(
       new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 7.3, 0, 0, 5.3, 0, 3.2, 6.3, 0], 3)),
       new THREE.MeshBasicMaterial({ color: 0xc8402c, side: THREE.DoubleSide })

@@ -61,8 +61,8 @@ function seatEnd(k) {
   });
 }
 // ---------- one look at each of her things ----------
-// where the eye is, from the thing itself: right, up, aft
-const LOOK_AT = { witch: [0.45, 0.55, -1.25], drown: [0.5, 0.15, -1.5], murk: [-0.95, 0.25, 1.0], ember: [-0.3, 1.1, -0.7], sleep: [-0.7, 0.9, 0.2], frost: [0.75, 0.3, 1.1] };
+// where the eye is, from the thing itself: right, up, aft (close enough that neither boom nor jib comes in between, on both tacks)
+const LOOK_AT = { witch: [0.42, 0.42, -0.82], drown: [0.8, -0.1, -0.6], murk: [-0.95, 0.25, 1.0], ember: [-0.3, 1.1, -0.7], sleep: [-0.7, 0.9, 0.2], frost: [0.75, 0.3, 1.1] };
 function lookScene(s) {
   LOG.story.looked[s] = 1;
   saveLogSoon();

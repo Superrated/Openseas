@@ -46,11 +46,13 @@ function herThings() {
     for (const s of has) {
       const [x, y, z, ry, rx, sc] = HER[s];
       placed(K, { x, y: y === null ? deck(x, z) + (s === 'ember' ? 0.14 : 0) : y, z, ry, rx, s: sc }, () => {
-        if (s === 'rope') {
+        const own = () => bakedInto(K, 'keep ' + s) || (s !== 'rope' && KEEP_MESH[s](K, C) !== 0);
+        if (s === 'rope' && !BAKE.off) own();
+        else if (s === 'rope') {
           for (let q = 0; q < 3; q++) K.beam([...Array(9)].map((_, i) => [Math.cos((i / 8) * TAU) * (0.42 - q * 0.05), 0.08 + q * 0.12, Math.sin((i / 8) * TAU) * (0.42 - q * 0.05)]), [0.07, 0.07], 5, q % 2 ? '#e6d9b8' : '#d3c39c', [0, 1, 0]);
           K.block(0.3, 0.14, 0.2, 0.42, 0.2, 0, C.navy, 0, 0.03);
-        } else if (s === 'ember') placed(K, { ry: Math.PI }, () => KEEP_MESH[s](K, C)); // (the right way up for whoever looks from the bow)
-        else KEEP_MESH[s](K, C);
+        } else if (s === 'ember') placed(K, { ry: Math.PI }, own); // (the right way up for whoever looks from the bow)
+        else own();
       });
       if (s === 'frost' || s === 'murk') K.beam([[x, (y || 1) + (s === 'frost' ? 0.06 : 0.12), -0.36], [x, (y || 1) + (s === 'frost' ? 0.1 : 0.15), z + 0.06]], [0.028, 0.028], 5, C.dark);
     }

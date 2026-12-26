@@ -503,7 +503,7 @@ function qpropMake(s) {
     const L = new THREE.PointLight(0xffc070, 3, 30);
     L.position.y = 2;
     g.add(L);
-    const m = new THREE.Mesh(AMBG.lantern, AMBM.lamp), cp = new THREE.Mesh(AMBG.lanternCap, BLIGHT.mat());
+    const m = new THREE.Mesh(AMBG.paper, AMBM.lamp), cp = new THREE.Mesh(AMBG.lanternCap, BLIGHT.mat());
     for (const q of [m, cp]) {
       q.position.y = 1.4;
       q.scale.setScalar(1.4);

@@ -45,7 +45,7 @@ SEA_TICKS.push(dt => {
     if (dist2(q.x, q.z) < 3.8 || gone) {
       scene.remove(q.g);
       q.g.traverse(o => {
-        if (o.geometry) o.geometry.dispose();
+        if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose();
       });
       LOOT.list.splice(i, 1);
       if (gone) continue;

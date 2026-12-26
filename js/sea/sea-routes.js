@@ -154,7 +154,7 @@ const kelpRide = pad => sh => {
 KELP_MAT.onBeforeCompile = kelpRide(false);
 KELP_MAT.customProgramCacheKey = () => 'kelp';
 // one long wavy blade, broad in the middle, pale at the tip
-const KELP_GEO = (() => {
+const KELP_GEO = bakedGeo('kelp blade') ? bakedGeo('kelp blade').clone() : (() => {
   const P = [],
     C = [],
     dark = new THREE.Color('#2f3d1c'),
@@ -177,8 +177,10 @@ const KELP_GEO = (() => {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   return g;
 })();
+// (they lie flat: lit as the water is)
+if (!BAKE.off) KELP_GEO.attributes.normal.array.forEach((_, i, A) => (A[i] = i % 3 === 1 ? 1 : 0));
 function kelpMesh(K) {
-  const n = 700,
+  const n = BAKE.off ? 700 : 480,
     m = new THREE.InstancedMesh(KELP_GEO, KELP_MAT, n),
     o = new THREE.Object3D();
   let s = (K.x * 13 + K.z * 7) | 0;
@@ -200,7 +202,7 @@ function kelpMesh(K) {
     o.updateMatrix();
     m.setMatrixAt(i, o.matrix);
   }
-  m.frustumCulled = false;
+  m.computeBoundingSphere(); // (a field behind you is not drawn)
   // the dark patch of weed under the blades, so the field reads from afar
   const pad = new THREE.Mesh(
     new THREE.RingGeometry(0.1, K.r, 36, 12).rotateX(-Math.PI / 2),

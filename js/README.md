@@ -60,7 +60,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `boat/boat.js`, `boat/boat-model.js` | sail shapes; the boat |
 | `boat/captain.js` | **the main character**: the blocky captain with the yellow coat and the anchor cap, rigged (made after a reference picture); `CAPT` is his own light: a live shader with real shadows on himself |
 | `boat/boat-build.js` | **the boat itself**, built from chunky facets in the captain's style, and `BLIGHT`: the live light and real shadows for boat, sail, captain and sea |
-| `boat/baked.js`, `baked/*.js` | models from Blender: `bakedMesh`, `bakedLOD`, `bakedGeo`; `skirtOn`: foam and a wet line where a thing stands in the sea; the data is made by `tools/blender/build.py` |
+| `boat/baked.js`, `baked/*.js` | models from Blender: `bakedMesh`, `bakedLOD`, `bakedGeo`, `bakedCrowd` (many of a kind, one command), `bakedDye`, `bakedInto`; `skirtOn`: foam and a wet line where a thing stands in the sea; the data is made by `tools/blender/build.py` |
 | `boat/prop-kit.js` | **every model you meet at sea** (boats and crews, wrecks, buoys, rocks, ice, lighthouses, the market, the kraken), the parts they are made of, and `propLOD` for a plain version far off |
 | `play/good-run.js` | **the loop under the sailing**: good moves fill the gold ring round the compass, chains, the leap (`grunGo`), carves, close shaves, glass floats |
 | `boat/sail-cloth.js` | **the sails**: real cloth pushed by the wind (belly, gusts, flogging, tacks, reefing), the boom's swing and the sheets; numbers to play with in `CLOTH` |

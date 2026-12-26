@@ -176,9 +176,9 @@ function gflLay() {
   }
   const c = GFL_COL[seaAt(B.x, B.z)] || GFL_COL.king;
   GFL.geo = GFL.geo || {};
-  const src = (GFL.geo[c] = GFL.geo[c] || gflMesh(c));
+  const src = BAKE.off && (GFL.geo[c] = GFL.geo[c] || gflMesh(c));
   for (const p of P) {
-    p.m = new THREE.Mesh(src.geometry, src.material);
+    p.m = bakedCrowd('glass float', c) || new THREE.Mesh(src.geometry, src.material);
     p.g = gdGlow(0xffd98a, 3.6);
     p.g.material.opacity = 0.3;
     p.m.add(p.g);

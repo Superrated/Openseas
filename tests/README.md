@@ -18,6 +18,8 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node intro.js 5 pics` | a robot plays a new voyage: hands off, round the course, to the quay (`out/intro_*.png`) |
 | `node assets.js out/game out/assets.jpg wreck,kraken` | a photo of every model, with its cost (leave the list out for all) |
 | `node close.js out/game <out.png> [name ...]` | the new models close by, next to her boat, by day and by low sun, on one sheet |
+| `node close.js out/game <out.png> 2 [name ...]` | stage 2: old by day, new by day, new by low sun; at most ten names a run |
+| `node small-things.js out/game <out.png> [cargo,floats,kelp,lanterns,bar,reef,adrift,look]` | the small things where they belong in the game, and a look at each of her things |
 | `node pair.js out/game [pairs] [kraken] [whirl]` | old and new models side by side at sea, an arm that strikes, the wrecks of the Maelstrom, with their cost |
 | `node model.js out/game buoy file.glb` | a .glb in its slot next to the game's own model, at sea (`out/model_*.png`) |
 | `node encounters.js out/game pirates,kraken` | encounters in the running game |

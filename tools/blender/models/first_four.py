@@ -316,6 +316,18 @@ def rock_hood():
     return M.finish('rock_hood', shade=.66, reach=.9)
 
 
+def farbuoy():
+    """the bell buoy from afar: thinned out by itself she fell to pieces"""
+    M = Model(3); M.M = Matrix.Translation((0, 0, .42))
+    M.turned([(-.6, .7), (-.02, 1.03), (.1, 1.06), (.2, 1.13), (.44, 1.1), (.84, .62), (.96, .62)], 7, lambda i, j: ['redD', 'moss', 'white', 'white', 'red', 'iron'][i])
+    for k in range(4):
+        with M.at(rz=TAU * k / 4 + TAU / 8): M.beam([(.57, 0, .94), (.33, 0, 2.28)], .1, 'iron', n=3)
+    M.turned([(1.2, .36), (1.45, .25), (1.86, .1)], 6, 'gold')
+    M.turned([(2.2, .5), (2.3, .5), (2.55, .2)], 7, 'red'); M.turned([(2.55, .14), (2.84, .14)], 5, 'gold'); M.turned([(2.84, .24), (3.06, .05)], 6, 'iron')
+    return M.finish('far', rays=24, wet=(-.05, .3))
+
+
+FARS = {'bell buoy': farbuoy}
 WATER = {'rock king', 'rock giant', 'rock hood'}  # (photographed with the sea round them)
 MODELS = {
     'bell buoy': ('prop', lambda: buoy('red', .42), 220),

@@ -3,6 +3,9 @@
 //    bakedMesh(name)          a mesh with her light (BLIGHT), or null: then the caller builds the old model itself
 //    bakedLOD(name, d)        the same, with its far version from d metres on
 //    bakedGeo(name)           only the shape (made once, shared by everybody)
+//    bakedDye(name, col)      the shape with its first part (what was made while M.dye = 1) in another colour
+//    bakedInto(K, name)       puts its triangles into a facetKit: for what is merged by hand, and with placed()
+//    bakedCrowd(name, col)    one of many: a bare object you move, show and throw away like a mesh; all of a kind are one drawing command
 //  Each one near you gets a wet line and torn foam where it stands in the water (SKIRT, below).
 //  Everything is unpacked the first time it is asked for. The old models are one switch away: DEV > New models, or ?oldmodels.
 // =====================================================================
@@ -51,6 +54,83 @@ function bakedLOD(name, d) {
     far = near && bakedMesh(name, true);
   return far ? propLOD(near, far, d) : near;
 }
+function bakedDye(name, col) {
+  const g = bakedGeo(name),
+    n = g && BAKED[name].dye * 3;
+  if (!n || !col) return g;
+  const k = name + '|' + col;
+  if (BAKE.geo[k]) return BAKE.geo[k];
+  const h = g.clone(),
+    C = h.attributes.color.array,
+    q = new THREE.Color(pHex(col));
+  for (let i = 0; i < n * 3; i += 3) {
+    // (the glass is baked grey: 0.4 is the plain colour, what is lighter runs up to white)
+    const w = Math.max(0, C[i + 1] - 0.55) / 0.45;
+    ['r', 'g', 'b'].forEach((c, j) => (C[i + j] = Math.min(1, (C[i + j] / 0.42) * q[c] * (1 - w) + C[i + j] * w)));
+  }
+  h.userData.keep = true;
+  return (BAKE.geo[k] = h);
+}
+function bakedInto(K, name) {
+  const g = bakedGeo(name);
+  if (!g) return false;
+  const P = g.attributes.position.array,
+    C = g.attributes.color.array,
+    n = P.length / 3;
+  for (let i = 0; i < P.length; i++) K.D.p.push(P[i]), K.D.c.push(C[i]);
+  for (let i = 0; i < n; i++) K.D.tag.push(''), K.D.j.push(1);
+  return true;
+}
+// ---------- many of a kind ----------
+// The game keeps moving separate objects about; just before a picture is made the ones that are there are written into one instanced mesh.
+const CROWD = { L: {}, one: false }; // (one: loose meshes after all, for the photo studio in tests/)
+function bakedCrowd(name, col) {
+  const g = bakedDye(name, col);
+  if (!g) return null;
+  if (CROWD.one) return skirtOn(new THREE.Mesh(g, BLIGHT.mat()), name);
+  const k = name + (col || ''),
+    c = CROWD.L[k] || (CROWD.L[k] = { S: new Set(), m: null, n: 0, g }),
+    o = new THREE.Object3D();
+  o._crowd = c;
+  o._new = true;
+  c.S.add(o);
+  if (c.S.size > c.n) {
+    // (room for more)
+    if (c.m) scene.remove(c.m), c.m.dispose();
+    c.n = Math.max(8, c.n * 2);
+    c.m = new THREE.InstancedMesh(g, BLIGHT.mat(false, false, false, true), c.n);
+    c.m.frustumCulled = false;
+    c.m.count = 0;
+    scene.add(c.m);
+  }
+  return BAKED[name].w ? skirtOn(o, name) : o;
+}
+scene.onBeforeRender = () => {
+  for (const k in CROWD.L) {
+    const { S, m } = CROWD.L[k];
+    let n = 0;
+    for (const o of S) {
+      let p = o;
+      while (p && p.visible && p !== scene) p = p.parent;
+      if (p !== scene) {
+        if (!o.parent && !o._new) S.delete(o); // (thrown away)
+        continue;
+      }
+      o._new = false;
+      const e = o.matrixWorld.elements,
+        v = camera.matrixWorld.elements,
+        dx = e[12] - v[12],
+        dz = e[14] - v[14],
+        d = Math.hypot(dx, dz);
+      if (d > 420 || dx * v[8] + dz * v[10] > 12) continue; // (too far to see, or behind you)
+      m.setMatrixAt(n++, o.matrixWorld);
+      if (o._skirt && d < 110) SKIRT.seen.add(o);
+    }
+    m.count = n;
+    m.visible = n > 0;
+    m.instanceMatrix.needsUpdate = true;
+  }
+};
 // =====================================================================
 //  SKIRT: where a thing stands in the sea. A dark wet line close to it, and torn foam that comes and goes with every wave, following
 //  the outline of the thing (measured by Blender at a few heights of the water) and the shape of the waves. The nearest ten things that
@@ -185,7 +265,7 @@ function skirtTick(dt) {
 SKIRT.tick = skirtTick;
 // ---------- to judge them: old and new next to each other on the water, off the bow. Again: gone ----------
 const BAKE_SHOW = { L: [] };
-function bakedShow() {
+function bakedShow(stage) {
   if (BAKE_SHOW.L.length) {
     for (const o of BAKE_SHOW.L) scene.remove(o.g);
     BAKE_SHOW.L = [];
@@ -198,27 +278,48 @@ function bakedShow() {
       a.g.userData.y = -1.2;
       return a.g;
     },
-    L = [
-      () => prop(8, K => pBuoy(K, { col: PROP_C.red, top: 'bell' })), () => bakedLOD('bell buoy', 90),
-      () => propHulk(0.1), null, () => propHulk(0.5), null, () => propHulk(0.95), null, () => propHulk(0.3, null, true), null,
-      () => gdRock(0, 0, 1.4), null, () => gdRock(0, 0, 1.4), null, () => gdRock(0, 0, 1.4), null, arm, null
-    ],
+    // (a small thing, drawn bigger to look at)
+    big = (f, s) => () => {
+      const m = f(),
+        g = new THREE.Group();
+      m.scale.multiplyScalar(s);
+      m.visible = true;
+      g.add(m);
+      return g;
+    },
+    keep = s => big(() => bakedMesh('keep ' + s) || prop(150, KEEP_MESH[s]), 1.7),
+    kinds = {
+      1: [
+        [() => bakedLOD('bell buoy', 90) || prop(8, K => pBuoy(K, { col: PROP_C.red, top: 'bell' })), 1.1],
+        ...[0.1, 0.5, 0.95].map(a => [() => propHulk(a), 1.1]), [() => propHulk(0.3, null, true), 1.1],
+        ...[0, 1, 2].map(k => [() => ((BAKE.pick = k), gdRock(0, 0, 1.4)), 0]), [arm, 0]
+      ],
+      2: [
+        [() => crsBody(), 0.6], [() => regBuoy('#2f5f8a', true), 0.6], [() => postMake(), 0.6], [() => markSpar(), 0.6],
+        ...['murk', 'witch', 'drown', 'ember', 'frost'].map(s => [() => taskMesh(s).children[0], 0.5]), [() => taskMesh('ember', 1).children[0], 0.5],
+        ...['crate', 'barrel', 'strong'].map((k, i) => [big(() => propCargo(i, k), 1), 0.7]),
+        [big(() => propBottle(0.62), 1.6), 0.5], [big(propJug, 1), 0.5], [big(propLog, 1), 1.2], [big(propKelp, 1), 0.4], [big(() => propFloat(), 1.6), 0.5], [big(propBundle, 2), 0.5],
+        [() => propSandbar(4), 0.5], [() => propDeck(), 0.5], [() => propReef([{ x: 0, z: 0 }]), 0.5],
+        ...Object.keys(KEEP).map(s => [keep(s), 2.6])
+      ]
+    },
+    L = kinds[stage || 2],
     off = BAKE.off,
     f = [-Math.sin(B.h), -Math.cos(B.h)],
     r = [Math.cos(B.h), -Math.sin(B.h)];
-  BAKE.pick = 0;
-  for (let i = 0; i < L.length; i += 2)
+  L.forEach(([make, turn], i) => {
     for (const n of [0, 1]) {
       BAKE.off = !n;
-      const g = (L[i + n] || L[i])();
-      const a = 26 + (i / 2) * 20,
-        s = (n ? 1 : -1) * 6;
+      const g = make(),
+        a = 26 + i * (stage === 1 ? 20 : 14),
+        s = (n ? 1 : -1) * (stage === 1 ? 6 : 4);
       g.position.set(B.x + f[0] * a + r[0] * s, 0, B.z + f[1] * a + r[1] * s);
-      g.rotation.y = B.h + (i >= 10 ? 0 : 1.1);
+      g.rotation.y = B.h + turn;
       g.visible = true;
       scene.add(g);
       BAKE_SHOW.L.push({ g, y: g.userData.y || 0 });
     }
+  });
   BAKE.off = off;
   BAKE.pick = null;
 }

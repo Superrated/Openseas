@@ -47,6 +47,7 @@ const AMBM = {
 const AMBG = {
   lantern: new THREE.BoxGeometry(0.44, 0.46, 0.44).translate(0, 0.32, 0),
   lanternCap: geoLantern(),
+  paper: bakedGeo('lantern paper') || new THREE.BoxGeometry(0.44, 0.46, 0.44).translate(0, 0.32, 0),
   blob: new THREE.IcosahedronGeometry(1, 1),
   disc: new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2),
   quad: new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
@@ -90,8 +91,8 @@ function ambBuild(id, key, x, z, r) {
     if (r() < 0.45) return null;
     it.kind = 'lanterns';
     const n = 6 + Math.floor(r() * 8),
-      body = new THREE.InstancedMesh(AMBG.lantern, AMBM.lamp, n),
-      cap = new THREE.InstancedMesh(AMBG.lanternCap, BLIGHT.mat(), n);
+      body = new THREE.InstancedMesh(AMBG.paper, AMBM.lamp, n),
+      cap = new THREE.InstancedMesh(AMBG.lanternCap, BLIGHT.mat(false, false, false, true), n);
     g.add(body, cap);
     it.inst = [body, cap];
     for (let k = 0; k < n; k++) {
@@ -298,7 +299,7 @@ function ambUpdate(dt) {
       scene.remove(it.g);
       it.g.traverse(m => {
         if (m.geometry && !Object.values(AMBG).includes(m.geometry)) m.geometry.dispose();
-        if (m.material && m.material !== BLIGHT.mat() && !Object.values(AMBM).includes(m.material) && m.material.dispose)
+        if (m.material && m.material !== BLIGHT.mat() && m.material !== BLIGHT.mats.crowd && !Object.values(AMBM).includes(m.material) && m.material.dispose)
           m.material.dispose();
       });
     }

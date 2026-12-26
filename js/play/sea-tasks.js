@@ -85,9 +85,17 @@ function taskPlaces(s) {
   return S.p;
 }
 // ---------- how they look ----------
+const VENT_MAT = {};
 function taskMesh(s, extra) {
   const g = new THREE.Group();
-  const base = prop(140, (K, C) => {
+  const nw = { witch: 'cold lantern', drown: 'bell piece', murk: 'fog bell', ember: extra ? 'vent' : 'beacon', frost: 'beacon ice' }[s];
+  let base = nw && (BAKED[nw].far ? bakedLOD(nw, 110) : bakedMesh(nw));
+  if (base && extra) {
+    // (what glows is not lit: night does not make it darker)
+    VENT_MAT.m = VENT_MAT.m || new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    base.add(new THREE.Mesh(bakedGeo('vent glow'), VENT_MAT.m));
+  }
+  base = base || prop(140, (K, C) => {
     if (s === 'witch') {
       pBuoy(K, { col: '#5a4a6a', band: '#9a8f6a', top: 'none', h: 0.9 });
       K.beam([[0, 0.7, 0], [0.05, 2.6, 0], [0.1, 4.2, 0], [0.55, 4.75, 0], [1.05, 4.5, 0]], u => 0.16 - 0.06 * u, 6, C.dark);

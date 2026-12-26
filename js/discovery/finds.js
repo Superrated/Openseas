@@ -136,10 +136,10 @@ function findsSpawn(e) {
     if (sp) {
       const g = new THREE.Group();
       const sand = propSandbar(1 + ((e.o.seed | 0) % 997));
-      sand.rotation.y = -sp.a;
+      sand.rotation.y = -sp.a + (e.o.seed & 1 ? Math.PI : 0);
       g.add(sand);
       const ch = new THREE.Group();
-      ch.add(propChestAlone());
+      if (BAKE.off) ch.add(propChestAlone());
       ch.position.y = 1.35;
       ch.rotation.y = -sp.a + 0.4;
       ch.rotation.z = 0.12;

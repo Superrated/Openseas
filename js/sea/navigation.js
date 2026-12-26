@@ -110,7 +110,7 @@ const NAVL = { lamp: null, cone: null, lm: null, cm: null };
 function navLight(L) {
   if (L.g) return;
   if (!NAVL.lamp) {
-    NAVL.lamp = new THREE.SphereGeometry(0.9, 10, 8);
+    NAVL.lamp = bakedGeo('lamp glass') || new THREE.SphereGeometry(0.9, 10, 8);
     NAVL.cone = new THREE.ConeGeometry(14, 150, 16, 6, true).translate(0, -75, 0);
     {
       // (it runs out: bright at the lamp, nothing at the far end)
@@ -120,7 +120,7 @@ function navLight(L) {
       NAVL.cone.setAttribute('color', new THREE.BufferAttribute(C, 3));
     }
     // (a post, a little gallery under the lamp, a cap over it)
-    NAVL.post = prop(83, (K, C) => {
+    NAVL.post = bakedGeo('lamp post') || prop(83, (K, C) => {
       K.beam([[0, -14.6, 0], [0, -7, 0], [0, -0.9, 0]], u => 0.34 - 0.14 * u, 6, C.dark, [0, 0, 1]);
       K.turned([[-1.15, 0.3], [-0.95, 0.95], [-0.8, 0.95]], 6, 0, 0, 0, C.iron);
       K.turned([[0.85, 1.05], [1.0, 1.05], [1.6, 0.1]], 6, 0, 0, 0, C.red);

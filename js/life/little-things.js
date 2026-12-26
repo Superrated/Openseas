@@ -530,13 +530,14 @@ function pilotTick(dt) {
       return;
     }
     P.up = 0;
-    _t.set(c.x, y + 3.02, c.z);
+    const top = c.m ? c.m.userData.top : 3.0;
+    _t.set(c.x, y + top + 0.02, c.z);
     if (!P.sat) {
       if (birdTo(P, _t, dt, 17)) P.sat = true;
       return;
     }
     P.p.copy(_t);
-    if (c.m) _t.set(0, 3.0, 0).applyQuaternion(c.m.quaternion).add(c.m.position);
+    if (c.m) _t.set(0, top, 0).applyQuaternion(c.m.quaternion).add(c.m.position);
     P.p.copy(_t);
     P.sit.position.copy(P.p);
     P.sit.rotation.set(0, P.h, 0);
