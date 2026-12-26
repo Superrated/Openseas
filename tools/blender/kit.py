@@ -48,7 +48,8 @@ class Model:
         self.bm = bmesh.new()
         self.col = self.bm.faces.layers.float_vector.new('col')
         self.M = Matrix()
-        self.wear = 1.55
+        self.wear = 1.55   # how much lighter a planed edge is than its faces
+        self.edge = 1.0    # how wide the edges are planed: less for what is big (rock, ice, walls), or they draw a net over it
         self.part = self.bm.faces.layers.int.new('part')
         self.dye = 0
         self.many = False
@@ -73,7 +74,7 @@ class Model:
         """a loose part joins the model; plane: how much of its edges is shaved off"""
         worn = part.faces.layers.int.new('worn')
         if plane:
-            for f in bmesh.ops.bevel(part, geom=part.edges[:], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
+            for f in bmesh.ops.bevel(part, geom=part.edges[:], offset=plane * self.edge, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
                 f[worn] = 1
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
         if all(e.is_manifold for e in part.edges) and part.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(part, faces=part.faces)  # (it can guess wrong where a skin folds)
@@ -175,8 +176,9 @@ class Model:
                 b.faces.new((V[j][q], V[(j + 1) % n][q], V[(j + 1) % n][(q + 1) % 4], V[j][(q + 1) % 4]))
         self._add(b, col, k)
 
-    def finish(self, name, shade=.55, reach=.9, rays=96, wet=(.0, .38), rise=(.8, 1.14)):
-        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; rise: how much darker the foot is than the top"""
+    def finish(self, name, shade=.55, reach=.9, rays=96, wet=(.0, .38), rise=(.8, 1.14), grad=None):
+        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; rise: how much darker the foot is than the top;
+        grad: [(z, colour, how much of it), ...] from the bottom up: a tall face runs slowly from one colour to the next"""
         bm = self.bm
         bmesh.ops.triangulate(bm, faces=bm.faces)
         bm.normal_update()
@@ -217,12 +219,19 @@ class Model:
                 # shade is a colour: the darker, the more violet; and the top leans to the sun
                 d = min(1, max(0, 1 - k))
                 tint = (1 - .16 * d + .05 * u, 1 - .1 * d + .015 * u, 1 + .3 * d - .05 * u)
-                c = [q * k * t for q, t in zip(f[self.col], tint)]
+                base = f[self.col]
+                if grad and f[self.part] != 7:
+                    i = max(1, next((i for i, g in enumerate(grad) if g[0] >= z), len(grad) - 1)); (z0, c0, a0), (z1, c1, a1) = grad[i - 1], grad[i]
+                    q = min(1, max(0, (z - z0) / (z1 - z0))); a = a0 + (a1 - a0) * q; g = [m + (n_ - m) * q for m, n_ in zip(lin(c0), lin(c1))]
+                    base = [m + (n_ - m) * a for m, n_ in zip(base, g)]
+                c = [q * k * t for q, t in zip(base, tint)]
                 if w:  # (wet things are deeper in colour, not only darker)
                     g = sum(c) / 3
                     c = [max(0, g + (q - g) * (1 + .3 * w)) for q in c]
                 l[out] = (*[min(1, q) for q in c], 1)
         bm.faces.layers.float_vector.remove(self.col)
+        for f in bm.faces:
+            if f[self.part] == 7: f[self.part] = 0  # (7: things that lie on it, no part in the grad)
         n = [sum(f[self.part] == q for f in bm.faces) for q in range(1, 6)]
         dyed = n if self.many else n[0]  # (what is made while M.dye = 1 comes first, so the game can give it another colour: bakedDye)
         if dyed: bm.faces.sort(key=lambda f: f[self.part] or 9)

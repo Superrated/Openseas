@@ -491,15 +491,26 @@ SEV_KINDS.calve = {
     const side = Math.random() < 0.5 ? 1 : -1,
       p = openWater(130, 170, B.h + Math.PI + side * 1.4, 0.5, 60);
     if (!p) return null;
-    const m = propBerg(44, 13, 17, true);
+    // (two halves that lean on each other; the smaller one lets go)
+    const a = bakedMesh('berg half a'),
+      m = a ? new THREE.Group() : propBerg(44, 13, 17, true),
+      half = a && bakedMesh('berg half b');
+    if (a) m.add(a, half);
     const w = seaRing(0.92, 1, 0xffffff, 0);
     SEV.g.add(m, w);
     say('', 'A huge iceberg off your beam groans like a ship’s timbers. It is going to calve.');
-    return { m, w, x: p.x, z: p.z, phase: 'warn', r: 0, busy: 1, life: 90 };
+    return { m, w, half, x: p.x, z: p.z, phase: 'warn', r: 0, fall: 0, busy: 1, life: 90 };
   },
   tick(S, dt) {
     S.m.position.set(S.x, seaY(S.x, S.z) * 0.3, S.z);
     const d = dist2(S.x, S.z);
+    if (S.half) {
+      // first it only shivers; then it leans out, slides under and comes up again, lying down
+      const f = (S.fall = S.phase === 'warn' ? S.fall : Math.min(1, S.fall + dt / 3.2)),
+        q = f * f * (3 - 2 * f);
+      S.half.rotation.z = -1.15 * q - (S.phase === 'warn' ? 0.012 * Math.sin(time * 9) * smooth(3, 7, S.t) : 0);
+      S.half.position.set(9 * q, -7.5 * Math.sin(Math.PI * Math.min(1, f * 1.15)) * (1 - 0.35 * f) - 1.2 * q, 0);
+    }
     if (S.phase === 'warn') {
       seaPill('&#10052; <b>The iceberg is calving</b> · turn your bow or stern to it');
       if (S.t > 7) {

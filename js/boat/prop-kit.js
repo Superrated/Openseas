@@ -513,6 +513,13 @@ function propBerg(seed, r, h, spike) {
   });
 }
 function propFloe() {
+  // (one of a crowd, in a group: whoever asks for it sizes and turns the group)
+  const f = bakedCrowd('floe ' + 'abcde'[(Math.random() * 5) | 0]);
+  if (f) {
+    f.scale.set(2, 1.35, 2);
+    f.position.y = 0.1;
+    return new THREE.Group().add(f);
+  }
   return prop(1 + ((Math.random() * 1000) | 0), (K, C) => pRock(K, 0, 0, [[-0.45, 1.5], [-0.05, 2.1], [0.2, 1.95], [0.34, 1.5]], 7, 0.3, i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice), { jy: 0.05, sx: 1.1 }));
 }
 function propLog() {
@@ -973,6 +980,16 @@ function propFloes(seed, big, r) {
   for (let k = 0; k < 7; k++) {
     const a = r() * 6.3, d = 11 + r() * 8;
     L.push([Math.cos(a) * d, Math.sin(a) * d, 0.7 + r() * 0.9, r() * 6]);
+  }
+  if (bakedGeo('floe a')) {
+    // (five plates from Blender, laid out as one mesh)
+    return prop(seed, K => {
+      L.forEach(([x, z, s, ry], i) => placed(K, { x: x * Math.cos(a0) - z * Math.sin(a0), z: x * Math.sin(a0) + z * Math.cos(a0), ry: ry || r() * 6 }, () => {
+        const q0 = K.D.p.length, h = 0.9 + 0.32 * s;
+        bakedInto(K, 'floe ' + 'abcde'[(i * 3 + seed) % 5]);
+        for (let q = q0; q < K.D.p.length; q += 3) (K.D.p[q] *= s), (K.D.p[q + 1] *= h), (K.D.p[q + 2] *= s);
+      }));
+    });
   }
   return prop(seed, (K, C) => {
     for (const [x, z, s, ry] of L) {

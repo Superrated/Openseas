@@ -7,6 +7,7 @@
 //                             or, for a ship: [hull, sail, stripe, pennant], what was painted '@1', '@2' ... in Blender
 //    bakedInto(K, name)       puts its triangles into a facetKit: for what is merged by hand, and with placed()
 //    bakedCrowd(name, col)    one of many: a bare object you move, show and throw away like a mesh; all of a kind are one drawing command
+//    bakedSea(name, seed, far, o) what stands in the open sea: turned and sized by a dice, with the places that belong to it (o: r, sit, line, lamps)
 //  Each one near you gets a wet line and torn foam where it stands in the water (SKIRT, below).
 //  Everything is unpacked the first time it is asked for. The old models are one switch away: DEV > New models, or ?oldmodels.
 // =====================================================================
@@ -110,8 +111,8 @@ function bakedShip(name, cols, d) {
   const near = make();
   return near && BAKED[name].far ? propLOD(near, make(true), d || 200) : near;
 }
-function bakedInto(K, name) {
-  const g = bakedGeo(name);
+function bakedInto(K, name, far) {
+  const g = bakedGeo(name, far);
   if (!g) return false;
   const P = g.attributes.position.array,
     C = g.attributes.color.array,
@@ -120,17 +121,32 @@ function bakedInto(K, name) {
   for (let i = 0; i < n; i++) K.D.tag.push(''), K.D.j.push(1);
   return true;
 }
+// o: how wide it is, where a bird can sit, what is hard about it (line: only its feet), where its lamps hang. All in the model's own places; they come back turned
+function bakedSea(name, seed, far, o) {
+  const m = bakedMesh(name, far);
+  if (!m) return null;
+  const rg = rng(seed * 31 + 5),
+    a = rg() * TAU,
+    s = 0.92 + 0.2 * rg(),
+    c = Math.cos(a) * s,
+    n = Math.sin(a) * s,
+    T = p => [p[0] * c + p[2] * n, p[1] * s, -p[0] * n + p[2] * c];
+  m.rotation.y = a;
+  m.scale.setScalar(s);
+  return { mesh: m, s, r: o.r * s, sit: o.sit ? T(o.sit) : null, line: o.line && o.line.map(p => T([p[0], 0, p[1]])).map(p => [p[0], p[2]]), lamps: (o.lamps || []).map(T), bell: o.bell ? T(o.bell) : null, bs: (o.bs || 1) * s };
+}
 // ---------- many of a kind ----------
 // The game keeps moving separate objects about; just before a picture is made the ones that are there are written into one instanced mesh.
-const CROWD = { L: {}, one: false }; // (one: loose meshes after all, for the photo studio in tests/)
+const CROWD = { L: {}, one: false, far: { 'on nest': 260, 'on mark': 260, 'on ring': 260, 'on seal': 260, 'on oar': 260 } }; // (one: loose meshes after all, for the photo studio in tests/; far: to where a kind is drawn, 420 m unless it says otherwise)
 function bakedCrowd(name, col) {
   const g = bakedDye(name, col);
   if (!g) return null;
-  if (CROWD.one) return skirtOn(new THREE.Mesh(g, BLIGHT.mat()), name);
+  if (CROWD.one) return Object.assign(skirtOn(new THREE.Mesh(g, BLIGHT.mat()), name), { _name: name });
   const k = name + (col || ''),
-    c = CROWD.L[k] || (CROWD.L[k] = { S: new Set(), m: null, n: 0, g }),
+    c = CROWD.L[k] || (CROWD.L[k] = { S: new Set(), m: null, n: 0, g, far: CROWD.far[name] || (/^(rock|berg) /.test(name) ? 1500 : 420) }),
     o = new THREE.Object3D();
   o._crowd = c;
+  o._name = name;
   o._new = true;
   c.S.add(o);
   if (c.S.size > c.n) {
@@ -146,7 +162,7 @@ function bakedCrowd(name, col) {
 }
 scene.onBeforeRender = () => {
   for (const k in CROWD.L) {
-    const { S, m } = CROWD.L[k];
+    const { S, m, far } = CROWD.L[k];
     let n = 0;
     for (const o of S) {
       let p = o;
@@ -161,7 +177,7 @@ scene.onBeforeRender = () => {
         dx = e[12] - v[12],
         dz = e[14] - v[14],
         d = Math.hypot(dx, dz);
-      if (d > 420 || dx * v[8] + dz * v[10] > 12) continue; // (too far to see, or behind you)
+      if (d > far || dx * v[8] + dz * v[10] > 12) continue; // (too far to see, or behind you)
       m.setMatrixAt(n++, o.matrixWorld);
       if (o._skirt && d < 110) SKIRT.seen.add(o);
     }

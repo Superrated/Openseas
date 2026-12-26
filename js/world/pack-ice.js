@@ -7,7 +7,7 @@
 const PACK = { n: 58, L: [], m: null, k: 0 };
 function packMake() {
   // one plate: a flat top a little smaller than the waterline, seven uneven sides
-  const g = prop(5150, (K, C) => pRock(K, 0, 0, [[-0.62, 0.74], [-0.06, 1.02], [0.24, 0.98], [0.36, 0.86]], 7, 0.24, i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice), { jy: 0.03 })).geometry;
+  const g = bakedGeo('floe a') || prop(5150, (K, C) => pRock(K, 0, 0, [[-0.62, 0.74], [-0.06, 1.02], [0.24, 0.98], [0.36, 0.86]], 7, 0.24, i => (i < 1 ? C.iceDD : i === 1 ? C.iceD : C.ice), { jy: 0.03 })).geometry;
   PACK.m = new THREE.InstancedMesh(g, BLIGHT.mat(false, false, false, true), PACK.n);
   PACK.m.frustumCulled = false;
   PACK.m.visible = false;

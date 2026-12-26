@@ -1233,7 +1233,36 @@ function buildIsland(o) {
   }
   return { g, f, lamps, stacks, vill, lms: LMS };
 }
+// a loose rock: one of five from Blender, all of a kind in one drawing command; on some of them something that says who has been here
+const ROCK_SIT = {
+  a: [['nest', -0.62, 1.5, -0.1], ['mark', -0.62, 1.5, -0.1]],
+  b: [['nest', -0.34, 2.05, -0.06], ['ring', 0.72, 0.62, 0.35]],
+  c: [['mark', -0.3, 0.86, -0.05], ['seal', 0, 0.86, 0]],
+  d: [['seal', 0.15, 0.96, 0.05], ['oar', 0.1, 0.96, 0]],
+  e: [['oar', 0.12, 0.62, 0], ['nest', 0.7, 1.05, 0]]
+};
+function rockNew(s, id) {
+  const r = rng(id * 7919 + 13),
+    k = 'abcde'[(r() * 5) | 0],
+    m = bakedCrowd('rock ' + k);
+  if (!m) return null;
+  const g = new THREE.Group();
+  m.scale.set(s, s * (0.88 + 0.24 * r()), s);
+  g.add(m);
+  if (s >= 2.4 && r() < 0.7) {
+    const q = ROCK_SIT[k][(r() * 2) | 0],
+      t = bakedCrowd('on ' + q[0]);
+    t.position.set(q[1] * s, q[2] * m.scale.y - 0.05, q[3] * s);
+    t.rotation.y = q[0] === 'ring' ? 0.6 : r() * TAU;
+    t.scale.setScalar(q[0] === 'mark' ? 1.25 : 1.1);
+    g.add(t);
+  }
+  g.rotation.y = r() * TAU;
+  return g;
+}
 function buildRock(o) {
+  const nw = rockNew(o.s || 3, o.id || 1);
+  if (nw) return { g: new THREE.Group().add(nw) };
   const s = o.s || 3,
     seed = ((o.id || 1) * 7919) % 2147483646,
     m = prop(seed, K => {

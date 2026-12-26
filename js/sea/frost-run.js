@@ -29,7 +29,21 @@ function frEnds() {
 function bergMake() {
   const g = new THREE.Group(),
     k = ['peaks', 'table', 'blue', 'peaks'][(Math.random() * 4) | 0],
-    top = FROSTY.sea(k, 1 + ((Math.random() * 1000) | 0)).mesh; // (the ice of islands/frost-isles.js, brought back to one metre)
+    nw = bakedCrowd('berg ' + ['tooth', 'ruin', 'saddle', 'half a'][(Math.random() * 4) | 0]);
+  if (nw) {
+    // (one of a crowd, brought back to one metre)
+    const top = new THREE.Group(),
+      b = bakedGeo(nw._name).boundingBox || (bakedGeo(nw._name).computeBoundingBox(), bakedGeo(nw._name).boundingBox),
+      w = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
+    nw.scale.setScalar(1.15 / w);
+    nw.position.set((-(b.max.x + b.min.x) / 2) * (1.15 / w), 0, (-(b.max.z + b.min.z) / 2) * (1.15 / w));
+    top.add(nw);
+    g.add(top);
+    g.userData.top = top;
+    scene.add(g);
+    return g;
+  }
+  const top = FROSTY.sea(k, 1 + ((Math.random() * 1000) | 0)).mesh; // (the ice of islands/frost-isles.js, brought back to one metre)
   {
     const q = top.geometry;
     q.computeBoundingBox();

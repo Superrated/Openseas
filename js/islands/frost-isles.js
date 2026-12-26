@@ -189,7 +189,29 @@ const FROSTY = (() => {
 
   // ---------- out at sea: one of seven ----------
   const SEA = ['table', 'arch', 'peaks', 'blue', 'ghost', 'post', 'skerry'];
+  // (from Blender: tools/blender/models/rocks.py and sunken.py. The places in the model's own metres)
+  const BERG = {
+    table: { n: 'table', r: 11.6, sit: [-5, 6.2, 2] },
+    arch: { n: 'arch', r: 4.7, line: [[-10, 0], [10.2, 0]], sit: [5, 13.6, 0] },
+    peaks: { n: 'tooth', r: 7.2 },
+    ruin: { n: 'ruin', r: 8.8, sit: [-5.2, 13.4, -0.2] },
+    split: { n: 'split', r: 10.6 },
+    blue: { n: 'saddle', r: 7, sit: [-5.2, 6.5, 0] },
+    ghost: { n: 'ghost', r: 6.6, line: [[-1, -1.5], [-1.5, 3]], sit: [-1.2, 11, -2.6] }
+  };
+  const berg = (kind, seed, far) => {
+    const k = kind === 'peaks' ? ['peaks', 'ruin', 'split'][seed % 3] : kind,
+      B = BERG[k];
+    if (!B) return null;
+    if (k !== 'split') return bakedSea('berg ' + B.n, seed, far, B);
+    // (the one that is going to calve one day: its two halves in one mesh)
+    const o = bakedSea('berg half a', seed, far, B);
+    if (o) o.mesh.geometry = prop(1, K => (bakedInto(K, 'berg half a', far), bakedInto(K, 'berg half b', far))).geometry;
+    return o;
+  };
   const sea = (kind, seed, far) => {
+    const nw = berg(kind, seed, far);
+    if (nw) return nw;
     const o = { r: 2, sit: null };
     o.mesh = prop(seed, P => {
       const G = new SUNKY.PropGeo(P),

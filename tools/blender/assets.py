@@ -43,9 +43,9 @@ The Black Galleon|8|11256|4|big|12000|REBUILD|Readable inside the black: rims of
 children's dinghies, paper boats, model Wren|8|937|1|prop|900|REBUILD|Dinghies too small for who sits in them; instanced. Stays: one bright sail each **Made (v2.239), approved in v2.242 ("good enough")**
 far versions of all ships|7|58-100|1|far|300|REBUILD|Made from the new ones: the same sail shape and colours **Made (v2.239), approved in v2.242 ("good enough")**
 # 4 | Rock, ice and buildings at sea
-loose rocks (world rocks)|7|592|1|prop|900|REBUILD|Five shapes, instanced; a wet foot, a pale shoulder, a crack
-icebergs, calving berg, ice debris|7|56-274|1-3|prop|2000|REBUILD|Six shapes: table, tooth, arch, ruin, saddle, split; blue in the cracks
-floes|7|958|1|crowd|60|REBUILD|Slabs with a blue break and snow on top, five shapes, instanced. Stays: thickness
+loose rocks (world rocks)|7|592|1|prop|900|REBUILD|Five shapes, instanced; a wet foot, a pale shoulder, a crack. **Made (v2.243), not judged yet**
+icebergs, calving berg, ice debris|7|56-274|1-3|prop|2000|REBUILD|Six shapes: table, tooth, arch, ruin, saddle, split; blue in the cracks. **Made (v2.243), not judged yet**
+floes|7|958|1|crowd|60|REBUILD|Slabs with a blue break and snow on top, five shapes. Stays: thickness. **Made (v2.243), not judged yet**
 lighthouse rock|9|2600|2|big|4500|REBUILD|A tower with a waist, a path cut in the rock, washing on the line. Stays: red and white, the cottage
 the old light, all stages|9|1727-3862|1-5|big|5000|REBUILD|Every stage built on the last, scaffolding in between. Stays: blue and white, the story from a mile off
 floating market|9|13452|15|big|13000|REBUILD|Every boat another trade, 15 commands to 4, far version 1,500. Stays: the ring, the awnings, the flagpole

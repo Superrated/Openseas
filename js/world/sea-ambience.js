@@ -298,7 +298,7 @@ function ambUpdate(dt) {
     if (it) {
       scene.remove(it.g);
       it.g.traverse(m => {
-        if (m.geometry && !Object.values(AMBG).includes(m.geometry)) m.geometry.dispose();
+        if (m.geometry && !m.geometry.userData.keep && !Object.values(AMBG).includes(m.geometry)) m.geometry.dispose();
         if (m.material && m.material !== BLIGHT.mat() && m.material !== BLIGHT.mats.crowd && !Object.values(AMBM).includes(m.material) && m.material.dispose)
           m.material.dispose();
       });

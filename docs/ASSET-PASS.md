@@ -55,7 +55,18 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 2. Loose rocks, floes and ice: many of a kind, so `bakedCrowd` (it saves 14 to 20 commands). Rocks are solid: keep the sizes the code bumps into. `stoned()` gives stone its tide mark; try without, the kit bakes a wet foot.
 3. The old light has six stages the player pays for: each must show what the last one paid for.
 4. `node close.js out/game x.png 3 ...` is the pattern for the sheet: add a list for stage 4. Turn things the way you meet them, not from behind.
-5. First find out why `tests/assets.js` can't show "old light 1".
+5. Done: `tests/assets.js` shows "old light 1" and "life puffin" again (the test forgot what was paid, and asked for the wrong part of the bird); there is no "wonder 7".
+
+### Stage 4, where it stands (v2.243)
+**Made, not judged yet:** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Still to make:** lighthouse, the old light, floating market, bell arch, spires, the Murk's columns and signposts, mirage, cauldron raft, dream isle. A script of their own (`buildings.py`, `sunken.py`), added to `FILES`.
+- **"Edge lines too thick" (the player, 26 December).** Planed edges in a light colour draw a net over big things. For rock, ice, walls and towers: `M.edge = .36, M.wear = 1.2` (see `Model` in `rocks.py`). Small things keep the ordinary edges.
+- A tall face runs slowly from one colour to the next: `finish(grad=[(z, colour, how much), ...])`. This is what makes the ice.
+- `bakedSea(name, seed, far, {r, sit, line, lamps})` for what stands in the open sea: turned and sized by a dice, its places come back turned.
+- What sits on a rock is a crowd of its own (`on nest`, `on mark` ...), or it would grow with the rock.
+- The old light: `blPart()` counts four pieces a step, but only step 1 shows them. Make small pieces and merge them with `bakedInto`, then every coin paid is there to see.
+- The last pillar (`wonPillar`) is never built in the game: the Maelstrom has no islands, so `wonBuild` skips it.
+- Not in the list, but also standing in open water: the things of the Ember and Sleeping Sea (`EMBERY.sea`, `DROWSY.sea`) and the post and skerry of the Frozen Reach.
+- `bash m.sh out/x.jpg "berg ,rock a"` builds nothing but shows models big in seconds; `T=old,day C=4 node close.js out/game out/x.png 4 table ghost` puts them at sea in their own waters.
 
 ### Learnt in stage 3
 - **Charm, but the game's own: things are things, not characters.** Eyes and mouths on boats were "a bit too much". "Charming and cute" means here: made by hand and used. Put every model beside the captain's boat and speak its language: warm wood, lapped planks, ribs, rope, brass, stitches, a patch, a mended plank, one painted sign, one small life that belongs there. **Read `DESIGN-STYLE.md` before you draw, not after**: 70/25/5 colours, no big yellow, no white, planed edges, one crooked thing.
@@ -118,4 +129,3 @@ At the end of a stage also: one robot voyage through the whole story, islands ba
 - Far islands are baked from the near ones. Changed parts mean baking all 52 again.
 - The seas that are still to be done in the roadmap (Ember, Sleeping, Frozen) may change the list. Run `tools/blender/assets.py` again after them.
 - `?` in the list is not counted yet: island parts are made inside `lab-islands.js` and need a small script to stand alone (stage 7 starts with that).
-- `tests/assets.js` can't show "old light 1" (an error: "Invalid array length"), "wonder 7" and "life puffin". Find out why before stage 4.
