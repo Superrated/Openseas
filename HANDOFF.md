@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.262**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.263**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -94,6 +94,12 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.263** (four things the player named, 26 December: "clouds disappear weirdly", "islands' lighting doesn't follow the weather, sun, night", "jobs on an island: not clear you finished them", "simplify the menu when docking, give better guidance what to do next in the main quest").
+  *Clouds* (`clouds.js`): they keep their place in the sky and go round slowly; none is ever sailed up to, so none has to vanish. Test: `clouds.js`.
+  *Light*: at night, at dusk and under a grey sky there is less colour to see (`moodLight` in `land.js`, `uMood`): one number for land, boat and all that floats; the shallows no longer shine at night or in a storm (`sea-look.js`); the pennant has the light of the hour. Test: `isle-light.js`.
+  *Jobs* (`play/next-step.js`): `jobDone` and `jobStep` say what is finished, for whom and what it paid; on a card at sea, on top of the menu in harbour, and kept on the jobs board (`LOG.qlog`). Use them for every new job.
+  *What to do next* (`nextStep`, same file): one answer for the whole story, in the gold frame on the harbour card, on the slip at sea, in the logbook, and a gold arrow. The old goal line showed side goals first: don't bring that back. A new step in the story goes into `nextStep` too. Test: `next.js`.
+  *Harbour menu* (`hbTidy`): market, jobs board, harbourmaster, your job; the rest behind "More here". A new row lands there by itself unless its order is in the list.
 - **v2.262** ("The edge lines!", the player on v2.261). Edges on island parts are as thin as on the rocks at sea (they were twice as wide), also on walls and jetties, which were stretched; Zoutmond's stepped gables have one; the pale line between a cottage wall and its gable is gone. Test: `edges.js`. Islands baked again. Approved ("good", 26 December).
 - **v2.261** (the asset pass, stage 7, first half: what islands are made of). Trees, bushes, grass, flowers, boulders, crags, sea stacks, cottages, every house in Zoutmond, jetties, stairs, fences, boats, wells, washing, stalls and goods, all from Blender. Every island is laid out exactly as it was (checked: people, animals, quests and finds stand where they stood). `js/islands/isle-parts.js`; islands and far islands baked again.
   **"Shading and edge lines consistent with sea objects"** (the player, 26 December): they have the light of the things at sea now (`made` in `render/land.js`) and the same planed edges; test `same-light.js`. Approved with v2.262. Still old: the other seas' own houses, the 42 small landmarks, cliffs, castle and quay wall.

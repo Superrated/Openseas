@@ -141,7 +141,8 @@ function seaLookTick(dt) {
   const sea = SPEC.sea || 'king',
     sh = SHAL[sea] || SHAL.king,
     k = Math.min(1, dt * 0.5),
-    q = typeof ELT === 'undefined' ? 1 : 1 - 0.75 * ELT.k * ELT.night; // (over black sand there is nothing pale to see at night)
+    grey = clamp(1 - (MC.sun || 0), 0, 1) * (1 - (MC.stars || 0)),
+    q = (typeof ELT === 'undefined' ? 1 : 1 - 0.75 * ELT.k * ELT.night) * (1 - 0.92 * (MC.stars || 0)) * (1 - 0.6 * grey); // (the pale bottom only shines when the sun is on it; over black sand there is nothing pale to see at night)
   SU.uShal.value.r += (sh[0] * q - SU.uShal.value.r) * k;
   SU.uShal.value.g += (sh[1] * q - SU.uShal.value.g) * k;
   SU.uShal.value.b += (sh[2] * q - SU.uShal.value.b) * k;

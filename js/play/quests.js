@@ -370,12 +370,13 @@ function regionQuest(e) {
 function questAccept(e) {
   const Q = e.lab.quest,
     steps = questSteps(e);
-  LOG.q = { isl: e.o.name, title: Q.title, steps, i: 0, cov: 0, reward: QREW[Q.title] || 15 };
+  LOG.q = { isl: e.o.name, title: Q.title, steps, i: 0, cov: 0, reward: QREW[Q.title] || 15, giver: Q.giver, gift: Q.reward };
   if (Q.title === 'Post run') holdAdd('parcel', 1);
   saveLog();
   say(Q.giver, 'Thank you. ' + steps[0].text + '.');
   ping(660);
 }
+saveDefaults({ qlog: {} }); // (what each finished island job was, and what it paid: for the jobs board)
 function questStepDone() {
   const q = LOG.q,
     s = q.steps[q.i];
@@ -388,15 +389,11 @@ function questStepDone() {
   if (q.i >= q.steps.length) {
     LOG.qdone.push(q.isl);
     LOG.q = null;
-    placeEl.textContent = 'Quest done';
-    placeEl.style.opacity = 1;
-    placeT = 3;
-    coins(q.reward, '"' + q.title + '"');
+    const c0 = LOG.coins;
+    coins(q.reward);
+    LOG.qlog[q.isl] = { t: q.title, c: LOG.coins - c0, g: q.gift || '' };
+    jobDone({ title: q.title, isl: q.isl, who: q.giver, say: lineFrom('quest.thanks'), pay: LOG.coins - c0, gift: q.gift });
     musicLift(1.2);
-    {
-      const t = lineFrom('quest.thanks');
-      if (t) setTimeout(() => say('', t), 1500);
-    }
     if (q.title === 'The big one') {
       LOG.fishing.gear = (LOG.fishing.gear | 0) + 1;
       setTimeout(
@@ -406,7 +403,7 @@ function questStepDone() {
       );
     }
     setTimeout(() => ping(1175), 180);
-  } else say('', q.steps[q.i].text + '.');
+  } else jobStep(q);
   saveLog();
 }
 function questCheckSale(g) {
@@ -591,7 +588,9 @@ function questTick() {
   $('qhud').innerHTML =
     '&#9873; <b>' +
     q.title +
-    '</b> · ' +
+    '</b>' +
+    (q.steps.length > 1 ? ' · ' + (q.i + 1) + ' of ' + q.steps.length : '') +
+    ' · ' +
     s2.text +
     (s2.kind === 'circle'
       ? ' · ' + Math.round(((s2.prog || 0) / 22) * 100) + '%'
@@ -625,10 +624,10 @@ function openQuest(e) {
     '</b>: ' +
     qt +
     '</p><p class="sub">Reward: ' +
-    Q.reward +
-    ' (and ' +
     (QREW[Q.title] || 15) +
-    ' coins)</p>' +
+    ' coins' +
+    (jobGift(Q.reward) ? ' and ' + jobGift(Q.reward) : '') +
+    '</p>' +
     (e.lab.name.lore ? '<p class="sub"><i>' + e.lab.name.lore + '</i></p>' : '');
   box.append(d);
   const b = document.createElement('button');
@@ -664,80 +663,5 @@ $('pnlX').onclick = () => {
 };
 $('cJour').onclick = () => openLogbook('finds');
 $('w_jour').onclick = () => openLogbook('finds');
-// with no quest on, the bar shows the voyage's next goal: the main island of the newest open sea
-function goalHud() {
-  const el = $('qhud');
-  const g = typeof goalsActive === 'function' ? goalsActive()[0] : null;
-  if (ENC.cur) {
-    el.style.opacity = 0;
-    return;
-  }
-  if (innerWidth <= 600 && lineEl.style.opacity === '1') {
-    el.style.opacity = 0;
-    return;
-  } // on a phone they share the same spot: words first
-  // (a sea's own task comes before the harbourmaster's list)
-  const tk = typeof taskCur === 'function' && taskCur();
-  if (g && !tk && !g[0].startsWith('sea') && g[0] !== 'allseas') {
-    el.innerHTML = '&#9733; ' + g[1] + ' <span style="opacity:.7">· ' + g[4] + 'c</span>';
-    el.style.opacity = 0.85;
-    return;
-  }
-  if (typeof SEA_ORDER === 'undefined' || LOG.open >= SEA_ORDER.length) {
-    el.style.opacity = 0;
-    return;
-  }
-  const sea = SEA_ORDER[LOG.open - 1],
-    nm = MAIN[sea],
-    e = nm && ISL.find(q => q.o.name === nm);
-  if (typeof seaNeed === 'function') {
-    const n = seaNeed(sea);
-    if (n > 0) {
-      el.innerHTML = '&#9733; ' + seaNeedText(sea);
-      el.style.opacity = 0.85;
-      return;
-    }
-  }
-  if (!e || ENC.cur) {
-    el.style.opacity = 0;
-    return;
-  }
-  const dx = e.o.x - B.x,
-    dz = e.o.z - B.z,
-    d = Math.hypot(dx, dz);
-  if (d < e.o.r * 1.6) {
-    el.innerHTML = '&#9875; Dock at <b>' + nm + '</b>';
-    el.style.opacity = 0.9;
-    return;
-  }
-  const dir = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][
-    Math.round(((Math.atan2(dx, -dz) / TAU + 1) % 1) * 8) % 8
-  ];
-  el.innerHTML =
-    '&#9875; <b>' +
-    nm +
-    '</b>, the heart of ' +
-    SEA_NAME[sea] +
-    ' \u00b7 ' +
-    (d > 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m') +
-    ' ' +
-    dir;
-  el.style.opacity = 0.75;
-}
-{
-  const _gh = goalHud;
-  let txt = '',
-    t0 = 0;
-  goalHud = function () {
-    const r = _gh.apply(this, arguments);
-    const el = $('qhud');
-    if (el.innerHTML.startsWith('\u2605') || el.innerHTML.startsWith('&#9733;')) {
-      if (el.innerHTML !== txt) {
-        txt = el.innerHTML;
-        t0 = time;
-      }
-      if (time - t0 > 8) el.style.opacity = 0;
-    }
-    return r;
-  };
-}
+// with no job on, the bar shows the next step of the voyage (play/next-step.js)
+function goalHud() {}

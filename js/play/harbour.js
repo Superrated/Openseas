@@ -93,6 +93,7 @@ function openHarbour(e) {
   const list = document.createElement('div');
   list.className = 'hbList';
   box.append(list);
+  const rows = [];
   for (const R of HB_ROWS) {
     let got = null;
     try {
@@ -100,7 +101,7 @@ function openHarbour(e) {
     } catch (err) {
       console.error(err);
     }
-    for (const b of [].concat(got || [])) if (b) list.append(b);
+    for (const b of [].concat(got || [])) if (b) rows.push({ b, order: R.order });
   }
   for (const f of HB_AFTER)
     try {
@@ -108,6 +109,7 @@ function openHarbour(e) {
     } catch (err) {
       console.error(err);
     }
+  hbTidy(e, box, rows); // (what to do next on top, the rest folded: play/next-step.js)
   hbtCards(e, box);
   $('pnl').style.display = 'flex';
 }

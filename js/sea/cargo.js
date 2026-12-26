@@ -118,9 +118,11 @@ function cargoDeliver(e) {
   if (have > 0) holdAdd(C.kind, -have);
   LOG.cargo = null;
   saveLog();
-  say(e.o.name, line);
   // (coins() puts the sea's own pay on top of everything earned there: play/sea-pay.js. Cargo has its own)
-  if (pay) coins(Math.max(1, Math.round((pay * cargoK(e.o.reg)) / (SEA_PAY[seaAt(B.x, B.z)] || 1))), 'cargo to ' + e.o.name);
+  const c0 = LOG.coins;
+  if (pay) coins(Math.max(1, Math.round((pay * cargoK(e.o.reg)) / (SEA_PAY[seaAt(B.x, B.z)] || 1))));
+  if (pay) jobDone({ title: C.n + ' ' + cargoNoun(C.kind) + ' to ' + e.o.name, isl: '', say: line, plain: 1, pay: LOG.coins - c0 });
+  else say(e.o.name, line);
   LOG.cargoIn[e.o.reg] = (LOG.cargoIn[e.o.reg] | 0) + 1;
   return true;
 }

@@ -209,12 +209,10 @@ function taskDone(s) {
   S.ok = 1;
   saveLog();
   taskMark(null);
-  placeEl.textContent = 'Done';
-  placeEl.style.opacity = 1;
-  placeT = 3.5;
-  coins(45, 'a good deed at sea');
+  const c0 = LOG.coins;
+  coins(45);
   musicLift(1.6);
-  say('', taskLine(s, 2));
+  jobDone({ title: 'What ' + SEA_NAME[s] + ' wanted', isl: '', say: taskLine(s, 2), plain: 1, pay: LOG.coins - c0, next: 'Back to ' + MAIN[s] });
   setTimeout(() => {
     if (TSK.sea === s && !taskCur()) TSK.fl = null;
   }, 0);

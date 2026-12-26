@@ -124,7 +124,7 @@ function openJobs(e) {
     head('The harbourmaster');
     row(
       done
-        ? 'You helped here. They have not forgotten.'
+        ? (q => '<b>✓ Done' + (q ? ': ' + q.t : '') + '</b><br><span class="sub">' + (q ? '+' + q.c + ' coins' + (jobGift(q.g) ? ' and ' + jobGift(q.g) : '') : 'You helped here. They have not forgotten.') + '</span>')(LOG.qlog[e.o.name])
         : here
           ? 'Your job here: ' + LOG.q.title
           : busy

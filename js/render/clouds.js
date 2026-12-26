@@ -2,7 +2,7 @@
 //  CLOUDS: great heaped towers of cloud, cut from big facets like everything else, standing out beyond the islands.
 //  They are solid models (render/cloud-shapes.js, sculpted by tools/clouds/bake.py), all of them in one drawing command, and lit by the
 //  sun where it really is: a warm side, a blue side, a bright edge when it stands behind them. Their flat feet melt into the air.
-//  They drift with the wind, grow when they come and shrink when they go. A cloud covers sky that then need not be worked out,
+//  They go round slowly with the wind and never come nearer. A cloud covers sky that then need not be worked out,
 //  so they cost less than the painted ones they replace. High above them the sky itself (render/sky.js) draws thin feathers of ice.
 // =====================================================================
 const CLD = { n: 15, L: [], wet: 0, t: 0 };
@@ -53,7 +53,7 @@ const CLD = { n: 15, L: [], wet: 0, t: 0 };
         A.push(c, q[3], sh);
       }
     }
-    CLD.L.push({ x: 0, z: 0, y: 0, s: 1, h: 1, yaw: r() * TAU, k: 0, on: false, r1: r(), r2: r() });
+    CLD.L.push({ x: 0, z: 0, y: 0, s: 1, h: 1, yaw: r() * TAU, r1: r(), r2: r() });
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
@@ -94,21 +94,18 @@ const CLD = { n: 15, L: [], wet: 0, t: 0 };
   CLD.m.renderOrder = 6; // (after everything solid near by, before the sky)
   scene.add(CLD.m);
 }
-// a place for a cloud: somewhere out on the ring (all), or where the wind comes from
-function cloudPlace(q, i, all) {
-  const w = Math.atan2(WX.loc.wx || 0, WX.loc.wz || 1),
-    a = all ? ((i + 0.7 * q.r1) / CLD.n) * TAU : w + Math.PI + (Math.random() - 0.5) * 2.4,
-    d = all ? 1700 + 1000 * q.r2 : 2300 + Math.random() * 450;
+// a place for a cloud: somewhere out on the ring
+function cloudPlace(q, i) {
+  const a = ((i + 0.7 * q.r1) / CLD.n) * TAU,
+    d = 1700 + 1000 * q.r2;
   q.x = camera.position.x + Math.sin(a) * d;
   q.z = camera.position.z + Math.cos(a) * d;
   q.s = 430 + 420 * Math.random();
   q.h = 0.85 + 0.4 * Math.random();
   q.y = 70 + 150 * Math.random();
   q.yaw = Math.random() * TAU;
-  q.k = all ? 1 : 0;
   // now and then one of them is a giant, and stands up into the high air
-  q.big = all ? i % 5 === 2 : Math.random() < 0.18;
-  if (q.big) {
+  if (i % 5 === 2) {
     q.s *= 1.35;
     q.h *= 1.18;
     q.y = 60;
@@ -119,36 +116,38 @@ function cloudFirst() {
   const z = ISL.find(e => e.o.name === 'Zoutmond');
   if (!z) return;
   const a = Math.atan2(B.x - z.o.x, B.z - z.o.z);
-  [[a + Math.PI - 0.5, 2050, 1180, 1.25, 2], [a + Math.PI + 0.62, 2350, 900, 1.05, 0], [a - 0.62, 2500, 760, 0.95, 12]].forEach(([w, d, s, h, i]) => Object.assign(CLD.L[i], { x: z.o.x + Math.sin(w) * d, z: z.o.z + Math.cos(w) * d, y: 45, s, h, k: 1 }));
+  [[a + Math.PI - 0.5, 2050, 1180, 1.25, 2], [a + Math.PI + 0.62, 2350, 900, 1.05, 0], [a - 0.62, 2500, 760, 0.95, 12]].forEach(([w, d, s, h, i]) => Object.assign(CLD.L[i], { x: z.o.x + Math.sin(w) * d, z: z.o.z + Math.cos(w) * d, y: 45, s, h }));
 }
+// They are as good as endlessly far away: they keep their place in the sky while you sail, and all go round slowly with the wind. So none is ever sailed up to,
+// and none has to vanish in plain sight (they used to: closer than 1250 m a whole tower shrank and went the colour of the sky in nine seconds). Only a place
+// you jump to gets a new sky; storm and fog take them all together, slowly.
 SEA_TICKS.push(dt => {
   const cov = KU.uCover.value + KU.uOver.value,
     st = Math.min(1, KU.uStorm.value * 1.35),
     U = CLD.u,
     cx = camera.position.x,
-    cz = camera.position.z,
-    v = 5 + 9 * (WIND.ws || 0),
-    wl = Math.hypot(WX.loc.wx || 0, WX.loc.wz || 0) || 1,
-    vx = ((WX.loc.wx || 0) / wl) * v,
-    vz = ((WX.loc.wz || 1) / wl) * v,
-    want = Math.round(CLD.n * clamp(0.93 + cov * 2.2, 0.6, 1));
+    cz = camera.position.z;
   U.uGrey.value = clamp(cov * 2.0 + 1.6 * st, 0, 1);
-  U.uFade.value = clamp(smooth(0.35, 0.95, st) + 0.8 * (WX.loc.fog || 0) + smooth(620, 330, MC.fogDist || 900) + (typeof MLT === 'undefined' ? 0 : 1.3 * MLT.k), 0, 1);
+  const fade = clamp(smooth(0.35, 0.95, st) + 0.8 * (WX.loc.fog || 0) + smooth(620, 330, MC.fogDist || 900) + (typeof MLT === 'undefined' ? 0 : 1.3 * MLT.k), 0, 1),
+    jump = CLD.px === undefined || Math.hypot(cx - CLD.px, cz - CLD.pz) > 500; // (a new place, a story picture: a new sky)
+  U.uFade.value = jump ? fade : U.uFade.value + clamp(fade - U.uFade.value, -dt / 7, dt / 7);
   CLD.m.visible = U.uFade.value < 0.985 && !CLD.off;
-  const jump = CLD.px === undefined || Math.hypot(cx - CLD.px, cz - CLD.pz) > 500; // (a new place, a story picture: a new sky)
+  const mx = jump ? 0 : cx - CLD.px,
+    mz = jump ? 0 : cz - CLD.pz,
+    a = dt * (0.0003 + 0.0006 * (WIND.ws || 0)),
+    c = Math.cos(a),
+    s = Math.sin(a);
   CLD.px = cx;
   CLD.pz = cz;
+  if (jump) CLD.L.forEach((q, i) => cloudPlace(q, i));
+  if (jump && LOG.course === 0 && LOG.zStart) cloudFirst();
   CLD.L.forEach((q, i) => {
-    if (jump) cloudPlace(q, i, true);
-    q.x += vx * dt;
-    q.z += vz * dt;
-    const d = Math.hypot(q.x - cx, q.z - cz),
-      go = i >= want || d > 2850 || d < 1250;
-    q.k = clamp(q.k + (go ? -dt / 9 : dt / 14), 0, 1);
-    if (jump && i === CLD.n - 1 && LOG.course === 0 && LOG.zStart) cloudFirst();
-    if (q.k <= 0 && i < want) cloudPlace(q, i, false);
-    const e = q.k * q.k * (3 - 2 * q.k);
-    U.uA.value[i].set(q.x, q.y - 60 * (1 - e), q.z, q.s * (0.55 + 0.45 * e));
-    U.uB.value[i].set(q.h * (0.45 + 0.55 * e), q.yaw, smooth(0, 0.6, q.k), 0);
+    const x = q.x + mx - cx,
+      z = q.z + mz - cz;
+    q.x = cx + x * c - z * s;
+    q.z = cz + x * s + z * c;
+    q.yaw -= a; // (they turn along: the same side stays towards you)
+    U.uA.value[i].set(q.x, q.y, q.z, q.s);
+    U.uB.value[i].set(q.h, q.yaw, 1, 0);
   });
 });

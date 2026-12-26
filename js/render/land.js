@@ -20,6 +20,7 @@ const LAND = {
     uAmbC: { value: new THREE.Color() },
     uLmp: { value: new THREE.Vector4(0, 0, 0, 0) }, // a lamp or a fire standing on the land: where it is, how far it reaches
     uLmC: { value: new THREE.Color() },
+    uMood: { value: new THREE.Vector4(1, 1, 1, 0) }, // how much colour the weather and the hour leave: what grey becomes (rgb), how much of it
     // (the numbers of her own light, for what was made in Blender)
     uCaS: { value: new THREE.Vector3(0, 1, 0) },
     uCaK: { value: new THREE.Vector3(1, 1, 1) } // the sun's strength, how hard it is, how much daylight is left
@@ -31,7 +32,7 @@ const LAND_VERT = far => `
 #include <common>
 #include <fog_pars_vertex>
 attribute vec3 color;
-uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD, uCaS, uCaK; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
+uniform vec4 uMood; uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD, uCaS, uCaK; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
 varying vec3 vAlb, vPolyW;
 ${far ? '' : 'attribute vec4 aSh; uniform vec4 uShW, uFl; varying vec3 vLit, vN; varying vec2 vShI;'}
 // five clean steps of light (POLY.gm in lowpoly.js: 62 108 150 196 240 255)
@@ -55,6 +56,7 @@ void main() {
   #ifdef USE_INSTANCING_COLOR
   vAlb*=instanceColor;
   #endif
+  vAlb=mix(vAlb,dot(vAlb,vec3(0.3,0.59,0.11))*uMood.rgb,uMood.w); // (at dusk, at night and under a grey sky there is less colour to see)
   vec3 L=uAmbC+uSunC*steps(dot(n,uSunP));
   if(made){ float lit=smoothstep(-0.05,0.72,dot(n,uCaS))*uCaK.x; vAlb=capTone(vAlb,lit); L=(capShade(n)+vec3(1.18,1.04,0.82)*1.08*lit)*uSunC*uCaK.z*(PI/2.2); }
   if(uLmp.w>0.0){ vec3 q=uLmp.xyz-W; float d=length(q), f=clamp(1.0-pow(d/uLmp.w,4.0),0.0,1.0); if(d<uLmp.w) L+=uLmC*steps(dot(n,q/d))*f*f/max(d*d,0.01); }
@@ -101,8 +103,31 @@ function landMake(far, rock) {
 LAND.near = rock => (rock ? LAND.r || (LAND.r = landMake(false, true)) : LAND.n || (LAND.n = landMake(false, false)));
 LAND.far = () => LAND.f || (LAND.f = landMake(true, false));
 // the light of this very picture (moods, golden hour, storms and scenes have all had their say by then)
+// what is left of the colours: night, a grey sky, the evening. One number for the land, the boat and all that floats (boat/captain.js uses it too)
+function moodLight() {
+  const n = clamp(MC.stars || 0, 0, 1),
+    grey = clamp(1 - (MC.sun || 0), 0, 1) * (1 - n),
+    gold = Math.max((typeof LOOK === 'undefined' ? 0 : LOOK.gold) * 0.6, 4 * n * (1 - n)) * (1 - grey),
+    fl = 1 - Math.min(1, FL || 0),
+    a = 0.62 * n, b = 0.5 * grey, c = 0.3 * gold,
+    s = a + b + c,
+    t = s || 1;
+  LAND.u.uMood.value.set((0.62 * a + 0.76 * b + 1.05 * c) / t, (0.72 * a + 0.82 * b + 0.8 * c) / t, (0.95 * a + 0.88 * b + 0.72 * c) / t, Math.min(0.68, s) * fl);
+  FLAGL.value.copy(sunL.color).multiplyScalar(0.95).lerp(_flagW, 0.06);
+}
+const FLAGL = { value: new THREE.Color(1, 1, 1) }, // for cloth without light of its own (the pennant): as bright as the hour
+  _flagW = new THREE.Color(1, 1, 1);
+function clothLit(m) {
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uFlagL = FLAGL;
+    sh.fragmentShader = 'uniform vec3 uFlagL;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight*=min(uFlagL,vec3(1.0));\n#include <opaque_fragment>');
+  };
+  m.customProgramCacheKey = () => 'cloth-lit';
+  return m;
+}
 function landLight() {
   const U = LAND.u;
+  moodLight();
   if (!POLYU.uFr.value) POLYU.uFr.value = FOAM_TEX;
   U.uSunC.value.copy(sunL.color).multiplyScalar(sunL.visible ? sunL.intensity : 0);
   U.uSunP.value.copy(sunL.position).normalize();

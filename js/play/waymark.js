@@ -50,8 +50,11 @@ function markBuild() {
 const flagTall = d => clamp(d / 90, 1, 2.8);
 const _mv = new THREE.Vector3();
 function markTick(dt) {
-  const M = LOG.mark;
-  if (!M) {
+  // (no mark of your own: the arrow shows your job, or the next step of the story, in gold and without a buoy: play/next-step.js)
+  const soft = !LOG.mark && nextTarget(),
+    M = LOG.mark || soft;
+  if (!M || (soft && Math.hypot(M.x - B.x, M.z - B.z) < M.r)) {
+    if (WMK.g) WMK.g.visible = false;
     if (WMK.pin) WMK.pin.style.display = 'none';
     return;
   }
@@ -60,7 +63,8 @@ function markTick(dt) {
     pz = B.z,
     d = Math.hypot(M.x - px, M.z - pz);
   // (never in a cut scene, and not on top of a practice buoy or the quay)
-  WMK.g.visible = !(typeof CUT !== 'undefined' && CUT.on) && !/^(Practice buoy|Zoutmond harbour|The bell that calls)/.test(M.name || '');
+  WMK.pin.classList.toggle('soft', !!soft);
+  WMK.g.visible = !soft && !(typeof CUT !== 'undefined' && CUT.on) && !/^(Practice buoy|Zoutmond harbour|The bell that calls)/.test(M.name || '');
   WMK.g.position.set(M.x, seaY(M.x, M.z), M.z);
   const rr = 1 + 0.25 * Math.sin(time * 3);
   WMK.g.userData.ring.scale.set(rr, 1, rr);
@@ -75,7 +79,7 @@ function markTick(dt) {
     return;
   }
   // (a practice buoy and the first harbour keep their pin until the course or the quay takes it away: sail past, and it points back)
-  if (d < 40 && !(typeof REG !== 'undefined' && REG.on) && !/^(Practice buoy|Zoutmond harbour|The bell that calls)/.test(M.name || '')) {
+  if (!soft && d < 40 && !(typeof REG !== 'undefined' && REG.on) && !/^(Practice buoy|Zoutmond harbour|The bell that calls)/.test(M.name || '')) {
     // (the marks a course or a boss sets need no announcement: what happens there says enough)
     if (!(typeof REG !== 'undefined' && REG.on) && !(typeof END !== 'undefined' && END.ph) && !/Practice buoy|Zoutmond harbour|The bells|start line|finish|Ember Arch|The Wren|Maelstrom|^Home$/i.test(M.name || ''))
       say('', 'You have reached your mark' + (M.name ? ' at ' + M.name : '') + '.');
@@ -111,4 +115,4 @@ function markTick(dt) {
   P.classList.toggle('far', !off && d >= 500);
 }
 // where the arrow on the compass should point: races and treasure first, then your mark
-const markTgt = () => LOG.mark;
+let markTgt = () => LOG.mark;

@@ -181,26 +181,7 @@ function seaProgress(e) {
   const cur = SEA_ORDER[LOG.open - 1];
   if (e.o.reg !== cur || LOG.open >= SEA_ORDER.length) return;
   const left = seaNeed(cur);
-  if (left > 0) {
-    if (LOG.toldNeed !== cur + left) {
-      LOG.toldNeed = cur + left;
-      setTimeout(
-        () =>
-          say(
-            '',
-            cur === 'king'
-              ? 'The mapmaker keeps the next page of the chart behind the counter. “Know these waters first. Dock at ' +
-                  (left === 1 ? 'one more island' : 'two more islands') +
-                  ' of ' +
-                  SEA_NAME[cur] +
-                  ', then come back.”'
-              : 'The mapmaker shakes his head. “They won’t have you yet. ' + seaNeedText(cur) + ', then come back.”'
-          ),
-        2600
-      );
-    }
-    return;
-  }
+  if (left > 0) return; // (what is still wanted stands in the gold frame on the harbour card: play/next-step.js)
   // a sea's boss (play/regatta.js for the first) can still stand between you and the next page
   if (typeof seaBoss === 'function' && seaBoss(cur, e)) return;
   LOG.open++;

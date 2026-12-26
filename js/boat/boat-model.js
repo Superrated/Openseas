@@ -185,6 +185,7 @@ scene.add(boat);
   const pg = new THREE.BufferGeometry();
   pg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.2, 0, 0, -0.2, 0, 0, 0, 1.15], 3));
   B.pen = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: 0xc8432f, side: THREE.DoubleSide }));
+  if (typeof clothLit === 'function') clothLit(B.pen.material);
   B.pen.position.set(0, 6.72, -0.5);
   boat.add(B.pen);
   B.lamp = new THREE.Mesh(

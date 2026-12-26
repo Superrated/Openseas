@@ -419,7 +419,7 @@ const BLIGHT = {
     #if NUM_DIR_LIGHTS > 0
       c*=directionalLights[0].color/2.2;
     #endif
-    c*=uDim; c+=diffuseColor.rgb*capLamp(vCapW,N);
+    c=moodOf(c)*uDim; c+=diffuseColor.rgb*capLamp(vCapW,N);
     outgoingLight=c+totalEmissiveRadiance; ${stone ? POLY_KNEE : ''} }
 #include <opaque_fragment>`
         );
