@@ -75,35 +75,24 @@ def arm(k, bare):
 
 
 # ---------------------------------------------------------------- heads (they turn)
-HA = (.36, 1.02, 1.62, 2.45)      # where a head has its corners: beside the nose, the cheekbone, the ear, behind
-HR = ((1.105, .05, .11, .03, 1), (1.15, .118, .17, .1, 1), (1.222, .212, .192, .17, 1), (1.31, .197, .186, .195, 0), (1.41, .214, .192, .195, 0), (1.51, .145, .13, .14, 0))      # z, half width, front, back, how much the jaw does
-def hring(r, jaw=1, chin=1):
-    z, w, f, b, k = r; w *= (1 + (jaw - 1) * k) * (chin if z < 1.2 else 1); g = []
-    for a in HA: e = .72 if a < 1.5 else .92; g.append((w * pw(math.sin(a), e), (f if a < 1.5 else b) * pw(math.cos(a), e), z + (max(0, 1.23 - z) * .6 if a > 1.5 else 0)))
-    return g + [(-x, y, h) for x, y, h in g[::-1]]
-SH = [1, 1]
 def fy(x, z):
-    """the front of a face at (x, z), on the facet"""
-    for a, b in zip(HR, HR[1:]):
+    """the front of a face at (x, z)"""
+    R = ((1.12, .08, .07), (1.16, .165, .15), (1.24, .208, .19), (1.38, .206, .19), (1.51, .14, .13))
+    for a, b in zip(R, R[1:]):
         if z <= b[0]: break
-    t = max(0, min(1, (z - a[0]) / (b[0] - a[0]))); g = [(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t) for p, q in zip(hring(a, *SH), hring(b, *SH))][:3]; x = min(abs(x), g[2][0])
-    if x <= g[0][0]: return g[0][1]
-    for (x0, y0), (x1, y1) in zip(g, g[1:]):
-        if x <= x1: return y0 + (y1 - y0) * (x - x0) / max(1e-6, x1 - x0)
-    return g[2][1]
+    t = max(0, min(1, (z - a[0]) / (b[0] - a[0]))); rx, ry = [a[i] + (b[i] - a[i]) * t for i in (1, 2)]; return ry * math.sqrt(max(.02, 1 - (x / rx) ** 2))
 def on(M, L, th, col): M.loft([[(x, fy(x, z) + e, z) for x, z in L] for e in (-.03, th)], col)
 def oval(x, z, w, h): return [(x + w * a, z + h * b) for a, b in ((-.28, -.5), (.28, -.5), (.5, -.24), (.5, .24), (.28, .5), (-.28, .5), (-.5, .24), (-.5, -.24))]
-def head(brow=0, nose=1.0, jaw=1.0, happy=False, chin=1.0):
+def head(brow=0, nose=1.0, jaw=1.0, happy=False):
     """round, with cheeks low, big eyes low and wide apart, a button for a nose"""
     def f(M):
-        SH[:] = jaw, chin; M.loft([hring(q, jaw, chin) for q in HR], '@1')
-        m = .034 if happy else .027; on(M, [(-m, 1.186), (-m * .5, 1.172), (m * .5, 1.172), (m, 1.186), (m * .5, 1.181), (-m * .5, 1.181)], .012, '#8a4438')
+        rings(M, [(1.12, .08, .07), (1.16, .165 * jaw, .15), (1.24, .208 * jaw, .19), (1.38, .206, .19), (1.51, .14, .13)], '@1', 9, .06)
         w = .012 + .014 * nose; M.hull([(-w, .17, 1.245), (w, .17, 1.245), (0, .17, 1.245 + 2 * w), (0, .17, 1.235), (0, .188 + .02 * nose, 1.25)], '@1:1.12')
         for q in (-1, 1):
             M.hull([(q * x, y, z) for x, y, z in ((.18, .03, 1.33), (.18, .02, 1.25), (.18, -.04, 1.33), (.236, -.03, 1.28), (.24, -.03, 1.345))], '@1:.95')
             if happy: on(M, [(q * .092 + a, 1.29 + b) for a, b in ((-.038, -.008), (-.016, .012), (.016, .012), (.038, -.008), (.034, -.02), (.012, -.003), (-.012, -.003), (-.034, -.02))], .014, INK)
             else: on(M, oval(q * .094, 1.283, .074, .116), .012, INK); on(M, oval(q * .094, 1.276, .054, .08), .0145, IRIS); on(M, [(q * .094 + a, 1.283 + b) for a, b in ((-.013, -.024), (.013, -.024), (.013, .024), (-.013, .024))], .017, INK); on(M, [(q * .094 - .013 + a, 1.312 + b) for a, b in ((-.013, -.015), (.013, -.015), (.013, .015), (-.013, .015))], .0205, '#f7efe0')
-            on(M, [(q * .122 + a, 1.203 + b) for a, b in ((-.022, 0), (0, -.012), (.022, 0), (0, .012))], .015, '#d2735c')
+            on(M, [(q * .136 + a, 1.205 + b) for a, b in ((-.026, 0), (0, -.013), (.026, 0), (0, .013))], .009, '#d2735c')
             if brow: on(M, [(q * .092 + a, 1.368 + b * (1.4 if brow > 1 else 1)) for a, b in ((-.034, -.009), (.034, -.009), (.03, .009), (-.03, .009))], .012, '@4')
     return f
 
@@ -180,7 +169,7 @@ def satchel(M): strip(M, [(-.19, 1.06), (0, .86), (.2, .68)], '#7a5236', .02, .0
 def longapron(M): M.loft([[(x * w, y + e, z) for x, e in ((-1, -.05), (0, 0), (1, -.05))] + [(x * w, y + e - .03, z) for x, e in ((1, -.05), (-1, -.05))] for z, w, y in ((.36, .19, .225), (.64, .19, .222), (.68, .15, .225), (.98, .12, .222))], '@5')
 
 
-P = dict(legs_t=trousers, legs_r=rolled, legs_s=skirt, legs_w=wide, top_shirt=shirt, top_jersey=jersey, top_jacket=jacket, top_smock=smock, top_bodice=bodice, top_shawl=shawl, top_oil=oilskin, head_a=head(1), head_b=head(0, .5, .95, chin=.85), head_d=head(1, .6, 1.03, True, 1.1), head_c=head(2, 1.7, 1.05, chin=1.5), hair_crop=crop, hair_tuft=tuft, hair_curls=curls, hair_bun=bun, hair_long=long_, hair_plaits=plaits, hair_bald=bald, hat_cap=cap, hat_straw=strawhat, hat_knit=knit, hat_scarf=scarf, hat_bandana=bandana, hat_oil=souwester, hat_hood=hood, beard_short=beard, beard_long=longbeard, beard_tache=tache, job_basket=basket, job_fish=fishbasket, job_crate=crate, job_bread=bread, job_sack=sack, job_net=net, job_rope=rope, job_cat=catarm, job_baby=baby, job_book=book, job_bucket=bucket, job_catch=catch, job_hammer=hammer, job_lantern=lantern, job_broom=broom, job_oar=oar, job_rod=rodline, on_kerchief=neckerchief, on_satchel=satchel, on_apron=longapron)
+P = dict(legs_t=trousers, legs_r=rolled, legs_s=skirt, legs_w=wide, top_shirt=shirt, top_jersey=jersey, top_jacket=jacket, top_smock=smock, top_bodice=bodice, top_shawl=shawl, top_oil=oilskin, head_a=head(1), head_b=head(0, .5, .96), head_d=head(1, .6, 1, True), head_c=head(2, 1.7, 1.08), hair_crop=crop, hair_tuft=tuft, hair_curls=curls, hair_bun=bun, hair_long=long_, hair_plaits=plaits, hair_bald=bald, hat_cap=cap, hat_straw=strawhat, hat_knit=knit, hat_scarf=scarf, hat_bandana=bandana, hat_oil=souwester, hat_hood=hood, beard_short=beard, beard_long=longbeard, beard_tache=tache, job_basket=basket, job_fish=fishbasket, job_crate=crate, job_bread=bread, job_sack=sack, job_net=net, job_rope=rope, job_cat=catarm, job_baby=baby, job_book=book, job_bucket=bucket, job_catch=catch, job_hammer=hammer, job_lantern=lantern, job_broom=broom, job_oar=oar, job_rod=rodline, on_kerchief=neckerchief, on_satchel=satchel, on_apron=longapron)
 for k in ARMS: P['arm_' + k] = arm(k, False); P['bare_' + k] = arm(k, True)
 MODELS = {'folk ' + k.replace('_', ' '): ('crowd', F(f), 0) for k, f in P.items()}
 LEVELS = {k: None for k in MODELS}

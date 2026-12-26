@@ -16,7 +16,7 @@ class Fig(Model):
     def __init__(self, Q, seed=1):
         self.Q, self.W, self.space, self.J, self.loc = Q, {'torso': 1}, 'body', [], None
         super().__init__(seed); self.dl = self.bm.verts.layers.deform.new('w'); self.ll = self.bm.verts.layers.float_vector.new('loc'); self.il = self.bm.verts.layers.int.new('own')
-        self.edge = .6; self.wear = 1.1; self.seed = seed
+        self.edge = .6; self.wear = 1.1
 
     # the captain's body to this one
     def Y(s, z): Q = s.Q; return z * Q['hl'] / .4 if z < .4 else Q['hl'] + (z - .4) * Q['tl'] / .375 if z < .775 else Q['hl'] + Q['tl'] + z - .775
@@ -210,35 +210,13 @@ class Fig(Model):
             s.ball((0, .172 * w, .782), (.03, .024, .026), dark, n=7, k=4)
 
     # ------------------------------------------------------------ the head: his plain block, and faces as they were
-    def skull(s, jaw=1, chin=1, cheek=1, square=0, brows=1):
-        """the shape of a head: a small chin, a jaw, full cheeks low down, a dent at the temples, a flat front and a high forehead. Never a ball: each row is wide and deep in its own way, and the corners are where a face has them (beside the mouth, at the cheekbone, before the ear), so one eye lies on one facet"""
-        A = (.21, .72, 1.12, 1.52, 2.1, 2.72); rows = []; lift = []
-        #        z     half width                          front  back  how flat in front
-        for z, w, f, b, fl in ((.796, .022 * chin + .036 * square, .098, .02, .1), (.816, .056 * chin + .042 * square, .13, .06, .2), (.85, .11 * jaw + .026 * square, .146, .1, .3), (.9, .161 * jaw + .006 * square, .155, .132, .34), (.968, .153 * (.5 + .5 * jaw), .1465, .15, .34), (1.04, .159, .151 + .004 * brows, .152, .28), (1.11, .149, .139, .141, .12)):
-            g = []
-            for a in A:
-                d = f if a < 1.5 else b; e = 1 - (fl if a < 1.5 else .1); k = cheek * .015 * math.exp(-((a - .98) / .34) ** 2 - ((z - .9) / .034) ** 2); g.append(((w + k) * pw(math.sin(a), e), (d + k * .8) * pw(math.cos(a), e)))
-            rows.append((z, [(x, y) for x, y in g] + [(-x, y) for x, y in g[::-1]]))
-            up = [max(0, .905 - z) * .62 * sm(.75, 1.6, a) + (.014 * sm(.7, 1.1, a) if z == .9 else -.016 * sm(.7, 1.2, a) if z == 1.04 else 0) for a in A]; lift.append([z + u for u in up] + [z + u for u in up[::-1]])      # (the jaw climbs to the ear, the cheekbone too: no rings round a globe)
-        s.hrings = rows; s.hlift = lift
-        def zf(x, z):
-            """the front of the face, on the facet itself"""
-            for (z0, g0), (z1, g1) in zip(rows, rows[1:]):
-                if z <= z1: break
-            t = max(0, min(1, (z - z0) / (z1 - z0))); g = [(a[0] + (b_[0] - a[0]) * t, a[1] + (b_[1] - a[1]) * t) for a, b_ in zip(g0, g1)][:4]; x = min(abs(x), g[3][0])
-            if x <= g[0][0]: return g[0][1]
-            for (x0, y0), (x1, y1) in zip(g, g[1:]):
-                if x <= x1: return y0 + (y1 - y0) * (x - x0) / max(1e-6, x1 - x0)
-            return g[3][1]
-        return zf
-
-    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, tired=False, iris='#8a5a30', gap=False, cheek=1, square=0, brows=1):
-        Q = s.Q; bx = .1; zf = s.skull(jaw, chin, cheek, square, brows); hd = {'head': 1}; mz = mz or zf; ink = eye; ew *= 1.95; eh *= 1.6; ex += .0065; ey -= .03; my -= .006
+    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, tired=False, iris='#8a5a30', gap=False):
+        Q = s.Q; bx = .1; j2 = .55 + .45 * jaw; HR = [(.822, .098 * j2 * (.5 + .5 * chin), .092, .01), (.862, .143 * j2, .13, .004), (.93, .163 * j2, .15, 0), (1.03, .158, .149, 0), (1.11, .147, .141, 0)]; zf = s.front(HR, bx); n = 16; hd = {'head': 1}; mz = mz or zf; ink = eye; ew *= 1.95; eh *= 1.6; ex += .0065; ey -= .03; my -= .006
         mix = lambda a, b, t: '#%02x%02x%02x' % tuple(round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (1, 3, 5))
         oval = lambda x, z, w, h: [(x + w * a, z + h * b) for a, b in ((-.27, -.5), (.27, -.5), (.5, -.27), (.5, .27), (.27, .5), (-.27, .5), (-.5, .27), (-.5, -.27))]
         s.dye = 6
         with s.on(hd, 'head'):
-            s.loft([[(x, y, z) for (x, y), z in zip(g, u)] for (_, g), u in zip(s.hrings, s.hlift)], Q['skin'])
+            s.loft([[(rx * pw(math.sin(TAU * (j + .5) / n), 1 - bx), y + ry * pw(math.cos(TAU * (j + .5) / n), 1 - bx), z) for j in range(n)] for z, rx, ry, y in ((.812, .05, .05, .012), *HR)], Q['skin'])
             if ears:
                 S = Skin(.01); S.ball(.158, -.004, .972, .017, .034, .042); S.ball(.17, .002, .978, .01, .016, .02, cut=True, k=.008); S.put(s, 70, Q['skin'], res=40)
             if nose:
@@ -256,7 +234,7 @@ class Fig(Model):
                     s.plate(oval(q * ex - ew * .17, ey + eh * .22, ew * .34, eh * .27), zf, .0105, '#fbf5ea', 0); s.plate(oval(q * ex + ew * .2, ey - eh * .17, ew * .17, eh * .13), zf, .0105, '#fbf5ea' if iris else mix(ink, '#cfd8dc', .55), 0)
                 if tired: s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, .24), (.6, .24), (.62, .5), (.3, .62), (-.3, .62), (-.62, .5))], zf, .0095, mix(Q['skin'], '#8a5a5a', .18), 0); s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, .2), (.6, .2), (.64, .29), (-.62, .29))], zf, .0105, ink, 0)
                 if lash and shut not in (i, 2): s.plate([(q * (ex - ew * .34), ey + eh * .5), (q * (ex + ew * .34), ey + eh * .52), (q * (ex + ew * .84), ey + eh * .44), (q * (ex + ew * .58), ey + eh * .2), (q * (ex + ew * .3), ey + eh * .4), (q * (ex - ew * .34), ey + eh * .4)], zf, .009, ink, 0)
-                s.plate(oval(q * (ex + .018), .888, .038, .019), zf, .006, blush or mix(Q['skin'], '#e2604a', .42), 0)
+                s.plate(oval(q * (ex + .03), .902, .042, .02), zf, .0025, blush or mix(Q['skin'], '#e2604a', .42), 0)
                 if freckles: [s.box_(q * x, z, .009, .009, zf, .004, freckles, 0) for x, z in ((.03, .911), (.046, .902), (.06, .912))]
         s.dye = 0; bc = brow or Q['hair']
         for i, q in enumerate((-1, 1)):
@@ -277,14 +255,13 @@ class Fig(Model):
         """a head of hair: a smooth cap down to lo behind, open in front below top, and locks: [(x, y, z, half width), ...] each a clump of its own. hi: how high the cap goes when a hat sits on it"""
         col = col or s.Q['hair']; m = 12; b = back
         op = lambda a: sm(.35, .8, math.cos(a))        # how much this is the front
-        ph = s.seed * 1.7; wob = lambda a, i: 1 + (.048 * math.sin(2 * a + ph) + .036 * math.sin(3 * a + ph * 2.3 + i)) * (0, .2, .8, 1.6, 1)[min(i, 4)] * (1 if dome else .4)      # (grown, not turned on a lathe)
         R = [(lo, .15 + side, .138), (1.03, .18 + side, .172), (1.13, .184 * big, .178 * big), (1.215, .134 * big, .13 * big), (1.256, .045, .045)]
         if not dome: R = [q for q in R if q[0] < (hi or 1.1)] + [((hi or 1.1), .17 + side, .162)]
         L = []
         for i, (z, rx, ry) in enumerate(R):
             g = []
             for j in range(m):
-                a = TAU * j / m; f = op(a); zz = max(z, z + (top + .012 * i - z) * f) if z < top + .02 else z; u = wob(a, i); g.append((rx * u * math.sin(a), -.014 + (ry * u * (b if math.cos(a) < 0 else 1)) * math.cos(a), zz + (.012 * math.sin(a + ph) if dome and i > 2 else 0)))
+                a = TAU * j / m; f = op(a); zz = max(z, z + (top + .012 * i - z) * f) if z < top + .02 else z; g.append((rx * math.sin(a), -.014 + (ry * (b if math.cos(a) < 0 else 1)) * math.cos(a), zz))
             L.append(g)
         with s.on(W or {'head': 1}, 'head'):
             s.loft(L, col)
