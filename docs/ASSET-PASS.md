@@ -60,6 +60,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 ### Stage 4, where it stands (v2.245)
 **Approved (26 December, "really good"):** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Made, waiting for the player's number (v2.245):** lighthouse, the old light, floating market, cauldron raft (`buildings.py`); bell arch and bell, eight spires, seven things of the Murk, mirage, three dream isles (`sunken.py`).
 **Still old, and not in the list:** what stands in the Ember and Sleeping Sea (`EMBERY.sea`, `DROWSY.sea`: thirteen kinds), and the post and skerry of the Frozen Reach. Make them the same way: a model, a line in `SEA_PLACES` (`js/boat/baked.js`), one line at the top of `sea()`.
+- **Trim is an edge line too:** frames, ribs, ledges and rings of stones take the colour of the wall round them (also where the sea has darkened it: `FR`, `FRL`), and stay thin. Leave no gap between planks: the sky shines through as a white line. Check close up, not on the sheet.
 - Towers, arches, windows, houses and tiled roofs are parts now (`shaft`, `archwall`, `window`, `house`, `roof2`, `jetty` in `buildings.py`): stage 7 can use them.
 - Places on a leaning model: `ry` moves the top by z·ry to the right, `rx` by z·rx towards the front (the game's +z).
 - Never thin out columns, ribs or strakes: every model here with a far version builds its own (`FARS`, most with `far=True`).

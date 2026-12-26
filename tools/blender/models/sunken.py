@@ -6,7 +6,9 @@ from ships import gull, lantern, cat
 from rocks import block, WEED
 from buildings import poly, arch, window, archwall, shaft, roof2, bell, GRASS, GRASSD
 
-ST, STL, STD, TRIM_ = '#c6b48f', '#d4c4a0', '#a8987a', '#dccfae'
+# (trim is the stone itself, a hair lighter: pale ribs, frames and ledges read as drawn lines. The player, 26 December)
+ST, STL, STD, TRIM_ = '#c6b48f', '#c9b893', '#b5a585', '#c8b792'
+FR, FRL = '#b3a27e', '#998b69'     # window frames, high and near the water: they have to be as dark as the wall round them
 WETG = '#56664a'
 TL, TLD, COP, COPD, COPL = '#b0563a', '#954631', '#5c9f8b', '#4a8374', '#74b09c'
 DARK_, GOLDD = '#2f3b44', '#c99a3a'
@@ -22,7 +24,7 @@ def own(M):
     M.dye = 7; yield; M.dye = 0
 
 
-def ledge(M, z, r, n=4, turn=0, h=.34, o=.2, c=TRIM_): shaft(M, [(z - h / 2 - .1, r), (z - h / 2, r + o), (z + h / 2, r + o), (z + h / 2 + .06, r)], n, c, turn)
+def ledge(M, z, r, n=4, turn=0, h=.3, o=.13, c=TRIM_): shaft(M, [(z - h / 2 - .1, r), (z - h / 2, r + o), (z + h / 2, r + o), (z + h / 2 + .06, r)], n, c, turn)
 
 
 def quoins(M, r, z0, z1, L, c=(STL, STD), s=1.0):
@@ -49,13 +51,13 @@ def square(far=False):
     M = Model(301); b = 2.35
     with M.at(ry=.055, rx=-.02):
         shaft(M, [(-4, b * 1.16), (1.0, b * 1.1), (6, b * 1.0), (10.4, b * .96)], 4, ST)
-        ledge(M, 5.6, b * 1.0); ledge(M, 10.4, b * .97, o=.28, h=.42)
-        belfry(M, b * .95, 10.6, 14.4, 2.3, 3.1, far); ledge(M, 14.4, b * .95, o=.38, h=.45)
+        ledge(M, 5.6, b * 1.0); ledge(M, 10.4, b * .97, o=.2, h=.36)
+        belfry(M, b * .95, 10.6, 14.4, 2.3, 3.1, far); ledge(M, 14.4, b * .95, o=.26, h=.4)
         M.loft([[(x * r, y * r, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z, r in ((14.55, b * 1.3), (14.8, b * 1.3), (16.2, b * .78), (19.0, .14))], lambda i, j: TLD if i == 0 else TL)
         if not far:
             quoins(M, b * 1.06, .5, 5.2, [(0, .3), (0, .85), (1, .6), (2, .4), (3, .15), (3, .7)]); quoins(M, b * .99, 6, 10, [(0, .5), (1, .25), (3, .8)])
             for k, z, lit in ((0, 7.0, 1), (1, 2.4, 0), (3, 7.0, 0), (2, 2.6, 0), (0, 2.2, 0)):
-                with M.at(rz=k * math.pi / 2), M.at(.0, -b * (1.02 if z > 5 else 1.07), z), own(M): window(M, 1.15, 2.0, TRIM_, '#ffd58c' if lit else DARK_, out=.22, t=.2)
+                with M.at(rz=k * math.pi / 2), M.at(.0, -b * (1.02 if z > 5 else 1.07), z), own(M): window(M, 1.15, 2.0, FR if z > 5 else FRL, '#ffd58c' if lit else DARK_, out=.13, t=0.12)
             with own(M):
                 with M.at(-.05, -b * 1.02 - .52, 6.35, rx=-.04): M.box(1.15, .12, 1.4, 'redD', plane=.03)
                 with M.at(-.05, -b * 1.02 - .6, 6.2, rx=-.04): M.box(1.17, .05, .28, 'cream', plane=0)
@@ -73,7 +75,7 @@ def round_(far=False):
     M = Model(302); n = 6 if far else 10; b = 2.3
     with M.at(ry=-.12, rx=.03):
         S = [(-5, b * 1.22), (.8, b * 1.14), (2.6, b * 1.08), (4.4, b * 1.03), (6.2, b * 1.0), (8.0, b * .97), (9.8, b * .95), (11.6, b * .94)]
-        shaft(M, S, n, lambda i, j: '#6f9080' if i in (2, 4, 6) else STL); ledge(M, 11.7, b * .94, n, o=.32, h=.42)
+        shaft(M, S, n, lambda i, j: '#6f9080' if i in (2, 4, 6) else STL); ledge(M, 11.7, b * .94, n, o=.22, h=.38)
         m = 5 if far else 8
         for k in range(m): a = TAU * (k + .5) / m; M.beam([(b * .8 * math.cos(a), b * .8 * math.sin(a), 11.8), (b * .8 * math.cos(a), b * .8 * math.sin(a), 14.6)], .27, TRIM_, n=5 if far else 6)
         shaft(M, [(14.4, b * 1.0), (14.5, b * 1.14), (15.0, b * 1.14), (15.05, b * .9)], n, TRIM_)
@@ -81,7 +83,7 @@ def round_(far=False):
         if not far:
             M.turned([(17.2, .32), (17.6, .22), (18.0, .3)], 7, COPD); rod(M, (0, 0, 17.9), (0, 0, 19.3), .08, GOLDD, n=4); M.chunk(0, 0, 18.5, .27, .27, .27, GOLDD, n=10, sq=1)
             for a, z in ((-1.57 + .314, 6.9), (-1.57 + .314, 3.1), (.314, 8.7), (3.14 + .314, 5.0), (1.57, 7.0)):
-                with M.at(rz=a + math.pi / 2), M.at(0, -b * (1.075 if z < 4 else 1.0 if z < 8 else .96) * .955, z), own(M): window(M, .85, 1.8, TRIM_, DARK_, out=.26, t=.2)
+                with M.at(rz=a + math.pi / 2), M.at(0, -b * (1.075 if z < 4 else 1.0 if z < 8 else .96) * .955, z), own(M): window(M, .85, 1.8, FR, DARK_, out=.13, t=0.12)
             # a scar where the top of a bridge used to be
             with M.at(rz=.95): 
                 for q, (x, z) in enumerate(((2.75, 5.6), (3.35, 5.3), (2.8, 4.6))): 
@@ -95,7 +97,7 @@ def needle(far=False):
     M = Model(303); b = 1.72
     with M.at(ry=.035, rx=.05):
         shaft(M, [(-4, b * 1.3), (1.2, b * 1.18), (6.8, b * 1.0), (7.2, b * .98)], 4, ST); ledge(M, 7.2, b * .98, o=.26, h=.4)
-        belfry(M, b * .95, 7.4, 11.0, 1.7, 3.0, far, d=.42); ledge(M, 11.1, b * .95, o=.34, h=.45)
+        belfry(M, b * .95, 7.4, 11.0, 1.7, 3.0, far, d=.42); ledge(M, 11.1, b * .95, o=.24, h=.4)
         L = [(11.3, b * 1.06, 0), (13.6, b * .72, 0), (16.6, b * .36, .08), (18.8, b * .16, .3), (20.2, .05, .72)]
         R = [[(o + r * math.cos(TAU * (j + .5) / 8), r * math.sin(TAU * (j + .5) / 8), z) for j in range(8)] for z, r, o in L]; M.loft(R, lambda i, j: COP if j % 2 else COPD)
         for x in (-1, 1):
@@ -105,7 +107,7 @@ def needle(far=False):
         if not far:
             quoins(M, b * 1.12, .5, 6, [(0, .2), (0, .7), (1, .45), (2, .7), (3, .5)], s=.9)
             for k, z in ((0, 3.4), (1, 3.4), (3, 1.9), (2, 4.0)):
-                with M.at(rz=k * math.pi / 2), M.at(0, -b * 1.1, z), own(M): window(M, .85, 2.1, TRIM_, DARK_, out=.22, t=.18)
+                with M.at(rz=k * math.pi / 2), M.at(0, -b * 1.1, z), own(M): window(M, .85, 2.1, FR, DARK_, out=.13, t=0.11)
             M.chunk(.68, .0, 20.2, .2, .2, .2, GOLDD, n=9, sq=1)
             with M.at(3.0, 2.6, -.2, rx=.5, rz=.5): M.turned([(-.8, .46), (.8, .4), (.85, .5), (1.1, .48), (2.4, .05)], 4, STD, turn=.7)          # here it lies
             weedy(M, [(-2.1, -1.7, .7), (1.9, -1.8, .6), (2.4, 2.0, .6)])
@@ -121,14 +123,14 @@ def dome(far=False):
         D = [(4.1, b * .985), (5.6, b * .955), (7.1, b * .84), (8.5, b * .62), (9.5, b * .36), (9.85, b * .2)]
         shaft(M, D, n, lambda i, j: DARK_ if (i, j) == (2, 8) and not far else (COPD, COP, COP, COPL, COPL)[i], t)
         for k in range(0, n, 2 if far else 1):       # ribs
-            a = t + TAU * k / n; M.beam([((r + .02) * math.cos(a), (r + .02) * math.sin(a), z) for z, r in D], .2, TRIM_ if not far else COPL, n=4, end=.13)
+            a = t + TAU * k / n; M.beam([((r + .02) * math.cos(a), (r + .02) * math.sin(a), z) for z, r in D], .15, '#4f8f7d', n=4, end=.1)
         with M.at(0, 0, 9.8, ry=-.06):
             shaft(M, [(-.2, 1.5), (.3, 1.5), (.35, 1.0)], 8, TRIM_)
             for k in range(6): a = TAU * k / 6; rod(M, (.9 * math.cos(a), .9 * math.sin(a), .3), (.9 * math.cos(a), .9 * math.sin(a), 2.3), .17, STL, n=5)
             shaft(M, [(2.2, 1.0), (2.3, 1.3), (2.6, 1.3), (3.2, .95), (3.9, .2)], 8, lambda i, j: TRIM_ if i < 2 else COP); rod(M, (0, 0, 3.8), (0, 0, 5.0), .09, GOLDD, n=4); M.chunk(0, 0, 4.3, .32, .32, .32, GOLDD, n=10, sq=1)
         for k in range(n):
             if far and k % 2: continue
-            with M.at(rz=TAU * k / n), M.at(0, -b * 1.025 * math.cos(TAU / 24), .55), own(M): window(M, 1.45, 2.6, TRIM_, DARK_ if k != 1 else '#ffd58c', out=.24, t=.24, m=2 if far else 4, sill=False)
+            with M.at(rz=TAU * k / n), M.at(0, -b * 1.025 * math.cos(TAU / 24), .55), own(M): window(M, 1.45, 2.6, FRL, DARK_ if k != 1 else '#ffd58c', out=.13, t=0.14, m=2 if far else 4, sill=False)
         if not far:
             for q in (-.32, .1): a = t + TAU * (8.5 + q) / n; M.beam([(r * math.cos(a), r * math.sin(a), z) for z, r in ((7.1, b * .815), (8.5, b * .605))], .11, 'dark', n=4)
             weedy(M, [(5.4, -3.2, .9), (-5.0, -3.8, 1.0), (1.6, -6.2, .8), (-6.0, 1.8, .9)])
@@ -152,7 +154,7 @@ def broken(far=False):
         shaft(M, [(5.0, b * .95), (5.2, b * .95)], 4, STD) if far else None
         if not far:
             for k, z in ((0, 2.2), (2, 5.4), (2, 9.6), (3, 5.0), (1, 1.8)):
-                with M.at(rz=k * math.pi / 2), M.at((-.35 if z > 5 else 0) * b, -b * 1.045 + .0 * z, z), own(M): window(M, 1.15, 2.0, TRIM_, DARK_, out=.22, t=.2)
+                with M.at(rz=k * math.pi / 2), M.at((-.35 if z > 5 else 0) * b, -b * 1.045 + .0 * z, z), own(M): window(M, 1.15, 2.0, FR, DARK_, out=.13, t=0.12)
             for q in range(7): 
                 with M.at(-1.5 + q * .55, b * .55, 4.9 + q * .75): M.box(.75, 1.3, .3, STL, plane=.05)           # the stairs, inside against the back wall
             with M.at(0, 0, 4.7): M.box(b * 1.9, b * 1.9, .3, 'dark', plane=0)
@@ -183,7 +185,7 @@ def aqueduct(far=False):
         if not far:     # the ring of cut stones round each arch
             A = arch(4.65, 4.3, 6, (P[i] + P[i + 1]) / 2, h - 5.2)[1:-1]; B = arch(5.5, 4.72, 6, (P[i] + P[i + 1]) / 2, h - 5.2)[1:-1]
             for q in range(6):
-                for s in (-1, 1): poly(M, [A[q], A[q + 1], B[q + 1], B[q]], s * d / 2 - .1, s * d / 2 + .1, TRIM_ if q % 2 else STL)
+                for s in (-1, 1): poly(M, [A[q], A[q + 1], B[q + 1], B[q]], s * d / 2 - .1, s * d / 2 + .1, ST if q % 2 else STL)
     x0, x1 = P[0] - .4, P[3] + 1.0
     for s in (-1, 1): M.hull([(x, s * (d / 2 + .12) - s * o, z) for x in (x0, x1) for o in (0, .42) for z in (h - .05, h + .55)], TRIM_, plane=.1)
     # it goes on for a little, and stops
@@ -266,7 +268,7 @@ def roof(far=False):
             M.box(2.5, 2.9, 2.3, STL, plane=.08)
             with M.at(0, -.0, 1.1): roof2(M, 2.5, 2.9, 0, 1.2, TLD, over=.35, sag=.12, k=2)
             M.hull([(x, y, z) for y in (-1.4, 1.4) for x, z in ((-1.2, 1.1), (1.2, 1.1), (0, 2.15))], STL)
-            with M.at(0, -1.45, -.65), own(M): window(M, 1.1, 1.5, TRIM_, '#ffd58c', out=.2, t=.2, m=2 if far else 4)
+            with M.at(0, -1.45, -.65), own(M): window(M, 1.1, 1.5, FR, '#ffd58c', out=.13, t=0.12, m=2 if far else 4)
         if not far:
             with own(M):
                 with M.at(4.55, 1.0, 7.25):    # a stork's idea of a house
@@ -277,7 +279,7 @@ def roof(far=False):
                     M.loft([[(x, w * a, z * e + .0) for a, e in ((-1, 1), (-.75, .1), (0, -.35), (.75, .1), (1, 1), (.8, .95), (.55, .3), (-.55, .3), (-.8, .95))] for x, w, z in ((-1.9, .62, .62), (-.6, .85, .52), (.8, .72, .58), (2.0, .08, .95))], lambda i, j: 'teal' if j in (0, 3) else 'cream' if j in (4, 8) else 'dark' if j in (1, 2) else 'wood')
                     with M.at(-.3, 0, .42): M.box(.34, 1.3, .1, 'woodL', plane=.02)
                     rod(M, (-1.4, -.2, .55), (1.3, .3, .7), .06, 'woodL', n=4)
-                M.beam([(-5.0, -5.4, .8), (-4.9, -3.0, 2.6), (-4.7, .2, 5.2)], .06, 'rope', n=3)
+                M.beam([(-5.0, -5.4, .8), (-4.9, -3.0, 2.6), (-4.7, .2, 5.2)], .045, '#a08c66', n=3)
                 with M.at(-4.7, .9, 5.1): coil(M, 1.02, 0, .08, 'rope', n=8, k=3)
                 with M.at(2.4, -2.55, 2.45, rx=-1.571 + .87): M.box(1.3, .9, .12, DARK_, plane=0)          # a hole, with laths over it
                 for q in (-.35, .3): 
@@ -289,19 +291,19 @@ def roof(far=False):
 
 # ------------------------------------------------------------------ the bell arch. The bell hangs at 8.7 in the middle; you sail through
 def bellarch():
-    M = Model(310); r = M.rnd; c = ('#a39a8a', '#b3aa98', '#8c8375')
+    M = Model(310); r = M.rnd; c = ('#a39a8a', '#aba291', '#989080')
     for s in (-1, 1):
         z = -4.0
         for i, h in enumerate((2.0, 1.9, 1.7, 1.6, 1.5, 1.4) if s < 0 else (2.2, 1.7, 1.9, 1.4, 1.5, 1.4)):
             t = 1 - .012 * (z + 4)
-            with M.at(s * (3.75 - .02 * i) + r.uniform(-.09, .09), r.uniform(-.08, .08), z + h / 2, rz=r.uniform(-.07, .07), ry=r.uniform(-.015, .015)): M.box(2.05 * t, 2.2 * t, h - .04, c[(i * 2 + (s > 0)) % 3], plane=.26)
+            with M.at(s * (3.75 - .02 * i) + r.uniform(-.09, .09), r.uniform(-.08, .08), z + h / 2, rz=r.uniform(-.07, .07), ry=r.uniform(-.015, .015)): M.box(2.05 * t, 2.2 * t, h - .04, c[(i * 2 + (s > 0)) % 3], plane=.13)
             z += h
         with M.at(s * 3.7, 0, z + .14): M.box(2.5, 2.6, .5, c[1], plane=.14)
     n = 7; z0 = 6.35; R0, R1 = 2.72, 4.55
     for k in range(n):
         a, b = math.pi * k / n + .012, math.pi * (k + 1) / n - .012; o = 1.2 if k == 3 else 1.04 + .05 * (k % 2); q = .42 if k == 3 else .0; dz = -.12 if k == 4 else 0
         f = lambda R, t: (R * math.cos(t), z0 + R * math.sin(t) * .96 + dz)
-        M.hull([(x, y, z) for x, z in (f(R0 - q * .3, a), f(R0 - q * .3, b), f(R1 + q, a), f(R1 + q, b)) for y in (-o, o)], c[(k * 2) % 3] if k != 3 else '#b9b09e', plane=.2)
+        M.hull([(x, y, z) for x, z in (f(R0 - q * .3, a), f(R0 - q * .3, b), f(R1 + q, a), f(R1 + q, b)) for y in (-o, o)], c[(k * 2) % 3] if k != 3 else '#b9b09e', plane=.11)
     for s in (-1, 1): M.hull([(s * x, y, z) for y in (-.95, .95) for x, z in ((4.6, 6.7), (4.75, 9.6 if s < 0 else 8.4), (3.5, 9.7 if s < 0 else 9.0), (2.9, 9.9 if s < 0 else 9.4), (4.0, 7.4))], c[2], plane=.2)
     for s in (-1, 1):     # on the keystone, both sides: a face with its eyes shut, and waves for hair
         with M.at(0, 0, 10.05, rz=0 if s < 0 else math.pi):
@@ -440,7 +442,7 @@ def m_bow(far=False):
         U = [(-3.6, 2.35, 4.2, .1), (-1.2, 2.55, 4.3, -.2), (1.6, 2.3, 4.6, -.1), (4.2, 1.5, 5.1, .5), (6.2, .35, 5.8, 1.6)]
         for s in (-1, 1):
             for q in range(5):
-                a, b = q / 5, (q + 1) / 5 - (0 if far else .012); R = []
+                a, b = q / 5, (q + 1) / 5 + .012; R = []
                 for i, (x, w, top, k) in enumerate(U):
                     if i == 0: x += (0, 1.3, .3, 1.7, .8)[q] * (1 if s > 0 else .7)
                     f = lambda t, o: (x, s * (w * (math.sin(math.pi / 2 * min(1, t * 1.25)) ** .75) + o), k + (top - k) * t); R.append([f(a, 0), f(a, .16), f(b, .16), f(b, 0)])
@@ -561,11 +563,11 @@ def dream_b():
         M.box(5.2, 4.4, 5.0, '#eadcc0', plane=.18)
         M.hull([(sx * 3.4, sy * 2.75, 2.35) for sx in (-1, 1) for sy in (-1, 1)] + [(sx * 3.3, sy * 2.65, 2.7) for sx in (-1, 1) for sy in (-1, 1)] + [(.15, sy * 2.4, 6.2) for sy in (-1, 1)], 'red', plane=.2)
         with M.at(1.6, .4, 5.0, ry=.12): M.box(.95, .95, 2.4, '#b06a4a', plane=.1); puff(M, .0, 0, 2.0, 1.05)
-        with M.at(-.15, -2.2, -2.45): window(M, 1.35, 2.7, '#a8794a', SKYB, m=5, out=.24, t=.24, sill=False)
+        with M.at(-.15, -2.2, -2.45): window(M, 1.35, 2.7, '#a8794a', SKYB, m=5, out=.13, t=0.14, sill=False)
         for x in (-1.65, 1.6):
-            with M.at(x, -2.2, .25), M.at(0, 0, 0): window(M, 1.1, 1.15, '#a8794a', '#ffd98a', flat=True, out=.2, t=.2)
+            with M.at(x, -2.2, .25), M.at(0, 0, 0): window(M, 1.1, 1.15, '#a8794a', '#ffd98a', flat=True, out=.13, t=0.12)
             with M.at(x, -2.36, .82): M.box(.12, .1, 1.1, '#a8794a', plane=0); M.box(1.1, .1, .12, '#a8794a', plane=0)
-        with M.at(0, -2.95, 3.9): window(M, .9, .9, '#a8794a', '#ffd98a', m=5, out=.2, t=.2, sill=False)
+        with M.at(0, -2.95, 3.9): window(M, .9, .9, '#a8794a', '#ffd98a', m=5, out=.13, t=0.12, sill=False)
     path(M, [(-1.7, -5.0, 3.6), (-1.2, -6.6, 2.9), (-1.9, -8.2, 2.1), (-1.4, -9.8, 1.6), (-2.0, -11.2, 1.5)]); lolly(M, 5.6, -.6, 2.9, 1.2, '#6f9a56')
     for x, y, c in ((2.2, -6.6, 'red'), (3.6, -6.9, 'gold'), (-5.4, -5.6, '#d98aa0'), (-6.7, -4.8, 'red'), (5.0, -6.0, 'cream')): flower(M, x, y, 2.2, c, 1.1)
     return dreamt(M, 'dream_b')
