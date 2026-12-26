@@ -48,8 +48,9 @@ class Model:
         self.bm = bmesh.new()
         self.col = self.bm.faces.layers.float_vector.new('col')
         self.M = Matrix()
-        self.wear = 1.55   # how much lighter a planed edge is than its faces
-        self.edge = 1.0    # how wide the edges are planed: less for what is big (rock, ice, walls), or they draw a net over it
+        self.wear = 1.2    # how much lighter a planed edge is than its faces
+        self.edge = .42    # how much of the asked width a planed edge really gets
+        # (the rule for every asset, the player, 26 December: "edge lines too thick". Edges are thin and soft: the light finds them, they are not drawn)
         self.part = self.bm.faces.layers.int.new('part')
         self.dye = 0
         self.many = False
@@ -73,8 +74,9 @@ class Model:
     def _add(self, part, col, k=1.0, plane=0):
         """a loose part joins the model; plane: how much of its edges is shaved off"""
         worn = part.faces.layers.int.new('worn')
-        if plane:
-            for f in bmesh.ops.bevel(part, geom=part.edges[:], offset=plane * self.edge, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
+        plane *= self.edge
+        if plane > .004:
+            for f in bmesh.ops.bevel(part, geom=part.edges[:], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
                 f[worn] = 1
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
         if all(e.is_manifold for e in part.edges) and part.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(part, faces=part.faces)  # (it can guess wrong where a skin folds)

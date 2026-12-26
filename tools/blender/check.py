@@ -24,9 +24,10 @@ def judge(M, cls):
     if any(not o.data.color_attributes for o in M): bad.append('no colours in the corners')
     hid = len(hidden(bm))
     lo, hi = [Vector([g(v.co[i] for v in bm.verts) for i in range(3)]) for g in (min, max)]
-    tiny = sum(f.calc_area() < (min((hi - lo).length, 10) * .006) ** 2 / 2 for f in bm.faces)
+    q = min((hi - lo).length, 10)
+    tiny = sum(f.calc_area() < (q * .006) ** 2 / 2 and max(e.calc_length() for e in f.edges) < q * .025 for f in bm.faces)  # (a long thin strip is a planed edge: that is meant)
     if hid > n * .1: bad.append(f'{hid} triangles are hidden inside ({hid * 100 // n}%, 10% allowed)')
-    if tiny > n * .15: bad.append(f'{tiny} triangles are too small to see ({tiny * 100 // n}%, 15% allowed)')
+    if tiny > n * .22: bad.append(f'{tiny} triangles are too small to see ({tiny * 100 // n}%, 22% allowed)')  # (the corners of thin edges are among them)
     return f'{n} triangles, {cmd} command(s), {hid} hidden, {tiny} tiny, {" x ".join(f"{q:.1f}" for q in hi - lo)} m: ' + ('OK' if not bad else 'NOT YET: ' + '; '.join(bad)), not bad
 
 

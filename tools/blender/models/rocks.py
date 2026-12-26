@@ -5,15 +5,6 @@ from kit import *
 from small_things import rod, coil, cord
 from ships import gull, Hull, lantern
 
-_Model = Model
-
-
-def Model(seed):
-    """rock and ice: thin, soft edges ("edge lines too thick", the player, 26 December)"""
-    M = _Model(seed); M.edge, M.wear = .36, 1.2
-    return M
-
-
 # ------------------------------------------------------------------ stone
 WETS, LOW, MID, TOP = '#47443f', '#7d766a', '#8f887b', '#b5ac99'
 GUANO, WEED, LICH = '#d8d0bb', '#5d6b34', '#b98f45'
@@ -103,7 +94,7 @@ def fin(M, name): return M.finish(name, shade=.62, reach=.8, rays=80, wet=(-.02,
 # what sits on them, at its own size. z = 0 is the stone
 def nest():
     """a gull on far too many sticks"""
-    M = _Model(111)
+    M = Model(111)
     for r, z, w, n in ((.62, .1, .17, 9), (.52, .3, .15, 8)):
         coil(M, r, z, w, '#8a6f4a' if z < .2 else '#a4885c', n=n, k=4)
     M.turned([(-.12, .6), (.2, .5)], 8, '#6e5738')
@@ -115,7 +106,7 @@ def nest():
 
 def mooring():
     """an iron ring as thick as an arm, and what is left of somebody's rope"""
-    M = _Model(112)
+    M = Model(112)
     with M.at(0, 0, .1): M.turned([(-.2, .34), (.06, .32), (.16, .2)], 7, 'iron')
     with M.at(0, -.1, .1, rx=1.2, rz=.3):
         coil(M, .4, 0, .085, '#7a4a38', n=10, k=5)
@@ -126,7 +117,7 @@ def mooring():
 
 def mark():
     """a pole with a basket on it: somebody ran aground here once, and was kind enough to say so"""
-    M = _Model(113)
+    M = Model(113)
     for a in range(4): M.chunk(.42 * math.cos(1.57 * a + .4), .42 * math.sin(1.57 * a + .4), .12, .34, .3, .26, ('stone', 'stoneL')[a % 2], n=10, plane=.03)
     M.beam([(0, 0, -.3), (.06, 0, 1.6), (.26, .04, 3.3)], .13, 'woodM', n=6, end=.09)
     with M.at(.26, .04, 3.3, ry=.12):
@@ -138,7 +129,7 @@ def mark():
 
 def oar():
     """a mended oar and a red and cream board, wedged where the sea left them"""
-    M = _Model(114)
+    M = Model(114)
     with M.at(0, 0, .05, ry=.95, rz=.4):
         M.beam([(0, 0, -.9), (0, 0, 1.8)], .085, 'woodL', n=6)
         M.hull([(-.05, -.09, 1.7), (.05, .09, 1.7), (.05, -.09, 1.7), (-.05, .09, 1.7), (-.035, -.24, 2.0), (.035, .24, 2.0), (-.035, .24, 2.0), (.035, -.24, 2.0), (-.03, -.22, 2.9), (.03, .22, 2.9), (-.03, .22, 2.9), (.03, -.22, 2.9)], 'red')
@@ -151,7 +142,7 @@ def oar():
 
 def seal():
     """asleep, one flipper over the edge"""
-    M = _Model(115); C1, C2 = '#6f6a68', '#a69c8d'
+    M = Model(115); C1, C2 = '#6f6a68', '#a69c8d'
     R = []
     for x, z, w, h in ((-1.25, .12, .12, .07), (-.95, .2, .24, .17), (-.4, .34, .44, .33), (.2, .38, .5, .38), (.62, .4, .38, .33), (.92, .46, .3, .27), (1.2, .46, .26, .23), (1.42, .4, .15, .13)):
         R.append([(x, w * math.cos(TAU * (j + .5) / 8), z + h * math.sin(TAU * (j + .5) / 8)) for j in range(8)])

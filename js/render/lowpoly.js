@@ -42,13 +42,13 @@ const POLY_CUT = `
       if(cv){ float sb=fract(floor(vPolyW.y*0.46+vPolyW.x*0.006-vPolyW.z*0.004)*0.618); diffuseColor.rgb*=mix(vec3(1.0),mix(vec3(1.09,1.01,0.90),vec3(0.89,0.97,1.07),sb),cfar); }
       ch=fract(sin(dot(cc,vec2(12.9898,78.233)))*43758.5453); diffuseColor.rgb*=1.0+(cv?0.115:0.07)*(ch-0.5)*cfar;
       if(cv&&vPolyW.y<3.4){ float wl=vPolyW.y+0.5*ch; ${POLY_WET} } else if(vPolyW.y<1.5) diffuseColor.rgb*=mix(vec3(0.78,0.80,0.80),vec3(1.0),smoothstep(0.55,0.75,vPolyW.y-0.75*uLow+0.12*ch)); }`;
-// cliffs, stacks and crags: beds of warmer and cooler stone, cracks that split it into blocks of every size with a pale worn edge
+// cliffs, stacks and crags: beds of warmer and cooler stone, cracks that split it into blocks of every size with a hardly paler edge
 // (from the foam's cell picture: a crack is a crack), moss where a face looks up, a dark wet foot
 const POLY_ROCK = `
     { float cfar=clamp((300.0-vViewPosition.z)*0.006,0.0,1.0); float up=smoothstep(0.35,0.75,pfn.y); vec2 wc=pfn.y>0.6?vPolyW.xz*0.7:vec2(vPolyW.x*pfn.z-vPolyW.z*pfn.x,vPolyW.y*1.25);
       float sb=fract(floor(vPolyW.y*0.40+vPolyW.x*0.012-vPolyW.z*0.009)*0.618); diffuseColor.rgb*=mix(vec3(1.10,1.02,0.90),vec3(0.88,0.95,1.05),sb);
       if(uFine>0.5&&cfar>0.0){ vec3 F=texture2D(uFr,wc*0.052).rgb, F2=vViewPosition.z<130.0?texture2D(uFr,wc*0.17+0.3).rgb:vec3(0.5,0.3,0.5); float ck=(1.0-smoothstep(0.01,0.06,F.r))*smoothstep(0.30,0.55,F2.b+0.25*F.g), c2=(1.0-smoothstep(0.02,0.09,F2.r))*step(0.52,F.b), eg=smoothstep(0.05,0.10,F.r)*(1.0-smoothstep(0.12,0.24,F.r));
-        diffuseColor.rgb*=1.0+cfar*(0.20*(F.b-0.5)-0.24*ck*(1.0-up)-0.12*c2*(1.0-up)+0.09*eg); }
+        diffuseColor.rgb*=1.0+cfar*(0.20*(F.b-0.5)-0.24*ck*(1.0-up)-0.12*c2*(1.0-up)+0.03*eg); }
       if(vPolyW.y<3.6){ float wl=vPolyW.y+0.35*sin(vPolyW.x*0.7+vPolyW.z*0.6); ${POLY_WET} } }`;
 // the foot of an island: a line of surf that breathes, with gaps in it, thicker the further off (so it never falls between two pixels).
 // And the wave of light

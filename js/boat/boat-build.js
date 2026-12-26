@@ -68,7 +68,8 @@ function facetKit(seed0) {
   };
   // a block with its edges planed off
   const block = (w, h, d, x, y, z, col, ry, ch) => {
-    const c = ch === undefined ? Math.min(w, h, d) * 0.22 : ch,
+    // (thin edges: the light finds them, they are not drawn. The rule for every asset: docs/DESIGN-STYLE.md, part 2)
+    const c = (ch === undefined ? Math.min(w, h, d) * 0.22 : ch) * 0.42,
       s = Math.sin(ry || 0),
       o = Math.cos(ry || 0),
       ring = (yy, i) =>

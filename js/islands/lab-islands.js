@@ -9003,7 +9003,7 @@ const LAB = (() => {
               ph = (u1 - u0) * hgt;
             const o = os[k] + (wr() - 0.5) * 0.6,
               d = 0.35 + wr() * 0.45,
-              b = Math.min(0.45 + wr() * 0.4, pw * 0.3, ph * 0.3),
+              b = Math.min(0.45 + wr() * 0.4, pw * 0.3, ph * 0.3) * 0.42, // (thin, soft edges: docs/DESIGN-STYLE.md, part 2)
               bt = b / span,
               bu = b / hgt;
             const c = mul(
@@ -9028,7 +9028,7 @@ const LAB = (() => {
             G.tri(I11, I01, Cc, mul(c, 1.05), REF);
             G.tri(I01, I00, Cc, mul(c, 0.99), REF);
             G.quad(O00, O10, I10, I00, mul(c, 0.7), REF);
-            G.quad(O01, O11, I11, I01, mul(c, 1.2), REF);
+            G.quad(O01, O11, I11, I01, mul(c, 1.07), REF);
             G.quad(O00, I00, I01, O01, mul(c, 0.88), REF);
             G.quad(O10, I10, I11, O11, mul(c, 0.94), REF);
             // the stone's own top, bottom and sides back to the backing, so a proud stone is a real block

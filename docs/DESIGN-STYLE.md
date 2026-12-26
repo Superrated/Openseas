@@ -21,7 +21,7 @@ Five things that are always true:
 
 - **The outline first.** Seen as a black shape, from the distance you normally see it, you must know what it is.
 - **Three sizes of shape:** one big (the hull), a few middle (cabin, mast), a handful small (a lamp). Never small ones all over.
-- **Planed edges.** Every edge that catches light is cut off a little. Nothing razor sharp, nothing round and smooth.
+- **Planed edges, thin and soft. For every asset in the game (the player, 26 December: "edge lines too thick").** Every edge that catches light is cut off a little, but it is never a line: narrow, and hardly lighter than its faces. The light finds it; it is not drawn. Nothing razor sharp, nothing round and smooth.
 - **Proportions of a toy, posture of the real thing.** Heads and hulls too big, ropes and rails too thick; but it stands, floats and leans as it would.
 - **One thing crooked.** A mast that leans, a door out of true. Two is a ruin, none is a factory.
 - **People** follow the captain: big head, block eyes, thick clothes, big boots, no gloss. You know somebody by hat, colour and what they carry.
@@ -102,7 +102,7 @@ All six that came after the Kingdoms followed one recipe: read what the chart sa
 A new thing goes in with ten times yes.
 1. Do I know what it is from its shadow?
 2. Does it look carved, not assembled from a box and a ball?
-3. Are its edges planed?
+3. Are its edges planed, thin and soft, with no line you notice?
 4. Has it one main colour, and three tones in grey?
 5. Is there one detail that tells who was here?
 6. Is something about it crooked, worn or mended?

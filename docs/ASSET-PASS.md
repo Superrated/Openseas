@@ -11,7 +11,7 @@ Asked for by the player on 25 December 2026: **rebuild every asset** in Blender,
 The game already has one hand. The pass makes it steadier; it does not change it. For every asset, in this order:
 1. **Outline:** stronger, known from its shadow.
 2. **Big shapes:** pushed, a little too thick, one thing crooked.
-3. **Edges:** planed, so the sun draws them.
+3. **Edges:** planed, thin and soft, so the sun finds them. Never a line.
 4. **Colour in three tones,** with soft shade baked in. This gives the most for the least: it costs nothing per pixel.
 5. **One detail that tells a story,** where you look first.
 6. **Then** take away: whatever is hidden, whatever is too small to see.
@@ -58,8 +58,8 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 5. Done: `tests/assets.js` shows "old light 1" and "life puffin" again (the test forgot what was paid, and asked for the wrong part of the bird); there is no "wonder 7".
 
 ### Stage 4, where it stands (v2.243)
-**Made, not judged yet:** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Still to make:** lighthouse, the old light, floating market, bell arch, spires, the Murk's columns and signposts, mirage, cauldron raft, dream isle. A script of their own (`buildings.py`, `sunken.py`), added to `FILES`.
-- **"Edge lines too thick" (the player, 26 December).** Planed edges in a light colour draw a net over big things. For rock, ice, walls and towers: `M.edge = .36, M.wear = 1.2` (see `Model` in `rocks.py`). Small things keep the ordinary edges.
+**Approved (26 December, "really good"):** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Still to make:** lighthouse, the old light, floating market, bell arch, spires, the Murk's columns and signposts, mirage, cauldron raft, dream isle. A script of their own (`buildings.py`, `sunken.py`), added to `FILES`.
+- **"Edge lines too thick" (the player, 26 December).** Planed edges in a light colour draw a net over things. **It holds for every asset**, so it is in the tools now: `M.edge` (.42 of the asked width) and `M.wear` (1.2) in `kit.py`, `block` in `boat-build.js`. Leave them alone; everything of stages 1 to 3 was built again with it (v2.244).
 - A tall face runs slowly from one colour to the next: `finish(grad=[(z, colour, how much), ...])`. This is what makes the ice.
 - `bakedSea(name, seed, far, {r, sit, line, lamps})` for what stands in the open sea: turned and sized by a dice, its places come back turned.
 - What sits on a rock is a crowd of its own (`on nest`, `on mark` ...), or it would grow with the rock.
@@ -95,7 +95,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 
 ### Learnt in stage 1
 - **Nothing may just stick out of the water.** The build measures the outline at a few heights (`LEVELS`; `OVER` for a belly that hangs over) and `SKIRT` in `js/boat/baked.js` lays a wet line and torn foam round it, in one command for everything near you. `bakedMesh` does it by itself; for a mesh of your own: `skirtOn(mesh, name, wildness)`.
-- Edges are lighter than faces (`wear`), shade goes to violet and not to black, the foot is dark and wet, the top catches light. The kit does this (`finish`).
+- Edges are a hair lighter than faces (`wear`; it was too much until v2.244), shade goes to violet and not to black, the foot is dark and wet, the top catches light. The kit does this (`finish`).
 - An outline must hold: broken things keep one unbroken line (the top strake), and break inside it.
 - A figure in rock needs one thing you name at once: a crown, a staff with a lantern, a belly.
 - Look at it from her boat, near and by low sun: `node tests/close.js`. Far from the boat the drawn sea is coarser than the waves and things on the water sink into it.
