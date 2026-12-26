@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and waits for his number; after that stage 4.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Next: stage 4.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -50,7 +50,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. **Before stage 7: the island shader split** (`GRAPHICS-RULES.md`, 3b). Things at sea have their own light, so it doesn't hold up stages 1 to 6.
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
-### Start of stage 4, rock, ice and buildings at sea (once stage 3 has its number)
+### Start of stage 4, rock, ice and buildings at sea (stage 3 is approved: start here)
 1. `git pull`; `pip install bpy --break-system-packages`. Read this page, the stage 4 table in `ASSET-LIST.md`, and "Learnt" below. A new script `tools/blender/models/rocks.py`, its data in `js/baked/` and in `FILES` in `index.html`.
 2. Loose rocks, floes and ice: many of a kind, so `bakedCrowd` (it saves 14 to 20 commands). Rocks are solid: keep the sizes the code bumps into. `stoned()` gives stone its tide mark; try without, the kit bakes a wet foot.
 3. The old light has six stages the player pays for: each must show what the last one paid for.
