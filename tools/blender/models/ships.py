@@ -4,6 +4,7 @@ from kit import *
 from small_things import rod, coil, pennant
 
 SKIN = '#e0aa82'
+BIG = 1.28   # everybody a size too big for the boat: the captain is too
 
 
 class Hull:
@@ -27,7 +28,7 @@ class Hull:
                 return (b * (x0 + (x1 - x0) * q) + out, y + .3 * (1 - u) ** 6 * t, k + (s - k) * (z0 + (z1 - z0) * q))
         return (b * 1.03 + out, y, s)
 
-    def build(self, M, top='@1', mid='@1:.88', low='#6a3428', stripe='@3', rail='dark', deckc=('wood', 'woodL'), inner='woodM', N=10, rw=.085, thick=.1, lap=.035, u1=1.0, us=None, D=5, side=None):
+    def build(self, M, top='@1', mid='@1:.88', low='#6a3428', stripe='@3', rail='dark', deckc=('wood', 'woodL'), inner='woodM', N=10, rw=.13, thick=.14, lap=0, wale=.085, u1=1.0, us=None, D=5, side=None):
         R = []
         lv = [(0, 0), (.3, 0), (.55, 0), (.68, 0), (.79, 0), (1, 0)]     # (flush: every little ledge throws saw teeth of shade)
         us = us or [u1 * i / N for i in range(N + 1)]
@@ -56,10 +57,14 @@ class Hull:
                 x, y, z = self.side(u, 1); k = .6 if i == 0 else 1
                 Q.append([(s * (x + a * rw * k), y, z + c * rw) for a, c in ((.9, -.5), (.9, .5), (-1.1, .5), (-1.1, -.5))])
             M.loft(Q, lambda i, j: 'darkL' if j == 1 else rail)
+        if wale:            # two heavy ribs of timber along her side: they draw her curve
+            for s in (-1, 1):
+                for t, w in ((.79, wale), (.55, wale * .8)):
+                    M.beam([(s * (self.side(u, t)[0] + w * .25), self.side(u, t)[1], self.side(u, t)[2]) for u in us], w, rail, n=4)
         # stem, from the keel up over the bow
         pts = [self.side(.3, 0), self.side(.14, 0), self.side(.06, 0), self.side(0, .0), self.side(0, .5), self.side(0, 1)]
         P = [Vector((0, y + (.07 if i > 2 else 0), z - (.03 if i < 3 else 0))) for i, (x, y, z) in enumerate(pts)]
-        M.beam(P + [P[-1] + Vector((0, .06, .26))], .12, rail, up=(1, 0, 0), end=.1)
+        M.beam(P + [P[-1] + Vector((0, .1, .42))], .17, rail, up=(1, 0, 0), end=.14)
         if u1 == 1.0:       # the board at the stern, a little higher than the rail, and the rudder
             b, s, k, y = self.st(1)
             O = [self.side(1, t) for t in (.3, .55, .78, 1)]
@@ -72,7 +77,7 @@ class Hull:
 
 def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', beard=None, hair='#5a3a24', arms=None, stand=False, legs='#4a4238', skin=SKIN, scarf=None):
     """a cousin of the captain: a big head on a thick coat, looking to +y. z: the seat, or the deck when he stands"""
-    with M.at(x, y, z, rz=rz, s=s):
+    with M.at(x, y, z, rz=rz, s=s * BIG):
         up = .62 if stand else 0
         for q in (-1, 1):
             if stand:
@@ -87,7 +92,7 @@ def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', bear
         for q in (-1, 1):
             h = Vector(A(q)); h.z += up; sh = Vector((q * .28, 0, .54 + up)); el = (sh + h) / 2 + Vector((q * .1, -.05, -.07 if h.z < sh.z else 0))
             M.beam([sh, el, h], .115, coat, n=5, end=.095); M.chunk(*h, .11, .11, .11, skin, n=6, sq=.9)
-        with M.at(0, .03, up + .9):
+        with M.at(0, .03, up + .92, s=1.14):
             M.box(.46, .44, .46, skin, plane=.07)
             with M.at(0, .25, -.02): M.box(.11, .12, .12, skin, plane=0)
             for q in (-1, 1):
@@ -115,7 +120,7 @@ def sailor(M, x, y, z, rz=0, s=1.0, coat='#7a3a2e', hat='cap', hatc='navy', bear
         if scarf: M.turned([(up + .6, .23), (up + .72, .2)], 8, scarf)
 
 
-def sail(M, a, b, c, d, by, nu=4, nv=4, col=None, t=.022, torn=None):
+def sail(M, a, b, c, d, by, nu=4, nv=4, col=None, t=.022, torn=None, edge=.05, edgec='#6b4830'):
     """cloth between four corners: a, b along the head, d, c along the foot; by: how it blows out. Sewn from broad cloths"""
     a, b, c, d, by = [Vector(q) for q in (a, b, c, d, by)]
     col = col or (lambda i, j: '@2')
@@ -133,6 +138,56 @@ def sail(M, a, b, c, d, by, nu=4, nv=4, col=None, t=.022, torn=None):
             p, q = at(u, v0), at(u, v1)
             R.append([p + n, q + n, q - n, p - n])
         M.loft(R, lambda i, k, j=j: col(i, j))
+    if edge and not torn:
+        E = [at(0, j / nv) for j in range(nv + 1)] + [at(i / nu, 1) for i in range(1, nu + 1)] + [at(1, 1 - j / nv) for j in range(1, nv + 1)] + [at(1 - i / nu, 0) for i in range(1, nu + 1)]
+        M.beam(E, edge, edgec, n=4)
+    return at, n, nu, nv
+
+
+def _clip(P, k, lo, hi):
+    """a convex piece cut off at lo and hi of axis k"""
+    for lim, sg in ((lo, 1), (hi, -1)):
+        Q = []
+        for i in range(len(P)):
+            a, b = P[i - 1], P[i]; da, db = sg * (a[k] - lim), sg * (b[k] - lim)
+            if (da < 0) != (db < 0): t = da / (da - db); Q.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+            if db >= 0: Q.append(b)
+        P = Q
+        if len(P) < 3: return []
+    return P
+
+
+def sign(M, S, shapes, u0, v0, size, w, h, col='cream'):
+    """painted on both sides of a sail. shapes: convex pieces [(x, z), ...], about 1 big, or (colour, piece); w, h: how wide and high the cloth is here.
+    The cloth is folded, so a sign is cut along the folds: laid over them it would sink into the sail"""
+    at, n, nu, nv = S; n = n.normalized()
+    def flat(u, v):
+        i, j = min(nu - 1, max(0, int(u * nu + 1e-6))), min(nv - 1, max(0, int(v * nv + 1e-6))); fu, fv = u * nu - i, v * nv - j
+        return at(i / nu, j / nv).lerp(at(i / nu, (j + 1) / nv), fv).lerp(at((i + 1) / nu, j / nv).lerp(at((i + 1) / nu, (j + 1) / nv), fv), fu)
+    for P in shapes:
+        c = col
+        if isinstance(P[0], str): c, P = P
+        k = .05 if c == col else .075
+        P = [(u0 - z * size / h, v0 + x * size / w) for x, z in P]
+        for i in range(nu):
+            for j in range(nv):
+                q = _clip(P, 0, i / nu, (i + 1) / nu); q = q and _clip(q, 1, j / nv, (j + 1) / nv)
+                q = [e for m, e in enumerate(q) if math.dist(e, q[m - 1]) > 1e-4]
+                if len(q) < 3: continue
+                if sum(q[m - 1][0] * q[m][1] - q[m][0] * q[m - 1][1] for m in range(len(q))) ** 2 < 1e-9: continue
+                e = 1e-5; F = [flat(min((i + 1) / nu - e, max(i / nu + e, u)), min((j + 1) / nv - e, max(j / nv + e, v))) for u, v in q]
+                for f in (1, -1): M.loft([[p + n * f * k for p in F], [p + n * f * (k + .012) for p in F]], c)
+
+
+ngon = lambda x, z, a, b, n=8, t=0: [(x + a * math.cos(TAU * i / n + t), z + b * math.sin(TAU * i / n + t)) for i in range(n)]
+FISH = [ngon(.05, 0, .42, .24), [(-.28, 0), (-.62, .28), (-.5, 0), (-.62, -.28)][:3], [(-.28, 0), (-.5, 0), (-.62, -.28)], ('#2b2624', ngon(.27, .05, .045, .045, 6))]
+CROWN = [[(-.45, -.3), (.45, -.3), (.45, -.1), (-.45, -.1)], [(-.45, -.1), (-.15, -.1), (-.5, .38)], [(-.22, -.1), (.22, -.1), (0, .48)], [(.15, -.1), (.45, -.1), (.5, .38)]]
+SUN = [ngon(0, 0, .27, .27, 10)] + [[(.33 * math.cos(a - .2), .33 * math.sin(a - .2)), (.33 * math.cos(a + .2), .33 * math.sin(a + .2)), (.58 * math.cos(a), .58 * math.sin(a))] for a in [TAU * i / 8 for i in range(8)]]
+STAR = [[(.5 * math.cos(a), .5 * math.sin(a)), (.2 * math.cos(a + .63), .2 * math.sin(a + .63)), (0, 0), (.2 * math.cos(a - .63), .2 * math.sin(a - .63))] for a in [TAU * i / 5 + math.pi / 2 for i in range(5)]]
+
+
+SKULL = [ngon(0, .14, .46, .38, 9), [(-.27, -.1), (.27, -.1), (.22, -.52), (-.22, -.52)], ('ink', ngon(-.18, .06, .13, .14, 6)), ('ink', ngon(.18, .06, .13, .14, 6)), ('ink', [(-.07, -.12), (.07, -.12), (0, -.02)]),
+         ('ink', [(-.1, -.52), (-.06, -.52), (-.06, -.32), (-.1, -.32)]), ('ink', [(.06, -.52), (.1, -.52), (.1, -.32), (.06, -.32)])]
 
 
 def mast(M, y, z0, z1, r, col='wood', knob='gold', x=0):
@@ -162,99 +217,107 @@ def cask(M, x, y, z, s=1.0, c='#b98048'):
         for h in (-.27, .27): M.turned([(h - .06, .34), (h + .06, .34)], 8, 'iron')
 
 
-def rig_gaff(M, y=.45, top=7.0, jibs=1, wood='woodM', head=6.2, patch=True):
-    mast(M, y, .3, top, .15, 'wood')
-    rod(M, (.04, y - .1, 1.32), (.34, -2.85, 1.42), .1, wood, n=6); rod(M, (.05, y - .1, head - 1.55), (.42, -1.62, head + .06), .085, wood, n=6)
-    pc = lambda i, j: '@2'
-    sail(M, (.06, y - .16, head - 1.62), (.42, -1.5, head - .06), (.34, -2.72, 1.58), (.05, y - .16, 1.5), (.5, 0, 0), 3, 2, pc)
-    rod(M, (0, 2.95, .95), (0, 4.45, 1.32), .1, wood, n=6)
-    sail(M, (.02, y + .16, top - 1.45), (.03, y + .1, top - 1.45), (.3, y + .45, 1.35), (0, 4.3, 1.42), (.36, 0, 0), 3, 2, lambda i, j: '@2:1.02')
-    if jibs > 1: sail(M, (.02, y + .2, top - .5), (.03, y + .16, top - .5), (.42, y + 1.35, 2.5), (.02, 4.4, 1.46), (.35, 0, 0), 4, 2, lambda i, j: 'cream')
+def rig_gaff(M, y=.45, top=7.3, jibs=1, wood='woodM', head=6.4, low=1.95, mark=None, markc='cream', band=None):
+    mast(M, y, .3, top, .2, 'wood')
+    for z in (low - .5, low + 1.6): 
+        with M.at(0, y, 0): M.turned([(z, .235), (z + .2, .23)], 7, 'iron')
+    rod(M, (.04, y - .1, low - .16), (.36, -2.95, low + .02), .13, wood, n=6); rod(M, (.05, y - .1, head - 1.5), (.44, -1.75, head + .12), .115, wood, n=6)
+    S = sail(M, (.06, y - .18, head - 1.6), (.44, -1.62, head - .02), (.36, -2.8, low + .22), (.05, y - .18, low + .08), (.55, 0, 0), 4, 2, lambda i, j: (band or '@2') if i == 0 else '@2')
+    if mark: sign(M, S, mark, .56, .5, 1.75, 2.9, 3.4, markc)
+    rod(M, (0, 2.8, 1.3), (0, 4.6, 1.85), .13, wood, n=6)
+    sail(M, (.02, y + .2, top - 1.3), (.03, y + .12, top - 1.3), (.34, y + .5, low - .1), (0, 4.42, 1.98), (.38, 0, 0), 3, 2, lambda i, j: '@2:1.03')
+    if jibs > 1: sail(M, (.02, y + .26, top - .35), (.03, y + .2, top - .35), (.46, y + 1.5, 3.2), (.02, 4.55, 2.02), (.32, 0, 0), 3, 2, lambda i, j: 'cream')
 
 
 def finish(M, name): return M.finish(name, shade=.55, reach=.8, rays=72, wet=(-.05, .2), rise=(.86, 1.1))
 
 
 # ------------------------------------------------------------------ working boats
+HS = dict(sloop=Hull(6.6, 1.5, 1.0, .6, bow=.95, stern=.42, deck=.55), smack=Hull(6.7, 1.55, .92, .6, bow=1.15, stern=.35, deck=.5), cutter=Hull(6.9, 1.34, 1.05, .65, bow=.75, stern=.4, deck=.6),
+          cog=Hull(6.6, 1.95, 1.2, .65, bow=1.15, stern=.8, full=.44, taper=.1, deck=.65), lugger=Hull(7.0, 1.3, .74, .5, bow=1.0, stern=.55, deck=.4))
+ORANGE_ = '#e08a3a'
+
+
 def sloop():
-    """a trader's sloop: goods to the rail, the skipper with his arm over the tiller"""
-    M = Model(60); H = Hull(6.5, 1.22, .78, .55); H.build(M); rig_gaff(M)
-    box_(M, -.42, -.85, .82, .82, .82, .74, .15); box_(M, .42, -1.0, .76, .62, .66, .62, -.2, '#c08a50'); cask(M, .5, -.12, .85)
-    M.chunk(-.3, 1.75, .66, .5, .42, .3, '#c9b98a', n=14, sq=.8); M.chunk(.35, 1.6, .62, .38, .36, .26, '#b5a272', n=12, sq=.8)
-    sailor(M, .1, -2.3, .82, coat='#7a3a2e', hatc='#3a4a3a', beard='#6a4a30', arms=lambda q: (q * .34, .36 if q < 0 else -.1, .3))
-    pennant(M, 0, .36, 6.72, 1.1, .5, '@4')
+    """a trader's sloop, loaded till she groans: a tower of goods lashed down amidships; a sun on her sail"""
+    M = Model(60); HS['sloop'].build(M); rig_gaff(M, mark=SUN, markc='@4', band='@4')
+    box_(M, -.62, -.95, 1.12, 1.15, 1.2, 1.05, .04); box_(M, .6, -.8, 1.05, 1.0, 1.0, .92, -.08, '#c08a50'); box_(M, -.5, -.9, 2.02, .85, .85, .72, .3, '#d9ab70')
+    cask(M, .55, .35, 1.1, 1.25); cask(M, -.45, .3, 1.05, 1.15, '#a5703c')
+    M.beam([(-1.4, -.9, 1.15), (-.95, -.9, 2.4), (-.05, -.9, 2.42), (1.12, -.8, 1.56), (1.4, -.8, 1.15)], .06, 'rope', n=4)
+    for x, y, q, c in ((-.45, 1.85, .62, '#c9b98a'), (.5, 1.75, .56, '#b9a676'), (0, 2.2, .5, '#d4c69c')): M.chunk(x, y, .95, q, q * .8, .42, c, n=16, sq=.8)
+    sailor(M, -.3, -2.45, 1.0, coat='#8a3a2e', hatc='#33456b', beard='#6a4a30', arms=lambda q: (q * .34, .36 if q < 0 else -.1, .3))
+    pennant(M, 0, .34, 6.95, 1.6, .8, '@4')
     return finish(M, 'sloop')
 
 
 def smack():
-    """a fishing smack: a heap of net amidships, a small sail aft, two who are at it"""
-    M = Model(61); H = Hull(6.5, 1.28, .74, .55, bow=.7); H.build(M); rig_gaff(M, y=.75, top=6.7, head=5.9)
-    mast(M, -2.55, .5, 3.7, .09, 'wood')
-    sail(M, (.02, -2.62, 3.4), (.1, -3.2, 3.55), (.2, -3.9, 1.5), (.02, -2.62, 1.45), (.25, 0, 0), 3, 2, lambda i, j: '@2:.9')
-    rod(M, (0, -2.6, 1.36), (.18, -4.0, 1.4), .06, 'woodM')
-    # the net: a soft heap with corks along its edge
-    M.chunk(.12, -.95, .72, .78, .72, .42, '#6f8a74', n=22, sq=.85); M.chunk(-.2, -.6, .95, .42, .4, .26, '#7f9a82', n=14, sq=.85)
+    """a fishing smack: a mountain of net, a fish as long as a man hung up to show, a fish on the sail as well"""
+    M = Model(61); HS['smack'].build(M); rig_gaff(M, y=.8, top=6.9, head=6.0, mark=FISH, markc='cream')
+    mast(M, -2.7, .6, 4.1, .12, 'wood')
+    sail(M, (.02, -2.82, 3.85), (.1, -3.4, 4.0), (.2, -4.2, 1.9), (.02, -2.82, 1.85), (.22, 0, 0), 2, 2, lambda i, j: '@2:.92')
+    rod(M, (0, -2.8, 1.76), (.18, -4.35, 1.8), .08, 'woodM')
+    M.chunk(.1, -1.05, 1.0, 1.05, .95, .62, '#5f8f78', n=26, sq=.85); M.chunk(-.25, -.7, 1.45, .6, .55, .36, '#6f9f86', n=16, sq=.85)
     for k in range(6):
-        a = TAU * k / 6 + .3; M.chunk(.12 + .8 * math.cos(a), -.95 + .74 * math.sin(a), .66 + .05 * (k % 2), .12, .12, .11, ORANGE_, n=9, sq=1)
-    with M.at(-.45, 1.75, .42):
-        M.turned([(0, .28), (.36, .38), (.42, .36)], 9, '#c99a55')
-        for a, z in ((.3, .1), (1.2, .02), (2.3, .06), (-.5, .04)): M.beam([(-.22 * math.cos(a), -.22 * math.sin(a), .36 + z), (0, 0, .5 + z), (.26 * math.cos(a), .26 * math.sin(a), .4 + z)], .09, '#a9bcc6', n=5, end=.03)
-    sailor(M, 0, -1.95, .8, coat='#d99a3a', hatc='#4a5a4a', beard='#8f8578')
-    sailor(M, -.55, .1, .42, rz=2.5, coat='#5a7a86', hat='scarf', hatc='red', stand=True, s=.92, arms=lambda q: (q * .2, .5, .2))
-    pennant(M, 0, .66, 6.42, 1.0, .46, '@4')
+        a = TAU * k / 6 + .3; M.chunk(.1 + 1.08 * math.cos(a), -1.05 + .98 * math.sin(a), .95 + .08 * (k % 2), .19, .19, .18, ORANGE_, n=10, sq=1)
+    # the fish
+    with M.at(-1.0, 1.35, 1.95, rz=.2):
+        M.loft([[(d * math.cos(TAU * j / 8), w * math.sin(TAU * j / 8), z) for j in range(8)] for z, w, d in ((-.95, .06, .05), (-.78, .24, .16), (-.35, .34, .22), (.15, .28, .18), (.6, .1, .08), (.7, .07, .05))], lambda i, j: '#8fb0c0' if j in (0, 1, 2, 3) else '#dfe6e2')
+        M.hull([(-.03, -.06, .66), (.03, .06, .66), (-.03, -.36, 1.05), (.03, -.36, 1.05), (-.03, .36, 1.05), (.03, .36, 1.05)], '#6f93a5')
+        for q in (-1, 1): M.chunk(q * .15, .08, -.62, .05, .06, .06, 'ink', n=8, sq=1)
+    M.beam([(-1.0, 1.35, 2.7), (-.98, 1.35, 3.1), (-.1, .9, 3.35)], .06, 'dark', n=4)
+    sailor(M, -.28, -2.0, 1.0, coat='#d99a3a', hatc='#4a5a4a', beard='#8f8578')
+    sailor(M, .75, .35, .5, rz=2.9, coat='#4f7f96', hat='scarf', hatc='red', stand=True, s=.95, arms=lambda q: (q * .2, .5, .2))
+    pennant(M, 0, .68, 6.55, 1.5, .75, '@4')
     return finish(M, 'smack')
 
 
-ORANGE_ = '#e08a3a'
-
-
 def cutter():
-    """the crown's cutter: tall, white in her front sails, brass guns, not a rope out of place"""
-    M = Model(62); H = Hull(6.7, 1.16, .84, .6, bow=.55); H.build(M, low='#3f6a4c', stripe='gold', deckc=('woodL', '#dcae76')); rig_gaff(M, top=7.6, head=6.5, jibs=2, patch=False)
+    """the crown's cutter: white and gold, two brass guns as thick as barrels, a crown you can read a mile off"""
+    M = Model(62); H = HS['cutter']; H.build(M, low='#2f5f4a', stripe='gold', deckc=('woodL', '#dcae76'), rail='#33456b'); rig_gaff(M, top=7.9, head=6.8, jibs=2, mark=CROWN, markc='gold', band='gold')
     for s in (-1, 1):
-        for y in (-.55, .95):
-            with M.at(s * .62, y, .6): M.box(.5, .36, .22, 'woodM', plane=.03)
-            M.beam([(s * .35, y, .82), (s * 1.0, y, .86), (s * 1.42, y, .87)], .15, '#c99a45', n=7, end=.12)
-    sailor(M, .05, -2.35, .86, coat='#2f4a72', hat='tricorn', hatc='#22304a', scarf='cream')
-    sailor(M, -.42, -1.45, .42, rz=.5, coat='#2f4a72', hat='tricorn', hatc='#22304a', stand=True, s=.95, scarf='cream')
-    for s in (-1, 1):       # a crown on each bow
-        b, z, k, y = H.st(.2)
-        with M.at(s * (b + .05), y, z - .32, rz=-s * .42): M.hull([(-.03, -.2, -.1), (.03, -.2, -.1), (-.03, .2, -.1), (.03, .2, -.1), (-.03, -.26, .14), (.03, -.26, .14), (-.03, .26, .14), (.03, .26, .14), (0, 0, .2)], 'gold')
-    pennant(M, 0, .36, 7.3, 1.9, .6, '@4')
+        for y in (-.75, 1.0):
+            with M.at(s * .72, y, .82): M.box(.62, .52, .34, 'woodM', plane=.04)
+            M.beam([(s * .35, y, 1.18), (s * 1.0, y, 1.24), (s * 1.75, y, 1.26)], .23, '#c99a45', n=8, end=.17); M.beam([(s * 1.66, y, 1.26), (s * 1.8, y, 1.26)], .22, '#e0b85c', n=8)
+    sailor(M, -.3, -2.55, 1.1, coat='#2f4a72', hat='tricorn', hatc='#22304a', scarf='cream')
+    sailor(M, .55, -1.75, .6, rz=.3, coat='#2f4a72', hat='tricorn', hatc='#22304a', stand=True, s=.98, scarf='cream')
+    M.chunk(0, H.st(0)[3] + .28, H.st(0)[1] + .52, .2, .24, .22, 'gold', n=14, sq=1)
+    pennant(M, 0, .34, 7.5, 2.6, .9, '@4')
     return finish(M, 'cutter')
 
 
 def cog():
-    """fat as a loaf: castles fore and aft, one striped sail"""
-    M = Model(63); H = Hull(6.7, 1.6, 1.0, .6, bow=.85, stern=.45, full=.46, taper=.12, deck=.55); H.build(M)
-    mast(M, .45, .3, 6.9, .19, 'wood')
-    rod(M, (-2.3, .68, 6.15), (2.3, .68, 6.15), .12, 'dark', n=6)
-    sail(M, (-2.05, .74, 6.08), (2.05, .74, 6.08), (2.2, .82, 2.15), (-2.2, .82, 2.15), (0, 1.05, 0), 4, 6, lambda i, j: '@2' if j % 2 else '@3')
-    for y, z, w, l in ((-2.55, 1.55, 2.7, 1.7), (2.35, 1.72, 1.7, 1.0)):
-        with M.at(0, y, z - .12): M.box(w * .86, l * .86, .3, '@1:1.12', plane=.03)
-        with M.at(0, y, z + .08): M.box(w, l, .16, 'woodL', plane=.03)
-        n = 4 if w > 2 else 3
+    """fat as a loaf: a castle at each end, and one enormous striped sail"""
+    M = Model(63); HS['cog'].build(M)
+    mast(M, .45, .3, 7.4, .27, 'wood')
+    rod(M, (-2.75, .75, 6.7), (2.75, .75, 6.7), .17, 'dark', n=7)
+    sail(M, (-2.5, .82, 6.6), (2.5, .82, 6.6), (2.75, .9, 2.35), (-2.75, .9, 2.35), (0, 1.25, 0), 4, 5, lambda i, j: '@2' if j % 2 else '@3', edge=.07)
+    for y, z, w, l in ((-2.45, 2.15, 3.3, 1.9), (2.35, 2.2, 2.3, 1.25)):
+        with M.at(0, y, z - .22): M.box(w * .84, l * .84, .5, '@1:1.12', plane=.04)
+        with M.at(0, y, z + .1): M.box(w, l, .2, 'woodL', plane=.04)
+        n = 4 if w > 2.5 else 3
         for i in range(n):
             for q in (-1, 1):
-                with M.at(-w / 2 + .14 + (w - .28) * i / (n - 1), y + q * (l / 2 - .1), z + .32): M.box(.34, .18, .36, 'woodM', plane=.03)
-    box_(M, -.55, -.85, .98, .9, .9, .84, .12); cask(M, .6, -.75, 1.0, 1.15); cask(M, .5, -.1, .98, 1.0, '#a5703c'); M.chunk(-.5, 1.4, .82, .5, .4, .3, '#c9b98a', n=14, sq=.8)
-    sailor(M, 0, -2.45, 1.72, coat='#7a4a2f', hatc='#8a2f24', beard='#b9a58a')
-    rod(M, (1.05, -3.3, 1.6), (1.05, -3.35, 2.4), .06, 'iron'); lantern(M, 1.05, -3.35, 2.6, 1.3)
-    pennant(M, 0, .34, 6.62, 1.2, .55, '@4')
+                with M.at(-w / 2 + .2 + (w - .4) * i / (n - 1), y + q * (l / 2 - .13), z + .42): M.box(.46, .26, .48, 'woodM', plane=.04)
+    box_(M, -.75, -.75, 1.25, 1.15, 1.1, 1.05, .08); cask(M, .7, -.85, 1.3, 1.55); cask(M, .75, .1, 1.25, 1.4, '#a5703c'); M.chunk(-.7, 1.15, 1.1, .7, .5, .42, '#c9b98a', n=16, sq=.8)
+    sailor(M, -.3, -2.35, 2.35, coat='#7a4a2f', hatc='#8a2f24', beard='#b9a58a')
+    rod(M, (1.35, -3.3, 2.2), (1.35, -3.4, 3.2), .09, 'iron'); lantern(M, 1.35, -3.4, 3.45, 1.8)
+    pennant(M, 0, .3, 7.05, 1.8, .85, '@4')
     return finish(M, 'cog')
 
 
 def lugger():
-    """low, dark and in a hurry: a patched lug sail on a slanting yard, one in a hood who looks back at you"""
-    M = Model(64); H = Hull(6.7, 1.08, .62, .5, bow=.5, stern=.12); H.build(M, low='#2e2422', stripe='@1:.8', deckc=('#6f5138', '#7d5c40'), inner='#4a3628', rail='#33261f')
-    mast(M, .55, .3, 6.4, .15, '#4a3426', 'iron')
-    rod(M, (.1, 1.9, 4.85), (.26, -1.75, 6.75), .1, '#3d2c22', n=6)
-    sail(M, (.14, 1.8, 4.82), (.3, -1.7, 6.62), (.36, -2.5, 1.3), (.12, 1.55, 1.35), (.6, 0, 0), 3, 3, lambda i, j: '@2:1.35' if (i, j) == (1, 1) else '@2')
-    cask(M, -.35, -.75, .74); cask(M, .35, -.85, .7, .9); box_(M, .05, 1.9, .62, .7, .7, .56, .4, '#8a6a48', '#4a3628')
-    M.hull([(-.6, -.35, .5), (.6, -.35, .5), (-.55, .9, .5), (.55, .9, .5), (-.45, .1, .95), (.45, .2, .9)], '#4a5148', plane=.05)     # something under a tarpaulin
-    sailor(M, .05, -2.3, .7, rz=.5, coat='#3a3f46', hat='hood', hatc='#2f343a')
-    sailor(M, -.45, -1.55, .62, rz=2.6, coat='#5a3f38', hat='scarf', hatc='#2c2a2e', beard='#2f2622', s=.92)
-    pennant(M, 0, .46, 6.15, .9, .42, '@4')
+    """a smuggler: low, long and dark, a sail that is more patch than cloth, something big under a tarpaulin that they would rather not discuss"""
+    M = Model(64); HS['lugger'].build(M, low='#241d1c', stripe='@1:.75', deckc=('#6f5138', '#7d5c40'), inner='#4a3628', rail='#2a211c')
+    mast(M, .7, .3, 6.7, .2, '#4a3426', 'iron')
+    rod(M, (.1, 2.2, 4.75), (.28, -2.0, 7.2), .13, '#3d2c22', n=6)
+    S = sail(M, (.14, 2.05, 4.75), (.32, -1.92, 7.05), (.4, -2.85, 1.75), (.12, 1.75, 1.7), (.6, 0, 0), 3, 3, lambda i, j: '@2', edgec='#2a211c')
+    sign(M, S, [('#8a7a5c', [(-.62, .1), (-.1, .16), (-.06, .7), (-.6, .62)]), ('#5a3a34', [(.2, -.62), (.68, -.55), (.62, -.05), (.16, -.14)]), ('#4b5a58', [(.34, .55), (.72, .6), (.7, .98), (.3, .92)])], .5, .5, 1.7, 3.9, 4.4)
+    M.hull([(-.95, -.75, .5), (.95, -.75, .5), (-.9, 1.5, .5), (.9, 1.5, .5), (-.75, -.3, 1.3), (.7, -.35, 1.2), (-.6, 1.1, 1.05), (.65, 1.0, 1.25), (0, .3, 1.62)], '#4f5f55', plane=.09)
+    for y in (0, .8): M.beam([(-1.1, y, .72), (-.7, y, 1.28), (0, y, 1.6 - .2 * y), (.7, y, 1.3), (1.1, y, .72)], .055, '#b8a27a', n=4)
+    cask(M, .5, -1.35, .92, 1.2, '#7a5638')
+    sailor(M, -.3, -2.6, .85, rz=.35, coat='#3a3f46', hat='hood', hatc='#262b31')
+    sailor(M, -.5, -1.3, .4, rz=2.7, coat='#5a3f38', hat='scarf', hatc='#8a2f2a', beard='#2f2622', stand=True, s=.95)
+    pennant(M, 0, .6, 6.35, 1.3, .65, '@4')
     return finish(M, 'lugger')
 
 
@@ -267,35 +330,37 @@ def farboat(H, sails, masts, low='#6a3428', deck='wood', extra=None):
             R.append([(-b, y, s), (-b * .95, y, k + (s - k) * .5), (0, y, k), (b * .95, y, k + (s - k) * .5), (b, y, s)])
         M.loft(R, lambda i, j: deck if j == 4 else '@1' if j in (0, 3) else low)
         for y, z, r in masts: M.beam([(0, y, .3), (0, y, z)], r, 'dark', n=3)
-        for a, b, c, d, by, col in sails: sail(M, a, b, c, d, by, 2, 2 if col != 'stripes' else 6, (lambda i, j: '@2' if j % 2 else '@3') if col == 'stripes' else (lambda i, j, col=col: col), t=.03)
+        for a, b, c, d, by, col, *mk in sails:
+            S = sail(M, a, b, c, d, by, 2, 2 if col != 'stripes' else 5, (lambda i, j: '@2' if j % 2 else '@3') if col == 'stripes' else (lambda i, j, col=col: col), t=.03, edge=0)
+            if mk and mk[0]: sign(M, S, mk[0], .56, .5, 1.75, 2.9, 3.4, mk[1])
         if extra: extra(M)
         return M.finish('far', rays=24, wet=(-.05, .2), rise=(.86, 1.1))
     return f
 
 
-def gaff_far(y=.45, top=7.0, head=6.2):
-    return [((.06, y - .16, head - 1.62), (.42, -1.5, head - .06), (.34, -2.72, 1.58), (.05, y - .16, 1.5), (.55, 0, 0), '@2'), ((.02, y + .16, top - 1.45), (.03, y + .1, top - 1.45), (.3, y + .45, 1.35), (0, 4.3, 1.42), (.35, 0, 0), '@2:.95')]
+def gaff_far(y=.45, top=7.3, head=6.4, low=1.95, mark=None, markc='cream'):
+    return [((.06, y - .18, head - 1.6), (.44, -1.62, head - .02), (.36, -2.8, low + .22), (.05, y - .18, low + .08), (.5, 0, 0), '@2', mark, markc), ((.02, y + .2, top - 1.3), (.03, y + .12, top - 1.3), (.34, y + .5, low - .1), (0, 4.42, 1.98), (.35, 0, 0), '@2')]
 
 
 # ------------------------------------------------------------------ hulls whose sails move by themselves (play/races.js: mkRival). The mast at y = .5
 def racer():
     """slim, one man leaning out, a coil, nothing else aboard: she is here to win"""
-    M = Model(65); H = Hull(5.3, .98, 1.0, .5, bow=.42, stern=.1, y0=3.0, deck=.74, taper=.3); H.build(M, stripe='@2')
-    mast(M, .5, .7, 6.75, .12, 'wood')
-    rod(M, (0, 2.7, 1.22), (0, 3.75, 1.5), .08, 'woodM', n=6)
+    M = Model(65); H = Hull(5.6, 1.16, 1.08, .55, bow=.7, stern=.22, y0=3.15, deck=.78, taper=.34); H.build(M, stripe='@2')
+    mast(M, .5, .7, 6.75, .16, 'wood')
+    rod(M, (0, 2.7, 1.5), (0, 3.85, 1.75), .11, 'woodM', n=6)
     coil(M, .2, .84, .07, 'rope', turns=2, n=14, k=4, y=-.6, drop=.12)
-    sailor(M, .42, -1.2, 1.1, rz=.35, coat='@1:1.15', hatc='@2', scarf='@2', arms=lambda q: (q * .3, .45, .36))
+    sailor(M, -.62, -1.25, 1.2, rz=-.35, coat='@1:1.15', hatc='@2', scarf='@2', arms=lambda q: (q * .3, .45, .36))
     with M.at(0, -.45, .8): M.box(1.5, .3, .1, 'woodL', plane=.02)
     return finish(M, 'racer')
 
 
 def pirate():
     """a black hull with teeth: a rail of broken boards, an iron ram, and three who can't wait"""
-    M = Model(66); H = Hull(5.6, 1.08, 1.0, .5, bow=.5, stern=.35, y0=3.1, deck=.74); H.build(M, top='#2e2a2d', mid='#3b3539', low='#5a201c', stripe='redD', rail='#1f1b1c', deckc=('#6f5138', '#7d5c40'), inner='#4a3628')
-    mast(M, .5, .7, 6.75, .13, '#3d2c22', 'iron')
+    M = Model(66); H = Hull(6.0, 1.34, 1.12, .55, bow=.95, stern=.8, y0=3.3, deck=.78); H.build(M, top='#2e2a2d', mid='#3b3539', low='#5a201c', stripe='redD', rail='#1f1b1c', deckc=('#6f5138', '#7d5c40'), inner='#4a3628')
+    mast(M, .5, .7, 6.75, .18, '#3d2c22', 'iron')
     # the ram, and the skull over it
-    M.hull([(-.16, 2.9, .5), (.16, 2.9, .5), (-.14, 2.9, 1.0), (.14, 2.9, 1.0), (0, 4.1, .78), (-.05, 3.3, .55), (.05, 3.3, .55)], 'iron', plane=.03)
-    with M.at(0, 3.42, 1.62, rx=.15, s=1.15):
+    M.hull([(-.3, 2.9, .3), (.3, 2.9, .3), (-.26, 2.9, 1.1), (.26, 2.9, 1.1), (0, 5.0, .75), (-.1, 3.6, .4), (.1, 3.6, .4)], '#5a5f68', plane=.05)
+    with M.at(0, 3.75, 2.2, rx=.12, s=1.9):
         M.box(.46, .44, .4, 'bone', plane=.09)
         with M.at(0, .06, -.26): M.box(.3, .28, .18, 'bone', plane=.04)
         for q in (-1, 1):
@@ -303,20 +368,20 @@ def pirate():
     # boards nailed up along the rail, like bad teeth
     for s in (-1, 1):
         for i in range(6):
-            u = .22 + .11 * i; x, y, z = H.side(u, 1); h = [.5, .34, .58, .3, .52, .4][(i + (s > 0) * 2) % 6]
-            M.hull([(s * x - .05, y - .2, z - .1), (s * x + .05, y - .2, z - .1), (s * x - .05, y + .2, z - .1), (s * x + .05, y + .2, z - .1), (s * x - .05, y - .19, z + h * .8), (s * x + .05, y - .19, z + h * .8), (s * x - .05, y + .12, z + h), (s * x + .05, y + .12, z + h)], ['#4a3a30', '#5a463a'][i % 2])
-        M.beam([(s * .4, -.1, 1.08), (s * 1.0, -.1, 1.12), (s * 1.5, -.1, 1.12)], .17, 'iron', n=7, end=.14)
-    sailor(M, 0, -1.55, 1.15, coat='#6a2430', hat='tricorn', hatc='#242226', beard='#2f2622', s=1.05, arms=lambda q: (q * .42, .4, .5 if q > 0 else .25))
-    M.beam([(.44, -1.1, 1.55), (.62, -.75, 2.3)], .06, '#c9d0d4', n=3, end=.02)       # his sabre
-    sailor(M, -.5, .95, .74, rz=.5, coat='#d8ccb0', hat='scarf', hatc='red', stand=True, s=.88, arms=lambda q: (q * .3, .3, .95 if q < 0 else .2), beard='#3a2a20')
-    sailor(M, .52, 1.6, .74, rz=-.4, coat='#3f5a52', hat='scarf', hatc='#2c2a2e', stand=True, s=.86, arms=lambda q: (q * .3, .45, .3))
-    rod(M, (0, -2.45, 1.4), (0, -2.55, 2.1), .06, 'iron'); lantern(M, 0, -2.55, 2.3, 1.3, '#ff9a5a')
+            u = .22 + .11 * i; x, y, z = H.side(u, 1); h = [.75, .5, .85, .45, .8, .6][(i + (s > 0) * 2) % 6]
+            M.hull([(s * x - .08, y - .26, z - .1), (s * x + .08, y - .26, z - .1), (s * x - .08, y + .26, z - .1), (s * x + .08, y + .26, z - .1), (s * x - .08, y - .2, z + h * .6), (s * x + .08, y - .2, z + h * .6), (s * x - .07, y + .12, z + h), (s * x + .07, y + .12, z + h)], ['#4a3a30', '#5a463a'][i % 2])
+        M.beam([(s * .5, -.25, 1.2), (s * 1.2, -.25, 1.26), (s * 1.95, -.25, 1.26)], .25, '#4a4d55', n=8, end=.2)
+    sailor(M, -.35, -1.75, 1.25, coat='#8a2434', hat='tricorn', hatc='#242226', beard='#2f2622', s=1.05, arms=lambda q: (q * .42, .4, .5 if q > 0 else .25))
+    M.beam([(.22, -1.2, 1.95), (.5, -.75, 3.1)], .09, '#c9d0d4', n=3, end=.02)       # his sabre
+    sailor(M, -.7, 1.2, .78, rz=.5, coat='#d8ccb0', hat='scarf', hatc='red', stand=True, s=.88, arms=lambda q: (q * .3, .3, .95 if q < 0 else .2), beard='#3a2a20')
+    sailor(M, .66, 1.75, .78, rz=-.4, coat='#3f5a52', hat='scarf', hatc='#2c2a2e', stand=True, s=.86, arms=lambda q: (q * .3, .45, .3))
+    rod(M, (.7, -2.6, 1.9), (.7, -2.7, 2.8), .09, 'iron'); lantern(M, .7, -2.7, 3.05, 1.8, '#ff9a5a')
     return finish(M, 'pirate')
 
 
 def tradecog():
     """a shop that sails: everything you could want under a striped awning"""
-    M = Model(67); H = Hull(5.5, 1.3, 1.02, .5, bow=.6, stern=.3, y0=3.0, deck=.74, full=.48, taper=.14); H.build(M, stripe='gold')
+    M = Model(67); H = Hull(5.9, 1.6, 1.1, .55, bow=.85, stern=.45, y0=3.2, deck=.78, full=.46, taper=.12); H.build(M, stripe='gold')
     mast(M, .5, .7, 6.75, .14, 'wood')
     rod(M, (0, 2.6, 1.4), (0, 3.7, 1.7), .1, 'woodM', n=6)
     # the awning, aft of the mast: low enough to sail over
@@ -428,16 +493,25 @@ def wreck():
 
 def phantom():
     """only an outline: a shut hull, one torn sail, a small bird on the bow. Drawn see-through, so there is nothing inside"""
-    M = Model(73); H = Hull(6.9, 1.4, 1.0, .6, bow=.9, stern=.6, full=.5, taper=.14); R = []
-    for i in range(9):
-        b, s, k, y = H.st(i / 8)
-        R.append([(-b, y, s), (-b, y, k + (s - k) * .7), (-b * .6, y, k + (s - k) * .2), (0, y, k), (b * .6, y, k + (s - k) * .2), (b, y, k + (s - k) * .7), (b, y, s)])
-    M.loft(R, lambda i, j: '#4a565c' if j == 6 else '#8fa0a6' if j in (0, 5) else '#6d7d84')
-    mast(M, .45, .8, 6.9, .15, '#5c6a70', '#8fa0a6'); mast(M, -1.9, .8, 4.6, .11, '#5c6a70', '#8fa0a6')
+    M = Model(73); H = Hull(7.2, 1.5, 1.05, .3, bow=1.7, stern=1.1, full=.5, taper=.2); R = []
+    for i in range(11):
+        b, s, k, y = H.st(i / 10)
+        R.append([(-b, y, s), (-b * .92, y, k + (s - k) * .5), (-b * .55, y, k + (s - k) * .1), (0, y, k), (b * .55, y, k + (s - k) * .1), (b * .92, y, k + (s - k) * .5), (b, y, s)])
+    M.loft(R, lambda i, j: '#39454b' if j == 6 else '#a3b4ba' if j in (0, 5) else '#7d8e95')
+    for s in (-1, 1):
+        for t, w, c in ((1, .13, '#d3dfe2'), (.72, .09, '#55646b')): M.beam([(s * (H.side(u, t)[0] + .03), H.side(u, t)[1], H.side(u, t)[2]) for u in [i / 10 for i in range(11)]], w, c, n=4)
+    M.beam([(0, 3.62, .1), (0, 3.7, 1.6), (0, 3.75, 3.3)], .17, '#d3dfe2', n=4, up=(1, 0, 0))
+    # nobody you know at the helm, with a light
+    with M.at(0, -2.4, 1.15, s=1.5):
+        M.turned([(0, .5), (.5, .36), (.95, .3), (1.12, .16)], 7, '#52616a'); M.chunk(0, .02, 1.28, .26, .28, .3, '#44525a', n=16, sq=1)
+        with M.at(0, .24, 1.25): M.box(.26, .1, .28, '#1c2428', plane=.03)
+        M.beam([(.2, .1, .95), (.55, .45, 1.15)], .1, '#52616a', n=5)
+    lantern(M, .85, -1.65, 2.55, 1.8, '#f2fbff')
+    mast(M, .45, .8, 6.9, .2, '#5c6a70', '#8fa0a6'); mast(M, -1.6, .8, 5.2, .15, '#5c6a70', '#8fa0a6')
     rod(M, (-2.2, .66, 6.1), (2.2, .66, 6.1), .1, '#5c6a70')
     sail(M, (-2.0, .72, 6.05), (2.0, .72, 6.05), (2.1, .8, 2.0), (-2.1, .8, 2.0), (0, 1.0, 0), 4, 7, lambda i, j: '#c3cfd2' if j % 2 else '#b3c0c4', torn=lambda j: [1, .8, .95, .62, 1, .72, .9][j])
-    sail(M, (.02, -1.98, 4.3), (.05, -2.6, 4.45), (.1, -3.5, 1.6), (.02, -1.98, 1.6), (.3, 0, 0), 3, 3, lambda i, j: '#b3c0c4', torn=lambda j: [1, .75, .9][j])
-    with M.at(0, 3.75, 2.15, rx=.25, s=1.5):
+    sail(M, (.02, -1.7, 4.9), (.05, -2.7, 5.2), (.1, -4.0, 3.0), (.02, -1.7, 2.9), (.3, 0, 0), 3, 3, lambda i, j: '#b3c0c4', torn=lambda j: [1, .75, .9][j])
+    with M.at(0, 3.85, 3.45, rx=.2, s=2.1):
         M.chunk(0, 0, 0, .15, .26, .16, '#dfe7e8', n=14, sq=.9); M.chunk(0, .22, .17, .12, .13, .12, '#dfe7e8', n=12, sq=.9)
         M.beam([(0, .32, .17), (0, .47, .14)], .045, '#8fa0a6', n=4, end=.01); M.hull([(-.06, -.2, .02), (.06, -.2, .02), (-.05, -.5, .26), (.05, -.5, .26), (0, -.2, .1)], '#b3c0c4')
     return M.finish('phantom', shade=.4, reach=.8, rays=48, wet=None, rise=(.7, 1.2))
@@ -482,7 +556,7 @@ class Flag(Hull):
         return b, s, s - (2.9 + .95 * k) * (1 - .66 * (1 - u) ** 3), 7 - 14 * u
 
 
-GR, GR2, NVY, GOLD_ = '#7c868f', '#8b959d', '#39424e', '#d9a93f'
+GR, GR2, NVY, GOLD_ = '#929ca5', '#a5aeb6', '#33404f', '#e3b248'
 
 
 def flaghull():
@@ -491,14 +565,14 @@ def flaghull():
     H.build(M, top=GR, mid=GR2, low='#2a3038', stripe=NVY, rail=NVY, deckc=('#a08c70', '#ae9a7c'), inner='#5a6169', rw=.15, thick=.16, lap=.07, D=7, side=[GR2, GR, GR, GR, '#2a3038'],
             us=[0, .03, .08, .15, .24, .34, .44, .54, .63, .675, .7, .705, .78, .86, .93, 1])
     for s in (-1, 1):
-        for t, w in ((.8, .1), (.5, .08)):
+        for t, w in ((.86, .14), (.47, .12)):
             M.beam([(s * (H.side(u, t)[0] + .06), H.side(u, t)[1], H.side(u, t)[2]) for u in (.03, .1, .2, .35, .5, .65, .7, .85, 1)], w, GOLD_ if t > .6 else NVY, n=4)
         for u in (.2, .31, .42, .53, .64, .78, .89):
             x, y, z = H.side(u, .66)
             with M.at(s * (x + .03), y, z):
-                M.box(.12, .56, .5, '#20252b', plane=0)
-                with M.at(s * .16, 0, .34, ry=-s * .9): M.box(.07, .58, .46, '#b03a2c', plane=.015)
-                M.beam([(0, 0, -.02), (s * .62, 0, .0)], .15, 'iron', n=7, end=.12); M.beam([(s * .5, 0, 0), (s * .64, 0, 0)], .16, GOLD_, n=7)
+                M.box(.12, .74, .66, '#20252b', plane=0)
+                with M.at(s * .2, 0, .46, ry=-s * .9): M.box(.09, .8, .62, '#c23c2c', plane=.015)
+                M.beam([(0, 0, -.02), (s * .85, 0, .0)], .22, 'iron', n=7, end=.18); M.beam([(s * .7, 0, 0), (s * .88, 0, 0)], .23, GOLD_, n=7)
     # quarterdeck: rail, stairs, door, wheel
     x, y, z = H.side(.7, 1); w = x - .25
     with M.at(0, y + .1, 2.1):
@@ -540,7 +614,8 @@ def yard(M, y, z, w, c='#4a3a30'): M.beam([(-w - .3, y, z), (0, y, z + .03), (w 
 
 def flagrig():
     M = Model(81)
-    mast(M, 1.6, 1.4, 15.2, .27, '#4a3f37'); mast(M, -3.0, 2.6, 12.2, .21, '#4a3f37')
+    mast(M, 1.6, 1.4, 15.2, .36, '#4a3f37'); mast(M, -3.0, 2.6, 12.2, .29, '#4a3f37')
+    rod(M, (.05, -3.2, 5.55), (.2, -8.3, 5.75), .15, '#4a3a30', n=6); rod(M, (.05, -3.2, 8.6), (.25, -6.9, 10.6), .13, '#4a3a30', n=6)
     for y, z, w in ((1.84, 9.0, 2.9), (1.84, 13.4, 1.9), (-2.76, 10.8, 1.7), (1.84, 3.72, 3.1), (-2.76, 5.0, 2.2)): yard(M, y, z, w)
     for y, z in ((1.6, 9.6),): 
         with M.at(0, y, 0): M.turned([(z - .1, .3), (z + .1, .62), (z + .2, .62)], 8, NVY)
@@ -551,16 +626,17 @@ def flagrig():
             for f in F: M.beam([f, T], .035, '#2b2521', n=3)
             for i in range(1, 6): M.beam([F[0].lerp(T, i / 6.5), F[2].lerp(T, i / 6.5)], .025, '#2b2521', n=3)
     M.beam([(0, 1.7, 14.6), (0, 9.5, 4.72)], .03, '#2b2521', n=3); M.beam([(0, -3, 11.8), (0, 1.4, 14.6)], .03, '#2b2521', n=3)
-    pennant(M, 0, 1.4, 14.85, 3.4, .95, '#c8432f', second='#e0b14a')
+    pennant(M, 0, 1.4, 14.85, 4.4, 1.35, '#c8432f', second='#e0b14a')
     return M.finish('flagrig', shade=.3, reach=.8, rays=32, wet=None, rise=(.9, 1.08))
 
 
 def flagsails():
     """dark grey, pressed flat; a gold crown and anchor on the big one"""
-    M = Model(82); c = lambda i, j: '#66717d'
+    M = Model(82); c = lambda i, j: '#b03a2c' if i == 0 else '#8793a0'
     def sq(y, z0, z1, w0, w1, by, nu, nv): sail(M, (-w1, y, z1 - .08), (w1, y, z1 - .08), (w0, y + .05, z0), (-w0, y + .05, z0), (0, by, 0), nu, nv, c, t=.03)
     sq(1.95, 3.8, 9.0, 3.15, 2.85, 1.25, 4, 4); sq(1.95, 9.5, 13.4, 2.75, 1.9, .95, 3, 4); sq(-2.65, 5.1, 10.8, 2.25, 1.7, .9, 3, 3)
-    sail(M, (0, 1.95, 12.4), (.02, 1.9, 12.4), (.3, 3.6, 4.4), (0, 9.1, 4.75), (.65, 0, 0), 3, 2, c, t=.03)
+    sail(M, (0, 1.95, 12.4), (.02, 1.9, 12.4), (.3, 3.6, 4.4), (0, 9.1, 4.75), (.65, 0, 0), 3, 2, lambda i, j: '#8793a0', t=.03, edge=.07, edgec='#39424e')
+    S = sail(M, (.05, -3.35, 8.5), (.25, -6.8, 10.45), (.2, -8.1, 5.85), (.05, -3.35, 5.7), (.7, 0, 0), 4, 3, c, t=.03, edge=.07, edgec='#39424e'); sign(M, S, CROWN, .6, .5, 2.5, 4.3, 3.7, '#ecc05a')
     for f in (1, -1):
         y = lambda x, z: 1.95 + 1.25 * math.sin(math.pi * min(1, .1 + .78 * (9 - z) / 5.2)) ** .8 * math.cos(x / 3.1 * 1.4) + f * .09
         def put(P):
@@ -607,7 +683,7 @@ def galleonhull():
                         a, b = H.side(u, T[q] + .004, .05 * (q % 2)), H.side(u, T[q + 1] - .006, .05 * (q % 2) + .04)
                         R.append([(s * a[0], a[1], a[2]), (s * b[0], b[1], b[2]), (s * max(0, b[0] - .16), b[1], b[2]), (s * max(0, a[0] - .16), a[1], a[2])])
                     c = '#1d1b1d' if q == 0 else BK[q % 3]
-                    M.loft(R, lambda i, j, c=c: WORN if j == 1 and q > 1 else c)
+                    M.loft(R, lambda i, j, c=c: '#5b5550' if j == 1 and q > 1 else c)
                 run.clear()
             tm = (T[q] + T[q + 1]) / 2
             for i, u in enumerate(US):
@@ -629,10 +705,10 @@ def galleonhull():
         for t, w in ((.42, .12), (.8, .1)):
             M.beam([(s * (H.side(u, t)[0] + .07), H.side(u, t)[1], H.side(u, t)[2]) for u in (.02, .08, .16, .24)], w, '#1d1b1d', n=4); M.beam([(s * (H.side(u, t)[0] + .07), H.side(u, t)[1], H.side(u, t)[2]) for u in (.64, .75, .86, 1)], w, '#1d1b1d', n=4)
         for u in PORTS:             # ports: a lid hanging by one hinge, a gun or nothing
-            x, y, z = H.side(u, .48)
-            with M.at(s * (x + .1), y, z):
+            x, y, z = H.side(u, .62)
+            with M.at(s * (x + .16), y, z):
                 for a, b, c, d in ((0, .36, .1, .8), (0, -.36, .1, .8), (.4, 0, .9, .1), (-.4, 0, .9, .1)):
-                    with M.at(0, a, b): M.box(.14, c if a else .86, .1 if b else .8, WORN if b > 0 else '#59524c', plane=0)
+                    with M.at(0, a, b): M.box(.14, c if a else .86, .1 if b else .8, '#59524c', plane=0)
                 if int(u * 100) % 3: M.beam([(-.3 * s, 0, -.05), (s * .75, 0, -.12)], .19, '#4d4c50', n=7, end=.15)
                 if int(u * 100) % 2:
                     with M.at(s * .2, .05, .55, ry=-s * .9, rx=.25): M.box(.08, .8, .6, '#5a2a24', plane=.02)
@@ -688,7 +764,8 @@ def galleonrig():
         M.beam([(0, y, z0), (lx * .5, y + ly * .4, (z0 + z1) / 2), (lx, y + ly, z1)], w, c, n=7, end=w * .55)
         for i in range(5):
             a = TAU * i / 5; M.beam([(lx + .1 * math.cos(a), y + ly + .1 * math.sin(a), z1 - .1), (lx + .16 * math.cos(a), y + ly + .16 * math.sin(a), z1 + .5 + .5 * (i % 2))], .1, WORN, n=3, end=.015)
-    ms(3.9, 1.7, 17.5, .4, .5, -.5); ms(-1.8, 1.7, 19.5, .44, -.7, -.9); ms(-6.2, 4.6, 13.5, .3, .6, -1.2)
+    ms(3.9, 1.7, 17.5, .52, .5, -.5); ms(-1.8, 1.7, 19.5, .58, -.7, -.9); ms(-6.2, 4.6, 15.2, .42, .4, -.6)
+    M.beam([(.3, -6.4, 9.3), (.4, -12.4, 9.0)], .2, c, n=6, end=.12); M.beam([(.3, -6.5, 12.4), (.5, -10.9, 15.3)], .18, c, n=6, end=.1)
     for y, z, w, t in YARDS: M.beam([(-w - .4, y, z - t), (0, y - .02, z + .05), (w + .4, y, z + t)], .16, c, n=6)
     M.beam([(.1, 12.4, 6.3), (.3, 8, 10.6), (.5, 3.4, 17)], .05, '#252223', n=3); M.beam([(.5, 3.4, 16.8), (-.2, .6, 16.6), (-.7, -2.7, 19)], .05, '#252223', n=3); M.beam([(-.7, -2.7, 18), (0, -5, 14.0), (.6, -7.3, 13)], .05, '#252223', n=3)
     H = Gal(18, 2, 2, 1)
@@ -706,15 +783,21 @@ def galleonrig():
     return M.finish('galleonrig', shade=.3, reach=.8, rays=32, wet=None, rise=(.9, 1.1))
 
 
-YARDS = [(4.2, 10.6, 3.6, .25), (4.0, 15.6, 2.2, -.3), (-1.8, 11.8, 3.9, -.35), (-2.2, 17.6, 2.3, .4), (-6.5, 12.2, 1.8, .3)]
+YARDS = [(4.2, 10.6, 3.6, .25), (4.0, 15.6, 2.2, -.3), (-1.8, 11.8, 3.9, -.35), (-2.2, 17.6, 2.3, .4)]
 
 
 def galleonsails():
     """torn in long strips, each at its own height: you see the sky between them"""
     M = Model(92)
-    for q, ((y, z, w, t), z0, w0, by, nv) in enumerate(zip(YARDS, (4.6, 11.3, 5.2, 12.6, 7.4), (4.2, 3.2, 4.5, 3.4, 2.4), (1.5, 1.0, 1.7, 1.1, .8), (8, 6, 8, 6, 5))):
+    for q, ((y, z, w, t), z0, w0, by, nv) in enumerate(zip(YARDS, (4.6, 11.3, 5.2, 12.6), (4.2, 3.2, 4.5, 3.4), (1.5, 1.0, 1.7, 1.1), (6, 4, 6, 4))):
         L = [[.95, .7, .9, .45, .88, 1, .6, .92], [.9, .55, 1, .7, .95, .5], [.6, .95, .8, 1, .42, .9, .75, .98], [1, .6, .9, .45, .85, .7], [.8, 1, .5, .9, .65]][q]
         sail(M, (-w, y + .06, z - t - .1), (w, y + .06, z + t - .1), (w0, y + .1, z0 + t), (-w0, y + .1, z0 - t), (0, by, 0), 5, nv, lambda i, j: ['#2d2b31', '#343238', '#28262b'][j % 3], t=.035, torn=lambda j, L=L: L[j])
+    # along her: a torn jib, and aft a black sail with the skull. Seen from the side these say who she is
+    k = lambda i, j: '#302e35' if j % 2 else '#2a282e'
+    sail(M, (.5, 4.0, 15.6), (.5, 3.6, 15.4), (.6, 4.6, 6.2), (.1, 12.0, 6.7), (.8, 0, 0), 4, 5, k, t=.035, torn=lambda j: [.97, .8, 1, .7, .92][j])
+    S = sail(M, (.3, -6.75, 12.3), (.5, -10.7, 15.0), (.4, -12.1, 9.2), (.3, -6.75, 9.45), (.8, 0, 0), 3, 3, k, t=.035, edge=0); sign(M, S, SKULL, .5, .5, 3.5, 4.7, 4.4, '#d8ccb0')
+    for i, l in enumerate((1.3, .6, 1.7, .9, 1.2, .5)):
+        y = -7.2 - .88 * i; M.hull([(.3, y + .42, 9.3), (.34, y + .42, 9.3), (.3, y - .42, 9.25), (.34, y - .42, 9.25), (.45, y - .1, 9.2 - l), (.48, y - .1, 9.2 - l)], k(0, i))
     return M.finish('galleonsails', shade=.25, reach=.8, rays=32, wet=None, rise=(.9, 1.1))
 
 
@@ -724,8 +807,8 @@ def galleonglow():
         x, y, z = H.side(.085, .78); print('EYE', round(s * (x + .1), 2), round(z, 2), round(-y - .25, 2))
         with M.at(s * (x + .06), y, z, rz=-s * .6): M.hull([(-.08, -.42, .02), (.08, -.42, .02), (-.08, .42, -.16), (.08, .42, -.16), (-.08, -.36, .3), (.08, -.36, .3), (-.08, .36, .1), (.08, .36, .1)], '#ff5a2e')
         for u in PORTS:
-            x, y, z = H.side(u, .48)
-            with M.at(s * (x + .03), y, z): M.box(.1, .72, .64, '#7a2016' if int(u * 100) % 3 else '#a83018', plane=0)
+            x, y, z = H.side(u, .62)
+            with M.at(s * (x + .13), y, z): M.box(.1, .84, .76, '#ff6a2a', 1.25, plane=0)
     b, s_, k, y = H.st(1); y -= .1
     for z, L in ((s_ - 1.0, (1,)), (s_ - 2.35, (0, 2)), (s_ - 3.65, (3,))):
         for i in range(4):
@@ -735,7 +818,6 @@ def galleonglow():
     return M.finish('galleonglow', shade=0, wet=None, rays=8, rise=(1, 1))
 
 
-_g = lambda **k: Hull(6.5, 1.22, .78, .55, **k)
 MODELS = {
     'sloop': ('ship', sloop, 0), 'smack': ('ship', smack, 0), 'cutter': ('ship', cutter, 0), 'cog': ('ship', cog, 0), 'lugger': ('ship', lugger, 0),
     'racer': ('ship', racer, 0), 'pirate': ('ship', pirate, 0), 'tradecog': ('ship', tradecog, 0),
@@ -744,13 +826,14 @@ MODELS = {
     'galleon hull': ('big', galleonhull, 0), 'galleon rig': ('big', galleonrig, 0), 'galleon sails': ('big', galleonsails, 0), 'galleon glow': ('big', galleonglow, 0),
     'dinghy': ('prop', dinghy, 0), 'paper boat': ('crowd', paper, 0),
 }
-SQ = [((-2.05, .74, 6.08), (2.05, .74, 6.08), (2.2, .82, 2.15), (-2.2, .82, 2.15), (0, .9, 0), 'stripes')]
+_f = [q for q in FISH[:3]]
+SQ = [((-2.5, .82, 6.6), (2.5, .82, 6.6), (2.75, .9, 2.35), (-2.75, .9, 2.35), (0, 1.1, 0), 'stripes')]
 FARS = {
-    'sloop': farboat(_g(), gaff_far(), [(.45, 7, .13)]),
-    'smack': farboat(Hull(6.5, 1.28, .74, .55, bow=.7), gaff_far(.75, 6.7, 5.9) + [((.02, -2.62, 3.4), (.1, -3.2, 3.55), (.2, -3.9, 1.5), (.02, -2.62, 1.45), (.2, 0, 0), '@2:.9')], [(.75, 6.7, .13)]),
-    'cutter': farboat(Hull(6.7, 1.16, .84, .6, bow=.55), gaff_far(.45, 7.6, 6.5) + [((.02, .65, 7.1), (.03, .61, 7.1), (.42, 1.8, 2.5), (.02, 4.4, 1.46), (.3, 0, 0), 'cream')], [(.45, 7.6, .13)], '#3f6a4c'),
-    'cog': farboat(Hull(6.7, 1.6, 1.0, .6, bow=.85, stern=.45, full=.46, taper=.12), SQ, [(.45, 6.9, .16)]),
-    'lugger': farboat(Hull(6.7, 1.08, .62, .5, bow=.5, stern=.12), [((.14, 1.8, 4.82), (.3, -1.7, 6.62), (.36, -2.5, 1.3), (.12, 1.55, 1.35), (.6, 0, 0), '@2')], [(.55, 6.4, .13)], '#2e2422'),
+    'sloop': farboat(HS['sloop'], gaff_far(mark=[SUN[0]], markc='@4'), [(.45, 7.3, .18)]),
+    'smack': farboat(HS['smack'], gaff_far(.8, 6.9, 6.0, mark=_f) + [((.02, -2.82, 3.85), (.1, -3.4, 4.0), (.2, -4.2, 1.9), (.02, -2.82, 1.85), (.2, 0, 0), '@2')], [(.8, 6.9, .18)]),
+    'cutter': farboat(HS['cutter'], gaff_far(.45, 7.9, 6.8, mark=CROWN, markc='gold') + [((.02, .7, 7.55), (.03, .65, 7.55), (.46, 1.95, 3.2), (.02, 4.55, 2.02), (.3, 0, 0), 'cream')], [(.45, 7.9, .18)], '#2f5f4a'),
+    'cog': farboat(HS['cog'], SQ, [(.45, 7.4, .24)]),
+    'lugger': farboat(HS['lugger'], [((.14, 2.05, 4.75), (.32, -1.92, 7.05), (.4, -2.85, 1.75), (.12, 1.75, 1.7), (.55, 0, 0), '@2')], [(.7, 6.7, .18)], '#241d1c'),
 }
 LEVELS = {k: (-.3, 0, .3, .6) for k in MODELS}
 for k in ('paper boat', 'phantom', 'flag rig', 'flag sails', 'galleon rig', 'galleon sails', 'galleon glow'): LEVELS[k] = None

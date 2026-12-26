@@ -103,11 +103,11 @@ function mkRival(col, sailCol, kind) {
   const rig = new THREE.Group();
   rig.position.set(0, 0.3, -0.5);
   g.add(rig);
-  const smat = new THREE.MeshToonMaterial({ color: sailCol, gradientMap: gm, side: THREE.DoubleSide });
-  const sm = new THREE.Mesh(sailGeo(5), smat);
+  const n = kind === 'cog' ? 9 : kind === 'pirate' ? 8 : _rivalNo++ % 4;
+  const sm = new THREE.Mesh(rivalGeo(5), rivalCloth(col, sailCol, n));
   sm.frustumCulled = false;
   rig.add(sm);
-  const jb = new THREE.Mesh(sailGeo(4), smat);
+  const jb = new THREE.Mesh(rivalGeo(4), rivalCloth(col, sailCol, -1));
   jb.frustumCulled = false;
   jb.position.set(0, 0.3, -0.5);
   g.add(jb);
@@ -116,7 +116,7 @@ function mkRival(col, sailCol, kind) {
   const pen = new THREE.Mesh(
     new THREE.BufferGeometry().setAttribute(
       'position',
-      new THREE.Float32BufferAttribute([0, 0.14, 0, 0, -0.14, 0, 0, 0, 0.9], 3)
+      new THREE.Float32BufferAttribute([0, 0.24, 0, 0, -0.24, 0, 0, 0, 1.5], 3)
     ),
     new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
   );
@@ -128,47 +128,68 @@ function mkRival(col, sailCol, kind) {
   scene.add(g);
   return { g, rig };
 }
-// what hangs in the rig: the boom, and a number on the sail (a skull, on a black one)
+// what hangs in the rig: the boom and the gold knob's worth of rope
 let _rivalNo = 0;
 function rivalDress(g, rig, col, sailCol, kind) {
-  rig.add(prop(2, (K, C) => K.beam([[0, 0.86, -0.02], [0, 0.94, 2.62]], [0.065, 0.065], 6, kind === 'pirate' ? '#3d2c22' : C.woodM)));
-  if (kind === 'cog') return;
-  // a big number on the sail
-  const n = (++_rivalNo % 9) + 1,
-    cv = document.createElement('canvas');
-  cv.width = cv.height = 64;
-  const x = cv.getContext('2d');
-  x.fillStyle = 'rgba(255,255,255,0)';
-  x.fillRect(0, 0, 64, 64);
-  x.fillStyle = '#' + new THREE.Color(col === 0x262428 ? 0xc0392b : col).getHexString();
-  x.font = 'bold 44px "IM Fell English",Georgia,serif';
-  x.textAlign = 'center';
-  x.textBaseline = 'middle';
-  if (kind === 'pirate') {
-    x.fillStyle = '#e6dcc6';
-    x.beginPath();
-    x.moveTo(14, 26), x.lineTo(20, 10), x.lineTo(44, 10), x.lineTo(50, 26), x.lineTo(46, 38), x.lineTo(42, 40), x.lineTo(42, 48), x.lineTo(22, 48), x.lineTo(22, 40), x.lineTo(18, 38);
-    x.fill();
-    x.strokeStyle = '#e6dcc6';
-    x.lineWidth = 5;
-    x.beginPath();
-    x.moveTo(8, 46), x.lineTo(56, 60), x.moveTo(56, 46), x.lineTo(8, 60);
-    x.stroke();
-    x.fillStyle = '#2a2628';
-    x.fillRect(22, 22, 8, 9), x.fillRect(34, 22, 8, 9), x.fillRect(30, 34, 4, 5);
-  } else x.fillText(String(n), 32, 34);
-  const num = new THREE.Mesh(
-    new THREE.PlaneGeometry(kind === 'pirate' ? 1.35 : 0.9, kind === 'pirate' ? 1.35 : 0.9),
-    new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(cv),
-      transparent: true,
-      side: THREE.DoubleSide,
-      depthWrite: false
-    })
-  );
-  num.position.set(0.02, 3.4, 1.1);
-  num.rotation.y = Math.PI / 2;
-  rig.add(num);
+  rig.add(prop(2, (K, C) => K.beam([[0, 0.86, -0.02], [0, 0.94, 2.62]], [0.1, 0.1], 6, kind === 'pirate' ? '#3d2c22' : C.woodM)));
+}
+// the cloth itself is a picture that moves with the sail: rope round the edge, a head in her own colour, one big sign to know her by.
+// (all signs are the same left and right: you see the sail from both sides)
+function rivalGeo(n) {
+  const g = sailGeo(n), uv = [];
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) uv.push((j / n) * (1 - i / n), i / n);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
+const RCLOTH = {};
+const RSIGN = {
+  0: [[0, 0.55, 0.14, 0.17, 0.52, 0.17, 0.22, -0.08, 0.33, -0.46, 0, -0.23, -0.33, -0.46, -0.22, -0.08, -0.52, 0.17, -0.14, 0.17]], // a star
+  1: [[0, 0.6, 0.4, 0, 0, -0.6, -0.4, 0]], // a diamond
+  2: [[-0.55, 0.05, 0, 0.5, 0.55, 0.05, 0.55, -0.22, 0, 0.23, -0.55, -0.22], [-0.55, -0.32, 0, 0.13, 0.55, -0.32, 0.55, -0.59, 0, -0.14, -0.55, -0.59]], // two chevrons
+  3: [[0, -0.55, 0.5, 0.05, 0.5, 0.32, 0.3, 0.48, 0.12, 0.45, 0, 0.28, -0.12, 0.45, -0.3, 0.48, -0.5, 0.32, -0.5, 0.05]], // a heart
+  8: [[-0.46, 0.22, -0.3, 0.55, 0.3, 0.55, 0.46, 0.22, 0.4, -0.02, 0.25, -0.1, 0.25, -0.3, -0.25, -0.3, -0.25, -0.1, -0.4, -0.02], [-0.6, -0.3, -0.52, -0.42, 0.6, -0.66, 0.6, -0.5], [0.6, -0.3, 0.52, -0.42, -0.6, -0.66, -0.6, -0.5]],
+  9: [[-0.05, 0.6, 0.05, 0.6, 0.05, -0.5, 0.28, -0.6, -0.28, -0.6, -0.05, -0.5], [-0.6, 0.42, 0.6, 0.42, 0.6, 0.31, -0.6, 0.31], [-0.72, -0.05, -0.28, -0.05, -0.36, -0.24, -0.64, -0.24], [0.72, -0.05, 0.28, -0.05, 0.36, -0.24, 0.64, -0.24], [-0.52, 0.35, -0.48, 0.35, -0.3, -0.05, -0.36, -0.05, -0.5, 0.25, -0.64, -0.05, -0.7, -0.05], [0.52, 0.35, 0.48, 0.35, 0.3, -0.05, 0.36, -0.05, 0.5, 0.25, 0.64, -0.05, 0.7, -0.05]] // scales
+};
+function rivalCloth(col, sailCol, n) {
+  const key = [col, sailCol, n].join();
+  if (RCLOTH[key]) return RCLOTH[key];
+  const hex = c => '#' + new THREE.Color(c).getHexString(),
+    cv = document.createElement('canvas'),
+    x = cv.getContext('2d'),
+    pir = n === 8 || col === 0x262428,
+    own = pir ? '#7a2620' : hex(col),
+    poly = (q, c) => {
+      x.fillStyle = c;
+      x.beginPath();
+      for (let i = 0; i < q.length; i += 2) x.lineTo(q[i], q[i + 1]);
+      x.closePath();
+      x.fill();
+    };
+  cv.width = 256;
+  cv.height = 512;
+  // from here in metres: along the foot, and up
+  x.setTransform(256 / 2.5, 0, 0, -512 / 5.3, 0, 512);
+  poly([0, 0, 2.5, 0, 2.5, 5.3, 0, 5.3], hex(sailCol));
+  x.strokeStyle = pir ? 'rgba(0,0,0,.35)' : 'rgba(120,90,50,.28)';
+  x.lineWidth = 0.035;
+  for (const y of [0.95, 1.95, 2.95, 3.95]) x.beginPath(), x.moveTo(0, y), x.lineTo(2.5, y), x.stroke();
+  if (n >= 0) {
+    poly([0, 3.55, 2.5, 3.55, 2.5, 5.3, 0, 5.3], own);
+    x.save();
+    x.translate(0.83, 1.75);
+    x.scale(1.24, 1.24);
+    for (const q of RSIGN[n]) poly(q, pir ? '#e6dcc6' : own);
+    if (n === 8) poly([-0.29, 0.24, -0.1, 0.3, -0.08, 0.06, -0.27, 0.06], hex(sailCol)), poly([0.29, 0.24, 0.1, 0.3, 0.08, 0.06, 0.27, 0.06], hex(sailCol)), poly([-0.07, -0.12, 0.07, -0.12, 0, 0.02], hex(sailCol));
+    x.restore();
+  }
+  x.strokeStyle = pir ? '#1c181a' : '#6b4830';
+  x.lineWidth = 0.17;
+  x.beginPath();
+  x.moveTo(0, 0), x.lineTo(2.5, 0), x.lineTo(0, 5.3), x.closePath(), x.stroke();
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return (RCLOTH[key] = new THREE.MeshToonMaterial({ map: t, gradientMap: gm, side: THREE.DoubleSide }));
 }
 function startRace() {
   RACE.state = 'on';
