@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.252**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.253**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -49,7 +49,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 **The camera looks about** (v2.250, the player's idea, 26 December; `render/camera-director.js`, test `smart.js`)
 - Built: the broadside (guns aboard and pirates abeam: both ships in the picture) and "his eyes" (he looks, the camera follows, 25 degrees at the most). A thumb always wins, never near rocks, in races, lessons, harbours or guardians. Settings, Camera.
 - The skull flag is the pirates' (`jollyRoger`, `ships.js`): never on his own boat, also not on the pirate sloop he can buy (26 December).
-- **The pirate sloop he can buy is "super piratey"** (v2.251, asked for 26 December; `boat/pirate-gear.js`, test `pirate.js`; waits for the player's word): bulwark with ports, four guns that kick, gilt stern, kraken's arm round the bowsprit, crow's nest, red flag, chest, parrot, black shot-through sails with the anchor from his cap over two cutlasses. Built in code on his boat; goes to Blender with it in stage 9.
+- **The pirate sloop he can buy is "super piratey"** (v2.251, "great", 26 December; `boat/pirate-gear.js`, test `pirate.js`): bulwark with ports, four guns that kick, gilt stern, kraken's arm round the bowsprit, crow's nest, red flag, chest, parrot, black shot-through sails with the anchor from his cap over two cutlasses. Built in code on his boat; goes to Blender with it in stage 9. **Aboard her he wears a three-cornered hat and an eyepatch** (v2.253, asked for): his coat stays, and in the night with the wave and the evening with Vane he has his own cap on.
 - Suggested, **not built, ask first**: looking back when chased, pulling back for guardians and the kraken, an island's first sight, side by side with dolphins and rivals, the rope's swing, and very rarely a look at something he doesn't look at (Pip).
 
 **Look**

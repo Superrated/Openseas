@@ -536,6 +536,7 @@ function captainBuild(cc) {
   const EX = 0.0715,
     EY = 0.994;
   each(k => tris(M, plate(rect(k * EX, EY, 0.027, 0.052), zf, 0.007), C.ink, H.head, { jit: 0 }));
+  H.capFrom = M.p.length / 3; // (the cap is the last thing in his mesh: draw up to here and it is off. boat/pirate-gear.js)
   // ---- the cap: a wide crown in big facets, a strap with brass buttons, a short peak, a gold anchor ----
   {
     const CB = [[1.036, 0.172, 0.166], [1.043, 0.18, 0.174], [1.068, 0.187, 0.18], [1.1, 0.22, 0.211], [1.152, 0.224, 0.215], [1.224, 0.152, 0.148], [1.275, 0.006, 0.006]],
@@ -639,6 +640,7 @@ function captainBuild(cc) {
   H.pencil = piece(H.book, [0, 0.56, 0.31], [0.04, 0.575, 0.31], D => tris(D, loft([[0.575, 0.003, 0.003, 0.31, 0.04], [0.65, 0.006, 0.006, 0.31, 0.04]], 5), C.gold, null, { off: [0.04, 0.575, 0.31] }));
   H.pencil.rotation.z = -0.6;
   H.book.visible = false;
+  H.kit = { tris, loft, spike, plate, piece, zf, hb, C }; // (for what he puts on later)
   CAPT.H = H;
   H.p = { lookY: 0, lookX: 0, hunch: 0, write: 0, stars: 0, smile: 0, worry: 0, duck: 0, blinkT: 2, blink: 0, tiller: 1 };
   return H;

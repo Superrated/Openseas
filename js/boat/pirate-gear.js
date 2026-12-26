@@ -3,6 +3,7 @@
 //    aboard   a jagged bulwark with gun ports, a stern board with gilt cutlasses, a kraken's arm carved round the bowsprit, a chest that
 //             won't close, shot in a ring of rope, a parrot on the corner post
 //    guns     four, one mesh a side: they kick back when they fire (pirateKick, from gunFire in ships.js)
+//    him      a three-cornered hat and a patch over one eye (pirateHat); his own cap is only not drawn
 //    nest     a barrel for a lookout at the top of the mast (a child of the mast, so it goes where the mast goes)
 //    cloth    black, shot through, patched in red, his own sign on it: the anchor from his cap over two cutlasses (pirateCloth, from signsPaint)
 //  The skull is the real pirates' own (jollyRoger): not on her, or you can't tell who is who.
@@ -71,12 +72,13 @@ function pirateMake() {
       for (const P of PIR_ANCHOR) put(P, 0, T + 0.2, 0.36, 0, PIRC.gold, 0.014, z + f * 0.082);
     }
     for (const s of [-1, 1]) {
-      K.beam([[s * 0.76, T - 0.28, z], [s * 0.78, T + 0.5, z]], [0.06, 0.06], 6, PIRC.black, [0, 0, 1]);
+      K.beam([[s * 0.76, T - 0.28, z], [s * 0.78, T + (s < 0 ? 0.2 : 0.5), z]], [0.06, 0.06], 6, PIRC.black, [0, 0, 1]);
       // (no gold on the lantern's side: the lamp is gold enough)
-      if (s < 0) K.turned([[0, 0.04], [0.03, 0.09], [0.1, 0.1], [0.15, 0.05]], 7, s * 0.78, T + 0.5, z, PIRC.gold);
+      if (s < 0) K.turned([[0, 0.04], [0.03, 0.09], [0.1, 0.1], [0.15, 0.05]], 7, s * 0.78, T + 0.2, z, PIRC.gold);
     }
     // ---------- the parrot who came with her ----------
-    placed(K, { x: -0.78, y: T + 0.64, z, ry: 0.5, s: 0.92 }, () => {
+    // (low: from behind he must not sit in front of the captain's hat)
+    placed(K, { x: -0.8, y: T + 0.34, z, ry: 0.5, s: 0.8 }, () => {
       K.turned([[0, 0.05], [0.07, 0.1], [0.18, 0.115], [0.28, 0.09], [0.33, 0.07]], 7, 0, 0, 0, '#c0432f');
       K.block(0.17, 0.15, 0.18, 0, 0.4, -0.02, '#c0432f', 0, 0.06);
       K.beam([[0, 0.42, -0.1], [0, 0.4, -0.17], [0, 0.34, -0.19]], u => 0.045 - 0.025 * u, 5, C.ink);
@@ -186,12 +188,90 @@ function pirateDress() {
   for (const m of [PIRG.aboard, ...PIRG.guns, PIRG.nest]) m.visible = on;
   B.pen.geometry = on ? PIRG.pen.mine : PIRG.pen.his;
   B.pen.position.y = on ? 7.72 : PIRG.pen.y;
+  pirateHat();
+}
+// ---------- his hat and his patch ----------
+// (only while he sails her, and never in the sad nights: there he is himself, in his own cap)
+const pirateHatOn = () => !!PIRG.on && GD.on !== 'night' && GD.on !== 'vane';
+function pirateHat() {
+  const H = B.hero,
+    on = pirateHatOn();
+  if (!H || !H.kit || !!PIRG.hatOn === on) return;
+  PIRG.hatOn = on;
+  if (!PIRG.hat) hatMake(H);
+  PIRG.hat.visible = PIRG.patch.visible = on;
+  H.mesh.geometry.setDrawRange(0, on ? H.capFrom : Infinity);
+}
+function hatMake(H) {
+  const { tris, loft, spike, plate, piece, zf, hb, C } = H.kit,
+    ink = '#322d38', inkL = '#3e3845', red = '#8e3224', gold = '#dfa93e',
+    // four corners, turned so that its face looks away from c
+    quad = (T, a, b, d, e, c) => {
+      for (const t of [[a, b, d], [a, d, e]]) {
+        const u = [0, 1, 2].map(i => t[1][i] - t[0][i]), v = [0, 1, 2].map(i => t[2][i] - t[0][i]),
+          n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+        T.push(n[0] * (t[0][0] - c[0]) + n[1] * (t[0][1] - c[1]) + n[2] * (t[0][2] - c[2]) < 0 ? [t[0], t[2], t[1]] : t);
+      }
+    },
+    mid = L => [0, 1, 2].map(i => L.reduce((s, p) => s + p[i], 0) / L.length),
+    // a ring of cross-sections all the way round
+    hoop = R => {
+      const T = [], n = R[0].length;
+      R.forEach((A, i) => {
+        const Q = R[(i + 1) % R.length], c = mid([...A, ...Q]);
+        for (let k = 0; k < n; k++) quad(T, A[k], A[(k + 1) % n], Q[(k + 1) % n], Q[k], c);
+      });
+      return T;
+    };
+  const o = [0, 1.06, 0],
+    off = { off: o, jit: 0.07 },
+    N = 24,
+    // the brim: three corners, one straight ahead; between them it is folded up against the crown
+    at = i => {
+      const a = (i / N) * TAU, t = Math.pow((1 + Math.cos(3 * a)) / 2, 1.35);
+      return { a, t, p: (r, y) => [Math.sin(a) * r, y, Math.cos(a) * r - 0.006] };
+    },
+    edge = i => { const q = at(i); return [0.236 + 0.135 * q.t, 1.218 - 0.095 * q.t]; };
+  PIRG.hat = piece(H.head, hb, o, D => {
+    tris(D, loft([[1.045, 0.176, 0.17], [1.1, 0.184, 0.178], [1.2, 0.168, 0.163], [1.262, 0.128, 0.124], [1.284, 0.05, 0.05]], 10), inkL, null, off);
+    tris(D, loft([[1.088, 0.188, 0.182], [1.128, 0.186, 0.18]], 10), red, null, off);
+    tris(D, hoop([...Array(N)].map((_, i) => {
+      const q = at(i), [r, y] = edge(i);
+      return [q.p(0.17, 1.048), q.p(0.222 + 0.055 * q.t, 1.046), q.p(r + 0.008, y), q.p(r - 0.012, y + 0.004), q.p(0.2 + 0.055 * q.t, 1.074), q.p(0.17, 1.074)];
+    })), ink, null, off);
+    // a narrow gold braid along its edge
+    tris(D, hoop([...Array(N)].map((_, i) => {
+      const q = at(i), [r, y] = edge(i);
+      return [q.p(r + 0.015, y - 0.012), q.p(r + 0.013, y + 0.008), q.p(r - 0.015, y + 0.012), q.p(r - 0.017, y - 0.008)];
+    })), gold, null, { off: o, jit: 0.04 });
+    // the anchor from his cap, pinned to the fold on his left, and a feather the parrot could spare
+    const f = (P, th, col) => tris(D, plate(P.map(p => [p[0] * 0.105, 1.142 + p[1] * 0.105]), (x, y) => 0.236 + (y - 1.142) * 0.12, th).map(t => t.map(v => { const s = Math.sin(-TAU / 6), c = Math.cos(TAU / 6); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; })), col, null, { off: o, jit: 0.03 });
+    for (const P of PIR_ANCHOR) f(P, 0.012, gold);
+    tris(D, spike([0.2, 1.15, -0.06], [0.3, 1.44, -0.1], [0.19, 1.37, -0.44], 0.05, 0.02, [0, 1.1, -0.1], { n: 7 }), '#c0432f', null, off);
+    tris(D, spike([0.21, 1.15, -0.03], [0.32, 1.34, -0.06], [0.27, 1.31, -0.3], 0.034, 0.016, [0, 1.1, -0.1], { n: 6 }), '#2f5f8a', null, off);
+  });
+  PIRG.hat.rotation.z = 0.07; // (a little askew)
+  // the patch, on its cord: under the hat on one side, past the ear on the other
+  const po = [0.0715, 0.994, 0.15],
+    X = 0.0715;
+  PIRG.patch = piece(H.head, hb, po, D => {
+    tris(D, plate([[X - 0.04, 1.02], [X + 0.036, 1.02], [X + 0.042, 0.992], [X + 0.022, 0.957], [X - 0.012, 0.955], [X - 0.038, 0.985]], zf, 0.02, { bev: 0.1 }), C.ink, null, { off: po, jit: 0 });
+    const n = 22;
+    tris(D, hoop([...Array(n)].map((_, i) => {
+      const a = (i / n) * TAU, e = v => Math.sign(v) * Math.pow(Math.abs(v), 0.76),
+        x = e(Math.sin(a)), z = e(Math.cos(a)),
+        p = (g, dy) => { const xx = x * (0.166 + g); return [xx, 1.01 + 0.6 * (X - xx) + dy, z > 0 ? z * (0.15 + g) : z * (0.168 + g)]; };
+      return [p(-0.004, -0.007), p(0.008, -0.007), p(0.008, 0.007), p(-0.004, 0.007)];
+    })), C.ink, null, { off: po, jit: 0 });
+  });
+  BLIGHT.add(PIRG.hat, PIRG.patch);
 }
 // a shot: that side jumps back and rolls out again
 function pirateKick(sd) {
   PIRG.kick[sd > 0 ? 1 : 0] = 1;
 }
 SEA_TICKS.push(dt => {
+  pirateHat();
   if (!PIRG.on) return;
   for (const i of [0, 1]) {
     const k = PIRG.kick[i];
