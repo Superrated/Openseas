@@ -71,19 +71,21 @@ class Model:
             f[self.part] = int(c[1:].split(':')[0]) if c[0] == '@' else self.dye
             if c[0] == '@': self.many = True
 
-    def _add(self, part, col, k=1.0, plane=0):
-        """a loose part joins the model; plane: how much of its edges is shaved off"""
-        worn = part.faces.layers.int.new('worn')
+    def _add(self, part, col, k=1.0, plane=0, crisp=0):
+        """a loose part joins the model; plane: how much of its edges is shaved off; crisp: only where it really turns, by more than this (radians): not the joints in a flat wall"""
+        worn = part.faces.layers.int.new('worn'); was = part.faces.layers.int.new('was')
+        for i, f in enumerate(part.faces): f[was] = i      # (shaving puts the faces in another order)
         plane *= self.edge
+        if crisp: bmesh.ops.recalc_face_normals(part, faces=part.faces); part.normal_update()
         if plane > .004:
-            for f in bmesh.ops.bevel(part, geom=part.edges[:], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
+            for f in bmesh.ops.bevel(part, geom=[e for e in part.edges if not crisp or e.calc_face_angle(9) > crisp], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
                 f[worn] = 1
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
         if all(e.is_manifold for e in part.edges) and part.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(part, faces=part.faces)  # (it can guess wrong where a skin folds)
         vs = {v: self.bm.verts.new(self.M @ v.co) for v in part.verts}
         part.verts.index_update()
         new = [self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces]
-        self._paint(new, col, k)
+        self._paint(new, (lambda g, i, L=[f[was] for f in part.faces]: col(g, L[i])) if callable(col) else col, k)
         for f, g in zip(part.faces, new):
             if f[worn]:
                 g[self.col] = tuple(min(1, q * self.wear + .012) for q in g[self.col])
@@ -95,7 +97,7 @@ class Model:
         h = BVHTree.FromBMesh(self.bm).ray_cast(self.M @ Vector(p), self.M.to_3x3() @ d)[0]
         return None if h is None else self.M.inverted() @ h - d * off
 
-    def loft(self, rings, col, k=1.0, caps=True, plane=0, facet=False):
+    def loft(self, rings, col, k=1.0, caps=True, plane=0, facet=False, crisp=0):
         """skin over rings of equally many points. col may be a function of (ring, side), or with facet of the facet itself"""
         b = bmesh.new()
         R = [[b.verts.new(p) for p in r] for r in rings]
@@ -107,11 +109,11 @@ class Model:
         if caps:
             b.faces.new(R[0][::-1]); b.faces.new(R[-1])
             tag[len(tag)] = (0, 0); tag[len(tag)] = (len(R) - 2, 0)
-        self._add(b, (col if facet else lambda f, i: col(*tag[i])) if callable(col) else col, k, plane)
+        self._add(b, (col if facet else lambda f, i: col(*tag[i])) if callable(col) else col, k, plane, crisp)
 
-    def turned(self, prof, n, col, k=1.0, turn=0, caps=True):
+    def turned(self, prof, n, col, k=1.0, turn=0, caps=True, plane=0, crisp=.5):
         """prof: [(z, radius), ...] from the bottom up"""
-        self.loft([[(r * math.cos(turn + TAU * j / n), r * math.sin(turn + TAU * j / n), z) for j in range(n)] for z, r in prof], col, k, caps)
+        self.loft([[(r * math.cos(turn + TAU * j / n), r * math.sin(turn + TAU * j / n), z) for j in range(n)] for z, r in prof], col, k, caps, plane, crisp=crisp)
 
     def hull(self, pts, col, k=1.0, plane=0):
         """the tightest skin round a handful of points: a cut block of stone"""
@@ -182,6 +184,7 @@ class Model:
         """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; rise: how much darker the foot is than the top;
         grad: [(z, colour, how much of it), ...] from the bottom up: a tall face runs slowly from one colour to the next"""
         bm = self.bm
+        bm.normal_update()  # (a wall with a hole in it is only cut up right when it knows which way it looks)
         bmesh.ops.triangulate(bm, faces=bm.faces)
         bm.normal_update()
         bmesh.ops.delete(bm, geom=hidden(bm), context='FACES')

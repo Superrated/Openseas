@@ -32,21 +32,31 @@ def window(M, w, h, frame, pane='#2f3b44', m=4, out=.14, t=.16, sill=True, flat=
         with M.at(0, -out * .9, -.08): M.box(w + t * 3, out * 2.4, .16, frame, .94, plane=.04)
 
 
-def archwall(M, w, z0, z1, d, ow, oh, col, m=4, y=0, foot=None):
-    """a piece of wall w wide with one real opening through it (ow wide, oh high from z0)"""
-    r = ow / 2; A = arch(ow, oh, m, 0, z0)
-    for s in (-1, 1): poly(M, [(s * r, z0), (s * w / 2, z0), (s * w / 2, z1), (s * r, z1)][::s], y - d / 2, y + d / 2, col)
-    for a, b in zip(A[1:-2], A[2:-1]): poly(M, [a, b, (b[0], z1), (a[0], z1)], y - d / 2, y + d / 2, col)
+EDGE = .3      # the shaved edge of everything big that is built at sea: as wide as on the ice, which is as big and seen from as far (rocks.py)
 
 
-def shaft(M, S, n, col, turn=0, cham=.16):
+def openwall(M, x0, x1, z0, z1, d, L, col, y=0, plane=EDGE):
+    """a wall in one piece with openings that start at its foot. L: [(middle, wide, high, steps), ...] from left to right"""
+    P = [(x0, z0), (x0, z1), (x1, z1), (x1, z0)]
+    for x, w, h, m in L[::-1]: P += arch(w, h, m, x, z0)[::-1]
+    Q = [P[0]]
+    for p in P[1:]:
+        if math.dist(p, Q[-1]) > 1e-3: Q.append(p)
+    M.loft([[(x, y - d / 2, z) for x, z in Q], [(x, y + d / 2, z) for x, z in Q]], col, plane=plane, crisp=.6)
+
+
+def archwall(M, w, z0, z1, d, ow, oh, col, m=4, y=0, plane=EDGE): openwall(M, -w / 2, w / 2, z0, z1, d, [(0, ow, oh, m)], col, y, plane)
+
+
+def shaft(M, S, n, col, turn=0, cham=0, plane=EDGE, crisp=.45):
     """a tower: S = [(z, half width), ...]. n 4: square with planed corners, else so many sides"""
     def ring(z, r):
+        if n == 4 and not cham: return [(x * r, y * r, z) for x, y in ((1, -1), (1, 1), (-1, 1), (-1, -1))]
         if n == 4:
             c = r * cham
             return [(x * r - (x * c if q else 0), y * r - (0 if q else y * c), z) for x, y, o in ((1, -1, 1), (1, 1, 0), (-1, 1, 1), (-1, -1, 0)) for q in ((1, 0) if o else (0, 1))]
         return [(r * math.cos(turn + TAU * j / n), r * math.sin(turn + TAU * j / n), z) for j in range(n)]
-    M.loft([ring(z, r) for z, r in S], col)
+    M.loft([ring(z, r) for z, r in S], col, plane=plane, crisp=crisp)
 
 
 def roof2(M, w, d, z, h, col, over=.4, t=.26, sag=.18, hip=0, k=4):
@@ -58,7 +68,7 @@ def roof2(M, w, d, z, h, col, over=.4, t=.26, sag=.18, hip=0, k=4):
                 v = q / k; y = (v - .5) * (d + 2 * over); dip = sag * math.sin(math.pi * v) * -1
                 def p(u, up): x = (w / 2 + over) * (1 - u); return (s * x, y, z - .3 * over + (h + .3 * over) * u + dip * u + up)
                 R.append([p(u0, .0), p(u0, t), p(min(1, u1 + .0), t * .82), p(u1, 0)])
-            M.loft(R, col if callable(col) else (lambda a, j, i=i: col), 1 - .07 * i)
+            M.loft(R, col if callable(col) else (lambda a, j, i=i: col), 1 - .07 * i, plane=EDGE * .5, crisp=.6)
     R = [[(x, (q / k - .5) * (d + 2 * over + .1), z + h + b - sag * math.sin(math.pi * q / k)) for x, b in ((-.2, .08), (0, .38), (.2, .08), (0, -.05))] for q in range(k + 1)]
     M.loft(R, col if not callable(col) else TILED, .82)
 
@@ -67,7 +77,7 @@ def house(M, w, d, h, rh, wall=LIME, roof=TILE, door='#4a6a74', trim='#a89a80', 
     """front (-y) is the gable; walls lean in a little"""
     if foot: M.box(w + .4, d + .4, .7, 'stone', plane=.12)
     P = lambda q, z: [(sx * w / 2 * q, sy * d / 2 * q, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    M.loft([P(1.04, -.1), P(1.0, h * .4), P(.97, h)], wall)
+    M.loft([P(1.04, -.1), P(1.0, h * .4), P(.97, h)], wall, plane=EDGE * .7, crisp=.6)
     if roofed or foot is None:
         for s in (-1, 1): poly(M, [(-w / 2 * .97, h - .02), (w / 2 * .97, h - .02), (0, h + rh - .1)], s * d / 2 * .97 - .12, s * d / 2 * .97 + .12, wall)
     with M.at(-w * .16, -d / 2 * 1.02, .3): window(M, .95, 1.75, trim, door, flat=True, out=.12, sill=False)
@@ -108,7 +118,7 @@ def turf(M, x, y, z, rx, ry, n=11, h=.35, c=GRASS, jit=.1):
 
 def stonec(f, i):
     z, n = f.calc_center_median().z, f.normal.z
-    return WETS if z < .15 else TOP if n > .55 else MID if n > .06 or z > 1.6 else LOW
+    return WETS if z < .15 else TOP if n > .55 else MID if n > .06 or z > -1 else LOW
 
 
 def steps(M, n, x, y0, z0, dy, dz, w, c='stoneL'):
@@ -141,7 +151,7 @@ def lamproom_iron(M, z, r, h, n, trim='iron'):
 
 def lamproom_cap(M, z, r, n, c, k=1.45, knob='gold', tall=1.0):
     M.turned([(z - .05, r * 1.18), (z + .02, r * k), (z + .26, r * k), (z + .3, r * k * .93)], n, 'iron' if c != 'iron' else 'slate')
-    M.turned([(z + .26, r * k * .95), (z + .95 * tall, r * .82), (z + 1.75 * tall, r * .3), (z + 1.95 * tall, r * .2)], n, c)
+    M.turned([(z + .26, r * k * .95), (z + .95 * tall, r * .82), (z + 1.75 * tall, r * .3), (z + 1.95 * tall, r * .2)], n, c, plane=EDGE * .8, crisp=.4)
     M.chunk(0, 0, z + 2.1 * tall, .3, .3, .3, knob, n=12, sq=1)
 
 
@@ -156,9 +166,9 @@ def lighthouse():
     turf(M, -.4, .3, 2.75, 6.9, 5.6, 12); turf(M, 6.0, .3, 2.45, 4.0, 3.7, 9)
     jetty(M, -7.2, 6.2, 2.1, .8, rz=-.07, gap=6); steps(M, 6, .1, -8.0, .95, .74, .36, 1.8)
     # the tower: broad in the foot, a waist, and shoulders under the gallery
-    M.turned([(2.4, 3.75), (3.15, 3.65), (3.35, 3.2)], 12, 'stone')
+    M.turned([(2.4, 3.75), (3.15, 3.65), (3.35, 3.2)], 12, 'stone', plane=EDGE)
     B = [(3.2, 3.02), (4.6, 2.66), (6.0, 2.42), (8.5, 2.16), (11.0, 2.02), (13.3, 2.06), (14.5, 2.2), (15.1, 2.42)]
-    M.turned(B, 12, lambda i, j: 'red' if i in (2, 4) else LIME)
+    M.turned(B, 12, lambda i, j: 'red' if i in (2, 4) else LIME, plane=EDGE)
     with M.at(0, -2.86, 3.3): window(M, 1.15, 2.0, 'stoneL', '#4a6a74', out=.34, t=.24, sill=False)
     for z, r in ((9.3, 2.13), (13.55, 2.1)):
         with M.at(.0, -r * .97, z, rz=0): window(M, .62, 1.05, 'stoneL', out=.2, t=.15)
@@ -166,7 +176,7 @@ def lighthouse():
         with M.at(rz=a), M.at(0, -r * .97, z): window(M, .6, .95, 'stoneL', out=.2, t=.15)
     for k in range(8):
         with M.at(rz=TAU * (k + .5) / 8): M.hull([(x, y, z) for x in (-.17, .17) for y, z in ((-2.0, 14.1), (-2.2, 15.2), (-2.85, 15.2), (-2.75, 14.95))], 'stone')
-    M.turned([(15.05, 2.7), (15.15, 3.0), (15.5, 3.0), (15.56, 1.8)], 12, 'slate')
+    M.turned([(15.05, 2.7), (15.15, 3.0), (15.5, 3.0), (15.56, 1.8)], 12, 'slate', plane=EDGE * .6)
     rail(M, 2.82, 15.5, .95, 9); lamproom(M, 15.6, 1.56, 2.6, 6, 'red')
     with M.at(.08, 0, 20.4, ry=.07): rod(M, (0, 0, 0), (0, 0, 1.1), .06, 'iron', n=4); pennant(M, 0, -.02, .85, 1.3, .5, 'red')
     # the keeper's cottage leans against the hill, and it is Monday
@@ -270,7 +280,7 @@ def old_foot():
     """a jetty, a path, and the first clean course"""
     M = Model(216)
     jetty(M, -9.0, 7.6, 2.5, .95, rz=.05, gap=8); steps(M, 7, .1, -9.7, 1.1, .82, .33, 2.0)
-    M.turned([(2.6, 4.5), (3.3, 4.4), (3.5, 3.9)], 8, 'stone')
+    M.turned([(2.6, 4.5), (3.3, 4.4), (3.5, 3.9)], 8, 'stone', plane=EDGE)
     return piece(M, 'old_foot', (-.05, .5))
 
 
@@ -280,7 +290,7 @@ def course(z0, z1, name, bare=True):
         M = Model(int(217 + z0)); n = max(1, round((z1 - z0) / 1.5)); r = M.rnd
         for i in range(n):
             a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
-            M.turned([(a + .02, ot(a + .1) + .02), (a + .1, ot(a) + .07), (b - .08, ot(b) + .07), (b, ot(b) + .02)], 8, lambda q, j, i=i: LIMED if (i + j * 3) % 7 else 'stoneL')
+            M.turned([(a + .02, ot(a + .1) + .02), (a + .1, ot(a) + .07), (b - .08, ot(b) + .07), (b, ot(b) + .02)], 8, lambda q, j, i=i: LIMED if (i + j * 3) % 7 else 'stoneL', plane=EDGE)
         M.ring(2.0, z1 - .12, ot(z1) - 2.0, .2, 8, 'stoneL')
         if z0 < 4: 
             with M.at(rz=TAU * 5.5 / 8 + math.pi / 2), M.at(0, -3.5, 3.5): window(M, 1.5, 2.5, 'stoneL', '#3a3430', out=.4, t=.3, sill=False)
@@ -327,7 +337,7 @@ def old_stair():
 BLUE_ = '#3a6a94'
 def old_tower():
     M = Model(225)
-    M.turned(OT, 8, lambda i, j: BLUE_ if i in (2, 5) else LIME)
+    M.turned(OT, 8, lambda i, j: BLUE_ if i in (2, 5) else LIME, plane=EDGE)
     with M.at(rz=TAU * 5.5 / 8 + math.pi / 2):
         with M.at(0, -3.42, 3.5): window(M, 1.4, 2.4, 'stoneL', '#7d4a34', out=.42, t=.3, sill=False)
         for z in (10.6, 17.0):
@@ -336,7 +346,7 @@ def old_tower():
         with M.at(rz=TAU * q / 8 + math.pi / 2), M.at(0, -ot(z) * .92, z): window(M, .75, 1.25, 'stoneL', out=.24, t=.18)
     for k in range(8):
         with M.at(rz=TAU * k / 8): M.hull([(x, y, z) for x in (-.22, .22) for y, z in ((-2.4, 21.9), (-2.7, 23.5), (-3.5, 23.5), (-3.35, 23.15))], 'stone')
-    M.turned([(23.3, 3.3), (23.42, 3.62), (23.85, 3.62), (23.95, 2.0)], 8, 'slate')
+    M.turned([(23.3, 3.3), (23.42, 3.62), (23.85, 3.62), (23.95, 2.0)], 8, 'slate', plane=EDGE * .6)
     M.chunk(-3.6, -1.6, 3.2, .7, .6, .5, GRASSD, n=12); M.chunk(3.8, -1.4, 3.15, .5, .5, .4, GRASS, n=12)
     return piece(M, 'old_tower', (3.3, 4.2))
 

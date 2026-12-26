@@ -4,7 +4,7 @@ from kit import *
 from small_things import rod, coil, cord, pennant
 from ships import gull, lantern, cat
 from rocks import block, WEED
-from buildings import poly, arch, window, archwall, shaft, roof2, bell, GRASS, GRASSD
+from buildings import EDGE, openwall, poly, arch, window, archwall, shaft, roof2, bell, GRASS, GRASSD
 
 # (trim is the stone itself, a hair lighter: pale ribs, frames and ledges read as drawn lines. The player, 26 December)
 ST, STL, STD, TRIM_ = '#c6b48f', '#c9b893', '#b5a585', '#c8b792'
@@ -24,7 +24,7 @@ def own(M):
     M.dye = 7; yield; M.dye = 0
 
 
-def ledge(M, z, r, n=4, turn=0, h=.3, o=.13, c=TRIM_): shaft(M, [(z - h / 2 - .1, r), (z - h / 2, r + o), (z + h / 2, r + o), (z + h / 2 + .06, r)], n, c, turn)
+def ledge(M, z, r, n=4, turn=0, h=.3, o=.13, c=TRIM_): shaft(M, [(z - h / 2 - .1, r), (z - h / 2, r + o), (z + h / 2, r + o), (z + h / 2 + .06, r)], n, c, turn, plane=EDGE * .7)
 
 
 def quoins(M, r, z0, z1, L, c=(STL, STD), s=1.0):
@@ -36,7 +36,7 @@ def quoins(M, r, z0, z1, L, c=(STL, STD), s=1.0):
 def belfry(M, r, z0, z1, ow, oh, far=False, c=ST, d=.5):
     """four walls with a real arch in each"""
     for k in range(4):
-        with M.at(rz=k * math.pi / 2): archwall(M, 2 * r - (.02 if k % 2 else 2 * d - .04), z0, z1, d, ow, oh, c, m=2 if far else 4, y=-r + d / 2)
+        with M.at(rz=k * math.pi / 2): archwall(M, 2 * r - (0 if k % 2 else d), z0, z1, d, ow, oh, c, m=2 if far else 4, y=-r + d / 2 + (0 if k % 2 else .03), plane=0 if far else EDGE)
         if not far:
             with M.at(rz=k * math.pi / 2), M.at(0, -r - .0, z0 + .12): M.box(ow * 1.5, .5, .3, TRIM_, plane=.06)
 
@@ -53,7 +53,7 @@ def square(far=False):
         shaft(M, [(-4, b * 1.16), (1.0, b * 1.1), (6, b * 1.0), (10.4, b * .96)], 4, ST)
         ledge(M, 5.6, b * 1.0); ledge(M, 10.4, b * .97, o=.2, h=.36)
         belfry(M, b * .95, 10.6, 14.4, 2.3, 3.1, far); ledge(M, 14.4, b * .95, o=.26, h=.4)
-        M.loft([[(x * r, y * r, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z, r in ((14.55, b * 1.3), (14.8, b * 1.3), (16.2, b * .78), (19.0, .14))], lambda i, j: TLD if i == 0 else TL)
+        M.loft([[(x * r, y * r, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z, r in ((14.55, b * 1.3), (14.8, b * 1.3), (16.2, b * .78), (19.0, .14))], lambda i, j: TLD if i == 0 else TL, plane=EDGE, crisp=.45)
         if not far:
             quoins(M, b * 1.06, .5, 5.2, [(0, .3), (0, .85), (1, .6), (2, .4), (3, .15), (3, .7)]); quoins(M, b * .99, 6, 10, [(0, .5), (1, .25), (3, .8)])
             for k, z, lit in ((0, 7.0, 1), (1, 2.4, 0), (3, 7.0, 0), (2, 2.6, 0), (0, 2.2, 0)):
@@ -99,7 +99,7 @@ def needle(far=False):
         shaft(M, [(-4, b * 1.3), (1.2, b * 1.18), (6.8, b * 1.0), (7.2, b * .98)], 4, ST); ledge(M, 7.2, b * .98, o=.26, h=.4)
         belfry(M, b * .95, 7.4, 11.0, 1.7, 3.0, far, d=.42); ledge(M, 11.1, b * .95, o=.24, h=.4)
         L = [(11.3, b * 1.06, 0), (13.6, b * .72, 0), (16.6, b * .36, .08), (18.8, b * .16, .3), (20.2, .05, .72)]
-        R = [[(o + r * math.cos(TAU * (j + .5) / 8), r * math.sin(TAU * (j + .5) / 8), z) for j in range(8)] for z, r, o in L]; M.loft(R, lambda i, j: COP if j % 2 else COPD)
+        R = [[(o + r * math.cos(TAU * (j + .5) / 8), r * math.sin(TAU * (j + .5) / 8), z) for j in range(8)] for z, r, o in L]; M.loft(R, COP, plane=EDGE, crisp=.45)
         for x in (-1, 1):
             for y in (-1, 1):
                 if (x, y) == (1, 1): continue      # (one has come down)
@@ -143,9 +143,17 @@ def broken(far=False):
     # each wall: its outline, from left to right (seen from outside)
     W = [[(-1, 8.6), (-.55, 9.6), (-.2, 8.2), (.3, 6.6), (.62, 7.0), (1, 5.2)], [(-1, 5.2), (-.4, 4.6), (.1, 6.0), (.5, 7.8), (1, 9.4)], [(-1, 9.4), (-.5, 12.4), (.1, 13.4), (.5, 12.0), (1, 12.8)], [(-1, 12.8), (-.6, 12.0), (-.1, 9.4), (.5, 10.2), (1, 8.6)]]
     with M.at(ry=-.05, rx=-.045):
+        f = lambda z: 1.12 - .012 * (z + 4); O, I = [], []
+        for k, L in enumerate(W):
+            c, s = (1, 0, -1, 0)[k], (0, 1, 0, -1)[k]
+            for x, z in L[:-1]:
+                for A, g in ((O, 0), (I, d)):
+                    q = lambda h: (max(-1, min(1, x)) * (b * f(h) - g), -(b * f(h) - g))
+                    A.append([(c * u - s * v, s * u + c * v, h) for h in (-4, z) for u, v in [q(h)]])
+        M.loft([[p[0] for p in O], [p[1] for p in O], [p[1] for p in I], [p[0] for p in I]], ST, caps=False, plane=0 if far else EDGE, crisp=.5)
         for k, L in enumerate(W):
             with M.at(rz=k * math.pi / 2):
-                for (x0, z0), (x1, z1) in zip(L, L[1:]):
+                for (x0, z0), (x1, z1) in ():
                     f = lambda z: 1.12 - .012 * (z + 4)
                     M.hull([(x * b * f(z), -b * f(z) + o, z) for x, zz in ((x0, z0), (x1, z1)) for z in (-4, zz) for o in (0, d)], ST if not (x0 < -.3 and k % 2) else ST, plane=0)
                 if not far:
@@ -174,14 +182,14 @@ def aqueduct(far=False):
     for i, x in enumerate(P):
         top = (h - 1.0, h - 3.2, h - 3.2, h - .2)[i]; lean = (.03, -.015, .02, -.035)[i]
         with M.at(x, 0, 0, ry=0):
-            M.hull([(sx * (.98 if z > 0 else 1.2), sy * (d / 2 if z > 0 else d / 2 + .25), z) for sx in (-1, 1) for sy in (-1, 1) for z in (-4, top)], ST)
+            M.hull([(sx * (.98 if z > 0 else 1.2), sy * (d / 2 if z > 0 else d / 2 + .25), z) for sx in (-1, 1) for sy in (-1, 1) for z in (-4, top)], ST, plane=0 if far else EDGE)
             if not far:
                 with M.at(0, 0, h - 5.6): M.box(2.36, d + .4, .42, TRIM_, plane=.08)
                 with M.at(0, 0, .6): M.box(2.5, d + .5, 1.3, STD, plane=.16)
                 for q in ((-1, 3.0), (1, 5.2), (-1, 7.4))[:2 + i % 2]:
                     with M.at(q[0] * .7, -d / 2, min(q[1], top - .6)): M.box(.85, .36, .62, STL if i % 2 else STD, plane=.1)
+    openwall(M, P[0], P[3], h - 5.2, h, d * .96, [((P[i] + P[i + 1]) / 2, 4.65, 4.3, 3 if far else 6) for i in range(3)], ST, plane=0 if far else EDGE)
     for i in range(3):
-        with M.at((P[i] + P[i + 1]) / 2, 0, 0): archwall(M, w, h - 5.2, h, d * .96, 4.65, 4.3, ST, m=3 if far else 6)
         if not far:     # the ring of cut stones round each arch
             A = arch(4.65, 4.3, 6, (P[i] + P[i + 1]) / 2, h - 5.2)[1:-1]; B = arch(5.5, 4.72, 6, (P[i] + P[i + 1]) / 2, h - 5.2)[1:-1]
             for q in range(6):
@@ -209,7 +217,7 @@ def saint(far=False):
         def robe(L, fold=.09, c=R0):
             R = []
             for z, rx, ry, oy in L: R.append([(rx * (1 + (fold if j % 2 else -fold)) * math.cos(TAU * (j + .5) / n), oy + ry * (1 + (fold if j % 2 else -fold)) * math.sin(TAU * (j + .5) / n), z) for j in range(n)])
-            M.loft(R, c)
+            M.loft(R, c, plane=0 if far else EDGE * .5, crisp=.42)
         robe([(-3, 2.05, 1.9, 0), (.4, 1.8, 1.65, 0), (2.3, 1.42, 1.25, 0)], .1); robe([(2.2, 1.42, 1.22, 0), (3.4, 1.5, 1.22, -.02), (4.3, 1.42, 1.05, .02), (4.8, .8, .7, .06)], .04)
         shaft(M, [(2.12, 1.44), (2.2, 1.55), (2.5, 1.55), (2.55, 1.42)], n, R1)
         # a mantle over the shoulders, down the back
@@ -253,9 +261,9 @@ def roof(far=False):
                     x = -L + 2 * L * q / 5; dip = -.38 * math.sin(math.pi * q / 5) * (.4 + .6 * u0)
                     p = lambda u, o: (x, s * (W * (1 - u) + o * .6), -1.7 + (H + 1.7) * u + dip + o)
                     R.append([p(u0, 0), p(u0, .3), p(min(1, u1), .16), p(min(1, u1), -.05)])
-                M.loft(R, TL if i % 2 else TLD)
+                M.loft(R, TL if i % 2 else TLD, plane=0 if far else EDGE * .6, crisp=.6)
             poly(M, [(-W * .93, -1.8), (W * .93, -1.8), (0, H - .25)], -.2, .2, ST) if False else None
-        for s in (-1, 1): M.hull([(s * (L - .55) + o, y, z) for o in (-.2, .2) for y, z in ((-W * .92, -1.7), (W * .92, -1.7), (0, H - .35))], ST)
+        for s in (-1, 1): M.hull([(s * (L - .55) + o, y, z) for o in (-.2, .2) for y, z in ((-W * .92, -1.7), (W * .92, -1.7), (0, H - .35))], ST, plane=0 if far else EDGE)
         M.loft([[(-L - .15 + (2 * L + .3) * q / 5, y, H - .38 * math.sin(math.pi * q / 5) + z) for y, z in ((-.34, .02), (0, .42), (.34, .02), (0, -.1))] for q in range(6)], TLD)
         for x, y, h in ((-4.7, .9, 7.4), (4.6, 1.0, 7.0)):
             with M.at(x, y, h / 2 + 1, ry=.03 if x < 0 else -.05):
@@ -296,14 +304,14 @@ def bellarch():
         z = -4.0
         for i, h in enumerate((2.0, 1.9, 1.7, 1.6, 1.5, 1.4) if s < 0 else (2.2, 1.7, 1.9, 1.4, 1.5, 1.4)):
             t = 1 - .012 * (z + 4)
-            with M.at(s * (3.75 - .02 * i) + r.uniform(-.09, .09), r.uniform(-.08, .08), z + h / 2, rz=r.uniform(-.07, .07), ry=r.uniform(-.015, .015)): M.box(2.05 * t, 2.2 * t, h - .04, c[(i * 2 + (s > 0)) % 3], plane=.13)
+            with M.at(s * (3.75 - .02 * i) + r.uniform(-.09, .09), r.uniform(-.08, .08), z + h / 2, rz=r.uniform(-.07, .07), ry=r.uniform(-.015, .015)): M.box(2.05 * t, 2.2 * t, h - .04, c[(i * 2 + (s > 0)) % 3], plane=EDGE)
             z += h
         with M.at(s * 3.7, 0, z + .14): M.box(2.5, 2.6, .5, c[1], plane=.14)
     n = 7; z0 = 6.35; R0, R1 = 2.72, 4.55
     for k in range(n):
         a, b = math.pi * k / n + .012, math.pi * (k + 1) / n - .012; o = 1.2 if k == 3 else 1.04 + .05 * (k % 2); q = .42 if k == 3 else .0; dz = -.12 if k == 4 else 0
         f = lambda R, t: (R * math.cos(t), z0 + R * math.sin(t) * .96 + dz)
-        M.hull([(x, y, z) for x, z in (f(R0 - q * .3, a), f(R0 - q * .3, b), f(R1 + q, a), f(R1 + q, b)) for y in (-o, o)], c[(k * 2) % 3] if k != 3 else '#b9b09e', plane=.11)
+        M.hull([(x, y, z) for x, z in (f(R0 - q * .3, a), f(R0 - q * .3, b), f(R1 + q, a), f(R1 + q, b)) for y in (-o, o)], c[(k * 2) % 3] if k != 3 else '#b9b09e', plane=EDGE)
     for s in (-1, 1): M.hull([(s * x, y, z) for y in (-.95, .95) for x, z in ((4.6, 6.7), (4.75, 9.6 if s < 0 else 8.4), (3.5, 9.7 if s < 0 else 9.0), (2.9, 9.9 if s < 0 else 9.4), (4.0, 7.4))], c[2], plane=.2)
     for s in (-1, 1):     # on the keystone, both sides: a face with its eyes shut, and waves for hair
         with M.at(0, 0, 10.05, rz=0 if s < 0 else math.pi):
@@ -340,8 +348,8 @@ def columns(M, L, r=1.25, far=False):
     for i, (q, p, h) in enumerate(L):
         x, y = (p + (q & 1) * .5) * r * 1.76, q * r * 1.53; t = M.rnd.uniform(0, TAU); s = M.rnd.uniform(.05, .22)
         R = [[(x + lean * z * .0 + r * k * math.cos(TAU * j / 6 + math.pi / 6), y + r * k * math.sin(TAU * j / 6 + math.pi / 6), z + (s * r * math.cos(TAU * j / 6 - t) if e else 0)) for j in range(6)] for z, k, e, lean in ((-4, 1.03, 0, 0), (h - .16, .955, 1, 0), (h, .84, 1, 0))]
-        if far: R = [R[0], R[2]]
-        M.loft(R, lambda a, j, i=i, h=h: BK[i % 3] if a < 1 else '#5d626b')
+        R = [R[0], R[1]]
+        M.loft(R, lambda f, _, i=i: '#5d626b' if f.normal.z > .7 else BK[i % 3], facet=True, plane=0 if far else EDGE * 1.1, crisp=.6)
 
 
 def m_stack(far=False):
@@ -512,7 +520,7 @@ def hill(M, r, h, x=0, y=0, n=12, c=HILL, e=1.0):
 
 def shore(M, r, n=13):
     r *= .93
-    M.loft([[(q * r * (1 + .06 * math.sin(2.9 * j)) * math.cos(TAU * j / n), q * r * (1 + .06 * math.sin(2.9 * j)) * math.sin(TAU * j / n), z) for j in range(n)] for q, z in ((1.1, -1.6), (1.02, .5), (.94, 1.15), (.8, 1.55))], lambda i, j: '#c2ae86' if i < 2 else '#d6c496')
+    M.loft([[(q * r * (1 + .06 * math.sin(2.9 * j)) * math.cos(TAU * j / n), q * r * (1 + .06 * math.sin(2.9 * j)) * math.sin(TAU * j / n), z) for j in range(n)] for q, z in ((1.1, -1.6), (1.02, .5), (.94, 1.15), (.8, 1.55))], lambda i, j: '#c2ae86' if i < 2 else '#d6c496', plane=EDGE, crisp=.42)
 
 
 def lolly(M, x, y, z, s=1.0, c='#5f8a4e', fruit=True):
