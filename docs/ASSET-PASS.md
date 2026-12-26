@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and waits for a new number; after that stage 3.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 is under way.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.

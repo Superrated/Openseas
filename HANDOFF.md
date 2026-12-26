@@ -30,7 +30,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 | `tests/README.md` | the test scripts |
 | `docs/GRAPHICS-RULES.md` | **read before you make a model, a place, an event or a shader**: what each may cost, and how to check it |
 | `docs/DESIGN-STYLE.md` | what the game looks, moves and speaks like, sea by sea, with ten questions for anything new |
-| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). **Under way: stage 1 got an 8; stage 2 (the small things at sea) got a 6, was reworked in v2.238 and waits for a new number.** |
+| `docs/ASSET-PASS.md`, `docs/ASSET-LIST.md` | the Blender pass, prepared: **every asset is rebuilt, also what scored 9 or 10** (the player, 25 December; for models this goes before "off limits" in the roadmap). **Under way: stage 1 got an 8; stage 2 (the small things at sea) got a 6, was reworked in v2.238 and is approved. Stage 3 (boats and ships) is next.** |
 | `docs/GRAPHICS-BUDGET.md` | triangles, commands and pixels we can afford on the A56 at High. **For the full graphics pass, which waits until the current work is done** (the player, 25 December); new models wait for it too |
 | `tools/blender/README.md` | making models in Blender (a test so far: one buoy, not in the game yet) |
 | `tools/cast-viewer.html` | every character on a turntable (serve the repo, open it) |

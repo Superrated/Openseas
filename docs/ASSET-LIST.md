@@ -21,23 +21,23 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| practice buoy | 8 | 572 / 4 | 1,500 | Fatter, planks and a proud rim, a cage for its light. Stays: the light you see from far **Made (v2.238, second round), waits for the number** |
-| regatta buoy, race post, mark buoy | 7 | 387-569 / 1-4 | 1,500 | One family with the bell buoy, each its own top so the job reads without colour **Made (v2.238, second round), waits for the number** |
-| fog bell, cold lantern, beacons, hot vent (task things) | 8 | 198-794 / 2 | 2,000 | Vent: a real crust, cracks that glow. The others: planed edges, more weight at the foot **Made (v2.238, second round), waits for the number** |
-| crates and barrels adrift | 8 | 1082 for six / 6 | 180 | Broken corner, rope, a stamp of where they came from; three kinds, instanced. Stays: the little flags **Made (v2.238, second round), waits for the number** |
-| bottle, brown jug | 8 | 332 / 1 | 500 | Thick glass with a bent neck; the jug with a chipped lip. Stays: green is Pip's, brown is treasure **Made (v2.238, second round), waits for the number** |
-| driftwood | 6 | 182 / 1 | 500 | A trunk with a root plate and a broken end **Made (v2.238, second round), waits for the number** |
-| kelp | 6 | 266 / 1 | 600 | Long bent straps with bladders, lying along the water; nothing like a palm leaf **Made (v2.238, second round), waits for the number** |
-| glass float in its net | 8 | 360 / 1 | 500 | Net with knots, a bubble in the glass. Stays: the colour **Made (v2.238, second round), waits for the number** |
-| lucky bag | 7 | 126 / 1 | 400 | Folds, a cord, something sticking out **Made (v2.238, second round), waits for the number** |
-| paper lantern house | 7 | 196 / 2 | 600 | Paper that bows between its ribs, an eave that turns up **Made (v2.238, second round), waits for the number** |
-| sandbar with chest | 6 | 564 / 2 | 1,500 | Ripples, a wet edge, a spade somebody forgot **Made (v2.238, second round), waits for the number** |
-| jetty, deck at sea | 6 | 416 / 1 | 900 | Crooked posts, one plank gone, a rope **Made (v2.238, second round), waits for the number** |
-| lamp post at sea | 6 | 248 / 2 | 600 | Timber on a stone foot, braces, a real lantern in place of a ball **Made (v2.238, second round), waits for the number** |
-| reef | 7 | 144 / 1 | 600 | Low blades, weed, a white line of shells **Made (v2.238, second round), waits for the number** |
-| Pip's keepsakes: toy boat, bell, mitten, slate, rabbit | 8 | 98-695 / 1 | 900 | Seen very close: planed edges, stitches, wear, her initials. Stays: each at a glance, the rabbit's ears **Made (v2.238, second round), waits for the number** |
-| Pip's yellow hat | 8 | 132 / 1 | 700 | A sou'wester: long at the back, turned up in front, a chin strap **Made (v2.238, second round), waits for the number** |
-| her things aboard | - | ? / ? | 300 | The same as the keepsakes, small **Made (v2.238, second round), waits for the number** |
+| practice buoy | 8 | 572 / 4 | 1,500 | Fatter, planks and a proud rim, a cage for its light. Stays: the light you see from far **Done (v2.238): "looks fine now"** |
+| regatta buoy, race post, mark buoy | 7 | 387-569 / 1-4 | 1,500 | One family with the bell buoy, each its own top so the job reads without colour **Done (v2.238): "looks fine now"** |
+| fog bell, cold lantern, beacons, hot vent (task things) | 8 | 198-794 / 2 | 2,000 | Vent: a real crust, cracks that glow. The others: planed edges, more weight at the foot **Done (v2.238): "looks fine now"** |
+| crates and barrels adrift | 8 | 1082 for six / 6 | 180 | Broken corner, rope, a stamp of where they came from; three kinds, instanced. Stays: the little flags **Done (v2.238): "looks fine now"** |
+| bottle, brown jug | 8 | 332 / 1 | 500 | Thick glass with a bent neck; the jug with a chipped lip. Stays: green is Pip's, brown is treasure **Done (v2.238): "looks fine now"** |
+| driftwood | 6 | 182 / 1 | 500 | A trunk with a root plate and a broken end **Done (v2.238): "looks fine now"** |
+| kelp | 6 | 266 / 1 | 600 | Long bent straps with bladders, lying along the water; nothing like a palm leaf **Done (v2.238): "looks fine now"** |
+| glass float in its net | 8 | 360 / 1 | 500 | Net with knots, a bubble in the glass. Stays: the colour **Done (v2.238): "looks fine now"** |
+| lucky bag | 7 | 126 / 1 | 400 | Folds, a cord, something sticking out **Done (v2.238): "looks fine now"** |
+| paper lantern house | 7 | 196 / 2 | 600 | Paper that bows between its ribs, an eave that turns up **Done (v2.238): "looks fine now"** |
+| sandbar with chest | 6 | 564 / 2 | 1,500 | Ripples, a wet edge, a spade somebody forgot **Done (v2.238): "looks fine now"** |
+| jetty, deck at sea | 6 | 416 / 1 | 900 | Crooked posts, one plank gone, a rope **Done (v2.238): "looks fine now"** |
+| lamp post at sea | 6 | 248 / 2 | 600 | Timber on a stone foot, braces, a real lantern in place of a ball **Done (v2.238): "looks fine now"** |
+| reef | 7 | 144 / 1 | 600 | Low blades, weed, a white line of shells **Done (v2.238): "looks fine now"** |
+| Pip's keepsakes: toy boat, bell, mitten, slate, rabbit | 8 | 98-695 / 1 | 900 | Seen very close: planed edges, stitches, wear, her initials. Stays: each at a glance, the rabbit's ears **Done (v2.238): "looks fine now"** |
+| Pip's yellow hat | 8 | 132 / 1 | 700 | A sou'wester: long at the back, turned up in front, a chin strap **Done (v2.238): "looks fine now"** |
+| her things aboard | - | ? / ? | 300 | The same as the keepsakes, small **Done (v2.238): "looks fine now"** |
 
 ## Stage 3. Boats and ships
 

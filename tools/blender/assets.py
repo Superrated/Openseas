@@ -10,23 +10,23 @@ hulk in the Maelstrom (three ages, one burnt)|5|200-272|1|ship|3000|REBUILD|Ribs
 kraken arm|8|2130|13|big|3000|REBUILD|One skin on bones, thick to thin, a flat side with suckers, a curl at the tip; no rings. **Done (v2.236): the player gives it an 8**
 guardian rock|7|224|1|prop|1500|REBUILD|A rock with a face you only half see; three shapes. **Done (v2.236): the player gives it an 8**
 # 2 | Small things at sea
-practice buoy|8|572|4|prop|1500|REBUILD|Fatter, planks and a proud rim, a cage for its light. Stays: the light you see from far **Made (v2.238, second round), waits for the number**
-regatta buoy, race post, mark buoy|7|387-569|1-4|prop|1500|REBUILD|One family with the bell buoy, each its own top so the job reads without colour **Made (v2.238, second round), waits for the number**
-fog bell, cold lantern, beacons, hot vent (task things)|8|198-794|2|prop|2000|REBUILD|Vent: a real crust, cracks that glow. The others: planed edges, more weight at the foot **Made (v2.238, second round), waits for the number**
-crates and barrels adrift|8|1082 for six|6|crowd|180|REBUILD|Broken corner, rope, a stamp of where they came from; three kinds, instanced. Stays: the little flags **Made (v2.238, second round), waits for the number**
-bottle, brown jug|8|332|1|prop|500|REBUILD|Thick glass with a bent neck; the jug with a chipped lip. Stays: green is Pip's, brown is treasure **Made (v2.238, second round), waits for the number**
-driftwood|6|182|1|prop|500|REBUILD|A trunk with a root plate and a broken end **Made (v2.238, second round), waits for the number**
-kelp|6|266|1|prop|600|REBUILD|Long bent straps with bladders, lying along the water; nothing like a palm leaf **Made (v2.238, second round), waits for the number**
-glass float in its net|8|360|1|prop|500|REBUILD|Net with knots, a bubble in the glass. Stays: the colour **Made (v2.238, second round), waits for the number**
-lucky bag|7|126|1|prop|400|REBUILD|Folds, a cord, something sticking out **Made (v2.238, second round), waits for the number**
-paper lantern house|7|196|2|prop|600|REBUILD|Paper that bows between its ribs, an eave that turns up **Made (v2.238, second round), waits for the number**
-sandbar with chest|6|564|2|prop|1500|REBUILD|Ripples, a wet edge, a spade somebody forgot **Made (v2.238, second round), waits for the number**
-jetty, deck at sea|6|416|1|prop|900|REBUILD|Crooked posts, one plank gone, a rope **Made (v2.238, second round), waits for the number**
-lamp post at sea|6|248|2|prop|600|REBUILD|Timber on a stone foot, braces, a real lantern in place of a ball **Made (v2.238, second round), waits for the number**
-reef|7|144|1|prop|600|REBUILD|Low blades, weed, a white line of shells **Made (v2.238, second round), waits for the number**
-Pip's keepsakes: toy boat, bell, mitten, slate, rabbit|8|98-695|1|prop|900|REBUILD|Seen very close: planed edges, stitches, wear, her initials. Stays: each at a glance, the rabbit's ears **Made (v2.238, second round), waits for the number**
-Pip's yellow hat|8|132|1|prop|700|REBUILD|A sou'wester: long at the back, turned up in front, a chin strap **Made (v2.238, second round), waits for the number**
-her things aboard|-|?|?|prop|300|REBUILD|The same as the keepsakes, small **Made (v2.238, second round), waits for the number**
+practice buoy|8|572|4|prop|1500|REBUILD|Fatter, planks and a proud rim, a cage for its light. Stays: the light you see from far **Done (v2.238): "looks fine now"**
+regatta buoy, race post, mark buoy|7|387-569|1-4|prop|1500|REBUILD|One family with the bell buoy, each its own top so the job reads without colour **Done (v2.238): "looks fine now"**
+fog bell, cold lantern, beacons, hot vent (task things)|8|198-794|2|prop|2000|REBUILD|Vent: a real crust, cracks that glow. The others: planed edges, more weight at the foot **Done (v2.238): "looks fine now"**
+crates and barrels adrift|8|1082 for six|6|crowd|180|REBUILD|Broken corner, rope, a stamp of where they came from; three kinds, instanced. Stays: the little flags **Done (v2.238): "looks fine now"**
+bottle, brown jug|8|332|1|prop|500|REBUILD|Thick glass with a bent neck; the jug with a chipped lip. Stays: green is Pip's, brown is treasure **Done (v2.238): "looks fine now"**
+driftwood|6|182|1|prop|500|REBUILD|A trunk with a root plate and a broken end **Done (v2.238): "looks fine now"**
+kelp|6|266|1|prop|600|REBUILD|Long bent straps with bladders, lying along the water; nothing like a palm leaf **Done (v2.238): "looks fine now"**
+glass float in its net|8|360|1|prop|500|REBUILD|Net with knots, a bubble in the glass. Stays: the colour **Done (v2.238): "looks fine now"**
+lucky bag|7|126|1|prop|400|REBUILD|Folds, a cord, something sticking out **Done (v2.238): "looks fine now"**
+paper lantern house|7|196|2|prop|600|REBUILD|Paper that bows between its ribs, an eave that turns up **Done (v2.238): "looks fine now"**
+sandbar with chest|6|564|2|prop|1500|REBUILD|Ripples, a wet edge, a spade somebody forgot **Done (v2.238): "looks fine now"**
+jetty, deck at sea|6|416|1|prop|900|REBUILD|Crooked posts, one plank gone, a rope **Done (v2.238): "looks fine now"**
+lamp post at sea|6|248|2|prop|600|REBUILD|Timber on a stone foot, braces, a real lantern in place of a ball **Done (v2.238): "looks fine now"**
+reef|7|144|1|prop|600|REBUILD|Low blades, weed, a white line of shells **Done (v2.238): "looks fine now"**
+Pip's keepsakes: toy boat, bell, mitten, slate, rabbit|8|98-695|1|prop|900|REBUILD|Seen very close: planed edges, stitches, wear, her initials. Stays: each at a glance, the rabbit's ears **Done (v2.238): "looks fine now"**
+Pip's yellow hat|8|132|1|prop|700|REBUILD|A sou'wester: long at the back, turned up in front, a chin strap **Done (v2.238): "looks fine now"**
+her things aboard|-|?|?|prop|300|REBUILD|The same as the keepsakes, small **Done (v2.238): "looks fine now"**
 # 3 | Boats and ships
 working boat, trader, toll cutter, fleet boat|8|1723-1985|1|ship|3500|REBUILD|One good hull, three characters: load, patches, name board, people who do something
 rival boat, ketch|7|1517|7|ship|3500|REBUILD|Merge; her racing look: slimmer, higher boom
