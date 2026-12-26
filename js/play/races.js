@@ -116,17 +116,17 @@ function mkRival(col, sailCol, kind) {
   const pen = new THREE.Mesh(
     new THREE.BufferGeometry().setAttribute(
       'position',
-      new THREE.Float32BufferAttribute([0, 0.24, 0, 0, -0.24, 0, 0, 0, 1.5], 3)
+      new THREE.Float32BufferAttribute([0, 0.2, 0, 0, -0.2, 0, 0, 0, 1.2], 3)
     ),
     new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
   );
-  pen.position.set(0, 6.1, -0.5);
+  pen.position.set(0, 6.55, -0.5);
   g.add(pen);
   g.userData.pen = pen;
-  // (short and round, like the hulls under them)
-  rig.scale.set(1.5, 0.86, 0.93);
-  jb.scale.set(1.4, 0.84, 0.72);
-  jb.position.y = 0.55;
+  // (a little lower and fuller, to go with the hulls)
+  rig.scale.set(1.2, 0.93, 0.98);
+  jb.scale.set(1.15, 0.9, 0.93);
+  jb.position.y = 0.75;
   rivalDress(g, rig, col, sailCol, kind);
   g.scale.setScalar(1.15);
   scene.add(g);
@@ -174,14 +174,24 @@ function rivalCloth(col, sailCol, n) {
   // from here in metres: along the foot, and up
   x.setTransform(256 / 2.5, 0, 0, -512 / 5.3, 0, 512);
   poly([0, 0, 2.5, 0, 2.5, 5.3, 0, 5.3], hex(sailCol));
-  x.strokeStyle = pir ? 'rgba(0,0,0,.35)' : 'rgba(120,90,50,.28)';
-  x.lineWidth = 0.035;
-  for (const y of [0.95, 1.95, 2.95, 3.95]) x.beginPath(), x.moveTo(0, y), x.lineTo(2.5, y), x.stroke();
+  // sewn from strips, as his own sail is: a row of stitches at each seam, two reef bands, a patch
+  x.strokeStyle = pir ? 'rgba(0,0,0,.4)' : 'rgba(120,90,50,.5)';
+  x.lineWidth = 0.03;
+  x.setLineDash([0.09, 0.06]);
+  for (let i = 1; i < 7; i++) x.beginPath(), x.moveTo(i * 0.36, 0), x.lineTo(i * 0.36 * 0.55, 5.3), x.stroke();
+  x.setLineDash([]);
+  if (n >= 0) {
+    poly([0.95, 0.5, 1.4, 0.55, 1.36, 0.95, 0.93, 0.9], pir ? '#4a4048' : '#dcc49a');
+    x.strokeStyle = pir ? '#1c181a' : '#7a5636';
+    x.lineWidth = 0.075;
+    for (const y of [1.0, 2.75]) x.beginPath(), x.moveTo(0, y), x.lineTo(2.5, y + 0.12), x.stroke();
+  }
   if (n >= 0) {
     poly([0, 3.55, 2.5, 3.55, 2.5, 5.3, 0, 5.3], own);
     x.save();
-    x.translate(0.83, 1.75);
-    x.scale(1.24, 1.24);
+    x.translate(0.8, 1.88);
+    x.scale(1.0, 1.0);
+    x.globalAlpha = 0.86; // (paint on canvas, not a sticker)
     for (const q of RSIGN[n]) poly(q, pir ? '#e6dcc6' : own);
     if (n === 8) poly([-0.29, 0.24, -0.1, 0.3, -0.08, 0.06, -0.27, 0.06], hex(sailCol)), poly([0.29, 0.24, 0.1, 0.3, 0.08, 0.06, 0.27, 0.06], hex(sailCol)), poly([-0.07, -0.12, 0.07, -0.12, 0, 0.02], hex(sailCol));
     x.restore();

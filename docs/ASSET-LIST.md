@@ -43,20 +43,20 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| working boat, trader, toll cutter, fleet boat | 8 | 1723-1985 / 1 | 3,500 | One good hull, three characters: load, patches, name board, people who do something **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| rival boat, ketch | 7 | 1517 / 7 | 3,500 | Merge; her racing look: slimmer, higher boom **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| pirate sloop | 7 | 2387 / 7 | 4,000 | Meaner: raked mast, jagged bulwark, a ram, torn dark sail, three who lean out **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| trading cog | 8 | 2279 / 5 | 4,500 | Fatter, higher ends, cargo you could name **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| rowing fisherman | 9 | 1175 / 2 | 1,600 | Clinker boat, a basket of fish, a pipe. Stays: straw hat, red shirt, his patience **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| sloop to tow | 9 | 1570 / 2 | 2,500 | A broken mast you can see the break of, a bucket in use. Stays: arms in the air **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| ghost ferry | 7 | 2508 / 4 | 3,500 | Long black hull, a lamp on a hook, passengers as shapes behind glass **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| phantom ship | 7 | 4678 / 2 | 2,500 | Half as heavy: outline and torn sails; what is see-through needs no inside **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| stone barge | 7 | 1184 / 1 | 2,500 | Deep in the water, blocks with a mason's mark, a small tired crew **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| wreck, wreck afloat | 7 | 1926-2284 / 1-6 | 3,500 | One clear shape: a bow and a rib cage, not loose bits **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| Admiral Vane's flagship | 8 | 8490 / 3 | 12,000 | Gun ports, stern windows that glow, her colours at the top **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| The Black Galleon | 8 | 11256 / 4 | 12,000 | Readable inside the black: rims of worn edge, dull red ports, holes with sky behind **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| children's dinghies, paper boats, model Wren | 8 | 937 / 1 | 900 | Dinghies too small for who sits in them; instanced. Stays: one bright sail each **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
-| far versions of all ships | 7 | 58-100 / 1 | 300 | Made from the new ones: the same sail shape and colours **Made (v2.239), got a 6.5 and a 7; made again in v2.241, waits for the number** |
+| working boat, trader, toll cutter, fleet boat | 8 | 1723-1985 / 1 | 3,500 | One good hull, three characters: load, patches, name board, people who do something **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| rival boat, ketch | 7 | 1517 / 7 | 3,500 | Merge; her racing look: slimmer, higher boom **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| pirate sloop | 7 | 2387 / 7 | 4,000 | Meaner: raked mast, jagged bulwark, a ram, torn dark sail, three who lean out **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| trading cog | 8 | 2279 / 5 | 4,500 | Fatter, higher ends, cargo you could name **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| rowing fisherman | 9 | 1175 / 2 | 1,600 | Clinker boat, a basket of fish, a pipe. Stays: straw hat, red shirt, his patience **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| sloop to tow | 9 | 1570 / 2 | 2,500 | A broken mast you can see the break of, a bucket in use. Stays: arms in the air **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| ghost ferry | 7 | 2508 / 4 | 3,500 | Long black hull, a lamp on a hook, passengers as shapes behind glass **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| phantom ship | 7 | 4678 / 2 | 2,500 | Half as heavy: outline and torn sails; what is see-through needs no inside **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| stone barge | 7 | 1184 / 1 | 2,500 | Deep in the water, blocks with a mason's mark, a small tired crew **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| wreck, wreck afloat | 7 | 1926-2284 / 1-6 | 3,500 | One clear shape: a bow and a rib cage, not loose bits **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| Admiral Vane's flagship | 8 | 8490 / 3 | 12,000 | Gun ports, stern windows that glow, her colours at the top **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| The Black Galleon | 8 | 11256 / 4 | 12,000 | Readable inside the black: rims of worn edge, dull red ports, holes with sky behind **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| children's dinghies, paper boats, model Wren | 8 | 937 / 1 | 900 | Dinghies too small for who sits in them; instanced. Stays: one bright sail each **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
+| far versions of all ships | 7 | 58-100 / 1 | 300 | Made from the new ones: the same sail shape and colours **Made (v2.239), 6.5, then 7, then faces that were too much; v2.242 waits for the number** |
 
 ## Stage 4. Rock, ice and buildings at sea
 

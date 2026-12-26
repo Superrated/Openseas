@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), was made again in v2.241 and waits for his number; after that stage 4.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and waits for his number; after that stage 4.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -58,8 +58,8 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 5. First find out why `tests/assets.js` can't show "old light 1".
 
 ### Learnt in stage 3
-- **Charm is the bar, not correctness: "charmful and cute".** For every asset, first ask *who is it?*, then draw. What works: big head on a short round body, big eyes (large pupil, two glints, thin lid), one mood per thing, thick instead of thin, bright bands instead of brown on brown, one small joke that you find on the second look. Look for a real tradition that has the charm already (the painted eyes of Malta) before inventing one. Copy no known character.
-- A lid that is low at the nose is cross, low at the back worried; more than a third shut and seen from above there is no eye left. Meet every face from the front as well (turn 3.6 in `close.js`).
+- **Charm, but the game's own: things are things, not characters.** Eyes and mouths on boats were "a bit too much". "Charming and cute" means here: made by hand and used. Put every model beside the captain's boat and speak its language: warm wood, lapped planks, ribs, rope, brass, stitches, a patch, a mended plank, one painted sign, one small life that belongs there. **Read `DESIGN-STYLE.md` before you draw, not after**: 70/25/5 colours, no big yellow, no white, planed edges, one crooked thing.
+- References from outside are for shapes and proportions; the style comes from the game.
 - Shade is averaged over faces in nearly the same plane now (`finish` in `kit.py`): that ended the rows of teeth in light bands. The models of stage 1 and 2 get this when they are built again.
 - Mind real flags: a yellow star on a red sail is one.
 - **Neat isn't good.** The first round was tidy and got a 6.5: small boats that looked much like the old ones. What helped: put her beside the player's own boat in every picture, and ask of each one "who is she?" from across the bay. One big sign on the cloth, heavy timber, people a size too big, one thing aboard too big to miss.
