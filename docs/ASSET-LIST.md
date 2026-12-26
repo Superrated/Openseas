@@ -108,14 +108,14 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| trees: round, pine, palm, blossom, autumn, witch, dead | - | ? / - | 150 | Three of each kind; big clumps, a trunk with a lean; cut out what is hidden. Start of the cure for the 17 heavy islands **Made (v2.261), waits for a number; witch and dead trees still old** |
-| bushes, grass, reeds, flowers | - | ? / - | 60 | Clumps with one clear outline, drawn in drifts, never loose blades all over **Made (v2.261), waits for a number** |
-| rocks, crags, sea stacks | - | ? / - | 40-400 | One set for each kind of stone **Made (v2.261), waits for a number** |
+| trees: round, pine, palm, blossom, autumn, witch, dead | - | ? / - | 150 | Three of each kind; big clumps, a trunk with a lean; cut out what is hidden. Start of the cure for the 17 heavy islands **Made (v2.261, edges v2.262): "good"; witch and dead trees still old** |
+| bushes, grass, reeds, flowers | - | ? / - | 60 | Clumps with one clear outline, drawn in drifts, never loose blades all over **Made (v2.261, edges v2.262): "good"** |
+| rocks, crags, sea stacks | - | ? / - | 40-400 | One set for each kind of stone **Made (v2.261, edges v2.262): "good"** |
 | cliffs: cut stone, basalt, layers, fluted, ledges | - | ? / - | 25,000 | No more drums: overhangs, bites, a slipped piece. Put together in code from blocks made in Blender |
-| houses, per sea | - | ? / - | 600 | Four fronts a sea, deep roofs, shutters, one crooked thing each **Kingdoms made (v2.261), waits for a number; the other seas have their own: last line** |
-| Zoutmond's houses (zHouse), quay, castle | 10 | ? / - | 900 | Deeper roofs, bent ridges, a quay of real blocks, a castle with one tower too many. Stays: the outline of the town, red roofs, the promenade **Houses made (v2.261), wait for a number; quay and castle still old** |
-| quays, jetties, stairs, walls, fences | - | ? / - | 200 | Real blocks and crooked posts, iron rings, worn steps, weed up to the tide line **Made (v2.261), waits for a number** |
-| market stalls, carts, barrels, nets, benches, lanterns, signs | - | ? / - | 200 | Thick, mended, no two in line; the small things that make a street **Made (v2.261), waits for a number** |
+| houses, per sea | - | ? / - | 600 | Four fronts a sea, deep roofs, shutters, one crooked thing each **Kingdoms made (v2.261, edges v2.262): "good"; the other seas have their own: last line** |
+| Zoutmond's houses (zHouse), quay, castle | 10 | ? / - | 900 | Deeper roofs, bent ridges, a quay of real blocks, a castle with one tower too many. Stays: the outline of the town, red roofs, the promenade **Houses made (v2.261, edges v2.262): "good"; quay and castle still old** |
+| quays, jetties, stairs, walls, fences | - | ? / - | 200 | Real blocks and crooked posts, iron rings, worn steps, weed up to the tide line **Made (v2.261, edges v2.262): "good"** |
+| market stalls, carts, barrels, nets, benches, lanterns, signs | - | ? / - | 200 | Thick, mended, no two in line; the small things that make a street **Made (v2.261, edges v2.262): "good"** |
 | 42 small landmarks (landmarks.js: boathouse, menhir, scarecrow, stone hand ...) | - | ? / - | 1,500 | In groups of ten; the plainest first |
 | houses of the Witch Waters, city of the Drowned Spires, houses of the Murk | - | ? / - | 900 | The same kit of parts, better cut and cheaper. Stays: hats, arches, thatch |
 
