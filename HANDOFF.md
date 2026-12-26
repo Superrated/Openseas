@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.256**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.257**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -94,6 +94,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.257** (stage 6 refined). The player on v2.256: "mostly ok. Pip not good. Refine each model". Pip is drawn anew (two plaits sticking out, fringe, cowlick, a gap in her teeth); every other story person went over one by one: clean locks of hair, beards, caps, scarves, boots and mittens, and eyes with a colour. The islanders, the crews and the captain got the same eyes, the islanders new hair, scarves, hoods and elbows. Waiting for a number.
 - **v2.256** (stage 6 again: **chibi**). The player sent v2.255 back: "redo the characters, look up low poly chibi style references". Everybody is two to two and a half heads tall now, with big eyes, button noses, mittens and round boots: the story people, the islanders, the crews, and the captain's head and eyes. Same bones, habits and dice.
 - **v2.255** (the asset pass, stage 6: people; sent back). The fourteen people of the story, every islander and the crews, all from Blender: hands with fingers, clothes with weight, flowing hair, the same faces, bones and habits; Vane keeps a hand on her sword, the mother wears Pip's red kerchief in her hair and flour on her hands. No two islanders alike in one view, half of them at work. One drawing command each. See `docs/ASSET-PASS.md`.
 - **v2.254** (the asset pass, stage 5: creatures; approved, "good enough", 26 December). All of them, also the nine visitors of the last three seas that were not in the list. Every animal is one flowing skin cut into facets (`tools/blender/models/skin.py`), and every creature of several parts is one drawing command (`bakedRig`; the turtle was 5, the man moving house 7).

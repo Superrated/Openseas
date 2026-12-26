@@ -86,13 +86,19 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 - Bright stone burns out: planed edges on it turn into lines. Make the stone darker, not the edge thinner.
 - Known, and older than this stage: `seen.js` says LOOK at Frostgard, Nettlewick and The Long Breath (one view each; the same before stage 6).
 
-### Stage 6 (v2.256): people, chibi; waiting for a number
+### Stage 6 (v2.256, refined in v2.257): people, chibi; waiting for a number
 **The rules, from the references the player asked for** (Sketchfab's chibi tag, CGTrader's rigged chibi base, Clip Studio's guides). They hold for everybody, the captain too:
 - Two to two and a half heads tall. The head is wider than the shoulders; the body a small bell; short thick arms and legs, big round boots.
 - Eyes big, tall and round-cornered, **low on the face and wide apart**, one light and one small gleam. Shut or laughing eyes: a bow. Brows short and loose above them.
 - The nose is a button or nothing, the mouth small and close under the eyes, a blush on the cheeks. No fingers: mittens with a thumb.
 - Hair in big clumps and more of it than there is room for; hats, bows, beards and glasses too big. Few, large facets.
 - Proportions are numbers: `CAST` in `cast.py` **and** `CAST_DEF` in `js/people/cast.js` (keep them the same; `CAST_OLD` is only for `?oldmodels`), `FOLK_Y` and `hk` in `js/boat/folk.js`, the end of `captainBuild` for the captain (head 1.34).
+
+**What the refining taught (v2.257; the player: "mostly ok, Pip not good, refine each model"):**
+- **Hair, beards, caps, boots, hands and scarves are not made of melted balls** (`Skin`): cut down to few triangles they get crumpled facets. Rings (`tubes`, `lathe`, `F.loft`), round things (`ball`) and **locks** (`clump`: thick, tapered, a point at the end) stay clean. In `folk.py` the same: `cap_` and `lock`. `Skin` is for animals.
+- Eyes have a colour (`iris`), a dark middle, a lighter bow below and two lights; everybody their own colour. Faces (part 6) take only 30 percent of the baked shade, so they stay bright under a hat.
+- One person, one clear idea at small size: Pip has two plaits that stick out with red ribbons, a cowlick and a gap in her teeth; Maud a big headscarf; Ottilie a bun full of pencils; Nell a striped nightcap.
+- To look closely: `bash closeup.sh out/x.jpg pip,maud 560` from `tests/` (front, three quarters, behind). Always look from behind too.
 
 How they are made:
 - **The story people** (`tools/blender/models/cast.py`, drawn with `Fig` in `figure.py`): one skin each on the bones they had, so every pose and habit in `people/cast.js` still works. What moves by itself (brow, lid, mouth, cat, dog, book, chart) is a joint of its own (`with F.joint(...)`); from 4 to 7 drawing commands to 1 (Bertel and the Witch 4: smoke and light). `castBaked` hangs them on the bones, `castShow` shows or hides a joint. Never set `.visible` on a joint: use `castShow`.

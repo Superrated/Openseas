@@ -107,27 +107,44 @@ class Fig(Model):
         for q in (-1, 1):
             for a, b in zip(Z, Z[1:]): s.plate([(q * x, a), (q * (x + w), a), (q * (x + w), b), (q * x, b)], f, th, col, bev=0)
 
+    # clean shapes, ring by ring: every facet where it is meant
+    def tubes(s, R, col, n=8, turn=.5, caps=True, sq=0):
+        """rings of (x, y, z, rx, ry), any colour rule"""
+        s.loft([[(x + rx * pw(math.cos(TAU * (j + turn) / n), 1 - sq), y + ry * pw(math.sin(TAU * (j + turn) / n), 1 - sq), z) for j in range(n)] for x, y, z, rx, ry in R], col, caps=caps)
+    def ball(s, c, r, col, rot=(0, 0, 0), n=8, k=5, pole=(0, 0, 1)):
+        """a round thing of k rows; r: half sizes"""
+        E = Euler(rot).to_matrix(); c = Vector(c); r = r if isinstance(r, tuple) else (r,) * 3
+        s.loft([[c + E @ Vector((r[0] * math.sin(b) * math.cos(TAU * (j + .5 * (i % 2)) / n), r[1] * math.sin(b) * math.sin(TAU * (j + .5 * (i % 2)) / n), -r[2] * math.cos(b))) for j in range(n)] for i, b in enumerate([math.pi * (.13 + .74 * i / (k - 1)) for i in range(k)])], col)
+    def clump(s, L, col, th=.55, c=(0, -.02, 1.02), m=5, tip=.1, fat=1.0):
+        """a lock of hair: along points (x, y, z, half width), flat to the head, a ridge down its back, to a point"""
+        P = [Vector(p[:3]) for p in L]; W = [p[3] for p in L]; c = Vector(c); P[0] = P[0] + (c - P[0]).normalized() * (.02 if len(L) > 2 else .008); n = len(P) - 1; Q = []
+        for i in range(m + 1):
+            t = i / m * n; k = min(int(t), n - 1); u = t - k; a, b, d, e = P[max(k - 1, 0)], P[k], P[k + 1], P[min(k + 2, n)]
+            Q.append((.5 * ((2 * b) + (d - a) * u + (2 * a - 5 * b + 4 * d - e) * u * u + (3 * b - a - 3 * d + e) * u ** 3), W[k] + (W[k + 1] - W[k]) * u))
+        R = []
+        for i, (p, w) in enumerate(Q):
+            d = (Q[min(i + 1, m)][0] - Q[max(i - 1, 0)][0]).normalized(); o = p - c; o = (o - d * o.dot(d)).normalized(); sd = d.cross(o); w = max(w * fat, .004); h = w * th
+            R.append([p + sd * w, p + sd * w * .45 + o * h, p - sd * w * .45 + o * h, p - sd * w, p - o * h * .7])
+        s.loft(R, col)
+
     def legs(s, trousers=None, roll=None, boot=None, top=.178, cuff=None, sole='#3a302b', bare=None, slipper=False):
+        Q = s.Q
         for q in (-1, 1):
-            i = '1' if q > 0 else '0'; kn = {'knee' + i: 1}
+            i = '1' if q > 0 else '0'; kn = {'knee' + i: 1}; tall = boot and top > .2; fx = q * .108 * Q['wh']; T = s.Y(top)
             if bare:
-                S = Skin(.025, sym=False); S.limb([(q * .086, 0, .4, .062), (q * .094, .002, .215, .046), (q * .098, -.006, .15, .047), (q * .1, -.004, .06, .034)]); S.ball(q * .106, .032, .026, .048, .088, .03); S.ball(q * .1, -.02, .035, .036, .04, .036)
-                for t in range(4): S.ball(q * (.078 + .02 * t), .116 - .006 * t * (1 if t else 0), .018, .0125, .016, .014, k=.004)
-                s._floor(S)
-                with s.on(s.wLeg(q)): S.put(s, 170, bare, res=70)
+                with s.on(s.wLeg(q)): s.tubes([(q * .084, 0, .42, .062, .062), (q * .092, .002, .22, .054, .055), (q * .1, -.004, .06, .044, .046)], bare, 8, caps=False)
+                with s.on(kn, 'free'): s.tubes([(fx, .022, 0, .044, .076), (fx, .024, .018, .05, .084), (fx, .018, .042, .044, .07), (fx, -.004, .068, .034, .036)], bare, 9)
                 continue
             if trousers:
-                S = Skin(.03, sym=False); tall = boot and top > .2; S.limb([(q * .074, 0, .43, .09), (q * .09, .004, .33, .083)] + ([(q * .095, .002, top - .03, .068)] if tall else [(q * .096, .002, .215, .077), (q * .102, -.004, .15, .074)])); tall or S.ball(q * .1, .03, .2, .055, .055, .02, k=.02); S.ball(q * .108, -.03, .245, .05, .055, .018, k=.02)
-                with s.on(s.wLeg(q)): S.put(s, 90, trousers, res=50)
+                with s.on(s.wLeg(q)): s.tubes([(q * .074, 0, .43, .092, .112), (q * .088, .003, .33, .086, .096), (q * .098, 0, top + .02 if tall else .15, .056 if tall else .066, .06 if tall else .07)], trousers, 8, caps=False, sq=.1)
             if roll:
-                with s.on(kn): s.loft([[(q * .1 + r * 1.0 * math.cos(TAU * j / 10), r * math.sin(TAU * j / 10), z) for j in range(10)] for r, z in ((.074, .165), (.09, .172), (.093, .2), (.088, .225), (.074, .23))], roll)
+                with s.on(kn): s.tubes([(q * .1, 0, .155, .078, .08), (q * .1, 0, .16, .094, .096), (q * .1, 0, .235, .092, .095), (q * .1, 0, .24, .076, .078)], roll, 8, sq=.1)
             if boot:
-                S = Skin(.035, sym=False); S.limb([(q * .101, -.002, top, .07), (q * .106, -.008, .1, .063), (q * .108, -.008, .06, .062)]); S.ball(q * .114, .062, .085, .08, .102, .085); S.ball(q * .11, -.03, .06, .068, .068, .07); S.ball(q * .108, .01, .125, .05, .05, .018, k=.02); s._floor(S, .012)
-                with s.on(kn):
-                    S.put(s, 110, boot, res=56)
-                    O = [(q * .114 + .083 * pw(math.cos(TAU * (j + .5) / 12), .7), .034 + .132 * pw(math.sin(TAU * (j + .5) / 12), .7)) for j in range(12)]; s.loft([[(x, y, z) for x, y in O] for z in (0, .026)], sole)
-                    if cuff: s.loft([[(q * .1 + r * math.cos(TAU * j / 10), r * 1.05 * math.sin(TAU * j / 10), z) for j in range(10)] for r, z in ((.072, top - .05), (.09, top - .044), (.096, top - .004), (.09, top + .008), (.07, top + .002))], cuff)
-                    else: s.loft([[(q * .101 + r * math.cos(TAU * j / 10), r * 1.05 * math.sin(TAU * j / 10), z) for j in range(10)] for r, z in ((.066, top - .022), (.078, top - .018), (.078, top + .004), (.064, top + .006))], boot, 1.12)
+                with s.on(kn, 'free'):
+                    s.tubes([(fx, .034, 0, .078, .12), (fx, .034, .026, .081, .124)], sole, 10, sq=.12)
+                    s.tubes([(fx, .034, .026, .076, .116), (fx, .034, .062, .082, .119), (fx, .024, .098, .076, .1), (fx, .0, .122, .066, .07), (fx, -.006, max(T, .13), .068, .07)], boot, 10, sq=.06)
+                    if cuff: s.tubes([(fx, -.006, T - .032, .07, .072), (fx, -.006, T - .028, .088, .09), (fx, -.006, T + .012, .09, .092), (fx, -.006, T + .016, .07, .072)], cuff, 9)
+                    else: s.tubes([(fx, -.006, max(T, .13) - .014, .068, .07), (fx, -.006, max(T, .13) - .01, .077, .079), (fx, -.006, max(T, .13) + .008, .077, .079), (fx, -.006, max(T, .13) + .012, .06, .062)], boot, 9)
     def _floor(s, S, z0=0):
         f = S.dist; S.dist = lambda p: np.maximum(f(p), z0 - p[:, 2])
 
@@ -139,24 +156,24 @@ class Fig(Model):
 
     def hand(s, q, col, w=1.0, fist=False, tip=None, tipz=.325):
         """a mitten with a thumb: nobody this size has fingers"""
-        i = '1' if q > 0 else '0'; c = s.place((q * .207, .004, .42), 'body') + Vector((0, .004, -.045)); w *= 1.12; S = Skin(.02, sym=False)
-        S.ball(c.x, c.y, c.z, .04 * w, .052 * w, .054 * w); S.limb([(c.x, c.y, c.z + .06, .034 * w), (c.x, c.y, c.z, .036 * w)]); S.limb([(c.x - q * .012, c.y + .034 * w, c.z + .02, .019 * w), (c.x - q * .02, c.y + .066 * w, c.z - .002, .018 * w)], .008)
-        with s.on({'hand' + i: 1}, 'free'): S.put(s, 84, col, [(tip, lambda p: c.z - .034 - p[:, 2])] if tip else (), res=44)
+        i = '1' if q > 0 else '0'; c = s.place((q * .207, .004, .42), 'body') + Vector((0, .004, -.045)); w *= 1.12
+        with s.on({'hand' + i: 1}, 'free'):
+            s.tubes([(c.x, c.y, c.z + z, rx * w, ry * w) for z, rx, ry in ((.062, .03, .032), (.034, .036, .042), (.0, .042, .054), (-.032, .038, .05), (-.054, .02, .028))], (lambda k, j: tip if k > 1 else col) if tip and tipz > .3 else col, 8)
+            if tip and tipz <= .3: s.ball((c.x + q * .012, c.y + .03, c.z - .034), (.026, .026, .026), tip, n=7, k=4)      # (a blot)
+            s.loft([[Vector((c.x - q * (.014 + d) * w, c.y + (.034 + a) * w, c.z + (.022 + b) * w)) + Vector((math.cos(TAU * j / 6) * r * w, math.sin(TAU * j / 6) * r * w * .5, math.sin(TAU * j / 6) * r * w)) for j in range(6)] for a, b, d, r in ((0, -.004, 0, .017), (.018, -.006, .004, .019), (.032, -.004, .007, .015), (.04, -.002, .008, .007))], col)
 
     def arms(s, sleeve, stripe=None, cuff=None, w=1.0, short=None, hand=None, hw=1.0, cufftop=.474, fist=(), skin=None, tip=None, n=110, tipz=.325):
         w = max(1.0, w * 1.04); skin = skin or s.Q['skin']
         for q in (-1, 1):
-            lo = short or .44; S = Skin(.03, sym=False); S.limb([(X(q, .775), 0, .77, .05 * w), (X(q, .74), 0, .735, .067 * w), (X(q, .66), 0, .66, .071 * w)] + ([(X(q, lo), 0, lo + .03, .076 * w)] if short else [(X(q, .57), -.003, .57, .06 * w), (X(q, .46), .003, .46, .054 * w)]), flat=((1, 0, 0), 1.07))
-            if not short:
-                for z, y, r in ((.6, .035, .05), (.552, -.03, .046), (.5, .03, .044)): S.ball(X(q, z), y, z, r * w, .034 * w, .016, rot=(.4, 0, 0), k=.022)
+            lo = short or .44; W = w * 1.04
             with s.on(s.wArm(q)):
                 if stripe:   # (knitted: ring by ring)
-                    T = [(.452, .046, .048), (.55, .058, .06), (.66, .069, .07), (.735, .066, .07), (.775, .05, .054), (.795, .026, .03)]; Z = [.452] + [.4585 + .033 * i for i in range(10)] + [.778, .797]; m = 11
-                    s.loft([[(X(q, z) + r[1] * w * math.cos(TAU * j / m), .003 + r[2] * w * math.sin(TAU * j / m), z) for j in range(m)] for z in Z for r in [s.ring(T, z)]], lambda i, j: stripe if i % 2 else sleeve)
-                else: S.put(s, n, sleeve, res=64)
+                    T = [(.452, .05, .052), (.55, .062, .064), (.66, .074, .076), (.735, .07, .075), (.775, .053, .058), (.795, .026, .03)]; Z = [.452] + [.4585 + .033 * i for i in range(10)] + [.778, .797]; m = 9
+                    s.loft([[(X(q, z) + r[1] * W * math.cos(TAU * j / m), .003 + r[2] * W * math.sin(TAU * j / m), z) for j in range(m)] for z in Z for r in [s.ring(T, z)]], lambda i, j: stripe if i % 2 else sleeve)
+                else: s.tubes([(X(q, z) + q * dx, 0, z, rx * W, ry * W) for z, rx, ry, dx in (((lo, .082, .085, 0), (lo + .035, .086, .089, 0)) if short else ((.45, .066, .068, 0), (.55, .07, .073, 0))) + ((.66, .078, .082, 0), (.735, .072, .078, -.006), (.78, .05, .056, -.018), (.797, .022, .026, -.03))], sleeve, 8)
                 if short:
-                    A = Skin(.02, sym=False); A.limb([(X(q, .62), 0, .64, .05), (X(q, .55), -.002, .55, .047), (X(q, .5), .004, .5, .046), (X(q, .43), .004, .43, .036)]); A.put(s, 80, skin, res=50)
-                    s.loft([[(X(q, lo) + r * w * math.cos(TAU * j / 10), r * w * 1.02 * math.sin(TAU * j / 10), z) for j in range(10)] for r, z in ((.066, lo - .004), (.083, lo), (.084, lo + .026), (.072, lo + .03))], cuff or sleeve, .97)
+                    s.tubes([(X(q, z), .002, z, r_, r_) for z, r_ in ((.43, .036), (.52, .046), (.62, .048))], skin, 8, caps=False)
+                    s.tubes([(X(q, lo), 0, lo + z, r_ * W, r_ * W) for z, r_ in ((-.006, .07), (-.002, .088), (.028, .09), (.032, .076))], cuff or sleeve, 9)
             if cuff and not short:
                 c = X(q, .44)
                 with s.on({'elbow' + ('1' if q > 0 else '0'): 1}): s.loft([[(c + q * (cufftop - .44) * -.05 + r * w * pw(math.cos(TAU * (j + .5) / 10), .85), .004 + r * w * 1.04 * pw(math.sin(TAU * (j + .5) / 10), .85), z) for j in range(10)] for r, z in ((.05, .412), (.069, .406), (.073, .42), (.071, cufftop - .006), (.064, cufftop + .006), (.052, cufftop + .004))], cuff)
@@ -186,30 +203,40 @@ class Fig(Model):
             if buckle: f = s.front(R); s.box_(0, z, .056, h * 1.2, lambda x, zz: f(0, z) + .008, .014, buckle, .1); s.box_(0, z, .028, h * .6, lambda x, zz: f(0, z) + .02, .005, col, .05)
     def kerchief(s, col, dark, w=1.0, tip=.69, knot=False):
         with s.on({'torso': 1}):
-            S = Skin(.03); n = 9
-            for j in range(n): a = TAU * j / n; a2 = TAU * (j + 1) / n; S.limb([(.122 * w * math.sin(a), .008 + .11 * w * math.cos(a), .795 + .012 * math.cos(a * 2), .036), (.122 * w * math.sin(a2), .008 + .11 * w * math.cos(a2), .795 + .012 * math.cos(a2 * 2), .036)])
-            S.put(s, 150, col, res=56); s.plate([(-.07 * w, .8), (.07 * w, .8), (.014, tip), (-.016, tip - .006)], lambda x, z: .135 * w + (.8 - z) * .12 - abs(x) * .25, .024, dark); s.chunk(0, .158 * w, .79, .026, .02, .024, dark, n=9)
+            n = 12; L = []
+            for r_, z in ((-.016, -.012), (.018, -.03), (.04, -.004), (.024, .028), (-.012, .034)): L.append([((.118 * w + r_) * math.sin(TAU * j / n), .006 + (.106 * w + r_) * math.cos(TAU * j / n), .795 + z - .014 * math.cos(TAU * j / n)) for j in range(n)])
+            s.loft([[L[i][j % n] for i in range(5)] for j in range(n + 1)], lambda i, j: dark if i % 3 == 2 and j == 1 else col, caps=False)
+            f = lambda x, z: .15 * w + (.8 - z) * .16 - abs(x) * .22; s.plate([(-.08 * w, .79), (.08 * w, .79), (.012, tip), (-.012, tip)], f, .024, col, .1)
+            s.ball((0, .172 * w, .782), (.03, .024, .026), dark, n=7, k=4)
 
     # ------------------------------------------------------------ the head: his plain block, and faces as they were
-    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, tired=False):
+    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, tired=False, iris='#8a5a30', gap=False):
         Q = s.Q; bx = .1; j2 = .55 + .45 * jaw; HR = [(.822, .098 * j2 * (.5 + .5 * chin), .092, .01), (.862, .143 * j2, .13, .004), (.93, .163 * j2, .15, 0), (1.03, .158, .149, 0), (1.11, .147, .141, 0)]; zf = s.front(HR, bx); n = 16; hd = {'head': 1}; mz = mz or zf; ink = eye; ew *= 1.95; eh *= 1.6; ex += .0065; ey -= .03; my -= .006
         mix = lambda a, b, t: '#%02x%02x%02x' % tuple(round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (1, 3, 5))
         oval = lambda x, z, w, h: [(x + w * a, z + h * b) for a, b in ((-.27, -.5), (.27, -.5), (.5, -.27), (.5, .27), (.27, .5), (-.27, .5), (-.5, .27), (-.5, -.27))]
+        s.dye = 6
         with s.on(hd, 'head'):
             s.loft([[(rx * pw(math.sin(TAU * (j + .5) / n), 1 - bx), y + ry * pw(math.cos(TAU * (j + .5) / n), 1 - bx), z) for j in range(n)] for z, rx, ry, y in ((.812, .05, .05, .012), *HR)], Q['skin'])
             if ears:
                 S = Skin(.01); S.ball(.158, -.004, .972, .017, .034, .042); S.ball(.17, .002, .978, .01, .016, .02, cut=True, k=.008); S.put(s, 70, Q['skin'], res=40)
             if nose:
-                w = .009 + .012 * max(0, nose - .5); f = zf(0, .93); d = .012 + .022 * max(0, nose - .5); c = nosec or '#%02x%02x%02x' % tuple(round(int(Q['skin'][i:i + 2], 16) * .72 + int('ffe2c4'[i - 1:i + 1], 16) * .28) for i in (1, 3, 5))
+                w = .009 + .012 * max(0, nose - .5); f = zf(0, .93); d = .012 + .022 * max(0, nose - .5); c = nosec or '#%02x%02x%02x' % tuple(round(int(Q['skin'][i:i + 2], 16) * .78 + int('e07a58'[i - 1:i + 1], 16) * .22) for i in (1, 3, 5))
                 zz = .926; s.hull([(0, f - .004, zz + w * 1.9), (-w, f - .006, zz), (w, f - .006, zz), (0, f - .006, zz - w * .8), (-w * .5, f + d, zz + w * .2), (w * .5, f + d, zz + w * .2), (0, f + d * .8, zz + w)], c)
             for i, q in enumerate((-1, 1)):
                 if shut in (i, 2): s.plate([(q * ex + a, ey + b) for a, b in ((-.03, -.008), (-.014, .006), (.014, .006), (.03, -.008), (.03, -.019), (.012, -.006), (-.012, -.006), (-.03, -.019))], zf, .009, ink, 0)
-                else: s.plate(oval(q * ex, ey, ew, eh), zf, .006, ink, 0, .006); s.plate(oval(q * ex - ew * .17, ey + eh * .21, ew * .36, eh * .27), zf, .0085, '#f6efe2', 0); s.plate(oval(q * ex + ew * .16, ey - eh * .24, ew * .2, eh * .14), zf, .0082, mix(ink, '#cfd8dc', .55), 0)
+                else:
+                    o12 = [(q * ex + ew * a, ey + eh * b) for a, b in ((-.2, -.5), (.2, -.5), (.42, -.36), (.52, -.08), (.5, .24), (.3, .47), (-.3, .47), (-.5, .24), (-.52, -.08), (-.42, -.36))]
+                    s.plate(o12, zf, .005, ink, 0, .006)
+                    if iris:
+                        s.plate(oval(q * ex, ey - eh * .07, ew * .78, eh * .72), zf, .0068, mix(iris, ink, .25), 0)
+                        s.plate([(q * ex + ew * a, ey + eh * b) for a, b in ((-.3, -.22), (-.18, -.38), (.18, -.38), (.3, -.22), (.12, -.29), (-.12, -.29))], zf, .0084, mix(iris, '#ffe9c0', .42), 0)
+                        s.plate(oval(q * ex, ey + eh * .0, ew * .4, eh * .42), zf, .0084, ink, 0)
+                    s.plate(oval(q * ex - ew * .17, ey + eh * .22, ew * .34, eh * .27), zf, .0105, '#fbf5ea', 0); s.plate(oval(q * ex + ew * .2, ey - eh * .17, ew * .17, eh * .13), zf, .0105, '#fbf5ea' if iris else mix(ink, '#cfd8dc', .55), 0)
                 if tired: s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, .24), (.6, .24), (.62, .5), (.3, .62), (-.3, .62), (-.62, .5))], zf, .0095, mix(Q['skin'], '#8a5a5a', .18), 0); s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, .2), (.6, .2), (.64, .29), (-.62, .29))], zf, .0105, ink, 0)
-                if lash: s.plate([(q * (ex - ew * .3), ey + eh * .5 + .003), (q * (ex + ew * .35), ey + eh * .5 + .003), (q * (ex + ew * .78), ey + eh * .42), (q * (ex + ew * .5), ey + eh * .25), (q * (ex + ew * .3), ey + eh * .42), (q * (ex - ew * .3), ey + eh * .44)], zf, .0075, ink, 0)
+                if lash and shut not in (i, 2): s.plate([(q * (ex - ew * .34), ey + eh * .5), (q * (ex + ew * .34), ey + eh * .52), (q * (ex + ew * .84), ey + eh * .44), (q * (ex + ew * .58), ey + eh * .2), (q * (ex + ew * .3), ey + eh * .4), (q * (ex - ew * .34), ey + eh * .4)], zf, .009, ink, 0)
                 s.plate(oval(q * (ex + .03), .902, .042, .02), zf, .0025, blush or mix(Q['skin'], '#e2604a', .42), 0)
                 if freckles: [s.box_(q * x, z, .009, .009, zf, .004, freckles, 0) for x, z in ((.03, .911), (.046, .902), (.06, .912))]
-        bc = brow or Q['hair']
+        s.dye = 0; bc = brow or Q['hair']
         for i, q in enumerate((-1, 1)):
             z = ey + eh * .5 + .014; sh = .78
             with s.joint(f'brow{i}', 'head', (q * (ex + .002), .15, ey + eh * .5 + .02)): s.plate([(q * (ex - .03), z + browin), (q * (ex + .03), z - .002 + browout), (q * (ex + .017), z + browt * sh + browout), (q * (ex - .025), z + browt * sh * 1.06 + browin)], zf, .013, bc, .08)
@@ -218,27 +245,35 @@ class Fig(Model):
         if acts:
             at = (0, .14, my)
             with s.joint('mouth', 'head', at): e = max(mend, -.004) + .006; s.plate([(-mw, my + e), (-mw * .45, my - .005), (mw * .45, my - .005), (mw, my + e), (mw * .92, my + e + .008), (mw * .4, my + .004), (-mw * .4, my + .004), (-mw * .92, my + e + .008)], mz, .008, lip, 0)
-            with s.joint('smile', 'head', at): s.plate([(-mw * 1.35, my + .014), (-mw * .95, my - .012), (-mw * .4, my - .022), (mw * .4, my - .022), (mw * .95, my - .012), (mw * 1.35, my + .014)], mz, .007, '#5a2f2a', 0); s.plate([(-mw * 1.1, my + .013), (-mw * .95, my + .002), (mw * .95, my + .002), (mw * 1.1, my + .013)], mz, .01, '#fffaf0', 0)
+            with s.joint('smile', 'head', at):
+                m2 = mw * 1.25; s.plate([(-m2, my + .012), (-m2 * .8, my - .012), (-m2 * .4, my - .027), (m2 * .4, my - .027), (m2 * .8, my - .012), (m2, my + .012), (m2 * .5, my + .007), (-m2 * .5, my + .007)], mz, .007, '#7a2f2c', 0); s.plate([(-m2 * .46, my - .017), (-m2 * .2, my - .012), (m2 * .2, my - .012), (m2 * .46, my - .017), (m2 * .3, my - .0245), (-m2 * .3, my - .0245)], mz, .0095, '#e08a80', 0)
+                for a, b in (((-.72, -.1), (.1, .72)) if gap else ((-.72, .72),)): s.plate([(m2 * a, my + .006), (m2 * a, my - .003), (m2 * b, my - .003), (m2 * b, my + .006)], mz, .0095, '#fbf5ea', 0)
             with s.joint('open', 'head', at): s.plate([(-mw * .7, my + .012), (-mw * .8, my - .01), (-mw * .35, my - .024), (mw * .35, my - .024), (mw * .8, my - .01), (mw * .7, my + .012)], mz, .008, '#4a2622', 0)
         return zf
 
-    def hair(s, n=420, col=None, lo=.93, back=1.0, dome=True, locks=(), open_=(.142, .985, .13), W=None, k=.03, side=.0, res=80, face=True):
-        """a head of hair that flows: a cap of it, down to lo behind, and locks: [(x, y, z, r), ...] each. open_: half width, middle and half height of where the face is"""
-        S = Skin(k, sym=False)
-        if dome: S.ball(0, -.014, 1.085, .188, .18, .162)
-        if not dome: S.limb([(-.06, -.055 * back, 1.02, .125), (-.06, -.055 * back, lo + .06, .12)], .05); S.limb([(.06, -.055 * back, 1.02, .125), (.06, -.055 * back, lo + .06, .12)], .05)
-        else: S.limb([(0, -.045 * back, 1.06, .135), (0, -.045 * back, lo + .05, .125)], .05); t = 1.05 if dome else 1.01; S.limb([(-.075, -.045, t, .098 + side), (-.075, -.05, lo + .04, .09 + side)], .04); S.limb([(.075, -.045, t, .098 + side), (.075, -.05, lo + .04, .09 + side)], .04)
-        if face: w, z, h = open_; S.ball(0, .2, z, w, .2, h, k=.02, cut=True)
-        for L in locks: S.limb(L, .014)
-        with s.on(W or {'head': 1}, 'head'): S.put(s, round(n * .72), col or s.Q['hair'], res=res)
+    def hair(s, n=420, col=None, lo=.93, back=1.0, dome=True, locks=(), top=1.075, W=None, side=0, big=1.0, hi=None, fat=1.2, backs=5, end=.035, **o):
+        """a head of hair: a smooth cap down to lo behind, open in front below top, and locks: [(x, y, z, half width), ...] each a clump of its own. hi: how high the cap goes when a hat sits on it"""
+        col = col or s.Q['hair']; m = 12; b = back
+        op = lambda a: sm(.35, .8, math.cos(a))        # how much this is the front
+        R = [(lo, .15 + side, .138), (1.03, .18 + side, .172), (1.13, .184 * big, .178 * big), (1.215, .134 * big, .13 * big), (1.256, .045, .045)]
+        if not dome: R = [q for q in R if q[0] < (hi or 1.1)] + [((hi or 1.1), .17 + side, .162)]
+        L = []
+        for i, (z, rx, ry) in enumerate(R):
+            g = []
+            for j in range(m):
+                a = TAU * j / m; f = op(a); zz = max(z, z + (top + .012 * i - z) * f) if z < top + .02 else z; g.append((rx * math.sin(a), -.014 + (ry * (b if math.cos(a) < 0 else 1)) * math.cos(a), zz))
+            L.append(g)
+        with s.on(W or {'head': 1}, 'head'):
+            s.loft(L, col)
+            for k in range(backs):      # the back of it, in broad pieces with points
+                a = math.pi + (k - (backs - 1) / 2) * 3.5 / backs; g = lambda r_, z: (r_ * math.sin(a), -.014 + r_ * .96 * b * math.cos(a), z); h0 = (1.17 if dome else (hi or 1.1) - .01)
+                pf = side - (0 if dome else .012); s.clump([(*g(.14 if dome else .15, h0), .06), (*g(.178 + pf, 1.07 if dome else 1.03), .084), (*g(.174 + pf, (1.03 + lo) / 2 - .01), .078), (*g(.15 + pf, lo - end * (1.25 if k % 2 else .8)), .014)], col, th=.26)
+            for k in locks: s.clump([(x, y, z, r_ * fat) for x, y, z, r_ in k], col)
 
     def braid(s, L, r0, r1, col, tie, tiec, col2=None):
-        """plaited over a shoulder: beads that lie across each other"""
-        S = Skin(.008, sym=False); m = len(L)
-        for i, (x, y, z) in enumerate(L):
-            r = r0 + (r1 - r0) * i / (m - 1); d = .012 if i % 2 else -.012
-            S.ball(x + d, y, z, r * 1.0, r * .82, r * .92, rot=(0, .55 if i % 2 else -.55, 0))
-        x, y, z = L[-1]; e = Vector(L[-1]) - Vector(L[-2]); T = [Vector(L[-1]) + e * t for t in (.55, .8, 1.5, 2.2)]
+        """plaited over a shoulder: fat beads, each leaning the other way"""
+        m = len(L)
         with s.on(s.wBraid, 'head'):
-            S.put(s, 60 * m // 2 + 60, col, res=90)
-            s.chunk(*T[0], r1 * .8, r1 * .8, .018, tiec, n=12, sq=1); s.beam([T[0], T[2], T[3]], r1 * .75, col, n=6, end=.006)
+            for i, (x, y, z) in enumerate(L):
+                r_ = r0 + (r1 - r0) * i / (m - 1); s.ball((x + (.008 if i % 2 else -.008), y, z), (r_ * 1.12, r_ * .92, r_ * .82), col, (0, .5 if i % 2 else -.5, 0), 8, 5)
+            e = Vector(L[-1]) - Vector(L[-2]); T = [Vector(L[-1]) + e * t for t in (.7, .95, 1.5, 2.1)]; s.ball(T[0], (r1 * .8, r1 * .75, .017), tiec, n=7, k=3); s.beam([T[0], T[1], T[2], T[3]], r1 * .5, col, n=6, end=.005)

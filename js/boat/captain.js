@@ -542,8 +542,10 @@ function captainBuild(cc) {
   each(k => {
     if (!chibi) return tris(M, plate(rect(k * EX, EY, 0.027, 0.052), zf, 0.007), C.ink, H.head, { jit: 0 });
     tris(M, plate(oval(k * EX, EY, 0.048, 0.074), zf, 0.006), C.ink, H.head, { jit: 0 });
-    tris(M, plate(oval(k * EX - 0.008, EY + 0.015, 0.018, 0.021), zf, 0.0085), '#f6efe2', H.head, { jit: 0 });
-    tris(M, plate(oval(k * EX + 0.008, EY - 0.018, 0.01, 0.011), zf, 0.0082), '#8d8780', H.head, { jit: 0 });
+    tris(M, plate(oval(k * EX, EY - 0.005, 0.037, 0.054), zf, 0.0074), '#7a5636', H.head, { jit: 0 }); // (brown, a dark middle)
+    tris(M, plate(oval(k * EX, EY, 0.019, 0.032), zf, 0.0086), C.ink, H.head, { jit: 0 });
+    tris(M, plate(oval(k * EX - 0.008, EY + 0.015, 0.018, 0.021), zf, 0.0102), '#f6efe2', H.head, { jit: 0 });
+    tris(M, plate(oval(k * EX + 0.009, EY - 0.018, 0.01, 0.011), zf, 0.0102), '#efe6d6', H.head, { jit: 0 });
   });
   H.capFrom = M.p.length / 3; // (the cap is the last thing in his mesh: draw up to here and it is off. boat/pirate-gear.js)
   // ---- the cap: a wide crown in big facets, a strap with brass buttons, a short peak, a gold anchor ----

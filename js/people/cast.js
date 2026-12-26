@@ -9,7 +9,7 @@
 // =====================================================================
 const CAST_DEF = {
   // hl leg length, tl body length, ws / wh shoulders and hips (1 = the captain), d depth, hs head size, k overall size, nk how deep the head sits
-  pip: { hl: 0.2, tl: 0.235, ws: 0.8, wh: 0.84, d: 0.86, hs: 1.5, k: 0.92, nk: 0.01, skin: '#e8b48c', hair: '#6d4630' },
+  pip: { hl: 0.235, tl: 0.225, ws: 0.78, wh: 0.82, d: 0.84, hs: 1.56, k: 0.9, nk: 0.03, skin: '#e8b48c', hair: '#6d4630' },
   pipgrown: { hl: 0.27, tl: 0.29, ws: 0.86, wh: 0.9, d: 0.92, hs: 1.45, k: 1.15, nk: 0.025, skin: '#e3ad86', hair: '#6d4630' },
   mother: { hl: 0.27, tl: 0.29, ws: 0.84, wh: 0.92, d: 0.92, hs: 1.45, k: 1.15, nk: 0.03, skin: '#e6b792', hair: '#54402f' },
   vane: { hl: 0.31, tl: 0.31, ws: 0.82, wh: 0.92, d: 0.92, hs: 1.42, k: 1.18, nk: 0.03, skin: '#e2b592', hair: '#b9b4ab' },
@@ -85,7 +85,7 @@ function castBaked(H, id, bones, mat, Q, yy) {
     if (id !== 'pipsea')
       for (let i = 0; i < C.length; i += 3) {
         const l = C[i] * 0.3 + C[i + 1] * 0.59 + C[i + 2] * 0.11;
-        for (let q = 0; q < 3; q++) C[i + q] = (l + (C[i + q] - l) * 0.88) * 0.97;
+        for (let q = 0; q < 3; q++) C[i + q] = (l + (C[i + q] - l) * 0.94) * 0.99;
       }
     g.setAttribute('position', new THREE.BufferAttribute(P, 3));
     g.setAttribute('normal', g0.attributes.normal);

@@ -221,7 +221,7 @@ class Model:
             for l in f.loops:
                 # (shared with the faces that lie nearly in the same plane: else the two halves of every plank get another shade, a row of teeth)
                 g = [h for m, h in AO[l.vert.index] if m.dot(f.normal) > .86] or [0]; hit = sum(g) / len(g)
-                k = 1 - shade * min(1, 1.25 * hit / rays)
+                k = 1 - shade * (.3 if f[self.part] == 6 else 1) * min(1, 1.25 * hit / rays)      # (6: a face, or what lies on it: no dirt in it)
                 z = l.vert.co.z
                 u = min(1, max(0, (z - lo) / (hi - lo)))
                 k *= rise[0] + (rise[1] - rise[0]) * u

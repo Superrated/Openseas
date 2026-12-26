@@ -100,12 +100,12 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| Pip, in the water, grown up | 9 / 8 / 8 | 2314-2999 / 4 | 3,500 | Hands with fingers, a dress with folds, a lighter step. Stays: plaits, stripes, bird; three ages of one face **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), waiting for a number** |
-| the mother | 6 | 2317 / 4 | 3,500 | One thing of her own that Pip has too: the red kerchief, tied another way; hair that came loose, flour on her hands **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), waiting for a number** |
-| Admiral Vane, the Lantern Witch | 9 | 3577, 1842 / 4 | 4,000 | Vane: a coat with weight, a hand on the hilt. The Witch: cloth that is almost water. Stays: silver braid and tired eyes; no face, two lights **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), waiting for a number** |
-| seven harbourmasters, the mapmaker | 8 | 2185-3405 / 4-7 | 3,500 | Hands with a thumb and fingers, clothes with weight; faces as they are **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), waiting for a number** |
-| islanders | 6 | 225 each / 1 for all | 350 | Three builds, eight heads, twelve tops, a job in their hands: no two alike in one view **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), waiting for a number** |
-| crews on other boats | 7 | in the boat / - | 350 | The same new islanders, at work **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), waiting for a number** |
+| Pip, in the water, grown up | 9 / 8 / 8 | 2314-2999 / 4 | 3,500 | Hands with fingers, a dress with folds, a lighter step. Stays: plaits, stripes, bird; three ages of one face **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), "mostly ok, refine each model"; refined (v2.257), waiting for a number** |
+| the mother | 6 | 2317 / 4 | 3,500 | One thing of her own that Pip has too: the red kerchief, tied another way; hair that came loose, flour on her hands **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), "mostly ok, refine each model"; refined (v2.257), waiting for a number** |
+| Admiral Vane, the Lantern Witch | 9 | 3577, 1842 / 4 | 4,000 | Vane: a coat with weight, a hand on the hilt. The Witch: cloth that is almost water. Stays: silver braid and tired eyes; no face, two lights **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), "mostly ok, refine each model"; refined (v2.257), waiting for a number** |
+| seven harbourmasters, the mapmaker | 8 | 2185-3405 / 4-7 | 3,500 | Hands with a thumb and fingers, clothes with weight; faces as they are **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), "mostly ok, refine each model"; refined (v2.257), waiting for a number** |
+| islanders | 6 | 225 each / 1 for all | 350 | Three builds, eight heads, twelve tops, a job in their hands: no two alike in one view **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), "mostly ok, refine each model"; refined (v2.257), waiting for a number** |
+| crews on other boats | 7 | in the boat / - | 350 | The same new islanders, at work **Made (v2.255), "no, redo: low poly chibi"; made again (v2.256), "mostly ok, refine each model"; refined (v2.257), waiting for a number** |
 
 ## Stage 7. Island parts (islands stay put together by code, from these)
 
