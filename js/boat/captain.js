@@ -500,6 +500,9 @@ function captainBuild(cc) {
         L = q => a[q] + (b[q] - a[q]) * t;
       return L(3) + L(2) * Math.pow(Math.max(0.001, 1 - Math.pow(Math.min(0.999, Math.abs(x) / L(1)), PH)), 1 / PH);
     };
+  // (chibi, like everybody since v2.256: a big head, big eyes low and wide apart, a button of a nose. ?oldmodels: as he was)
+  const chibi = typeof BAKE === 'undefined' || !BAKE.off,
+    oval = (x, y, w, h) => [[-0.28, -0.5], [0.28, -0.5], [0.5, -0.25], [0.5, 0.25], [0.28, 0.5], [-0.28, 0.5], [-0.5, 0.25], [-0.5, -0.25]].map(q => [x + q[0] * w, y + q[1] * h]);
   tris(M, loft(HR, 16, { box: HB2 }), C.skin, H.head, { jit: 0.05 });
   each(k => tris(M, loft([[0.92, 0.016, 0.022, -0.004, k * 0.16], [0.944, 0.027, 0.034, -0.004, k * 0.163], [0.99, 0.028, 0.036, -0.004, k * 0.163], [1.01, 0.018, 0.024, -0.004, k * 0.16]], 6), C.skin, H.head));
   // hair: round the back and down in front of the ears
@@ -526,16 +529,22 @@ function captainBuild(cc) {
   });
   // the nose: a plain wedge
   {
-    const t = [0, 1.002, zf(0, 1.002) + 0.002],
-      l = [-0.027, 0.954, zf(0.027, 0.954)],
-      r = [0.027, 0.954, zf(0.027, 0.954)],
-      n = [0, 0.96, zf(0, 0.96) + 0.048];
+    const w = chibi ? 0.02 : 0.027,
+      t = [0, chibi ? 0.986 : 1.002, zf(0, 1.002) + 0.002],
+      l = [-w, 0.954, zf(w, 0.954)],
+      r = [w, 0.954, zf(w, 0.954)],
+      n = [0, 0.96, zf(0, 0.96) + (chibi ? 0.036 : 0.048)];
     tris(M, [[t, l, n], [t, n, r], [l, r, n]], '#f0bf98', H.head, { jit: 0.04 });
   }
   // the eyes: two dark upright blocks
-  const EX = 0.0715,
-    EY = 0.994;
-  each(k => tris(M, plate(rect(k * EX, EY, 0.027, 0.052), zf, 0.007), C.ink, H.head, { jit: 0 }));
+  const EX = chibi ? 0.077 : 0.0715,
+    EY = chibi ? 0.991 : 0.994;
+  each(k => {
+    if (!chibi) return tris(M, plate(rect(k * EX, EY, 0.027, 0.052), zf, 0.007), C.ink, H.head, { jit: 0 });
+    tris(M, plate(oval(k * EX, EY, 0.048, 0.074), zf, 0.006), C.ink, H.head, { jit: 0 });
+    tris(M, plate(oval(k * EX - 0.008, EY + 0.015, 0.018, 0.021), zf, 0.0085), '#f6efe2', H.head, { jit: 0 });
+    tris(M, plate(oval(k * EX + 0.008, EY - 0.018, 0.01, 0.011), zf, 0.0082), '#8d8780', H.head, { jit: 0 });
+  });
   H.capFrom = M.p.length / 3; // (the cap is the last thing in his mesh: draw up to here and it is off. boat/pirate-gear.js)
   // ---- the cap: a wide crown in big facets, a strap with brass buttons, a short peak, a gold anchor ----
   {
@@ -613,12 +622,13 @@ function captainBuild(cc) {
     const o = [k * 0.074, 1.041, 0.15],
       off = { off: o, jit: 0.05 };
     const b = piece(H.head, hb, o, D => tris(D, plate([[k * 0.038, 1.027], [k * 0.109, 1.024], [k * 0.093, 1.052], [k * 0.044, 1.054]], zf, 0.016, { bev: 0.08 }), C.hair, null, off));
+    if (chibi) b.position.y += 0.014;
     b.userData.y0 = b.position.y;
     H.brows.push(b);
-    const lo = [k * EX, EY + 0.028, 0.15];
+    const lo = [k * EX, EY + (chibi ? 0.04 : 0.028), 0.15];
     const lid = piece(H.head, hb, lo, D => {
-      tris(D, plate(rect(k * EX, EY, 0.034, 0.058), zf, 0.01), C.skin, null, { off: lo, jit: 0 });
-      tris(D, plate(rect(k * EX, EY - 0.01, 0.034, 0.008), zf, 0.012), C.ink, null, { off: lo, jit: 0 });
+      tris(D, plate(chibi ? oval(k * EX, EY, 0.057, 0.083) : rect(k * EX, EY, 0.034, 0.058), zf, chibi ? 0.0115 : 0.01), C.skin, null, { off: lo, jit: 0 });
+      tris(D, plate(rect(k * EX, EY - 0.01, chibi ? 0.052 : 0.034, 0.008), zf, chibi ? 0.0135 : 0.012), C.ink, null, { off: lo, jit: 0 });
     });
     lid.userData.shut = true;
     H.lids.push(lid);
@@ -633,6 +643,10 @@ function captainBuild(cc) {
     tris(D, plate([[-0.055, 0.911], [0.055, 0.911], [0.046, 0.892], [-0.046, 0.892]], mz, 0.016), '#fffaf0', null, { off: mo, jit: 0 });
   });
   H.smile.visible = false;
+  if (chibi) {
+    H.head.scale.setScalar(1.34);
+    H.head.position.y -= 0.02;
+  }
   H.book = piece(H.torso, [0, J.hip, 0], [0, 0.56, 0.31], D => {
     tris(D, loft([[0.552, 0.1, 0.075, 0.31], [0.562, 0.1, 0.075, 0.31]], 4), '#5b3a26', null, { off: [0, 0.56, 0.31] });
     tris(D, loft([[0.562, 0.09, 0.066, 0.31], [0.572, 0.09, 0.066, 0.31]], 4), '#fffaf0', null, { off: [0, 0.56, 0.31] });

@@ -122,9 +122,9 @@ class Fig(Model):
             if roll:
                 with s.on(kn): s.loft([[(q * .1 + r * 1.0 * math.cos(TAU * j / 10), r * math.sin(TAU * j / 10), z) for j in range(10)] for r, z in ((.074, .165), (.09, .172), (.093, .2), (.088, .225), (.074, .23))], roll)
             if boot:
-                S = Skin(.035, sym=False); S.limb([(q * .101, -.002, top, .07), (q * .106, -.008, .1, .063), (q * .108, -.008, .06, .062)]); S.ball(q * .114, .062, .066, .077, .1, .06); S.ball(q * .11, -.03, .05, .066, .066, .055); S.ball(q * .108, .01, .125, .05, .05, .018, k=.02); s._floor(S, .012)
+                S = Skin(.035, sym=False); S.limb([(q * .101, -.002, top, .07), (q * .106, -.008, .1, .063), (q * .108, -.008, .06, .062)]); S.ball(q * .114, .062, .085, .08, .102, .085); S.ball(q * .11, -.03, .06, .068, .068, .07); S.ball(q * .108, .01, .125, .05, .05, .018, k=.02); s._floor(S, .012)
                 with s.on(kn):
-                    S.put(s, 150, boot, res=56)
+                    S.put(s, 110, boot, res=56)
                     O = [(q * .114 + .083 * pw(math.cos(TAU * (j + .5) / 12), .7), .034 + .132 * pw(math.sin(TAU * (j + .5) / 12), .7)) for j in range(12)]; s.loft([[(x, y, z) for x, y in O] for z in (0, .026)], sole)
                     if cuff: s.loft([[(q * .1 + r * math.cos(TAU * j / 10), r * 1.05 * math.sin(TAU * j / 10), z) for j in range(10)] for r, z in ((.072, top - .05), (.09, top - .044), (.096, top - .004), (.09, top + .008), (.07, top + .002))], cuff)
                     else: s.loft([[(q * .101 + r * math.cos(TAU * j / 10), r * 1.05 * math.sin(TAU * j / 10), z) for j in range(10)] for r, z in ((.066, top - .022), (.078, top - .018), (.078, top + .004), (.064, top + .006))], boot, 1.12)
@@ -138,14 +138,10 @@ class Fig(Model):
         return s.front(T, .18)
 
     def hand(s, q, col, w=1.0, fist=False, tip=None, tipz=.325):
-        i = '1' if q > 0 else '0'; h = X(q, .37); S = Skin(.012, sym=False)
-        S.limb([(h, .003, .455, .034 * w), (h, .004, .41, .037 * w)], .02); S.ball(h, .005, .378, .034 * w, .052 * w, .042 * w, k=.02)
-        for t in range(4):
-            y = (.042 - .0265 * t) * w; L = (0, .006, .002, -.008)[t]
-            if fist: S.limb([(h + q * .018, y, .372, .0165 * w), (h + q * .02, y, .335, .0165 * w), (h - q * .012, y, .322, .0155 * w), (h - q * .026, y, .345, .014 * w)], .005)
-            else: S.limb([(h + q * .004, y, .366, .0165 * w), (h - q * .002, y * 1.04, .322 - L, .0158 * w), (h - q * .012, y * 1.02, .288 - L, .013 * w)], .005)
-        S.limb([(h - q * .014, .036 * w, .398, .018 * w), (h - q * .022, .068 * w, .368, .0165 * w), (h - q * .024, .068 * w, .332, .0135 * w)], .008)
-        with s.on({'hand' + i: 1}): S.put(s, 190, col, [(tip, lambda p: tipz - p[:, 2])] if tip else (), res=60)
+        """a mitten with a thumb: nobody this size has fingers"""
+        i = '1' if q > 0 else '0'; c = s.place((q * .207, .004, .42), 'body') + Vector((0, .004, -.045)); w *= 1.12; S = Skin(.02, sym=False)
+        S.ball(c.x, c.y, c.z, .04 * w, .052 * w, .054 * w); S.limb([(c.x, c.y, c.z + .06, .034 * w), (c.x, c.y, c.z, .036 * w)]); S.limb([(c.x - q * .012, c.y + .034 * w, c.z + .02, .019 * w), (c.x - q * .02, c.y + .066 * w, c.z - .002, .018 * w)], .008)
+        with s.on({'hand' + i: 1}, 'free'): S.put(s, 84, col, [(tip, lambda p: c.z - .034 - p[:, 2])] if tip else (), res=44)
 
     def arms(s, sleeve, stripe=None, cuff=None, w=1.0, short=None, hand=None, hw=1.0, cufftop=.474, fist=(), skin=None, tip=None, n=110, tipz=.325):
         w = max(1.0, w * 1.04); skin = skin or s.Q['skin']
@@ -195,30 +191,33 @@ class Fig(Model):
             S.put(s, 150, col, res=56); s.plate([(-.07 * w, .8), (.07 * w, .8), (.014, tip), (-.016, tip - .006)], lambda x, z: .135 * w + (.8 - z) * .12 - abs(x) * .25, .024, dark); s.chunk(0, .158 * w, .79, .026, .02, .024, dark, n=9)
 
     # ------------------------------------------------------------ the head: his plain block, and faces as they were
-    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#4a3029', mend=0, lidc=None, acts=True):
-        Q = s.Q; bx = .24; HR = [(.825, .1 * jaw * chin, .095, .014), (.87, .14 * jaw, .132, .004), (.95, .151 * (.4 + .6 * jaw), .145, 0), (1.04, .153, .147, 0), (1.11, .148, .142, 0)]; zf = s.front(HR, bx); n = 20; hd = {'head': 1}; mz = mz or zf; mw *= 1.25; ink = eye
+    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, tired=False):
+        Q = s.Q; bx = .1; j2 = .55 + .45 * jaw; HR = [(.822, .098 * j2 * (.5 + .5 * chin), .092, .01), (.862, .143 * j2, .13, .004), (.93, .163 * j2, .15, 0), (1.03, .158, .149, 0), (1.11, .147, .141, 0)]; zf = s.front(HR, bx); n = 16; hd = {'head': 1}; mz = mz or zf; ink = eye; ew *= 1.95; eh *= 1.6; ex += .0065; ey -= .03; my -= .006
+        mix = lambda a, b, t: '#%02x%02x%02x' % tuple(round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (1, 3, 5))
+        oval = lambda x, z, w, h: [(x + w * a, z + h * b) for a, b in ((-.27, -.5), (.27, -.5), (.5, -.27), (.5, .27), (.27, .5), (-.27, .5), (-.5, .27), (-.5, -.27))]
         with s.on(hd, 'head'):
-            s.loft([[(rx * pw(math.sin(TAU * (j + .5) / n), 1 - bx), y + ry * pw(math.cos(TAU * (j + .5) / n), 1 - bx), z) for j in range(n)] for z, rx, ry, y in ((.812, .07 * jaw * chin, .07, .014), *HR)], Q['skin'])
+            s.loft([[(rx * pw(math.sin(TAU * (j + .5) / n), 1 - bx), y + ry * pw(math.cos(TAU * (j + .5) / n), 1 - bx), z) for j in range(n)] for z, rx, ry, y in ((.812, .05, .05, .012), *HR)], Q['skin'])
             if ears:
                 S = Skin(.01); S.ball(.158, -.004, .972, .017, .034, .042); S.ball(.17, .002, .978, .01, .016, .02, cut=True, k=.008); S.put(s, 70, Q['skin'], res=40)
             if nose:
-                w = .021 + .006 * nose; f = zf(0, .957); d = .026 + .022 * nose; c = nosec or '#%02x%02x%02x' % tuple(round(int(Q['skin'][i:i + 2], 16) * .72 + int('ffe2c4'[i - 1:i + 1], 16) * .28) for i in (1, 3, 5))
-                s.hull([(0, zf(0, 1.0) - .004, 1.004), (-w * .45, zf(0, .99) + .004, .992), (w * .45, zf(0, .99) + .004, .992), (-w, zf(w, .952) - .004, .95), (w, zf(w, .952) - .004, .95), (-w * .85, f + d * .45, .951), (w * .85, f + d * .45, .951), (-w * .38, f + d, .957), (w * .38, f + d, .957), (0, f + d * .96, .97)], c)
+                w = .009 + .012 * max(0, nose - .5); f = zf(0, .93); d = .012 + .022 * max(0, nose - .5); c = nosec or '#%02x%02x%02x' % tuple(round(int(Q['skin'][i:i + 2], 16) * .72 + int('ffe2c4'[i - 1:i + 1], 16) * .28) for i in (1, 3, 5))
+                zz = .926; s.hull([(0, f - .004, zz + w * 1.9), (-w, f - .006, zz), (w, f - .006, zz), (0, f - .006, zz - w * .8), (-w * .5, f + d, zz + w * .2), (w * .5, f + d, zz + w * .2), (0, f + d * .8, zz + w)], c)
             for i, q in enumerate((-1, 1)):
-                if shut in (i, 2): s.plate([(q * (ex - .022), ey - .004), (q * (ex + .024), ey + .004), (q * (ex + .024), ey - .007), (q * (ex - .022), ey - .015)], zf, .008, ink, 0)
-                else: s.box_(q * ex, ey, ew, eh, zf, .007, ink, 0)
-                if lash: s.plate([(q * (ex - ew * .6), ey + eh * .5 - .002), (q * (ex + ew), ey + eh * .5 + .002), (q * (ex + ew * 1.5), ey + eh * .5 + .008), (q * (ex + ew), ey + eh * .5 - .009), (q * (ex - ew * .6), ey + eh * .5 - .009)], zf, .01, ink, 0)
-                if blush: s.box_(q * (ex + .018), .938, .04, .02, zf, .003, blush, .2)
-                if freckles: [s.box_(q * x, z, .009, .009, zf, .004, freckles, 0) for x, z in ((.045, .953), (.063, .944), (.079, .955))]
+                if shut in (i, 2): s.plate([(q * ex + a, ey + b) for a, b in ((-.03, -.008), (-.014, .006), (.014, .006), (.03, -.008), (.03, -.019), (.012, -.006), (-.012, -.006), (-.03, -.019))], zf, .009, ink, 0)
+                else: s.plate(oval(q * ex, ey, ew, eh), zf, .006, ink, 0, .006); s.plate(oval(q * ex - ew * .17, ey + eh * .21, ew * .36, eh * .27), zf, .0085, '#f6efe2', 0); s.plate(oval(q * ex + ew * .16, ey - eh * .24, ew * .2, eh * .14), zf, .0082, mix(ink, '#cfd8dc', .55), 0)
+                if tired: s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, .24), (.6, .24), (.62, .5), (.3, .62), (-.3, .62), (-.62, .5))], zf, .0095, mix(Q['skin'], '#8a5a5a', .18), 0); s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, .2), (.6, .2), (.64, .29), (-.62, .29))], zf, .0105, ink, 0)
+                if lash: s.plate([(q * (ex - ew * .3), ey + eh * .5 + .003), (q * (ex + ew * .35), ey + eh * .5 + .003), (q * (ex + ew * .78), ey + eh * .42), (q * (ex + ew * .5), ey + eh * .25), (q * (ex + ew * .3), ey + eh * .42), (q * (ex - ew * .3), ey + eh * .44)], zf, .0075, ink, 0)
+                s.plate(oval(q * (ex + .03), .902, .042, .02), zf, .0025, blush or mix(Q['skin'], '#e2604a', .42), 0)
+                if freckles: [s.box_(q * x, z, .009, .009, zf, .004, freckles, 0) for x, z in ((.03, .911), (.046, .902), (.06, .912))]
         bc = brow or Q['hair']
         for i, q in enumerate((-1, 1)):
-            z = ey + .034
-            with s.joint(f'brow{i}', 'head', (q * (ex + .002), .15, ey + .05)): s.plate([(q * (ex - .036), z + browin), (q * (ex + .037), z - .002 + browout), (q * (ex + .02), z + browt + browout), (q * (ex - .03), z + browt * 1.06 + browin)], zf, .016, bc, .08)
+            z = ey + eh * .5 + .014; sh = .78
+            with s.joint(f'brow{i}', 'head', (q * (ex + .002), .15, ey + eh * .5 + .02)): s.plate([(q * (ex - .03), z + browin), (q * (ex + .03), z - .002 + browout), (q * (ex + .017), z + browt * sh + browout), (q * (ex - .025), z + browt * sh * 1.06 + browin)], zf, .013, bc, .08)
             if shut in (i, 2): continue
-            with s.joint(f'lid{i}', 'head', (q * ex, .15, ey + eh * .5 + .002)): s.box_(q * ex, ey, ew + .008, eh + .006, zf, .0095, lidc or Q['skin'], 0); s.box_(q * ex, ey - .01, ew + .008, .008, zf, .0115, ink, 0)
+            with s.joint(f'lid{i}', 'head', (q * ex, .15, ey + eh * .5 + .002)): s.plate(oval(q * ex, ey, ew + .01, eh + .01), zf, .0115, lidc or Q['skin'], 0); s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, -.02), (-.3, -.2), (.3, -.2), (.6, -.02), (.6, -.13), (.3, -.33), (-.3, -.33), (-.6, -.13))], zf, .0135, ink, 0)
         if acts:
             at = (0, .14, my)
-            with s.joint('mouth', 'head', at): s.plate([(-mw, my + mend), (0, my - .005), (mw, my + mend), (mw, my + .01 + mend), (0, my + .008), (-mw, my + .012 + mend)], mz, .009, lip, 0)
+            with s.joint('mouth', 'head', at): e = max(mend, -.004) + .006; s.plate([(-mw, my + e), (-mw * .45, my - .005), (mw * .45, my - .005), (mw, my + e), (mw * .92, my + e + .008), (mw * .4, my + .004), (-mw * .4, my + .004), (-mw * .92, my + e + .008)], mz, .008, lip, 0)
             with s.joint('smile', 'head', at): s.plate([(-mw * 1.35, my + .014), (-mw * .95, my - .012), (-mw * .4, my - .022), (mw * .4, my - .022), (mw * .95, my - .012), (mw * 1.35, my + .014)], mz, .007, '#5a2f2a', 0); s.plate([(-mw * 1.1, my + .013), (-mw * .95, my + .002), (mw * .95, my + .002), (mw * 1.1, my + .013)], mz, .01, '#fffaf0', 0)
             with s.joint('open', 'head', at): s.plate([(-mw * .7, my + .012), (-mw * .8, my - .01), (-mw * .35, my - .024), (mw * .35, my - .024), (mw * .8, my - .01), (mw * .7, my + .012)], mz, .008, '#4a2622', 0)
         return zf
@@ -226,12 +225,12 @@ class Fig(Model):
     def hair(s, n=420, col=None, lo=.93, back=1.0, dome=True, locks=(), open_=(.142, .985, .13), W=None, k=.03, side=.0, res=80, face=True):
         """a head of hair that flows: a cap of it, down to lo behind, and locks: [(x, y, z, r), ...] each. open_: half width, middle and half height of where the face is"""
         S = Skin(k, sym=False)
-        if dome: S.ball(0, -.012, 1.085, .176, .168, .15)
+        if dome: S.ball(0, -.014, 1.085, .188, .18, .162)
         if not dome: S.limb([(-.06, -.055 * back, 1.02, .125), (-.06, -.055 * back, lo + .06, .12)], .05); S.limb([(.06, -.055 * back, 1.02, .125), (.06, -.055 * back, lo + .06, .12)], .05)
         else: S.limb([(0, -.045 * back, 1.06, .135), (0, -.045 * back, lo + .05, .125)], .05); t = 1.05 if dome else 1.01; S.limb([(-.075, -.045, t, .098 + side), (-.075, -.05, lo + .04, .09 + side)], .04); S.limb([(.075, -.045, t, .098 + side), (.075, -.05, lo + .04, .09 + side)], .04)
         if face: w, z, h = open_; S.ball(0, .2, z, w, .2, h, k=.02, cut=True)
         for L in locks: S.limb(L, .014)
-        with s.on(W or {'head': 1}, 'head'): S.put(s, n, col or s.Q['hair'], res=res)
+        with s.on(W or {'head': 1}, 'head'): S.put(s, round(n * .72), col or s.Q['hair'], res=res)
 
     def braid(s, L, r0, r1, col, tie, tiec, col2=None):
         """plaited over a shoulder: beads that lie across each other"""

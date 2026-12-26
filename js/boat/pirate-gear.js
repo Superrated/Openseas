@@ -253,9 +253,10 @@ function hatMake(H) {
   PIRG.hat.rotation.z = 0.07; // (a little askew)
   // the patch, on its cord: under the hat on one side, past the ear on the other
   const po = [0.0715, 0.994, 0.15],
-    X = 0.0715;
+    X = 0.077,
+    big = v => 0.99 + (v - 0.99) * 1.3; // (over a bigger eye)
   PIRG.patch = piece(H.head, hb, po, D => {
-    tris(D, plate([[X - 0.04, 1.02], [X + 0.036, 1.02], [X + 0.042, 0.992], [X + 0.022, 0.957], [X - 0.012, 0.955], [X - 0.038, 0.985]], zf, 0.02, { bev: 0.1 }), C.ink, null, { off: po, jit: 0 });
+    tris(D, plate([[X - 0.045, big(1.02)], [X + 0.04, big(1.02)], [X + 0.047, big(0.992)], [X + 0.024, big(0.957)], [X - 0.014, big(0.955)], [X - 0.043, big(0.985)]], zf, 0.02, { bev: 0.1 }), C.ink, null, { off: po, jit: 0 });
     const n = 22;
     tris(D, hoop([...Array(n)].map((_, i) => {
       const a = (i / n) * TAU, e = v => Math.sign(v) * Math.pow(Math.abs(v), 0.76),

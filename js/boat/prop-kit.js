@@ -117,7 +117,7 @@ function pSailor(K, x, y, z, o) {
       kitBox(K, 0.18, 0.34, 0.18, s * 0.14, -0.14, -0.38, o.trousers);
       kitBox(K, 0.21, 0.14, 0.29, s * 0.14, -0.3, -0.42, PROP_C.dark);
       const a = o.arm ? o.arm(s) : [s * 0.42, 0.3, -0.34];
-      kitArm(K, [[s * 0.29, 0.55, 0], [s * 0.4, 0.38, -0.08], a], c);
+      kitArm(K, [[s * 0.29, bakedGeo('folk head a') ? 0.4 : 0.55, 0], [s * 0.4, 0.34, -0.08], a], c);
       kitBox(K, 0.14, 0.14, 0.14, a[0], a[1], a[2] - 0.03, o.skin);
     }
     if (o.hat !== 'tricorn' && folkSit(K, o)) return;

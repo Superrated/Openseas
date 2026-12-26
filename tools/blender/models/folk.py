@@ -20,7 +20,7 @@ def F(f, **o):
 
 # ---------------------------------------------------------------- legs (still)
 def boot(M, q, col=BOOT, top=.24):
-    M.hull([(q * .133 + a * w, y, z) for a in (-1, 1) for w, y, z in ((.098, -.11, 0), (.098, .2, 0), (.07, .2, .07), (.09, .07, .15), (.09, -.105, .15))], col)
+    M.hull([(q * .133 + a * w, y, z) for a in (-1, 1) for w, y, z in ((.1, -.1, 0), (.105, .13, 0), (.06, .21, 0), (.1, .12, .11), (.055, .185, .1), (.085, .05, .2), (.09, -.1, .18))], col)
     if top > .16: rings(M, [(.12, .083, .09, -.01, q * .13), (top, .1, .108, -.005, q * .128)], col, 5, .15, caps=False)
 def trousers(M):
     for q in (-1, 1): boot(M, q); rings(M, [(.2, .092, .098, 0, q * .128), (.66, .125, .155, 0, q * .105)], '@3', 5, .2, caps=False)
@@ -65,7 +65,7 @@ def armto(el, h, thumb=(-.4, .8, .3), up='@2', lo='@2', r=.078, sh=(.285, 0, 1.0
         if lo != up: d = (h_ - e); rod(M, [(*(e - d * .02), r * 1.15), (*(e + d * .2), r * 1.1)], up + ':1.15', 4); rod(M, [(*(e + d * .15), r * .75), (*(e + d * .86), r * .68)], lo, 4)
         d = (h_ - e).normalized(); t = Vector(thumb).normalized(); w = d.cross(t).normalized(); g = lambda a, b, c: h_ + d * a + t * b + w * c
         if grip: M.hull([g(a, b, c) for a in (-.06, .05) for b in (-.06, .06) for c in (-.05, .05)] + [g(.07, 0, 0)], '@1')
-        else: M.hull([g(-.05, b, c) for b in (-.05, .05) for c in (-.038, .038)] + [g(.1, b, c) for b in (-.045, .045) for c in (-.028, .028)], '@1')
+        else: M.hull([g(-.055, b, c) for b in (-.045, .045) for c in (-.04, .04)] + [g(.03, b, c) for b, c in ((-.066, 0), (.066, 0), (0, .055), (0, -.055), (.045, .042), (-.045, .042), (.045, -.042), (-.045, -.042))] + [g(.095, b, c) for b in (-.03, .03) for c in (-.022, .022)], '@1')
         M.hull([g(-.045, .04, -.024), g(-.045, .04, .024), g(.03, .04, 0), g(.06, .1, 0)], '@1:.96')
     return f
 ARMS = dict(down=[(.37, -.03, .82), (.375, .05, .6)], hip=[(.5, -.05, .84), (.29, .13, .7), (.2, .9, -.1)], carry=[(.38, .06, .8), (.2, .33, .8), (0, .1, 1)], fold=[(.37, .11, .86), (.03, .265, .87), (0, .2, 1)], wave=[(.5, .02, 1.12), (.56, .05, 1.42), (-1, .1, 0)], hold=[(.38, .1, .84), (.21, .33, .93), (-.3, .0, 1)], high=[(.44, .08, 1.0), (.26, .2, 1.2), (-.8, .2, 0)], brow=[(.46, .16, 1.13), (.2, .27, 1.46), (0, -.1, 1)], reach=[(.36, .16, .9), (.26, .42, .98), (-.6, 0, .8)])
@@ -74,23 +74,32 @@ def arm(k, bare):
 
 
 # ---------------------------------------------------------------- heads (they turn)
-def head(brow=0, nose=1.0, jaw=1.0, old=False):
+def fy(x, z):
+    """the front of a face at (x, z)"""
+    R = ((1.12, .08, .07), (1.16, .165, .15), (1.24, .208, .19), (1.38, .206, .19), (1.51, .14, .13))
+    for a, b in zip(R, R[1:]):
+        if z <= b[0]: break
+    t = max(0, min(1, (z - a[0]) / (b[0] - a[0]))); rx, ry = [a[i] + (b[i] - a[i]) * t for i in (1, 2)]; return ry * math.sqrt(max(.02, 1 - (x / rx) ** 2))
+def on(M, L, th, col): M.loft([[(x, fy(x, z) + e, z) for x, z in L] for e in (-.03, th)], col)
+def oval(x, z, w, h): return [(x + w * a, z + h * b) for a, b in ((-.28, -.5), (.28, -.5), (.5, -.24), (.5, .24), (.28, .5), (-.28, .5), (-.5, .24), (-.5, -.24))]
+def head(brow=0, nose=1.0, jaw=1.0, happy=False):
+    """round, with cheeks low, big eyes low and wide apart, a button for a nose"""
     def f(M):
-        rings(M, [(1.12, .155 * jaw, .14), (1.175, .194 * jaw, .184), (1.43, .2, .186), (1.515, .15, .13)], '@1', 8, .34)
-        w = .034 * (.6 + .4 * nose); y = .196; M.hull([(-w * .5, y - .02, 1.355), (w * .5, y - .02, 1.355), (-w, y - .03, 1.27), (w, y - .03, 1.27), (-w * .8, y + .03 + .025 * nose, 1.275), (w * .8, y + .03 + .025 * nose, 1.275), (0, y + .034 + .025 * nose, 1.295)], '@1:1.12')
+        rings(M, [(1.12, .08, .07), (1.16, .165 * jaw, .15), (1.24, .208 * jaw, .19), (1.38, .206, .19), (1.51, .14, .13)], '@1', 9, .06)
+        w = .012 + .014 * nose; M.hull([(-w, .17, 1.245), (w, .17, 1.245), (0, .17, 1.245 + 2 * w), (0, .17, 1.235), (0, .188 + .02 * nose, 1.25)], '@1:1.12')
         for q in (-1, 1):
-            M.hull([(q * x, y, z) for x, y, z in ((.18, .035, 1.36), (.18, .02, 1.27), (.18, -.04, 1.36), (.235, -.03, 1.31), (.238, -.03, 1.375))], '@1:.95')
-            M.box_eye(q)
-            if brow: M.hull([(q * .088 + dx, yy, 1.425 + dz * (1.4 if brow > 1 else 1)) for dx in (-.042, .042) for dz in (-.012, .012) for yy in (.17, .206)], '@4')
+            M.hull([(q * x, y, z) for x, y, z in ((.18, .03, 1.33), (.18, .02, 1.25), (.18, -.04, 1.33), (.236, -.03, 1.28), (.24, -.03, 1.345))], '@1:.95')
+            if happy: on(M, [(q * .092 + a, 1.29 + b) for a, b in ((-.038, -.008), (-.016, .012), (.016, .012), (.038, -.008), (.034, -.02), (.012, -.003), (-.012, -.003), (-.034, -.02))], .014, INK)
+            else: on(M, oval(q * .092, 1.29, .064, .104), .014, INK); on(M, [(q * .092 - .012 + a, 1.314 + b) for a, b in ((-.011, -.014), (.011, -.014), (.011, .014), (-.011, .014))], .018, '#f2ead9')
+            on(M, [(q * .132 + a, 1.213 + b) for a, b in ((-.026, 0), (0, -.013), (.026, 0), (0, .013))], .009, '#d2735c')
+            if brow: on(M, [(q * .092 + a, 1.368 + b * (1.4 if brow > 1 else 1)) for a, b in ((-.034, -.009), (.034, -.009), (.03, .009), (-.03, .009))], .012, '@4')
     return f
-def box_eye(M, q): M.loft([[(q * .088 + dx, yy, 1.355 + dz) for dx, dz in ((-.026, -.042), (.026, -.042), (.026, .042), (-.026, .042))] for yy in (.18, .1975)], INK)
-Model.box_eye = box_eye
 
 
 # ---------------------------------------------------------------- what is on a head: hair, a hat, a beard
 def back(M, lo=1.2, w=.215, d=.0): M.hull([(q * x, y, z) for q in (-1, 1) for x, y, z in ((w, .02, 1.47), (w, .02, 1.36), (w - .015, -.06, lo), (w - .06, -.21 - d, lo), (w - .05, -.225 - d, 1.4), (w - .03, -.18, 1.5))], '@4')
 def crop(M): S = Skin(.03); S.ball(0, -.02, 1.45, .225, .215, .13); S.limb([(.12, -.1, 1.4, .115), (.11, -.11, 1.28, .1)]); S.ball(0, .22, 1.33, .17, .12, .12, k=.02, cut=True); S.limb([(.06, .12, 1.53, .06), (.12, .18, 1.49, .03)]); S.put(M, 58, '@4', res=44)
-def tuft(M): S = Skin(.02, sym=False); S.ball(0, -.02, 1.45, .225, .21, .125); S.limb([(0, -.1, 1.4, .13), (0, -.1, 1.27, .11)]); S.ball(0, .22, 1.33, .19, .1, .13, k=.02, cut=True); S.limb([(-.1, .12, 1.5, .08), (.04, .17, 1.54, .07), (.17, .15, 1.5, .03)]); S.limb([(.02, .0, 1.56, .07), (.08, -.02, 1.64, .02)]); S.put(M, 58, '@4', res=44)
+def tuft(M): S = Skin(.02, sym=False); S.ball(0, -.02, 1.45, .225, .21, .125); S.limb([(0, -.1, 1.4, .13), (0, -.1, 1.27, .11)]); S.ball(0, .22, 1.27, .19, .1, .12, k=.02, cut=True); S.limb([(-.13, .1, 1.45, .085), (.02, .14, 1.49, .09), (.17, .13, 1.45, .045)]); S.limb([(.02, .0, 1.56, .07), (.08, -.02, 1.64, .02)]); S.put(M, 58, '@4', res=44)
 def curls(M):
     S = Skin(.03, sym=False)
     for i in range(13): a = i * 2.4; u = .95 - i / 13 * 1.15; r = math.sqrt(max(0, 1 - u * u)); y = r * math.cos(a); S.ball(.17 * r * math.sin(a), -.03 + .15 * min(y, .75), 1.42 + .13 * u, .09)
@@ -106,9 +115,9 @@ def scarf(M): S = Skin(.03); S.ball(0, -.02, 1.44, .232, .222, .145); S.limb([(.
 def bandana(M): back(M, 1.24); rings(M, [(1.43, .226, .214), (1.54, .215, .205), (1.62, .09, .09)], '@5', 8, .15); M.hull([(x, -.21 - y, z) for x, y, z in ((-.03, 0, 1.44), (.03, 0, 1.44), (.09, .06, 1.33), (.03, .07, 1.31), (-.07, .06, 1.34), (0, .03, 1.46))], '@5:.9')
 def souwester(M): rings(M, [(1.41, .31, .34, -.09), (1.48, .235, .225), (1.65, .12, .12)], '@5', 9, 0, wave=lambda a, i: (.075 * max(0, math.cos(a)) - .05 * max(0, -math.cos(a))) if i < 1 else 0); back(M, 1.28, .21)
 def hood(M): S = Skin(.03); S.ball(0, -.03, 1.4, .25, .245, .2); S.limb([(.1, -.08, 1.25, .13), (.09, -.05, 1.12, .1)]); S.limb([(0, -.1, 1.35, .16), (0, -.1, 1.12, .12)]); S.ball(0, .25, 1.32, .155, .14, .165, k=.02, cut=True); S.put(M, 72, '@5', res=46)
-def beard(M): S = Skin(.02); S.limb([(.165, .06, 1.3, .045), (.15, .1, 1.2, .062), (.07, .15, 1.14, .065), (0, .15, 1.12, .065)]); S.limb([(.0, .185, 1.235, .03), (.09, .17, 1.215, .025)]); S.put(M, 36, '@4', res=40)
-def longbeard(M): S = Skin(.02); S.limb([(.165, .06, 1.3, .045), (.14, .11, 1.18, .07), (.07, .17, 1.05, .07), (0, .19, .93, .02)]); S.limb([(0, .16, 1.13, .08), (0, .19, 1.0, .06)]); S.limb([(.0, .19, 1.235, .032), (.1, .18, 1.205, .025)]); S.put(M, 44, '@4', res=40)
-def tache(M): [M.hull([(q * x, y, z) for x, y, z in ((0, .18, 1.25), (0, .225, 1.24), (0, .2, 1.215), (.08, .2, 1.235), (.13, .17, 1.19), (.07, .21, 1.205), (.07, .17, 1.21))], '@4') for q in (-1, 1)]
+def beard(M): S = Skin(.02); S.limb([(.175, .04, 1.3, .035), (.155, .09, 1.19, .055), (.07, .15, 1.14, .065), (0, .15, 1.12, .065)]); S.limb([(.0, .18, 1.21, .026), (.08, .165, 1.195, .022)]); S.put(M, 36, '@4', res=40)
+def longbeard(M): S = Skin(.02); S.limb([(.175, .04, 1.3, .035), (.14, .1, 1.17, .062), (.07, .17, 1.05, .07), (0, .19, .93, .02)]); S.limb([(0, .16, 1.13, .08), (0, .19, 1.0, .06)]); S.limb([(.0, .185, 1.21, .028), (.085, .17, 1.19, .022)]); S.put(M, 44, '@4', res=40)
+def tache(M): [M.hull([(q * x, y, z) for x, y, z in ((0, .16, 1.22), (0, .215, 1.215), (0, .19, 1.19), (.07, .19, 1.21), (.12, .15, 1.17), (.06, .2, 1.185), (.06, .15, 1.19))], '@4') for q in (-1, 1)]
 
 
 # ---------------------------------------------------------------- a job in their hands
@@ -145,7 +154,7 @@ def satchel(M): strip(M, [(-.19, 1.06), (0, .86), (.2, .68)], '#7a5236', .02, .0
 def longapron(M): M.loft([[(x * w, y + e, z) for x, e in ((-1, -.05), (0, 0), (1, -.05))] + [(x * w, y + e - .03, z) for x, e in ((1, -.05), (-1, -.05))] for z, w, y in ((.36, .19, .225), (.64, .19, .222), (.68, .15, .225), (.98, .12, .222))], '@5')
 
 
-P = dict(legs_t=trousers, legs_r=rolled, legs_s=skirt, legs_w=wide, top_shirt=shirt, top_jersey=jersey, top_jacket=jacket, top_smock=smock, top_bodice=bodice, top_shawl=shawl, top_oil=oilskin, head_a=head(1), head_b=head(0, .7, .92), head_c=head(2, 1.7, 1.08), hair_crop=crop, hair_tuft=tuft, hair_curls=curls, hair_bun=bun, hair_long=long_, hair_plaits=plaits, hair_bald=bald, hat_cap=cap, hat_straw=strawhat, hat_knit=knit, hat_scarf=scarf, hat_bandana=bandana, hat_oil=souwester, hat_hood=hood, beard_short=beard, beard_long=longbeard, beard_tache=tache, job_basket=basket, job_fish=fishbasket, job_crate=crate, job_bread=bread, job_sack=sack, job_net=net, job_rope=rope, job_cat=catarm, job_baby=baby, job_book=book, job_bucket=bucket, job_catch=catch, job_hammer=hammer, job_lantern=lantern, job_broom=broom, job_oar=oar, job_rod=rodline, on_kerchief=neckerchief, on_satchel=satchel, on_apron=longapron)
+P = dict(legs_t=trousers, legs_r=rolled, legs_s=skirt, legs_w=wide, top_shirt=shirt, top_jersey=jersey, top_jacket=jacket, top_smock=smock, top_bodice=bodice, top_shawl=shawl, top_oil=oilskin, head_a=head(1), head_b=head(0, .5, .96), head_d=head(1, .6, 1, True), head_c=head(2, 1.7, 1.08), hair_crop=crop, hair_tuft=tuft, hair_curls=curls, hair_bun=bun, hair_long=long_, hair_plaits=plaits, hair_bald=bald, hat_cap=cap, hat_straw=strawhat, hat_knit=knit, hat_scarf=scarf, hat_bandana=bandana, hat_oil=souwester, hat_hood=hood, beard_short=beard, beard_long=longbeard, beard_tache=tache, job_basket=basket, job_fish=fishbasket, job_crate=crate, job_bread=bread, job_sack=sack, job_net=net, job_rope=rope, job_cat=catarm, job_baby=baby, job_book=book, job_bucket=bucket, job_catch=catch, job_hammer=hammer, job_lantern=lantern, job_broom=broom, job_oar=oar, job_rod=rodline, on_kerchief=neckerchief, on_satchel=satchel, on_apron=longapron)
 for k in ARMS: P['arm_' + k] = arm(k, False); P['bare_' + k] = arm(k, True)
 MODELS = {'folk ' + k.replace('_', ' '): ('crowd', F(f), 0) for k, f in P.items()}
 LEVELS = {k: None for k in MODELS}

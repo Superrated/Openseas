@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Stage 6, people, is made (v2.255) and waits for the player's number. Then: stage 7, island parts.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Stage 6, people, was sent back ("redo the characters, look up low poly chibi style references", 26 December), is made again as chibi (v2.256) and waits for the player's number. Then: stage 7, island parts.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (86 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -86,7 +86,15 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 - Bright stone burns out: planed edges on it turn into lines. Make the stone darker, not the edge thinner.
 - Known, and older than this stage: `seen.js` says LOOK at Frostgard, Nettlewick and The Long Breath (one view each; the same before stage 6).
 
-### Stage 6 (v2.255): made, waiting for a number
+### Stage 6 (v2.256): people, chibi; waiting for a number
+**The rules, from the references the player asked for** (Sketchfab's chibi tag, CGTrader's rigged chibi base, Clip Studio's guides). They hold for everybody, the captain too:
+- Two to two and a half heads tall. The head is wider than the shoulders; the body a small bell; short thick arms and legs, big round boots.
+- Eyes big, tall and round-cornered, **low on the face and wide apart**, one light and one small gleam. Shut or laughing eyes: a bow. Brows short and loose above them.
+- The nose is a button or nothing, the mouth small and close under the eyes, a blush on the cheeks. No fingers: mittens with a thumb.
+- Hair in big clumps and more of it than there is room for; hats, bows, beards and glasses too big. Few, large facets.
+- Proportions are numbers: `CAST` in `cast.py` **and** `CAST_DEF` in `js/people/cast.js` (keep them the same; `CAST_OLD` is only for `?oldmodels`), `FOLK_Y` and `hk` in `js/boat/folk.js`, the end of `captainBuild` for the captain (head 1.34).
+
+How they are made:
 - **The story people** (`tools/blender/models/cast.py`, drawn with `Fig` in `figure.py`): one skin each on the bones they had, so every pose and habit in `people/cast.js` still works. What moves by itself (brow, lid, mouth, cat, dog, book, chart) is a joint of its own (`with F.joint(...)`); from 4 to 7 drawing commands to 1 (Bertel and the Witch 4: smoke and light). `castBaked` hangs them on the bones, `castShow` shows or hides a joint. Never set `.visible` on a joint: use `castShow`.
 - `Fig` draws for the captain's body (x right, y front, z up, 1.25 high) and moves each point to the body of who it is. `F.on(rule)` says which bones a part follows. Faces are the old ones, point for point (`face`). What is held is drawn `'free'`, from the hand.
 - What can never be seen is cut away (`hide=may`), but not on arms and shins: they move out from under a coat.

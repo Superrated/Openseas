@@ -24,7 +24,7 @@ Five things that are always true:
 - **Planed edges, thin and soft. For every asset in the game (the player, 26 December: "edge lines too thick").** Every edge that catches light is cut off a little, but it is never a line: narrow, and hardly lighter than its faces. The light finds it; it is not drawn. Nothing razor sharp, nothing round and smooth. The loose rocks and the ice show how it should be (approved); everything with corners has to look like that. What stands for something round (a lighthouse) has a soft rim, but no edges down its sides.
 - **Proportions of a toy, posture of the real thing.** Heads and hulls too big, ropes and rails too thick; but it stands, floats and leans as it would.
 - **One thing crooked.** A mast that leans, a door out of true. Two is a ruin, none is a factory.
-- **People** follow the captain: big head, block eyes, thick clothes, big boots, no gloss. You know somebody by hat, colour and what they carry.
+- **People are low-poly chibi** (the player, 26 December): two to two and a half heads tall, big round-cornered eyes low on the face, a button nose, mittens, thick clothes, big boots, no gloss. The rules: `ASSET-PASS.md`, stage 6. You know somebody by hat, colour and what they carry.
 
 ![What we don't want](style/weak.jpg)
 

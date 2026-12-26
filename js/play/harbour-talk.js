@@ -54,8 +54,10 @@ function faceMake(who, bg) {
           rg = rng(who.seed * 7 + 3);
         folkInto(F, 0, 0, 0, 0, null, rg, 1, who.she ? 1 : 0, true);
         for (let i = 3; i < F.l.length; i += 4) F.l[i] = Math.min(F.l[i], 9.9); // (nobody looks away or waves in a portrait)
-        const y = 1.18, w = open ? 0.055 : 0.075, h = open ? 0.034 : 0.011, z = 0.214, q = [0.24, 0.12, 0.1];
-        for (const [a, b] of [[-w, -h], [w, -h], [w, h], [-w, -h], [w, h], [-w, h]]) {
+        // (chibi: boat/folk.js; the old ones had their mouth elsewhere)
+        const nw = !!bakedGeo('folk head a'), y = nw ? (0.743 + 0.065 * 1.45) * 1.1 : 1.18, w = open ? 0.05 : 0.062, h = open ? 0.038 : 0.01, z = nw ? 0.297 : 0.214, q = [0.24, 0.12, 0.1];
+        const m = w * 0.4, e = open || !nw ? 0 : 0.014; // (shut: a small smile)
+        for (const [a, b] of [[-w, e - h], [-m, -h], [-m, h], [-w, e - h], [-m, h], [-w, e + h], [-m, -h], [m, -h], [m, h], [-m, -h], [m, h], [-m, h], [m, -h], [w, e - h], [w, e + h], [m, -h], [w, e + h], [m, h]]) {
           F.p.push(a * 1.02, (y + b) * 1.02, z);
           F.c.push(...q);
           F.l.push(0, 0, 0, 0);
@@ -64,8 +66,8 @@ function faceMake(who, bg) {
       };
       const A = make(false), B2 = make(true);
       S.add(A, B2);
-      cam.position.set(-0.5, 1.5, 2.05);
-      cam.lookAt(0, 1.3, 0);
+      cam.position.set(-0.7, 1.32, 3);
+      cam.lookAt(0, 1.09, 0);
       shot = q => {
         A.visible = q !== 1;
         B2.visible = q === 1;

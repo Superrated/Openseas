@@ -9,6 +9,23 @@
 // =====================================================================
 const CAST_DEF = {
   // hl leg length, tl body length, ws / wh shoulders and hips (1 = the captain), d depth, hs head size, k overall size, nk how deep the head sits
+  pip: { hl: 0.2, tl: 0.235, ws: 0.8, wh: 0.84, d: 0.86, hs: 1.5, k: 0.92, nk: 0.01, skin: '#e8b48c', hair: '#6d4630' },
+  pipgrown: { hl: 0.27, tl: 0.29, ws: 0.86, wh: 0.9, d: 0.92, hs: 1.45, k: 1.15, nk: 0.025, skin: '#e3ad86', hair: '#6d4630' },
+  mother: { hl: 0.27, tl: 0.29, ws: 0.84, wh: 0.92, d: 0.92, hs: 1.45, k: 1.15, nk: 0.03, skin: '#e6b792', hair: '#54402f' },
+  vane: { hl: 0.31, tl: 0.31, ws: 0.82, wh: 0.92, d: 0.92, hs: 1.42, k: 1.18, nk: 0.03, skin: '#e2b592', hair: '#b9b4ab' },
+  witch: { hl: 0.42, tl: 0.38, ws: 0.96, wh: 1.1, d: 1.04, hs: 1.5, k: 1.45, nk: 0.05, skin: '#8fa39a', hair: '#2a2f33' },
+  bertel: { hl: 0.2, tl: 0.31, ws: 1.1, wh: 1.2, d: 1.2, hs: 1.5, k: 1.18, nk: 0.06, skin: '#d99d7a', hair: '#d9d3c6' },
+  maud: { hl: 0.2, tl: 0.28, ws: 1.0, wh: 1.14, d: 1.12, hs: 1.5, k: 1.1, nk: 0.045, skin: '#ddab86', hair: '#98928a' },
+  ottilie: { hl: 0.28, tl: 0.29, ws: 0.86, wh: 0.88, d: 0.92, hs: 1.45, k: 1.17, nk: 0.03, skin: '#cf976f', hair: '#8f4c31' },
+  fergus: { hl: 0.24, tl: 0.31, ws: 1.06, wh: 1.02, d: 1.06, hs: 1.48, k: 1.2, nk: 0.06, skin: '#dca280', hair: '#a5583a' },
+  yiannis: { hl: 0.24, tl: 0.31, ws: 1.1, wh: 1.02, d: 1.06, hs: 1.46, k: 1.18, nk: 0.06, skin: '#a87150', hair: '#332c29' },
+  nell: { hl: 0.19, tl: 0.27, ws: 0.98, wh: 1.06, d: 1.06, hs: 1.5, k: 1.02, nk: 0.04, skin: '#ddb594', hair: '#d8d3ca' },
+  sigrun: { hl: 0.25, tl: 0.31, ws: 1.08, wh: 1.08, d: 1.1, hs: 1.45, k: 1.18, nk: 0.035, skin: '#e2b595', hair: '#c9a659' },
+  mapmaker: { hl: 0.22, tl: 0.29, ws: 0.96, wh: 1, d: 1.02, hs: 1.5, k: 1.13, nk: 0.035, skin: '#cf9672', hair: '#cfcabf' }
+};
+// (as they were built before stage 6: three heads tall; ?oldmodels)
+const CAST_OLD = {
+  // hl leg length, tl body length, ws / wh shoulders and hips (1 = the captain), d depth, hs head size, k overall size, nk how deep the head sits
   pip: { hl: 0.31, tl: 0.3, ws: 0.84, wh: 0.86, d: 0.9, hs: 1.04, k: 0.86, nk: 0.03, skin: '#e8b48c', hair: '#6d4630' },
   pipgrown: { hl: 0.42, tl: 0.37, ws: 0.95, wh: 0.96, d: 0.96, hs: 1.0, k: 1.12, nk: 0.03, skin: '#e3ad86', hair: '#6d4630' },
   mother: { hl: 0.43, tl: 0.37, ws: 0.92, wh: 0.98, d: 0.95, hs: 1.0, k: 1.12, nk: 0.025, skin: '#e6b792', hair: '#54402f' },
@@ -118,9 +135,9 @@ function castSmoke(H) {
 }
 function castEyes(H) {
   H.eyesGlow = [-1, 1].map(k => {
-    const e = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.012), new THREE.MeshBasicMaterial({ color: 0xa8ffc0, fog: false }));
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.044, 0.072, 0.012), new THREE.MeshBasicMaterial({ color: 0xa8ffc0, fog: false }));
     e.userData.noPoly = e.material.userData.noPoly = true;
-    e.position.set(k * 0.052, 0.17, -0.128);
+    e.position.set(k * 0.06, 0.155, -0.128);
     H.head.add(e);
     return e;
   });
@@ -132,7 +149,7 @@ function castFlame(H, at) {
   H.hands[1].add(H.flame);
 }
 function castBuild(id) {
-  const Q = CAST_DEF[id],
+  const Q = (BAKE.off && CAST_OLD[id === 'pipsea' ? 'pip' : id]) || CAST_DEF[id],
     H = { g: new THREE.Group(), flip: new THREE.Group(), id, tris: 0, Q };
   H.light = CAPT.make(H, id === 'witch' ? 1.6 : 1.12, id === 'witch' ? 0.5 : 0.34);
   const mat = id === 'pipsea' ? castSeaMat(H.light) : H.light.mat();
