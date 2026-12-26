@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4: all made; rock and ice approved, the buildings (v2.245) and the last sixteen (v2.252) wait for a number.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Next: stage 5, creatures.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -58,8 +58,8 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 5. Done: `tests/assets.js` shows "old light 1" and "life puffin" again (the test forgot what was paid, and asked for the wrong part of the bird); there is no "wonder 7".
 
 ### Stage 4, where it stands (v2.245)
-**Approved (26 December, "really good"):** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Made, waiting for the player's number (v2.245):** lighthouse, the old light, floating market, cauldron raft (`buildings.py`); bell arch and bell, eight spires, seven things of the Murk, mirage, three dream isles (`sunken.py`).
-**Made in v2.252, waiting too:** the Ember Sea, the Sleeping Sea, the post and skerry of the Frozen Reach (`far_seas.py`, sixteen models). Nothing old is left in open water.
+**Approved (26 December, "really good"):** loose rocks, ice, floes (`tools/blender/models/rocks.py`). **Approved too ("it's all gold", 26 December; v2.245):** lighthouse, the old light, floating market, cauldron raft (`buildings.py`); bell arch and bell, eight spires, seven things of the Murk, mirage, three dream isles (`sunken.py`).
+**And, made in v2.252:** the Ember Sea, the Sleeping Sea, the post and skerry of the Frozen Reach (`far_seas.py`, sixteen models). Nothing old is left in open water.
 - **Rock and ice are the measure for edges.** No edge at all is as wrong as a thick one. A loft or a turned thing has none by itself: give it `plane=EDGE` (as wide as on ice, for things of that size) and `crisp=.5`, so that flat joints stay unshaved. Put `rock_a` and `tooth` in every picture you judge.
 - **The edges of v2.249 are approved ("yes good", 26 December).**
 - **A round thing has no corners** (the player, 26 December): towers, drums and cones that stand for something round get 16 sides and a soft edge on their rims only, never down their sides. Square towers, hewn stone, columns of basalt: every corner.
