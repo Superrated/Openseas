@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** Stage 1 is made and waits for the player's number; nothing after it before that. This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Next: stage 2.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (85 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -21,6 +21,9 @@ The game already has one hand. The pass makes it steadier; it does not change it
 - A new shape, not a new character. Somebody who was away for a month must know everything again at once.
 - The new one has to be better than the old one, side by side in the game. If it is not, it is made again, not left out.
 - Until its stage is approved, the old one is one line away (`propBaked`, stage 0).
+
+## How good is good enough
+The player, 26 December: an 8 is enough for filler, the things you sail past. Reached: stop polishing and go on. That was said of filler only: what you look at for long, or love (your boat, the captain, people, creatures, landmarks), has to earn more, so don't take 8 as the bar there.
 
 ## Stages
 A fresh chat for each stage. Pictures of old and new, and your number, before the next one begins.
@@ -46,6 +49,14 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 3. **Done: rocks, hide and far versions** in `kit.py` (`hull`, `chunk`, `hide`, `far`), `check.py` asked for every model by `build.py`.
 4. **Before stage 7: the island shader split** (`GRAPHICS-RULES.md`, 3b). Things at sea have their own light, so it doesn't hold up stages 1 to 6.
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
+
+### Start of stage 2 (a fresh chat)
+1. `git pull`; `pip install bpy --break-system-packages` if Blender is not there. Read this page, `DESIGN-STYLE.md`, the stage 2 table in `ASSET-LIST.md` and `tools/blender/README.md`. Look at `tools/blender/models/first_four.py` as the example.
+2. A new script `tools/blender/models/small_things.py`, its data in `js/baked/small-things.js` (add it to `FILES` in `index.html`). All 17 are filler, but Pip's keepsakes and her hat are seen close: give those the most time.
+3. In groups: buoys and task things; drifting things; places (sandbar, jetty, lamp post, reef); Pip's things. After each group one sheet with `tests/close.js`.
+4. What stands or floats in the water gets its foam by itself. `SKIRT` serves the nearest ten; crates that are instanced need their own answer.
+5. `tests/assets.js` fails on a few old models ("float things" is one): look at that first, it makes the old pictures.
+6. Show the player one sheet, old beside new, and ask one number for the stage.
 
 ### Learnt in stage 1
 - **Nothing may just stick out of the water.** The build measures the outline at a few heights (`LEVELS`; `OVER` for a belly that hangs over) and `SKIRT` in `js/boat/baked.js` lays a wet line and torn foam round it, in one command for everything near you. `bakedMesh` does it by itself; for a mesh of your own: `skirtOn(mesh, name, wildness)`.
