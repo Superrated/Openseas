@@ -65,18 +65,15 @@
 | loose rocks (world rocks) | 7 | 592 / 1 | 900 | Five shapes, instanced; a wet foot, a pale shoulder, a crack. **Done (v2.243): "really good"** |
 | icebergs, calving berg, ice debris | 7 | 56-274 / 1-3 | 2,000 | Six shapes: table, tooth, arch, ruin, saddle, split; blue in the cracks. **Done (v2.243): "really good"** |
 | floes | 7 | 958 / 1 | 60 | Slabs with a blue break and snow on top, five shapes. Stays: thickness. **Done (v2.243): "really good"** |
-| lighthouse rock | 9 | 2600 / 2 | 4,500 | A tower with a waist, a path cut in the rock, washing on the line. Stays: red and white, the cottage. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| the old light, all stages | 9 | 1727-3862 / 1-5 | 5,000 | Every stage built on the last, scaffolding in between. Stays: blue and white, the story from a mile off. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| floating market | 9 | 13452 / 15 | 13,000 | Every boat another trade, 15 commands to 4, far version 1,500. Stays: the ring, the awnings, the flagpole. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| broken pillar, bell arch | 8 | 1078-2032 / 3-4 | 3,500 | Chipped edges, one thing carved. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| spires in the open sea (eight kinds) | - | 750-970 / 2-6 | 2,000 | Eight outlines, each leaning its own way; merged. Stays: bells and arches in open water. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| columns, wrecks, signposts of the Murk | - | ? / ? | 1,500 | Heavier at the foot, thin at the top, where the fog leaves them. Stays: signposts that disagree. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| mirage island | 7 | 604 / 2 | 900 | A place too good to be true: one palm, one peak, upside down in its own haze. Stays: see-through. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| cauldron raft | 9 | 1350 / 2 | 2,000 | Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| dream isle | 6 | 366 / 1 | 2,500 | An island as a child draws it: one hill, one tree, one door. **Made (v2.245), approved ("it's all gold", 26 December)** |
-| Ember Sea: black glass, volcano, two fires, hand, helmet, pumice | - | ? / 1 | 2,500 | One sign of a user each. Stays: what each of them is. **Made (v2.252), approved ("it's all gold", 26 December)** |
-| Sleeping Sea: pillows, gate, tree, moon, boat, lilies, stack | - | ? / 1 | 2,500 | Round and soft, somebody slept here. **Made (v2.252), approved ("it's all gold", 26 December)** |
-| Frozen Reach: post, skerry | - | ? / 1 | 2,500 | A raven, a scarf; a slide with a sledge. **Made (v2.252), approved ("it's all gold", 26 December)** |
+| lighthouse rock | 9 | 2600 / 2 | 4,500 | A tower with a waist, a path cut in the rock, washing on the line. Stays: red and white, the cottage. **Made (v2.245), waits for a number** |
+| the old light, all stages | 9 | 1727-3862 / 1-5 | 5,000 | Every stage built on the last, scaffolding in between. Stays: blue and white, the story from a mile off. **Made (v2.245), waits for a number** |
+| floating market | 9 | 13452 / 15 | 13,000 | Every boat another trade, 15 commands to 4, far version 1,500. Stays: the ring, the awnings, the flagpole. **Made (v2.245), waits for a number** |
+| broken pillar, bell arch | 8 | 1078-2032 / 3-4 | 3,500 | Chipped edges, one thing carved. **Made (v2.245), waits for a number** |
+| spires in the open sea (eight kinds) | - | 750-970 / 2-6 | 2,000 | Eight outlines, each leaning its own way; merged. Stays: bells and arches in open water. **Made (v2.245), waits for a number** |
+| columns, wrecks, signposts of the Murk | - | ? / ? | 1,500 | Heavier at the foot, thin at the top, where the fog leaves them. Stays: signposts that disagree. **Made (v2.245), waits for a number** |
+| mirage island | 7 | 604 / 2 | 900 | A place too good to be true: one palm, one peak, upside down in its own haze. Stays: see-through. **Made (v2.245), waits for a number** |
+| cauldron raft | 9 | 1350 / 2 | 2,000 | Logs with bark, a cauldron with a dent, steam. Stays: tiny witch, candles. **Made (v2.245), waits for a number** |
+| dream isle | 6 | 366 / 1 | 2,500 | An island as a child draws it: one hill, one tree, one door. **Made (v2.245), waits for a number** |
 
 ## Stage 5. Creatures
 
@@ -94,7 +91,7 @@
 | sea shapes in the dark | 7 | 180-2224 / 1 | 600 | A better outline only. Stays: how little you see **Made (v2.254), approved ("good enough", 26 December)** |
 | balloon | - | 775 / 3 | 1,500 | Merge; ropes, a basket with somebody in it **Made (v2.254), approved ("good enough", 26 December)** |
 | island animals: deer, rabbit, fox, seal, puffin, crow, chicken, sheep | - | ? / ? | 250 | The same hand as the small lives at sea **Made (v2.254), approved ("good enough", 26 December)** |
-| tub, smith, lizard, fisher, penguin, bear, bed, sheep and fence, heron | - | 466-1,600 / 3-7 | 2,500 | The visitors of the Ember Sea, the Frozen Reach and the Sleeping Sea; one command each. Stays: the joke. **Made (v2.254), approved ("good enough", 26 December)** |
+| tub, smith, lizard, fisher, penguin, bear, bed, sheep and fence, heron | - | 466-1600 / 3-7 | 2,500 | The visitors of the Ember Sea, the Frozen Reach and the Sleeping Sea; one command each. Stays: the joke. **Made (v2.254), approved ("good enough", 26 December)** |
 
 ## Stage 6. People
 
@@ -111,14 +108,14 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| trees: round, pine, palm, blossom, autumn, witch, dead | - | ? / - | 150 | Three of each kind; big clumps, a trunk with a lean; cut out what is hidden. Start of the cure for the 17 heavy islands |
-| bushes, grass, reeds, flowers | - | ? / - | 60 | Clumps with one clear outline, drawn in drifts, never loose blades all over |
-| rocks, crags, sea stacks | - | ? / - | 40-400 | One set for each kind of stone |
+| trees: round, pine, palm, blossom, autumn, witch, dead | - | ? / - | 150 | Three of each kind; big clumps, a trunk with a lean; cut out what is hidden. Start of the cure for the 17 heavy islands **Made (v2.261), waits for a number; witch and dead trees still old** |
+| bushes, grass, reeds, flowers | - | ? / - | 60 | Clumps with one clear outline, drawn in drifts, never loose blades all over **Made (v2.261), waits for a number** |
+| rocks, crags, sea stacks | - | ? / - | 40-400 | One set for each kind of stone **Made (v2.261), waits for a number** |
 | cliffs: cut stone, basalt, layers, fluted, ledges | - | ? / - | 25,000 | No more drums: overhangs, bites, a slipped piece. Put together in code from blocks made in Blender |
-| houses, per sea | - | ? / - | 600 | Four fronts a sea, deep roofs, shutters, one crooked thing each |
-| Zoutmond's houses (zHouse), quay, castle | 10 | ? / - | 900 | Deeper roofs, bent ridges, a quay of real blocks, a castle with one tower too many. Stays: the outline of the town, red roofs, the promenade |
-| quays, jetties, stairs, walls, fences | - | ? / - | 200 | Real blocks and crooked posts, iron rings, worn steps, weed up to the tide line |
-| market stalls, carts, barrels, nets, benches, lanterns, signs | - | ? / - | 200 | Thick, mended, no two in line; the small things that make a street |
+| houses, per sea | - | ? / - | 600 | Four fronts a sea, deep roofs, shutters, one crooked thing each **Kingdoms made (v2.261), waits for a number; the other seas have their own: last line** |
+| Zoutmond's houses (zHouse), quay, castle | 10 | ? / - | 900 | Deeper roofs, bent ridges, a quay of real blocks, a castle with one tower too many. Stays: the outline of the town, red roofs, the promenade **Houses made (v2.261), wait for a number; quay and castle still old** |
+| quays, jetties, stairs, walls, fences | - | ? / - | 200 | Real blocks and crooked posts, iron rings, worn steps, weed up to the tide line **Made (v2.261), waits for a number** |
+| market stalls, carts, barrels, nets, benches, lanterns, signs | - | ? / - | 200 | Thick, mended, no two in line; the small things that make a street **Made (v2.261), waits for a number** |
 | 42 small landmarks (landmarks.js: boathouse, menhir, scarecrow, stone hand ...) | - | ? / - | 1,500 | In groups of ten; the plainest first |
 | houses of the Witch Waters, city of the Drowned Spires, houses of the Murk | - | ? / - | 900 | The same kit of parts, better cut and cheaper. Stays: hats, arches, thatch |
 

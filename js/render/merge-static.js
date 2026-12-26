@@ -278,7 +278,7 @@ function* labFreezeGen(L) {
             const a = f[0] * x + f[3] * y + f[6] * z,
               b = f[1] * x + f[4] * y + f[7] * z,
               d = f[2] * x + f[5] * y + f[8] * z;
-            const l = Math.sqrt(a * a + b * b + d * d) || 1;
+            const l = (Math.sqrt(a * a + b * b + d * d) || 1) * (x * x + y * y + z * z > 2.2 ? 0.5 : 1); // (two long: made in Blender, islands/geo-kit.js)
             N[k] = a / l;
             N[k + 1] = b / l;
             N[k + 2] = d / l;

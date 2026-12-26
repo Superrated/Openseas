@@ -132,7 +132,8 @@ function* islandShade(root, L, o) {
       }
       const p = i * 3, x = W[p], y = W[p + 1], z = W[p + 2];
       if (y < -1.5) continue;
-      const ax = Nn[p], ay = Nn[p + 1], az = Nn[p + 2],
+      const h = Nn[p] * Nn[p] + Nn[p + 1] * Nn[p + 1] + Nn[p + 2] * Nn[p + 2] > 2.2 ? 0.5 : 1, // (made in Blender: geoMade)
+        ax = Nn[p] * h, ay = Nn[p + 1] * h, az = Nn[p + 2] * h,
         nx = M[0] * ax + M[4] * ay + M[8] * az, ny = M[1] * ax + M[5] * ay + M[9] * az, nz = M[2] * ax + M[6] * ay + M[10] * az,
         key = ((Math.round(x * 1.5) + 400) * 800 + Math.round(z * 1.5) + 400) * 400 * 27 + (Math.round(y * 1.5) + 20) * 27 + (Math.round(nx) + 1) * 9 + (Math.round(ny) + 1) * 3 + Math.round(nz) + 1;
       let r = memo.get(key);

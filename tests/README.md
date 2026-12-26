@@ -90,3 +90,6 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node pad.js [game]`: a pretend gamepad plays every kind of screen. `node hand.js [game] [fish,trade,hail,spy]`: those four with a real touch, and which trade trips pay.
 - `node land.js <old> <new> [names] [near,bay,mid,far,gold,night,storm]` (in `tests/`): the land in two builds, same place, moment and light: pictures and how far they differ.
 - `node seen.js out/game [names] [views]` (in `tests/`): has every island still its list of what is seen (**run this after changing an island**), what does it save, and does nothing go missing.
+- `node spot.js <game>[,<game>] out/x.jpg "Hollewiek|jetty|.7|15|6" ...` (in `tests/`): a place on an island close by (landmark, angle, distance, height), one or two builds side by side, in seconds.
+- `node isle-dice.js <old> <new>` (in `tests/`): do people, animals, quests, finds and stacks stand where they stood on every island? Run it after changing a part of an island; only `smoke` may differ.
+- `node same-light.js <game> out/x.jpg [.42,.3,.74,.95]` (in `tests/`): things from the sea in front, parts of islands behind, in the same light: they must look alike.

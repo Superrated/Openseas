@@ -197,7 +197,7 @@ function bakedLand(G, name, cols, x, y, z, ry, s) {
     C = g.attributes.color.array,
     c = Math.cos(ry) * s,
     n = Math.sin(ry) * s;
-  for (let i = 0; i < P.length; i += 3) G.p.push(x + P[i] * c + P[i + 2] * n, y + P[i + 1] * s, z - P[i] * n + P[i + 2] * c), G.c.push(C[i], C[i + 1], C[i + 2]);
+  for (let i = 0; i < P.length; i += 3) G.p.push(x + P[i] * c + P[i + 2] * n, y + P[i + 1] * s, z - P[i] * n + P[i + 2] * c), G.c.push(GEO_MADE + C[i], C[i + 1], C[i + 2]);
   return true;
 }
 const rigShow = (b, on) => (b.isBone ? b.scale.setScalar(on ? b.full || 1 : 1e-4) : (b.visible = !!on));

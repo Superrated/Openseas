@@ -304,6 +304,7 @@ const LAB = (() => {
       g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
       g.computeVertexNormals();
+      geoMade(g.attributes.color.array, g.attributes.normal.array);
       const m = new THREE.Mesh(g, mat || MAT);
       m.castShadow = m.receiveShadow = true;
       return m;
@@ -343,6 +344,7 @@ const LAB = (() => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(p, 3));
       g.setAttribute('color', new THREE.BufferAttribute(C.a, 3));
+      geoMade(C.a, N);
       g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
       g.boundingBox = P.box;
       g.boundingSphere = P.box.getBoundingSphere(new THREE.Sphere());
@@ -351,7 +353,10 @@ const LAB = (() => {
       return m;
     }
   }
+  // NUL: a piece of land that keeps nothing. The old models are run on it when a new one takes their place (isle-parts.js), only for their dice
+  const NUL = { p: [], c: [], tri() {}, quad() {}, frustum() {}, box() {} };
   function limb(G, a, b, r0, r1, c, n) {
+    if (G === NUL) return;
     n = n || 5;
     const dx = b[0] - a[0],
       dy = b[1] - a[1],
@@ -456,6 +461,7 @@ const LAB = (() => {
       return r;
     };
   function blob(G, x, y, z, sx, sy, sz, c, seed, jit) {
+    if (G === NUL) return;
     jit = jit === undefined ? 0.12 : jit;
     const big = Math.max(sx, sy, sz),
       dot = big < 0.24,
@@ -528,6 +534,7 @@ const LAB = (() => {
   // chunky faceted stone, with a moss cap on its top faces if given one
   const ICO0 = new THREE.IcosahedronGeometry(1, 0).toNonIndexed().attributes.position.array;
   function rock(G, x, y, z, sx, sy, sz, c, seed, moss, ry) {
+    if (G === NUL) return;
     ry = ry || 0;
     const cr = Math.cos(ry),
       sn = Math.sin(ry);
@@ -4691,15 +4698,18 @@ const LAB = (() => {
     const L = loc(x, y, z, ry),
       AW = [P.accent, col('#c8665a'), col('#3f6f8a'), col('#e3c25a'), col('#7fae8a')];
     if (v === 1) {
+      const MN = typeof ISLE !== 'undefined' && !BAKE.off && G !== NUL,
+        MG = MN ? NUL : G;
+      if (MN) isleSet(G, 'yard hall1', [P.wood, P.roof], x, y, z, ry);
       // a covered market hall: a big hipped roof on posts, long tables, a weighing scale and a bell
       for (const sx of [-1, -1 / 3, 1 / 3, 1])
         for (const sz of [-1, 1]) {
           const p = L(sx * 5.4, 0, sz * 3.2);
-          limb(G, [p[0], gy(p[0], p[2]) - 0.3, p[2]], [p[0], y + 3.4, p[2]], 0.16, 0.14, P.wood, 5);
+          limb(MG, [p[0], gy(p[0], p[2]) - 0.3, p[2]], [p[0], y + 3.4, p[2]], 0.16, 0.14, P.wood, 5);
         }
-      G.box(...L(0, -0.3, 0), 12.2, 0.45, 7.4, mix(P.rock[0], col('#d9d2c4'), 0.5), ry);
-      G.frustum(...L(0, 3.3, 0), 1, 0.18, 2.6, 4, P.roof, { sx: 8.6, sz: 5.6, ry, rot: Math.PI / 4 });
-      G.frustum(...L(0, 3.18, 0), 1, 1, 0.14, 4, mul(P.roof, 0.6), {
+      MG.box(...L(0, -0.3, 0), 12.2, 0.45, 7.4, mix(P.rock[0], col('#d9d2c4'), 0.5), ry);
+      MG.frustum(...L(0, 3.3, 0), 1, 0.18, 2.6, 4, P.roof, { sx: 8.6, sz: 5.6, ry, rot: Math.PI / 4 });
+      MG.frustum(...L(0, 3.18, 0), 1, 1, 0.14, 4, mul(P.roof, 0.6), {
         sx: 8.7,
         sz: 5.7,
         ry,
@@ -4707,20 +4717,20 @@ const LAB = (() => {
       });
       for (let t = 0; t < 3; t++) {
         const tz = -2 + t * 2;
-        G.box(...L(0, 0.15, tz), 8.5, 0.75, 0.9, mul(P.wood, 1.05), ry);
+        MG.box(...L(0, 0.15, tz), 8.5, 0.75, 0.9, mul(P.wood, 1.05), ry);
         for (let i = 0; i < 5; i++)
           goodsVis(G, L, -3.4 + i * 1.7, 0.9, tz, goods[(i + t) % goods.length], rg);
         person(G, ...L(-3 + t * 3, 0.15, tz - 0.9), ry, AW[t], rg, 1, t % 2);
       }
       const sp = L(5, 0.15, 2.4);
-      limb(G, sp, [sp[0], sp[1] + 1.8, sp[2]], 0.05, 0.05, INK, 3);
-      limb(G, L(4.5, 1.95, 2.4), L(5.5, 1.95, 2.4), 0.03, 0.03, INK, 3);
+      limb(MG, sp, [sp[0], sp[1] + 1.8, sp[2]], 0.05, 0.05, INK, 3);
+      limb(MG, L(4.5, 1.95, 2.4), L(5.5, 1.95, 2.4), 0.03, 0.03, INK, 3);
       for (const k of [-0.5, 0.5]) {
-        G.frustum(...L(5 + k, 1.4, 2.4), 0.25, 0.3, 0.05, 8, GOLDC);
-        limb(G, L(5 + k, 1.45, 2.4), L(5 + k, 1.95, 2.4), 0.01, 0.01, INK, 3);
+        MG.frustum(...L(5 + k, 1.4, 2.4), 0.25, 0.3, 0.05, 8, GOLDC);
+        limb(MG, L(5 + k, 1.45, 2.4), L(5 + k, 1.95, 2.4), 0.01, 0.01, INK, 3);
       }
-      G.frustum(...L(0, 2.4, 3.4), 0.28, 0.4, 0.45, 8, GOLDC);
-      limb(G, L(0, 2.85, 3.4), L(0, 3.3, 3.4), 0.03, 0.03, INK, 3);
+      MG.frustum(...L(0, 2.4, 3.4), 0.28, 0.4, 0.45, 8, GOLDC);
+      limb(MG, L(0, 2.85, 3.4), L(0, 3.3, 3.4), 0.03, 0.03, INK, 3);
       for (let k = 0; k < 3; k++)
         person(G, ...L(-4 + k * 3.6, 0.15, 4.4), ry + Math.PI, AW[k + 2], rg, 1, (k + 1) % 2);
       return;
@@ -4776,6 +4786,13 @@ const LAB = (() => {
     for (let k = 0; k < 4; k++) {
       const p = L((rg() - 0.5) * 6, 0, (rg() - 0.5) * 4 - 1);
       person(G, p[0], gy(p[0], p[2]), p[2], rg() * TAU, AW[(k + 1) % AW.length], rg, 1, k % 2);
+    }
+    if (typeof ISLE !== 'undefined' && !BAKE.off && G !== NUL) {
+      const q = L(-3.2, 0, -1.2);
+      isleSet(G, 'yard cart1', [P.wood, P.wood, col('#c8702e')], q[0], gy(q[0], q[2]), q[2], ry + 0.5);
+      for (let k = 0; k < 2; k++) { const p = L(2.5 + k * 0.9, 0, -1.8 + k * 0.4); isleSet(G, 'yard barrel1', [P.wood], p[0], gy(p[0], p[2]), p[2], k); }
+      goodsVis(NUL, L, 0, 0, 0, goods[0], rg); // (for the dice)
+      return;
     }
     const c2 = L(-3.2, 0, -1.2),
       cy = gy(c2[0], c2[2]);
@@ -8039,6 +8056,55 @@ const LAB = (() => {
       feature: 'None'
     }
   };
+  // the new models (isle-parts.js) take the place of the old ones: the old one is run without drawing, for its dice and its people, and says where the smoke goes
+  {
+    const H = { col, mul, mix, loc, lerp, good: g => col((GOODS[g] || { c: '#999' }).c), now: () => ({ main: S.main, DECAY, WILD, LAMPC, WG, DG: DGEO }) },
+      neu = (k, f) =>
+        function (G) {
+          if (G === NUL || typeof ISLE === 'undefined' || !ISLE[k] || BAKE.off) return f.apply(this, arguments);
+          const w = WG,
+            d = DGEO;
+          if (w) WG = NUL;
+          if (d) DGEO = NUL;
+          let r;
+          try {
+            r = f.apply(this, [NUL, ...[].slice.call(arguments, 1)]);
+          } finally {
+            WG = w;
+            DGEO = d;
+          }
+          H.r = r;
+          const q = ISLE[k](H, ...arguments);
+          return q === undefined ? r : q;
+        };
+    roundTree = neu('roundTree', roundTree);
+    palmTree = neu('palmTree', palmTree);
+    pineTree = neu('pineTree', pineTree);
+    bush = neu('bush', bush);
+    tallGrass = neu('tallGrass', tallGrass);
+    boulder = neu('boulder', boulder);
+    outcrop = neu('outcrop', outcrop);
+    seaStack = neu('seaStack', seaStack);
+    house = neu('house', house);
+    zHouse = neu('zHouse', zHouse);
+    barrel = neu('barrel', barrel);
+    crateStack = neu('crateStack', crateStack);
+    bench = neu('bench', bench);
+    lanternPost = neu('lanternPost', lanternPost);
+    signpost = neu('signpost', signpost);
+    netRack = neu('netRack', netRack);
+    cart = neu('cart', cart);
+    woodpile = neu('woodpile', woodpile);
+    potPlants = neu('potPlants', potPlants);
+    washLine = neu('washLine', washLine);
+    haystack = neu('haystack', haystack);
+    well = neu('well', well);
+    rowBoat = neu('rowBoat', rowBoat);
+    goodsVis = neu('goodsVis', goodsVis);
+    marketStall = neu('marketStall', marketStall);
+    fenceRun = neu('fenceRun', fenceRun);
+    stairs = neu('stairs', stairs);
+  }
   // the triangle count test (tests): which helper made how many triangles
   {
     const tg = (k, f) =>
@@ -9387,6 +9453,10 @@ const LAB = (() => {
     }
     // a crag: a leaning, broken tooth of rock. Hills and shores have them
     const crag = (g, x, y, z, r, h, rg) => {
+      if (typeof ISLE !== 'undefined' && !BAKE.off) {
+        ISLE.crag({ col, mul, mix }, g, x, y, z, r, h, P);
+        g = NUL;
+      }
       const n = 5 + Math.floor(rg() * 3),
         lx = (rg() - 0.5) * r * 0.9,
         lz = (rg() - 0.5) * r * 0.9,
@@ -9682,44 +9752,48 @@ const LAB = (() => {
         const [ex, ez] = at(jl - 1.6, 0);
         LMSL.push({ x: ex, z: ez, r: 4, name: 'the end of the jetty', id: 'jetty' });
       }
+      // (from Blender: isle-parts.js. The old one is still walked through, for its dice and its people)
+      const JN = typeof ISLE !== 'undefined' && !BAKE.off,
+        JG = JN ? NUL : G;
+      if (JN) ISLE.jetty({ col, mul, mix, now: () => ({ DECAY }) }, G, ...at(0, 0), ja, jl, dy, P);
       for (let d = 0; d < jl; d += 0.46) {
         const [x, z] = at(d, (srg() - 0.5) * 0.05);
         if (srg() < (DECAY ? 0.3 : 0.04)) continue;
-        G.box(x, dy - 0.12, z, 2.6, 0.12, 0.4, mul(JW, 0.82 + srg() * 0.2), tg);
+        JG.box(x, dy - 0.12, z, 2.6, 0.12, 0.4, mul(JW, 0.82 + srg() * 0.2), tg);
       }
       for (const s of [-1, 1]) {
         const A0 = at(0, s * 1.15),
           A1 = at(jl, s * 1.15);
-        limb(G, [A0[0], dy - 0.22, A0[1]], [A1[0], dy - 0.22, A1[1]], 0.1, 0.1, DK, 4);
+        limb(JG, [A0[0], dy - 0.22, A0[1]], [A1[0], dy - 0.22, A1[1]], 0.1, 0.1, DK, 4);
       }
       for (let d = 0.4, i = 0; d <= jl + 0.01; d += 2.4, i++)
         for (const s of [-1, 1]) {
           const [x, z] = at(Math.min(d, jl - 0.2), s * 1.25),
             tall = i % 3 === 0;
-          limb(G, [x, -4, z], [x, dy + (tall ? 0.9 : 0.05), z], 0.17, 0.15, DK, 6);
-          if (tall) G.frustum(x, dy + 0.9, z, 0.19, 0.12, 0.12, 6, mul(DK, 0.8));
+          limb(JG, [x, -4, z], [x, dy + (tall ? 0.9 : 0.05), z], 0.17, 0.15, DK, 6);
+          if (tall) JG.frustum(x, dy + 0.9, z, 0.19, 0.12, 0.12, 6, mul(DK, 0.8));
           if (i > 0) {
             const [px, pz] = at(d - 2.4, s * 1.25);
-            limb(G, [px, dy - 0.3, pz], [x, -1.2, z], 0.06, 0.06, DK, 3);
+            limb(JG, [px, dy - 0.3, pz], [x, -1.2, z], 0.06, 0.06, DK, 3);
           }
         }
       // the end: a wider landing with a bollard, a lantern post, a ladder down to the water and a fisher with a rod
       {
         const [ex, ez] = at(jl - 1.6, 0);
-        G.box(ex, dy - 0.13, ez, 5.2, 0.13, 3.2, mul(JW, 0.92), tg);
+        JG.box(ex, dy - 0.13, ez, 5.2, 0.13, 3.2, mul(JW, 0.92), tg);
         const [bx, bz] = at(jl - 0.6, -2.1);
-        G.frustum(bx, dy, bz, 0.28, 0.22, 0.5, 8, INK);
-        G.frustum(bx, dy + 0.5, bz, 0.34, 0.34, 0.1, 8, INK);
+        JG.frustum(bx, dy, bz, 0.28, 0.22, 0.5, 8, INK);
+        JG.frustum(bx, dy + 0.5, bz, 0.34, 0.34, 0.1, 8, INK);
         const [lx, lz] = at(jl - 0.4, 2.3);
-        limb(G, [lx, -3, lz], [lx, dy + 2.6, lz], 0.12, 0.1, DK, 5);
-        limb(G, [lx, dy + 2.5, lz], [lx - tx * 0.6, dy + 2.5, lz - tz * 0.6], 0.04, 0.04, INK, 3);
-        G.box(lx - tx * 0.6, dy + 1.95, lz - tz * 0.6, 0.34, 0.46, 0.34, LAMPC, 0);
-        G.frustum(lx - tx * 0.6, dy + 2.41, lz - tz * 0.6, 0.3, 0.02, 0.2, 4, INK, { rot: Math.PI / 4 });
+        limb(JG, [lx, -3, lz], [lx, dy + 2.6, lz], 0.12, 0.1, DK, 5);
+        limb(JG, [lx, dy + 2.5, lz], [lx - tx * 0.6, dy + 2.5, lz - tz * 0.6], 0.04, 0.04, INK, 3);
+        JG.box(lx - tx * 0.6, dy + 1.95, lz - tz * 0.6, 0.34, 0.46, 0.34, LAMPC, 0);
+        JG.frustum(lx - tx * 0.6, dy + 2.41, lz - tz * 0.6, 0.3, 0.02, 0.2, 4, INK, { rot: Math.PI / 4 });
         const [kx, kz] = at(jl + 0.15, 0.6);
         for (const s of [-0.3, 0.3])
-          limb(G, [kx + tx * s, -1.5, kz + tz * s], [kx + tx * s, dy + 0.9, kz + tz * s], 0.04, 0.04, INK, 3);
+          limb(JG, [kx + tx * s, -1.5, kz + tz * s], [kx + tx * s, dy + 0.9, kz + tz * s], 0.04, 0.04, INK, 3);
         for (let y = -1; y < dy; y += 0.4)
-          limb(G, [kx - tx * 0.3, y, kz - tz * 0.3], [kx + tx * 0.3, y, kz + tz * 0.3], 0.03, 0.03, INK, 3);
+          limb(JG, [kx - tx * 0.3, y, kz - tz * 0.3], [kx + tx * 0.3, y, kz + tz * 0.3], 0.03, 0.03, INK, 3);
         const [fx, fz] = at(jl - 0.3, -0.9);
         person(G, fx, dy, fz, Math.atan2(cj, -sj) + Math.PI, col('#3f6f8a'), srg, 1, 2);
         limb(
@@ -9741,7 +9815,7 @@ const LAB = (() => {
           3
         );
         blob(
-          G,
+          JG,
           ...(() => {
             const [gx, gz] = at(jl - 0.2 + 0.2, 1.25);
             return [gx, dy + 1.12, gz];
@@ -9764,19 +9838,19 @@ const LAB = (() => {
         for (let k = 1; k <= 4; k++) {
           const t = k / 4,
             p = [lerp(bx, ox, t), lerp(dy + 0.4, 0.9, t) - Math.sin(t * Math.PI) * 0.3, lerp(bz, oz, t)];
-          limb(G, prev, p, 0.03, 0.03, ROPEC(), 3);
+          limb(JG, prev, p, 0.03, 0.03, ROPEC(), 3);
           prev = p;
         }
         const [cx3, cz3] = at(1.6, 0.6);
-        G.box(cx3, dy, cz3, 0.8, 0.8, 0.8, mul(JW, 1.1), tg + 0.2);
-        G.box(cx3 + tx * 0.1, dy + 0.8, cz3 + tz * 0.1, 0.6, 0.6, 0.6, mul(JW, 1.0), tg - 0.3);
+        JG.box(cx3, dy, cz3, 0.8, 0.8, 0.8, mul(JW, 1.1), tg + 0.2);
+        JG.box(cx3 + tx * 0.1, dy + 0.8, cz3 + tz * 0.1, 0.6, 0.6, 0.6, mul(JW, 1.0), tg - 0.3);
         const [rx, rz] = at(2.6, -0.6);
-        G.frustum(rx, dy, rz, 0.38, 0.38, 0.9, 10, mul(JW, 0.9));
-        G.frustum(rx, dy + 0.2, rz, 0.41, 0.41, 0.07, 10, INK);
-        G.frustum(rx, dy + 0.65, rz, 0.41, 0.41, 0.07, 10, INK);
+        JG.frustum(rx, dy, rz, 0.38, 0.38, 0.9, 10, mul(JW, 0.9));
+        JG.frustum(rx, dy + 0.2, rz, 0.41, 0.41, 0.07, 10, INK);
+        JG.frustum(rx, dy + 0.65, rz, 0.41, 0.41, 0.07, 10, INK);
         const [px, pz] = at(4.2, 0.7);
         for (let k = 0; k < 3; k++) {
-          G.box(
+          JG.box(
             px + tx * (k % 2) * 0.1,
             dy + k * 0.42,
             pz + tz * (k % 2) * 0.1 + 0,
@@ -9788,7 +9862,7 @@ const LAB = (() => {
           );
           for (const q of [-0.2, 0, 0.2])
             limb(
-              G,
+              JG,
               [px + cj * q, dy + k * 0.42 + 0.4, pz + sj * q],
               [px + cj * q + tx * 0.4, dy + k * 0.42 + 0.4, pz + sj * q + tz * 0.4],
               0.02,
@@ -10238,6 +10312,7 @@ const LAB = (() => {
         ],
         RFz = [col('#5a4a44'), col('#7a3a2e'), col('#3e4e5e')];
       const gable = (x, y, z, ry, w, d, h, wall, roof, stepped, shop) => {
+        if (typeof ISLE !== 'undefined') ISLE.deep = Math.hypot(x - ZB.x, z - ZB.z) - ZB.r; // (how far back from the quay)
         const o = zHouse(G, x, y, z, ry, w, d, h, wall, roof, stepped, shop, P, zr);
         ZROOF.push(o.ridge);
         if (o.smoke) anim.smoke.push({ x: o.smoke[0], y: o.smoke[1], z: o.smoke[2], p: [] });
@@ -11758,6 +11833,11 @@ const LAB = (() => {
               y = topY(x, z) + 0.2,
               c = tx() < 0.15 ? col('#f7f3ea') : fc,
               e = tx() * TAU;
+            if (typeof ISLE !== 'undefined' && !BAKE.off) {
+              // (clumps with a handful of big flowers, where seventy loose petals floated)
+              if (k % 5 === 0) ISLE.posy({ col, mul, mix }, G, x, y - 0.2, z, c, P.leaf[1]);
+              continue;
+            }
             G.tri(
               [x + Math.cos(e) * 0.2, y, z + Math.sin(e) * 0.2],
               [x + Math.cos(e + 2.1) * 0.2, y, z + Math.sin(e + 2.1) * 0.2],

@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Stage 6, people, was sent back ("redo the characters, look up low poly chibi style references", 26 December), is made again as chibi (v2.256) and waits for the player's number. Then: stage 7, island parts.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Stage 6, people, was sent back ("redo the characters, look up low poly chibi style references", 26 December), was made again as chibi (v2.256 to v2.260); he then asked for stage 7. **Stage 7, island parts: the first half is made (v2.261) and waits for the player's number.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (86 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -49,6 +49,34 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 3. **Done: rocks, hide and far versions** in `kit.py` (`hull`, `chunk`, `hide`, `far`), `check.py` asked for every model by `build.py`.
 4. **Done (v2.248): the island shader split** (`GRAPHICS-RULES.md`, 3b). For stage 7: everything on an island is `LAB.MAT` (land) or its rock; triangles with their own corners and normals; finish with `bash tools/seen/bake.sh` and `tools/far-bake/bake.sh`. While ships that lie at a quay are being changed: bake those islands again too (`node tests/seen.js` names them).
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
+
+### Stage 7, where it stands (v2.261): first half made, waits for a number
+**Made:** trees, bushes, grass and flowers (`plants.py`), boulders, outcrops, crags and sea stacks (`stones.py`), four cottages and a ruin, and Zoutmond's houses (`homes.py`), and yards, fences, stairs, jetties, boats, stalls and what lies on them (`yard.py`). They are used on every island of all seven seas that used the old ones.
+**Still old, the second half, in this order:**
+1. Houses of the Witch Waters, the Drowned Spires and the Murk, and those of Ember, Frozen and Sleeping (each `W.house` in `js/islands/*-isles.js`), with their own trees and small things.
+2. The 42 small landmarks (`landmarks.js`), in groups of ten, the plainest first.
+3. Cliffs, and Zoutmond's quay wall and castle, guild hall, fountain and grand stair. Then small leftovers in `buildGen`: hedges round the field, the lamps at the stair, fallen logs, toadstools, stones round the spring.
+
+**How it works.** `lab-islands.js` still says what stands where. `js/islands/isle-parts.js` answers for each helper that has a namesake in `ISLE` (`ISLE.bush`, `ISLE.house` ...). The old helper is run once on `NUL`, a piece of land that keeps nothing, so it throws the island's dice exactly as often as before and nothing else moves. A new part picks its shape and turn with `isleDie(x, z, k)`, never with the island's own dice.
+- Colours: paint `'@1'` to `'@5'` in Blender; the island hands over its own (`isleSet(G, name, [colours], x, y, z, ry, sx, sy, sz)`). `isleSpan` lays something of a metre long from one place to the next: rails, walls, ropes, bays of a jetty.
+- `'<name> d'`: what only shows close by (it goes into `DGEO`). `'<name> glow'`: the panes, for the lights at night.
+- A new one: the model, a function in `ISLE`, and `x = neu('x', x)` in `lab-islands.js`. Pieces written out inside `buildGen` (the jetty) get `NUL` by hand: see `JG`.
+
+**"Shading and edge lines consistent with sea objects" (the player, 26 December, while this was being made). It holds for everything on an island:**
+- What is made in Blender gets the light of the things at sea on land too (`made` in `render/land.js`): smooth light, deeper colour in the shade, no tint per facet, no blocks painted over it. It is marked by `GEO_MADE` (`geo-kit.js`) and goes by itself with `isleSet`, `isleSpan` and `bakedLand`. Change `CAPT.head` or `BLIGHT`? Change it in `land.js` too, and run `node same-light.js out/game out/x.jpg`: a rock at sea and a stone from the land side by side, at four hours.
+- Every main corner has a planed edge, also on what there are hundreds of: stones, boards, crates, walls, roofs. Stone has the three tones of `rocks.py` (top 1.5, side 1.1, under .86).
+- What is still old on land (cliffs, castle, quay, heroes, the other seas' houses) keeps the old light with its blocks until it is made again: that is the second half, and stage 8.
+
+**Checks:** `node spot.js <old>,<new> out/x.jpg "Hollewiek|jetty|.7|15|6"` (a place close by, old beside new, in seconds), `bare.js` for a whole island, `node isle-dice.js <old> <new>` (people, animals, quests and finds still in the same place? Only `smoke` may differ), then `far-bake` and `seen`.
+
+**Weight (v2.261).** Zoutmond draws 178,000 triangles at most (150,000 is the aim, it was 135,000), the whole picture there 301,000 of 500,000; the other islands of the Kingdoms went up by a tenth to a quarter and are within or just over 100,000. To win back in the second half: the town's old quay wall and castle, crags (250 each). `seen.js` says LOOK at Zoutmond: only because the uncut island is too big to be merged (`nv > 65000 * 8` in `merge-static.js`) and then has no surf; the real one is right. Keep it under that.
+
+**Learnt:**
+- A crown is one skin (`crown`: balls that flow together, cut to 120 to 150 facets). Loose blocks with planed edges cost three times as much and read as stones.
+- Hundreds of a kind: break a stone once on its way up, not twice. That took boulders from 260 triangles to 130, with their edges.
+- What is under the ground is cut off in `fin`.
+- Trim on a dark wall must not be cream: it reads as drawn lines. Mix the wall into it.
+- A house in storeys (ground floor, floors, roof) gives hundreds of fronts from fourteen models.
 
 ### Start of stage 4, rock, ice and buildings at sea (stage 3 is approved: start here)
 1. `git pull`; `pip install bpy --break-system-packages`. Read this page, the stage 4 table in `ASSET-LIST.md`, and "Learnt" below. A new script `tools/blender/models/rocks.py`, its data in `js/baked/` and in `FILES` in `index.html`.

@@ -162,3 +162,16 @@ const glowMat = (() => {
     transparent: true
   });
 })();
+
+// A triangle that was made in Blender (isle-parts.js, bakedLand) carries a mark while its island is being built: 8 too much red. When the mesh is made that becomes
+// a normal two long, and the land shader gives such a triangle the light of the things at sea (render/land.js). C: colours, N: normals, corner by corner
+const GEO_MADE = 8;
+function geoMade(C, N) {
+  for (let i = 0; i < C.length; i += 9)
+    if (C[i] >= 4) {
+      C[i] -= GEO_MADE;
+      C[i + 3] -= GEO_MADE;
+      C[i + 6] -= GEO_MADE;
+      for (let j = i; j < i + 9; j++) N[j] *= 2;
+    }
+}

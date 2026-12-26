@@ -98,6 +98,7 @@ All the land in the picture together: 2.0 plain screens, now 2.8 (Kaminos) to 4.
 - **Stays per pixel:** only what is thinner than a triangle (cracks, the edge of the surf) or moves.
 - **Per corner:** cloud shadow (it is already) and the light off the water.
 - **One-sided where nobody sees the other side:** done by `islands/seen.js`, per triangle, from a list. **Changed an island? `bash tools/seen/bake.sh "Name"`.** Without its list an island is drawn whole: right, but dearer.
+- What was made in Blender (a normal two long: `geoMade`) gets the light of the things at sea in the same land shader, worked out per corner (v2.261): it costs nothing extra per pixel, less even, for it skips the blocks.
 - Land triangles never share corners, and carry their own normal (`landLoose` takes a net apart).
 - **See-through on an island** (falls, smoke, glow): 0.2 plain screens together.
 - The contour lines and hatching in `groundMat` belong to an older look and are off: they cost nothing on today's islands.

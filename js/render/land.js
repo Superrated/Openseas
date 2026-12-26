@@ -8,6 +8,8 @@
 //  or moves over it is worked out per pixel. So:
 //    - each triangle needs its own three corners with the triangle's own normal (islandShade takes shared corners apart)
 //    - a new look for a sea is a number or a colour here (POLYU, render/lowpoly.js), never another shader
+//  What was made in Blender (isle-parts.js) gets the light of the things at sea instead, so that a rock on the beach and a rock in the bay are the same rock:
+//  no steps in the light, no tint for each facet, no blocks painted over it, and its planed edges show. It is known by a normal that is two long.
 //  three.js does not light this material: the sun and the soft light are handed over just before each picture (landLight).
 //  What it costs: node tests/shaders.js. Rules: docs/GRAPHICS-RULES.md, 3b and 4.
 // =====================================================================
@@ -17,7 +19,10 @@ const LAND = {
     uSunP: { value: new THREE.Vector3(0, 1, 0) },
     uAmbC: { value: new THREE.Color() },
     uLmp: { value: new THREE.Vector4(0, 0, 0, 0) }, // a lamp or a fire standing on the land: where it is, how far it reaches
-    uLmC: { value: new THREE.Color() }
+    uLmC: { value: new THREE.Color() },
+    // (the numbers of her own light, for what was made in Blender)
+    uCaS: { value: new THREE.Vector3(0, 1, 0) },
+    uCaK: { value: new THREE.Vector3(1, 1, 1) } // the sun's strength, how hard it is, how much daylight is left
   },
   lamps: [] // (every PointLight that may stand near land puts itself in here)
 };
@@ -26,13 +31,17 @@ const LAND_VERT = far => `
 #include <common>
 #include <fog_pars_vertex>
 attribute vec3 color;
-uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
+uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD, uCaS, uCaK; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
 varying vec3 vAlb, vPolyW;
 ${far ? '' : 'attribute vec4 aSh; uniform vec4 uShW, uFl; varying vec3 vLit, vN; varying vec2 vShI;'}
 // five clean steps of light (POLY.gm in lowpoly.js: 62 108 150 196 240 255)
 float steps(float d){ float q=(d*0.5+0.5)*6.0; return (62.0+46.0*step(1.0,q)+42.0*step(2.0,q)+46.0*step(3.0,q)+44.0*step(4.0,q)+15.0*step(5.0,q))/255.0; }
+// the light on the things at sea (CAPT.head in boat/captain.js, BLIGHT in boat/boat-build.js), worked out per corner. Change it there, change it here
+vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y, back=max(dot(N,normalize(vec3(-uCaS.x,0.25,-uCaS.z))),0.0);
+  return (mix(vec3(0.13,0.14,0.20),vec3(0.31,0.34,0.45),sky)+vec3(0.21,0.18,0.13)*back)*mix(1.5,1.0,uCaK.y)*mix(1.45,1.0,uCaK.x); }
+vec3 capTone(vec3 a,float lit){ float g=dot(a,vec3(0.3,0.59,0.11)); return mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit)); }
 void main() {
-  vec3 transformed=position, n0=normal;
+  vec3 transformed=position, n0=normal; bool made=dot(normal,normal)>2.2; // (islands/geo-kit.js, geoMade)
   #ifdef USE_INSTANCING
   mat4 mI=modelMatrix*instanceMatrix; n0=mat3(instanceMatrix)*n0; vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(position,1.0)).xyz;
   #else
@@ -42,17 +51,18 @@ void main() {
   #include <project_vertex>
   #include <fog_vertex>
   float ph=fract(sin(dot(floor(n*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453);
-  vAlb=color*(1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph);
+  vAlb=color*(made?1.0:1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph);
   #ifdef USE_INSTANCING_COLOR
   vAlb*=instanceColor;
   #endif
   vec3 L=uAmbC+uSunC*steps(dot(n,uSunP));
+  if(made){ float lit=smoothstep(-0.05,0.72,dot(n,uCaS))*uCaK.x; vAlb=capTone(vAlb,lit); L=(capShade(n)+vec3(1.18,1.04,0.82)*1.08*lit)*uSunC*uCaK.z*(PI/2.2); }
   if(uLmp.w>0.0){ vec3 q=uLmp.xyz-W; float d=length(q), f=clamp(1.0-pow(d/uLmp.w,4.0),0.0,1.0); if(d<uLmp.w) L+=uLmC*steps(dot(n,q/d))*f*f/max(d*d,0.01); }
   L*=RECIPROCAL_PI;
   // the shadows of the clouds, and the warm and the cool side of things
   { vec2 cq=(W.xz-uCsD*uCsT*6.0)*0.0068; float cs=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); L*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,cs)*uCsV); }
-  if(uDa>0.01){ float gl=smoothstep(-0.15,0.55,dot(n,uSuD)); L*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }
-  ${far ? `vAlb*=L; ${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0);
+  if(uDa>0.01&&!made){ float gl=smoothstep(-0.15,0.55,dot(n,uSuD)); L*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }
+  ${far ? `vAlb*=L; ${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0); if(made) vShI.y+=2.0;
   // a back that nobody can see (islands/seen.js) goes no further than this: all three corners to one place off the screen
   if(eye<-0.03&&aSh.w<0.995&&mod(floor(aSh.w*255.0+0.5),2.0)>0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);`}
 }`;
@@ -63,12 +73,14 @@ uniform vec4 uSi; uniform float uPt, uMrk; varying vec3 vAlb, vPolyW;
 ${far ? '' : 'uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN; varying vec2 vShI;'}
 void main() {
   float fd=vFogDepth;
-  ${far ? 'vec3 outgoingLight=vAlb; /* uFarLand */' : `vec4 diffuseColor=vec4(vAlb,1.0); vec3 pfn=vN;${rock ? POLY_ROCK : POLY_CUT}
+  ${far ? 'vec3 outgoingLight=vAlb; /* uFarLand */' : `vec4 diffuseColor=vec4(vAlb,1.0); vec3 pfn=vN; bool made=vShI.y>1.5;
+  if(made){ if(vPolyW.y<3.4&&vN.y<0.93){ float wl=vPolyW.y; ${POLY_WET} } } else {${rock ? POLY_ROCK : POLY_CUT} }
   vec3 outgoingLight=diffuseColor.rgb*vLit; float fine=uFine>0.5?smoothstep(300.0,180.0,fd):0.0;
-  if(vShI.x>0.12) outgoingLight*=mix(vec3(1.0),vec3(0.44,0.50,0.74),smoothstep(0.12,0.72,vShI.x)*uShK);${POLY_KNEE}
+  if(vShI.x>0.12) outgoingLight*=mix(vec3(1.0),vec3(0.44,0.50,0.74),smoothstep(0.12,0.72,vShI.x)*uShK);
+  if(!made) ${POLY_KNEE}
   ${POLY_ALIVE}`}
   ${POLY_SURF}
-  ${far ? '' : 'if(vShI.y>0.5){ float fq=distance(vPolyW.xz,uFq)-uFl.z; outgoingLight+=vec3(1.0,0.80,0.42)*(exp(-fq*fq*0.012)*0.85+0.22*exp(-max(-fq,0.0)*0.03)*step(fq,0.0))*uFl.w; }'}
+  ${far ? '' : 'if(fract(vShI.y*0.5)>0.25){ float fq=distance(vPolyW.xz,uFq)-uFl.z; outgoingLight+=vec3(1.0,0.80,0.42)*(exp(-fq*fq*0.012)*0.85+0.22*exp(-max(-fq,0.0)*0.03)*step(fq,0.0))*uFl.w; }'}
   gl_FragColor=vec4(outgoingLight,1.0);
   #include <colorspace_fragment>
   ${POLY_FOG}
@@ -94,6 +106,8 @@ function landLight() {
   if (!POLYU.uFr.value) POLYU.uFr.value = FOAM_TEX;
   U.uSunC.value.copy(sunL.color).multiplyScalar(sunL.visible ? sunL.intensity : 0);
   U.uSunP.value.copy(sunL.position).normalize();
+  U.uCaS.value.copy(CAPT.u.uSunW.value);
+  U.uCaK.value.set(CAPT.u.uSunK.value, CAPT.u.uHard.value, CAPT.u.uDim.value);
   U.uAmbC.value.copy(ambL.color).multiplyScalar(ambL.visible ? ambL.intensity : 0);
   U.uLmp.value.w = 0;
   for (let i = LAND.lamps.length - 1; i >= 0; i--) {
