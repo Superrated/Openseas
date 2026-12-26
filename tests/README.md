@@ -93,3 +93,4 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node spot.js <game>[,<game>] out/x.jpg "Hollewiek|jetty|.7|15|6" ...` (in `tests/`): a place on an island close by (landmark, angle, distance, height), one or two builds side by side, in seconds.
 - `node isle-dice.js <old> <new>` (in `tests/`): do people, animals, quests, finds and stacks stand where they stood on every island? Run it after changing a part of an island; only `smoke` may differ.
 - `node same-light.js <game> out/x.jpg [.42,.3,.74,.95]` (in `tests/`): things from the sea in front, parts of islands behind, in the same light: they must look alike.
+- `node edges.js <game> out/x.jpg [sea things] [island parts]` (in `tests/`): the edges close up, sea above, land below, at the same size on the screen. They must be equally thin. **Look at this before showing a model.**

@@ -4,9 +4,18 @@ from kit import *
 import rocks
 
 
-def block(M, x, y, z0, h, rx, ry, col, n=6, top=.7, lean=(0, 0), turn=0., plane=.05, *a, **k):
-    """as at sea, but broken once and not twice on its way up: there are hundreds of these. Every edge is planed, as on the rocks at sea"""
-    rocks.block(M, x, y, z0, h, rx, ry, col, n, top, lean, turn, plane if plane > .1 else max(.105, plane * 1.5), *a, **k)
+def block(M, x, y, z0, h, rx, ry, col, n=6, top=.7, lean=(0, 0), turn=0., plane=.05, slope=(0, 0), belly=1.0, at=.5, foot=1.12, jit=.12):
+    """as at sea, but broken once and not twice on its way up: there are hundreds of these. The edge is as thin as at sea: one hundredth of the stone"""
+    if plane > .15: return rocks.block(M, x, y, z0, h, rx, ry, col, n, top, lean, turn, plane, slope, belly, at, foot, jit)
+    P = []
+    for t, k in ((0, foot), (at, belly), (1, top)):
+        for j in range(n):
+            a = TAU * (j + .5 * (t == at)) / n + turn; q = k * (1 + (M.rnd.uniform(-jit, jit) if t else 0)); c, s = math.cos(a) * rx * q, math.sin(a) * ry * q
+            P.append((x + c + lean[0] * t, y + s + lean[1] * t, z0 + h * t + ((c * slope[0] + s * slope[1]) if t == 1 else 0)))
+    M.hull(P, col, plane=THIN * max(rx, ry, h / 2))
+
+
+THIN = .046     # (times .42 in the kit: an edge of 2 hundredths of the half size)
 
 
 def st(moss=0, k=1., c='@1', m='@2', lo=-9, foot=.8):
@@ -26,7 +35,7 @@ def flag(M, x, y, z0, h, rx, ry, col, n=6, top=.9, turn=0., plane=.05, slope=(0,
             if t == .45 and j % 2: continue
             a = TAU * j / n + turn; q = k * (1 + M.rnd.uniform(-jit, jit)); c, s = math.cos(a) * rx * q, math.sin(a) * ry * q
             P.append((x + c, y + s, z0 + h * t + (c * slope[0] + s * slope[1] if t == 1 else 0)))
-    M.hull(P, col, plane=plane)
+    M.hull(P, col, plane=THIN * max(rx, ry))
 
 
 def fin(M, name, reach=.9):
@@ -114,7 +123,7 @@ def crag(seed, L):
     """a broken tooth of rock, for hills and shores. Made for a foot of 1 and 1.7 high"""
     def f():
         M = Model(seed)
-        for x, y, r, h, lx, t, sl in L: rocks.block(M, x, y, -1.0, h + 1.0, r, r * .88, st(.62), 6, .46, (lx, .1), t, .06, sl, .94, .45)
+        for x, y, r, h, lx, t, sl in L: rocks.block(M, x, y, -1.0, h + 1.0, r, r * .88, st(.62), 6, .46, (lx, .1), t, .042, sl, .94, .45)
         return fin(M, 'crag')
     return f
 

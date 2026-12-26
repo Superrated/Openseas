@@ -4,7 +4,7 @@
 //  is answered from here: the old one is run once without drawing anything, so that it throws the island's dice exactly as often as it
 //  always did, and nothing else on the island moves. ?oldmodels in the address brings the old ones back.
 //    isleSet(G, name, cols, x, y, z, ry, sx, sy, sz)   one part, standing somewhere: turned, and stretched if need be
-//    isleSpan(G, name, cols, p, q, h, t)               one part of a metre long (along x), laid from p to q
+//    isleSpan(G, name, cols, p, q, h, t, len)          one part of a metre long (or len; along x), laid from p to q. What has planed edges is made at its real length: stretching widens them
 //  cols: the island's own colours ([r, g, b], as everywhere in lab-islands.js) for what was painted '@1', '@2' ... in Blender.
 //  Where the front of a part is: +z, as loc() in lab-islands.js turns it.
 // =====================================================================
@@ -49,10 +49,10 @@ function isleSet(G, name, cols, x, y, z, ry, sx, sy, sz) {
     n = Math.sin(ry);
   return isleAxes(G, name, cols, x, y, z, [c * sx, 0, n * sx], [0, sy, 0], [-n * sz, 0, c * sz]);
 }
-function isleSpan(G, name, cols, p, q, h, t) {
+function isleSpan(G, name, cols, p, q, h, t, len) {
   const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]],
     l = Math.hypot(d[0], d[2]) || 1;
-  return isleAxes(G, name, cols, p[0], p[1], p[2], d, [0, h || 1, 0], [(-d[2] / l) * (t || 1), 0, (d[0] / l) * (t || 1)]);
+  return isleAxes(G, name, cols, p[0], p[1], p[2], len ? d.map(v => v / len) : d, [0, h || 1, 0], [(-d[2] / l) * (t || 1), 0, (d[0] / l) * (t || 1)]);
 }
 // a throw of its own for each spot, that costs the island none of its dice
 const isleDie = (x, z, k) => { const s = Math.sin(x * 12.9898 + z * 78.233 + (k || 0) * 37.719) * 43758.5453; return s - Math.floor(s); };
@@ -220,8 +220,8 @@ const isleOf = (name, n, x, z, k) => name + (1 + Math.floor(isleDie(x, z, k) * n
     if (v === 2) {
       const st = H.mix(P.rock[0], H.col('#cfc8ba'), 0.35);
       for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / 1.7)), t = k => a.map((q, j) => q + ((b[j] - q) * k) / n);
-        for (let k = 0; k < n; k++) isleSpan(G, isleOf('yard wall', 3, a[0] + k, a[2]), [H.mul(st, 0.92 + 0.14 * isleDie(a[0] + k, a[2], 9))], t(k), t(k + 1), 0.95 + 0.12 * isleDie(a[0], a[2] + k, 3), 1);
+        const a = pts[i], b = pts[i + 1], l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / 2.4)), t = k => a.map((q, j) => q + ((b[j] - q) * k) / n);
+        for (let k = 0; k < n; k++) isleSpan(G, isleOf('yard wall', 3, a[0] + k, a[2]), [H.mul(st, 0.92 + 0.14 * isleDie(a[0] + k, a[2], 9))], t(k), t(k + 1), 0.95 + 0.12 * isleDie(a[0], a[2] + k, 3), 1, 2.4);
       }
       return;
     }
@@ -257,7 +257,7 @@ const isleOf = (name, n, x, z, k) => name + (1 + Math.floor(isleDie(x, z, k) * n
     const c = Math.cos(a), s = Math.sin(a), at = d => [x + c * d, dy, z + s * d], e = jl - 3.2, n = Math.max(2, Math.round(e / 2.4)), w = [H.mul(P.wood, 1.02)], old = H.now().DECAY;
     for (let k = 0; k < n; k++) {
       const q = isleDie(x + k, z, 4);
-      if (!old || q > 0.12) isleSpan(G, 'yard bay' + (q < (old ? 0.5 : 0.1) ? 3 : q < 0.5 ? 2 : 1), w, at((e * k) / n), at((e * (k + 1)) / n));
+      if (!old || q > 0.12) isleSpan(G, 'yard bay' + (q < (old ? 0.5 : 0.1) ? 3 : q < 0.5 ? 2 : 1), w, at((e * k) / n), at((e * (k + 1)) / n), 1, 1, 2.4);
       isleSet(G, k % 3 ? 'yard pile2' : 'yard pile1', w, ...at((e * k) / n + 0.35), a);
     }
     isleSet(G, 'yard head1', w, ...at(jl - 1.6), a);

@@ -56,21 +56,26 @@ def door(M, w=.92, h=1.85, frame='@3', col='@4', hood=None, light=True):
         with M.at(w / 2 + .36, -.16, h * .86): M.box(.2, .2, .28, '#ffd98c', plane=0); M.hull([(-.16, -.16, .14), (.16, -.16, .14), (-.16, .16, .14), (.16, .16, .14), (0, 0, .3)], 'iron')
 
 
-def walls(M, w, d, h, col='@1', z0=.55, lean=.03):
-    P = lambda q, z: [(sx * w / 2 * q, sy * d / 2 * q, z) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    M.loft([P(1 + lean, z0 - .1), P(1, h)], lambda i, j: col, plane=.14, crisp=.6)
+def walls(M, w, d, h, col='@1', z0=.55, lean=.03, y=(-1, 1), c=.045):
+    """four walls without a lid. Their corners are cut off by hand, and only those: where a gable goes on in the same plane there is no edge, so there may be no line. y: from where to where it is deep"""
+    R = []
+    for q, z in ((1 + lean, z0 - .1), (1, h)):
+        a, (y0, y1) = w / 2 * q, (d / 2 * q * y[0], d / 2 * q * y[1]); R.append([(-a + c, y0, z), (a - c, y0, z), (a, y0 + c, z), (a, y1 - c, z), (a - c, y1, z), (-a + c, y1, z), (-a, y1 - c, z), (-a, y0 + c, z)])
+    b = bmesh.new(); A, B = [[b.verts.new(p) for p in r] for r in R]
+    for j in range(8): b.faces.new((A[j], A[(j + 1) % 8], B[(j + 1) % 8], B[j]))
+    M._add(b, lambda g, i: col + ':1.18' if i % 2 else col)
 
 
 def foot(M, w, d, z=.6, deep=-1.2): 
     P = lambda q, y: [(sx * (w / 2 + q), sy * (d / 2 + q), y) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-    M.loft([P(.3, deep), P(.18, z - .1), P(.1, z)], '@5', plane=.12, crisp=.5)
+    M.loft([P(.3, deep), P(.18, z - .1), P(.1, z)], '@5', plane=.07, crisp=.5)
     for x, y, r in ((-w / 2, -d / 2, .42), (w / 2, -d / 2, .36), (w / 2, d / 2, .4), (-w / 2, d / 2, .36)):
-        with M.at(x, y, .1, rz=r): M.box(.78, .74, 1.0 + r * .4, '@5', 1.1, plane=.12, taper=.9)
+        with M.at(x, y, .1, rz=r): M.box(.78, .74, 1.0 + r * .4, '@5', 1.1, plane=.05, taper=.9)
 
 
 def gables(M, w, d, h, rh, col='@1'):
     """the triangles at both ends (the ridge runs along x)"""
-    for s in (-1, 1): M.loft([[(s * (w / 2 - .18), y, z) for y, z in ((-d / 2, h - .01), (d / 2, h - .01), (0, h + rh - .12))], [(s * (w / 2 - .015), y, z) for y, z in ((-d / 2, h - .01), (d / 2, h - .01), (0, h + rh - .12))]], col)
+    for s in (-1, 1): M.loft([[(s * (w / 2 - .18), y, z) for y, z in ((-d / 2, h), (d / 2, h), (0, h + rh - .12))], [(s * w / 2, y, z) for y, z in ((-d / 2, h), (d / 2, h), (0, h + rh - .12))]], col)
 
 
 def roofx(M, w, d, z, h, col='@2', over=.5, t=.26, sag=.2, k=3):
@@ -79,7 +84,7 @@ def roofx(M, w, d, z, h, col='@2', over=.5, t=.26, sag=.2, k=3):
 
 def chimney(M, x, y, z0, z1, a=.72, lean=.04):
     with M.at(x, y, z0, ry=lean):
-        l = z1 - z0; M.hull([(sx * a * q / 2, sy * a * q / 2, zz) for sx in (-1, 1) for sy in (-1, 1) for zz, q in ((0, 1.1), (l, .94))], '@5', plane=.08)
+        l = z1 - z0; M.hull([(sx * a * q / 2, sy * a * q / 2, zz) for sx in (-1, 1) for sy in (-1, 1) for zz, q in ((0, 1.1), (l, .94))], '@5', plane=.05)
         with M.at(0, 0, l): M.box(a * 1.3, a * 1.3, .2, '@5', .86, plane=.05); M.turned([(.1, a * .27), (.46, a * .22)], 6, '#a5553a')
 
 
@@ -187,7 +192,7 @@ def cot_gable():
     # the front house, with its own gable
     a, y, g = 2.7, -d / 2 - .55, h + 1.15
     with M.at(-1.0, 0, 0):
-        M.loft([[(sx * a / 2 * q, yy, z) for sx, yy in ((-1, y), (1, y), (1, 0), (-1, 0))] for q, z in ((1.03, .3), (1, g))], '@1', plane=.14, crisp=.6); poly(M, [(-a / 2, g - .02), (a / 2, g - .02), (0, g + 1.25)], y, y + .3, '@1')
+        walls(M, a, -2 * y, g, z0=.4, lean=0, y=(-1, 0)); poly(M, [(-a / 2, g), (a / 2, g), (0, g + 1.25)], y, y + .3, '@1')
         with M.at(0, -1.0, 0): roof2(M, a, 2.9, g, 1.38, '@2', .34, .24, .1, k=2)
         with M.at(0, y, .5): door(M, w=1.05, h=1.75, light=False)
         with M.at(0, y, h - .1): win(M, 1.0, 1.0, shut='@4')
@@ -238,7 +243,7 @@ ZW, ZD = 3.4, 5.2
 
 def zbox(M, z0, z1, out=0, foot=False):
     """the walls of one storey: no floor, no ceiling, and the front stands out a little over the one below"""
-    w, d, c = ZW / 2, ZD / 2, .055; b = bmesh.new(); P = ((-w + c, -d - out), (w - c, -d - out), (w, -d - out + c), (w, d - c), (w - c, d), (-w + c, d), (-w, d - c), (-w, -d - out + c)); A = [b.verts.new((x, y, z0)) for x, y in P]; B = [b.verts.new((x, y, z1)) for x, y in P]
+    w, d, c = ZW / 2, ZD / 2, .035; b = bmesh.new(); P = ((-w + c, -d - out), (w - c, -d - out), (w, -d - out + c), (w, d - c), (w - c, d), (-w + c, d), (-w, d - c), (-w, -d - out + c)); A = [b.verts.new((x, y, z0)) for x, y in P]; B = [b.verts.new((x, y, z1)) for x, y in P]
     for j in range(8): b.faces.new((A[j], A[(j + 1) % 8], B[(j + 1) % 8], B[j]))      # (the corners are planed, by hand: a box without a lid)
     M._add(b, lambda g, i: '@1:1.16' if i % 2 else '@1')
 
@@ -363,6 +368,20 @@ def zf(seed, wins, h=1.45, shut=False, boxes=(), jut=.0, beam=False, bow=False, 
 GH = ZW * .9
 
 
+def gablefront(M, P, y0, y1, e=.03):
+    """a flat front with a thin planed edge all round its outline. P: from the left foot over the top to the right foot"""
+    Q = []; n = len(P)
+    for i, p in enumerate(P):
+        N = []
+        for a, b in ((P[i - 1], p) if i else (None, None), (p, P[i + 1]) if i < n - 1 else (None, None)):
+            if a is not None: l = math.dist(a, b) or 1; N.append(((b[1] - a[1]) / l, -(b[0] - a[0]) / l))
+        k = 1 + (N[0][0] * N[-1][0] + N[0][1] * N[-1][1]) if len(N) > 1 else 1
+        if k < .2: k = 1
+        dx, dz = (sum(m[c] for m in N) / k for c in (0, 1)); Q.append((p[0] + dx * e, p[1] + (dz * e if 0 < i < n - 1 else 0)))
+    M.loft([[(x, y0, z) for x, z in Q], [(x, y0 + e, z) for x, z in P], [(x, y1, z) for x, z in P]], lambda i, j: '@1:1.18' if i == 0 and j < n - 1 else '@1')
+    # (the caps are the front and the back: painted as wall)
+
+
 def zr(seed, kind, detail=False):
     """the roof with its gable: steps, a bell, a plain point with a hoist, black timber"""
     def f():
@@ -374,7 +393,7 @@ def zr(seed, kind, detail=False):
         elif kind == 'bell': P = [(-w, 0), (-w, .4), (-w * .8, .62), (-w * .62, 1.3), (-w * .56, 2.0), (-w * .3, 2.6), (-w * .22, 3.2), (0, 3.56)]; P += [(-x, z) for x, z in P[-2::-1]]
         else: P = [(-w, 0), (0, GH), (w, 0)]
         if not detail:
-            M.loft([[(x, y, z) for x, z in P] for y in (-d - .02, -d + .28)], '@1') if kind in ('step', 'bell') else poly(M, P, -d, -d + .1, '@1')
+            gablefront(M, P, -d - .02, -d + .28) if kind in ('step', 'bell') else poly(M, P, -d, -d + .1, '@1')
             poly(M, [(-w, 0), (0, GH), (w, 0)], d - .1, d, '@1')
             y0 = -d + .1 if kind in ('step', 'bell') else -d - .3
             for s in (-1, 1):      # thick, two courses, and tired in the middle

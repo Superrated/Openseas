@@ -1,6 +1,6 @@
 """Stage 7, the small things of a street, a yard and a quay: thick, mended, no two in line.
 '@1' the wood of the island (or its stone), '@2' its colour (awning, roof), '@3' leaves or goods. The front is -y (the game: +z), z = 0 the ground.
-What is a metre long along x (rail, picket, wall, rope, bay) is laid from one place to the next by the game (isleSpan)."""
+What is a metre long along x (rail, picket, rope; a wall and a bay are 2.4) is laid from one place to the next by the game (isleSpan)."""
 from kit import *
 from small_things import rod, coil
 from ships import Hull
@@ -32,7 +32,7 @@ def lamp(M, x, y, z, s=1.):
 
 def staves(M, z0, z1, r, col='@1', n=9, bulge=1.16, lid=True, k=1.):
     m = (z0 + z1) / 2; h = z1 - z0
-    M.turned([(z0, r), (m, r * bulge), (z1, r)], n, lambda i, j: f'{col}:{k * (1.06 if j % 3 == 0 else .96):.2f}' if col[0] == '@' else col, plane=.05)
+    M.turned([(z0, r), (m, r * bulge), (z1, r)], n, lambda i, j: f'{col}:{k * (1.06 if j % 3 == 0 else .96):.2f}' if col[0] == '@' else col, plane=.03)
     for z in (z0 + h * .2, z1 - h * .22): M.turned([(z - .045, r * 1.105), (z + .045, r * 1.115)], n, IRON, caps=False)
 
 
@@ -50,7 +50,7 @@ def barrel2(M):
 
 def crate(M, x, y, z, s, h, a, k=1.):
     with M.at(x, y, z + h / 2, rz=a):
-        M.box(s, s * .92, h, f'@1:{k * .92:.2f}', plane=.05)
+        M.box(s, s * .92, h, f'@1:{k * .92:.2f}', plane=.03)
         for sy in (-1, 1):
             for sz in (-.4, .4):
                 with M.at(0, sy * s * .47, sz * h): M.box(s + .06, .05, h * .18, f'@1:{k * 1.12:.2f}', plane=0)
@@ -73,7 +73,7 @@ def crates3(M):
 
 def bench1(M):
     """one leg is a stone"""
-    with M.at(0, 0, .46, ry=.02): M.box(1.75, .46, .11, '@1:1.1', plane=.05)
+    with M.at(0, 0, .46, ry=.02): M.box(1.75, .46, .11, '@1:1.1', plane=.03)
     for z, t in ((.72, .2), (.98, .18)): board(M, (-.86, .26, z), (.86, .28, z + .02), .08, t, '@1')
     for x in (-.72, .7): rod(M, (x, .22, -.2), (x, .32, 1.08), .06, '@1:.8', n=4)
     with M.at(-.66, -.1, .12): M.box(.16, .36, .6, '@1:.8', plane=.04)
@@ -209,7 +209,7 @@ def ringwall(M, r=1.05, n=9, top=1.05):
     for i in range(2):
         for k in range(n):
             a0, a1 = [TAU * (k + q + .5 * i) / n for q in (.03, .97)]; z0, z1 = (-.8, .5) if i == 0 else (.5, top)
-            M.hull([(q * math.cos(a), q * math.sin(a), z) for a in (a0, a1) for q in (r - .28, r + .06 * ((k + i) % 2)) for z in (z0, z1)], '#%s' % ('a39a8a' if (k + i * 2) % 3 else 'b5ac9b'), plane=.07)
+            M.hull([(q * math.cos(a), q * math.sin(a), z) for a in (a0, a1) for q in (r - .28, r + .06 * ((k + i) % 2)) for z in (z0, z1)], '#%s' % ('a39a8a' if (k + i * 2) % 3 else 'b5ac9b'), plane=.04)
     M.turned([(top - .14, r - .2), (top - .12, r - .2)], n, '#2c4048'); M.ring(r - .36, top + .06, .52, .16, n, '#b5ac9b')
 
 
@@ -229,7 +229,7 @@ def well2(M):
     """a wooden box with a lid, and a beam that does the lifting"""
     with M.at(0, 0, .1): M.box(2.1, 2.1, 1.9, '@1:.9', plane=.05)
     for x in (-.6, 0, .6):
-        for s in (-1, 1): board(M, (x, s * 1.06, -.3), (x + .01, s * 1.06, 1.02), .05, .05, '@1:.7')
+        for s in (-1, 1): board(M, (x, s * 1.06, -.3), (x + .01, s * 1.06, 1.02), .05, .05, '@1:.7', plane=0)
     with M.at(0, 0, 1.08): M.box(2.35, 2.35, .14, '@1:1.15', plane=.05)
     with M.at(-.25, 0, 1.2): M.box(1.3, 1.5, .06, '#2c4048', plane=0)
     M.beam([(1.6, .5, -.6), (1.5, .4, 2.6)], .15, '@1:.8', n=5); M.beam([(3.2, 1.1, 1.75), (1.5, .4, 2.62), (-.3, -.35, 3.5)], .12, '@1', n=5, end=.07); M.chunk(3.15, 1.1, 1.7, .34, .34, .3, '#8f887b', n=10)
@@ -242,7 +242,7 @@ def well3(M):
     M.beam([(-1.05, 0, .8), (-.95, 0, 2.2), (-.5, 0, 2.75), (0, 0, 2.95), (.5, 0, 2.75), (.95, 0, 2.2), (1.05, 0, .8)], .075, IRON, n=4); M.chunk(0, 0, 3.1, .15, .15, .15, '#d9a640', n=9, sq=1)
     with M.at(0, 0, 2.5, ry=math.pi / 2): M.turned([(-.07, .22), (.07, .22)], 8, IRON)
     rod(M, (0, -.2, 2.5), (0, -.2, 1.6), .035, ROPE, n=3); bucket(M, 0, -.2, 1.42)
-    with M.at(2.25, -.1, .15, rz=.06): M.box(1.05, 2.3, .85, '#a39a8a', plane=.1); 
+    with M.at(2.25, -.1, .15, rz=.06): M.box(1.05, 2.3, .85, '#a39a8a', plane=.05); 
     with M.at(2.25, -.1, .585, rz=.06): M.box(.7, 1.95, .03, '#5fa0ac', plane=0)
 
 
@@ -260,43 +260,49 @@ def picket1(M):
     for i in range(5): x = .1 + .2 * i; t = .02 * (i % 3 - 1); M.hull([(x + sx * .055 + t * q, y, z) for q, z in ((0, -.1), (1, .98)) for sx in (-1, 1) for y in (-.04, .02)] + [(x + t, -.01, 1.12)], CREAM if i != 3 else '#d8ccb2')
 
 
+WALL = 2.4      # (how long a piece is; the game lays it from one place to the next: isle-parts.js)
+
+
 def wall(seed, L):
-    """a dry stone wall: a few big ones, no two alike. L: rows of widths"""
+    """a dry stone wall: a few big ones, no two alike, each with its own thin edge. L: rows of widths"""
     def f(M):
         r = M.rnd
         for i, (row, z0, z1, t) in enumerate(L):
-            x, s = -.02, sum(row)
+            x, s = -.03, sum(row)
             for w in row:
-                w = w / s * 1.04; q = r.uniform(-.02, .03); a = r.uniform(-.03, .05)
-                M.hull([(x + (.012 if e == 0 else w - .012), sy * t * r.uniform(.88, 1.06), z + (a if (e == 1) == (i % 2 == 0) and z == z1 else 0)) for e in (0, 1) for sy in (-1, 1) for z in (z0, z1)] , '@1:%.2f' % r.uniform(.9, 1.08), plane=.075 if i == len(L) - 1 else 0); x += w
+                w = w / s * (WALL + .06); a = r.uniform(-.07, .08)
+                M.hull([(x + (.012 if e == 0 else w - .012), sy * t * r.uniform(.9, 1.06), z + (a if (e == 1) == (i % 2 == 0) and z == z1 else 0)) for e in (0, 1) for sy in (-1, 1) for z in (z0, z1)], '@1:%.2f' % r.uniform(.9, 1.08), plane=.035); x += w
     f.__name__ = 'wall'; return f
 
 
-wall1 = wall(1, (((3, 2, 2.4), -.3, .42, .34), ((2, 3), .42, .78, .3), ((1.6, 1.8), .78, 1.02, .27)))
-wall2 = wall(2, (((2, 3), -.3, .4, .35), ((3, 2, 1.6), .4, .74, .3), ((2.6,), .74, 1.0, .28)))
-wall3 = wall(3, (((2.4, 2, 2.6), -.3, .44, .34), ((2.6, 2.2), .44, .84, .3)))
+wall1 = wall(1, (((3, 2, 2.4), -.3, .5, .35), ((2, 2.8), .5, 1.0, .3)))
+wall2 = wall(2, (((2, 3), -.3, .46, .35), ((3, 2, 2.2), .46, .98, .3)))
+wall3 = wall(3, (((2.4, 2.8), -.3, .52, .34), ((3, 2.2), .52, 1.04, .3)))
 
 
 def rope1(M): M.beam([(0, 0, 0), (.25, 0, -.13), (.5, 0, -.18), (.75, 0, -.13), (1, 0, 0)], .035, '@1', n=3)
 def step1(M):
     """a tread and the wedge under it. x: out from the wall is -y; 1.6 long"""
-    M.box(1.7, .74, .15, '@1:1.05', plane=.05)
+    M.box(1.7, .74, .15, '@1:1.05', plane=.03)
 def step2(M):
-    with M.at(0, 0, -.18): M.box(1.95, .98, .56, '@1:1.0', plane=.11)
+    with M.at(0, 0, -.18): M.box(1.95, .98, .56, '@1:1.0', plane=.05)
 def pole1(M):
     """1.15 above the tread, and 7 down (the game cuts nothing off: it goes into the rock or the sea)"""
     M.beam([(0, 0, -7), (.02, 0, 0), (0, 0, 1.12)], .1, '@1:.8', n=4, end=.08); M.hull([(sx * .1, sy * .1, 1.1) for sx in (-1, 1) for sy in (-1, 1)] + [(0, 0, 1.24)], '@1:.65')
 def pole2(M): M.beam([(0, 0, -.6), (0, 0, 1.05)], .13, '@1:.9', n=5, end=.1); M.chunk(0, 0, 1.12, .15, .15, .12, '@1:1.05', n=9, sq=1)
 
 
-# ------------------------------------------------------------------ the jetty: out is +x, 2.6 wide, the deck at z = 0 (1.25 above the sea). A bay is 1 long here and 2.4 there
+# ------------------------------------------------------------------ the jetty: out is +x, 2.6 wide, the deck at z = 0 (1.25 above the sea). A bay is 2.4 long
+BAY = 2.4
+
+
 def bay(seed, gone=None, patch=None):
     def f(M):
         r = M.rnd
         for i in range(5):
             if i == gone: continue
-            with M.at((i + .5) / 5, r.uniform(-.09, .09), -.07, rz=r.uniform(-.012, .012)): M.box(.182, 2.62 + r.uniform(-.1, .22), .14, '@1:%.2f' % (1.32 if i == patch else (1.0, 1.1, .92)[(i * 2 + seed) % 3]), plane=.05)
-        for s in (-1, 1): M.beam([(-.02, s * 1.02, -.27), (1.02, s * 1.02, -.27)], .12, '@1:.7', n=4)
+            with M.at((i + .5) / 5 * BAY, r.uniform(-.09, .09), -.07, rz=r.uniform(-.02, .02)): M.box(.182 * BAY, 2.62 + r.uniform(-.1, .22), .14, '@1:%.2f' % (1.32 if i == patch else (1.0, 1.1, .92)[(i * 2 + seed) % 3]), plane=.03)
+        for s in (-1, 1): M.beam([(-.05, s * 1.02, -.27), (BAY + .05, s * 1.02, -.27)], .12, '@1:.7', n=4)
     f.__name__ = 'bay'; return f
 
 
@@ -318,7 +324,7 @@ def head1(M):
     """the end: 3.2 out, 5.2 across. A bollard that has held many ropes, a lamp, a ladder down, somebody's coil. The middle of it is at the origin"""
     r = M.rnd
     for i in range(7):
-        with M.at(-1.6 + (i + .5) * 3.2 / 7, r.uniform(-.08, .08), -.06, rz=r.uniform(-.012, .012)): M.box(.43, 5.2 + r.uniform(-.1, .15), .16, '@1:%.2f' % (1.0, 1.12, .93)[i * 2 % 3], plane=.05)
+        with M.at(-1.6 + (i + .5) * 3.2 / 7, r.uniform(-.08, .08), -.06, rz=r.uniform(-.012, .012)): M.box(.43, 5.2 + r.uniform(-.1, .15), .16, '@1:%.2f' % (1.0, 1.12, .93)[i * 2 % 3], plane=.03)
     for y in (-2.1, 2.1): M.beam([(-1.6, y, -.28), (1.62, y, -.28)], .13, '@1:.7', n=4)
     for x in (-1.3, 1.45):
         for y in (-2.45, 2.45):
@@ -369,7 +375,7 @@ def skiff(kind):
             M.hull([(.74, -.02, 4.66), (.74, .02, 4.66), (.74, -.02, 4.3), (.74, .02, 4.3), (.0, .1, 4.5)], '@2'); rod(M, (.75, 0, 4.4), (2.3, 0, 1.2), .022, '#3b352e', n=3); rod(M, (.75, 0, 4.4), (-2.25, 0, .9), .022, '#3b352e', n=3)
         else:                # pots, a heap of net, floats over the side
             for x, a in ((-.55, .1), (-.05, -.2)):
-                with M.at(x, .1 * a, .45, rz=a): M.box(.46, .74, .42, '#8a7a50', plane=0); [board(M, (-.24, y, .22), (.24, y, .22), .05, .05, '@1:1.2') for y in (-.3, 0, .3)]
+                with M.at(x, .1 * a, .45, rz=a): M.box(.46, .74, .42, '#8a7a50', plane=0); [board(M, (-.24, y, .22), (.24, y, .22), .05, .05, '@1:1.2', plane=0) for y in (-.3, 0, .3)]
             M.chunk(1.15, 0, .55, .42, .42, .26, '#6a6f4a', n=12); M.chunk(.85, -.92, .5, .2, .16, .24, '#e07a30', n=10, sq=1); M.chunk(-.9, -1.08, .45, .2, .16, .24, '#c0432f', n=10, sq=1)
     f.__name__ = 'skiff'; return f
 
