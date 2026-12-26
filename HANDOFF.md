@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.248**.
+Where Open Seas stands, how to work on it, and what is still open. Written 26 December 2026 at **v2.249**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -88,6 +88,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.249** ("wrong on the lighthouse tower, it is actually round"). Approved ("yes good", 26 December). **Round things get no edges down their sides**, only on their rims, and 16 sides: lighthouse, old light, the leaning tower, the dome's drum, lamp room roofs. `round` in `kit.py`; `turned` does it by itself.
 - **v2.248** (the island shader split, needed before stage 7 of the asset pass). The land costs less than half per picture, with the same picture (0.2% of its pixels differ, by a hair).
   *Two shaders* (`render/land.js`): close by and on the horizon. Light, shade and tint of a facet per corner; cracks, blocks, surf, wind over the grass per pixel. three.js does not light it: `landLight()` hands over sun and soft light just before each picture. A lamp that stands near land goes in `LAND.lamps`. `render/lowpoly.js` is only for loose things now.
   *What is never seen is not drawn* (`islands/seen.js`, lists in `seen-baked.js`, made by `tools/seen`): 13% of the triangles are gone, and backs nobody can see are skipped. **After any change to an island, or to a ship that lies at a quay: `node tests/seen.js`, and bake the ones it names.** A slightly thinner edge is no reason: the list holds as long as the pieces are the same and stand within half a metre of where they stood.

@@ -72,18 +72,18 @@ def square(far=False):
 
 def round_(far=False):
     """bands of green marble, a copper cap; the one that leans"""
-    M = Model(302); n = 6 if far else 10; b = 2.3
+    M = Model(302); n = 8 if far else 16; b = 2.3
     with M.at(ry=-.12, rx=.03):
         S = [(-5, b * 1.22), (.8, b * 1.14), (2.6, b * 1.08), (4.4, b * 1.03), (6.2, b * 1.0), (8.0, b * .97), (9.8, b * .95), (11.6, b * .94)]
         shaft(M, S, n, lambda i, j: '#6f9080' if i in (2, 4, 6) else STL); ledge(M, 11.7, b * .94, n, o=.22, h=.38)
         m = 5 if far else 8
         for k in range(m): a = TAU * (k + .5) / m; M.beam([(b * .8 * math.cos(a), b * .8 * math.sin(a), 11.8), (b * .8 * math.cos(a), b * .8 * math.sin(a), 14.6)], .27, TRIM_, n=5 if far else 6)
         shaft(M, [(14.4, b * 1.0), (14.5, b * 1.14), (15.0, b * 1.14), (15.05, b * .9)], n, TRIM_)
-        shaft(M, [(15.0, b * 1.0), (15.7, b * .96), (16.5, b * .74), (17.1, b * .4), (17.35, b * .1)], n, lambda i, j: COP if j % n not in (3,) else COPL)
+        shaft(M, [(15.0, b * 1.0), (15.7, b * .96), (16.5, b * .74), (17.1, b * .4), (17.35, b * .1)], n, lambda i, j: COP)
         if not far:
             M.turned([(17.2, .32), (17.6, .22), (18.0, .3)], 7, COPD); rod(M, (0, 0, 17.9), (0, 0, 19.3), .08, GOLDD, n=4); M.chunk(0, 0, 18.5, .27, .27, .27, GOLDD, n=10, sq=1)
             for a, z in ((-1.57 + .314, 6.9), (-1.57 + .314, 3.1), (.314, 8.7), (3.14 + .314, 5.0), (1.57, 7.0)):
-                with M.at(rz=a + math.pi / 2), M.at(0, -b * (1.075 if z < 4 else 1.0 if z < 8 else .96) * .955, z), own(M): window(M, .85, 1.8, FR, DARK_, out=.13, t=0.12)
+                with M.at(rz=a + math.pi / 2), M.at(0, -b * (1.11 if z < 4 else 1.05 if z < 6 else 1.02 if z < 8 else .99), z), own(M): window(M, .85, 1.8, FR, DARK_, out=.13, t=0.12)
             # a scar where the top of a bridge used to be
             with M.at(rz=.95): 
                 for q, (x, z) in enumerate(((2.75, 5.6), (3.35, 5.3), (2.8, 4.6))): 

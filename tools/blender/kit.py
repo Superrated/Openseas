@@ -62,30 +62,30 @@ class Model:
         yield
         self.M = keep
 
-    def _paint(self, faces, col, k=1.0):
+    def _paint(self, faces, col, k=1.0, jit=.03):
         for i, f in enumerate(faces):
             if callable(col):
                 f.normal_update()
             c = col(f, i) if callable(col) else col
-            f[self.col] = lin(c, k * self.rnd.uniform(.97, 1.03))
+            f[self.col] = lin(c, k * self.rnd.uniform(1 - jit, 1 + jit))
             f[self.part] = int(c[1:].split(':')[0]) if c[0] == '@' else self.dye
             if c[0] == '@': self.many = True
 
-    def _add(self, part, col, k=1.0, plane=0, crisp=0):
-        """a loose part joins the model; plane: how much of its edges is shaved off; crisp: only where it really turns, by more than this (radians): not the joints in a flat wall"""
+    def _add(self, part, col, k=1.0, plane=0, crisp=0, round=False):
+        """a loose part joins the model; plane: how much of its edges is shaved off; crisp: only where it really turns, by more than this (radians): not the joints in a flat wall; round: only its rims, never down its sides (a round thing has no corners there)"""
         worn = part.faces.layers.int.new('worn'); was = part.faces.layers.int.new('was')
         for i, f in enumerate(part.faces): f[was] = i      # (shaving puts the faces in another order)
         plane *= self.edge
         if crisp: bmesh.ops.recalc_face_normals(part, faces=part.faces); part.normal_update()
         if plane > .004:
-            for f in bmesh.ops.bevel(part, geom=[e for e in part.edges if not crisp or e.calc_face_angle(9) > crisp], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
+            for f in bmesh.ops.bevel(part, geom=[e for e in part.edges if (not crisp or e.calc_face_angle(9) > crisp) and not (round and abs(e.verts[0].co.z - e.verts[1].co.z) > 1e-4)], offset=plane, segments=1, affect='EDGES', clamp_overlap=True)['faces']:
                 f[worn] = 1
         bmesh.ops.recalc_face_normals(part, faces=part.faces)
         if all(e.is_manifold for e in part.edges) and part.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(part, faces=part.faces)  # (it can guess wrong where a skin folds)
         vs = {v: self.bm.verts.new(self.M @ v.co) for v in part.verts}
         part.verts.index_update()
         new = [self.bm.faces.new([vs[v] for v in f.verts]) for f in part.faces]
-        self._paint(new, (lambda g, i, L=[f[was] for f in part.faces]: col(g, L[i])) if callable(col) else col, k)
+        self._paint(new, (lambda g, i, L=[f[was] for f in part.faces]: col(g, L[i])) if callable(col) else col, k, 0 if round and plane else .03)
         for f, g in zip(part.faces, new):
             if f[worn]:
                 g[self.col] = tuple(min(1, q * self.wear + .012) for q in g[self.col])
@@ -97,7 +97,7 @@ class Model:
         h = BVHTree.FromBMesh(self.bm).ray_cast(self.M @ Vector(p), self.M.to_3x3() @ d)[0]
         return None if h is None else self.M.inverted() @ h - d * off
 
-    def loft(self, rings, col, k=1.0, caps=True, plane=0, facet=False, crisp=0):
+    def loft(self, rings, col, k=1.0, caps=True, plane=0, facet=False, crisp=0, round=False):
         """skin over rings of equally many points. col may be a function of (ring, side), or with facet of the facet itself"""
         b = bmesh.new()
         R = [[b.verts.new(p) for p in r] for r in rings]
@@ -109,11 +109,11 @@ class Model:
         if caps:
             b.faces.new(R[0][::-1]); b.faces.new(R[-1])
             tag[len(tag)] = (0, 0); tag[len(tag)] = (len(R) - 2, 0)
-        self._add(b, (col if facet else lambda f, i: col(*tag[i])) if callable(col) else col, k, plane, crisp)
+        self._add(b, (col if facet else lambda f, i: col(*tag[i])) if callable(col) else col, k, plane, crisp, round)
 
     def turned(self, prof, n, col, k=1.0, turn=0, caps=True, plane=0, crisp=.5):
         """prof: [(z, radius), ...] from the bottom up"""
-        self.loft([[(r * math.cos(turn + TAU * j / n), r * math.sin(turn + TAU * j / n), z) for j in range(n)] for z, r in prof], col, k, caps, plane, crisp=crisp)
+        self.loft([[(r * math.cos(turn + TAU * j / n), r * math.sin(turn + TAU * j / n), z) for j in range(n)] for z, r in prof], col, k, caps, plane, crisp=crisp, round=True)
 
     def hull(self, pts, col, k=1.0, plane=0):
         """the tightest skin round a handful of points: a cut block of stone"""

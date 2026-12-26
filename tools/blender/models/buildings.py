@@ -48,6 +48,9 @@ def openwall(M, x0, x1, z0, z1, d, L, col, y=0, plane=EDGE):
 def archwall(M, w, z0, z1, d, ow, oh, col, m=4, y=0, plane=EDGE): openwall(M, -w / 2, w / 2, z0, z1, d, [(0, ow, oh, m)], col, y, plane)
 
 
+RT = TAU / 32       # (round towers have 16 sides, one of them straight in front)
+
+
 def shaft(M, S, n, col, turn=0, cham=0, plane=EDGE, crisp=.45):
     """a tower: S = [(z, half width), ...]. n 4: square with planed corners, else so many sides"""
     def ring(z, r):
@@ -56,7 +59,7 @@ def shaft(M, S, n, col, turn=0, cham=0, plane=EDGE, crisp=.45):
             c = r * cham
             return [(x * r - (x * c if q else 0), y * r - (0 if q else y * c), z) for x, y, o in ((1, -1, 1), (1, 1, 0), (-1, 1, 1), (-1, -1, 0)) for q in ((1, 0) if o else (0, 1))]
         return [(r * math.cos(turn + TAU * j / n), r * math.sin(turn + TAU * j / n), z) for j in range(n)]
-    M.loft([ring(z, r) for z, r in S], col, plane=plane, crisp=crisp)
+    M.loft([ring(z, r) for z, r in S], col, plane=plane, crisp=crisp, round=n != 4)
 
 
 def roof2(M, w, d, z, h, col, over=.4, t=.26, sag=.18, hip=0, k=4):
@@ -141,7 +144,7 @@ def washing(M, a, b, L):
 
 def lamproom(M, z, r, h, n, roofc, trim='iron', roofr=1.45, knob='gold', tall=1.0):
     """the cage round the lamp (the game puts the light in it) and the cap on it"""
-    lamproom_iron(M, z, r, h, n, trim); lamproom_cap(M, z + h, r, max(8, n), roofc, roofr, knob, tall)
+    lamproom_iron(M, z, r, h, n, trim); lamproom_cap(M, z + h, r, 16, roofc, roofr, knob, tall)
 
 
 def lamproom_iron(M, z, r, h, n, trim='iron'):
@@ -166,17 +169,17 @@ def lighthouse():
     turf(M, -.4, .3, 2.75, 6.9, 5.6, 12); turf(M, 6.0, .3, 2.45, 4.0, 3.7, 9)
     jetty(M, -7.2, 6.2, 2.1, .8, rz=-.07, gap=6); steps(M, 6, .1, -8.0, .95, .74, .36, 1.8)
     # the tower: broad in the foot, a waist, and shoulders under the gallery
-    M.turned([(2.4, 3.75), (3.15, 3.65), (3.35, 3.2)], 12, 'stone', plane=EDGE)
+    M.turned([(2.4, 3.75), (3.15, 3.65), (3.35, 3.2)], 16, 'stone', plane=EDGE, turn=RT)
     B = [(3.2, 3.02), (4.6, 2.66), (6.0, 2.42), (8.5, 2.16), (11.0, 2.02), (13.3, 2.06), (14.5, 2.2), (15.1, 2.42)]
-    M.turned(B, 12, lambda i, j: 'red' if i in (2, 4) else LIME, plane=EDGE)
+    M.turned(B, 16, lambda i, j: 'red' if i in (2, 4) else LIME, plane=EDGE, turn=RT)
     with M.at(0, -2.86, 3.3): window(M, 1.15, 2.0, 'stoneL', '#4a6a74', out=.34, t=.24, sill=False)
-    for z, r in ((9.3, 2.13), (13.55, 2.1)):
+    for z, r in ((9.3, 2.16), (13.45, 2.24)):
         with M.at(.0, -r * .97, z, rz=0): window(M, .62, 1.05, 'stoneL', out=.2, t=.15)
     for a, z, r in ((1.75, 6.8, 2.34), (-1.4, 11.2, 2.02)):
         with M.at(rz=a), M.at(0, -r * .97, z): window(M, .6, .95, 'stoneL', out=.2, t=.15)
     for k in range(8):
         with M.at(rz=TAU * (k + .5) / 8): M.hull([(x, y, z) for x in (-.17, .17) for y, z in ((-2.0, 14.1), (-2.2, 15.2), (-2.85, 15.2), (-2.75, 14.95))], 'stone')
-    M.turned([(15.05, 2.7), (15.15, 3.0), (15.5, 3.0), (15.56, 1.8)], 12, 'slate', plane=EDGE * .6)
+    M.turned([(15.05, 2.7), (15.15, 3.0), (15.5, 3.0), (15.56, 1.8)], 16, 'slate', plane=EDGE * .6, turn=RT)
     rail(M, 2.82, 15.5, .95, 9); lamproom(M, 15.6, 1.56, 2.6, 6, 'red')
     with M.at(.08, 0, 20.4, ry=.07): rod(M, (0, 0, 0), (0, 0, 1.1), .06, 'iron', n=4); pennant(M, 0, -.02, .85, 1.3, .5, 'red')
     # the keeper's cottage leans against the hill, and it is Monday
@@ -194,13 +197,13 @@ def lighthouse():
 def lighthouse_far():
     M = Model(202)
     for x, y, z, rx, ry, h in ((-.6, .6, -2, 8.2, 7.4, 4.9), (5.6, .2, -2, 5.3, 5.1, 4.5), (-5.9, 4.7, -2, 3.7, 3.6, 7.0)): block(M, x, y, z, h, rx, ry, lambda f, i: GRASS if f.normal.z > .6 else LOW if f.calc_center_median().z < .8 else MID, 6, .84, plane=0, jit=.05)
-    M.turned([(2.7, 3.2), (6, 2.42), (8.5, 2.16), (11, 2.02), (13.3, 2.06), (15.1, 2.6), (15.5, 2.9)], 7, lambda i, j: 'red' if i in (1, 3) else 'slate' if i == 5 else LIME)
+    M.turned([(2.7, 3.2), (6, 2.42), (8.5, 2.16), (11, 2.02), (13.3, 2.06), (15.1, 2.6), (15.5, 2.9)], 10, lambda i, j: 'red' if i in (1, 3) else 'slate' if i == 5 else LIME)
     M.turned([(15.5, 1.3), (18.2, 1.3)], 6, '#e8c98a'); M.turned([(18.1, 2.2), (18.4, 2.2), (20.3, .2)], 7, 'red')
     with M.at(6.2, .9, 2.75, rz=-.16): M.box(3.6, 4.0, 4.6, LIME, plane=0); M.hull([(-2.1, -2.3, 2.1), (2.1, -2.3, 2.1), (-2.1, 2.3, 2.1), (2.1, 2.3, 2.1), (0, -2.3, 4.3), (0, 2.3, 4.2)], TILE)
     return M.finish('lighthouse_far', shade=.4, reach=1.5, rays=48, wet=(0, .5), rise=(.9, 1.1))
 
 
-# ------------------------------------------------------------------ the old light: one piece for everything that is paid for (play/big-light.js puts them together). Eight-sided, blue and white; the lamp at 25.9
+# ------------------------------------------------------------------ the old light: one piece for everything that is paid for (play/big-light.js puts them together). Round, blue and white; the lamp at 25.9
 OT = [(3.3, 3.9), (4.4, 3.52), (6.6, 3.2), (9.4, 2.92), (12.4, 2.7), (15.6, 2.54), (18.8, 2.46), (21.6, 2.5), (22.7, 2.64), (23.3, 2.86)]
 OLD, OLDL, OLDD = '#a89f8d', '#beb5a2', '#8c8373'
 
@@ -280,7 +283,7 @@ def old_foot():
     """a jetty, a path, and the first clean course"""
     M = Model(216)
     jetty(M, -9.0, 7.6, 2.5, .95, rz=.05, gap=8); steps(M, 7, .1, -9.7, 1.1, .82, .33, 2.0)
-    M.turned([(2.6, 4.5), (3.3, 4.4), (3.5, 3.9)], 8, 'stone', plane=EDGE)
+    M.turned([(2.6, 4.5), (3.3, 4.4), (3.5, 3.9)], 16, 'stone', plane=EDGE, turn=RT)
     return piece(M, 'old_foot', (-.05, .5))
 
 
@@ -290,10 +293,10 @@ def course(z0, z1, name, bare=True):
         M = Model(int(217 + z0)); n = max(1, round((z1 - z0) / 1.5)); r = M.rnd
         for i in range(n):
             a, b = z0 + (z1 - z0) * i / n, z0 + (z1 - z0) * (i + 1) / n
-            M.turned([(a + .02, ot(a + .1) + .02), (a + .1, ot(a) + .07), (b - .08, ot(b) + .07), (b, ot(b) + .02)], 8, lambda q, j, i=i: LIMED if (i + j * 3) % 7 else 'stoneL', plane=EDGE)
-        M.ring(2.0, z1 - .12, ot(z1) - 2.0, .2, 8, 'stoneL')
+            M.turned([(a + .02, ot(a + .1) + .02), (a + .1, ot(a) + .07), (b - .08, ot(b) + .07), (b, ot(b) + .02)], 16, lambda q, j, i=i: LIMED if (i + j * 3) % 7 else 'stoneL', plane=EDGE, turn=RT)
+        M.ring(2.0, z1 - .12, ot(z1) - 2.0, .2, 16, 'stoneL', turn=RT)
         if z0 < 4: 
-            with M.at(rz=TAU * 5.5 / 8 + math.pi / 2), M.at(0, -3.5, 3.5): window(M, 1.5, 2.5, 'stoneL', '#3a3430', out=.4, t=.3, sill=False)
+            with M.at(rz=TAU * 5.5 / 8 + math.pi / 2), M.at(0, -3.76, 3.5): window(M, 1.5, 2.5, 'stoneL', '#3a3430', out=.4, t=.3, sill=False)
         return piece(M, name, (3.3, 4.4) if z0 < 4 else None)
     return f
 
@@ -337,23 +340,23 @@ def old_stair():
 BLUE_ = '#3a6a94'
 def old_tower():
     M = Model(225)
-    M.turned(OT, 8, lambda i, j: BLUE_ if i in (2, 5) else LIME, plane=EDGE)
+    M.turned(OT, 16, lambda i, j: BLUE_ if i in (2, 5) else LIME, plane=EDGE, turn=RT)
     with M.at(rz=TAU * 5.5 / 8 + math.pi / 2):
-        with M.at(0, -3.42, 3.5): window(M, 1.4, 2.4, 'stoneL', '#7d4a34', out=.42, t=.3, sill=False)
+        with M.at(0, -3.7, 3.5): window(M, 1.4, 2.4, 'stoneL', '#7d4a34', out=.42, t=.3, sill=False)
         for z in (10.6, 17.0):
-            with M.at(0, -ot(z) * .92, z): window(M, .8, 1.35, 'stoneL', out=.24, t=.19)
+            with M.at(0, -ot(z) * .97, z): window(M, .8, 1.35, 'stoneL', out=.24, t=.19)
     for q, z in ((7.5, 7.6), (3.5, 8.6), (1.5, 13.4), (7.5, 14.2), (3.5, 19.4)):
-        with M.at(rz=TAU * q / 8 + math.pi / 2), M.at(0, -ot(z) * .92, z): window(M, .75, 1.25, 'stoneL', out=.24, t=.18)
+        with M.at(rz=TAU * q / 8 + math.pi / 2), M.at(0, -ot(z) * .97, z): window(M, .75, 1.25, 'stoneL', out=.24, t=.18)
     for k in range(8):
         with M.at(rz=TAU * k / 8): M.hull([(x, y, z) for x in (-.22, .22) for y, z in ((-2.4, 21.9), (-2.7, 23.5), (-3.5, 23.5), (-3.35, 23.15))], 'stone')
-    M.turned([(23.3, 3.3), (23.42, 3.62), (23.85, 3.62), (23.95, 2.0)], 8, 'slate', plane=EDGE * .6)
+    M.turned([(23.3, 3.3), (23.42, 3.62), (23.85, 3.62), (23.95, 2.0)], 16, 'slate', plane=EDGE * .6, turn=RT)
     M.chunk(-3.6, -1.6, 3.2, .7, .6, .5, GRASSD, n=12); M.chunk(3.8, -1.4, 3.15, .5, .5, .4, GRASS, n=12)
     return piece(M, 'old_tower', (3.3, 4.2))
 
 
 def old_tower_far():
     M = Model(226)
-    M.turned([OT[i] for i in (0, 2, 3, 5, 6, 8)] + [(23.4, 3.3), (23.9, 3.5)], 8, lambda i, j: BLUE_ if i in (1, 3) else 'slate' if i > 5 else LIME)
+    M.turned([OT[i] for i in (0, 2, 3, 5, 6, 8)] + [(23.4, 3.3), (23.9, 3.5)], 10, lambda i, j: BLUE_ if i in (1, 3) else 'slate' if i > 5 else LIME)
     return M.finish('f', shade=.4, reach=1.5, rays=40, wet=None, rise=(.92, 1.08))
 
 
@@ -378,7 +381,7 @@ def old_crates():
     return piece(M, 'old_crates', (3.0, 3.5))
 
 
-def old_roof(): M = Model(230); lamproom_cap(M, 27.2, 1.78, 8, BLUE_, 1.48, tall=1.12); return piece(M, 'old_roof')
+def old_roof(): M = Model(230); lamproom_cap(M, 27.2, 1.78, 16, BLUE_, 1.48, tall=1.12); return piece(M, 'old_roof')
 def old_roof_far(): M = Model(231); M.turned([(23.9, 1.6), (27.2, 1.6)], 6, '#cfe0dc'); M.turned([(27.2, 2.6), (27.5, 2.6), (29.4, .3)], 8, BLUE_); return M.finish('f', shade=.3, wet=None, rise=(.95, 1.05))
 
 
