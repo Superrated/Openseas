@@ -82,19 +82,19 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| kraken, head and eyes | 8 | 1808 / 5 | 5,000 | A brow that frowns, skin with folds; the eyes stay exactly as they are **Made (v2.254), waits for a number** |
-| whale | 8 | 606 / 1 | 2,500 | Throat grooves, barnacles, a scar; the same bend **Made (v2.254), waits for a number** |
-| dolphin | 8 | 274 / 1 | 350 | A smile, a proper beak, a bend in the back. Stays: size and swimming **Made (v2.254), waits for a number** |
-| gull, crow, cormorant | 7 | 53-186 / 1-4 | 150 | A bent wing, a tail that opens; cormorant from 4 parts to 1 **Made (v2.254), waits for a number** |
-| puffin | 7 | ? / ? | 400 | A rounder chest, a beak you laugh at. Stays: that he comes along **Made (v2.254), waits for a number** |
-| flying fish, butterflies | 7 | 46 / 1 | 60 | A better wing. Stays: next to no triangles **Made (v2.254), waits for a number** |
-| ducklings, seal, otters, turtle, cat | 8 | 152-704 / 1-5 | 800 | The seal gets shoulders, the otters hands. Stays: their habits, the crab on the turtle **Made (v2.254), waits for a number** |
-| toads and their king, hat boat | - | 422-466 / 1-4 | 800 | Bellies that hang, a crown too big, a hat with a patch. Stays: who they are **Made (v2.254), waits for a number** |
-| sheep on the islet, rower, lamplighter, diver, movers, witch on her broom | - | 610-872 / 2-6 | 1,200 | Merged, one posture you never forget each. Stays: the joke **Made (v2.254), waits for a number** |
-| sea shapes in the dark | 7 | 180-2224 / 1 | 600 | A better outline only. Stays: how little you see **Made (v2.254), waits for a number** |
-| balloon | - | 775 / 3 | 1,500 | Merge; ropes, a basket with somebody in it **Made (v2.254), waits for a number** |
-| island animals: deer, rabbit, fox, seal, puffin, crow, chicken, sheep | - | ? / ? | 250 | The same hand as the small lives at sea **Made (v2.254), waits for a number** |
-| tub, smith, lizard, fisher, penguin, bear, bed, sheep and fence, heron | - | 466-1,600 / 3-7 | 2,500 | The visitors of the Ember Sea, the Frozen Reach and the Sleeping Sea; one command each. Stays: the joke. **Made (v2.254), waits for a number** |
+| kraken, head and eyes | 8 | 1808 / 5 | 5,000 | A brow that frowns, skin with folds; the eyes stay exactly as they are **Made (v2.254), approved ("good enough", 26 December)** |
+| whale | 8 | 606 / 1 | 2,500 | Throat grooves, barnacles, a scar; the same bend **Made (v2.254), approved ("good enough", 26 December)** |
+| dolphin | 8 | 274 / 1 | 350 | A smile, a proper beak, a bend in the back. Stays: size and swimming **Made (v2.254), approved ("good enough", 26 December)** |
+| gull, crow, cormorant | 7 | 53-186 / 1-4 | 150 | A bent wing, a tail that opens; cormorant from 4 parts to 1 **Made (v2.254), approved ("good enough", 26 December)** |
+| puffin | 7 | ? / ? | 400 | A rounder chest, a beak you laugh at. Stays: that he comes along **Made (v2.254), approved ("good enough", 26 December)** |
+| flying fish, butterflies | 7 | 46 / 1 | 60 | A better wing. Stays: next to no triangles **Made (v2.254), approved ("good enough", 26 December)** |
+| ducklings, seal, otters, turtle, cat | 8 | 152-704 / 1-5 | 800 | The seal gets shoulders, the otters hands. Stays: their habits, the crab on the turtle **Made (v2.254), approved ("good enough", 26 December)** |
+| toads and their king, hat boat | - | 422-466 / 1-4 | 800 | Bellies that hang, a crown too big, a hat with a patch. Stays: who they are **Made (v2.254), approved ("good enough", 26 December)** |
+| sheep on the islet, rower, lamplighter, diver, movers, witch on her broom | - | 610-872 / 2-6 | 1,200 | Merged, one posture you never forget each. Stays: the joke **Made (v2.254), approved ("good enough", 26 December)** |
+| sea shapes in the dark | 7 | 180-2224 / 1 | 600 | A better outline only. Stays: how little you see **Made (v2.254), approved ("good enough", 26 December)** |
+| balloon | - | 775 / 3 | 1,500 | Merge; ropes, a basket with somebody in it **Made (v2.254), approved ("good enough", 26 December)** |
+| island animals: deer, rabbit, fox, seal, puffin, crow, chicken, sheep | - | ? / ? | 250 | The same hand as the small lives at sea **Made (v2.254), approved ("good enough", 26 December)** |
+| tub, smith, lizard, fisher, penguin, bear, bed, sheep and fence, heron | - | 466-1,600 / 3-7 | 2,500 | The visitors of the Ember Sea, the Frozen Reach and the Sleeping Sea; one command each. Stays: the joke. **Made (v2.254), approved ("good enough", 26 December)** |
 
 ## Stage 6. People
 

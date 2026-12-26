@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is made (v2.254) and waits for the player's number.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Next: stage 6, people.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (86 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -76,7 +76,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 - The last pillar (`wonPillar`) is never built in the game: the Maelstrom has no islands, so `wonBuild` skips it.
 - `bash m.sh out/x.jpg "berg ,rock a"` builds nothing but shows models big in seconds; `T=old,day C=4 node close.js out/game out/x.png 4 table ghost` puts them at sea in their own waters.
 
-### Stage 5, where it stands (v2.254): all made, waits for a number
+### Stage 5 (v2.254): approved ("good enough", 26 December)
 - **An animal is one skin.** `tools/blender/models/skin.py`: `Skin` takes balls and limbs that flow into each other (`k`: how softly), `put(M, n, colour, paint)` cuts it down to n big facets, the same left and right, and cuts the skin along each colour line, so markings end clean. Eyes: `eye`, `pupil`. This is what made the difference; use it for faces, hands and clothes in stage 6.
 - Scripts: `small_lives.py` (birds, seal, otters, turtle, cat, ducks, toads), `beasts.py` (whale, dolphin, kraken's head, birds on the wing, flying fish, dark shapes), `visitors.py` (Witch Waters, Spires, Murk), `far_visitors.py` (Ember, Frozen, Sleeping, the balloon, island animals).
 - **What moves in parts is one command now:** `bakedRig([[model, 'joint', [x, y, z], 'on which joint', colours], ...])` in `boat/baked.js`. The joints are ordinary objects, so the code that moved the old parts still does. Not there = `rigShow(joint, false)`.
