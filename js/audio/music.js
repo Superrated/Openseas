@@ -87,7 +87,7 @@ function musicInit() {
   const N = {};
   N.out = C.createGain();
   N.out.gain.value = MU.vol;
-  N.out.connect(C.destination);
+  N.out.connect(C.__mus || C.destination);
   // a long soft hall, made from noise
   N.rev = C.createConvolver();
   {
@@ -488,11 +488,13 @@ function musicTick() {
     now = C.currentTime,
     dt = 0.18;
   musicMood();
+  const O = MU.only; // (the listening round asks for one sea, one mood, one speed: audio/listen.js)
+  if (O) (MU.It = O.I || 0), (MU.dark = O.dark || 0);
   MU.I += (MU.It - MU.I) * 0.08;
   MU.lift *= 0.985;
   const I = MU.I;
   // the moment, held for a few seconds before it changes (no flickering between moods)
-  const want = musicModeNow(I);
+  const want = O ? (I > 0.65 ? 'storm' : I > 0.3 ? 'tension' : O.sp > 0.3 ? 'sail' : 'calm') : musicModeNow(I);
   MU.modeT = want === MU.want ? MU.modeT + dt : 0;
   MU.want = want;
   if (want !== MU.mode && (MU.modeT > (want === 'race' || want === 'storm' ? 0.5 : 3) || want === 'harbour')) {
@@ -515,7 +517,7 @@ function musicTick() {
       }
     }
   } else MU.restT = 0;
-  const rest = MU.restT > 0 ? 1 : 0;
+  const rest = MU.restT > 0 && !O ? 1 : 0;
   N.out.gain.setTargetAtTime(MU.vol * (rest ? 0.5 : 1), now, rest ? 5 : 2);
   N.calm.gain.setTargetAtTime((1 - 0.6 * I) * (race ? 0.75 : 1), now, 1.5);
   N.heavy.gain.setTargetAtTime(race ? 0.85 : Math.min(1, I * 1.4), now, 1.5);
@@ -534,7 +536,7 @@ function musicTick() {
     N.lay[2].g.gain.setTargetAtTime((rest ? 0.8 : 0.3 + 0.5 * w(41, 33, 4)) * (1 - 0.5 * I), now, 3);
   }
   // which sea we are in, and its voice; a new sea plays its theme once, in full
-  const sea = typeof seaAt === 'function' ? seaAt(B.x, B.z) : 'king';
+  const sea = O ? O.sea : typeof seaAt === 'function' ? seaAt(B.x, B.z) : 'king';
   if (sea !== MU.sea) {
     MU.sea = sea;
     MU.chord = 0;
@@ -548,7 +550,7 @@ function musicTick() {
   }
   const M = SEAMUS[MU.sea] || SEAMUS.king,
     TH = THEMES[MU.sea] || THEMES.king,
-    energy = race ? 1 : clamp(smooth(3.5, 8, B.speed) * (0.5 + 0.5 * B.grv) * (B.anchor ? 0 : 1), 0, 1),
+    energy = race ? 1 : O ? O.sp || 0 : clamp(smooth(3.5, 8, B.speed) * (0.5 + 0.5 * B.grv) * (B.anchor ? 0 : 1), 0, 1),
     beat = 60 / (M.bpm * (1 + 0.35 * I + (race ? 0.45 : 0.12 * energy)) * (harb ? 0.85 : 1));
   if (MU.kitFor !== MU.sea) {
     MU.kitFor = MU.sea;

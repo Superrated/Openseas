@@ -32,7 +32,7 @@ function whTone(m, len, v) {
     o.connect(g);
     h.connect(hg);
     hg.connect(g);
-    g.connect(C.destination);
+    g.connect(C.__front || C.destination);
     for (const q of [o, h, vb]) {
       q.start(t);
       q.stop(t + len + 0.05);

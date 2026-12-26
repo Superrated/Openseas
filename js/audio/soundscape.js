@@ -130,7 +130,17 @@ window.__mkMaster = function (C, outGain) {
   air.frequency.value = 20000;
   air.Q.value = 0.5;
   C.__air = air;
-  inp.connect(air);
+  // three ways in: the sea and everything at sea (a slider, and it can go truly silent: audio/silence.js), the score, and what is close to you
+  // (a heartbeat, Pip's song, the whistle, a voice). Those last stay when the world goes quiet
+  const sea = C.createGain(),
+    mus = C.createGain(),
+    front = C.createGain();
+  sea.gain.value = SET.sea === undefined ? 1 : SET.sea;
+  inp.connect(sea);
+  for (const q of [sea, mus, front]) q.connect(air);
+  C.__sea = sea;
+  C.__mus = mus;
+  C.__front = front;
   air.connect(glue);
   glue.connect(drive);
   drive.connect(knee);

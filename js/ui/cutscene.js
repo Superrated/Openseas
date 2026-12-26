@@ -145,7 +145,7 @@ function cineSfx(kind, v, delay) {
     t = C.currentTime + (delay || 0) + 0.02,
     out = C.createGain();
   out.gain.value = v;
-  out.connect(C.destination);
+  out.connect(C.__front || C.destination); // (the world goes quiet round this, not this with it)
   const osc = (type, f0, f1, len, g, dst) => {
       const o = C.createOscillator(),
         a = C.createGain();

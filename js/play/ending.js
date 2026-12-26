@@ -436,6 +436,7 @@ function chaseTick(dt) {
 
 // ---------- 3. the Maelstrom, and the eye ----------
 function maelBegin() {
+  END.let = 0;
   END.ph = 'mael';
   GD.on = 'frost';
   LOG.guard.frost = (LOG.food && LOG.food.day) || 1;
@@ -627,7 +628,7 @@ function maelTick(dt) {
           lens: [30, 20], shake: 0.08, hush: 1, slow: 0.7,
           from: cutFace(pip, { d: 2.6, a: 0.42, h: -0.1 }), look: cutEyes(pip, -0.05),
           lines: ['There is light moving inside her, like the sea when the sun is under it.', 'She looks up at you and smiles.'],
-          on: () => pipSong({ v: 0.06, phrases: 2, step: 0.42 }), at: [[0.6, () => castAct(pip, 'wave', 4)]]
+          on: () => pipSong({ v: 0.1, phrases: 2, step: 0.42 }), at: [[0.6, () => castAct(pip, 'wave', 4)]]
         },
         {
           // his face, when he hears it

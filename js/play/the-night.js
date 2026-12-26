@@ -433,7 +433,11 @@ function letGo(done) {
       T.words(ntLetgo('done'));
       T.d.classList.add('gone');
       cineSfx('breath', 0.5);
-      if (typeof dreadWhoosh === 'function') dreadWhoosh();
+      // one breath, and then nothing at all; and the first thing there is after that is the wind (audio/silence.js)
+      setTimeout(() => {
+        END.let = 1;
+        dreadWhoosh();
+      }, 1900);
       setTimeout(() => {
         done && done();
         setTimeout(() => T.close(), 500);

@@ -1,13 +1,13 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.232**.
+Where Open Seas stands, how to work on it, and what is still open. Written 25 December 2026 at **v2.233**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
 - A browser sailing game (three.js r160 in `lib/three/`, plain JavaScript, no build step). `main` is the live state.
 - It is played mostly on a phone, held upright (tested on a Samsung A56).
 - The same files are also a private claude.ai artifact called **Open Seas**: that is where it gets played.
-- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, is done too: the Drowned Spires (v2.227), the Murk (v2.228), the Ember Sea (v2.229), the Frozen Reach (v2.230) and the Sleeping Sea (v2.231). Step 8 (the story lands, v2.232) is done as far as it can be without a player: its real test is a second new player who gets to the end. Next: step 9, sound, which needs Wim's ears. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
+- **The plan** is the roadmap (ten steps, https://claude.ai/artifact/RR4NVwobdNzm6AnKFjxyzq), made from the complete review (https://claude.ai/artifact/9w6is3LzZ779uspwPkwdRe). Steps 1 (clean-up, v2.221), 2 (the right events, v2.222), 3 (one calm screen, v2.223), 4 (something at stake, v2.224), 5 (water, ice and light, v2.225) and 6 (the Witch Waters, v2.226) are done. Step 7, the other five seas, is done too: the Drowned Spires (v2.227), the Murk (v2.228), the Ember Sea (v2.229), the Frozen Reach (v2.230) and the Sleeping Sea (v2.231). Step 8 (the story lands, v2.232) is done as far as it can be without a player: its real test is a second new player who gets to the end. Step 9 (sound, v2.233): my half is done, the rest waits for Wim's answers from the listening round. Each round of changes follows what he names. Then step 10. The player said (25 December) he will play it himself once it is no longer annoying: don't ask him to test in between.
 - **All seven seas have now had their turn, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below, for whoever adds a place.
 
@@ -87,6 +87,12 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.233** (roadmap step 9, sound: the half that needs no ears).
+  *Three ways into the mix* (`audio/soundscape.js`): `C.destination` is the sea and everything at sea (slider "Sea and wind", `SET.sea`), `C.__mus` the score, `C.__front` what is close to you (heartbeat, Pip's song, the whistle, voices). A hush in a cut scene used to turn all of it down: her song in the eye came out at -54 dB. Now it goes quiet round her.
+  *Silence* (`audio/silence.js`): the eye of the Maelstrom until you let go is really zero for sea and score; `END.let` lifts it, and the first thing you hear is the wind. The eye used to play on at -25 dB.
+  *Small voices* (`audio/small-voices.js`): a recipe per animal (`VOX`), who says it and how near (`SVO_LIL`). Made from what these calls look like in a spectrum, never heard by me.
+  *The listening round* (`audio/listen.js`; Settings or DEV): 24 sounds, one question each, and a text to copy for Claude. Not in RELEASE. `MU.only` makes the score play one sea or mood.
+  Test: `node sound.js out/game out/snd [voices,round,eye,letgo]` records the game's own output.
 - **v2.232** (roadmap step 8, the story lands). Words for all of it at the end of `data/lines.txt`.
   *The empty seat* (`play/small-moments.js`, minute 8 to 20): he moves over on the bench to make room; from then on he sits a little to one side, and the toy boat gets that place. *Her things*: one close look at each keepsake, once, when it is quiet; one you sail past comes to you the next time (`KEEPS.miss`) (`lookScene`, `LOOK_AT` is where the eye is).
   *The whistle*: he wonders aloud once where it would do something (dark, bell aboard, no wind), and then it does that (`WHI.nudge`).

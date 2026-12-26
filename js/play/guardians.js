@@ -73,8 +73,8 @@ function hum(m, pan, v, len) {
     if (p) {
       p.pan.value = clamp(pan || 0, -1, 1);
       g.connect(p);
-      p.connect(C.destination);
-    } else g.connect(C.destination);
+      p.connect(C.__front || C.destination);
+    } else g.connect(C.__front || C.destination);
     o.start(t);
     o2.start(t);
     o.stop(t + L + 0.05);

@@ -16,6 +16,7 @@ const SET = Object.assign(
     flash: true,
     text: 1,
     hints: true,
+    sea: 1, // (the sea, the wind and everything out there)
     voice: 1, // (the small sounds people make when they talk)
     lefty: false, // (steer with the right thumb, buttons on the left)
     still: false, // (less movement: no shaking, no rolling, soft lightning)
@@ -75,6 +76,7 @@ addEventListener('resize', () => {
 function setApply() {
   if (AU.C && AU.C.__master) AU.C.__master.gain.value = SET.master;
   D.look.music = SET.music;
+  if (typeof SIL !== 'undefined') (SIL.was = -1), silTick(); // (the sea's own slider: audio/silence.js)
   TUNE.heartVol = SET.heart ? 1 : 0;
   TUNE.negFlash = SET.flash && !SET.still ? 0.55 : 0;
   document.body.classList.toggle('lefty', !!SET.lefty);
@@ -249,6 +251,9 @@ function menuSettings() {
       '<div class="r"><span>Music</span><input type="range" min="0" max="1" step="0.05" value="' +
       SET.music +
       '" data-r="music"></div>' +
+      '<div class="r"><span>Sea and wind</span><input type="range" min="0" max="1.5" step="0.05" value="' +
+      (SET.sea === undefined ? 1 : SET.sea) +
+      '" data-r="sea"></div>' +
       '<div class="r"><span>Voices</span><input type="range" min="0" max="1.5" step="0.05" value="' +
       (SET.voice === undefined ? 1 : SET.voice) +
       '" data-r="voice"></div>' +
@@ -302,7 +307,7 @@ function menuSettings() {
         [false, 'Quiet']
       ]) +
       '</div>' +
-      '<p style="text-align:center;margin-top:12px"><button data-a="back">Done</button></p></div>'
+      '<p style="text-align:center;margin-top:12px">' + (RELEASE ? '' : '<button data-a="listen">Listening round</button> ') + '<button data-a="back">Done</button></p></div>'
   );
   const m = $('menu');
   m.querySelectorAll('[data-r]').forEach(
@@ -369,7 +374,8 @@ function menuAct(a) {
         6000 // first a few seconds of nothing but the sea and a gull
       );
     }
-  } else if (a === 'new') menuSlots();
+  } else if (a === 'listen') lsnOpen();
+  else if (a === 'new') menuSlots();
   else if (a.startsWith('slot:')) {
     const n = +a.slice(5);
     if (n === SAVE.slot) return menuAct('play');

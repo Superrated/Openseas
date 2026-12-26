@@ -289,7 +289,7 @@ function hbtBlip(v, ch) {
     g.gain.exponentialRampToValueAtTime(0.0005, t + (v ? 0.062 : 0.025));
     o.connect(m);
     m.connect(g);
-    sxSend(g, 0, 0.04);
+    g.connect(C.__front || SX.out);
     o.start(t);
     o.stop(t + 0.08);
   } catch (e) {}

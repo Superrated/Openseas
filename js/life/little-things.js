@@ -250,8 +250,7 @@ const LILV = {
         v = 1.1 + 3.4 * hurry;
       if (hurry > 0.4 && !V.told) {
         V.told = 1;
-        lilCry(0.04);
-        lilSay('ducks');
+        lilSay('ducks'); // (what they say about it: audio/small-voices.js)
       }
       // (she steers round you, and round the land)
       const away = Math.atan2(-(V.x - B.x), -(V.z - B.z));

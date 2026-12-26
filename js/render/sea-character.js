@@ -412,7 +412,7 @@ function seachFrog(v) {
   for (let k = 0; k < 2; k++) {
     const s = t + k * 0.16;
     g.gain.setValueAtTime(0, s);
-    g.gain.linearRampToValueAtTime(0.03 * v, s + 0.015);
+    g.gain.linearRampToValueAtTime(0.09 * v, s + 0.015); // (it was ten decibels under everything else)
     g.gain.exponentialRampToValueAtTime(0.0005, s + 0.11);
     o.frequency.setValueAtTime(o.frequency.value * (k ? 0.92 : 1), s);
   }
