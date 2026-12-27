@@ -166,12 +166,88 @@ const glowMat = (() => {
 // A triangle that was made in Blender (isle-parts.js, bakedLand) carries a mark while its island is being built: 8 too much red. When the mesh is made that becomes
 // a normal two long, and the land shader gives such a triangle the light of the things at sea (render/land.js). C: colours, N: normals, corner by corner
 const GEO_MADE = 8;
+// The green carries its edges in the same way (edgesOf, below): 8 times how many edge-widths this corner lies from the edge opposite it, 0: no edge there.
+// E (what comes back) says for every corner how far it is from each of the three edges of its triangle; in between the graphics chip works it out, and
+// render/land.js lights the strip along the edge. 255: no edge. All nothing: no edges at all
 function geoMade(C, N) {
-  for (let i = 0; i < C.length; i += 9)
+  const E = new Uint8Array((C.length / 3) * 4);
+  for (let i = 0, v = 0; i < C.length; i += 9, v += 12) {
     if (C[i] >= 4) {
       C[i] -= GEO_MADE;
       C[i + 3] -= GEO_MADE;
       C[i + 6] -= GEO_MADE;
       for (let j = i; j < i + 9; j++) N[j] *= 2;
     }
+    if (C[i + 1] < 8 && C[i + 4] < 8 && C[i + 7] < 8) continue;
+    for (let j = 0; j < 3; j++) {
+      const g = i + j * 3 + 1, k = Math.floor(C[g] / 8);
+      C[g] -= 8 * k;
+      if (k) E[v + j * 4 + j] = k;
+      else E[v + j] = E[v + 4 + j] = E[v + 8 + j] = 255;
+    }
+  }
+  return E;
+}
+// THE EDGES OF THINGS, as at sea: there every edge is planed off in Blender; for a tree that would cost five times its triangles. So here it is looked up once for each
+// model which edges turn far enough outward (`turn`, radians), and the light on that edge is drawn by the shader. P: corners, nine numbers to a triangle.
+// Gives a number for each corner: how many widths it lies from the edge opposite it (0: that is no edge). wide: how wide, in metres
+function edgesOf(P, wide, turn) {
+  const n = P.length / 9,
+    out = new Uint8Array(n * 3),
+    ids = new Map(),
+    I = new Uint32Array(n * 3),
+    N = new Float32Array(n * 3),
+    H = new Float32Array(n * 3),
+    ed = new Map();
+  for (let v = 0; v < n * 3; v++) {
+    const k = Math.round(P[v * 3] * 500) + ',' + Math.round(P[v * 3 + 1] * 500) + ',' + Math.round(P[v * 3 + 2] * 500);
+    let q = ids.get(k);
+    if (q === undefined) ids.set(k, (q = ids.size));
+    I[v] = q;
+  }
+  const len = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]);
+  for (let t = 0; t < n; t++) {
+    const i = t * 9,
+      ux = P[i + 3] - P[i], uy = P[i + 4] - P[i + 1], uz = P[i + 5] - P[i + 2],
+      vx = P[i + 6] - P[i], vy = P[i + 7] - P[i + 1], vz = P[i + 8] - P[i + 2],
+      x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx,
+      l = Math.sqrt(x * x + y * y + z * z);
+    if (l < 1e-7) continue;
+    N[t * 3] = x / l;
+    N[t * 3 + 1] = y / l;
+    N[t * 3 + 2] = z / l;
+    for (let j = 0; j < 3; j++) {
+      const a = t * 3 + ((j + 1) % 3), b = t * 3 + ((j + 2) % 3);
+      H[t * 3 + j] = l / (len(a, b) || 1);
+      const k = I[a] < I[b] ? I[a] * 1e6 + I[b] : I[b] * 1e6 + I[a], q = ed.get(k);
+      if (q === undefined) ed.set(k, t * 3 + j);
+      else if (typeof q === 'number') ed.set(k, [q, t * 3 + j]);
+      else q.push(t * 3 + j);
+    }
+  }
+  const T = [], strip = new Uint8Array(n);
+  for (const q of ed.values()) {
+    if (typeof q === 'number' || q.length !== 2) continue;
+    const [e, f] = q, s = Math.floor(e / 3), t = Math.floor(f / 3),
+      c = N[s * 3] * N[t * 3] + N[s * 3 + 1] * N[t * 3 + 1] + N[s * 3 + 2] * N[t * 3 + 2];
+    if (c > 0.985) continue; // (flat)
+    const a = s * 3 + (((e % 3) + 1) % 3), // (a corner on the edge; is the other face's far corner behind this face?)
+      out_ = (P[f * 3] - P[a * 3]) * N[s * 3] + (P[f * 3 + 1] - P[a * 3 + 1]) * N[s * 3 + 1] + (P[f * 3 + 2] - P[a * 3 + 2]) * N[s * 3 + 2] < 0;
+    if (!out_) continue;
+    T.push([e, f, s, t, Math.acos(Math.max(-1, Math.min(1, c)))]);
+    // (an edge that was planed in Blender, but thinner than we want it: a narrow strip that turns a little on both sides)
+    for (const [x, u] of [[e, s], [f, t]]) if (H[x] < wide * 0.6) strip[u]++;
+  }
+  const put = (x, h) => (out[x] = Math.max(1, Math.min(255, Math.round(h / Math.min(wide, h * 0.13)))));
+  for (const [e, f, s, t, a] of T) {
+    const S = strip[s] && H[e] < wide * 0.6, U = strip[t] && H[f] < wide * 0.6;
+    if (S && U) continue;
+    if (a > turn || ((S || U) && a > 0.22)) {
+      if (!S) put(e, H[e]);
+      else out[s * 3] = out[s * 3 + 1] = out[s * 3 + 2] = 1; // (all of it is edge)
+      if (!U) put(f, H[f]);
+      else out[t * 3] = out[t * 3 + 1] = out[t * 3 + 2] = 1;
+    }
+  }
+  return out;
 }

@@ -300,11 +300,17 @@ const LAB = (() => {
       });
     }
     mesh(mat) {
+      // (the great buildings are still put together in code: they get their edges here. Only what really turns a corner: their round towers have few sides)
+      if ((!mat || mat.userData.cut) && this.p.length < 90000 && !BAKE.off) {
+        const E = edgesOf(this.p, 0.05, 0.85);
+        for (let v = 0; v < E.length; v++) if (E[v] && this.c[v * 3 + 1] < 8) this.c[v * 3 + 1] += 8 * E[v];
+      }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
       g.computeVertexNormals();
-      geoMade(g.attributes.color.array, g.attributes.normal.array);
+      const E = geoMade(g.attributes.color.array, g.attributes.normal.array);
+      if (!mat || mat.userData.cut) g.setAttribute('aE', new THREE.BufferAttribute(E, 4));
       const m = new THREE.Mesh(g, mat || MAT);
       m.castShadow = m.receiveShadow = true;
       return m;
@@ -344,7 +350,8 @@ const LAB = (() => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(p, 3));
       g.setAttribute('color', new THREE.BufferAttribute(C.a, 3));
-      geoMade(C.a, N);
+      const E = geoMade(C.a, N);
+      if (!mat || mat.userData.cut) g.setAttribute('aE', new THREE.BufferAttribute(E, 4));
       g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
       g.boundingBox = P.box;
       g.boundingSphere = P.box.getBoundingSphere(new THREE.Sphere());
@@ -8916,7 +8923,7 @@ const LAB = (() => {
         const a0 = A(i),
           a1 = A(i + m),
           g = P.grass[0];
-        cliffTile(G_, isleOf('cliff turf', 3, i, k), [mul(g, 1.12), mul(P.grass[1], 1.1)], (a, b, d) => put(lerp(a1, a0, (a + 2.5) / 5), d < -1 ? Math.min(b, -0.2) : b, d));
+        cliffTile(G_, isleOf('cliff turf', 3, i, k), [mul(g, 1.12), mul(P.grass[1], 1.1)], (a, b, d) => put(lerp(a1, a0, (a + 2.5) / 5), b, d));
       }
     };
     if (SOFT) {
@@ -9600,7 +9607,7 @@ const LAB = (() => {
       for (let i = 0; i <= M; i++) drop[i] *= 1.6;
       if (CN)
         cliffTurf(
-          (a, y, o) => { const r = rA(a) + 0.4 + o; return [Math.cos(a) * r, edgeY(a) + 0.05 + y, Math.sin(a) * r]; },
+          (a, y, o) => { const r = o < -1 ? rA(a) * 0.975 : rA(a) + 0.4 + o; return [Math.cos(a) * r, edgeY(a) + (o < -1 ? Math.max(y, -0.04) : 0.05 + y), Math.sin(a) * r]; },
           i => Math.abs(wrapA(A(i) + (0.5 / M) * TAU - stTopA)) * rA(stTopA) >= 1.25,
           9
         );

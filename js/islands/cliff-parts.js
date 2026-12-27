@@ -7,7 +7,7 @@
 function cliffTile(G, name, cols, put, made = GEO_MADE) {
   const g = isleGeo(name);
   if (!g) return false;
-  const { P, C, K } = g,
+  const { P, C, K, E } = g,
     p = G.p,
     c = G.c;
   for (let i = 0, t = 0; i < P.length; i += 9, t++) {
@@ -15,8 +15,9 @@ function cliffTile(G, name, cols, put, made = GEO_MADE) {
     for (let j = i; j < i + 9; j += 3) {
       const q = put(P[j], P[j + 1], P[j + 2]);
       p.push(q[0], q[1], q[2]);
-      if (k) c.push(made + 2 * C[j] * k[0], 2 * C[j + 1] * k[1], 2 * C[j + 2] * k[2]);
-      else c.push(made + C[j], C[j + 1], C[j + 2]);
+      const e = E ? 8 * E[j / 3] : 0;
+      if (k) c.push(made + 2 * C[j] * k[0], e + 2 * C[j + 1] * k[1], 2 * C[j + 2] * k[2]);
+      else c.push(made + C[j], e + C[j + 1], C[j + 2]);
     }
   }
   return true;

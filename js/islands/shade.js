@@ -150,6 +150,7 @@ function* islandShade(root, L, o) {
       S[i * 4 + 3] = s & 255;
     }
     g.setAttribute('aSh', new THREE.BufferAttribute(S, 4, true));
+    if (!g.attributes.aE) g.setAttribute('aE', new THREE.BufferAttribute(new Uint8Array(n * 4), 4)); // (no edges)
     if (g.index) yield* landLoose(m); // (the ground is a net with shared corners)
   }
   yield* landSeen(root, L, list, o);

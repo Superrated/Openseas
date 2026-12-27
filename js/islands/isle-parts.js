@@ -21,13 +21,18 @@ function isleGeo(name) {
     K = new Uint8Array(P.length / 9);
   let t = 0;
   if (Array.isArray(D)) D.forEach((n, i) => { for (const e = t + n; t < e; t++) K[t] = i + 1; });
-  return (ISLE_GEO[name] = { P, C: g.attributes.color.array, K });
+  // its edges (geo-kit.js): about one hundredth of the thing, as at sea. Stone has them already, from Blender. A tree turns less at each facet than a house
+  let r = 0;
+  for (let i = 0; i < P.length; i += 3) r = Math.max(r, Math.abs(P[i]), Math.abs(P[i + 1]), Math.abs(P[i + 2]));
+  const leaf = /^leaf (?!tuft|posy)|tree|bloom|cypress|mangrove|thorn|toad/.test(name),
+    E = / glow$|^stone|^cliff (?!flute)|tuft|posy/.test(name) ? null : edgesOf(P, Math.max(0.012, Math.min(leaf ? 0.026 : 0.042, r * (leaf ? 0.008 : 0.012))), leaf ? 0.5 : 0.56);
+  return (ISLE_GEO[name] = { P, C: g.attributes.color.array, K, E });
 }
 // places through x, y, z and three axes X, Y, Z ([x, y, z] each)
 function isleAxes(G, name, cols, x, y, z, X, Y, Z) {
   const g = isleGeo(name);
   if (!g) return false;
-  const { P, C, K } = g,
+  const { P, C, K, E } = g,
     p = G.p,
     c = G.c,
     made = name.endsWith(' glow') ? 0 : GEO_MADE; // (it gets the light of the things at sea: render/land.js)
@@ -36,8 +41,9 @@ function isleAxes(G, name, cols, x, y, z, X, Y, Z) {
     for (let j = i; j < i + 9; j += 3) {
       const a = P[j], b = P[j + 1], d = P[j + 2];
       p.push(x + a * X[0] + b * Y[0] + d * Z[0], y + a * X[1] + b * Y[1] + d * Z[1], z + a * X[2] + b * Y[2] + d * Z[2]);
-      if (k) c.push(made + 2 * C[j] * k[0], 2 * C[j + 1] * k[1], 2 * C[j + 2] * k[2]);
-      else c.push(made + C[j], C[j + 1], C[j + 2]);
+      const e = E ? 8 * E[j / 3] : 0;
+      if (k) c.push(made + 2 * C[j] * k[0], e + 2 * C[j + 1] * k[1], 2 * C[j + 2] * k[2]);
+      else c.push(made + C[j], e + C[j + 1], C[j + 2]);
     }
   }
   return true;

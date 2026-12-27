@@ -212,7 +212,7 @@ function* labFreezeGen(L) {
     if (nv > 65000 * 8 || !(first.geometry.attributes.position.array instanceof Float32Array)) continue;
     if (
       names.some(
-        n => n !== 'position' && n !== 'normal' && n !== 'uv' && n !== 'color' && n !== 'uv1' && n !== 'uv2' && n !== 'aSh'
+        n => n !== 'position' && n !== 'normal' && n !== 'uv' && n !== 'color' && n !== 'uv1' && n !== 'uv2' && n !== 'aSh' && n !== 'aE'
       )
     )
       continue; // (tangents and the like would need turning too)

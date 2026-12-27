@@ -87,6 +87,8 @@ A file can use anything defined by files before it at load time, and anything at
 | `ui/pad.js` | the gamepad: sailing, and the ring that goes from button to button on every card |
 | `audio/wake.js` | the sound starts and wakes within a tap (iPhones), and sleeps out of sight |
 | `render/land.js` | **the land**: the two shaders for everything on an island (close by, and on the horizon); worked out per corner |
+| `islands/cliff-parts.js`, `baked/cliffs.js` | the stones of the cliffs, bent along the rim of an island |
+| `islands/landmark-parts.js`, `baked/landmarks.js` | the small landmarks: which there are, where they belong, and finding them a free spot |
 | `islands/sea-parts.js`, `baked/sea-homes.js`, `town.js` | the same for the houses, trees and small things of the six other seas (`seaNew` round the helpers of `*-isles.js`), and for Zoutmond's castle, walls, guild hall, clock tower, fountain, grand stair and quay |
 | `islands/isle-parts.js`, `baked/plants.js`, `stones.js`, `homes.js`, `yard.js` | what islands are made of, from Blender: it answers for the helpers of `lab-islands.js` (trees, stones, houses, fences, jetties ...) without touching the island's dice |
 | `islands/seen.js`, `islands/seen-baked.js` | what of every island is ever seen; the rest is not drawn (made by `tools/seen/bake.sh`) |
