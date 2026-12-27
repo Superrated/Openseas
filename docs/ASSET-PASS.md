@@ -50,7 +50,7 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. **Done (v2.248): the island shader split** (`GRAPHICS-RULES.md`, 3b). For stage 7: everything on an island is `LAB.MAT` (land) or its rock; triangles with their own corners and normals; finish with `bash tools/seen/bake.sh` and `tools/far-bake/bake.sh`. While ships that lie at a quay are being changed: bake those islands again too (`node tests/seen.js` names them).
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
-### Stage 7, where it stands (v2.265): both halves approved (26 and 27 December); the cliffs and the small landmarks made, not yet given a number
+### Stage 7, where it stands (v2.265): done and approved ("good", 27 December), cliffs, small landmarks and edge lines too
 **Made, first half:** trees, bushes, grass and flowers (`plants.py`), boulders, outcrops, crags and sea stacks (`stones.py`), four cottages and a ruin, and Zoutmond's houses (`homes.py`), and yards, fences, stairs, jetties, boats, stalls and what lies on them (`yard.py`). They are used on every island of all seven seas that used the old ones.
 **Made, second half (v2.264):**
 - The houses, trees and small things of the six other seas: `sea_homes.py`, put in place by `js/islands/sea-parts.js`. `seaNew(WITCHY, 'stilt', (K, o, ...) => ...)` wraps a helper of `*-isles.js`: the old one runs once on land that keeps nothing (`o.r` what it gave back, `o.rg` the dice it threw), then the new model is set down with `seaSet`.
