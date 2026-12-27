@@ -15,6 +15,11 @@ _sp = lambda z: (-2 - .0022 * z * z, 35.5 - .0062 * (z + 6) ** 2 - (((z - 8) / 2
 _half = lambda z: 15.5 * math.sqrt(max(.12, 1 - ((z - 4) / 44) ** 2))
 
 
+def drift(M, x, y, r, t=0.):
+    """snow that lay down against something"""
+    M.loft([[(x + r * q * (1 + .1 * math.sin(3 * a + t)) * math.cos(a), y + r * .86 * q * (1 + .1 * math.sin(2 * a + t)) * math.sin(a), z) for a in [TAU * j / 10 for j in range(10)]] for z, q in ((-3.2, 1.25), (.1, 1.0), (.65, .74), (1.05, .42), (1.2, .12))], SN)
+
+
 def whale():
     """she swam in under the ice and it closed. They live on what she left: rafters, for forty houses"""
     M = Model(1830); z = -44; k = 0
@@ -37,7 +42,7 @@ def whale():
     for i, z in enumerate(Z):
         for s in (1, -1):
             C_ = rib(z, s, s > 0 and i == 2)
-            if not (s > 0 and i == 2): M.chunk(C_[-3].x, C_[-3].y, .2, 2.6, 2.6, 1.2, SN, n=12, sq=.9)
+            if not (s > 0 and i == 2): drift(M, C_[-3].x, C_[-3].y, 3.0, z)
     # her coat of ice, between the ribs on the far side: lit from behind, it holds a little of the day
     for i in range(7):
         for s in (-1, 1):
@@ -94,7 +99,7 @@ def icetower():
     # the door and what the keeper burns
     with M.at(0, -8.9, -.6): arch_door(M, 2.2, 3.8, '#6d5240', '#a8432e', m=5)
     for i in range(7): rod(M, (5.4 + .75 * (i % 4) + .35 * (i > 3), -9.6, .35 + .65 * (i > 3)), (5.4 + .75 * (i % 4) + .35 * (i > 3), -6.6, .35 + .65 * (i > 3)), .36, '#7a5a44', n=6)
-    for a, w in ((1.0, 3.2), (2.6, 3.8), (4.0, 3.0), (5.3, 3.4)): M.chunk(9.6 * math.cos(a), 9.6 * math.sin(a), 0, w, w * .8, 1.3, SN, n=13, sq=.9)
+    for a, w in ((1.0, 3.2), (2.6, 3.8), (4.0, 3.0), (5.3, 3.4)): drift(M, 9.4 * math.cos(a), 9.4 * math.sin(a), w, a)
     return done(M, 2.6, .45, (.9, 1.08), [(-4, '#4f8fb8', .5), (14, '#a9cbdf', .15), (47, '#d6e8f0', .25)])
 
 
