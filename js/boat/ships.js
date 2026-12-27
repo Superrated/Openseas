@@ -84,8 +84,10 @@ const SAILS = [
     earned: true
   }
 ];
-const shipNow = () => SHIPS.find(s => s.id === LOG.ship.boat) || SHIPS[0],
-  sailNow = () => SAILS.find(s => s.id === LOG.ship.sail) || SAILS[0];
+// (in a memory he sails the boat he had then: play/toy-day.js)
+const shipThen = () => typeof TOY !== 'undefined' && TOY.on;
+const shipNow = () => (!shipThen() && SHIPS.find(s => s.id === LOG.ship.boat)) || SHIPS[0],
+  sailNow = () => (!shipThen() && SAILS.find(s => s.id === LOG.ship.sail)) || SAILS[0];
 const shipSpeedK = () =>
   shipNow().speed * (sailNow().speed || 1) * (typeof boatSpeedK === 'function' ? boatSpeedK() : 1);
 // ---------- dressing the boat ----------

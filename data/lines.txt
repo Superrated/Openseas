@@ -1466,6 +1466,11 @@ You move back to the middle, where a man sits who sails alone. You look at the w
 # one look at each of the small things from the water. First line: the thing. Second: him
 [look.witch]
 You set its little sail with one finger. It was trimmed better than yours.
+# the memory it opens (play/toy-day.js). slow: said by nobody with a name, before the Arch. after: back on his own boat
+[toy.slow]
+“Not so fast! Let it out. She's only little.”
+[toy.after]
+You are still going slowly.
 [look.drown]
 The bell rings when she heels.
 You have been steering so that it does.

@@ -4,6 +4,7 @@
 //     Whatever you choose, from then on he sits a little to one side. (After the end it is Pip who has the helm.)
 //   - her things: each keepsake he fishes out of the sea gets one look, close by, when it is quiet. Once each.
 //   - the whistle can do more than one thing: he wonders aloud, once, where something would come of it (play/whistle.js)
+//   - some of them open a memory you sail: MEMORY (the toy boat: play/toy-day.js)
 //  Words: data/lines.txt [seat.*], [look.*], [whistle.wonder.*]
 // =====================================================================
 saveDefaults({ story: { seat: 0, looked: {} } });
@@ -63,7 +64,9 @@ function seatEnd(k) {
 // ---------- one look at each of her things ----------
 // where the eye is, from the thing itself: right, up, aft (close enough that neither boom nor jib comes in between, on both tacks)
 const LOOK_AT = { witch: [0.42, 0.42, -0.82], drown: [0.8, -0.1, -0.6], murk: [-0.95, 0.25, 1.0], ember: [-0.3, 1.1, -0.7], sleep: [-0.7, 0.9, 0.2], frost: [0.75, 0.3, 1.1] };
-function lookScene(s) {
+// MEMORY: the ones that open a memory you sail (docs/STORY-PLAN.md, part 2). again: he had his look before the memory existed, so only the picture
+const MEMORY = { witch: () => toyPlay() }; // play/toy-day.js
+function lookScene(s, again) {
   LOG.story.looked[s] = 1;
   saveLogSoon();
   const [x, y0, z] = HER[s],
@@ -92,8 +95,10 @@ function lookScene(s) {
       return ![B.main, B.jib, s === 'drown' && B.mastM].some(m => m && m.visible && ray.intersectObject(m, true).length);
     },
     [cx, cy, cz] = [E, [E[0] * 0.65, E[1], E[2] * 0.65], [-E[0], E[1], E[2]], [E[0], E[1], -E[2]], [-E[0], E[1], -E[2]], [E[0] * 1.3, E[1], 0], [-E[0] * 1.3, E[1], 0], [0.2, E[1] - 0.2, -0.75]].find(clear) || E;
+  const first = { cut: 'fade', grade: 'gold', lens: [34, 26], shake: 0.06, hush: 0.6, sail: true, min: 4.5, from: P(cx, cy, cz), look: P(0, 0.05, 0), lines: again ? [''] : L.slice(0, 1), on: look };
+  if (MEMORY[s]) return cutPlay([first], () => MEMORY[s]()); // (it opens a memory, and you sail that)
   cutPlay([
-    { cut: 'fade', grade: 'gold', lens: [34, 26], shake: 0.06, hush: 0.6, sail: true, min: 4.5, from: P(cx, cy, cz), look: P(0, 0.05, 0), lines: L.slice(0, 1), on: look },
+    first,
     { grade: 'gold', lens: [32, 25], shake: 0.08, hush: 0.8, sail: true, min: 4, from: cutFace(B.hero, { d: 2.7, a: 0.4, h: -0.3 }), look: cutEyes(B.hero, -0.06), lines: L.slice(1).length ? L.slice(1) : [''], on: look }
   ]);
 }
@@ -133,6 +138,11 @@ SEA_TICKS.push(dt => {
   if (s && HERT.m && HERT.k.includes(s) && !END.wren) {
     SMO.last = time;
     return lookScene(s);
+  }
+  const m = Object.keys(MEMORY).find(k => S.looked[k] && !S.mem[k]);
+  if (m && HERT.m && HERT.k.includes(m) && !END.wren) {
+    SMO.last = time;
+    return lookScene(m, true);
   }
   const W = S.wh;
   if (W.met && W.n > 4 && (!storyAfter() || W.back) && time - (SMO.won || -999) > 240)

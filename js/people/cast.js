@@ -3,7 +3,8 @@
 //  castFigure(id) gives a group that stands on y = 0 and faces +z; group.userData.H is the figure itself.
 //    pip, pipsea, pipgrown, mother, vane, witch · bertel, maud, ottilie, fergus, yiannis, nell, sigrun · mapmaker
 //  Everybody is one skinned mesh on the captain's bones, plus a tail of hair and a hem that swing.
-//  castAct(g, act) sets what they do: idle (their own habit), wave, talk, point, reach, joy, sad, helm, sit.
+//  castAct(g, act) sets what they do: idle (their own habit), wave, talk, point, reach, joy, sad, helm, sit;
+//  and on a bench: lap (something on her knees), watch (what is beside the boat), cheer; lean: over the side (Pip, play/toy-day.js).
 //  They move by themselves while they can be seen (castTick), each with the captain's live light and shadows.
 //  To add somebody: a line in CAST_DEF (body, colours, parts) and, if they have a habit, a case in castHabit.
 // =====================================================================
@@ -1165,6 +1166,30 @@ function castTick(H, dt) {
       set('knees' + i, -1.5);
     }
     lift = -H.hipY + 0.06;
+  } else if (A === 'lap' || A === 'watch' || A === 'cheer') {
+    // sitting: with something on her knees; with a hand on the rail, turned to what is in the water; both arms in the air
+    for (const i of [0, 1]) {
+      const k = A === 'cheer' ? 0.35 * s(t * 9 + i * 3) : 0.1 * s(t * 2.6 + i * 3); // (her feet don't reach the boards)
+      set('legs' + i, 1.45, 0, (i ? 1 : -1) * -0.1);
+      set('knees' + i, -1.35 + k);
+      if (A === 'cheer') arm(i, 0.4, 2.3 + (i ? 1 : -1) * 0.3 * s(t * 11), 0.3);
+      else if (A === 'lap') arm(i, 0.62, -0.1, 0.75);
+      else arm(i, i ? 0.55 : 0.2, i ? 0.55 : 0.1, 0.3);
+    }
+    lift = -H.hipY + 0.06 + (A === 'cheer' ? 0.05 * Math.abs(s(t * 5.5)) : 0);
+    smile = A === 'watch' ? 0.75 : 1;
+    if (A === 'watch') P.torso[0] = -0.2;
+    if (A === 'lap') lx += 0.2;
+  } else if (A === 'lean') {
+    // on her knees, over the side, both hands down to the water
+    for (const i of [0, 1]) {
+      set('legs' + i, 0.25, 0, 0);
+      set('knees' + i, -1.8);
+      arm(i, 1.5 + 0.12 * s(t * 5 + i), 0.05, 0.1);
+    }
+    P.torso[0] = -0.85;
+    lift = -H.hipY * 0.45;
+    lx += 0.25;
   }
   // the head follows what they look at; the shoulders come along a little
   if (look) {
@@ -1239,6 +1264,7 @@ const castHabit = {
   // she hums, rocks on her toes, and swings her arms behind her
   pip(H, { t, s, arm, P }, A) {
     if (A === 'sit') return { smile: 0.5 };
+    if (A === 'lap' || A === 'watch' || A === 'cheer' || A === 'lean') return { smile: 1 };
     const h = s(t * 2.2);
     P.torso[2] = 0.06 * h;
     P.hips[2] = -0.03 * h;

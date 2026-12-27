@@ -193,7 +193,7 @@ function pirateDress() {
 }
 // ---------- his hat and his patch ----------
 // (only while he sails her, and never in the sad nights: there he is himself, in his own cap)
-const pirateHatOn = () => !!PIRG.on && GD.on !== 'night' && GD.on !== 'vane';
+const pirateHatOn = () => !!PIRG.on && GD.on !== 'night' && GD.on !== 'vane' && !(typeof TOY !== 'undefined' && TOY.bare);
 function pirateHat() {
   const H = B.hero,
     on = pirateHatOn();
