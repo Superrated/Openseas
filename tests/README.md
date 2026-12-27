@@ -106,3 +106,4 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node measure.js <game>`: the ground of every island, for the models that follow it (writes `tools/blender/isles.json`).
 - `node wren.js <game> <tag> [views|all] [time of day] [boat=pirate] [seat=1] [h=3.2] [old=1]` (in `tests/`): his boat and the captain close by, from the sides you see them.
 - `bash him.sh out/x.jpg [views] [time]` (in `tests/`): the captain, old beside new. `node acts.js <game> <tag> [helm,left,haul,wave,write,stars,hunch,duck,smile,blink,wren]`: everything he does, from in front and behind.
+- `node dock-speed.js <game> ["name;name"]` (in `tests/`): how fast she comes in to dock and casts off: metres, seconds, average and top speed, and the same with a tap.

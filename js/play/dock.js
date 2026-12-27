@@ -24,6 +24,24 @@ function dockPath(L) {
     return [dockHerm(a[0], b[0], a[2], b[2], u - i), dockHerm(a[1], b[1], a[3], b[3], u - i)];
   };
 }
+// the same curve at an even pace: equal steps of k are equal metres. (As it was drawn she crept round the bends and shot down the straights)
+function dockEven(P) {
+  const n = 64,
+    L = [0];
+  let p = P(0);
+  for (let i = 1; i <= n; i++) {
+    const q = P(i / n);
+    L.push(L[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1]));
+    p = q;
+  }
+  if (!(L[n] > 0.01)) return P;
+  return k => {
+    const d = Math.min(1, Math.max(0, k)) * L[n];
+    let i = 1;
+    while (i < n && L[i] < d) i++;
+    return P((i - 1 + (d - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1])) / n);
+  };
+}
 // the highest ground (or stone, or jetty) under a curve, and how long it is
 function dockProbe(P, from) {
   let top = -99,
@@ -147,7 +165,9 @@ function dockStart(e) {
     DOCK.len = dockProbe(P)[1];
     to = { h1: Math.atan2(-(L.x - mx), -(L.z - mz)), J: null };
   }
-  const T = clamp((1.6 * DOCK.len) / Math.max(v0, 3.5), 2.8, DOCK.len > 70 ? 8 : 6);
+  // (the further off, the longer it takes: with one limit for all she raced in from far. The player, 27 December: "hyperspeed")
+  const T = clamp((1.6 * DOCK.len) / Math.max(v0, 3.5), 3.4, Math.min(13, 3.4 + 0.13 * DOCK.len));
+  P = dockEven(P);
   Object.assign(DOCK, { on: true, t: 0, T, e, P, hurry: 0, h1: to.h1, J: to.J, a: clamp((v0 * T) / Math.max(DOCK.len, 0.5), 0.6, 2.4), px: B.x, pz: B.z, v0, tie: 0, out: null });
   const end = P(1);
   DOCK.view = dockView(end[0], end[1], to.h1, e);
@@ -219,7 +239,7 @@ SEA_TICKS.push(dt => {
   const down = DOCK.on ? DOCK.t > DOCK.T * 0.42 : DOCK.out ? DOCK.out.t < DOCK.out.T * 0.42 : !!HBR.e && !MENU.title;
   DOCK.furl = down ? 1 : 0;
   if (DOCK.on) {
-    if (DOCK.hurry) dt *= 2.6;
+    if (DOCK.hurry) dt *= 1.6; // (gently: a thumb that was still steering counts as a tap too)
     DOCK.t += dt;
     const k = Math.min(1, DOCK.t / DOCK.T),
       a = DOCK.a,
@@ -338,7 +358,7 @@ function castOff() {
     best = { P: () => [B.x, B.z], a, len: 1 };
   }
   const T = clamp(best.len / 4.2, 3.4, 7);
-  DOCK.out = { t: 0, wait: J ? 0.7 : 0.25, T, P: best.P, h0: B.h, h: best.a, m: clamp((3.8 * T) / Math.max(best.len, 1), 0.6, 2.6) };
+  DOCK.out = { t: 0, wait: J ? 0.7 : 0.25, T, P: dockEven(best.P), h0: B.h, h: best.a, m: clamp((3.8 * T) / Math.max(best.len, 1), 0.6, 2.6) };
   DOCK.px = B.x;
   DOCK.pz = B.z;
   document.body.classList.add('docking');
