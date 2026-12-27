@@ -303,7 +303,7 @@ const LAB = (() => {
       // (the great buildings are still put together in code: they get their edges here. Only what really turns a corner: their round towers have few sides)
       if ((!mat || mat.userData.cut) && this.p.length < 90000 && !BAKE.off) {
         const E = edgesOf(this.p, 0.05, 0.85);
-        for (let v = 0; v < E.length; v++) if (E[v] && this.c[v * 3 + 1] < 8) this.c[v * 3 + 1] += 8 * E[v];
+        for (let v = 0; v < E.length; v++) if (E[v] && this.c[v * 3 + 1] < 8 && this.c[v * 3] < 4) this.c[v * 3 + 1] += 8 * E[v];
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
@@ -5548,6 +5548,11 @@ const LAB = (() => {
       PGEO = PG0;
     }
   }
+  // its windows, among the windows of the island that light up at night
+  function heroGlow(HG) {
+    const s = HG.scale.x, p = HG.position;
+    for (const [n, x, y, z, ry, k] of HG.userData.glow || []) isleSet(WG, n, [], p.x + x * s, p.y + y * s, p.z + z * s, ry, (k || 1) * s);
+  }
   function buildHero0(heroName, P, tha, hr) {
     const BARK = col('#6b4a34'),
       STONE = mix(P.rock[0], col('#d9d2c4'), 0.4),
@@ -5563,7 +5568,9 @@ const LAB = (() => {
       dZ = Math.sin(da),
       oX = Math.cos(tha),
       oZ = Math.sin(tha),
-      T = new Geo();
+      // (stage 8: hero-parts.js draws it. What is below then runs on nothing: for the island's dice, the people, the smoke and the beam of the light)
+      NW = typeof ISLE !== 'undefined' && ISLE.hero && !BAKE.off ? ISLE.hero(heroName, { P, tha, da, WILD, DECAY, Geo, col, mul, mix, name: S && S.isle }) : null,
+      T = NW ? Object.assign(Object.create(NUL), { nul: true, p: [], c: [], mesh: () => NW.body }) : new Geo();
     const ring = (G, x, y, z, r, ax, col_, n) => {
       n = n || 8;
       let prev = null;
@@ -5611,7 +5618,7 @@ const LAB = (() => {
         limb(T, [0, 6.5, 0], e, 0.75, 0.35, BARK, 6);
         tops.push(e);
       }
-      const canopy = new Geo();
+      const canopy = NW ? T : new Geo();
       tops.forEach(e =>
         blob(
           canopy,
@@ -5728,7 +5735,7 @@ const LAB = (() => {
         T.box(x + 0.12, h + 0.14, z, 0.06, 0.04, 0.06, col('#ffffff'), 0);
       }
       HG.add(T.mesh());
-      const cm = canopy.mesh();
+      const cm = NW ? NW.crown : canopy.mesh();
       HG.add(cm);
       anim.tree = cm;
       people.push([dX * 5, dZ * 5, 0.7], [dX * 4 + Math.cos(ry) * 1.6, dZ * 4 + Math.sin(ry) * 1.6, 0.7]);
@@ -8007,7 +8014,7 @@ const LAB = (() => {
       );
       HG.add(T.mesh());
       // the sails: three clothed, one left bare
-      const sg = new Geo(),
+      const sg = NW ? T : new Geo(),
         WD = P.wood,
         CL = mix(P.wall, col('#ffffff'), 0.3);
       limb(sg, [0, 0, -3.2], [0, 0, 0.9], 0.35, 0.3, DARK, 8);
@@ -8022,14 +8029,21 @@ const LAB = (() => {
         limb(sg, q(1.3, 1.45), q(6.4, 1.6), 0.04, 0.04, WD, 3);
         for (let t = 1.7; t < 6.6; t += 1.15) limb(sg, q(t, 0.1), q(t, 1.55), 0.04, 0.04, WD, 3);
       }
-      const sm = sg.mesh(),
+      const sm = NW ? NW.sails : sg.mesh(),
         sh = new THREE.Group();
       sh.add(sm);
-      sh.position.set(oX * 4.7, 12.2, oZ * 4.7);
-      sh.rotation.y = -tha + Math.PI / 2;
+      sh.position.set((NW ? dX : oX) * 4.7, 12.2, (NW ? dZ : oZ) * 4.7);
+      sh.rotation.y = -(NW ? da : tha) + Math.PI / 2;
       HG.add(sh);
       anim.sails = sm;
       people.push([dX * 5.2 + Math.cos(ry) * 0.8, dZ * 5.2 + Math.sin(ry) * 0.8, 1]);
+    }
+    if (NW) {
+      if (NW.smoke) smoke.splice(0, smoke.length, ...NW.smoke);
+      if (NW.lamp) HG.add(NW.lamp);
+      if (NW.mid) HG.add(NW.mid);
+      HG.userData.mid = NW.mid && [NW.mid, NW.lamp];
+      HG.userData.glow = NW.glow;
     }
     return { HG, heroR, smoke, people };
   }
@@ -10048,8 +10062,10 @@ const LAB = (() => {
       HY = Math.max(HY, topY(HX, HZ) - 2.2) - 0.3;
     }
     HG.position.set(HX, HY, HZ);
+    for (const m of HB.HG.userData.mid || []) if (m) m.position.y = Math.max(0, topY(HX, HZ) - HY - 0.1);
     if (heroName !== 'Stone circle' && heroName !== 'Whale bones') HG.scale.setScalar(HS);
     root.add(HG);
+    heroGlow(HG);
     let heroR = HB.heroR * HS;
     CUR.hero = heroName;
     CUR.pal = palName;
@@ -10737,6 +10753,7 @@ const LAB = (() => {
         wm.HG.position.set(x, topY(x, z) - 0.3, z);
         wm.HG.scale.setScalar(1.15);
         root.add(wm.HG);
+        heroGlow(wm.HG);
         occupied.push([x, z, 8]);
         LMSL.push({ x, z, r: 4, name: 'the windmill', id: 'windmill' });
         break;
@@ -11069,6 +11086,7 @@ const LAB = (() => {
             lh.HG.position.set(ex, 1.4, ez);
             lh.HG.scale.setScalar(0.62);
             root.add(lh.HG);
+            heroGlow(lh.HG);
             LMSL.push({ x: ex, z: ez, r: 4, name: 'the harbour light', id: 'harbourlight' });
           } else {
             G.frustum(ex, 1.7, ez, 1.0, 0.8, 4.2, 10, col('#c0392b'));

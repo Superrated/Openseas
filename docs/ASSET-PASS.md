@@ -50,6 +50,15 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. **Done (v2.248): the island shader split** (`GRAPHICS-RULES.md`, 3b). For stage 7: everything on an island is `LAB.MAT` (land) or its rock; triangles with their own corners and normals; finish with `bash tools/seen/bake.sh` and `tools/far-bake/bake.sh`. While ships that lie at a quay are being changed: bake those islands again too (`node tests/seen.js` names them).
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
+### Stage 8, where it stands (v2.266): first half made, not judged yet
+**The seven showpieces that stand on an island** are in `tools/blender/models/heroes.py`, set down by `js/islands/hero-parts.js` (`ISLE.hero`). `buildHero0` in `lab-islands.js` still runs, on nothing (`NUL`): it throws the island's dice and gives the people, the smoke and the beam of the light. `?oldmodels` shows the old ones.
+- What moves stays a mesh of its own: `sails`, `crown`. The altar too (`mid`): on a round hilltop the middle lies higher than the ring.
+- Windows go to `WG` through `heroGlow`, after the hero has its place and size.
+- The mill's sails face the harbour now, not the open sea.
+- Look at them: `tests/heroes.js`, old beside new.
+
+**Left:** the big pieces of the other seas and the capitals, the wonders (King's Hand, Leaning Spire, Ember Arch, Giant's Ribs, Bell of Saint Brine, Frozen Ship), the Black Galleon on the rocks, the great oven of Kaminos, the hanging houses of the Sleeping Sea. And five showpieces no island has: ruined tower, boat house, observatory, stranded galleon, sleeping giant. Ask whether islands that share one should get them.
+
 ### Stage 7, where it stands (v2.265): done and approved ("good", 27 December), cliffs, small landmarks and edge lines too
 **Made, first half:** trees, bushes, grass and flowers (`plants.py`), boulders, outcrops, crags and sea stacks (`stones.py`), four cottages and a ruin, and Zoutmond's houses (`homes.py`), and yards, fences, stairs, jetties, boats, stalls and what lies on them (`yard.py`). They are used on every island of all seven seas that used the old ones.
 **Made, second half (v2.264):**

@@ -30,6 +30,7 @@ function isleGeo(name) {
 }
 // places through x, y, z and three axes X, Y, Z ([x, y, z] each)
 function isleAxes(G, name, cols, x, y, z, X, Y, Z) {
+  if (G.nul) return true; // (an old showpiece that runs for its dice alone)
   const g = isleGeo(name);
   if (!g) return false;
   const { P, C, K, E } = g,

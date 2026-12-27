@@ -46,7 +46,7 @@ void main() {
   #ifdef USE_INSTANCING
   mat4 mI=modelMatrix*instanceMatrix; n0=mat3(instanceMatrix)*n0; vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(position,1.0)).xyz;
   #else
-  mat4 mI=modelMatrix; vPolyW=mat3(modelMatrix)*position;
+  mat4 mI=modelMatrix; vPolyW=mat3(modelMatrix)*position; if(modelMatrix[3].y>3.0) vPolyW.y+=modelMatrix[3].y; // (what turns high up, a mill's sails, is not in the surf)
   #endif
   vec3 W=(mI*vec4(position,1.0)).xyz, n=normalize(mat3(modelMatrix)*n0); float eye=dot(n,cameraPosition-W); if(eye<0.0) n=-n;
   #include <project_vertex>
