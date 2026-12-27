@@ -62,7 +62,7 @@ function rpeMake() {
     // somebody's chair. A gull has it now
     const m = bakedMesh('moverraft'),
       b = LILM.perch('gull');
-    b.position.set(0.02, 1.95, -0.62);
+    b.position.set(-0.05, 1.77, 0.67); // (on the back of the chair)
     b.rotation.y = 2.6;
     b.scale.setScalar(1.15);
     m.add(b);
