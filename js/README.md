@@ -103,6 +103,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `play/toy-day.js` | **a memory you sail**: the day she launched the toy boat, half a minute with her on the empty seat (`toyPlay`, `toyBack`). It opens out of the look at the toy boat (`MEMORY` in `small-moments.js`); the pattern for the other five |
 | `play/rope.js` | **the rope, and three posts to try it on**: throw, swing, let go, tow (`RPE`: every number that decides how it feels); the rope you see (`rpeDraw`), the camera in a swing (`rpeCam`), the button, the things that float there |
 | `play/inside.js` | **water inside an island**: where a gorge is cut (`INSIDE.gorge`, read by `lab-islands.js`), what stands in it (`insideOn`), and what holds in there: a breath of wind across it, the camera over the water, no docking, no sea events, the one line |
+| `play/vane-letters.js` | **Vane's seven letters, unsigned**: one per sea, handed over by the harbourmaster of its main harbour in the place of one of his story lines (`vlDue`, `VL.at`), a sheet of paper on the harbour's pile; kept in the logbook on a page of their own (`vlPage`); the first one again after the Arch, with one line more; older saves (`vlOld`). Words and the rule for them: `data/lines.txt` `[vane.letter.*]` |
 | `play/vane-fog.js`, `play/last-chart.js` | Vane alongside in the Murk; the last of the old charts |
 | `play/war-water.js` | the war seen from the water: grey ships, the fleet, the empty stall |
 | `play/long-way-round.js` | after the end: six harbours to tell, and the old light |

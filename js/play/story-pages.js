@@ -78,7 +78,8 @@ SEA_TICKS.push(() => {
 const storyCount = () =>
   ((LOG.story.found && LOG.story.found.length) | 0) +
   Object.keys(LOG.story.draw || {}).length +
-  Object.keys(LOG.story.chart || {}).length;
+  Object.keys(LOG.story.chart || {}).length +
+  (typeof vlCount === 'function' ? vlCount() : 0); // (the letters: play/vane-letters.js)
 let _stSeen = null;
 SEA_TICKS.push(() => {
   const n = storyCount();

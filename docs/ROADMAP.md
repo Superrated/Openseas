@@ -27,7 +27,7 @@ These decide stage 9 and can change the order of everything else.
 - No new islands or cuts are made to sail into. Places that already have the shape (the canals of Aurelis Sunk, the Silent Gate, Zoutmond's quay vaults) may still be used where it costs next to nothing.
 - What a river would have given (a stream to work against, things to steer round, a line to choose) is looked for at sea: a tide race between islands, a reef with one way through, the rope, a guardian that needs skill.
 - In Phase C, read the column "Sail into" as "only if the shape is there already". The marks of the loop go on his boat and on the quays.
-- Stage 2, the toy boat's memory, is built (v2.274) and waits for his number. Stage 3, the rope, is built too (v2.275) and waits as well. **Next: stage 4.**
+- Stage 2, the toy boat's memory, is built (v2.274) and waits for his number. Stage 3, the rope, is built too (v2.275) and waits as well. Stage 4, the letters, is built (v2.276) and waits for his reading. **Next: stage 5.**
 
 ## Phase A: prove it (three small stages)
 | # | Stage | Done when | Fixes |
@@ -39,7 +39,7 @@ These decide stage 9 and can change the order of everything else.
 ## Phase B: the words (one stage)
 | # | Stage | Done when |
 |---|---|---|
-| 4 | **Vane's seven letters,** written together, in the logbook, each replacing a harbourmaster line | all seven read as one hand, plain before the Arch and different after |
+| 4 | **Vane's seven letters,** written together, in the logbook, each replacing a harbourmaster line. **Built (v2.276, 27 December), not read by him yet.** The first five are plain before the Arch and different after; the Sleeping Sea and the Frozen Reach come after the Arch, so the last two turn on the ending. The morning after the Arch the first one is handed over again, with one line more. In full in `HANDOFF.md` | all seven read as one hand, plain before the Arch and different after |
 
 ## Phase C: sea by sea (seven seas, two chats each)
 For each sea, in story order: Kingdoms, Witch Waters, Drowned Spires, Murk, Ember Sea, Sleeping Sea, Frozen Reach.

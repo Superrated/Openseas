@@ -157,8 +157,9 @@ function hbtCards(e, box) {
   for (const d of N) {
     const b = d.querySelector('b'), who = b ? b.textContent : '', big = d.classList.contains('big');
     if (b) b.remove();
-    const spoken = big || /^[“"]/.test(d.textContent.trim());
-    hbtAdd({ who: big || !spoken ? who : hmName(e), top: spoken && !big ? who : '', html: d.innerHTML, face: spoken ? faceHM(e) : null, story: d.classList.contains('story'), again: big && !HBT.on });
+    const paper = d.classList.contains('paper'), // (a sheet of paper: no face, no voice, all of it at once)
+      spoken = !paper && (big || /^[“"]/.test(d.textContent.trim()));
+    hbtAdd({ who: big || !spoken ? who : hmName(e), top: spoken && !big ? who : '', html: d.innerHTML, face: spoken ? faceHM(e) : null, story: d.classList.contains('story'), paper, again: big && !HBT.on });
     d.remove();
   }
   for (const b of box.querySelectorAll('.hmOn')) b.remove();
@@ -185,7 +186,7 @@ function hbtShow(e, box) {
     else c.style.display = c.tagName === 'DIV' && c.querySelector('h3') ? '' : 'none';
   const F = it.face ? faceMake(it.face, FACE_BG[e.o.reg] || FACE_BG.king) : null,
     d = document.createElement('div');
-  d.className = 'hbTalk' + (F ? '' : ' plain') + (it.story ? ' story' : '');
+  d.className = 'hbTalk' + (F ? '' : ' plain') + (it.story ? ' story' : '') + (it.paper ? ' paper' : '');
   d.innerHTML = (it.who ? '<b class="nm"></b>' : '') + (it.top ? '<em class="tp"></em>' : '') + '<div class="tx">' + it.html + '</div>';
   if (it.who) d.querySelector('.nm').textContent = it.who.replace(/^Harbourmaster /, '');
   if (it.top) d.querySelector('.tp').textContent = it.top;
@@ -211,7 +212,8 @@ function hbtShow(e, box) {
   d.onclick = () => hbtFinish();
   box.append(b);
   hbtButton();
-  hbtType(d.querySelector('.tx'), c, F);
+  if (it.paper) hbtFinish();
+  else hbtType(d.querySelector('.tx'), c, F);
 }
 const hbtButton = () => {
   const b = document.querySelector('#pnlB .hmOn');

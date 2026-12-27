@@ -1,5 +1,6 @@
 // ---------- the harbourmaster: he meets every boat that ties up, and always has something to say ----------
 // Story first: each sea has its own lines (data/lines.txt, harbour.story.<sea>), told in order: one when you tie up, the next whenever you ask.
+// (One line of each sea made way for a letter that the harbourmaster of its main harbour hands over: play/vane-letters.js.)
 // After that: a useful word about your boat, the sea, the mapmaker, the old chart, the night (harbour.tip.*),
 // or what he's heard of the islands nearby (that marks them on your chart).
 // What he said stays on the card until you sail; "Ask the harbourmaster" gets the next thing.
@@ -89,8 +90,9 @@ HB_AFTER.push((e, box) => {
   // (only on his own screen: once you are ashore the menu is just the menu)
   if (!HM.said || !hmLives(e.lab) || !HM.intro) return;
   const d = document.createElement('div');
-  d.className = 'hmSay' + (HM.said.story ? ' story' : '');
-  d.innerHTML = '<b>' + hmName(e) + '</b>“' + HM.said.t.replace(/^[“"]|[”"]$/g, '') + '”';
+  d.className = 'hmSay' + (HM.said.story ? ' story' : '') + (HM.said.paper ? ' paper' : '');
+  // (a sheet of paper he hands over, play/vane-letters.js: its own heading, and nobody's voice)
+  d.innerHTML = HM.said.paper ? '<b>' + HM.said.paper + '</b>' + HM.said.html : '<b>' + hmName(e) + '</b>“' + HM.said.t.replace(/^[“"]|[”"]$/g, '') + '”';
   const h = box.querySelector('h3');
   (h && h.nextElementSibling ? h.nextElementSibling : h || box.firstChild).after(d);
   // what he says comes first, on its own: tap on to the harbour's menu

@@ -345,42 +345,37 @@ Bones and all.
 #  harbour.story.<sea>: told in order, one per visit, the first lines of the story (rewrite freely).
 #  harbour.tip.<sea> / harbour.tip.any: lore and hints.  The others are said when they apply:
 #  {hull} = your hull %, {n} = how many islands the mapmaker still wants.
+#  One line of each sea made way for a letter (v2.276, [vane.letter.*] below): the amount of reading may not grow.
+#  The letter is handed over in that line's place: king after the 3rd line, frost after the 2nd, the others after the 1st.
 # ---------------------------------------------------------------------
 [harbour.story.king]
 Sign the book, then. (He turns it round, and frowns.) Somebody's put a line in for today already. My eyes, I expect. Another one for the Crown, are you? They all are. It lies in the middle of the Wide Water, under the turning sea, and whoever wears it, the sea does as he says. So they tell me. You look tired, lad.
 (He knocks his pipe out on the rail.) Twenty years back a boat called the Wren tied up where you are now. Fastest thing on the water. Her captain wanted the Crown more than any of them, and he never could sit still. The pages the mapmaker sells you, they're copied from his.
 He had a little girl aboard. Sang from sunup to sundown, same little tune. You don't forget a voice like that. Anyway.
-I had a man in here once who'd nearly reached the Crown. I asked him what stopped him. He said: everything. As if somebody kept turning him round, he said, quite gently, by the shoulders.
 
 [harbour.story.witch]
 The Wren came through on a night with no wind. The girl leaned over the side and sang to the wisps, and they followed her like ducklings. (The cat on the counter watches you, unblinking.)
-The Lantern Witch keeps the lights out on the reefs. She doesn't hurt folk. She turns them back. She was asked to, they say, by somebody small. Two trails, one true. Hers is the one that sings.
 You're after the Crown. Old Mag says folk have got it the wrong way round. “It doesn't give you the sea,” she says. She won't say what it does do. (The cat, who never lets a stranger near, has been sitting on your feet since you walked in.)
 
 [harbour.story.drown]
 A diver brought up a ship's log from the spires. The Wren's. Want to see? (She squints from the page to you and back.) Funny. You cross your sevens, too.
-The Bell-Ringer tolls and the tide comes up. Nobody's ever seen him, only the rope. Ring his four bells before the water's over the arches, and he'll let you by.
 This was a king's city once. He sent nine ships for the Crown, and then the sea came up the high street to see who was asking. The Wren's girl rang one of those bells, her year. Rang it with her whole arm and laughed. The tide's been kinder since.
 
 [harbour.story.murk]
 The Wren went out to the Reach that winter. Three aboard. Her longboat came back, with one woman in it. The girl was lost, and the man went in after her, and that's the last anyone saw of either. She hasn't spoken of it since.
-There's a black ship in the fog that hunts anything with sails. Faster than you downwind. Not upwind, mind. And it doesn't know the shallows like we do. (He taps his stick on the chart, twice, where the rocks are.)
 Folk say the black ship has a name under all that paint. And here's a thing. Everyone it ever caught woke up on our own quay, dry, with a blanket on. What sort of ghost brings you home?
 
 [harbour.story.ember]
 Someone carved a name on the Arch. Long ago. Or yesterday. The stone can't decide.
-The mountain's waking. If you're going to the Arch, go now, and don't stop for anything burning. Not even the boats. Especially not the boats.
 These hands? Got them pulling a little boat off the lava, years back. Empty, she was. Just like yours. (He goes very quiet.) Just like yours.
 
 [harbour.story.sleep]
 (She is humming. She stops when she sees you.) Hm? Oh, that tune. Don't know where I got it. Everyone here hums it. A little girl's song, I think. Do you know it? You look like you know it.
-On the Sleeping Sea the wind stops and the dreams start. Take your oars. Row towards what you hear, not what you see. The islands move here, when nobody's looking.
 I dreamed of you last night. You were younger, and laughing, and there was a child on your shoulders. Silly, isn't it. We've never met.
 
 [harbour.story.frost]
 She's still out there, your boat. The ice never let her go. (She doesn't say which boat. She doesn't have to.)
 That night there was a williwaw out on the Reach. The Admiral begged him to turn back. He kept sail up. I heard her scream from here. Twenty years, and I still hear it.
-Break her out if you must. But the Admiral's waiting at the edge of the ice, and she's had twenty years to think about what she'll do.
 
 [harbour.story.mael]
 (no harbour here)
@@ -404,6 +399,36 @@ The diver went down for the Wren's log again. Came up with two. Same hand. Diffe
 
 [harbour.after.ember]
 The Arch has a new word on it. Did you see? (He holds up his hands.) Wasn't me. These hands don't carve any more.
+
+# ---------------------------------------------------------------------
+#  SEVEN LETTERS, UNSIGNED (play/vane-letters.js): one per sea, left with the harbourmaster of its main harbour.
+#  They are Admiral Vane's. She commands a fleet and writes as she gives orders: short, practical, dry, no name, no
+#  signature, no contractions ("it is not for you"). Each is about its own sea and one true thing there, and has one
+#  line that means something else once you know who she is. Kept in the logbook (Story), where rereading is the point.
+#  THE RULE: the first five are read before the Ember Arch. In those she may not say who she is, that she knows him,
+#  that there was a child, or that any of this has happened before: no "again", no "this time", no "always", no name.
+#  Only ordinary words that turn out to have been exact. Hush and Frostgard come after the Arch: there she may say
+#  "always" and "as usual", and still nothing else. Never sentimental, never an explanation, never a comfort.
+#  again: one line more under the first letter, when Bertel hands it over once more on the morning after the Arch.
+# ---------------------------------------------------------------------
+[vane.letter.king]
+You carry too much sail. Reef before the dark water reaches you, not a minute after. The boat can take it. The boat is not the point.
+[vane.letter.witch]
+I got here first. I am faster than you, cup or no cup. The reefs do not show after dark. One lantern in the mangroves is mine. It is not for you.
+[vane.letter.drown]
+At low water the roofs are a foot under your keel. Go round. If anything goes over the side, let it go. You do not go in after it.
+[vane.letter.murk]
+Put the compass away. It lies here. Steer for the horn; loud is close. It sounds whether anyone answers or not. Somebody has to.
+[vane.letter.ember]
+Where the water bubbles, a vent is about to blow. Keep off. Eat before you sail for the Arch. You will not want to after.
+[vane.letter.sleep]
+No wind on this sea. Take the oars, and do not whistle for it. It comes back when it likes. It always comes back.
+[vane.letter.frost]
+Ice closes on anything that stops. Do not stop. I am still the faster, and I will be behind you all the way. Zoutmond, then. As usual.
+[vane.letter.again]
+It is still good advice.
+[vane.letter.name]
+Left for you, unsigned
 
 [harbour.tip.any]
 Watch the sky in the west. It talks before the weather does.

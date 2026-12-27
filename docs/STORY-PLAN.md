@@ -48,15 +48,16 @@ He has sailed this voyage many times and does not know. The world does.
 ## 4. More Vane
 She is the mother, she knows, and she is absent for long stretches. She becomes somebody who was just here.
 - **Letters at harbours.** One per sea, left with the harbourmaster, unsigned, about small things: reef early, the reef off Corran has moved, eat something. Each is plain before the Arch and means something else after it. They are kept in the logbook, where rereading them is the point.
+  **Built (v2.276):** seven, in full in `HANDOFF.md`; words and the rule for them in `data/lines.txt` `[vane.letter.*]`, code `play/vane-letters.js`. Five are found before the Arch. The Sleeping Sea and the Frozen Reach come after it, so the last two are read knowing who she is, and turn on the ending. The morning after the Arch Bertel hands over the first one again, with one line more under it.
 - **Her wake.** A grey sail that has just left when you arrive (it exists as a line: "A grey sail on the horizon ... Waiting"); now also a lamp still warm on a quay, a second cup at the harbourmaster's, her line still wet round a post.
 - **One thing done together per sea,** without a word: she takes the windward side in a blow and gives you her lee; she marks a reef with a float before you get there; in the Murk she already comes alongside (`play/vane-fog.js`).
 - **She may not say who she is** before the night (`[vf.*]` keeps that rule). The letters are where she almost does.
-- **[open]** Do the letters replace some of the harbourmasters' story lines, so the amount of reading does not grow?
+- ~~[open] Do the letters replace some of the harbourmasters' story lines?~~ Yes (27 December): one line per sea made way, 224 words became 188.
 
 ## Order of work
 1. **One island you can sail into,** in the Kingdoms, with one mark of the loop in it. It proves parts 1 and 3 together, and it is small.
 2. **One playable memory:** the toy boat. If thirty seconds with her aboard do not move him, the other five are not made.
-3. **Vane's letters,** all seven written at once so they read as one hand.
+3. **Vane's letters,** all seven written at once so they read as one hand. *(Built, v2.276.)*
 4. Then the rest of each, sea by sea, with the rope of `PLAY-PLAN.md` where a place asks for it.
 
 A fresh chat for each step. Show him pictures and ask for a number before the next.
