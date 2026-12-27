@@ -8,8 +8,8 @@ const HER = {
   witch: [0.5, null, 0, 0.35, 0, 0.36], // the toy boat, on the bench beside him, where there is room (z: his own, below)
   drown: [0.2, 2.35, -0.3, 0.3, 0, 0.34], // the bell, high on the mast, where it can swing
   murk: [-0.13, 1.72, -0.33, 0, 1.45, 0.42], // the mitten, pinned up to dry
-  ember: [-0.62, null, -0.35, 0.5, -0.9, 0.42], // the slate, against the side
-  sleep: [0.45, null, -0.95, 2.6, 0, 0.5], // the rag rabbit, looking out ahead
+  ember: [-0.44, null, -0.42, 0.5, -0.9, 0.42], // the slate, against the side
+  sleep: [0.24, null, -0.98, 2.6, 0, 0.5], // the rag rabbit, on the crate, looking out ahead
   frost: [0.0, 1.3, -0.25, 3.14, 1.3, 0.3], // the yellow hat, on the low peg
   rope: [-0.5, null, 0.35, 0, 0, 0.5]
 };

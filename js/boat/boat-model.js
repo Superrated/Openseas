@@ -1,3 +1,22 @@
+const PEN = { n: 6, L: 1.25 };
+function penWave(g, t, k) {
+  const A = g.attributes.position, n = PEN.n,
+    // (z along it, half its height; it swings more towards the end)
+    at = (z, y) => { const u = z / PEN.L; return [0.13 * k * u * Math.sin(u * 7 - t * 9) + 0.05 * u * Math.sin(u * 3 - t * 4), y - 0.06 * u * u, z]; },
+    h = u => 0.2 * (1 - 0.62 * u);
+  let i = 0;
+  const tri = (...P) => P.forEach(p => A.setXYZ(i++, ...p));
+  for (let q = 0; q < n; q++) {
+    const a = q / n, b = (q + 1) / n, z = u => u * PEN.L * 0.8;
+    tri(at(z(a), h(a)), at(z(a), -h(a)), at(z(b), h(b)));
+    tri(at(z(a), -h(a)), at(z(b), -h(b)), at(z(b), h(b)));
+  }
+  // (the two tips)
+  const z = PEN.L * 0.8;
+  tri(at(z, h(1)), at(z, 0), at(PEN.L, h(1) * 1.05));
+  tri(at(z, 0), at(z, -h(1)), at(PEN.L, -h(1) * 1.05));
+  A.needsUpdate = true;
+}
 const boat = new THREE.Group();
 boat.rotation.order = 'YXZ';
 scene.add(boat);
@@ -108,11 +127,14 @@ scene.add(boat);
     }
     a.needsUpdate = true;
     // the painted planks of his own boat
+    if (W.body.userData.paint) W.body.userData.paint([P.hull, P.stripe, P.bottom]);
+    else {
     const T = W.body.userData.D,
       bc = W.body.geometry.attributes.color,
       by = { hull: cols[0], stripe: cols[1], bottom: cols[2], accent: hex(P.accent) };
     T.tag.forEach((t, q) => t && bc.setXYZ(q, by[t][0] * T.j[q], by[t][1] * T.j[q], by[t][2] * T.j[q]));
     bc.needsUpdate = true;
+    }
     B.sailBase.set(P.sail);
     B.accMat.color.set(P.accent);
     B.pen.material.color.set(P.accent);
@@ -153,12 +175,14 @@ scene.add(boat);
     float gl=smoothstep(0.0,0.12,t)*(1.0-smoothstep(0.35,0.85,t))*(1.0-smoothstep(0.55,0.98,v))*0.55; vec3 wc=mix(uShal,uP3,0.5)*1.05;
     diffuseColor.rgb=mix(wc,diffuseColor.rgb*mix(0.80,1.04,smoothstep(0.02,0.22,g-th)),fo); diffuseColor.a*=max(fo,gl); }`);
   };
-  B.bowW = [-1, 1].map(sd => {
+  const bp = [],
+    ba = [];
+  for (const sd of [-1, 1]) {
     const N = 14,
       M = 5,
       R = [],
-      p = [],
-      a = [];
+      p = bp,
+      a = ba;
     for (let i = 0; i <= N; i++) {
       const t = i / N,
         inn = 0.0 + 0.74 * Math.sin((Math.min(1, t * 1.15) * Math.PI) / 2),
@@ -169,21 +193,26 @@ scene.add(boat);
     for (let i = 0; i < N; i++)
       for (let k = 0; k < M - 1; k++)
         for (const [q, w] of [[0, 0], [0, 1], [1, 0], [0, 1], [1, 1], [1, 0]]) p.push(...R[i + q][k + w]), a.push((i + q) / N, (k + w) / (M - 1), sd);
+  }
+  {
+    // (both sides in one)
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    g.setAttribute('aBw', new THREE.Float32BufferAttribute(a, 3));
+    g.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3));
+    g.setAttribute('aBw', new THREE.Float32BufferAttribute(ba, 3));
     const m = new THREE.Mesh(g, B.bowMat);
     m.renderOrder = 2;
     boat.add(m);
-    return m;
-  });
+    B.bowW = [m];
+  }
   B.rig = new THREE.Group();
   B.rig.position.set(0, 0.3, -0.5);
   boat.add(B.rig);
   B.rig.add(W.boom);
   B.sailBase = new THREE.Color(0xf6eedb);
+  // the pennant: a strip with a swallow tail that ripples from the mast to its tips (penWave, called by boat/sailing.js)
   const pg = new THREE.BufferGeometry();
-  pg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.2, 0, 0, -0.2, 0, 0, 0, 1.15], 3));
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(PEN.n * 18 + 18), 3));
+  penWave(pg, 0, 0.5);
   B.pen = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: 0xc8432f, side: THREE.DoubleSide }));
   if (typeof clothLit === 'function') clothLit(B.pen.material);
   B.pen.position.set(0, 6.72, -0.5);

@@ -101,16 +101,17 @@ if (B.rig) {
   const g = new THREE.PlaneGeometry(0.42, 0.05);
   g.rotateY(Math.PI / 2);
   g.translate(0, 0, 0.21);
-  for (const [y, z] of [
-    [3.3, 0.85],
-    [2.2, 1.25]
-  ])
+  // (all four in one drawing command)
+  const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0x3fae5a, side: THREE.DoubleSide }), 4);
+  m.userData.noPoly = true;
+  m.frustumCulled = false;
+  B.rig.add(m);
+  for (const y of [3.3, 2.2])
     for (const s of [-1, 1]) {
-      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x3fae5a, side: THREE.DoubleSide }));
-      m.userData = { y, z, s, ph: Math.random() * 9 };
-      m.rotation.order = 'YXZ';
-      B.rig.add(m);
-      LOOK_TT.push(m);
+      const o = new THREE.Object3D();
+      o.userData = { y, s, ph: Math.random() * 9, m, i: LOOK_TT.length };
+      o.rotation.order = 'YXZ';
+      LOOK_TT.push(o);
     }
 }
 // ---------- 6. a shooting star ----------
@@ -273,7 +274,10 @@ SEA_TICKS.push(dt => {
       U.ph += dt * (good ? 9 : 14);
       const fl = good ? 0.12 : 0.75;
       m.rotation.set((good ? 0.05 : 0.9 - 0.5 * wind) + fl * 0.6 * Math.sin(U.ph * 1.3), fl * Math.sin(U.ph) * U.s, 0);
-      m.material.color.setHex(good ? 0x3fae5a : 0xc8432a);
+      m.updateMatrix();
+      U.m.setMatrixAt(U.i, m.matrix);
+      U.m.instanceMatrix.needsUpdate = true;
+      U.m.material.color.setHex(good ? 0x3fae5a : 0xc8432a);
     }
   }
   // 6. the moon rides the night sky, and lays a road of light on the sea

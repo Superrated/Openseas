@@ -136,6 +136,6 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| the Wren | 9 | 5200 / 20 | 15,000 | A planked hull with a turn in it, worn rail, rope that is rope, 28 commands to 12. Stays: her lines, her colours, how sail and rigging work |
-| the captain | 9 | 2927 / 4 | 5,000 | A coat with weight, hands that hold, face in one mesh. Stays: yellow coat, grey beard, anchor cap |
-| sails, flags, name, looks you can buy | 9 | ? / - | 2,000 | Cloth with seams and patches; every look on the new hull. Stays: what people bought |
+| the Wren | 9 | 5200 / 20 | 15,000 | A planked hull with a turn in it, worn rail, rope that is rope, 28 commands to 12. Stays: her lines, her colours, how sail and rigging work **Made (v2.269), 14,500 triangles, 16 commands; waiting for a number** |
+| the captain | 9 | 2927 / 4 | 5,000 | A coat with weight, hands that hold, face in one mesh. Stays: yellow coat, grey beard, anchor cap **Made in three versions (v2.269), 4,500 triangles, 1 command; he chooses** |
+| sails, flags, name, looks you can buy | 9 | ? / - | 2,000 | Cloth with seams and patches; every look on the new hull. Stays: what people bought **Made (v2.269): pirate sloop, hat, patch, pennant; the sail itself moves and is sewn as it was** |

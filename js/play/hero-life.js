@@ -105,16 +105,16 @@ function heroBoatTick(dt) {
   P.blink = Math.max(0, P.blink - dt);
   const lid = P.blink > 0 ? 1 : 0.05 + 0.35 * P.write + 0.25 * P.stars * 0;
   H.lids.forEach(l => {
-    l.scale.y = Math.max(0.05, lid);
-    if (l.userData.shut) l.visible = lid > 0.2;
+    castShow(l, !l.userData.shut || lid > 0.2);
+    if (l.scale.x) l.scale.y = Math.max(0.05, lid);
   });
   H.brows.forEach((b, i) => {
     const s = i ? 1 : -1;
     b.rotation.z = s * 0.35 * P.worry;
     b.position.y = b.userData.y0 + 0.01 * P.worry;
   });
-  H.smile.visible = P.smile > 0.05;
-  if (H.mouth) H.mouth.visible = !H.smile.visible;
+  castShow(H.smile, P.smile > 0.05);
+  if (H.mouth) castShow(H.mouth, !(P.smile > 0.05));
   // the pose: head turns (and the body a little with it), hunched into the weather, leaning back for the stars
   H.head.rotation.y = P.lookY * 0.75;
   H.neck.rotation.y = P.lookY * 0.25;
@@ -150,6 +150,7 @@ function heroBoatTick(dt) {
     H.body.position.y += 0.02 * Math.sin(HB.t * 1.7) - clamp((B.vy || 0) * 0.03, -0.05, 0.05);
     if (w > 0.3) P.smile = Math.max(P.smile, 0.6);
   }
+  heroHands(H, P, dt);
   H.book.visible = P.write > 0.4;
   if (H.book.visible) H.pencil.rotation.y = Math.sin(HB.t * 9) * 0.3;
   // the scarf streams downwind, flutters harder the more it blows
@@ -159,6 +160,66 @@ function heroBoatTick(dt) {
     s.rotation.y = wrel * 0.35 + 0.15 * Math.sin(HB.t * 6 * ws + k) * ws;
     s.rotation.x = -0.5 * (1 - Math.min(1, ws)) + 0.1 * Math.sin(HB.t * 5 + k * 0.8) * ws;
   });
+}
+// ---------- hands that hold ----------
+// His right hand steers, the left one has the sheet. Where he can't reach, he steers with a stick that is hinged to the tiller, as anybody does in
+// a small boat. The stick and the end of the sheet are two of her ropes (B.lines, boat/sail-cloth.js)
+const HANDS = { v: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()), q: [0, 1, 2].map(() => new THREE.Quaternion()) };
+// the arm on side i reaches for a place on the boat, as far as w says; gives back where his palm is
+function heroReach(H, i, at, w, far) {
+  const A = H.arms[i], E = H.elbows[i],
+    [t, el, fo, d, p, x] = HANDS.v, [qa, qe, q] = HANDS.q;
+  H.torso.updateWorldMatrix(true, false);
+  H.torso.worldToLocal(boat.localToWorld(t.copy(at))).sub(A.position);
+  el.copy(E.position);
+  fo.copy(H.hands[i].position);
+  fo.y -= 0.045; // (his palm)
+  const a = el.length(), b = fo.length(),
+    D = clamp(t.length(), 0.12, Math.min(far, 0.985) * (a + b));
+  t.setLength(D);
+  // the elbow: outward, a little down and back
+  const u = (a * a - b * b + D * D) / (2 * D), h = Math.sqrt(Math.max(0, a * a - u * u));
+  d.copy(t).normalize();
+  p.set(i ? 0.8 : -0.8, -0.55, 0.25);
+  p.addScaledVector(d, -p.dot(d)).normalize();
+  x.copy(d).multiplyScalar(u).addScaledVector(p, h);
+  qa.setFromUnitVectors(el.normalize(), p.copy(x).normalize());
+  qe.setFromUnitVectors(fo.normalize(), t.sub(x).normalize().applyQuaternion(q.copy(qa).invert()));
+  A.quaternion.slerp(qa, w);
+  E.quaternion.slerp(qe, w);
+}
+const heroPalm = (H, i, out) => boat.worldToLocal(H.hands[i].localToWorld(out.set(0, -0.05, -0.01)));
+const HANDP = { a: new THREE.Vector3(), b: new THREE.Vector3(), c: new THREE.Vector3() };
+function heroHands(H, P, dt) {
+  const L = B.lines;
+  if (!L || !H.cap) return; // (the old captain keeps his old habits)
+  L.hold(null);
+  if (!H.g.visible || !B.till.visible) return;
+  const x = H.g.position.x,
+    w = 1 - P.write,
+    wave = P.wave || 0,
+    grip = boat.worldToLocal(B.till.localToWorld(HANDP.a.set(0, 0.03, -1.02)));
+  boat.updateWorldMatrix(true, false);
+  if (w < 0.02) return;
+  // his palm on the end of the tiller; aboard the Wren her tiller is too far off, and there he keeps his hand on his knee
+  const near = Math.abs(grip.z - H.g.position.z) < 0.9;
+  if (near) {
+    heroReach(H, 1, HANDP.b.set(Math.min(grip.x, x + 0.48), grip.y + 0.02, grip.z), w, 0.97);
+    H.arms[1].updateWorldMatrix(true, true);
+  }
+  // up goes the other one when somebody comes close
+  if (wave > 0.02) {
+    heroReach(H, 0, HANDP.c.set(x - 0.5 + 0.1 * Math.sin(HB.t * 8.5), 1.74, 0.9), wave, 0.985);
+    H.arms[0].updateWorldMatrix(true, true);
+  }
+  // or it hauls on the sheet, and goes out and in with his pull
+  const s = Math.sin(P.haulT || 0) * (P.haul || 0),
+    ws = (1 - Math.max(P.write, P.stars, P.hunch * 0.6)) * (1 - wave);
+  if (ws > 0.02) {
+    heroReach(H, 0, HANDP.c.set(x - 0.31 - 0.05 * s, 1.17 + 0.09 * s, 0.76 + 0.14 * s), ws, 0.9);
+    H.arms[0].updateWorldMatrix(true, true);
+  }
+  L.hold(near && w > 0.5 ? { grip, palm: heroPalm(H, 1, HANDP.b) } : null, ws > 0.5 && near ? heroPalm(H, 0, HANDP.c) : null, -1);
 }
 // somebody comes close: he looks, and up goes his hand
 function heroWave(x, z, s) {

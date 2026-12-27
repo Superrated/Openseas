@@ -328,6 +328,87 @@ function capKit(H, bi, mat, seed0) {
   };
   return { rnd, cl, mk, tris, loft, spike, plate, rect, meshOf, piece, norm, cross };
 }
+// he as he is since v2.269, from Blender (tools/blender/models/captain.py): the same bones, in one skin. False: there is no such model, and the old one is built below
+// (three to choose from, until he has chosen: DEV > New models, or ?captain=b)
+let CAPTAIN_LOOK = 'a';
+try {
+  CAPTAIN_LOOK = localStorage.getItem('captainLook') || 'a';
+} catch (e) {}
+CAPTAIN_LOOK = (/[?&]captain=(\w+)/.exec(location.search) || [])[1] || CAPTAIN_LOOK;
+function captainNext() {
+  const L = ['a', 'b', 'c'],
+    H = B.hero;
+  if (!H.cap) return CAPTAIN_LOOK;
+  CAPTAIN_LOOK = L[(L.indexOf(CAPTAIN_LOOK) + 1) % L.length];
+  try {
+    localStorage.setItem('captainLook', CAPTAIN_LOOK);
+  } catch (e) {}
+  // (the new skin is measured on him while he stands straight)
+  const bones = H.mesh.skeleton.bones.slice(0, CAPTAIN_BONES),
+    pose = bones.map(b => [b, b.quaternion.clone(), b.position.clone()]),
+    old = H.mesh,
+    par = H.g.parent,
+    hat = H.head.children.filter(o => o.isMesh);
+  pose.forEach(([b]) => b.quaternion.identity());
+  for (const b of old.skeleton.bones.slice(CAPTAIN_BONES)) b.removeFromParent();
+  H.hips.position.y = 0.4;
+  H.body.position.y = 0;
+  H.head.scale.setScalar(1);
+  H.head.position.y += 0.02;
+  H.flip.remove(old);
+  par.remove(H.g);
+  const at = [H.g.position.clone(), H.g.quaternion.clone(), H.g.scale.x];
+  H.g.position.set(0, 0, 0);
+  H.g.quaternion.identity();
+  H.g.scale.setScalar(1);
+  captainSkin(H);
+  par.add(H.g);
+  H.g.position.copy(at[0]);
+  H.g.quaternion.copy(at[1]);
+  H.g.scale.setScalar(at[2]);
+  pose.forEach(([b, q, p]) => (b.quaternion.copy(q), b.position.copy(p)));
+  hat.forEach(o => H.head.add(o));
+  H.torso.add(H.book);
+  if (typeof PIRG !== 'undefined' && PIRG.hatOn) castShow(H.cap, false);
+  const i = BLIGHT.list.indexOf(old);
+  if (i >= 0) BLIGHT.list.splice(i, 1), BLIGHT.add(H.mesh);
+  return CAPTAIN_LOOK;
+}
+const CAPTAIN_BONES = 19;
+function captainBaked(H, bones, mat, J, { tris, loft, piece, C }) {
+  const name = 'captain ' + CAPTAIN_LOOK;
+  if (!BAKED[name] || BAKE.off) return false;
+  captainSkin(H);
+  captainBook(H, J, tris, loft, piece, C);
+  return true;
+}
+function captainSkin(H) {
+  H.head.scale.setScalar(1.34);
+  H.head.position.y -= 0.02;
+  // (in the order of BONES in tools/blender/models/figure.py; he has no hem or plait of his own)
+  const { J: j, two } = skinBaked(H, 'captain ' + CAPTAIN_LOOK, [H.body, H.hips, H.torso, H.neck, H.head, H.hips, H.head, H.head, H.head, H.arms[0], H.elbows[0], H.hands[0], H.legs[0], H.knees[0], H.arms[1], H.elbows[1], H.hands[1], H.legs[1], H.knees[1]], CAPT.mat());
+  H.mesh.castShadow = true;
+  H.brows = two('brow');
+  H.brows.forEach(q => (q.userData.y0 = q.position.y));
+  H.lids = two('lid');
+  H.lids.forEach(q => (q.userData.shut = true));
+  H.mouth = j('mouth');
+  H.smile = j('smile');
+  H.open = j('open');
+  H.cap = j('cap');
+  [...H.lids, H.smile, H.open].forEach(q => q && castShow(q, false));
+}
+function captainBook(H, J, tris, loft, piece, C) {
+  H.book = piece(H.torso, [0, J.hip, 0], [0, 0.56, 0.31], D => {
+    tris(D, loft([[0.552, 0.1, 0.075, 0.31], [0.562, 0.1, 0.075, 0.31]], 4), '#5b3a26', null, { off: [0, 0.56, 0.31] });
+    tris(D, loft([[0.562, 0.09, 0.066, 0.31], [0.572, 0.09, 0.066, 0.31]], 4), '#fffaf0', null, { off: [0, 0.56, 0.31] });
+  });
+  H.pencil = piece(H.book, [0, 0.56, 0.31], [0.04, 0.575, 0.31], D => tris(D, loft([[0.575, 0.003, 0.003, 0.31, 0.04], [0.65, 0.006, 0.006, 0.31, 0.04]], 5), C.gold, null, { off: [0.04, 0.575, 0.31] }));
+  H.pencil.rotation.z = -0.6;
+  H.book.visible = false;
+  CAPT.H = H;
+  H.p = { lookY: 0, lookX: 0, hunch: 0, write: 0, stars: 0, smile: 0, worry: 0, duck: 0, blinkT: 2, blink: 0, tiller: 1 };
+}
 function captainBuild(cc) {
   const C = Object.assign({}, CAPTAIN_C, cc || {}),
     mat = CAPT.mat(),
@@ -370,6 +451,7 @@ function captainBuild(cc) {
   H.scarf = [];
   for (let k = 0; k < 5; k++) H.scarf.push(bone(k ? H.scarf[k - 1] : H.torso, 0, k ? -0.05 : 0.35, 0));
   const { rnd, cl, mk, tris, loft, spike, plate, rect, meshOf, piece } = capKit(H, bi, mat, 7);
+  if (typeof skinBaked === 'function' && captainBaked(H, bones, mat, J, { tris, loft, piece, C })) return H;
   const sm = (a, b, v) => {
       const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
       return t * t * (3 - 2 * t);
@@ -658,15 +740,7 @@ function captainBuild(cc) {
     H.head.scale.setScalar(1.34);
     H.head.position.y -= 0.02;
   }
-  H.book = piece(H.torso, [0, J.hip, 0], [0, 0.56, 0.31], D => {
-    tris(D, loft([[0.552, 0.1, 0.075, 0.31], [0.562, 0.1, 0.075, 0.31]], 4), '#5b3a26', null, { off: [0, 0.56, 0.31] });
-    tris(D, loft([[0.562, 0.09, 0.066, 0.31], [0.572, 0.09, 0.066, 0.31]], 4), '#fffaf0', null, { off: [0, 0.56, 0.31] });
-  });
-  H.pencil = piece(H.book, [0, 0.56, 0.31], [0.04, 0.575, 0.31], D => tris(D, loft([[0.575, 0.003, 0.003, 0.31, 0.04], [0.65, 0.006, 0.006, 0.31, 0.04]], 5), C.gold, null, { off: [0.04, 0.575, 0.31] }));
-  H.pencil.rotation.z = -0.6;
-  H.book.visible = false;
   H.kit = { tris, loft, spike, plate, piece, zf, hb, C }; // (for what he puts on later)
-  CAPT.H = H;
-  H.p = { lookY: 0, lookX: 0, hunch: 0, write: 0, stars: 0, smile: 0, worry: 0, duck: 0, blinkT: 2, blink: 0, tiller: 1 };
+  captainBook(H, J, tris, loft, piece, C);
   return H;
 }

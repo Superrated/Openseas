@@ -335,32 +335,62 @@ function sailsBuild() {
     const K = facetKit(12);
     K.beam([[0, 0, 0.16], [0, 0.015, 0.8], [0, 0, 1.5], [0, 0.01, 2.3]], v => 0.105 - 0.03 * Math.abs(v - 0.4), 7, '#f1e8d4');
     for (const z of [0.45, 0.95, 1.45, 1.95]) K.beam([[0, 0, z], [0, 0, z + 0.05]], 0.122, 7, '#6b4830');
-    B.roll = K.mesh(BLIGHT.mat());
+    B.roll = bakedMesh('wren roll') || K.mesh(BLIGHT.mat());
     B.roll.position.y = 1.12;
     B.rig.add(B.roll);
   }
   // the ropes: the main sheet from the boom to the stern, the jib sheets from its corner to each side
-  const rope = () => {
+  // and what he holds: the end of the main sheet, and the stick on his tiller (heroHands, play/hero-life.js). All in one drawing command
+  {
     const K = facetKit(3);
-    K.beam([[0, 0, 0], [0, 0, 1]], 0.017, 4, '#d9c08c');
-    const m = K.mesh(BLIGHT.mat());
+    K.beam([[0, 0, 0], [0, 0, 1]], 0.019, 5, '#efe7da');
+    const m = new THREE.InstancedMesh(K.mesh(null).geometry, BLIGHT.mat(false, false, false, true), 8);
+    m.userData.noPoly = true;
     m.frustumCulled = false;
+    ['#d9c08c', '#d9c08c', '#d9c08c', '#d9c08c', '#d9c08c', '#d09c61', '#d9c08c', '#d9c08c'].forEach((c, i) => {
+      m.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
+      m.setColorAt(i, new THREE.Color(c));
+    });
     boat.add(m);
-    return m;
-  };
-  B.ropes = [rope(), rope(), rope(), rope()];
+    B.ropes = [m];
+    B.lines = {
+      m,
+      // h: { grip, palm }, where his stick goes; tail: the hand with the sheet, on side sd
+      hold(h, tail, sd) {
+        if (h && h.grip.distanceTo(h.palm) > 0.07) ropeSet(5, _sc.copy(h.palm).addScaledVector(_sd.copy(h.palm).sub(h.grip).normalize(), 0.09), h.grip, 1.5);
+        else ropeOff(5);
+        if (tail) {
+          // (from the block on her stern board, along her side, through his fist, and a loose end that hangs from it)
+          ropeSet(4, _sc.set(Math.max(-0.62, tail.x - 0.12), 1.06, 2.08), tail);
+          ropeSet(6, tail, _sd.set(tail.x - sd * 0.05, tail.y - 0.3, tail.z - 0.05));
+        } else ropeOff(4), ropeOff(6);
+      }
+    };
+  }
   BLIGHT.add(B.main, B.jib, B.roll);
   for (let k = 0; k < 90; k++) sailsMove(1 / 30, 1, 0, 0);
 }
 const _sa = new THREE.Vector3(),
-  _sb = new THREE.Vector3();
-function ropeSet(m, a, b) {
-  m.position.copy(a);
+  _sb = new THREE.Vector3(),
+  _sc = new THREE.Vector3(),
+  _sd = new THREE.Vector3(),
+  _so = new THREE.Object3D();
+// rope i runs from a to b; k: how thick
+function ropeSet(i, a, b, k) {
+  const m = B.lines.m;
+  _so.position.copy(a);
   // (lookAt works in the world; here everything is on the boat, so the turn is worked out by hand)
   _sb.copy(b).sub(a);
   const l = _sb.length() || 1;
-  m.scale.set(1, 1, l);
-  m.rotation.set(-Math.asin(_sb.y / l), Math.atan2(_sb.x, _sb.z), 0, 'YXZ');
+  _so.scale.set(k || 1, k || 1, l);
+  _so.rotation.set(-Math.asin(_sb.y / l), Math.atan2(_sb.x, _sb.z), 0, 'YXZ');
+  _so.updateMatrix();
+  m.setMatrixAt(i, _so.matrix);
+  m.instanceMatrix.needsUpdate = true;
+}
+function ropeOff(i) {
+  B.lines.m.setMatrixAt(i, _so.matrix.makeScale(0, 0, 0));
+  B.lines.m.instanceMatrix.needsUpdate = true;
 }
 function sailsMove(dt, fill, luff, over) {
   const s = RIGGED,
@@ -459,13 +489,13 @@ function sailsMove(dt, fill, luff, over) {
   const c = Math.cos(s.boom),
     n = Math.sin(s.boom),
     on = (z, y, out) => out.set(n * z, 0.3 + y + s.lift * z, -0.5 + c * z);
-  ropeSet(B.ropes[0], on(2.25, 0.93, _sa).clone(), { x: 0.05, y: 1.06, z: 2.02 });
-  ropeSet(B.ropes[1], on(2.12, 0.93, _sa).clone(), { x: -0.05, y: 1.06, z: 2.02 });
+  ropeSet(0, on(2.25, 0.93, _sa).clone(), { x: 0.05, y: 1.06, z: 2.02 });
+  ropeSet(1, on(2.12, 0.93, _sa).clone(), { x: -0.05, y: 1.06, z: 2.02 });
   const q = J.I(0, J.nv) * 3;
   _sa.set(J.P[q], J.P[q + 1] + 0.3, J.P[q + 2] - 0.5);
   const lee = s.jx > 0 ? 1 : -1;
-  ropeSet(B.ropes[2], _sa.clone(), { x: 0.93 * lee, y: 1.0, z: 0.75 }); // hauled tight
+  ropeSet(2, _sa.clone(), { x: 0.93 * lee, y: 1.0, z: 0.75 }); // hauled tight
   // the lazy one hangs round the front of the mast
-  ropeSet(B.ropes[3], _sa.clone(), { x: -0.98 * lee, y: 0.98, z: 0.2 });
+  ropeSet(3, _sa.clone(), { x: -0.98 * lee, y: 0.98, z: 0.2 });
 }
 const WINDK = () => (typeof WIND !== 'undefined' ? WIND.ws : 0.6);

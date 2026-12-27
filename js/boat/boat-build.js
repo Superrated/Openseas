@@ -124,7 +124,20 @@ const BOAT_C = {
   navy: '#33456b',
   ink: '#2b2624'
 };
+// her as she is since v2.269: from Blender (tools/blender/models/wren.py), part for part in the places of the old ones, or null
+function boatBaked(station) {
+  const m = n => bakedMesh('wren ' + n),
+    body = m('hull');
+  if (!body) return null;
+  const top = station(1).s,
+    z = station(1).z;
+  body.userData.low = true; // (a hull, however high her stem stands: core/meshy.js)
+  body.userData.paint = cols => (body.geometry = bakedDye('wren hull', cols));
+  return { body, mast: m('mast'), boom: m('boom'), till: m('tiller'), oars: m('oars'), row: [m('oar0'), m('oar1')], bow: { y: station(0).s, z: station(0).z }, lamp: [0.6, top + 0.5, z + 0.27], till0: [0, top + 0.12, z + 0.12] };
+}
 function boatBuild(station) {
+  const baked = typeof bakedMesh === 'function' && boatBaked(station);
+  if (baked) return baked;
   const K = facetKit(23),
     { beam, block, turned, plate, quad, tri, rnd } = K,
     C = BOAT_C,

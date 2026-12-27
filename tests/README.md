@@ -104,3 +104,5 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node wonders.js <game> <tag> [king,witch,...] [metres] [angles] [time of day] [height]` (in `tests/`): the seven wonders at sea, each in its own water, with their cost (`OLD=1`: the old ones).
 - `bash two.sh <old game> <out.jpg> "name;name" [distance] [camera height] [look height] [angles]`: islands by themselves, old beside new.
 - `node measure.js <game>`: the ground of every island, for the models that follow it (writes `tools/blender/isles.json`).
+- `node wren.js <game> <tag> [views|all] [time of day] [hero=b] [boat=pirate] [seat=1] [h=3.2] [old=1]` (in `tests/`): his boat and the captain close by, from the sides you see them.
+- `bash him.sh out/x.jpg "a b c" [views] [time]` (in `tests/`): the captain, old beside new. `node acts.js <game> <tag> [helm,left,haul,wave,write,stars,hunch,duck,smile,blink,wren]`: everything he does, from in front and behind.

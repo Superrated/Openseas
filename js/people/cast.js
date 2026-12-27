@@ -42,67 +42,11 @@ const CAST_OLD = {
 };
 // The people as they were made in Blender (tools/blender/models/cast.py): everybody on the same bones, and what moves by itself on them
 // (brows, lids, mouths, a cat, a book) on a bone of its own: one drawing command each. What is below in castBuild is how they were before (?oldmodels)
-const castShow = (o, on) => (o.isBone ? (on ? o.scale.x || o.scale.setScalar(1) : o.scale.setScalar(0)) : (o.visible = on));
 function castBaked(H, id, bones, mat, Q, yy) {
-  const b = BAKED['cast ' + id],
-    g0 = b && bakedGeo('cast ' + id);
-  if (!g0) return false;
-  const joints = b.J.map(([name, par, at]) => {
-    const j = new THREE.Bone();
-    j.name = name;
-    j.position.set(...at);
-    j.userData.par = par;
-    return j;
-  });
-  const m = new THREE.SkinnedMesh(undefined, mat);
-  m.frustumCulled = false;
-  m.userData.noPoly = true;
-  m.add(H.body);
-  joints.forEach(j => (j.userData.par === 'root' ? m : H[j.userData.par]).add(j));
-  H.flip.add(m);
-  H.g.updateMatrixWorld(true);
-  // where each of those bones is while they stand straight: their corners lie round it
-  const back = m.matrixWorld.clone().invert(),
-    home = joints.map(j => new THREE.Vector3().setFromMatrixPosition(j.matrixWorld).applyMatrix4(back));
-  let g = b.geo;
-  if (!g) {
-    g = b.geo = new THREE.BufferGeometry();
-    const P = g0.attributes.position.array.slice(),
-      C = g0.attributes.color.array.slice(),
-      n = P.length / 3,
-      S = Uint8Array.from(atob(b.s), c => c.charCodeAt(0)),
-      I = new Uint16Array(Uint8Array.from(atob(b.d), c => c.charCodeAt(0)).buffer, b.v * 6, n),
-      si = new Uint8Array(n * 4),
-      sw = new Float32Array(n * 4);
-    for (let i = 0; i < n; i++) {
-      const o = I[i] * 6,
-        w = S[o + 3] + S[o + 4] + S[o + 5] || 1;
-      for (let k = 0; k < 3; k++) (si[i * 4 + k] = S[o + k]), (sw[i * 4 + k] = S[o + 3 + k] / w);
-      const h = home[S[o] - bones.length];
-      if (h) (P[i * 3] += h.x), (P[i * 3 + 1] += h.y), (P[i * 3 + 2] += h.z);
-    }
-    // (their colours are weathered: nothing here is brighter than his coat)
-    if (id !== 'pipsea')
-      for (let i = 0; i < C.length; i += 3) {
-        const l = C[i] * 0.3 + C[i + 1] * 0.59 + C[i + 2] * 0.11;
-        for (let q = 0; q < 3; q++) C[i + q] = (l + (C[i + q] - l) * 0.94) * 0.99;
-      }
-    g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-    g.setAttribute('normal', g0.attributes.normal);
-    g.setAttribute('color', new THREE.BufferAttribute(C, 3));
-    g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
-    g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    g.userData.keep = true; // (everybody who is this one shares it)
-    delete BAKE.geo['cast ' + id];
-  }
-  m.geometry = g;
-  const inv = bones.map(q => q.matrixWorld.clone().invert());
-  home.forEach(h => inv.push(back.clone().premultiply(new THREE.Matrix4().makeTranslation(-h.x, -h.y, -h.z))));
-  m.bind(new THREE.Skeleton(bones.concat(joints), inv), m.matrixWorld);
-  H.mesh = m;
-  H.tris = b.t;
-  const J = n => joints.find(j => j.name === n),
-    two = n => [J(n + 0), J(n + 1)].filter(Boolean);
+  // (the colours of the story people are weathered: nobody is brighter than his coat)
+  const r = skinBaked(H, 'cast ' + id, bones, mat, id === 'pipsea' ? 0 : 1);
+  if (!r) return false;
+  const { J, two } = r;
   H.brows = two('brow');
   H.brows.forEach(q => (q.userData.y0 = q.position.y));
   H.lids = two('lid');

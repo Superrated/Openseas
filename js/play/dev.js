@@ -592,6 +592,7 @@ DEV.sections = [
 DEV.sections.splice(1, 0, [
   'New models (Blender)',
   [
+    ['The captain: next of three (A, B, C)', () => hint('captain ' + captainNext().toUpperCase())],
     ['Small things: old and new side by side (again: gone)', () => { devStop(); bakedShow(2); }],
     ['Creatures: old and new side by side (again: gone)', () => { devStop(); bakedShow(5); }],
     ['People: old and new side by side (again: gone)', () => { devStop(); bakedShow(6); }],

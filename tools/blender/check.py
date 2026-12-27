@@ -24,7 +24,7 @@ def judge(M, cls):
     if any(not o.data.color_attributes for o in M): bad.append('no colours in the corners')
     hid = 0 if any('joints' in o for o in M) else len(hidden(bm))  # (somebody with bones shows more when they move: models/figure.py throws away what never shows)
     lo, hi = [Vector([g(v.co[i] for v in bm.verts) for i in range(3)]) for g in (min, max)]
-    q = min((hi - lo).length, 10)
+    q = min((hi - lo).length, 1.8 if cls == 'hero' else 10)  # (his own boat is looked at from a few metres, always: a splice or a lantern's bar is seen)
     tiny = sum(f.calc_area() < (q * .006) ** 2 / 2 and max(e.calc_length() for e in f.edges) < q * .025 for f in bm.faces)  # (a long thin strip is a planed edge: that is meant)
     if hid > n * .1: bad.append(f'{hid} triangles are hidden inside ({hid * 100 // n}%, 10% allowed)')
     if tiny > n * .22: bad.append(f'{tiny} triangles are too small to see ({tiny * 100 // n}%, 22% allowed)')  # (the corners of thin edges are among them)

@@ -188,14 +188,14 @@ class Model:
                 b.faces.new((V[j][q], V[(j + 1) % n][q], V[(j + 1) % n][(q + 1) % 4], V[j][(q + 1) % 4]))
         self._add(b, col, k)
 
-    def finish(self, name, shade=.55, reach=.9, rays=96, wet=(.0, .38), rise=(.8, 1.14), grad=None, hide=True, post=None, ghost=None):
-        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; hide: throw away what nobody can see (or a rule: which of those faces may go; somebody who moves shows more); rise: how much darker the foot is than the top;
+    def finish(self, name, shade=.55, reach=.9, rays=96, wet=(.0, .38), rise=(.8, 1.14), grad=None, hide=True, post=None, ghost=None, bare=None):
+        """shade: how dark the deepest corner gets; reach: how far (m) a neighbour still takes light away; wet: soaked and dark from here down, dry from there up; hide: throw away what nobody can see (or a rule: which of those faces may go; somebody who moves shows more); bare: like ghost, but only for what may be thrown away: arms, that move and show what was under them; rise: how much darker the foot is than the top;
         grad: [(z, colour, how much of it), ...] from the bottom up: a tall face runs slowly from one colour to the next"""
         bm = self.bm
         bm.normal_update()  # (a wall with a hole in it is only cut up right when it knows which way it looks)
         bmesh.ops.triangulate(bm, faces=bm.faces)
         bm.normal_update()
-        if hide: bmesh.ops.delete(bm, geom=[f for f in hidden(bm, ghost=ghost) if hide is True or hide(f)], context='FACES')
+        if hide: bmesh.ops.delete(bm, geom=[f for f in hidden(bm, ghost=bare or ghost) if hide is True or hide(f)], context='FACES')
         bm.normal_update()
         tree = solid(bm, ghost); bm.verts.index_update()
         out = bm.loops.layers.float_color.new('Color')

@@ -225,7 +225,7 @@ class Fig(Model):
         def zf(x, z): _, w, d, y, e = at(z); p = 2 / (1 - e); return y + d * max(.001, 1 - min(.999, abs(x) / w) ** p) ** (1 / p)
         s.hpt = hpt; return zf
 
-    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, tired=False, iris='#8a5a30', gap=False, bald=False):
+    def face(s, jaw=1, chin=1, nose=1, nosec=None, ears=True, ex=.0715, ey=.988, ew=.025, eh=.049, eye='#2b2624', shut=None, lash=0, freckles=None, blush=None, brow=None, browt=.027, browin=0, browout=0, my=.9, mw=.034, mz=None, lip='#7d3a34', mend=0, lidc=None, acts=True, nz=.926, teeth=True, lidy=0, tired=False, iris='#8a5a30', gap=False, bald=False):
         Q = s.Q; bx = .1; n = 20; zf = s.skull(jaw, chin, bald); hd = {'head': 1}; mz = mz or zf; ink = eye; ew *= 1.95; eh *= 1.6; ex += .0065; ey -= .03; my -= .006
         mix = lambda a, b, t: '#%02x%02x%02x' % tuple(round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t) for i in (1, 3, 5))
         oval = lambda x, z, w, h: [(x + w * a, z + h * b) for a, b in ((-.27, -.5), (.27, -.5), (.5, -.27), (.5, .27), (.27, .5), (-.27, .5), (-.5, .27), (-.5, -.27))]
@@ -235,8 +235,8 @@ class Fig(Model):
             if ears:
                 S = Skin(.01); S.ball(.158, -.004, .972, .017, .034, .042); S.ball(.17, .002, .978, .01, .016, .02, cut=True, k=.008); S.put(s, 70, Q['skin'], res=40)
             if nose:
-                w = .009 + .012 * max(0, nose - .5); f = zf(0, .93); d = .012 + .022 * max(0, nose - .5); c = nosec or '#%02x%02x%02x' % tuple(round(int(Q['skin'][i:i + 2], 16) * .78 + int('e07a58'[i - 1:i + 1], 16) * .22) for i in (1, 3, 5))
-                zz = .926; s.hull([(0, f - .004, zz + w * 1.9), (-w, f - .006, zz), (w, f - .006, zz), (0, f - .006, zz - w * .8), (-w * .5, f + d, zz + w * .2), (w * .5, f + d, zz + w * .2), (0, f + d * .8, zz + w)], c)
+                w = .009 + .012 * max(0, nose - .5); f = zf(0, nz + .004); d = .012 + .022 * max(0, nose - .5); c = nosec or '#%02x%02x%02x' % tuple(round(int(Q['skin'][i:i + 2], 16) * .78 + int('e07a58'[i - 1:i + 1], 16) * .22) for i in (1, 3, 5))
+                zz = nz; s.hull([(0, f - .004, zz + w * 1.9), (-w, f - .006, zz), (w, f - .006, zz), (0, f - .006, zz - w * .8), (-w * .5, f + d, zz + w * .2), (w * .5, f + d, zz + w * .2), (0, f + d * .8, zz + w)], c)
             for i, q in enumerate((-1, 1)):
                 if shut in (i, 2): s.plate([(q * ex + a, ey + b) for a, b in ((-.03, -.008), (-.014, .006), (.014, .006), (.03, -.008), (.03, -.019), (.012, -.006), (-.012, -.006), (-.03, -.019))], zf, .009, ink, 0)
                 else:
@@ -256,13 +256,13 @@ class Fig(Model):
             z = ey + eh * .5 + .014; sh = .78
             with s.joint(f'brow{i}', 'head', (q * (ex + .002), .15, ey + eh * .5 + .02)): s.plate([(q * (ex - .03), z + browin), (q * (ex + .03), z - .002 + browout), (q * (ex + .017), z + browt * sh + browout), (q * (ex - .025), z + browt * sh * 1.06 + browin)], zf, .013, bc, .08)
             if shut in (i, 2): continue
-            with s.joint(f'lid{i}', 'head', (q * ex, .15, ey + eh * .5 + .002)): s.plate(oval(q * ex, ey, ew + .01, eh + .01), zf, .0115, lidc or Q['skin'], 0); s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, -.02), (-.3, -.2), (.3, -.2), (.6, -.02), (.6, -.13), (.3, -.33), (-.3, -.33), (-.6, -.13))], zf, .0135, ink, 0)
+            with s.joint(f'lid{i}', 'head', (q * ex, .15, ey + eh * .5 + .002)): s.plate(oval(q * ex, ey, ew + .01, eh + .01), zf, .0115 + lidy, lidc or Q['skin'], 0); s.plate([(q * ex + a * ew, ey + b * eh) for a, b in ((-.6, -.02), (-.3, -.2), (.3, -.2), (.6, -.02), (.6, -.13), (.3, -.33), (-.3, -.33), (-.6, -.13))], zf, .0135 + lidy, ink, 0)
         if acts:
             at = (0, .14, my)
             with s.joint('mouth', 'head', at): e = max(mend, -.004) + .006; s.plate([(-mw, my + e), (-mw * .45, my - .005), (mw * .45, my - .005), (mw, my + e), (mw * .92, my + e + .008), (mw * .4, my + .004), (-mw * .4, my + .004), (-mw * .92, my + e + .008)], mz, .008, lip, 0)
             with s.joint('smile', 'head', at):
                 m2 = mw * 1.25; s.plate([(-m2, my + .012), (-m2 * .8, my - .012), (-m2 * .4, my - .027), (m2 * .4, my - .027), (m2 * .8, my - .012), (m2, my + .012), (m2 * .5, my + .007), (-m2 * .5, my + .007)], mz, .007, '#7a2f2c', 0); s.plate([(-m2 * .46, my - .017), (-m2 * .2, my - .012), (m2 * .2, my - .012), (m2 * .46, my - .017), (m2 * .3, my - .0245), (-m2 * .3, my - .0245)], mz, .0095, '#e08a80', 0)
-                for a, b in (((-.72, -.1), (.1, .72)) if gap else ((-.72, .72),)): s.plate([(m2 * a, my + .006), (m2 * a, my - .003), (m2 * b, my - .003), (m2 * b, my + .006)], mz, .0095, '#fbf5ea', 0)
+                for a, b in (() if not teeth else ((-.72, -.1), (.1, .72)) if gap else ((-.72, .72),)): s.plate([(m2 * a, my + .006), (m2 * a, my - .003), (m2 * b, my - .003), (m2 * b, my + .006)], mz, .0095, '#fbf5ea', 0)
             with s.joint('open', 'head', at): s.plate([(-mw * .7, my + .012), (-mw * .8, my - .01), (-mw * .35, my - .024), (mw * .35, my - .024), (mw * .8, my - .01), (mw * .7, my + .012)], mz, .008, '#4a2622', 0)
         return zf
 

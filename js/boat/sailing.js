@@ -410,6 +410,7 @@ function sailUpdate(dt, held) {
   }
   boat.rotation.set(B.nod, B.h, B.heel + B.rollW * 1.12);
   B.pen.rotation.y = WIND.wf - B.h + (0.12 + 0.1 * WIND.ws + 0.4 * (B.gB || 0)) * Math.sin(time * (9 + 8 * (B.gB || 0))); // flicks harder in a gust
+  if (!PIRG.on) penWave(B.pen.geometry, time, 0.6 + 0.4 * Math.min(1, WIND.ws) + 0.5 * (B.gB || 0));
   // the helmsman shifts up to windward, leans against the heel and looks where you steer
   {
     const c = B.crew;
@@ -435,7 +436,11 @@ function sailUpdate(dt, held) {
       m.position.z = -2.7 * (1 - m.scale.z); // (it always starts at her stem)
     });
   }
-  B.till.rotation.y = B.lean * 0.5;
+  // (his right hand has it: heroHands, play/hero-life.js. It lies beside him, and never swings into his ribs)
+  {
+    const x = B.crew.visible ? B.crew.position.x : -0.3;
+    B.till.rotation.y = -Math.asin(clamp(x + 0.31 - B.lean * 0.3, x + 0.21, x + 0.66) / 1.02);
+  }
   B.glow.scale.setScalar(0.9 + 4.5 * DARK);
   B.glow.material.opacity = 0.62 * smooth(0.2, 0.75, Math.max(DARK, typeof TER !== 'undefined' ? TER.k : 0)); // (a lamp by day has no halo)
   // spray

@@ -7,7 +7,7 @@
 //    nest     a barrel for a lookout at the top of the mast (a child of the mast, so it goes where the mast goes)
 //    cloth    black, shot through, patched in red, his own sign on it: the anchor from his cap over two cutlasses (pirateCloth, from signsPaint)
 //  The skull is the real pirates' own (jollyRoger): not on her, or you can't tell who is who.
-//  Stage 9 of the asset pass (his boat, in Blender) makes this again.
+//  Models: tools/blender/models/pirate.py.
 // =====================================================================
 const PIRG = { made: false, aboard: null, guns: [], nest: null, kick: [0, 0], pen: null };
 const pirateOn = () => shipNow().id === 'pirate' && !(typeof END !== 'undefined' && END.wren);
@@ -25,11 +25,12 @@ const PIR_BLADE = [[-0.05, 0.2], [0.05, 0.2], [0.1, 0.55], [0.09, 0.85], [-0.02,
   ];
 function pirateMake() {
   PIRG.made = true;
+  const own = n => bakedMesh('pirate ' + n); // (from Blender since v2.269: tools/blender/models/pirate.py. Below, after ||, the ones built in code: ?oldmodels)
   const st = B.station,
     zAt = z => clamp((z + 2.75) / 4.85, 0, 1),
     PORTS = [-0.52, 0.56];
   // ---------- aboard ----------
-  PIRG.aboard = prop(41, (K, C) => {
+  PIRG.aboard = own('aboard') || prop(41, (K, C) => {
     // the bulwark: short boards of uneven height, dark, with a red one here and there; open where the guns look out
     for (const sd of [-1, 1]) {
       const B0 = [-1.5, -1.18, -0.86, -0.72, -0.32, 0.02, 0.36, 0.76, 1.06, 1.38, 1.7, 2.02],
@@ -138,7 +139,7 @@ function pirateMake() {
   boat.add(PIRG.aboard);
   // ---------- the guns ----------
   PIRG.guns = [-1, 1].map(sd => {
-    const m = prop(43 + sd, (K, C) => {
+    const m = own('guns' + (sd > 0 ? 1 : 0)) || prop(43 + sd, (K, C) => {
       for (const z of PORTS) {
         const S = st(zAt(z)),
           y = S.s + 0.17,
@@ -157,7 +158,7 @@ function pirateMake() {
     return m;
   });
   // ---------- the crow's nest ----------
-  PIRG.nest = prop(47, (K, C) => {
+  PIRG.nest = own('nest') || prop(47, (K, C) => {
     const y = 6.62, z = -0.5, n = 10,
       R = [[0, 0.27], [0.06, 0.3], [0.26, 0.355], [0.48, 0.345]];
     K.skin(R.map(q => [...Array(n)].map((_, k) => [Math.sin((k / n) * TAU) * q[1], y + q[0], z + Math.cos((k / n) * TAU) * q[1]])), (i, k) => (k % 4 === 1 ? PIRC.red : k % 2 ? C.dark : C.darkL), true);
@@ -196,13 +197,24 @@ const pirateHatOn = () => !!PIRG.on && GD.on !== 'night' && GD.on !== 'vane';
 function pirateHat() {
   const H = B.hero,
     on = pirateHatOn();
-  if (!H || !H.kit || !!PIRG.hatOn === on) return;
+  if (!H || !(H.kit || H.cap) || !!PIRG.hatOn === on) return;
   PIRG.hatOn = on;
   if (!PIRG.hat) hatMake(H);
   PIRG.hat.visible = PIRG.patch.visible = on;
-  H.mesh.geometry.setDrawRange(0, on ? H.capFrom : Infinity);
+  if (H.cap) castShow(H.cap, !on);
+  else H.mesh.geometry.setDrawRange(0, on ? H.capFrom : Infinity);
 }
 function hatMake(H) {
+  if (H.cap) {
+    for (const k of ['hat', 'patch']) {
+      PIRG[k] = new THREE.Mesh(bakedGeo('pirate ' + k), CAPT.mat());
+      PIRG[k].frustumCulled = false;
+      H.head.add(PIRG[k]);
+    }
+    PIRG.hat.rotation.z = 0.07; // (a little askew)
+    BLIGHT.add(PIRG.hat, PIRG.patch);
+    return;
+  }
   const { tris, loft, spike, plate, piece, zf, hb, C } = H.kit,
     ink = '#322d38', inkL = '#3e3845', red = '#8e3224', gold = '#dfa93e',
     // four corners, turned so that its face looks away from c
