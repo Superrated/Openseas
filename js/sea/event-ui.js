@@ -335,7 +335,7 @@ SEA_TICKS.push(() => {
 
 // ---------- each sea, the first time you sail into it: what is special here ----------
 const SEA_INTRO = {
-  king: 'Trading cogs cross these waters: come alongside slowly and hail them to trade. Admiral Vane rules the racing here.',
+  king: 'Trading cogs cross these waters: come alongside slowly and hail one to trade.',
   witch: 'After dusk a trail of wisps lights up: sail through them in order and they lead you to a chest.',
   drown: 'At low tide something glints at the foot of the drowned towers: sail close to salvage it.',
   murk: 'The compass lies here. Listen for the foghorn and steer by ear.',

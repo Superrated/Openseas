@@ -505,9 +505,7 @@ function frame(now) {
                         ? 'in the lee'
                         : B.reef
                           ? 'less sail'
-                          : B.flow > 0.6
-                            ? 'flying'
-                            : '';
+                          : ''; // ('flying' stood here nearly all the time, and said nothing)
     const spdH =
       '<b>' +
       (B.speed * 1.25).toFixed(1) +

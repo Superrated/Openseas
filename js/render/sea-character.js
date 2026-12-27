@@ -164,6 +164,16 @@ const SEACH_STEEP = { frost: 1.18, ember: 1.1, drown: 0.9 };
     if (K.sleep > 0.01) WIND.ws *= 1 - 0.25 * K.sleep;
     // the Frozen Reach: strong and cold, in hard gusts
     if (K.frost > 0.01) WIND.ws *= 1 + K.frost * (0.1 + 0.32 * Math.pow(Math.max(0, Math.sin(t * 0.4 + Math.sin(t * 0.13) * 2)), 6));
+    // every sea: a calm never lasts. After 25 s without wind a light air comes back, and goes when the real wind returns
+    // (a robot lay becalmed for 7.6 minutes of a voyage, 6.4 of them in the Sleeping Sea. What a scene asks for comes after this and still wins)
+    {
+      const C = SEACH.calm || (SEACH.calm = { t: 0, k: 0, at: t }),
+        dt = Math.min(0.1, Math.max(0, t - C.at));
+      C.at = t;
+      C.t = WIND.ws < 0.3 && !B.anchor ? C.t + dt : Math.max(0, C.t - dt * 2);
+      C.k += ((C.t > 25 ? 1 : 0) - C.k) * Math.min(1, dt * 0.25);
+      WIND.ws = Math.max(WIND.ws, 0.36 * C.k);
+    }
   };
 }
 

@@ -88,7 +88,9 @@ const SLOT = { on: null, bot: 96, key: '' };
     // the bar of a guardian: the same paper
     'html body #gdHud{left:86px!important;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px)!important;transform:none!important;box-sizing:border-box;padding:5px 13px 8px;background:var(--paper);color:var(--ink)!important;text-shadow:none!important;border:1.5px solid var(--ink);border-radius:7px;box-shadow:var(--lift);font:14px/1.2 var(--fsc)!important;letter-spacing:.04em!important;text-align:left!important}html body #gdHud div{width:100%!important;box-shadow:none!important;background:var(--paper3)!important}' +
     // just sailing: the buttons and the small words step back; touch the screen and they are there
-    '.rb,#coin,#trim,#spd,#wind{transition:opacity .9s}body.seaQuiet :is(.rb:not(#bShore):not(#bReef):not(#bRow),#coin){opacity:.26}body.seaQuiet #trim span{opacity:0}#trim span{transition:opacity .9s}body.seaQuiet #trim{opacity:.62}';
+    '.rb,#coin,#trim,#spd,#wind{transition:opacity .9s}body.seaQuiet :is(.rb:not(#bShore):not(#bReef):not(#bRow),#coin){opacity:.26}body.seaQuiet #trim span{opacity:0}#trim span{transition:opacity .9s}body.seaQuiet #trim{opacity:.62}' +
+    // (where you are bound steps back too: it is still there to read, and comes forward at a touch)
+    '#markPin{transition:opacity .9s}body.seaQuiet #markPin{opacity:.5}';
   document.head.append(st);
 }
 const slotTop = el => el && getComputedStyle(el).display !== 'none' && +getComputedStyle(el).opacity > 0.05 && (el.textContent || '').trim();

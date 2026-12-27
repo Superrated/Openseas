@@ -30,7 +30,7 @@ const BAL0 = {
   krakenHits: 3, // kraken hits before it takes its toll
   cargo: 1, // value of drifting cargo ×
   dive: 0.6, // chance the wreck dive goes well
-  bump: 1, // hull wear from bumps ×
+  bump: 0.6, // hull wear from bumps × (it was 1: two thirds of all wear came from bumps, v2.272)
   stream: 1, // strength of each sea's stream ×
   convoy: 45 // coins for driving pirates off a convoy
 };

@@ -195,7 +195,7 @@ function hbTidy(e, box, rows) {
   if (S || act) {
     const d = document.createElement('div'),
       here = S && S.at === e.o.name,
-      dist = S && !here && isFinite(S.x) ? fmtM(Math.hypot(S.x - B.x, S.z - B.z)) + ' ' + dirWord(S.x, S.z) + '. The arrow points the way.' : '';
+      dist = S && !here && isFinite(S.x) ? fmtM(Math.hypot(S.x - B.x, S.z - B.z)) + ' ' + dirWord(S.x, S.z) + '.' : '';
     d.className = 'hbNext';
     d.innerHTML = '<small>What to do next</small>' + (S ? '<b>' + S.t + '</b><p>' + S.s + (dist ? ' <i>' + dist + '</i>' : '') + '</p>' : '');
     if (act) d.append(act);
@@ -246,10 +246,10 @@ LOGBOOK_SECTIONS.push({
 {
   const st = document.createElement('style');
   st.textContent =
-    '#pnlB .hbNext{margin:10px 0 12px;padding:10px 13px 11px;border:2px solid #b8892c;border-radius:10px;background:#fff3d2;color:#3b2c1e}' +
+    '#pnlB .hbNext{margin:8px 0 10px;padding:7px 12px 8px;border:2px solid #b8892c;border-radius:10px;background:#fff3d2;color:#3b2c1e}' +
     '#pnlB .hbNext>small{display:block;font:400 13.5px/1.2 var(--fsc,Georgia);letter-spacing:.05em;color:#8a6420}' +
     '#pnlB .hbNext>b{display:block;font:400 19px/1.25 var(--fsc,Georgia);color:var(--red,#9a2e1f);margin:2px 0}' +
-    '#pnlB .hbNext p{margin:0;font:15.5px/1.35 var(--fe,Georgia)}#pnlB .hbNext p i{color:#6b5434}#pnlB .hbNext button.hb{margin-top:9px}' +
+    '#pnlB .hbNext p{margin:0;font:15px/1.3 var(--fe,Georgia)}#pnlB .hbNext p i{color:#6b5434}#pnlB .hbNext button.hb{margin-top:9px}' +
     '#pnlB .hbDone{margin:10px 0;padding:9px 13px 10px;border:1.5px solid #3f8a4c;border-left-width:6px;border-radius:8px;background:#f1f3da;color:#2f2318;font:15.5px/1.4 var(--fe,Georgia);animation:cardIn .25s ease-out}' +
     '#pnlB .hbDone.find{border-color:#b8892c}#pnlB .hbDone>b{display:block;font:400 17px/1.25 var(--fsc,Georgia);color:#2f6a3a}#pnlB .hbDone.find>b{color:#8a6420}' +
     '#pnlB .hbDone .dl span{margin-right:12px;color:#2f6a3a;font-weight:700}.nx{display:block;margin-top:3px;font-style:italic}' +

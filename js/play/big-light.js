@@ -273,6 +273,10 @@ function blPanel(e) {
       const b = document.createElement('button');
       b.className = 'big';
       b.textContent = (q === need ? 'Pay the last ' + q : q === piece ? 'Pay ' + q : 'Put ' + q + ' coins in the box') + (q === piece ? ' · ' + BL_PIECES[n][blPart()] : q === need ? ' coins' : '');
+      // (one dark button: the next quarter. The others are quieter; and a long label goes on a second line)
+      if (q !== piece && L.includes(piece)) b.classList.add('sec');
+      b.style.whiteSpace = 'normal';
+      b.style.height = 'auto';
       b.disabled = LOG.coins < q;
       b.onclick = () => blGive(e, q);
       box.append(b);
@@ -281,7 +285,9 @@ function blPanel(e) {
   if (S) {
     // a standing order: a fifth of whatever you earn goes home by itself
     const t = document.createElement('button');
-    t.className = 'big' + (LOG.light.fifth ? ' on' : '');
+    t.className = 'big sec' + (LOG.light.fifth ? ' on' : '');
+    t.style.whiteSpace = 'normal';
+    t.style.height = 'auto';
     t.textContent = LOG.light.fifth ? (LOG.light.fifth === 2 ? 'Half' : 'A fifth') + ' of what you earn goes to the light · stop that' : 'Send a fifth of everything you earn';
     t.onclick = () => {
       LOG.light.fifth = LOG.light.fifth ? 0 : 1;

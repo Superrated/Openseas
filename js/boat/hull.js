@@ -35,7 +35,7 @@ function hullWear(n, why) {
     [60, 'The hull is tired: she is slower now. Have her repaired at a harbour.'],
     [40, 'The hull is worn: she is a good deal slower. Repair her at the next harbour.']
   ])
-    if (was >= s && LOG.hull < s) say('', txt + ' (hull ' + Math.round(LOG.hull) + '%)');
+    if (was >= s && LOG.hull < s && (LOG.told['hull' + s] = (LOG.told['hull' + s] | 0) + 1) <= 2) say('', txt + ' (hull ' + Math.round(LOG.hull) + '%)'); // (twice is enough: after that the speed and the harbour card tell it)
   if (was >= 25 && LOG.hull < 25) {
     say('', 'She is taking water. Get her to a harbour and have the hull seen to.');
   }

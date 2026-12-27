@@ -60,3 +60,5 @@ Nobody explains any of it. No jump scares. Pip is never a monster.
 3. Toy boat and mitten (they build on the rope).
 4. Bell, then rabbit, then hat and slate (the hardest two).
 New models follow the asset pass and `GRAPHICS-RULES.md`.
+
+*See also `docs/STORY-PLAN.md` (27 December): sailing into islands, playable memories, marks of the loop, more Vane. The rope and her six things are used there.*

@@ -141,15 +141,12 @@ function courseMark() {
 // the lesson's own short words; everybody else's tips and cards are kept back while it is out (ui/calm.js)
 const crsHint = t => !calmBusy() && CALM.hintNow(t);
 const crsN = () => CRS.b.length || 3;
+// (two lines each on a phone: he is learning to steer while he reads. v2.272)
 const CRS_TXT = [
-  () =>
-    '<b>Buoy 1 of ' + crsN() + ':</b> straight ahead, with the wind on your cheek. Slide the sail bar slowly to the <b>gold line</b>. You’ll hear when you have it: she <b>sings</b>.',
-  () =>
-    '<b>Buoy 2 of ' + crsN() + ':</b> that’s where the wind comes from, and no boat sails straight at the wind. Go a bit to one side of it, then swing over and go a bit to the other. Like climbing stairs.',
-  () =>
-    '<b>Buoy 3 of ' + crsN() + ':</b> now the wind is at your back. Let the sail right out and sit easy. See a dark patch on the water? That’s wind. Go and get it.',
-  () =>
-    '<b>Last buoy' + (CRS.atHome ? ', on the way home' : '') + ':</b> here comes some weather. If she leans too hard for your liking, tap <b>Less sail</b>. Nobody is ever sorry they took in sail too early.'
+  () => '<b>Buoy 1 of ' + crsN() + ':</b> straight ahead. Slide the sail bar to the <b>gold line</b>, until she <b>sings</b>.',
+  () => '<b>Buoy 2 of ' + crsN() + ':</b> that’s where the wind comes from, and no boat sails straight at it. Go to one side, then swing over. Like climbing stairs.',
+  () => '<b>Buoy 3 of ' + crsN() + ':</b> the wind is at your back. Let the sail right out. A dark patch on the water is wind: go and get it.',
+  () => '<b>Last buoy' + (CRS.atHome ? ', on the way home' : '') + ':</b> weather is coming. If she leans too hard, tap <b>Less sail</b>.'
 ];
 function courseText() {
   const el = $('obCard');
