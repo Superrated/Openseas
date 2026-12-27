@@ -90,6 +90,8 @@ A file can use anything defined by files before it at load time, and anything at
 | `islands/cliff-parts.js`, `baked/cliffs.js` | the stones of the cliffs, bent along the rim of an island |
 | `islands/landmark-parts.js`, `baked/landmarks.js` | the small landmarks: which there are, where they belong, and finding them a free spot |
 | `islands/hero-parts.js`, `baked/heroes.js` | the showpiece on the hill: lighthouse, chapel, crooked house, windmill, whale bones, giant tree, stone circle |
+| `islands/great-parts.js`, `baked/capitals.js`, `baked/capitals2.js` | what is as big as a hill: the bed of Hush, the Forge-Father, the whale, the root, the basilica, the horn; and the towers, arcades and sea walls of the Drowned Spires |
+| `baked/wonders.js` (used by `sea/sea-wonders.js`) | the seven wonders out at sea |
 | `islands/sea-parts.js`, `baked/sea-homes.js`, `town.js` | the same for the houses, trees and small things of the six other seas (`seaNew` round the helpers of `*-isles.js`), and for Zoutmond's castle, walls, guild hall, clock tower, fountain, grand stair and quay |
 | `islands/isle-parts.js`, `baked/plants.js`, `stones.js`, `homes.js`, `yard.js` | what islands are made of, from Blender: it answers for the helpers of `lab-islands.js` (trees, stones, houses, fences, jetties ...) without touching the island's dice |
 | `islands/seen.js`, `islands/seen-baked.js` | what of every island is ever seen; the rest is not drawn (made by `tools/seen/bake.sh`) |

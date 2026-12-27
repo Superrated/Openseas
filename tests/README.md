@@ -101,3 +101,4 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node isle-light.js <game> out/x.jpg [island] [metres] [noon,gold,dusk,night,fog,cloud,rain,storm]` (in `tests/`): one island in eight lights: does it follow the sun and the weather?
 - `node next.js out/game out/x.jpg` (in `tests/`): the next step at every point of the story in words, the harbour menu, a finished job at sea, in harbour and on the board.
 - `node clouds.js out/game` (in `tests/`): fifteen minutes of sailing: no cloud may jump, shrink or come close.
+- `node wonders.js <game> <tag> [king,witch,...] [metres] [angles] [time of day] [height]` (in `tests/`): the seven wonders at sea, each in its own water, with their cost (`OLD=1`: the old ones).

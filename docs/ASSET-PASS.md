@@ -50,14 +50,25 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. **Done (v2.248): the island shader split** (`GRAPHICS-RULES.md`, 3b). For stage 7: everything on an island is `LAB.MAT` (land) or its rock; triangles with their own corners and normals; finish with `bash tools/seen/bake.sh` and `tools/far-bake/bake.sh`. While ships that lie at a quay are being changed: bake those islands again too (`node tests/seen.js` names them).
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
-### Stage 8, where it stands (v2.266): first half approved ("good enough", 27 December), second half next
+### Stage 8, where it stands (v2.267): first half approved ("good enough", 27 December); second half made, waiting for a number
+**The seven wonders** (`tools/blender/models/wonders.py`, `js/sea/sea-wonders.js`: `wonBaked`): one mesh each, a far version of its own from 420 m, and `'<name> glow'` for what gives light by itself. What `lines.txt` says you find there can be seen (`wonder.<sea>`).
+- Hand: spiral and boat in the palm, a coin in every crease, a ladder. Spire: a hat with a lantern on its tip, a stair that stops. Saint Brine: the roof half gone, the bell (`won saintbell`) swings by itself. Galleon: made from the parts of `ships.py`, cut in two (`_take`, `_join`). Arch: the fire is a tube inside, seen only between the stones. Ribs. Frozen Ship: clear ice over her stern is a see-through mesh of its own.
+- **The story needs a flat stone on the left foot of the Arch** (`guardians2.js` throws a ray at 5, 9, -14 and paints the names on it). Look at the reveal after any change to `arch_`.
+- To look: `node wonders.js out/game x king,witch 75 .5,2.6 .42` (`OLD=1`: the old ones).
+
+**The capitals, the great oven, what hangs in the Sleeping Sea** (`capitals.py`, `capitals2.py`, `js/islands/great-parts.js`): `greatSet(K, 'great bed', x, y, z, ry)` puts a thing as big as a hill down at its real size. The old code still says where; it runs on `greatNul(K)` when something else needs its places (strings of lamps, flames, smoke).
+- **Too heavy means: not written.** `build.py` leaves out a model that is over its limit, and then the island shows the OLD one without a word. Read the build's last lines (NOT YET).
+- The root of Lantern Bight, the plait of Hush and the mountain of Kaminos follow places measured on the island. Move the island, measure again.
+- Towers, arcades and sea walls of the Drowned Spires are parts now (`sunk tfloor4a`, `tbelfry`, `ttop dome` ...), so all seven islands there changed; the black columns (`murk column`) on all islands of the Murk that have them.
+- Stone from Blender goes brown in the shade: the Spires' stone is `#dad4c8`, much paler than it looks.
+
+**Left, not in the list but still old:** the one big thing of the smaller islands: dome of Basilica Shoal, gate of Porta Muta, roof of Saltgate, scaffolds of Low Belfry; Cailleach, the ears of Corran, the rocks of Sruthan, Lantern Hold's lamp, the Wandering Holm's back; clock of The Long Breath, Pillow Rocks, Stillwater Light, the lens of Slumber; towers of Pyrgos, cliffs of Thera Minor, Kalderos, the steps of Sulphur Rest; Grimholm, Ravnsey, Jotun's Brow, Isvik, Rimehold, Whitewater, Last Kettle; Witch Waters' roots, kettle and toad. A third part, before stage 9, if he wants it. And five showpieces no island has: ruined tower, boat house, observatory, stranded galleon, sleeping giant. Offered on 27 December (stranded galleon on Mosselbank, sleeping giant on Toad Haven, ruined tower on Nettlewick, in place of what stands there); he did not answer that, so the islands stay as they are until he says so.
+
 **The seven showpieces that stand on an island** are in `tools/blender/models/heroes.py`, set down by `js/islands/hero-parts.js` (`ISLE.hero`). `buildHero0` in `lab-islands.js` still runs, on nothing (`NUL`): it throws the island's dice and gives the people, the smoke and the beam of the light. `?oldmodels` shows the old ones.
 - What moves stays a mesh of its own: `sails`, `crown`. The altar too (`mid`): on a round hilltop the middle lies higher than the ring.
 - Windows go to `WG` through `heroGlow`, after the hero has its place and size.
 - The mill's sails face the harbour now, not the open sea.
 - Look at them: `tests/heroes.js`, old beside new.
-
-**Left:** the big pieces of the other seas and the capitals, the wonders (King's Hand, Leaning Spire, Ember Arch, Giant's Ribs, Bell of Saint Brine, Frozen Ship), the Black Galleon on the rocks, the great oven of Kaminos, the hanging houses of the Sleeping Sea. And five showpieces no island has: ruined tower, boat house, observatory, stranded galleon, sleeping giant. Offered on 27 December (stranded galleon on Mosselbank, sleeping giant on Toad Haven, ruined tower on Nettlewick, in place of what stands there); he did not answer that, so the islands stay as they are until he says so.
 
 ### Stage 7, where it stands (v2.265): done and approved ("good", 27 December), cliffs, small landmarks and edge lines too
 **Made, first half:** trees, bushes, grass and flowers (`plants.py`), boulders, outcrops, crags and sea stacks (`stones.py`), four cottages and a ruin, and Zoutmond's houses (`homes.py`), and yards, fences, stairs, jetties, boats, stalls and what lies on them (`yard.py`). They are used on every island of all seven seas that used the old ones.

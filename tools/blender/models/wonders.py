@@ -524,6 +524,8 @@ def frozen(far=False):
                 M.beam([(0, 3.3, 1.72), (0, 5.3, 2.3)], .11, 'woodM', n=6, end=.07)
                 with M.at(0, -1.0, .78): M.box(1.5, 1.3, .62, 'wood', plane=.04); 
                 with M.at(0, -1.0, 1.13): M.box(1.75, 1.5, .1, '#e9f2f4', plane=.03)
+                # the carved one that looks ahead
+                with M.at(0, 3.86, 2.02, s=1.25): M.chunk(0, 0, 0, .15, .24, .17, '#a65b38', n=14, sq=1); M.chunk(0, .2, .16, .12, .13, .12, '#8f4d31', n=12, sq=1); M.hull([(x, .3, z) for x in (-.04, .04) for z in (.13, .19)] + [(0, .45, .15)], 'gold'); M.hull([(x, y, z) for x in (-.05, .05) for y, z in ((-.18, .05), (-.42, .34), (-.34, .4), (-.12, .12))], '#8f4d31'); M.beam([(0, -.05, -.4), (0, 0, -.1)], .09, 'dark', n=4)
                 # a wren on both her bows
                 for s in (-1, 1):
                     x, y, z = H.side(.24, .74, .03); d = (Vector(H.side(.3, .74)) - Vector(H.side(.18, .74))).normalized(); a = math.atan2(-d.x, -d.y) if s > 0 else math.atan2(d.x, -d.y)

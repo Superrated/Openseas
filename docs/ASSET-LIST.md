@@ -124,12 +124,12 @@
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
 | twelve island heroes: giant tree, lighthouse, ruined tower, windmill, boat house, stone circle, observatory, crooked house, whale bones, stranded galleon, sleeping giant, chapel | - | ? / - | 12,000 | The outline comes first: each known from its shadow alone. **Made (v2.266), 2,600 to 5,100 triangles: giant tree, lighthouse, windmill, stone circle, crooked house, whale bones, chapel. Approved ("good enough").** Not made: ruined tower, boat house, observatory, stranded galleon, sleeping giant: no island has them (the galleon only as ships in Zoutmond) |
-| capitals: Hush | 6 | ? / - | 15,000 | Soft and low, worthy of its name; with its sea in the roadmap |
-| capitals: Kaminos, Frostgard | 9 | ? / - | 15,000 | Kaminos: a town that lives on the ribs. Frostgard: slabs with light in them. Stays: volcano, tower of ice |
-| capitals: Zoutmond, Lantern Bight, Aurelis Sunk, Inis Ceo | 10 / - / - / - | ? / - | 15,000 | Put together again from the new parts. Stays: castle, root with lantern, dome and campanile, horn |
-| King's Hand, Leaning Spire, Ember Arch, Giant's Ribs | 9 | 976-2710 / 1-10 | 6,000 | Ring, cracks, glow, marrow: seen close they must hold up. Leaning Spire from 10 commands to 3. Stays: each outline |
-| Bell of Saint Brine, Frozen Ship | 8 | 2990-6344 / 2-3 | 8,000 | A bell you could stand in, a roof half gone; a ship seen through clear ice. Stays: green roof, ship in the ice |
-| The Black Galleon on the rocks | 7 | 12176 / 6 | 12,000 | Broken in two, light through her; from the new Galleon |
+| capitals: Hush | 6 | ? / - | 15,000 | Soft and low, worthy of its name; with its sea in the roadmap **Made (v2.267): the whole bed, 18,800; the choir. Waiting for a number** |
+| capitals: Kaminos, Frostgard | 9 | ? / - | 15,000 | Kaminos: a town that lives on the ribs. Frostgard: slabs with light in them. Stays: volcano, tower of ice **Made (v2.267): mountain and face, anvil, hammer; whale, tail, ice tower, tree. Waiting for a number** |
+| capitals: Zoutmond, Lantern Bight, Aurelis Sunk, Inis Ceo | 10 / - / - / - | ? / - | 15,000 | Put together again from the new parts. Stays: castle, root with lantern, dome and campanile, horn **Made (v2.267; Zoutmond v2.264): root and lantern; basilica, campanile, clock, every tower, arcade and sea wall; horn, cairn, columns. Waiting for a number** |
+| King's Hand, Leaning Spire, Ember Arch, Giant's Ribs | 9 | 976-2710 / 1-10 | 6,000 | Ring, cracks, glow, marrow: seen close they must hold up. Leaning Spire from 10 commands to 3. Stays: each outline **Made (v2.267), 3,400 to 7,000 triangles, 1 or 2 commands. Waiting for a number** |
+| Bell of Saint Brine, Frozen Ship | 8 | 2990-6344 / 2-3 | 8,000 | A bell you could stand in, a roof half gone; a ship seen through clear ice. Stays: green roof, ship in the ice **Made (v2.267). Waiting for a number** |
+| The Black Galleon on the rocks | 7 | 12176 / 6 | 12,000 | Broken in two, light through her; from the new Galleon **Made (v2.267), 8,500 triangles, 2 commands. Waiting for a number** |
 
 ## Stage 9. Your boat and the captain, last
 
