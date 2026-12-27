@@ -20,6 +20,24 @@ const WON_DEF = {
   mael: { name: 'The Last Pillar', make: wonPillar }
 };
 const wm = (c, o) => toon(c, o);
+// from Blender (tools/blender/models/wonders.py): one mesh, with its far version from 420 m; what gives light by itself is a second one, and breathes with the night
+// feet: [[x, z], ...], r: foam round each foot, for what does not stand in the sea as one round thing
+function wonBaked(name, solid, feet, r) {
+  const m = bakedLOD('won ' + name, 420);
+  if (!m) return null;
+  if (feet) feetOn(m.levels[0].object, feet, r);
+  const g = new THREE.Group(),
+    L = bakedGeo('won ' + name + ' glow'),
+    W = { g, solid };
+  g.add(m);
+  if (L) {
+    const l = new THREE.Mesh(L, new THREE.MeshBasicMaterial({ vertexColors: true, fog: true, side: THREE.DoubleSide }));
+    l.material.userData.noPoly = l.userData.noPoly = true;
+    g.add(l);
+    W.lit = l;
+  }
+  return W;
+}
 function wPart(g, geo, mat, x, y, z, rx, ry, rz) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
@@ -32,6 +50,8 @@ const wGlow = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: tr
 // each returns { g, solid: [[dx, dz, radius]...] }
 // (stone, bone and ice from boat/prop-kit.js: one mesh each, what glows or swings apart from it)
 function wonHand() {
+  const nw = wonBaked('hand', [[0, 0, 11]]);
+  if (nw) return nw;
   const g = new THREE.Group();
   g.add(prop(101, (K, C) => {
     const S = '#a39a8a', D = '#857d70', L = '#bdb4a3';
@@ -67,6 +87,8 @@ function wonHand() {
   return { g, solid: [[0, 0, 11]] };
 }
 function wonSpire() {
+  const nw = wonBaked('spire', [[0, 0, 10]]);
+  if (nw) return nw;
   const g = new THREE.Group(),
     T = new THREE.Group();
   T.add(prop(102, (K, C) => {
@@ -109,6 +131,15 @@ function wonSpire() {
   return { g, solid: [[0, 0, 10]], glow: T.children.filter(c => c.material.type === 'MeshBasicMaterial') };
 }
 function wonBell() {
+  const nw = wonBaked('saint', [[0, 0, 10.5]]);
+  if (nw) {
+    // (she hangs from her beam, and swings with the swell)
+    nw.bell = new THREE.Group();
+    nw.bell.position.set(0.65, 21.7, 0);
+    nw.bell.add(bakedMesh('won saintbell'));
+    nw.g.add(nw.bell);
+    return nw;
+  }
   const g = new THREE.Group();
   g.add(prop(103, (K, C) => {
     const A = '#a0978a', D = '#7f776b', L = '#bab1a2';
@@ -156,6 +187,8 @@ function wonBell() {
   return { g, solid: [[0, 0, 10.5]], bell };
 }
 function wonGalleon() {
+  const nw = wonBaked('wreck', [[0, 0, 13], [8, 17, 9], [-8, -17, 9]]);
+  if (nw) return nw;
   const g = new THREE.Group(),
     W = galleonShip(); // (the same black ship you meet later, boat/ship-build.js: here she lies on the rocks, bigger, because you see her from far off)
   W.scale.setScalar(2.2);
@@ -173,6 +206,8 @@ function wonGalleon() {
   return { g, solid: [[0, 0, 13], [8, 17, 9], [-8, -17, 9]], glow: [lamp] };
 }
 function wonArch() {
+  const nw = wonBaked('arch', [[-14, 0, 7.5], [14, 0, 7.5]], [[-17, 0], [17, 0]], 6.6);
+  if (nw) return nw;
   const g = new THREE.Group();
   g.add(prop(105, K => {
     const A = '#4a403c', D = '#352d2b', L = '#5f534d', H = '#7a4a38';
@@ -196,6 +231,8 @@ function wonArch() {
   return { g, solid: [[-14, 0, 7.5], [14, 0, 7.5]], glow: cr };
 }
 function wonRibs() {
+  const nw = wonBaked('ribs', [[0, -10, 7], [0, 10, 7]]);
+  if (nw) return nw;
   const g = new THREE.Group();
   g.add(prop(106, (K, C) => {
     const spine = z => 11.6 - Math.pow((z + 6) / 26, 2) * 5;
@@ -231,6 +268,14 @@ function wonRibs() {
   return { g, solid: [[0, -10, 7], [0, 10, 7]] };
 }
 function wonFrozen() {
+  const nw = wonBaked('frozen', [[0, 0, 20]], [[-12.6, 10.6], [-3.6, 15.4], [20.6, 3.2], [5.4, 19.2]], 3.6);
+  if (nw) {
+    // (the clear ice over her stern: you look through it)
+    const m = new THREE.Mesh(bakedGeo('won frozen glass'), Object.assign(BLIGHT.mat(true), { transparent: true, opacity: 0.45, depthWrite: false, side: THREE.FrontSide }));
+    m.renderOrder = 1;
+    nw.g.add(m);
+    return nw;
+  }
   const g = new THREE.Group();
   const ice = prop(107, (K, C) => {
     const col = (i, k) => (i === 0 ? C.iceDD : (i + k) % 4 === 0 ? C.iceD : (i * 3 + k) % 5 === 0 ? '#cfe6ee' : C.ice);
@@ -348,6 +393,7 @@ SEA_TICKS.push(dt => {
     W.g.position.y = seaY(W.x, W.z) * 0.3;
     for (const q of W.glow || [])
       q.material.opacity = 0.45 + 0.4 * Math.max(DARK, 0.3) + 0.1 * Math.sin(time * 2 + q.id);
+    if (W.lit) W.lit.material.color.setScalar(0.72 + 0.28 * Math.max(DARK, 0.3) + 0.05 * Math.sin(time * 1.7 + W.x));
     if (W.bell) W.bell.rotation.z = 0.1 * Math.sin(time * 0.8);
     // solid
     if (typeof STACKS !== 'undefined')
