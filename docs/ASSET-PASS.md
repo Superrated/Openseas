@@ -1,7 +1,7 @@
 # The asset pass: everything through Blender
 
 Asked for by the player on 25 December 2026: **rebuild every asset** in Blender, within the budget, and better in style. No exceptions, also not for what scored 9 or 10.
-**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Stage 6, people, was sent back ("redo the characters, look up low poly chibi style references", 26 December), was made again as chibi (v2.256 to v2.260); he then asked for stage 7. **Stage 7, island parts: the first half is approved ("good", 26 December, v2.262). Next: its second half.** This page says what, in what order, how, and when it is good.
+**Under way since 26 December (v2.234; stage 1 reworked in v2.236 after "better, not great").** **Stage 1 is approved with an 8 (26 December): "good enough for these filler items". Stage 2 got a 6 ("you can do better, a bit sloppy and not easy to read"), was reworked in v2.238 and is approved ("looks fine now", 26 December). Stage 3 got a 6.5 ("do better"), then a 7 ("too generic; charming and cute"), got faces in v2.241 ("a bit too much, stay in the game's style"), was made again in v2.242 and is approved ("good enough", 26 December). Stage 4 is approved, all of it ("it's all gold", 26 December). Stage 5, creatures, is approved ("good enough", 26 December). Stage 6, people, was sent back ("redo the characters, look up low poly chibi style references", 26 December), was made again as chibi (v2.256 to v2.260); he then asked for stage 7. Stage 7, island parts, is approved ("good", 27 December). Stage 8, landmarks, wonders and the big pieces of all islands, is approved ("good", 27 December, v2.268). **Next: stage 9, your boat and the captain.** This page says what, in what order, how, and when it is good.
 
 - What happens to each asset: `ASSET-LIST.md` (86 lines, all rebuilt).
 - What it must look like: `DESIGN-STYLE.md`. What it may cost: `GRAPHICS-RULES.md`.
@@ -50,7 +50,17 @@ After stage 1 the style is fixed. If it is not right, only four things were made
 4. **Done (v2.248): the island shader split** (`GRAPHICS-RULES.md`, 3b). For stage 7: everything on an island is `LAB.MAT` (land) or its rock; triangles with their own corners and normals; finish with `bash tools/seen/bake.sh` and `tools/far-bake/bake.sh`. While ships that lie at a quay are being changed: bake those islands again too (`node tests/seen.js` names them).
 5. **Still wanted: one recording on the A56,** as in `GRAPHICS-BUDGET.md`. The budgets are estimates until then.
 
-### Stage 8, where it stands (v2.268): first half approved ("good enough", 27 December); second half: three wonders sent back ("a bit stiff") and made again; third part (smaller islands) made. Waiting for a number
+### Start of stage 9, your boat and the captain (stage 8 is approved: start here)
+The last stage of the pass. A fresh chat.
+1. `git pull`; `pip install bpy --break-system-packages`. Read this page (the top, "Stiff" just below, and stage 6 for faces), the stage 9 table in `ASSET-LIST.md`, `DESIGN-STYLE.md`.
+2. **These two are looked at all the time and are loved: both had a 9.** An 8 is not the bar. The new one has to beat the old one side by side in the game, or it does not go in.
+3. What stays: his yellow coat, grey beard and anchor cap; her lines, her colours, how sail and rigging work, and every look somebody paid for.
+4. Where it lives now: the captain in `js/boat/captain.js` (bones `H.*`: every animation moves them, so new shapes on the same bones); the boat in `boat-build.js`, `boat-model.js`, `hull.js`, `sail-cloth.js`, `oars.js`, `her-things.js`; the looks you can buy in `pirate-gear.js` and `B.paint`. Both throw shadows through `BLIGHT` and `CAPT`: look at that before you change a mesh.
+5. Faces: smooth and round, never bony (stage 6). Show him two or three captains side by side before you finish one.
+6. Look at him and the boat from behind first: that is where the player sits.
+7. The things at sea were all measured against this boat. If her edges or colours change, look at a buoy and a ship beside her again.
+
+### Stage 8 (v2.268): approved, all of it ("good enough" for the first half, "good" for the wonders, capitals and smaller islands, 27 December)
 **"Stiff" (the player, 27 December) was: upright, symmetric, evenly spaced, the same from both sides.** What cured it, and holds for everything big:
 - One line of movement through the whole thing first (a backbone as a curve, a wave with a direction), then the parts along it. Every part a little later, longer or more turned than the last.
 - What was alive is one skin (`Skin`, `digit`): palm, heel of the hand, knuckles; no stacked drums. What was built has sagged or slipped, and leans.
