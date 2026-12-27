@@ -60,6 +60,8 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node small.js <game> <tag> hatboat,broom,toads` | the small visitors, close by |
 | `node witch.js out/robot <tag> [chase,cauldron,wisp,guard]` | the Witch Waters’ own moments, and how long a chase takes |
 | `node inside.js out/robot <tag> Oudezand [pics] [0,90,180,270]` | the island you sail into: a robot goes in under the arch, to the stone, round and out, with the wind from four sides; lists speed, bumps, a camera over rock, a Dock button inside, what was said (`out/<tag>_*.png`) |
+| `node river.js out/robot <tag> Krommekil [pics] [0,180]` | the river island: a robot sails up to the pool and down again; time, speed, bumps and where, lying still, the camera over rock, what was said (`out/<tag>_*.png`; 6 minutes a wind) |
+| `node river-look.js [game] [tag]` | the river's set pieces by themselves: mouth, sandbar, narrows, fallen tree, pool, stone, from the air (`out/rl_*.jpg`, seconds) |
 | `node inside-stone.js [game] [tag]` | the stone at the end of the gorge and the arch, close by, in seconds (`out/stone_*.jpg`) |
 | `node bare.js <game> <tag> "Saltgate;Low Belfry" 0.15,2.6 110` | islands by themselves on a flat sea, in seconds: for judging a shape while you build it |
 | `node drown.js <game> <tag> [spires,street,gate,cost]` | the Drowned Spires’ own things: eight spires, the lit street, sailing through the Silent Gate |

@@ -1675,5 +1675,9 @@ Her own things, back from the boat. She had forgotten the slate. She hadn't forg
 # =====================================================================
 #  INSIDE AN ISLAND (play/inside.js): what waits at the end of the water. One line, once, and nothing that explains it
 # =====================================================================
-[inside.oudezand]
+# the first stone he finds
+[inside.count]
 Strokes scratched in the stone, in fives. A long count. The last one is still white.
+# another stone, somewhere else
+[inside.again]
+The count again, in fives. The same strokes, to the last one. That one is still white here too.

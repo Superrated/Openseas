@@ -49,6 +49,11 @@ function worldObjs() {
     const k = K[i.kind] || K.plain,
       [x, z] = toG(i.x, i.y),
       main = MAIN[i.region] === i.name;
+    if (i.kind === 'river') {
+      // (an island with a river to sail up: play/inside.js. Its own number and seed, and none of the dice, so that nothing else moves)
+      out.push({ id: 960, t: 'island', x, z, name: i.name, seed: 31337, shape: 'round', r: 185, h: 40, rough: 0.7, cliff: 0.3, trees: 0.55, pal: 'green', feat: 'none', land: true, reg: i.region, main: false, lore: i.lore });
+      continue;
+    }
     let shape = k.shape;
     if (i.kind === 'plain') {
       const q = r();
@@ -98,7 +103,7 @@ function worldObjs() {
 function defaultData() {
   return {
     v: 1,
-    dv: 6,
+    dv: 7,
     nid: 100,
     sail: {
       speed: 11.5,
@@ -340,6 +345,11 @@ function fixData(j) {
     j.objs = d.objs;
     j.nid = d.nid;
     j.start = d.start;
+  }
+  // v2.274 added Krommekil, the river island: into a saved world it goes too (keeping its edits)
+  if (!(j.dv >= 7)) {
+    j.dv = 7;
+    for (const o of d.objs) if (o.t === 'island' && o.id === 960 && !j.objs.some(q => q.t === 'island' && q.name === o.name)) j.objs.push(Object.assign({}, o));
   }
   if (!(j.dv >= 2)) {
     j.dv = 2;

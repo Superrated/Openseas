@@ -275,7 +275,7 @@ function frame(now) {
       const v = insideView(dt, yaw, dist);
       cx = B.x + Math.sin(v[0]) * v[1];
       cz = B.z + Math.cos(v[0]) * v[1];
-      cy = Math.max(B.y * (0.4 + 0.45 * stK) + hh * v[2], seaY(cx, cz) + 0.9, Math.min(3, groundH(cx, cz) + 1.2));
+      cy = Math.max(B.y * (0.4 + 0.45 * stK) + hh * v[2], seaY(cx, cz) + 0.9, Math.min(v[3] + 1, groundH(cx, cz) + 1.2));
     }
     {
       const f0 =

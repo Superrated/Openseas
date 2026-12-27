@@ -13330,12 +13330,19 @@ const LAB = (() => {
         }
     }
     // ---- the small landmarks (landmark-parts.js): on what is left over, with none of the island's dice ----
+    // ---- a river to sail up (play/inside.js): the land round this rock, with the river in it ----
+    let RIV = null;
+    if (S.river && typeof riverOn === 'function') {
+      yield 'the river';
+      RIV = { name: S.isle, def: S.river, R, rA, topY, edgeY, seed, P, G, GR, thc, aw: aw0, stacks: STK, lms: LMSL, occupied };
+      yield* riverOn(RIV);
+    }
     // ---- water inside the island (play/inside.js): the gate at the mouth of the gorge, and what waits at its end ----
     if (GOR && typeof insideOn === 'function') {
       yield 'inside the island';
       insideOn({ name: S.isle, R, rA, r0: a => r0(a) - cove * R * 0.4 * notch(a), topY, edgeY, seed, P, G, GR, thc, GOR, stacks: STK, lms: LMSL });
     }
-    if (SMALL && typeof marksOn === 'function' && isleGeo('mark wreck')) {
+    if (SMALL && !S.river && typeof marksOn === 'function' && isleGeo('mark wreck')) {
       yield 'the small landmarks';
       yield* marksOn({
         name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, gorge: GOR && gorge, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
@@ -13731,7 +13738,7 @@ const LAB = (() => {
       answer: anim.answer,
       people: PEOPLE,
       finds: FINDS,
-      ground: groundAt,
+      ground: RIV && RIV.ground ? (x, z) => RIV.ground(x, z, groundAt) : groundAt,
       lms: LMSL,
       prom: PROM,
       stacks: STK.map(q => ({ x: q[0], z: q[1], r: q[2] })),
@@ -13750,7 +13757,7 @@ const LAB = (() => {
       },
       name: { arch: ARCH, life: LIFE, hero: heroName, lore: LORE },
       aim: [thc, aw0 === null ? undefined : aw0], // (the bearings of the cove and of the waterfall)
-      inside: GOR && Object.assign({ rin: rA(GOR.a), rout: r0(GOR.a) - cove * R * 0.4 * notch(GOR.a) }, GOR) // (the gorge: play/inside.js)
+      inside: GOR ? Object.assign({ rin: rA(GOR.a), rout: r0(GOR.a) - cove * R * 0.4 * notch(GOR.a) }, GOR) : RIV ? RIV.inside : null // (the gorge or the river: play/inside.js)
     };
     yield "the island's card: what its mark";
     // ---- the island's card: what its market trades and the one small quest it offers ----
@@ -13958,6 +13965,11 @@ const LAB = (() => {
       // (water inside it: play/inside.js. It may ask for a bigger island, so that there is room for that water)
       s.gorge = INSIDE.gorge[o.name];
       if (s.gorge.size) s.size = s.gorge.size;
+    }
+    if (typeof INSIDE !== 'undefined' && INSIDE.river[o.name]) {
+      // (a river to sail up: the island here is only the rock it falls from. The land round it, and the river, are made in play/inside.js)
+      Object.assign(s, { size: 44, height: 30, arch: 'Mesa', outline: 'Round', cliff: 'Layered strata', falls: 'On', hero: 'Giant tree', life: 'Wild', cove: 0, stacks: 0, feature: 'None', market: 'Off', palette: 'Meadow', character: 'Green', green: 0.8 });
+      s.river = INSIDE.river[o.name];
     }
     return s;
   }

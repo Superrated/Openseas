@@ -15,6 +15,7 @@ const SAILC = {
   jh: [0, 5.3, -0.05],
   jc: [0, 1.15, -0.12],
   fw: [0, 0],
+  fl: [0, 0],
   ss: [2.2, 1.1, 0, -1, -2]
 };
 function sailUpdate(dt, held) {
@@ -274,6 +275,12 @@ function sailUpdate(dt, held) {
       SU.uCuD.value[ci].set(Math.sin(a), -Math.cos(a));
       ci++;
     }
+  }
+  if (typeof insideFlow === 'function') {
+    // (the stream of a river inside an island: play/inside.js)
+    ci = insideFlow(SAILC.fl, SU.uCu.value, SU.uCuD.value, ci);
+    vx += SAILC.fl[0] * (B.anchor ? 0.05 : 1);
+    vz += SAILC.fl[1] * (B.anchor ? 0.05 : 1);
   }
   for (; ci < 4; ci++) SU.uCu.value[ci].z = 0;
   B.lx = B.x;

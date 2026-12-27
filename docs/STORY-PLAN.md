@@ -1,7 +1,7 @@
 # Story plan: four things to build
 
 Chosen by the player on 27 December 2026, after the assessment at v2.271: **sail into islands, playable memories, the loop leaves marks, more Vane.** Not chosen: a passenger per sea, the sea's mood as Pip's mood.
-**Built so far: one island you sail into, with one mark in it (Oudezand, v2.273, `js/play/inside.js`; not rated yet).** Each part below is a first design; marked **[open]** where he should be asked first. *(Story spoilers.)*
+**Built so far: a gorge to sail into (Oudezand, v2.273: "a bit bland") and a river to sail up (Krommekil, v2.274; not rated yet), each with the stone and its count; `js/play/inside.js`.** Each part below is a first design; marked **[open]** where he should be asked first. *(Story spoilers.)*
 
 Two rules from him that decide the rest:
 - **Nobody walks.** "Do we need to go on land?" was answered with no, and he agreed. The land comes to the boat.
@@ -16,6 +16,7 @@ The islands are the best-looking thing in the game and today they are menus. She
 - **Where first:** places that already have the shape. The canals and arcades of the Drowned Spires (Aurelis Sunk, Low Belfry), the bay of Lantern Bight under the root, Porta Muta (you sail through it already), the quay vaults of Zoutmond, the ribs of Frostgard. One in the Kingdoms first, as the proof.
 - **What it needs:** water inside the island's outline (`groundH` below zero there, and `K.solid` for what stands in it), the camera rule for close quarters (`camNear` exists), calm water in the lee, and room to turn or a way through. No dead ends a boat can't leave: every channel is a loop or wide enough to come about.
 - **Cost:** an island changed means its far version and its list of what is seen baked again (`tools/far-bake`, `tools/seen`).
+- **What the gorge taught** (27 December): a place you only look at is bland. Water inside an island has to give the sailing something to do: a stream to work against, bends, wind that comes and goes, things in the way, and an end you cannot see from the mouth. A river does all of that.
 - **How the first one was made** (v2.273): the islands are drawn round their middle, so water inside one is a wedge cut in from the rim (`S.gorge`), not a lake. Its mouth is closed with a stone arch. A small island has no room for it: Oudezand was made a third bigger. The camera needed a rule of its own (`insideView`).
 - **[open]** Does a harbour's quay stay the only place to dock, or can she tie up inside?
 

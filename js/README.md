@@ -100,7 +100,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `boat/pirate-gear.js` | the pirate sloop he can buy: everything laid over his own boat, her guns' kick, her cloth |
 | `render/camera-director.js` | **the camera that looks about**: swings round in a fight with guns, follows his eyes, gives way to your thumb; Settings, Camera |
 | `play/small-moments.js` | the empty seat, one look at each of her things, what he wonders about the whistle; `smallOk()`: is it quiet enough for something small; `askOver()`: a question over a picture |
-| `play/inside.js` | **water inside an island**: where a gorge is cut (`INSIDE.gorge`, read by `lab-islands.js`), what stands in it (`insideOn`), and what holds in there: a breath of wind across it, the camera over the water, no docking, no sea events, the one line |
+| `play/inside.js` | **water inside an island**: the gorge of Oudezand (`INSIDE.gorge`, `insideOn`) and **the river of Krommekil** (`INSIDE.river`, `RV`, `riverOn`: the land round the rock, the river in it, where the ground is, what is in the way). What holds in there: its own wind, the stream of the river (`insideFlow`), the camera over the water (`insideView`), no docking, no sea events, the one line |
 | `play/vane-fog.js`, `play/last-chart.js` | Vane alongside in the Murk; the last of the old charts |
 | `play/war-water.js` | the war seen from the water: grey ships, the fleet, the empty stall |
 | `play/long-way-round.js` | after the end: six harbours to tell, and the old light |

@@ -592,6 +592,16 @@ const WC = { open: false };
       'Hot tea, dry socks, and the last market before the long cold.'
     ]
   );
+  // (the river island, v2.274: last in the list, so that no other island or islet gets other dice. The game makes it in play/inside.js)
+  ISL.push([
+    'Krommekil',
+    'king',
+    1570,
+    2860,
+    70,
+    'river',
+    'The Crooked Creek. A river on an island too small to have one. It comes off the rock in one white fall, and nobody has found where it starts.'
+  ]);
   const NAMED = ISL.map((d, i) => {
     const [name, reg, x, y, R0, kind, lore] = d;
     const R = Math.round(R0 * 1.3);
