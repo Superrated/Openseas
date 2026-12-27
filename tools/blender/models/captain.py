@@ -36,7 +36,7 @@ def capcap(F, w=1.0, slouch=.0, h=1.0, n=14):
         F.loft(S, '#7a5a40')
         for q in (-1, 1): p = Vector((q * .198 * math.sin(1.02), .191 * math.cos(1.02), 1.078)); F.ball(p, (.0165, .0165, .0175), C['gold'], n=8, k=4)
         m = 10; A = [-1.12 + 2.24 * j / m for j in range(m + 1)]; k = lambda a: max(0, math.cos(a * 1.38))
-        F.loft([[(r * math.sin(a), (.17 + e * k(a)) * math.cos(a), z - .022 * k(a) * d) for a in A] for r, e, z, d in ((.18, 0, 1.064, 0), (.189, .074, 1.06, 1), (.187, .073, 1.05, 1), (.175, 0, 1.048, 0))] , '#262230')
+        F.loft([[(r * math.sin(a), (.17 + e * k(a)) * math.cos(a), z - .004 * k(a) * d) for a in A] for r, e, z, d in ((.18, 0, 1.064, 0), (.189, .074, 1.06, 1), (.187, .073, 1.05, 1), (.175, 0, 1.048, 0))] , '#262230')
         zb = 1.142 - slouch * .35; ff = F.front([(z_, a, b, c) for z_, a, b, c in [(*q, 0)[:4] for q in T_[1:]]], .04)
         y0 = ff(0, 1.135) + .001; f = lambda x, z: y0 - max(0, z - zb) * .52 + min(0, z - zb) * .1 - x * x * 2.2      # (it leans back with the crown, and is bent over it)
         anchor(F, f, zb, .1, C['gold'], .014)
@@ -76,55 +76,53 @@ def boots(F):
     F.legs(trousers='#33456b', roll='#465b88', boot='#5f4a3e', top=.16)
 
 
-def tash(F, col, w=1.0, drop=.0, fat=1.0, y=.165, curl=0):
-    with F.on(HD, 'head'):
-        for q in (-1, 1): F.clump([(-q * .006, y + .008, .902, .02 * fat), (q * .038 * w, y + .016, .905, .029 * fat), (q * .085 * w, y - .002, .889 - drop * .4, .025 * fat), (q * .124 * w, y - .045, .866 - drop + curl, .006)], col, th=.8, c=(0, 0, .9), m=6)
-
-
-def whiskers(F, col, low, locks, wide=1.0):
-    """the beard: a shell that follows his jaw, up to the ears; and locks that fall from it, each with a point"""
-    m = 14; A = [-1.75 + 3.5 * j / m for j in range(m + 1)]; up = lambda a: .05 * abs(math.sin(a)) ** 3
-    R = [(low, .07 * wide, .07, .04), (low + .03, .125 * wide, .118, .03), (.862, .163 * wide, .158, .018), (.886, .178, .172, .006)]
-    with F.on(HD, 'head'):
-        F.loft([[(rx * math.sin(a), y + ry * math.cos(a), z + up(a) * max(0, i - 1)) for a in A] + [((rx - .034) * math.sin(a), y + (ry - .034) * math.cos(a), z + up(a) * max(0, i - 1) - .002) for a in A[::-1]] for i, (z, rx, ry, y) in enumerate(R)], col)
-        for l in locks: F.clump(l, col, th=.62, c=(0, -.04, .9))
-
-
 def mirror(L): return L + [[(-x, y, z, r) for x, y, z, r in l] for l in L if max(abs(q[0]) for q in l) > .02]
 
 
 def base(F, **o):
-    return F.face(iris='#7a5636', acts=True, blush='#d99a76', **{**dict(teeth=False, lidy=.007, nz=.945, nose=1.6, nosec='#dd9c78', brow='#75695f', browt=.032, browin=-.004, browout=.004, my=.872, mw=.036, ey=.995, mz=lambda x, z: .192 - abs(x) * .3, lip='#4a3029'), **o})
+    return F.face(iris='#7a5636', blush='#d99a76', **{**dict(teeth=False, lidy=.007, nz=.945, nose=1.6, nosec='#dd9c78', brow='#75695f', browt=.032, browin=-.004, browout=.004, my=.872, mw=.036, ey=.995, mz=lambda x, z: .192 - abs(x) * .3, lip='#4a3029'), **o})
 
 
 def neckhair(F, col, lo=.9, locks=5, fat=1.0):
     F.hair(col=col, dome=False, lo=lo, hi=1.09, backs=locks, end=.03 * fat, locks=mirror([[(.155, .03, 1.06, .03), (.172, .045, .99, .03), (.168, .05, .92, .014)]]))
 
 
-def cap_a():
-    """the man he was, rounder: a full short beard, a coat that hangs"""
+GX, GY, DZ = 1.075, 1.085, .014      # (his old head was this much narrower and flatter: his beard is fitted to the new one)
+
+
+def oldbeard(F, G='#776b62', L='#988879'):
+    """the beard he always had (the player, 27 December: "original beard better"): one big planed block round the jaw, higher at the sides, no locks; a moustache of two heavy wedges"""
+    n = 12; R = [(.805, .062, .056, .058), (.818, .098, .088, .048), (.868, .148, .126, .036), (.908, .158, .13, .03), (.944, .156, .121, .024)]
+    wave = lambda a, i: .03 * abs(math.sin(a)) ** 1.6 - .016 if i == 4 else .012 * abs(math.sin(a)) if i == 3 else 0
+    with F.on(HD, 'head'):
+        F.loft([[(GX * rx * pw(math.sin(TAU * j / n), .86), GY * (y + ry * pw(math.cos(TAU * j / n), .86)), z + wave(TAU * j / n, i)) for j in range(n)] for i, (z, rx, ry, y) in enumerate(R)], G)
+        for q in (-1, 1):
+            A, B, C3, D, E, M_, G3 = [Vector((q * x * GX, y * GY, z)) for x, z, y in ((0, .96, .18), (.068, .956, .172), (.112, .896, .148), (.054, .912, .184), (0, .92, .19), (.034, .94, .203), (0, .942, .205))]; k = lambda p: Vector((p.x, .13, p.z))
+            b = bmesh.new(); V = {}
+            for t in ((G3, M_, A), (M_, B, A), (M_, C3, B), (M_, D, C3), (M_, E, D), (M_, G3, E), (A, B, k(B)), (A, k(B), k(A)), (B, C3, k(B)), (E, k(E), D), (D, k(D), C3), (D, k(E), k(D)), (C3, k(D), k(B)), (k(A), k(B), k(D)), (k(A), k(D), k(E)), (A, k(A), G3), (G3, k(A), k(E)), (G3, k(E), E)):
+                b.faces.new([V.setdefault(tuple(round(c, 5) for c in p), None) or V.__setitem__(tuple(round(c, 5) for c in p), b.verts.new(p)) or V[tuple(round(c, 5) for c in p)] for p in t])
+            F._add(b, L)
+
+
+def oldmouth(F):
+    """a line turned down under the moustache; and a grin for a good catch"""
+    at = (0, .17 * GY, .9 - DZ); mz = lambda x, z: (.176 - abs(x) / GX * .32 - max(0, .89 - DZ - z) * .3) * GY
+    low = lambda L: [(x, z - DZ) for x, z in L]
+    with F.joint('mouth', 'head', at):
+        for q in (-1, 1): F.plate(low([(0, .905), (0, .919), (q * .102 * GX, .894), (q * .106 * GX, .883)]), mz, .012, '#2b2624', 0)
+    with F.joint('smile', 'head', at):
+        F.plate(low([(-.066, .912), (.066, .912), (.048, .88), (.02, .868), (-.02, .868), (-.048, .88)]), mz, .012, '#2b2624', 0); F.plate(low([(-.055, .911), (.055, .911), (.046, .892), (-.046, .892)]), mz, .016, '#fbf5ea', 0)
+
+
+def captain():
+    """the man he was, rounder, with the beard he had, and a coat that hangs"""
     F = Fig(Q0, 31); boots(F); F.shirt('#efe7da', '#3b4f7a', '#33456b'); R = [(.325, .252, .204, -.004), (.43, .226, .18), (.55, .203, .162), (.66, .19, .149), (.752, .17, .133), (.8, .114, .102, -.004)]
-    coat(F, R); F.arms(Y, cuff=YL, w=1.0); base(F); G, L = '#847a70', '#a3978a'
-    whiskers(F, G, .806, mirror([[(.12, .09, .88, .05), (.105, .115, .83, .042), (.07, .125, .78, .014)], [(.045, .145, .87, .05), (.04, .16, .81, .042), (.018, .15, .752, .012)]]))
-    tash(F, L); neckhair(F, '#5f534b'); capcap(F, slouch=.012); return done(F, 'captain a')
+    coat(F, R); F.arms(Y, cuff=YL, w=1.0); base(F, acts=False, ey=1.0, nz=.96, nose=1.4, brow='#54473f', browin=.007, browout=-.005); 
+    n0 = len(F.bm.verts); oldbeard(F); F.bm.verts.ensure_lookup_table()
+    for v in F.bm.verts[n0:]: v.co.z -= DZ * F.Q['hs']      # (a finger lower than it was: his eyes are bigger now)
+    oldmouth(F)
+    neckhair(F, '#54473f'); capcap(F, slouch=.012); return done(F, 'captain')
 
 
-def cap_b():
-    """an old sea dog: a beard down to his second button, brows like awnings, a collar against the weather, a long coat"""
-    F = Fig(Q0, 32); boots(F); F.shirt('#efe7da', '#3b4f7a', '#33456b'); R = [(.255, .285, .238, -.012), (.34, .256, .21, -.006), (.44, .228, .184), (.55, .206, .166), (.66, .192, .151), (.752, .172, .135), (.8, .116, .104, -.004)]
-    coat(F, R, collar=1.1, high=.885); F.arms(Y, cuff=YL, w=1.05); base(F, brow='#a59a8c', browt=.045, browin=-.006, browout=-.002, nose=1.8); G, L = '#958b80', '#bbb0a2'
-    whiskers(F, G, .796, mirror([[(.14, .06, .89, .05), (.135, .09, .82, .046), (.1, .115, .75, .014)], [(.09, .12, .86, .056), (.08, .15, .78, .05), (.05, .15, .7, .014)], [(.035, .14, .85, .055), (.035, .175, .76, .05), (.014, .165, .655, .012)]]), 1.05)
-    tash(F, L, 1.12, .02, 1.2); neckhair(F, '#7d7166', .87, 6, 1.4); capcap(F, 1.05, .024, 1.1); return done(F, 'captain b')
-
-
-def cap_c():
-    """years at sea, but not old: a close beard, a moustache with a curl, his hood thrown back, a cap pushed out of his eyes"""
-    F = Fig(Q0, 33); boots(F); F.shirt('#efe7da', '#3b4f7a', '#33456b'); R = [(.335, .244, .198, -.004), (.43, .222, .177), (.55, .2, .16), (.66, .188, .148), (.752, .17, .132), (.8, .114, .102, -.004)]
-    coat(F, R, belt=True, hood=True, high=.84); F.arms(Y, cuff=YL, w=.97)
-    with F.on({'torso': 1}): lathe(F, [(.772, .128, .114, .004), (.8, .142, .128, .004), (.828, .138, .124, .004), (.836, .11, .1, .004)], '#33456b', 14)     # a navy scarf
-    base(F, nose=1.5); G, L = '#7b7067', '#8f8376'
-    whiskers(F, G, .806, [[(0, .15, .86, .06), (0, .16, .81, .046), (.0, .15, .77, .014)]], .98); tash(F, L, 1.02, -.01, .95, curl=.035); neckhair(F, '#54473f', .905, 5); capcap(F, .97, .02, 1.0); return done(F, 'captain c')
-
-
-MODELS = {'captain a': ('person', cap_a, 0), 'captain b': ('person', cap_b, 0), 'captain c': ('person', cap_c, 0)}
-LEVELS = {k: None for k in MODELS}
+MODELS = {'captain': ('person', captain, 0)}
+LEVELS = {'captain': None}
