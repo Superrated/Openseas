@@ -8935,8 +8935,8 @@ const LAB = (() => {
         for (let j = 0; j <= NR; j++) {
           const a = A(i),
             t = j / NR,
-            r = shR(a, t),
-            y = shY(a, t);
+            r = j ? shR(a, t) : rA(a) * 0.975,
+            y = j ? shY(a, t) : edgeY(a) - 0.03; // (its inner rim goes up under the turf: there was a gap, and the sea shone through it as a blue line)
           pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
           cols.push(
             ...(y < 0.05
