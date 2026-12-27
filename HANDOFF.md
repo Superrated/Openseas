@@ -14,6 +14,18 @@ Update this file when something here stops being true. *(Contains story spoilers
 - **All seven seas have now had their turn, to the standard of the first stretch.** The player calls the road from the first buoy to the quay of Zoutmond good (24 December, v2.216: it went 6, 7.5, "now it's good").
   That is the yardstick; leave it as it is. The recipe is just below, for whoever adds a place.
 
+## Working through the night (27 to 28 December)
+He said: "Continue on the roadmap fully automatically. Use your best judgement. Continue through the night." Nobody is there to ask or to rate. So:
+- **One stage at a time, in roadmap order** (`docs/ROADMAP.md`: 2, 3, 4, then the seas). A stage is finished when it is tested, pushed to `main` with a new version, in his artifact, and written up here. Finish one before starting the next: he must find a game that works in the morning.
+- **You are the judge, and be a hard one.** Twice on 27 December he turned down work that ran fine: the gorge was "a bit bland" (a place you only look at), the river's "banks look bad" (bare facets next to Blender work). So: it must give him **something to do**, and everything he sees must be made of the game's own Blender parts (`js/baked/*`), with thin edges. Look at every picture before you call it done. If it is bland or crude by your own eye, cut it down to what is good or leave it out, and say so. Small and good beats big and rough.
+- **Do not touch what he approved:** the first stretch (first buoy to the quay of Zoutmond), the look of the islands, boat and people, the sailing model. Less to read, not more. Nothing big mid-screen while sailing. Nobody walks on land. A dark tone is good.
+- **Never break a save.** Everything new can be reached in an existing save, and is off the path of the first half hour unless the stage is about that.
+- **Write down what he has to decide** in "Waiting for him" below, with what you chose meanwhile. Do not stop for it.
+- There is no Blender on this machine (the models were made elsewhere): build from the parts that exist.
+
+### Waiting for him
+- Stage 1: does "sailing into islands is dropped, the game stays ocean" stand? (He did not say it in so many words.)
+
 ## The recipe for the other seas
 One sea at a time, in story order: ~~Witch Waters~~ (done, v2.226), ~~Drowned Spires~~ (done, v2.227), ~~Murk~~ (done, v2.228), ~~Ember Sea~~ (done, v2.229), ~~Frozen Reach~~ (done, v2.230), ~~Sleeping Sea~~ (done, v2.231). All six are examples. Show the player pictures after each one and ask for a number.
 What already holds everywhere: camera, wake, bow wave, reflection, cloud shadows, long waves, sail, captain, one slip of text, a small fleet round inhabited islands (`bay-life.js`).
