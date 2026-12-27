@@ -8061,8 +8061,7 @@ const LAB = (() => {
     }
   };
   // (small things that are set down in the middle of the land's own code)
-  const HP = { col, mul, mix },
-    SMALL = typeof ISLE !== 'undefined' && !!ISLE.log && !BAKE.off;
+  const HP = { col, mul, mix };
   // the new models (isle-parts.js) take the place of the old ones: the old one is run without drawing, for its dice and its people, and says where the smoke goes
   {
     const H = { col, mul, mix, loc, lerp, good: g => col((GOODS[g] || { c: '#999' }).c), now: () => ({ main: S.main, DECAY, WILD, LAMPC, WG, DG: DGEO }) },
@@ -8838,7 +8837,17 @@ const LAB = (() => {
     // ---- the cliff walls: five styles, chosen by the Cliff dial (or by your ratings on Auto) ----
     const cr0 = rng(seed * 83 + 21),
       cliffName = SOFT ? 'Beach' : S.cliff === 'Auto' ? weighted(CLIFFS, cliffWeight, cr0()) : S.cliff;
-    CUR.cliff = cliffName;
+    CUR.cliff = root.userData.cliff = cliffName;
+    // (the new cliffs, cliff-parts.js: CN. G_: the land itself, also where the old code draws on nothing)
+    const SMALL = typeof ISLE !== 'undefined' && !!ISLE.log && !BAKE.off, // (asked for each island: this file is read before sea-parts.js)
+      CN = SMALL && !SOFT && !!isleGeo('cliff block1'),
+      G_ = G,
+      // (Blender's stone is lit warm and has no blue of its own in the shade: the colour has to bring it)
+      cool = (c, k) => (S.rime ? [c[0] * k * 0.86, c[1] * k * 0.95, c[2] * k * 1.25] : [c[0] * k, c[1] * k * 1.05, c[2] * k * 1.2]),
+      topC = (y, c, k) => mix(cool(c, 1.2), P.grass[k % 3], 0.88 * smooth(1.4, 3, y)),
+      darkBack = (o, c) => {
+        for (let i = 0; i < M; i++) G_.quad(W(A(i), -6, o), W(A(i + 1), -6, o), W(A(i + 1), edgeY(A(i + 1)) - 1.2, o), W(A(i), edgeY(A(i)) - 1.2, o), c, [0, 0, 0]);
+      };
     // the stair zone: the walls flatten there so the stair can climb them, and the turf lip opens at the top
     const stA0 = thc - 0.62 * wc,
       stA1 = thc + 0.24 * wc,
@@ -8897,6 +8906,19 @@ const LAB = (() => {
     // the dome's shore: a beach all the way round, dune grass along its top, rocks at the water
     const shR = (a, t) => lerp(rA(a) * 0.96, rA(a) + 7 + 3 * (0.5 + 0.5 * Math.sin(a * 5 + seed)), t),
       shY = (a, t) => lerp(edgeY(a) - 0.35, -1.3, Math.pow(t, 0.8));
+    // turf hanging over an edge, all the way round: put(angle, up, out), ok(i): not here
+    const cliffTurf = (put, ok, k) => {
+      const n = Math.max(1, Math.round(5 / ((TAU * R) / M)));
+      for (let i = 0, m; i < M; i += m) {
+        m = 1;
+        if (!ok(i)) continue;
+        while (m < n && i + m < M && ok(i + m)) m++;
+        const a0 = A(i),
+          a1 = A(i + m),
+          g = P.grass[0];
+        cliffTile(G_, isleOf('cliff turf', 3, i, k), [mul(g, 1.12), mul(P.grass[1], 1.1)], (a, b, d) => put(lerp(a1, a0, (a + 2.5) / 5), d < -1 ? Math.min(b, -0.2) : b, d));
+      }
+    };
     if (SOFT) {
       const NR = 10,
         pos = [],
@@ -8974,6 +8996,7 @@ const LAB = (() => {
         person(G, Math.cos(a) * r, shY(a, t), Math.sin(a) * r, k, [P.accent, col('#3f6f8a')][k], sh);
       }
     } else if (cliffName === 'Cut stone') {
+      const G = CN ? NUL : G_;
       yield 'chunky faceted rock walls: block';
       // ---- chunky faceted rock walls: blocks and bands, each face bulging like a cut stone, with ledges where bands step in or out ----
       const wr = rng(seed * 17 + 3),
@@ -9047,7 +9070,7 @@ const LAB = (() => {
       for (let i = 0; i < M; i++)
         for (let k = 0; k < 4; k++) {
           const p = (b, u) => W(b, lerp(-6, edgeY(b) - 1.2, u), -3);
-          G.quad(p(A(i), k / 4), p(A(i + 1), k / 4), p(A(i + 1), (k + 1) / 4), p(A(i), (k + 1) / 4), DK, [0, 0, 0]);
+          G_.quad(p(A(i), k / 4), p(A(i + 1), k / 4), p(A(i + 1), (k + 1) / 4), p(A(i), (k + 1) / 4), DK, [0, 0, 0]);
         }
       for (const [j, bl] of blocks.entries()) {
         curJ = j;
@@ -9076,7 +9099,7 @@ const LAB = (() => {
             yc = (y0(0.5) + y1(0.5)) / 2,
             REF = [0, yc, 0];
           // (bent along with the shore: a straight one stood in front of its own stones at a corner)
-          for (let q = 0; q < 4; q++) G.quad(Q(q / 4, 0, ob), Q((q + 1) / 4, 0, ob), Q((q + 1) / 4, 1, ob), Q(q / 4, 1, ob), DK, REF);
+          for (let q = 0; q < 4; q++) G_.quad(Q(q / 4, 0, ob), Q((q + 1) / 4, 0, ob), Q((q + 1) / 4, 1, ob), Q(q / 4, 1, ob), DK, REF);
           // where the stones go in this band: split points shift from band to band, like brickwork
           const cuts = [0];
           const ns = span > 22 ? 3 : span > 11 ? 2 : 1;
@@ -9112,6 +9135,11 @@ const LAB = (() => {
               mix(rockC(k), P.rock[(k + Math.round(ta * 3)) % 2], 0.25 + wr() * 0.2),
               (gully[j] ? 0.8 : 0.86) + wr() * 0.26
             );
+            if (CN) {
+              const id = isleOf('cliff block', pw > 5.5 ? 4 : 2, aA + ta, k, seed % 97),
+                yt = Q((t0 + t1) / 2, u1, o)[1];
+              cliffTile(G_, id, [cool(c, 1.22), topC(yt, c, j)], (a, b, d) => Q(lerp(t1, t0, cliffKeep(a + 3, 6, pw, 0.7)), lerp(u0, u1, cliffKeep(b, 4, ph, 0.7)), o + d));
+            }
             const O00 = Q(t0, u0, o),
               O10 = Q(t1, u0, o),
               O11 = Q(t1, u1, o),
@@ -9142,10 +9170,10 @@ const LAB = (() => {
             if (moss && wr() < 0.5) {
               const p = Q((t0 + t1) / 2, u1, (o + ob) / 2);
               if (wr() < 0.5)
-                blob(G, p[0], p[1] + 0.15, p[2], 0.9, 0.45, 0.9, P.leaf[1], (wr() * 1e6) | 0, 0.15);
+                blob(G_, p[0], p[1] + 0.15, p[2], 0.9, 0.45, 0.9, P.leaf[1], (wr() * 1e6) | 0, 0.15);
               else
                 for (let q = 0; q < 3; q++)
-                  tallGrass(G, p[0] + (wr() - 0.5) * 1.4, p[1], p[2] + (wr() - 0.5) * 1.4, P.grass[1], wr);
+                  tallGrass(G_, p[0] + (wr() - 0.5) * 1.4, p[1], p[2] + (wr() - 0.5) * 1.4, P.grass[1], wr);
             }
           }
           if (isCave) {
@@ -9153,8 +9181,8 @@ const LAB = (() => {
               cb = 0.7,
               uT = 0.62,
               deep = ob - 4;
-            G.quad(Q(ca, 0, deep), Q(cb, 0, deep), Q(cb, uT, deep), Q(ca, uT, deep), CAVE, REF);
-            G.quad(
+            G_.quad(Q(ca, 0, deep), Q(cb, 0, deep), Q(cb, uT, deep), Q(ca, uT, deep), CAVE, REF);
+            G_.quad(
               Q(ca, uT, os[1] + 0.3),
               Q(cb, uT, os[1] + 0.3),
               Q(cb, uT, deep),
@@ -9162,7 +9190,7 @@ const LAB = (() => {
               mul(DK, 0.7),
               [0, 999, 0]
             );
-            G.quad(
+            G_.quad(
               Q(ca, 0, os[1] + 0.3),
               Q(ca, uT, os[1] + 0.3),
               Q(ca, uT, deep),
@@ -9170,7 +9198,7 @@ const LAB = (() => {
               mul(DK, 0.8),
               Q(cb, 0.3, deep)
             );
-            G.quad(
+            G_.quad(
               Q(cb, 0, os[1] + 0.3),
               Q(cb, uT, os[1] + 0.3),
               Q(cb, uT, deep),
@@ -9180,8 +9208,8 @@ const LAB = (() => {
             );
             if (wr() < 0.6) {
               const p = Q(0.5, uT * 0.8, ob - 1.5);
-              G.box(p[0], p[1] - 0.3, p[2], 0.4, 0.5, 0.4, LAMPC, 0);
-              limb(G, [p[0], p[1] + 0.2, p[2]], [p[0], Q(0.5, uT, ob - 1.5)[1], p[2]], 0.02, 0.02, INK, 3);
+              G_.box(p[0], p[1] - 0.3, p[2], 0.4, 0.5, 0.4, LAMPC, 0);
+              limb(G_, [p[0], p[1] + 0.2, p[2]], [p[0], Q(0.5, uT, ob - 1.5)[1], p[2]], 0.02, 0.02, INK, 3);
             }
           }
         }
@@ -9197,18 +9225,26 @@ const LAB = (() => {
           h = 1.4 + wr() * 2.2,
           c = mul(P.rock[wr() < 0.5 ? 1 : 2], 0.8 + wr() * 0.2),
           ry = wr() * TAU;
+        if (CN) isleSet(G_, isleOf('cliff fallen', 2, x, z), [cool(c, 1.2), cool(c, 1.35)], x, h * 0.25, z, ry, w / 2.4, h / 2, w / 2.4);
         G.box(x, -1.2, z, w, h, w * (0.7 + wr() * 0.5), c, ry);
         G.box(x, h - 1.21, z, w * 0.82, 0.12, w * 0.6, mul(c, 1.18), ry);
         if (wr() < 0.4) G.box(x, h - 1.1, z, w * 0.5, 0.1, w * 0.4, col('#efece2'), ry + 0.3);
       }
     } else if (cliffName === 'Basalt columns') {
+      const G = CN ? NUL : G_;
       const bc = rng(seed * 89 + 22);
-      let a = 0;
+      let a = 0,
+        k_ = 0;
       // (a dark wall behind the columns, so no daylight shows between them)
       for (let i = 0; i < M; i++) {
         const p = (b, y) => [Math.cos(b) * (rA(b) - 1.5), y, Math.sin(b) * (rA(b) - 1.5)];
-        G.quad(p(A(i), -6), p(A(i + 1), -6), p(A(i + 1), edgeY(A(i + 1)) - 1), p(A(i), edgeY(A(i)) - 1), mul(P.rock[2], 0.5), [0, 0, 0]);
+        G_.quad(p(A(i), -6), p(A(i + 1), -6), p(A(i + 1), edgeY(A(i + 1)) - 1), p(A(i), edgeY(A(i)) - 1), mul(P.rock[2], 0.5), [0, 0, 0]);
       }
+      const post = (x, z, top, r, rot, c, t, far) => {
+        const cs = Math.cos(rot),
+          sn = Math.sin(rot);
+        cliffTile(G_, far ? 'cliff back1' : isleOf('cliff column', 3, x, z), [cool(c, 1.45), c, t], (a, b, d) => [x + (a * cs - d * sn) * r, b > -2 ? top + b : lerp(top - 2, -6, -2 - b), z + (a * sn + d * cs) * r]);
+      };
       while (a < TAU - 0.02) {
         if (performance.now() - LAB_T0 > 2) {
           yield 0;
@@ -9228,6 +9264,7 @@ const LAB = (() => {
             h = top - cut + 6,
             rot = bc() * TAU,
             c = mul(P.rock[bc() < 0.5 ? 1 : 2], 0.82 + bc() * 0.22);
+          if (CN) post(x, zz, h - 6, cw * 0.6, rot, c, topC(ring ? h - 6 : 0, mix(c, P.rock[0], 0.5), k_++), ring);
           G.frustum(x, -6, zz, cw * 0.6, cw * 0.57, h, 6, c, { rot });
           G.frustum(x, h - 6, zz, cw * 0.57, cw * 0.5, 0.1, 6, mul(P.rock[0], 1.0 + bc() * 0.1), { rot });
         }
@@ -9239,12 +9276,14 @@ const LAB = (() => {
               zz = Math.sin(b) * rr,
               h = 0.4 + bc() * 2.2 * (1 - k * 0.3),
               rot = bc() * TAU;
+            if (CN) post(x, zz, h, cw * 0.55, rot, mul(P.rock[2], 0.92), cool(mix(P.rock[2], P.rock[0], 0.6), 1.2));
             G.frustum(x, -3, zz, cw * 0.55, cw * 0.52, h + 3, 6, mul(P.rock[2], 0.8 + bc() * 0.2), { rot });
             G.frustum(x, h, zz, cw * 0.52, cw * 0.46, 0.08, 6, P.rock[0], { rot });
           }
         a += da;
       }
     } else if (cliffName === 'Layered strata') {
+      const G = CN ? NUL : G_;
       const ls = rng(seed * 97 + 23),
         lay = [{ y: -6, o: 0.9, c: mul(P.rock[2], 0.55), p: 0, q: 0 }],
         SC = [P.rock[0], P.rock[1], mix(P.rock[0], P.sand, 0.45), mix(P.rock[1], P.rock[2], 0.5)];
@@ -9266,6 +9305,27 @@ const LAB = (() => {
           ? 0.9
           : (lay[k].o + 0.35 * Math.sin(a * 3 + lay[k].p) + 0.2 * Math.sin(a * 8 + lay[k].q)) *
             (1 - 0.85 * stZ(a));
+      if (CN) {
+        darkBack(-2.6, mul(P.rock[2], 0.4));
+        const seg = (TAU * R) / M;
+        for (let k = 0; k < lay.length; k++)
+          for (let i = -Math.floor(isleDie(k, seed % 89, 1) * 6), n; i < M; i += n) {
+            n = Math.max(2, Math.round((7 + 6 * isleDie(i, k, seed % 97)) / seg));
+            const i0 = Math.max(0, i),
+              i1 = Math.min(M, i + n),
+              y0 = lay[k].y,
+              nx = lay[k + 1] ? lay[k + 1].y : 1e9,
+              top = a => Math.max(y0, Math.min(nx, edgeY(a) - 0.75));
+            if (i1 <= i0 || Math.max(top(A(i0)), top(A(i1)), top(A((i0 + i1) >> 1))) < y0 + 0.2) continue;
+            const am = A((i0 + i1) / 2),
+              c = cool(lay[k].c, 1.15 + 0.1 * isleDie(i, k, 5)),
+              j = 0.3 * (isleDie(i, k, 6) - 0.5) * (1 - stZ(am));
+            cliffTile(G_, isleOf('cliff layer', 3, i, k), [c, topC(top(am), c, i + 99)], (a, b, d) => {
+              const g = lerp(A(i1), A(i0), (a + 5) / 10);
+              return W(g, lerp(y0, top(g), b / 1.6), oL(g, k) + j + d);
+            });
+          }
+      }
       for (let i = 0; i < M; i++) {
         if (performance.now() - LAB_T0 > 2) {
           yield 0;
@@ -9299,12 +9359,13 @@ const LAB = (() => {
             );
             if (up && o0 - p0 > 0.8 && ls() < 0.12) {
               const q = W(a0, nx, (o0 + p0) / 2);
-              tallGrass(G, q[0], nx, q[2], P.grass[1], ls);
+              tallGrass(G_, q[0], nx, q[2], P.grass[1], ls);
             }
           }
         }
       }
     } else if (cliffName === 'Fluted') {
+      const G = CN ? NUL : G_;
       const NC = M * 3,
         NRb = Math.max(12, Math.round((TAU * R) / 4.6)),
         dep = [];
@@ -9324,6 +9385,16 @@ const LAB = (() => {
           if (r === 2) o -= 0.5;
           return o * z + 0.3;
         };
+      if (CN)
+        for (let k = 0; k < NRb; k++) {
+          const b0 = P.rock[1],
+            c = mul(mix(b0, P.rock[0], 0.35 + 0.4 * isleDie(k, seed % 89, 2)), 1.12 + 0.14 * isleDie(k, seed % 89, 3));
+          cliffTile(G_, isleOf('cliff flute', 3, k, seed % 89), [c, c, mul(P.rock[2], 0.8)], (a, b, d) => {
+            const g = ((k + 0.5 - a / 4.6) / NRb) * TAU,
+              y = b < 1.1 ? lerp(-6, 0.9, b / 1.1) : lerp(0.9, edgeY(g) - 0.7, (b - 1.1) / 10.9);
+            return W(g, y, (d * dep[k] * 1.15 - 0.4) * (1 - 0.85 * stZ(g)) + 0.3);
+          });
+        }
       for (let i = 0; i < NC; i++) {
         if (performance.now() - LAB_T0 > 2) {
           yield 0;
@@ -9352,6 +9423,7 @@ const LAB = (() => {
       }
     } else {
       // Green ledges: the cliff steps up in terraces, every ledge turfed, with sheep grazing where no one else can reach
+      const G = CN ? NUL : G_;
       const gl = rng(seed * 103 + 25),
         nL = 2 + Math.floor(Hh / 9),
         ph = [],
@@ -9372,6 +9444,26 @@ const LAB = (() => {
       };
       const yAt = (a, k) =>
         k === 0 ? -6 : k >= nL ? edgeY(a) - 0.75 : 0.6 + (edgeY(a) - 0.75 - 0.6) * fr[k];
+      if (CN) {
+        const seg = (TAU * R) / M;
+        for (let k = 0; k < nL; k++) {
+          for (let i = 0, n; i < M; i += n) {
+            n = Math.min(M - i, Math.max(2, Math.round((9 + 5 * isleDie(i, k, seed % 97)) / seg)));
+            const i0 = i,
+              a0 = A(i0),
+              a1 = A(i0 + n),
+              L = (a1 - a0) * rA(a0),
+              am = (a0 + a1) / 2,
+              h = yAt(am, k + 1) - yAt(am, k),
+              c = cool(k === 0 ? mix(P.rock[2], P.rock[1], 0.4) : mix(P.rock[k % 2], P.rock[1], 0.3), 1.25 + 0.14 * isleDie(i, k, 5));
+            cliffTile(G_, isleOf('cliff face', 3, i, k), [c, mul(c, 1.1)], (a, b, d) => {
+              const g = lerp(a1, a0, cliffKeep(a + 4, 8, L, 0.6));
+              return W(g, lerp(yAt(g, k), yAt(g, k + 1), cliffKeep(b, 4, Math.max(1, h), 0.6)), LGo(g, k) - 0.3 + d);
+            });
+          }
+          if (k < nL - 1) cliffTurf((a, y, o) => W(a, yAt(a, k + 1) + 0.1 + y, LGo(a, k) - 0.3 + o), () => true, k);
+        }
+      }
       for (let i = 0; i < M; i++) {
         if (performance.now() - LAB_T0 > 2) {
           yield 0;
@@ -9387,12 +9479,13 @@ const LAB = (() => {
             o0 = LGo(a0, k),
             o1 = LGo(a1, k),
             c = mul(k === 0 ? mul(P.rock[2], 0.7) : P.rock[k % 2], 0.92 + gl() * 0.12);
+          if (CN) G_.quad(W(a0, y0a, o0 - 0.9), W(a1, y0b, o1 - 0.9), W(a1, y1b, o1 - 0.9), W(a0, y1a, o0 - 0.9), mul(c, 0.45), [0, y0a, 0]);
           G.quad(W(a0, y0a, o0), W(a1, y0b, o1), W(a1, y1b, o1), W(a0, y1a, o0), c, [0, y0a, 0]);
           if (k < nL - 1) {
             const p0 = LGo(a0, k + 1),
               p1 = LGo(a1, k + 1),
               gc = mul(P.grass[(k + (i >> 3)) % 3], 0.92 + gl() * 0.1);
-            G.quad(
+            G_.quad(
               W(a0, y1a + 0.06, o0 + 0.25),
               W(a1, y1b + 0.06, o1 + 0.25),
               W(a1, y1b + 0.06, p1),
@@ -9410,10 +9503,10 @@ const LAB = (() => {
             );
             if (o0 - p0 > 1.2 && gl() < 0.06) {
               const q = W(a0, y1a, (o0 + p0) / 2);
-              if (gl() < 0.5) bush(G, q[0], y1a, q[2], 0.8, P, gl);
+              if (gl() < 0.5) bush(G_, q[0], y1a, q[2], 0.8, P, gl);
               else
                 for (let n = 0; n < 3; n++)
-                  tallGrass(G, q[0] + (gl() - 0.5) * 1.5, y1a, q[2] + (gl() - 0.5) * 1.5, P.grass[1], gl);
+                  tallGrass(G_, q[0] + (gl() - 0.5) * 1.5, y1a, q[2] + (gl() - 0.5) * 1.5, P.grass[1], gl);
             }
           }
         }
@@ -9425,7 +9518,7 @@ const LAB = (() => {
           if (LGo(a, k) - LGo(a, k + 1) < 1.6) continue;
           const y = yAt(a, k + 1),
             q = W(a, y, (LGo(a, k) + LGo(a, k + 1)) / 2);
-          sheep(G, q[0], y + 0.06, q[2], a + Math.PI / 2 + (gl() - 0.5), gl);
+          sheep(G_, q[0], y + 0.06, q[2], a + Math.PI / 2 + (gl() - 0.5), gl);
           break;
         }
     }
@@ -9447,7 +9540,7 @@ const LAB = (() => {
           nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx,
           l = Math.hypot(nx, ny, nz),
           y = (p[i + 1] + p[i + 4] + p[i + 7]) / 3;
-        if (l < 0.5 || y < 1.4) continue;
+        if (l < 0.5 || y < 1.4 || c[i] >= GEO_MADE) continue; // (what comes from Blender has its turf already)
         const up = Math.abs(ny) / l, // (every one of these faces shows its outside)
           k = smooth(0.58, 0.74, up) * smooth(1.4, 3, y);
         if (k > 0) {
@@ -9505,6 +9598,12 @@ const LAB = (() => {
         ovs.push(co);
       }
       for (let i = 0; i <= M; i++) drop[i] *= 1.6;
+      if (CN)
+        cliffTurf(
+          (a, y, o) => { const r = rA(a) + 0.4 + o; return [Math.cos(a) * r, edgeY(a) + 0.05 + y, Math.sin(a) * r]; },
+          i => Math.abs(wrapA(A(i) + (0.5 / M) * TAU - stTopA)) * rA(stTopA) >= 1.25,
+          9
+        );
       for (let i = 0; i < M; i++) {
         if (Math.abs(wrapA(A(i) + (0.5 / M) * TAU - stTopA)) * rA(stTopA) < 1.25) continue;
         const a0 = A(i),
@@ -9527,9 +9626,11 @@ const LAB = (() => {
           Dr1 = [c1 * (r1_ + ov1 * 0.8), e1 - 0.75 - drop[i + 1], s1 * (r1_ + ov1 * 0.8)],
           Wa0 = [c0 * (r0_ - 1.2), e0 - 0.85, s0 * (r0_ - 1.2)],
           Wa1 = [c1 * (r1_ - 1.2), e1 - 0.85, s1 * (r1_ - 1.2)];
-        G.quad(In0, In1, Out1, Out0, GT, [0, -999, 0]);
-        G.quad(Out0, Out1, Dr1, Dr0, GS, [0, (e0 + e1) / 2, 0]);
-        G.quad(Dr0, Dr1, Wa1, Wa0, GU, [c0 * r0_, e0 + 20, s0 * r0_]);
+        if (!CN) {
+          G.quad(In0, In1, Out1, Out0, GT, [0, -999, 0]);
+          G.quad(Out0, Out1, Dr1, Dr0, GS, [0, (e0 + e1) / 2, 0]);
+          G.quad(Dr0, Dr1, Wa1, Wa0, GU, [c0 * r0_, e0 + 20, s0 * r0_]);
+        }
         if (lr() < 0.07 && notch(a0) < 0.3) {
           const L = 3 + lr() * 6,
             top = [Dr0[0], Dr0[1] + 0.3, Dr0[2]],
@@ -13200,6 +13301,25 @@ const LAB = (() => {
           crag(GR, Math.cos(a) * r, -0.3, Math.sin(a) * r, s, s * (0.7 + cg() * 1.2), cg);
         }
     }
+    // ---- the small landmarks (landmark-parts.js): on what is left over, with none of the island's dice ----
+    if (SMALL && typeof marksOn === 'function' && isleGeo('mark wreck')) {
+      yield 'the small landmarks';
+      yield* marksOn({
+        name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
+        smoke: { push: q => anim.smoke.push({ x: q[0], y: q[1], z: q[2], p: [], big: true }) },
+        all: [G, DGEO, FOLKG, GR].filter(q => q && q.p.length),
+        path: nearPath,
+        stone: wet => cool(mix(P.rock[1], P.rock[0], 0.45), wet ? 1.1 : 1.2),
+        sand: (x, z) => {
+          const a = Math.atan2(z, x), r = Math.hypot(x, z), ra = rA(a);
+          if (SOFT) return r > shR(a, 0) && r < shR(a, 1) ? shY(a, clamp((r - shR(a, 0)) / (shR(a, 1) - shR(a, 0)), 0, 1)) : null;
+          if (cove > 0.08 && notch(a) > 0.1 && r > ra - 0.6) return r < beachR(a) ? beachY(a, clamp((r - ra + 0.6) / (beachR(a) - ra + 0.6), 0, 1)) : null;
+          return null;
+        },
+        // (how far out a hole in the cliff has to stand. Not at the stair, in the cove or behind the waterfall)
+        wall: a => (SOFT || stZ(a) > 0.01 || notch(a) > 0.05 || (aw0 !== null && Math.abs(wrapA(a - aw0)) * rA(a) < 9) ? 0 : Math.max(rA(a), rA(a - 2.4 / R), rA(a + 2.4 / R)) + Math.max(0, macro(a, 0.5)) + baseOut(a) + 0.9)
+      });
+    }
     yield 'the island in one piece';
     root.add(yield* G.meshGen());
     if (GR.p.length) root.add(yield* GR.meshGen(MATR));
@@ -13732,7 +13852,7 @@ const LAB = (() => {
     };
   }
   function settingsFor(o) {
-    const s = settingsFor0(o),
+    const s = Object.assign(settingsFor0(o), { isle: o.name }),
       R = o.reg,
       r = rng((o.seed | 0) * 53 + 11);
     if (R === 'witch') {
