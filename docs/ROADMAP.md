@@ -27,14 +27,14 @@ These decide stage 9 and can change the order of everything else.
 - No new islands or cuts are made to sail into. Places that already have the shape (the canals of Aurelis Sunk, the Silent Gate, Zoutmond's quay vaults) may still be used where it costs next to nothing.
 - What a river would have given (a stream to work against, things to steer round, a line to choose) is looked for at sea: a tide race between islands, a reef with one way through, the rope, a guardian that needs skill.
 - In Phase C, read the column "Sail into" as "only if the shape is there already". The marks of the loop go on his boat and on the quays.
-- Stage 2, the toy boat's memory, is built (v2.274) and waits for his number. **Next: stage 3.**
+- Stage 2, the toy boat's memory, is built (v2.274) and waits for his number. Stage 3, the rope, is built too (v2.275) and waits as well. **Next: stage 4.**
 
 ## Phase A: prove it (three small stages)
 | # | Stage | Done when | Fixes |
 |---|---|---|---|
 | 1 | ~~One island you sail into~~ **Done, and the test failed** (27 December). The gorge in Oudezand (v2.273): "a bit bland". A river to sail up, his idea, was built as a tryout and stopped before release: "the banks look bad", and it would not add enough (branch `river-tryout`). **Sailing into islands is dropped as a part of the plan; the game stays ocean.** Oudezand's gorge stays as a small side place (his choice) | | |
 | 2 | **One playable memory:** the toy boat (Witch Waters), Pip aboard for thirty seconds. **Built (v2.274, 27 December), not rated by him yet** | he has played it and says whether it moves him | story, things to do |
-| 3 | **The rope playground** (`PLAY-PLAN` step 1): three posts, a barrel, a raft | he says whether swinging is fun with nothing to solve | things to do |
+| 3 | **The rope playground** (`PLAY-PLAN` step 1): three posts, a barrel, a raft. **Built (v2.275, 27 December), not rated by him yet** | he says whether swinging is fun with nothing to solve | things to do |
 
 ## Phase B: the words (one stage)
 | # | Stage | Done when |

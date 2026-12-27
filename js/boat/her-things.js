@@ -11,12 +11,13 @@ const HER = {
   ember: [-0.44, null, -0.42, 0.5, -0.9, 0.42], // the slate, against the side
   sleep: [0.24, null, -0.98, 2.6, 0, 0.5], // the rag rabbit, on the crate, looking out ahead
   frost: [0.0, 1.3, -0.25, 3.14, 1.3, 0.3], // the yellow hat, on the low peg
-  rope: [-0.5, null, 0.35, 0, 0, 0.5]
+  rope: [-0.5, null, 0.35, 0, 0, 0.5],
+  coil: [0.42, null, 1.05, 2.2, 0, 0.62] // his own rope, the one he throws (play/rope.js)
 };
 const HERT = { m: null, k: '' };
 if (B.hero && B.hero.g) HER.witch[2] = B.hero.g.position.z - 0.02;
 function herThings() {
-  const has = Object.keys(HER).filter(s => (s === 'rope' ? LOG.story.vane.night : LOG.story.keep[s])),
+  const has = Object.keys(HER).filter(s => (s === 'rope' ? LOG.story.vane.night : s === 'coil' ? rpeHas() : LOG.story.keep[s])),
     wren = !!(typeof END !== 'undefined' && END.wren),
     k = has.join() + wren;
   if (k === HERT.k) return;
@@ -46,7 +47,7 @@ function herThings() {
     for (const s of has) {
       const [x, y, z, ry, rx, sc] = HER[s];
       placed(K, { x, y: y === null ? deck(x, z) + (s === 'ember' ? 0.14 : 0) : y, z, ry, rx, s: sc }, () => {
-        const own = () => bakedInto(K, 'keep ' + s) || (s !== 'rope' && KEEP_MESH[s](K, C) !== 0);
+        const own = () => bakedInto(K, s === 'coil' ? 'keep rope' : 'keep ' + s) || (s !== 'rope' && s !== 'coil' && KEEP_MESH[s](K, C) !== 0);
         if (s === 'rope' && !BAKE.off) own();
         else if (s === 'rope') {
           for (let q = 0; q < 3; q++) K.beam([...Array(9)].map((_, i) => [Math.cos((i / 8) * TAU) * (0.42 - q * 0.05), 0.08 + q * 0.12, Math.sin((i / 8) * TAU) * (0.42 - q * 0.05)]), [0.07, 0.07], 5, q % 2 ? '#e6d9b8' : '#d3c39c', [0, 1, 0]);

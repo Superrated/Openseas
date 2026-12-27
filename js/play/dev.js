@@ -456,6 +456,7 @@ DEV.sections = [
   [
     'Go to',
     [
+      ['The rope: three posts', () => rpeVisit()],
       ['Zoutmond', () => devToIsland('Zoutmond')],
       ['Witch Waters', () => devSea('witch')],
       ['Drowned Spires', () => devSea('drown')],

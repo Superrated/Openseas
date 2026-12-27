@@ -82,7 +82,7 @@ const padPress = el => {
 };
 // what A does at sea: the first of these buttons that is on the screen
 function padDo() {
-  for (const id of ['bShore', 'bHail', 'bChat', 'bRow']) {
+  for (const id of ['bRope', 'bShore', 'bHail', 'bChat', 'bRow']) {
     const b = $(id);
     if (b && padSeen(b)) return b.click();
   }

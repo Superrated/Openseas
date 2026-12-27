@@ -292,6 +292,7 @@ function frame(now) {
     const la = (4 + CAMA.a) * Math.min(1, zo * zo * 1.1) * Math.max(0.15, Math.cos(cam.yo + CAMD.q)); // (looking round, she stays in the picture)
     const aim = camdAim(cx, cz, B.x - Math.sin(B.h) * la, B.z - Math.cos(B.h) * la);
     camera.lookAt(aim.x, B.y + 3.1 + CAMA.y + (zo > 1 ? 0.8 * (zo - 1) : 2.0 * (zo - 1)), aim.z);
+    if (typeof rpeCam === 'function') rpeCam(dt, aim.x, B.y + 3.1 + CAMA.y, aim.z); // (swinging round a post: play/rope.js)
     if (stK > 0.05) camera.rotateZ(B.rollW * 0.55 * stK);
     if (typeof SPY !== 'undefined' && SPY.k > 0.01) {
       const k = SPY.k,
@@ -493,7 +494,9 @@ function frame(now) {
   if (logT < 0) {
     logT = 0.25; // the little readout under the wind dial
     let t2 =
-      B.knock > 0
+      typeof RPE !== 'undefined' && RPE.on && RPE.on.taut && RPE.on.T.k === 'post'
+        ? '' // (the rope has her: nobody trims a sail now)
+        : B.knock > 0
         ? 'knocked flat'
         : B.over > 0.25
           ? 'too much wind'

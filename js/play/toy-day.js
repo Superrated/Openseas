@@ -447,5 +447,5 @@ GUARD_DEFS.toy = { title: '', sub: '', note: '', tick: toyTick };
 }
 TOY.seat = [0.46, 0.92, B.hero ? B.hero.g.position.z : 1.6]; // (beside him on the bench)
 TOY.lap = [-0.1, 0.36, 0.17]; // (the toy on her knees: how high above the seat, how far forward, how far out: her face stays free)
-if (DEV.sections[0] && DEV.sections[0][0] === 'Story & bosses')
+if (typeof DEV !== 'undefined' && DEV.sections[0] && DEV.sections[0][0] === 'Story & bosses')
   DEV.sections[0][1].push(['The toy boat (memory)', () => { devStop(); LOG.story.keep.witch = LOG.story.keep.witch || 1; herThings(); toyPlay(); }]);

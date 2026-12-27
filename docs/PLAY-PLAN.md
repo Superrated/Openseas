@@ -1,6 +1,6 @@
 # The rope and her six things
 
-Plan for puzzles **on the water** (never on land). Written 26 December 2026. The player likes the plan; **nothing is built yet**.
+Plan for puzzles **on the water** (never on land). Written 26 December 2026. The player likes the plan; **only step 1, the rope by itself, is built** (v2.275, not rated yet).
 *(Story spoilers.)* Marked **[open]**: ask him first. Marked **[proposal]**: suggested, not separately confirmed.
 
 ## The idea
@@ -55,7 +55,7 @@ the sea is Papa, and he answers a little too strongly. The letting go itself sta
 Nobody explains any of it. No jump scares. Pip is never a monster.
 
 ## Order of work
-1. **Only the rope**, in a playground from DEV: three posts, a barrel, a raft, a stuck gate, with models that exist. Is swinging fun with nothing to solve? If not, stop and rethink.
+1. **Only the rope**, in a playground from DEV: three posts, a barrel, a raft, a stuck gate, with models that exist. Is swinging fun with nothing to solve? If not, stop and rethink. **Built in v2.275, not rated by him yet**: at sea, east of Lantaarnduin (`js/play/rope.js`); a bell buoy to throw the barrel at instead of the stuck gate; the rope is aboard from the first docking on.
 2. The Kingdoms: the rope found after the first docking (the first stretch stays as it is), one small game, one real puzzle.
 3. Toy boat and mitten (they build on the rope).
 4. Bell, then rabbit, then hat and slate (the hardest two).

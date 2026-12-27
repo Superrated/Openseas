@@ -1682,3 +1682,9 @@ Her own things, back from the boat. She had forgotten the slate. She hadn't forg
 # =====================================================================
 [inside.oudezand]
 Strokes scratched in the stone, in fives. A long count. The last one is still white.
+
+# =====================================================================
+#  THE ROPE (play/rope.js): one line, once, in the Kingdoms, after his third harbour. The chart shows the place
+# =====================================================================
+[rope.word]
+Three old mooring posts stand in the open water east of Lantaarnduin. Good for nothing. Good for a rope.
