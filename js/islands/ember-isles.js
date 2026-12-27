@@ -398,10 +398,14 @@ const EMBERY = (() => {
 
 // ---------- the islands ----------
 function* emberIsle(kind, K) {
+  let G = K.G;
   const W = EMBERY,
     { C, mul, hsh, LAVA, ROCK, RUST, ASH, WHITE, BLUE, BRONZE, IRON, WOOD, BRICK, BREAD, SULF, POOL } = W,
     at = SUNKY.at,
-    { G, R, thc, HX, HZ, rA, topY, limb, blob, seed } = K,
+    K0 = K,
+    // (on: what comes now is only said, not built: a model from Blender stands there. islands/great-parts.js)
+    hush = on => { K = on ? greatNul(K0) : K0; G = K.G; },
+    { R, thc, HX, HZ, rA, topY, limb, blob, seed } = K,
     rg = rng(seed * 317 + 67),
     ux = Math.cos(thc),
     uz = Math.sin(thc),
@@ -621,12 +625,14 @@ function* emberIsle(kind, K) {
       ro = a => rA(a) - 1.0, ri = a => R * 0.5 * (1 + 0.07 * Math.sin(a * 3 + 1));
     const wall = (k, q, side) => { const a = sec(k), h = hh(k), t = q / m, w = 0.6 * (hsh(q, k) - 0.5), r = side > 0 ? ro(a) - 4.2 * t + w : ri(a) + 3.6 * t + w, p = pol(a, r); return [p[0], lerp(-3, h, t), p[1]]; },
       mid = k => { const a = sec(k + 0.5), p = pol(a, (ro(a) + ri(a)) / 2); return [p[0], 8, p[1]]; };
+    hush(greatSet(K, 'great thera', 0, 0, 0, thc - Math.PI / 2));
     for (let k = 0; k < N; k++) {
       for (const s of [1, -1]) for (let q = 0; q < m; q++) G.quad(wall(k, q, s), wall(k + 1, q, s), wall(k + 1, q + 1, s), wall(k, q + 1, s), mul(BAND[q], 0.93 + 0.14 * hsh(k, q + s)), mid(k));
       G.quad(wall(k, m, 1), wall(k + 1, m, 1), wall(k + 1, m, -1), wall(k, m, -1), k % 3 ? C('#b7a184') : C('#a4946c'), [mid(k)[0], -40, mid(k)[2]]);
       if (k % 6 === 5) yield 0;
     }
     for (const k of [0, N]) for (let q = 0; q < m; q++) { const p = mid(k ? N - 1 : 0); G.quad(wall(k, q, 1), wall(k, q, -1), wall(k, q + 1, -1), wall(k, q + 1, 1), mul(BAND[q], 0.96), p); }
+    hush();
     for (let k = 0; k < N; k++) { const a = sec(k + 0.5), p = pol(a, (ro(a) + ri(a)) / 2); put(p[0], p[1], 7); }
     lmark(...pol(thc + Math.PI, R * 0.75), 14, 'the broken ring', 'ring');
     // ---- the lake: warm, milky green, steaming; steps of it run out through the breach ----
@@ -636,7 +642,7 @@ function* emberIsle(kind, K) {
     for (let k = 0; k < 5; k++) { const a = rg() * TAU, p = pol(a, R * 0.3 * rg() + 4); steam(p[0], yl, p[1], 2.0 + rg()); }
     put(0, 0, R * 0.52);
     // ---- the small one in the middle, that is sometimes too warm ----
-    { const p = pl(-4, 0), M = W.mount(K, p[0], p[1], yl - 1, 13, () => 9, { rim: 2.4, n: 14, m: 5, pw: 1.3, gul: 0.12, s: 6 }); W.cracks(K, M, 7, { w: 1.3 }); K.smoke.push([p[0], yl + 13.4, p[1], 2.2]); fireAt(p[0], yl + 11.4, p[1], 1.9); lmark(p[0], p[1], 7, 'the small one', 'smallone'); }
+    { const p = pl(-4, 0), M = W.mount(greatSet(K, 'great smallone', p[0], yl - 1, p[1], thc - Math.PI / 2) ? greatNul(K) : K, p[0], p[1], yl - 1, 13, () => 9, { rim: 2.4, n: 14, m: 5, pw: 1.3, gul: 0.12, s: 6 }); W.cracks(K, M, 7, { w: 1.3 }); K.smoke.push([p[0], yl + 13.4, p[1], 2.2]); fireAt(p[0], yl + 11.4, p[1], 1.9); lmark(p[0], p[1], 7, 'the small one', 'smallone'); }
     yield 0;
     // ---- the village, along the rim, shoulder to shoulder, looking in ----
     let i = 0;
@@ -701,7 +707,7 @@ function* emberIsle(kind, K) {
     yield 'ember: the young volcano';
     // ---- steep, raw, cracked all over ----
     const cx = -ux * R * 0.16, cz = -uz * R * 0.16, y0 = topY(cx, cz) - 1.5, H = 47,
-      M = W.mount(K, cx, cz, y0, H, a => Math.min(R * 0.72, rA(a) * 0.98 - 1 + 0 * a), { rim: 5.4, n: 24, m: 9, pw: 1.5, gul: 0.14, s: 11, jag: 0.1 });
+      M = W.mount(greatSet(K, 'great young', cx, y0, cz, thc - Math.PI / 2) ? greatNul(K) : K, cx, cz, y0, H, a => Math.min(R * 0.72, rA(a) * 0.98 - 1 + 0 * a), { rim: 5.4, n: 24, m: 9, pw: 1.5, gul: 0.14, s: 11, jag: 0.1 });
     put(cx, cz, R * 0.56);
     lmark(cx, cz, R * 0.5, 'the young mountain', 'youngone');
     yield 0;
@@ -787,7 +793,7 @@ function* emberIsle(kind, K) {
     yield 'ember: the hot springs';
     // ---- a hill of white and yellow steps, a pool on each, the water running from one to the next ----
     const cx = -ux * R * 0.3, cz = -uz * R * 0.3, y0 = topY(cx, cz),
-      B2 = at(K, cx, y0, cz, thc), Ed = C('#fbf6e2'), n = 26,
+      B2 = at(greatSet(K, 'great springs', cx, y0, cz, thc - Math.PI / 2) ? greatNul(K) : K, cx, y0, cz, thc), Ed = C('#fbf6e2'), n = 26,
       ledge = (r0, y, dep, k) => { const a = (k / n) * TAU; return [Math.cos(a) * r0 * (1 + 0.075 * Math.sin(a * 5 + y) + 0.04 * Math.sin(a * 9 + y * 2)) * (Math.cos(a) > 0 ? 1.12 : 0.92), y - dep, Math.sin(a) * r0 * (1 + 0.075 * Math.sin(a * 5 + y))]; },
       T = [[25, 2.0], [20.6, 4.6], [16.6, 7.4], [12.8, 10.4], [9.2, 13.6], [5.6, 17.2]];
     T.forEach(([r, y], t) => {
@@ -803,7 +809,7 @@ function* emberIsle(kind, K) {
     lmark(cx, cz, 20, 'the steps', 'steps');
     yield 0;
     // the spring on top: a knob of yellow, a jet of steam
-    { const A = at(K, cx, y0 + 16.6, cz, 0); A.skin([A.ring(3.0, 0, 9), A.ring(2.2, 2.2, 9), A.ring(1.1, 4.2, 9), A.ring(0.9, 4.0, 9)], (k, i) => SULF[(i + k) % 5], POOL[1]); steam(cx, y0 + 20.8, cz, 3.8); steam(cx, y0 + 20.8, cz, 2.6); }
+    { const A = at(B2.K, cx, y0 + 16.6, cz, 0); A.skin([A.ring(3.0, 0, 9), A.ring(2.2, 2.2, 9), A.ring(1.1, 4.2, 9), A.ring(0.9, 4.0, 9)], (k, i) => SULF[(i + k) % 5], POOL[1]); steam(cx, y0 + 20.8, cz, 3.8); steam(cx, y0 + 20.8, cz, 2.6); }
     for (let k = 0; k < 7; k++) { const a = thc + (k / 7) * TAU, t = T[k % 5], p = [cx + Math.cos(a) * (t[0] - 2.2), cz + Math.sin(a) * (t[0] - 2.2)]; steam(p[0], y0 + t[1], p[1], 1.5); }
     // ---- people in it, up to the shoulders, hats on; one reads the paper ----
     for (let k = 0; k < 17; k++) {

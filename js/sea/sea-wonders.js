@@ -50,7 +50,7 @@ const wGlow = (c, op) => new THREE.MeshBasicMaterial({ color: c, transparent: tr
 // each returns { g, solid: [[dx, dz, radius]...] }
 // (stone, bone and ice from boat/prop-kit.js: one mesh each, what glows or swings apart from it)
 function wonHand() {
-  const nw = wonBaked('hand', [[0, 0, 11]]);
+  const nw = wonBaked('hand', [[-1.5, 0, 11]]);
   if (nw) return nw;
   const g = new THREE.Group();
   g.add(prop(101, (K, C) => {
@@ -231,7 +231,7 @@ function wonArch() {
   return { g, solid: [[-14, 0, 7.5], [14, 0, 7.5]], glow: cr };
 }
 function wonRibs() {
-  const nw = wonBaked('ribs', [[0, -10, 7], [0, 10, 7]]);
+  const nw = wonBaked('ribs', [[-1.5, 8, 9], [0, -9, 8], [2.6, 27, 7], [11, 17, 5], [-12, 19, 5]]);
   if (nw) return nw;
   const g = new THREE.Group();
   g.add(prop(106, (K, C) => {
@@ -268,7 +268,7 @@ function wonRibs() {
   return { g, solid: [[0, -10, 7], [0, 10, 7]] };
 }
 function wonFrozen() {
-  const nw = wonBaked('frozen', [[0, 0, 20]], [[-12.6, 10.6], [-3.6, 15.4], [20.6, 3.2], [5.4, 19.2]], 3.6);
+  const nw = wonBaked('frozen', [[1, -1.5, 21.5]], [[-20.6, 5.6], [-6.6, 24.6], [18.6, 9.2], [8.4, 18.6]], 3.6);
   if (nw) {
     // (the clear ice over her stern: you look through it)
     const m = new THREE.Mesh(bakedGeo('won frozen glass'), Object.assign(BLIGHT.mat(true), { transparent: true, opacity: 0.45, depthWrite: false, side: THREE.FrontSide }));
@@ -372,6 +372,8 @@ function wonBuild() {
     const W = D.make();
     W.g.position.set(best.x, 0, best.z);
     W.g.rotation.y = (reg.length * 1.3) % TAU;
+    // (the Wren in the ice: the wave has a back, and from behind you see only that. So she is turned to whoever comes from Frostgard)
+    if (reg === 'frost') { const h = isl.find(e => e.o.main); if (h) W.g.rotation.y = Math.atan2(h.o.x - best.x, h.o.z - best.z) - 0.4; }
     W.g.visible = false;
     scene.add(W.g);
     const cs = Math.cos(W.g.rotation.y),

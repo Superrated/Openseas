@@ -315,7 +315,7 @@ def pillow(M, w, d, h, c, stripe=None, dent=None, n=8, pipe=None, tuft=None):
             for j in range(n):
                 q = [V[(a, e, 0 if a in (0, n) or e in (0, n) else s)] for a, e in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
                 b.faces.new(q if s > 0 else q[::-1]); tag.append(i)
-    M._add(b, (lambda f, i: stripe if tag[i] % 4 == 1 else c) if stripe else c)
+    M._add(b, (lambda f, i: stripe if tag[i] % 4 == 1 else c(f, i) if callable(c) else c) if stripe else c)
     if pipe:
         E = [(i, 0) for i in range(n)] + [(n, j) for j in range(n)] + [(i, n) for i in range(n, 0, -1)] + [(0, j) for j in range(n, -1, -1)]
         M.beam([P(i, j, 1) for i, j in E], .17, pipe, n=5)

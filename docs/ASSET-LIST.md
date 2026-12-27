@@ -130,6 +130,7 @@
 | King's Hand, Leaning Spire, Ember Arch, Giant's Ribs | 9 | 976-2710 / 1-10 | 6,000 | Ring, cracks, glow, marrow: seen close they must hold up. Leaning Spire from 10 commands to 3. Stays: each outline **Made (v2.267), 3,400 to 7,000 triangles, 1 or 2 commands. Waiting for a number** |
 | Bell of Saint Brine, Frozen Ship | 8 | 2990-6344 / 2-3 | 8,000 | A bell you could stand in, a roof half gone; a ship seen through clear ice. Stays: green roof, ship in the ice **Made (v2.267). Waiting for a number** |
 | The Black Galleon on the rocks | 7 | 12176 / 6 | 12,000 | Broken in two, light through her; from the new Galleon **Made (v2.267), 8,500 triangles, 2 commands. Waiting for a number** |
+| the big piece of 28 smaller islands (not in the list at first) | - | 1,000-9,000 / part of the island | 20,000 | Not stiff: what lives sleeps, what was built sags **Made (v2.268), 400 to 16,000 triangles. Waiting for a number** |
 
 ## Stage 9. Your boat and the captain, last
 

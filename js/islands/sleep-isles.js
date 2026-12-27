@@ -420,7 +420,7 @@ function* sleepIsle(kind, K) {
   } else if (kind === 'clock') {
     yield 'sleep: the clock';
     // ---- a round tower with a round face: one hand, two words. A: +x to the landing ----
-    const p0 = pl(-R * 0.12, 0), y0 = topY(p0[0], p0[1]), A = at(W.lit(K), p0[0], y0, p0[1], thc), cy = 27, rf = 12.5, n = 12;
+    const p0 = pl(-R * 0.12, 0), y0 = topY(p0[0], p0[1]), A = at(greatSet(K, 'great breath', p0[0], y0, p0[1], thc - Math.PI / 2) ? greatNul(K) : W.lit(K), p0[0], y0, p0[1], thc), cy = 27, rf = 12.5, n = 12;
     A.skin([[-3, 11], [1.5, 10.6], [2.4, 8.8], [9, 8.0], [16, 7.6], [24, 7.4], [36, 7.2]].map(q => A.ring(q[1], q[0], n, Math.PI / n)), (k, j) => mul(k < 2 ? STONE[k] : (j + k) % 3 ? W.WALL[j % 4] : STONE[2], 0.95 + 0.08 * hsh(j, k)));
     A.skin([[36, 9.4], [37, 9.8], [40, 8.6], [43.5, 5.8], [46, 2.6], [47, 0.6]].map((q, k) => A.ring(q[1], q[0], n, Math.PI / n + k * 0.1)), (k, j) => mul(W.THATCH[1][k < 1 ? 0 : k < 3 ? 1 : 2], 0.93 + 0.13 * hsh(j, k)), W.THATCH[1][2]);
     for (const j of [0, 1, 11, 6, 4, 8]) for (const y of [4, 11.5]) if (j || y < 5) pane(A, A.side(n, j, y < 9 ? 8.5 : 7.8), 0, y, 1.5, y < 5 && !j ? 4.2 : 2.6, j ? 1 : 0, { frame: CREAM, col: j ? DARK : ROSE, m: 4 });
@@ -458,20 +458,20 @@ function* sleepIsle(kind, K) {
   } else if (kind === 'pudding') {
     yield 'sleep: the round island';
     // ---- perfectly round, as if it came out of a mould; a stripe of flowers round it; and one tree ----
-    const D = 32, H = 21, n = 26, m = 8, A = at(K, 0, 0, 0, thc), pt = (e, a) => [Math.cos(a) * D * Math.cos(e), 1 + H * Math.sin(e), Math.sin(a) * D * Math.cos(e)];
+    const D = 32, H = 21, n = 26, m = 8, A = at(greatSet(K, 'great pudding', 0, 0, 0, thc - Math.PI / 2) ? greatNul(K) : K, 0, 0, 0, thc), pt = (e, a) => [Math.cos(a) * D * Math.cos(e), 1 + H * Math.sin(e), Math.sin(a) * D * Math.cos(e)];
     A.skin([...Array(m + 1)].map((_, k) => [...Array(n)].map((_, j) => pt(((k / m) * Math.PI) / 2 * 0.985, (j / n) * TAU))), (k, j) => mul(k === 2 ? BLOOM[(j % 3 ? 0 : 2)][1] : MOSS[(j * 3 + k * 5) % 5 ? 1 : 2], 0.95 + 0.09 * hsh(j, k)), MOSS[2]);
     put(0, 0, D + 1);
-    for (let k = 0; k < 44; k++) { const a = hsh(k, 1) * TAU, e = 0.12 + 1.1 * hsh(k, 2), p = A.T(pt(e, a)); W.puff(at(K, ...p, k), 0, 0.1, 0, 1.5, 0.8, 1.4, k % 4 ? MOSS : BLOOM[k % 3], k, { low: 1, n: 6 }); }
+    for (let k = 0; k < 44; k++) { const a = hsh(k, 1) * TAU, e = 0.12 + 1.1 * hsh(k, 2), p = A.T(pt(e, a)); W.puff(at(A.K, ...p, k), 0, 0.1, 0, 1.5, 0.8, 1.4, k % 4 ? MOSS : BLOOM[k % 3], k, { low: 1, n: 6 }); }
     yield 0;
     // the tree: a trunk like a leg, crowns like clouds; petals under it; a hammock; somebody who has been asleep since Thursday
     {
-      const T = at(K, 0, H + 0.4, 0, 0.4), s = 1;
-      W.tube(G, [[0, -3, 0], [0.8, 5, 0.4], [-0.6, 11, 0], [1.2, 17, 0.6]].map(p => T.T(p)), 9, t => 3.0 - 1.4 * t + 1.6 * Math.pow(1 - t, 6), WOOD, 8, { kn: 0.12, s: 4 });
+      const T = at(A.K, 0, H + 0.4, 0, 0.4), s = 1;
+      W.tube(T.K.G, [[0, -3, 0], [0.8, 5, 0.4], [-0.6, 11, 0], [1.2, 17, 0.6]].map(p => T.T(p)), 9, t => 3.0 - 1.4 * t + 1.6 * Math.pow(1 - t, 6), WOOD, 8, { kn: 0.12, s: 4 });
       for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU; T.limb([Math.cos(a) * 1.6, 1.6, Math.sin(a) * 1.6], [Math.cos(a) * 6, -1.6, Math.sin(a) * 6], 1.1, 0.3, WOOD[k % 3], 5); }
       const CR = [[1, 23, 0, 11, 6]]; for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU + 0.3; CR.push([Math.cos(a) * 11.5, 17.6 + 2.6 * hsh(k, 3), Math.sin(a) * 11.5, 7.2 + 1.5 * hsh(k, 5), 4.2]); T.limb([0.2, 10 + k * 0.6, 0], [Math.cos(a) * 9, 17, Math.sin(a) * 9], 0.95, 0.4, WOOD[k % 3], 5); }
       for (const [k, q] of CR.entries()) { W.puff(T, q[0], q[1], q[2], q[3], q[4], q[3] * 0.95, BLOOM[k % 4 === 3 ? 2 : 0], k, { n: 11, j: 0.11 }); if (k) W.puff(T, q[0] * 0.75, q[1] + 3.6, q[2] * 0.75, q[3] * 0.6, q[4] * 0.62, q[3] * 0.6, BLOOM[k % 2 ? 0 : 2], k + 9, { n: 8 }); }
       for (let k = 0; k < 26; k++) { const a = hsh(k, 8) * TAU, r = 4 + 13 * hsh(k, 9), y = 1 + H * Math.sqrt(1 - (r * r) / (D * D)), q = [Math.cos(a) * r, y + 0.14, Math.sin(a) * r], w = 1.2 + hsh(k, 4); for (let j = 0; j < 5; j++) { const e = i => { const x = q[0] + Math.cos((i / 5) * TAU) * w, z = q[2] + Math.sin((i / 5) * TAU) * w; return [x, 1 + H * Math.sqrt(Math.max(0, 1 - (x * x + z * z) / (D * D))) + 0.35, z]; }; A.tri(e(j), e(j + 1), [q[0], q[1] + 0.3, q[2]], BLOOM[0][2], [q[0], 0, q[2]]); } }
-      const P = T.T([-1.2, 6.2, 0]), Q = T.T([-13, 4.4, 4]); T.limb([-13, -5, 4], [-13, 5, 4], 0.4, 0.3, WOOD[1], 5); const c = W.hammock(K, P, Q, 2.4, 1.7, 1, { n: 8 }); W.sleeper(K, c[0], c[1] + 0.1, c[2], 0.4, 1.9, 2, G); void s;
+      const P = T.T([-1.2, 6.2, 0]), Q = T.T([-13, 4.4, 4]); at(K, 0, H + 0.4, 0, 0.4).limb([-13, -5, 4], [-13, 5, 4], 0.4, 0.3, WOOD[1], 5); const c = W.hammock(K, P, Q, 2.4, 1.7, 1, { n: 8 }); W.sleeper(K, c[0], c[1] + 0.1, c[2], 0.4, 1.9, 2, G); void s;
       lmark(0, 0, 14, 'the tree', 'tree');
     }
     yield 0;
@@ -501,7 +501,7 @@ function* sleepIsle(kind, K) {
     { const p = pl(12, 8), B2 = at(K, p[0], topY(...p) + 6.5, p[1], thc + 0.9, 0, 0); W.pillow(B2, 0, 0, 0, 15, 6.5, 11, WHITE, 6, { n: 7, tx: -0.62 }); put(p[0], p[1], 7); }
     yield 0;
     // ---- feathers: one stands in the ground like a tree ----
-    const feather = (x, y, z, ry, l, lean, i) => { const T = at(K, x, y, z, ry), q = t => [lean * l * t * t, l * t * (1 - 0.18 * t), 0], w = t => l * 0.17 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + 0.94 * Math.max(0, (t - 0.18) / 0.82))), 0.6), n = 11; for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, A1 = q(a), B1 = q(b); T.limb(A1, B1, 0.3 * (1 - a) + 0.07, 0.3 * (1 - b) + 0.07, mul(CREAM, 0.94), 5); if (a < 0.17) continue; for (const s of [-1, 1]) { const gp = hsh(k, i + s) < 0.13 ? 0.55 : 1; T.quad(A1, B1, [B1[0] + 0.5, B1[1] + l * 0.05, s * w(b) * gp], [A1[0] + 0.5, A1[1] + l * 0.05, s * w(a) * gp], k % 2 ? WHITE[2] : WHITE[1], null); } } };
+    const feather = (x, y, z, ry, l, lean, i) => { if (great('great feather') && seaSet(K, 'great feather', [], x, y, z, ry, (l * lean) / 3.4, l / 10, l / 10)) return; const T = at(K, x, y, z, ry), q = t => [lean * l * t * t, l * t * (1 - 0.18 * t), 0], w = t => l * 0.17 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.06 + 0.94 * Math.max(0, (t - 0.18) / 0.82))), 0.6), n = 11; for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n, A1 = q(a), B1 = q(b); T.limb(A1, B1, 0.3 * (1 - a) + 0.07, 0.3 * (1 - b) + 0.07, mul(CREAM, 0.94), 5); if (a < 0.17) continue; for (const s of [-1, 1]) { const gp = hsh(k, i + s) < 0.13 ? 0.55 : 1; T.quad(A1, B1, [B1[0] + 0.5, B1[1] + l * 0.05, s * w(b) * gp], [A1[0] + 0.5, A1[1] + l * 0.05, s * w(a) * gp], k % 2 ? WHITE[2] : WHITE[1], null); } } };
     { const p = pl(16, -11); feather(p[0], topY(...p) - 0.5, p[1], thc + 0.5, 21, 0.34, 1); put(p[0], p[1], 2.5); lmark(p[0], p[1], 3, 'the feather', 'feather'); const q = pl(-20, -8); feather(q[0], topY(...q) - 0.5, q[1], thc + 0.2, 16, 0.5, 2); put(q[0], q[1], 2); const e = at(K, p0[0], topY(...p0), p0[1], thc).T([-9, 31, 7]); feather(e[0], e[1], e[2], thc + 1, 9, 0.7, 3); }
     for (let k = 0; k < 10; k++) { const a = rg() * TAU, p = pol(a, rA(a) - 3 - 5 * rg()); if (taken(p[0], p[1], 0)) continue; const T = at(K, p[0], topY(...p) + 0.25, p[1], rg() * TAU); for (const s of [-1, 1]) { T.quad([-2, 0, 0], [0, 0.3, 0], [0.2, 0.2, s * 0.9], [-1.6, 0.1, s * 0.6], WHITE[2], [0, -9, 0]); T.tri([0, 0.3, 0], [2.2, 0.5, 0], [0.2, 0.2, s * 0.9], WHITE[1], [0, -9, 0]); } }
     yield* shore(20, 3.4);
@@ -510,7 +510,7 @@ function* sleepIsle(kind, K) {
   } else if (kind === 'light') {
     yield 'sleep: the lighthouse';
     // ---- a white tower, wide at the foot and again under the lamp: as if it stood on its own reflection ----
-    const p0 = pl(-3, 0), y0 = topY(p0[0], p0[1]), A = at(W.lit(K), p0[0], y0, p0[1], thc), n = 12, cl = [CREAM, W.WALL[2], WHITE[2]];
+    const p0 = pl(-3, 0), y0 = topY(p0[0], p0[1]), A = at(greatSet(K, 'great still', p0[0], y0, p0[1], thc - Math.PI / 2) ? greatNul(K) : W.lit(K), p0[0], y0, p0[1], thc), n = 12, cl = [CREAM, W.WALL[2], WHITE[2]];
     A.skin([[-3, 9.6], [1.6, 9.4], [2.4, 7.8], [6, 6.3], [12, 4.9], [20, 4.1], [28, 4.0], [34, 4.7], [38, 6.3], [40, 7.4]].map(q => A.ring(q[1], q[0], n, Math.PI / n)), (k, j) => mul(k < 1 ? STONE[0] : k === 1 ? STONE[2] : k === 4 || k === 6 ? CLOTH[0] : cl[(j + k) % 3], 0.95 + 0.08 * hsh(j, k)));
     A.skin([A.ring(8.3, 40, n, Math.PI / n), A.ring(8.3, 41, n, Math.PI / n)], ROSE, STONE[2]);
     for (let k = 0; k < n; k++) { const a = (k / n) * TAU, b = ((k + 1) / n) * TAU; A.limb([Math.cos(a) * 7.8, 41, Math.sin(a) * 7.8], [Math.cos(a) * 7.8, 43.2, Math.sin(a) * 7.8], 0.14, 0.14, WOOD[0], 4); A.limb([Math.cos(a) * 7.8, 43.2, Math.sin(a) * 7.8], [Math.cos(b) * 7.8, 43.2, Math.sin(b) * 7.8], 0.16, 0.16, WOOD[0], 4); }
@@ -577,7 +577,7 @@ function* sleepIsle(kind, K) {
   } else if (kind === 'lens') {
     yield 'sleep: the glass';
     // ---- a glass with a handle, as big as a sail, on a stand by the water. In it: a fish. It is a small fish. A: +x to the landing ----
-    const a0 = thc + 0.5, pp = pol(a0, rA(a0) - 9), y0 = topY(...pp), A = at(K, pp[0], y0, pp[1], thc + 0.12), r = 11.5, cy = 21, tl = 0.2, n = 28,
+    const a0 = thc + 0.5, pp = pol(a0, rA(a0) - 9), y0 = topY(...pp), A = at(greatSet(K, 'great lens', pp[0], y0, pp[1], thc + 0.12 - Math.PI / 2) ? greatNul(K) : K, pp[0], y0, pp[1], thc + 0.12), r = 11.5, cy = 21, tl = 0.2, n = 28,
       f = (a, q, e) => { const u = Math.sin(a) * q; return [-2 - u * tl + (e || 0), cy + u, -Math.cos(a) * q]; };
     for (let k = 0; k < n; k++) {
       const a = (k / n) * TAU, b = ((k + 1) / n) * TAU, S = (t, e) => { const q = r + Math.cos(t) * 1.15; return f(e, q, Math.sin(t) * 1.15); };

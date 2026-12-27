@@ -102,3 +102,5 @@ Without a graphics chip the milliseconds mean nothing by themselves; only compar
 - `node next.js out/game out/x.jpg` (in `tests/`): the next step at every point of the story in words, the harbour menu, a finished job at sea, in harbour and on the board.
 - `node clouds.js out/game` (in `tests/`): fifteen minutes of sailing: no cloud may jump, shrink or come close.
 - `node wonders.js <game> <tag> [king,witch,...] [metres] [angles] [time of day] [height]` (in `tests/`): the seven wonders at sea, each in its own water, with their cost (`OLD=1`: the old ones).
+- `bash two.sh <old game> <out.jpg> "name;name" [distance] [camera height] [look height] [angles]`: islands by themselves, old beside new.
+- `node measure.js <game>`: the ground of every island, for the models that follow it (writes `tools/blender/isles.json`).

@@ -33,11 +33,11 @@ def whale():
         if p.z < 3: break
     Z = [-24, -16.5, -9, -1.5, 6, 13.5, 21, 28]
     def rib(z, s, broken):
-        p = _sp(z); h = _half(z) * 1.05; P = [(p[0] + s * 1.2, p[1] - .2, z), (p[0] + s * h * .72, p[1] * .93, z - .5), (p[0] + s * h * 1.14, p[1] * .6, z - 1), (p[0] + s * h * 1.1, p[1] * .25, z - .6), (p[0] + s * h * .86, -4, z + .4)]
+        p = _sp(z); h = _half(z) * 1.05; j_ = .7 * math.sin(z * 1.3 + s); P = [(p[0] + s * 1.2, p[1] - .2, z + 1.0), (p[0] + s * h * .74, p[1] * .95, z - .3), (p[0] + s * h * 1.16, p[1] * .6, z - 2.6 + j_), (p[0] + s * h * 1.12, p[1] * .25, z - 4.4 + j_), (p[0] + s * h * .82, -4, z - 4.6 + j_)]
         if broken: P = P[:3]
         C_ = curve([_P(*q) for q in P], 3); R = []; n = 8
         for i, c in enumerate(C_):
-            t = i / (len(C_) - 1); d = (C_[min(i + 1, len(C_) - 1)] - C_[max(i - 1, 0)]).normalized(); u = Vector((1, 0, 0)); v = d.cross(u).normalized(); w = 1.85 - .95 * t * (.5 if broken else 1); R.append([c + (u * math.cos(TAU * (j + .5) / n) * 1.25 + v * math.sin(TAU * (j + .5) / n) * .85) * w for j in range(n)])
+            t = i / (len(C_) - 1); d = (C_[min(i + 1, len(C_) - 1)] - C_[max(i - 1, 0)]).normalized(); u = Vector((1, 0, 0)); v = d.cross(u).normalized(); w = (1.55 + .6 * math.sin(math.pi * min(1, t * 1.7))) * (1 - .5 * t * (.4 if broken else 1)); R.append([c + (u * math.cos(TAU * (j + .5) / n) * 1.25 + v * math.sin(TAU * (j + .5) / n) * .85) * w for j in range(n)])
         M.loft(R, lambda i, j: BNL if i < 5 else BN); return C_
     for i, z in enumerate(Z):
         for s in (1, -1):
@@ -48,7 +48,7 @@ def whale():
         for s in (-1, 1):
             if s > 0 and i > 0: continue
             z0, z1 = Z[i] + .9, Z[i + 1] - .9; m = 6; a0 = .05 if i < 3 else .32; a1 = 1 if i < 2 else .78 - .1 * (i % 2)
-            def P(z, t, o=0): p = _sp(z); h = _half(z) + o; a = t * 2.5; return _P(p[0] + s * h * 1.1 * math.sin(min(a, 2.2)) * (1.04 if a > 1.57 else 1), p[1] * (.5 + .5 * math.cos(a)) + (-1 if a > 2 else 0) + o * .4, z)
+            def P(z, t, o=0): p = _sp(z); h = _half(z) + o; a = t * 2.5; return _P(p[0] + s * h * 1.1 * math.sin(min(a, 2.2)) * (1.04 if a > 1.57 else 1), p[1] * (.5 + .5 * math.cos(a)) + (-1 if a > 2 else 0) + o * .4, z - 4.6 * min(1, t) ** 1.2 + .8 * (1 - t))
             T = [a0 + (a1 - a0) * k / m for k in range(m + 1)]
             for k in range(m):
                 e = .16 * math.sin(k * 2.3 + i); M.loft([[P(z0, T[k] + .004), P(z1, T[k] + .004), P(z1, T[k + 1] - .004 + (.04 * e if k == m - 1 else 0)), P(z0, T[k + 1] - .004)], [P(z0, T[k] + .004, -.7), P(z1, T[k] + .004, -.7), P(z1, T[k + 1] - .004, -.7), P(z0, T[k + 1] - .004, -.7)]], SN if k == 0 else IC[(k + i * 2) % 3], plane=.18)

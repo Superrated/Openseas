@@ -393,10 +393,14 @@ const MURKY = (() => {
 
 // ---------- the islands ----------
 function* murkIsle(kind, K) {
+  let G = K.G;
   const W = MURKY,
     { C, mul, hsh, STONE, WOOD, MOSS, PLAIN, BLACK, TOP } = W,
     at = SUNKY.at,
-    { G, R, thc, HX, HZ, rA, topY, limb, blob, seed } = K,
+    K0 = K,
+    // (on: what comes now is only said, not built: a model from Blender stands there. islands/great-parts.js)
+    hush = on => { K = on ? greatNul(K0) : K0; G = K.G; },
+    { R, thc, HX, HZ, rA, topY, limb, blob, seed } = K,
     LEAF = K.P.leaf,
     rg = rng(seed * 313 + 61),
     ux = Math.cos(thc),
@@ -560,6 +564,7 @@ function* murkIsle(kind, K) {
     heath(20);
   } else if (kind === 'holm') {
     yield 'murk: the island that walks';
+    hush(greatSet(K, 'great holm', 0, 0, 0, thc - Math.PI / 2));
     // ---- its shell: big worn plates all round the foot of the hill ----
     const n = 20, SH = [C('#6f7360'), C('#5f6455'), C('#7f8068'), C('#565c52')], SKIN = [C('#77806c'), C('#687260'), C('#879078'), C('#5c6656')];
     for (let i = 0; i < n; i++) {
@@ -589,7 +594,7 @@ function* murkIsle(kind, K) {
       A.limb([20.9, 11.3, ze(8.1)], [24.6, 11.0, ze(7.9)], 0.2, 0.2, C('#232a24'), 4);
     }
     K.anim.eye = [...A.T([22.6, 12.0, 7.3]), ...A.T([22.6, 12.0, -7.3]), ha];
-    { const p = A.T([18, 16.6, 0.5]); W.thorn(K, p[0], p[1], p[2], 1.3, LEAF, rg); }
+    { const p = A.T([18, 16.6, 0.5]); W.thorn(K0, p[0], p[1], p[2], 1.3, LEAF, rg); }
     for (const u of [10, 16, 22]) { const p = A.T([u, 0, 0]); K.solid(p[0], p[2]); }
     lmark(...(p => [p[0], p[2]])(A.T([20, 0, 0])), 7, 'the head', 'holmhead');
     yield 0;
@@ -604,6 +609,8 @@ function* murkIsle(kind, K) {
     }
     { const a = ha + Math.PI, p = pol(a, rA(a)), F = at(K, p[0], 0, p[1], a), f = (x, y, w) => F.ring(1, 0, 6).map(q => [x, y + q[2] * w * 0.6, q[0] * w]); F.skin([f(0, 1.6, 2.4), f(6, 1.0, 1.4), f(11, 0.3, 0.3)], (k, i) => SKIN[(i + k) % 4]); }
     yield 0;
+    const HOLM = K !== K0;
+    hush();
     // ---- somebody has tried: a collar and chains to iron posts in the sea; one has come away ----
     const ch = (da, d, y, broken) => {
       const a = thc + da, p0 = pol(a, rA(a) - 2), p1 = pol(a + 0.1, rA(a) + d), T = [p0[0], 6.5, p0[1]];
@@ -616,7 +623,7 @@ function* murkIsle(kind, K) {
     ch(-0.75, 21, 0, 0);
     ch(2.35, 20, 0, 1);
     ch(-1.45, 21, 0, 1);
-    { const N = [...Array(12)].map((_, i) => { const t = (i / 12) * TAU; return A.T([5 - Math.sin(t) * 1.4, 7.0 + Math.sin(t) * 3.9, Math.cos(t) * 4.0]); }); for (let i = 0; i < 12; i++) limb(G, N[i], N[(i + 1) % 12], 0.42, 0.42, W.RUST[i % 3], 5); }
+    { const N = [...Array(12)].map((_, i) => { const t = (i / 12) * TAU; return A.T([5 - Math.sin(t) * 1.4, 7.0 + Math.sin(t) * 3.9, Math.cos(t) * 4.0]); }); if (!HOLM) for (let i = 0; i < 12; i++) limb(G, N[i], N[(i + 1) % 12], 0.42, 0.42, W.RUST[i % 3], 5); }
     // ---- on its back: a ring of stones that has slid, a cottage without a roof, trees ----
     for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU, x = HX * 0.3 + Math.cos(a) * 6.5, z = HZ * 0.3 + Math.sin(a) * 6.5, S = at(K, x, topY(x, z), z, a, 0.1 + 0.18 * hsh(k, 2), 0.12), h = 3.2 + 2 * hsh(k, 7); S.skin([S.ring(1.0, -1, 5), S.ring(0.9, h * 0.6, 5), S.ring(0.5, h, 5)], (q, i) => STONE[(i + k) % 4], MOSS[k % 3]); }
     put(HX * 0.3, HZ * 0.3, 8.5);
@@ -629,7 +636,7 @@ function* murkIsle(kind, K) {
     yield 'murk: the old woman of the fog';
     // ---- she sits with her face to the landing, her shawl run out into the hill ----
     const S = 1.12, bx = -ux * R * 0.2, bz = -uz * R * 0.2, y0 = topY(bx, bz) - 3,
-      A = at(K, bx, y0, bz, thc), N = 26,
+      A = at(greatSet(K, 'great cailleach', bx, y0, bz, thc - Math.PI / 2) ? greatNul(K) : K, bx, y0, bz, thc), N = 26,
       GREY = ['#6d7274', '#5f6467', '#7c8080', '#565b60'].map(C), HAIR = ['#dfe0d8', '#cbcec8', '#eeeee6'].map(C), FACE = ['#a8a59a', '#b5b1a4', '#9a978d'].map(C),
       ring = (y, rf, rb, rz, cx, fold) => [...Array(N)].map((_, i) => { const t = (i / N) * TAU, c = Math.cos(t), s = Math.sin(t), k = 1 + fold * (i % 2 ? 1 : -1) + fold * 0.7 * Math.sin(t * 5 + y); return [(cx + c * (c > 0 ? rf : rb) * k) * S, y * S, s * rz * k * S]; }),
       Q = [[0, 20, 13, 19, 0, 0.07], [6, 16.5, 11.5, 16, 0, 0.07], [10.5, 14.6, 10, 13.5, 0, 0.05], [12.6, 12.4, 9.5, 12, 0, 0.03], [13.6, 5.2, 9, 10.6, 0, 0.04], [19, 5.4, 8, 10.4, 0, 0.05], [24.5, 5.4, 7.2, 10.2, 0.2, 0.05], [28, 5.0, 6.4, 8.6, 0.8, 0.04], [30, 3.8, 4.8, 5.4, 1.4, 0.03]].map(q => ring(...q));
@@ -646,11 +653,11 @@ function* murkIsle(kind, K) {
       for (let k = 0; k < 4; k++) { const e = t => F(5.85 - 0.35 * t, 0.55 - 0.35 * Math.sin(t * 3.1), s * (0.95 + 1.6 * t)); A.limb(e(k / 4), e((k + 1) / 4), 0.17 * S, 0.17 * S, C('#4a4a4a'), 4); } // (eyes shut)
       A.limb(F(5.9, 1.55, s * 0.8), F(5.3, 1.5, s * 2.7), 0.36 * S, 0.24 * S, HAIR[1], 5);
       // her hair: two white falls, all the way down over the knees into the heather
-      for (let k = 0; k < 5; k++) { const z = s * (3.0 + k * 0.85); WITCHY.tube(G, [F(4.6 - k * 0.5, 3.0, s * (1.6 + k * 0.45)), F(4.7 - k * 0.5, -2, z * 0.95), [(6.6 - k * 0.3) * S, 23 * S, z * 1.18 * S], [(7.0 - k * 0.2) * S, 15.2 * S, z * 1.35 * S], [(13.6 - k * 0.5) * S, 12.2 * S, z * 1.5 * S], [(17.8 - k * 0.5) * S, 5 * S, z * 1.6 * S]].map(p => A.T(p)), 9, t => (0.62 - 0.2 * t) * S, HAIR, 5, { kn: 0.1, s: k * 5 }); }
+      for (let k = 0; k < 5; k++) { const z = s * (3.0 + k * 0.85); WITCHY.tube(A.K.G, [F(4.6 - k * 0.5, 3.0, s * (1.6 + k * 0.45)), F(4.7 - k * 0.5, -2, z * 0.95), [(6.6 - k * 0.3) * S, 23 * S, z * 1.18 * S], [(7.0 - k * 0.2) * S, 15.2 * S, z * 1.35 * S], [(13.6 - k * 0.5) * S, 12.2 * S, z * 1.5 * S], [(17.8 - k * 0.5) * S, 5 * S, z * 1.6 * S]].map(p => A.T(p)), 9, t => (0.62 - 0.2 * t) * S, HAIR, 5, { kn: 0.1, s: k * 5 }); }
       // her hands, round the cottage
       const sl = [[3, 22, s * 9.2], [8, 16.5, s * 9.6], [11, 14.2, s * 7.4]].map(p => A.T(p.map(q => q * S)));
-      WITCHY.tube(G, sl, 5, t => (2.7 - 0.7 * t) * S, GREY, 8, { kn: 0.08 });
-      for (let k = 0; k < 4; k++) WITCHY.tube(G, [[11, 14, s * (7.4 - k * 0.2)], [12.6 - k * 0.7, 14.6, s * (5.9 - k * 0.1)], [12.3 - k * 0.9, 13.4, s * 4.4]].map(p => A.T(p.map(q => q * S))), 3, t => (0.62 - 0.15 * t) * S, FACE, 5, { kn: 0.05 });
+      WITCHY.tube(A.K.G, sl, 5, t => (2.7 - 0.7 * t) * S, GREY, 8, { kn: 0.08 });
+      for (let k = 0; k < 4; k++) WITCHY.tube(A.K.G, [[11, 14, s * (7.4 - k * 0.2)], [12.6 - k * 0.7, 14.6, s * (5.9 - k * 0.1)], [12.3 - k * 0.9, 13.4, s * 4.4]].map(p => A.T(p.map(q => q * S))), 3, t => (0.62 - 0.15 * t) * S, FACE, 5, { kn: 0.05 });
     }
     yield 0;
     // ---- the cottage with a light in the window, and no door ----
@@ -673,6 +680,7 @@ function* murkIsle(kind, K) {
     // ---- blades of rock, a stream between every two ----
     const n = 7, wh = [], WATER = [C('#a3c0be'), C('#b4cdca'), C('#97b6b5')], tilt = thc + 0.5, c1 = Math.cos(tilt), s1 = Math.sin(tilt), T0 = (al, ac) => [c1 * al - s1 * ac, s1 * al + c1 * ac];
     const HT = [];
+    hush(greatSet(K, 'great blades', 0, 0, 0, tilt - Math.PI / 2));
     for (let k = 0; k < n; k++) {
       const ac = (k - 3) * 9.6, l = R * (1.0 - 0.05 * Math.pow(k - 3, 2)), h = [17, 30, 22, 41, 25, 33, 15][k], sh = [6, -7, 3, -4, 8, -6, 2][k], m = 9;
       HT.push(h);
@@ -690,6 +698,7 @@ function* murkIsle(kind, K) {
       }
       yield 0;
     }
+    hush();
     // the streams: troughs on legs, each running its own way, spilling onto a wheel
     for (let k = 0; k < n - 1; k++) {
       const ac = (k - 2.5) * 9.6, dir = k % 2 ? 1 : -1, g0 = topY(...(p => [p[0], p[1]])(T0(dir * R * 0.34, ac))), y = g0 + Math.max(8.5, Math.min(HT[k], HT[k + 1]) * 0.5), x0 = -dir * R * 0.6, x1 = dir * R * 0.22, B2 = at(K, 0, 0, 0, tilt), r = Math.min(4.8, (y - g0) * 0.5), yw = g0 + r * 0.95;
@@ -733,12 +742,12 @@ function* murkIsle(kind, K) {
     put(cx, cz, 24);
     {
       // on top of it all the lamp-house: eight panes, a pointed cap, a gold bird
-      const y = y0 + 37.5, A = at(K, cx, y, cz, 0);
+      const y = y0 + 37.5, A = at(greatSet(K, 'great lamphouse', cx, y, cz, thc - Math.PI / 2) ? greatNul(K) : K, cx, y, cz, 0);
       A.skin([A.ring(3.4, -4, 8), A.ring(3.0, 4.5, 8), A.ring(3.9, 5.0, 8), A.ring(3.9, 5.5, 8)], (k, j) => (k > 1 ? WOOD[0] : STONE[j % 4]), WOOD[2]);
       A.skin([A.ring(2.3, 5.5, 8), A.ring(2.7, 8.2, 8), A.ring(2.2, 10.4, 8)], (k, j) => W.LAMP[(j + k) % 2], null, K.LG);
       for (let j = 0; j < 8; j++) { const p = A.ring(2.75, 5.5, 8)[j]; A.limb(p, [p[0], 10.6, p[2]], 0.16, 0.16, W.IRON, 4); }
       A.skin([A.ring(3.7, 10.4, 8), A.ring(1.6, 13.0, 8), A.ring(0.2, 16.5, 8)], (k, j) => W.SLATE[(j + k) % 4], W.SLATE[0]);
-      SUNKY.vane(A, 0, 16.4, 0, 1.4);
+      if (A.K === K) SUNKY.vane(A, 0, 16.4, 0, 1.4);
       const c = A.T([0, 8, 0]);
       K.big(c[0], c[1], c[2], 8);
       lmark(cx, cz, 14, 'the heap of houses', 'heap');
@@ -776,7 +785,7 @@ function* murkIsle(kind, K) {
     for (let a = thc - 1.15; a < thc - 0.4; a += 0.02) if (rA(a) > rA(tb)) tb = a;
     for (const [a, r, s, ry] of [[ta, rA(ta) - 8, 1.7, thc + 0.35], [tb, rA(tb) - 8, 1.55, thc - 0.5], [Math.atan2(HZ, HX), Math.hypot(HX, HZ) * 0.7, 2.5, thc + 0.05]]) {
       const [x, z] = pol(a, r);
-      W.ear(K, x, topY(x, z), z, ry, s);
+      if (!greatSet(K, 'great ear', x, topY(x, z), z, ry - Math.PI / 2, s)) W.ear(K, x, topY(x, z), z, ry, s);
       put(x, z, 5 * s);
       if (s > 2) lmark(x, z, 8, 'the great ear', 'greatear');
       yield 0;

@@ -1,0 +1,8 @@
+// what an island is like under the things that stand on it: node measure.js <game>   (run it on a game where the old code still builds them, OLD=1 does that)   -> tools/blender/isles.json (small-giants.py builds the great pieces of the smaller islands to these measures)
+(async()=>{const k=await require('./kit.js')(process.argv[2]||'out/game',{dpr:1});await k.go(.5);await k.pg.evaluate(()=>{BAKE.off=true});
+const D=await k.pg.evaluate(()=>{const out={};let cur;
+for(const f of ['sunkIsle','murkIsle','sleepIsle','emberIsle','frostIsle','witchIsle']){const o=window[f];window[f]=function(kind,K){cur.kind=kind;const g=o(kind,K);cur.K=K;const r=v=>Math.round(v*100)/100,r1=v=>Math.round(v*10)/10;
+ if(kind==='root'){cur.tubes=[];const t=WITCHY.tube;WITCHY.tube=function(G,P,m,rad,c,n,q){if(G===K.G)cur.tubes.push([P.map(p=>p.map(r)),[0,.25,.5,.75,1].map(t=>r(rad(t)))]);return t.apply(this,arguments)};cur.undo=()=>{WITCHY.tube=t}}
+ cur.R=r(K.R);cur.thc=K.thc;cur.HX=r(K.HX);cur.HZ=r(K.HZ);cur.seed=K.seed;cur.rA=[...Array(180)].map((_,i)=>r(K.rA(i/180*Math.PI*2)));const n=Math.ceil(K.R*1.5/2);cur.n=n;cur.top=[];for(let z=-n;z<=n;z++)for(let x=-n;x<=n;x++)cur.top.push(r1(K.topY(x*2,z*2)));const J=K.JET();cur.jet=J&&{ja:J.ja,r0j:r(J.r0j),jl:r(J.jl)};return g}}
+for(const e of ISL){cur={};try{LAB.make(e.o)}catch(x){cur.err=x.message}if(cur.undo){cur.undo();delete cur.undo}if(cur.kind){delete cur.K;out[e.o.name]=cur}}return out});
+require('fs').writeFileSync('../tools/blender/isles.json',JSON.stringify(D));for(const n in D)console.log(n,D[n].kind,D[n].R,D[n].thc.toFixed(2),D[n].HX,D[n].HZ,D[n].err||'');await k.end();process.exit()})().catch(e=>{console.error(e);process.exit(1)});

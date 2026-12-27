@@ -285,10 +285,14 @@ const FROSTY = (() => {
 
 // ---------- the islands ----------
 function* frostIsle(kind, K) {
+  let G = K.G;
   const W = FROSTY,
     { C, mul, hsh, ICE, DEEP, SNOW, BLACK, WOOD, PLANK, BONE, HIDE, FUR, IRON, COPPER, DOOR, WOOL, ROPE, RED } = W,
     { at, pane, archLine } = SUNKY,
-    { G, R, thc, rA, topY, limb, blob, seed } = K,
+    K0 = K,
+    // (on: what comes now is only said, not built: a model from Blender stands there. islands/great-parts.js)
+    hush = on => { K = on ? greatNul(K0) : K0; G = K.G; },
+    { R, thc, rA, topY, limb, blob, seed } = K,
     rg = rng(seed * 331 + 17),
     ux = Math.cos(thc),
     uz = Math.sin(thc),
@@ -490,6 +494,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     // ---- a ring of black stone. Every so far a bow of a ship is built into it, and the ice has come up against that ----
     const N = 30, gap = 0.3, ro = a => rA(a) - 2.0, sec = k => thc + gap + (k / N) * (TAU - 2 * gap), H = k => 13 + 1.6 * hsh(k >> 1, 4),
       pw = (k, t, side) => { const a = sec(k), r = ro(a) - (side > 0 ? 3.2 * t : 5.6 - 0.8 * t), p = pol(a, r); return [p[0], lerp(-4, H(k), t), p[1]]; };
+    hush(greatSet(K, 'great ringwall', 0, 0, 0, thc - Math.PI / 2));
     for (let k = 0; k < N; k++) {
       const a = sec(k + 0.5), md = pol(a, ro(a) - 3.2), m = [md[0], 5, md[1]], B2 = at(K, md[0], 0, md[1], a), l = Math.hypot(pw(k, 1, 1)[0] - pw(k + 1, 1, 1)[0], pw(k, 1, 1)[2] - pw(k + 1, 1, 1)[2]), h = Math.min(H(k), H(k + 1));
       for (let q = 0; q < 5; q++) { G.quad(pw(k, q / 5, 1), pw(k + 1, q / 5, 1), pw(k + 1, (q + 1) / 5, 1), pw(k, (q + 1) / 5, 1), mul(q === 0 ? DEEP[k % 3] : BLACK[[0, 1, 0, 2, 0][q]], 0.95 + 0.13 * hsh(k, q)), m); }
@@ -501,19 +506,20 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
         const b = 5.2, x0 = 0.5, x1 = 8.8, y1 = h * 0.86;
         for (const s of [-1, 1]) { B2.quad([x0 + 1.8, -4, s * b], [x1 + 1.5, -4, 0], [x1 - 1.2, y1, 0], [x0 - 0.8, y1, s * b * 0.8], mul(BLACK[(k + s + 4) % 4], 1.12), [0, 3, 0]); B2.tri([x0 - 0.8, y1, s * b * 0.8], [x1 - 1.2, y1, 0], [x0 - 1.4, y1 + 1.6, 0], SNOW[(k + 1) % 3], [0, 0, 0]); }
         B2.limb([x1 + 1.5, -4, 0], [x1 - 1.2, y1 + 0.2, 0], 0.55, 0.5, IRON[0], 5);
-        for (const s of [-1, 1]) { const q = B2.T([x1 + 1, 0, s * 5.5]); if (!jetNear(q[0], q[2], 6)) { W.heap(K, q[0], 0, q[2], a + s * 0.5, 1.4 + 0.5 * hsh(k, s), k + s); if (!jetNear(q[0], q[2], 14)) K.solid(q[0], q[2]); } }
-      } else if (k % 2) { const q = B2.T([5.5, 0, 0]); if (!jetNear(q[0], q[2], 6)) W.heap(K, q[0], 0, q[2], a, 1.3 + 0.7 * hsh(k, 2), k); }
+        for (const s of [-1, 1]) { const q = B2.T([x1 + 1, 0, s * 5.5]); if (!jetNear(q[0], q[2], 6)) { W.heap(K0, q[0], 0, q[2], a + s * 0.5, 1.4 + 0.5 * hsh(k, s), k + s); if (!jetNear(q[0], q[2], 14)) K.solid(q[0], q[2]); } }
+      } else if (k % 2) { const q = B2.T([5.5, 0, 0]); if (!jetNear(q[0], q[2], 6)) W.heap(K0, q[0], 0, q[2], a, 1.3 + 0.7 * hsh(k, 2), k); }
       if (k % 5 === 4) yield 0;
     }
+    hush();
     for (let a = 0; a < TAU; a += 0.12) if (Math.abs(wrapA(a - thc)) > gap) { const p = pol(a, ro(a) - 3); put(p[0], p[1], 3.6); }
     // ---- towers on the wall; two at the gate, with a lamp and a gate of iron pulled up ----
     const tw = (x, z, b, h, i, o) => {
       o = o || {};
-      const y = topY(x, z), T = at(W.lit(K), x, y, z, o.ry || 0, 0, 0), n = 8, Rr = q => b * (1.12 - 0.2 * q);
+      const y = topY(x, z), F = at(K, x, y, z, o.ry || 0), T = greatSet(K, 'great walltower', x, y, z, Math.atan2(z, x) - Math.PI / 2, [b / 4.2, h / 14.5, b / 4.2]) ? at(greatNul(K), x, y, z, o.ry || 0) : at(W.lit(K), x, y, z, o.ry || 0, 0, 0), n = 8, Rr = q => b * (1.12 - 0.2 * q);
       T.skin([-0.25, 0.2, 0.4, 0.6, 0.8, 1].map((q, k) => T.ring(Rr(Math.max(0, q)), k ? q * h : -5, n, Math.PI / 8)), (k, j) => mul(BLACK[[1, 0, 1, 0, 2][k % 5]], 0.95 + 0.13 * hsh(j, k + i)), null);
       T.skin([T.ring(b * 0.95, h - 0.5, n, Math.PI / 8), T.ring(b * 1.28, h + 0.8, n, Math.PI / 8), T.ring(b * 1.28, h + 2.6, n, Math.PI / 8)], BLACK[2], BLACK[3]);
       T.skin([T.ring(b * 1.5, h + 2.3, n, Math.PI / 8), T.ring(b * 1.46, h + 3.0, n, Math.PI / 8), T.ring(b * 1.02, h + 4.4 + b * 0.24, n, Math.PI / 8), T.ring(b * 0.42, h + 5.0 + b * 0.62, n, Math.PI / 8)], (k, j) => (k === 0 ? WOOD[1] : SNOW[(j + k + i) % 3]), SNOW[0]);
-      if (o.fire) { const t = h + 5.0 + b * 0.62; T.skin([T.ring(0.5, t - 0.4, 7), T.ring(0.5, t + 1.6, 7), T.ring(1.5, t + 2.8, 7), T.ring(1.4, t + 3.0, 7)], IRON[1], C('#ff9a32'), 0); const p = T.T([0, t + 2.9, 0]); fireAt(p[0], p[1], p[2], 1.3); }
+      if (o.fire) { const t = h + 5.0 + b * 0.62; F.skin([T.ring(0.5, t - 0.4, 7), T.ring(0.5, t + 1.6, 7), T.ring(1.5, t + 2.8, 7), T.ring(1.4, t + 3.0, 7)], IRON[1], C('#ff9a32'), 0); const p = T.T([0, t + 2.9, 0]); fireAt(p[0], p[1], p[2], 1.3); }
       for (let k = 0; k < n; k += o.w || 2) { const f = (u, yy, e) => { const a = ((k + 1) / n) * TAU + (k % 2 ? 0 : 0), c = Math.cos(a), s = Math.sin(a), r = b * Math.cos(Math.PI / 8) * (yy > h ? 1.28 : 1.12 - (0.2 * yy) / h) + (e || 0); return [c * r - s * u, yy, s * r + c * u]; }; pane(T, f, 0, h + 1.0, 0.8, 1.2, 1, { frame: BONE[1], m: 2 }); if (h > 12) pane(T, f, 0, h * 0.55, 0.8, 1.5, 1, { frame: BONE[1], m: 2 }); }
       put(x, z, b * 1.3);
     };
@@ -521,7 +527,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     for (let k = 4; k < N; k += 7) { const a = sec(k), p = pol(a, ro(a) - 3.6); tw(p[0], p[1], 3.9, 12.5 + 3 * hsh(k, 2), k); }
     yield 0;
     {
-      const a = thc, r = ro(a) - 3.6, p = pol(a, r), y = topY(p[0], p[1]), w = 2 * Math.tan(gap) * r * 0.8, B2 = at(K, p[0], y, p[1], thc), f = (u, yy, e) => [1.6 + (e || 0), yy, -u];
+      const a = thc, r = ro(a) - 3.6, p = pol(a, r), y = topY(p[0], p[1]), w = 2 * Math.tan(gap) * r * 0.8, B2 = at(greatSet(K, 'great gatehouse', p[0], y, p[1], thc - Math.PI / 2) ? greatNul(K) : K, p[0], y, p[1], thc), f = (u, yy, e) => [1.6 + (e || 0), yy, -u];
       SUNKY.archWall(B2, f, -w / 2, w / 2, 0, 14, 0, 7.2, 10, 3.2, () => BLACK[0]);
       for (let k = -3; k <= 3; k++) { B2.box(1.2, 14, k * (w / 7), 1.3, 1.8, w / 12, BLACK[(k + 4) % 4]); B2.box(1.2, 15.8, k * (w / 7), 1.45, 0.35, w / 11, SNOW[1]); }
       for (let k = -3; k <= 3; k++) B2.limb([0, 6.4, k * 1.05], [0, 10.2 - Math.abs(k) * 0.4, k * 1.05], 0.17, 0.17, IRON[1], 4);
@@ -535,7 +541,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     {
       const p = pl(-R * 0.16, 0), y = topY(p[0], p[1]), T = at(W.lit(K), p[0], y, p[1], thc - Math.PI / 2);
       {
-        const T2 = at(W.lit(K), p[0] - ux * 12, y, p[1] - uz * 12, thc - Math.PI / 2);
+        const T2 = at(greatSet(K, 'great hall', p[0] - ux * 12, y, p[1] - uz * 12, thc - Math.PI / 2) ? greatNul(K) : W.lit(K), p[0] - ux * 12, y, p[1] - uz * 12, thc - Math.PI / 2);
         let yy = -3;
         for (const [w, h] of [[17, 15], [13.5, 9.5], [10, 8.5]]) {
           for (let q = 0; q < 4; q++) T2.skin([W.rnd8(w * (1 - 0.012 * q), w * (1 - 0.012 * q), yy + (h * q) / 4, 1.1), W.rnd8(w * (0.988 - 0.012 * q), w * (0.988 - 0.012 * q), yy + (h * (q + 1)) / 4, 1.1)], (k, j) => mul(BLACK[[1, 0, 1, 2][q]], 0.96 + 0.12 * hsh(j, q)));
@@ -561,7 +567,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
   } else if (kind === 'raven') {
     yield 'frost: the raven';
     // ---- the rock: she sits with her back to the wind and looks at whoever comes in. A: +x to the landing ----
-    const p0 = pl(-R * 0.26, 0), y0 = topY(p0[0], p0[1]) - 1, A = at(K, p0[0], y0, p0[1], thc + 1.12), n = 12,
+    const p0 = pl(-R * 0.26, 0), y0 = topY(p0[0], p0[1]) - 1, A = at(greatSet(K, 'great raven', p0[0], y0, p0[1], thc + 1.12 - Math.PI / 2) ? greatNul(K) : K, p0[0], y0, p0[1], thc + 1.12), n = 12,
       Q = [[-17, 3, 1.5, 1.2], [-13, 7, 5.5, 4], [-8, 12, 8.5, 9], [-2, 17, 10, 13], [4, 22, 9.6, 13], [8, 28, 7.6, 9.5], [9.6, 34, 6.2, 6.6], [11.5, 38, 5.8, 5.6], [15, 38.6, 4.4, 4.6], [17.5, 37.8, 2.7, 3.0]],
       RR = Q.map((q, k) => [...Array(n)].map((_, j) => { const a = (j / n) * TAU + 0.26, up = k < 5 ? 0.25 + 0.1 * k : 0.62, w = 1 + 0.13 * (hsh(j, k + 2) - 0.5); return [q[0] - Math.cos(a) * q[3] * Math.sin(up) * w, Math.max(-3, q[1] + Math.cos(a) * q[3] * Math.cos(up) * w), Math.sin(a) * q[2] * w]; }));
     A.skin(RR, (k, j) => { const c = Math.cos(((j + 0.5) / n) * TAU + 0.26); return c > 0.72 && k < 7 ? SNOW[(j + k) % 3] : mul(BLACK[(j * 3 + k * 2) % 4], 0.92 + 0.2 * hsh(j, k)); }, BLACK[1]);
@@ -599,7 +605,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
   } else if (kind === 'brow') {
     yield "frost: the giant's forehead";
     // ---- only his brow is above the ice. A: +x to the landing ----
-    const c0 = -R * 0.3, o0 = pl(c0, 0), y0 = topY(o0[0], o0[1]) - 1.5, A = at(K, o0[0], y0, o0[1], thc), n = 22,
+    const c0 = -R * 0.3, o0 = pl(c0, 0), y0 = topY(o0[0], o0[1]) - 1.5, A = at(greatSet(K, 'great jotun', o0[0], y0, o0[1], thc - Math.PI / 2) ? greatNul(K) : K, o0[0], y0, o0[1], thc), n = 22,
       // (how far his face comes out: round, with a ridge at the brows, hollow at the eyes. a: round him, y: how high)
       Rw = 31, Rf = 27,
       prof = y => (y > 21 ? 1.0 * Math.sqrt(Math.max(0, 1 - Math.pow((y - 21) / 27, 2))) : y > 17 ? lerp(0.965, 1.05, (y - 17) / 4) : y > 8 ? lerp(0.9, 0.965, (y - 8) / 9) : 0.95),
@@ -609,6 +615,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     put(o0[0], o0[1], 31);
     lmark(o0[0], o0[1], 30, "the giant's brow", 'brow');
     yield 0;
+    hush(A.K !== K);
     // furrows across the forehead: he is dreaming of something
     for (const [y, d, w] of [[26.5, 0, 0.62], [30.5, 0.05, 0.55], [34, -0.03, 0.4]]) for (let k = 0; k < 7; k++) { const e = t => { const a = lerp(-w, w, t) + d, p = pt(a, y + 0.9 * Math.sin(t * Math.PI) + 0.25 * Math.sin(t * 9)); return [p[0] + 0.12, p[1], p[2]]; }; A.limb(e(k / 7), e((k + 1) / 7), 0.42, 0.42, DEEP[k % 3], 4); }
     // the brows: long drifts of snow, icicles at their edge; under them the shut eyes
@@ -642,6 +649,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
       if (!jetNear(P[3][0], P[3][2], 14)) K.solid(P[3][0], P[3][2]);
       if (s > 0 && k === 1) lmark(P[1][0], P[1][2], 5, 'the fingers', 'fingers');
     }
+    hush();
     // ---- no fires: the rack where you leave your lamp, all of them out; a board; buckets of snow ----
     {
       let da = 0.34, p = pol(thc + da, rA(thc + da) - 6);
@@ -665,6 +673,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     const N = 30, gap = 0.5, sec = k => thc + gap + (k / N) * (TAU - 2 * gap), hh = k => (19 - 7 * Math.pow(Math.abs((k / N) * 2 - 1), 3)) * (0.72 + 0.56 * hsh(k, 5)), ro = a => rA(a) + 1.0, ri = a => R * 0.6 * (1 + 0.06 * Math.sin(a * 3 + 1)), m = 5,
       wall = (k, q, side) => { const a = sec(k), h = hh(k), t = q / m, w = 0.9 * (hsh(q, k) - 0.5), r = side > 0 ? ro(a) - 5 * t + w : ri(a) + 3.4 * t + w, p = pol(a, r); return [p[0], lerp(-3, h, t), p[1]]; },
       mid = k => { const a = sec(k + 0.5), p = pol(a, (ro(a) + ri(a)) / 2); return [p[0], 7, p[1]]; };
+    hush(greatSet(K, 'great iceshore', 0, 0, 0, thc - Math.PI / 2));
     for (let k = 0; k < N; k++) {
       for (const s of [1, -1]) for (let q = 0; q < m; q++) G.quad(wall(k, q, s), wall(k + 1, q, s), wall(k + 1, q + 1, s), wall(k, q + 1, s), mul(q === 0 ? DEEP[k % 3] : q === m - 1 ? SNOW[(k + 1) % 4] : ICE[(k * 3 + q) % 4], 0.93 + 0.12 * hsh(k, q + s)), mid(k));
       G.quad(wall(k, m, 1), wall(k + 1, m, 1), wall(k + 1, m, -1), wall(k, m, -1), SNOW[k % 3], [mid(k)[0], -40, mid(k)[2]]);
@@ -680,6 +689,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
       if (s > 0) lmark(p[0], p[1], 7, 'the horns', 'horns');
     }
     yield 0;
+    hush();
     // ---- the bay: a floor of ice, plates that fit each other, dark water in the seams ----
     const yl = topY(0, 0) + 0.25, nn = 26;
     for (let k = 0; k < nn; k++) { const a = (k / nn) * TAU, b = ((k + 1) / nn) * TAU, e = t => { const o = Math.abs(wrapA(t - thc)) < gap ? Math.min(rA(t) - 3, ri(t) * 1.3) : ri(t) * 1.06, p = pol(t, o); return [p[0], yl, p[1]]; }; G.tri(e(a), e(b), [0, yl, 0], C('#6fa9c2'), [0, -9, 0]); }
@@ -687,7 +697,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     yield 0;
     // ---- the ship. She came in for one night ----
     {
-      const p = pl(-4, 3), A = W.ship(K, p[0], yl - 1.2, p[1], thc + 2.2, 1.12, 0.03, 0.13);
+      const p = pl(-4, 3), A = W.ship(great('great stayed') && seaSet(K, 'great stayed', [], p[0], yl - 1.2, p[1], thc + 2.2, 1, 1, 1, 0.03, 0.13) ? greatNul(K) : K, p[0], yl - 1.2, p[1], thc + 2.2, 1.12, 0.03, 0.13);
       for (let k = 0; k < 9; k++) { const a = (k / 9) * TAU, q = A.T([Math.cos(a) * 13.5, 0, Math.sin(a) * 6.8]); W.peak(K, q[0], yl, q[2], 2.0, 2.4 + 2.2 * hsh(k, 3), k, { n: 5 }); }
       put(p[0], p[1], 9);
       for (const u of [-10, 10]) { const q = A.T([u, 0, 0]); put(q[0], q[2], 6); }
@@ -708,6 +718,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
   } else if (kind === 'stove') {
     yield 'frost: the stove';
     // ---- the stove, as tall as a church. A: +z to the landing (it looks at you) ----
+    hush(greatSet(K, 'great stove', ...(p => [p[0], topY(p[0], p[1]), p[1]])(pl(-R * 0.14, 0)), thc - Math.PI / 2));
     const p0 = pl(-R * 0.14, 0), y0 = topY(p0[0], p0[1]), A = at(K, p0[0], y0, p0[1], thc - Math.PI / 2), n = 12, ST = [IRON[0], IRON[2], IRON[1]],
       B = [[1.4, 7.4], [2.2, 8.4], [3.0, 8.2], [3.8, 7.2], [8, 8.6], [12, 8.2], [15, 6.6], [16, 7.6], [17, 7.6], [17.6, 6.2], [20, 5.0], [21, 5.6], [21.8, 3.0], [22.4, 2.6]];
     for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU + Math.PI / 4; W.tube(G, [[Math.cos(a) * 6, 2.4, Math.sin(a) * 6], [Math.cos(a) * 8.2, 1.4, Math.sin(a) * 8.2], [Math.cos(a) * 7.8, 0, Math.sin(a) * 7.8], [Math.cos(a) * 9.6, -0.8, Math.sin(a) * 9.6]].map(p => A.T(p)), 6, t => 1.3 - 0.4 * t, IRON, 6, { kn: 0.03, tw: 0 }); }
@@ -725,6 +736,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     { const P = [[0, 21, 0], [0, 27.5, 0], [0.6, 29.6, 0], [3.2, 31, 0], [6, 32.4, 0], [6.6, 34.6, 0], [6.6, 43, 0]]; W.tube(G, P.map(p => A.T(p)), 14, () => 1.55, IRON, 8, { kn: 0.03, tw: 0 }); for (const [q, y] of [[0, 24.5], [6.6, 38]]) A.skin([A.ring(1.95, y, 8, 0, q, 0), A.ring(1.95, y + 0.7, 8, 0, q, 0)], C('#c08a3a'), IRON[0]); A.skin([A.ring(2.6, 43.6, 8, 0, 6.6, 0), A.ring(2.4, 44.2, 8, 0, 6.6, 0), A.ring(0.3, 46, 8, 0, 6.6, 0)], SNOW[1], SNOW[0]); for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.4; A.limb([6.6, 40, 0], [6.6 + Math.cos(a) * 14, 14 - 14, Math.sin(a) * 14], 0.08, 0.08, IRON[2], 3); } const s = A.T([6.6, 46.5, 0]); K.smoke.push([s[0], s[1], s[2], 3.6], [s[0], s[1], s[2], 2.4]); }
     // a kettle and a pan on top: somebody uses the thing
     A.skin([A.ring(1.2, 21.4, 8, 0, -3.4, 0.6), A.ring(1.5, 22.6, 8, 0, -3.4, 0.6), A.ring(0.5, 23.6, 8, 0, -3.4, 0.6)], COPPER[1], COPPER[3]);
+    hush();
     put(p0[0], p0[1], 13.5);
     for (const u of [16, 24, 32]) { const q = pl(-R * 0.14 + u, 0); put(q[0], q[1], 8); } // (nobody builds in front of it)
     lmark(p0[0], p0[1], 11, 'the stove', 'stove');
@@ -746,7 +758,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     // ---- what is left of the glacier: blocks on a grid, as high as they have not cut it yet. A: +x to the landing ----
     const p0 = pl(-R * 0.3, 0), y0 = topY(p0[0], p0[1]) - 0.5, A = at(K, p0[0], y0, p0[1], thc), g = 5.6, hb = 4.7, M = 5,
       H = (i, j) => { const x = i * g, z = j * g, q = A.T([x, 0, z]); if (!dry(q[0], q[2], 4.5) || Math.hypot(x, z) > 27) return 0; const d = Math.hypot(x + 9, z * 0.9) / 27, v = 7.0 * (1 - d * d) * (x > -2 ? 0.6 : 1) + 0.9 * (hsh(i, j) - 0.5) + (z > 5 ? 0.9 : 0) - (x > 2 && Math.abs(z) < 7 ? 2.4 : 0); return Math.max(0, Math.round(v)); };
-    const T0 = [];
+    const T0 = [], A1 = greatSet(K, 'great icecut', p0[0], y0, p0[1], thc - Math.PI / 2) ? at(greatNul(K), p0[0], y0, p0[1], thc) : A;
     for (let i = -M; i <= M; i++) for (let j = -M; j <= M; j++) {
       const h = H(i, j);
       if (!h) continue;
@@ -754,9 +766,9 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
       T0.push([x, z, top, i, j, h]);
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const l = H(i + di, j + dj);
-        for (let k = l; k < h; k++) { const a = k * hb + (k ? 0.12 : -3), b = (k + 1) * hb - 0.12, o = w * (1 - 0.02 * hsh(i + k, j)), P = (s, y) => [x + di * o + (di ? 0 : s * w), y, z + dj * o + (dj ? 0 : s * w)]; A.quad(P(-1, a), P(1, a), P(1, b), P(-1, b), [0, 1, 2].map(c => lerp(DEEP[2][c], ICE[(i + j + 40) % 3][c], clamp(0.25 + k * 0.2, 0, 1)) * (0.96 + 0.07 * hsh(i + di, j + k + dj))), [x, (a + b) / 2, z]); if (k < h - 1) A.quad(P(-1, b), P(1, b), [P(1, 0)[0] + di * 0.1 - di * 0.3, b + 0.24, P(1, 0)[2] - dj * 0.3], [P(-1, 0)[0] - di * 0.3, b + 0.24, P(-1, 0)[2] - dj * 0.3], DEEP[1], [x, -99, z]); }
+        for (let k = l; k < h; k++) { const a = k * hb + (k ? 0.12 : -3), b = (k + 1) * hb - 0.12, o = w * (1 - 0.02 * hsh(i + k, j)), P = (s, y) => [x + di * o + (di ? 0 : s * w), y, z + dj * o + (dj ? 0 : s * w)]; A1.quad(P(-1, a), P(1, a), P(1, b), P(-1, b), [0, 1, 2].map(c => lerp(DEEP[2][c], ICE[(i + j + 40) % 3][c], clamp(0.25 + k * 0.2, 0, 1)) * (0.96 + 0.07 * hsh(i + di, j + k + dj))), [x, (a + b) / 2, z]); if (k < h - 1) A1.quad(P(-1, b), P(1, b), [P(1, 0)[0] + di * 0.1 - di * 0.3, b + 0.24, P(1, 0)[2] - dj * 0.3], [P(-1, 0)[0] - di * 0.3, b + 0.24, P(-1, 0)[2] - dj * 0.3], DEEP[1], [x, -99, z]); }
       }
-      A.quad([x - w, top - 0.12, z - w], [x + w, top - 0.12, z - w], [x + w, top - 0.12, z + w], [x - w, top - 0.12, z + w], h > 5 || hsh(i, j + 9) < 0.45 ? SNOW[(i + j + 20) % 3] : ICE[2], [x, -99, z]);
+      A1.quad([x - w, top - 0.12, z - w], [x + w, top - 0.12, z - w], [x + w, top - 0.12, z + w], [x - w, top - 0.12, z + w], h > 5 || hsh(i, j + 9) < 0.45 ? SNOW[(i + j + 20) % 3] : ICE[2], [x, -99, z]);
       const q = A.T([x, 0, z]);
       put(q[0], q[2], 3.2);
     }
@@ -770,7 +782,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     }
     // ---- the crane on the edge, a block in its tongs ----
     {
-      const t = T0.filter(q => q[5] >= 4 && q[4] < 0).sort((a, b) => b[0] - a[0] || b[2] - a[2])[0] || T0[0], C2 = [t[0], t[2], t[1]], T = at(K, ...A.T(C2), thc - 1.15), h = 17;
+      const t = T0.filter(q => q[5] >= 4 && q[4] < 0).sort((a, b) => b[0] - a[0] || b[2] - a[2])[0] || T0[0], C2 = [t[0], t[2], t[1]], T1 = at(K, ...A.T(C2), thc - 1.15), T = greatSet(K, 'great icecrane', ...A.T(C2), thc - 1.15) ? at(greatNul(K), ...A.T(C2), thc - 1.15) : T1, h = 17;
       T.limb([0, -1, 0], [0, h, 0], 0.75, 0.55, WOOD[1], 6);
       for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU + 0.8; T.limb([Math.cos(a) * 2.2, -0.2, Math.sin(a) * 2.2], [0, 6.5, 0], 0.35, 0.3, WOOD[2], 5); }
       T.limb([-6, h - 4.5, 0], [17, h + 3, 0], 0.62, 0.42, WOOD[0], 6);
@@ -779,7 +791,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
       T.box(-6, h - 7.6, 0, 3, 3.4, 3, BLACK[1]);
       T.limb([16.4, h + 2.8, 0], [16.4, h - 6, 0], 0.12, 0.12, ROPE, 3);
       for (const s of [-1, 1]) { T.limb([16.4, h - 6, 0], [16.4 + s * 2.3, h - 8, 0], 0.22, 0.2, IRON[0], 5); T.limb([16.4 + s * 2.3, h - 8, 0], [16.4 + s * 1.8, h - 10, 0], 0.2, 0.16, IRON[0], 5); }
-      W.slab(T, 16.4, h - 12.4, 0, 3.8, 3.6, 3.8, 2, { bare: 1 });
+      W.slab(T1, 16.4, h - 12.4, 0, 3.8, 3.6, 3.8, 2, { bare: 1 });
       const q = A.T(C2);
       lmark(q[0], q[2], 5, 'the crane', 'crane');
     }
@@ -799,6 +811,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
   } else if (kind === 'kettle') {
     yield 'frost: the last kettle';
     // ---- three masts tied together, a chain, and the kettle over its fire ----
+    hush(greatSet(K, 'great kettle', ...(p => [p[0], topY(p[0], p[1]), p[1]])(pl(-R * 0.12, 0)), thc - Math.PI / 2));
     const p0 = pl(-R * 0.12, 0), y0 = topY(p0[0], p0[1]), A = at(K, p0[0], y0, p0[1], thc - Math.PI / 2), n = 14, top = 38, ky = 8.5, s = 1.0;
     const LEG = [0, 1, 2].map(k => { const a = (k / 3) * TAU + 0.52 + Math.PI; return [Math.cos(a) * 16, -2, Math.sin(a) * 16]; });
     for (const [k, l] of LEG.entries()) { A.limb(l, [-l[0] * 0.09, top + 2.5, -l[2] * 0.09], 1.0, 0.55, WOOD[k], 7); A.skin([A.ring(1.7, -1, 7, 0, l[0], l[2]), A.ring(1.4, 1.2, 7, 0, l[0] * 0.98, l[2] * 0.98)], BLACK[k], SNOW[1]); const q = A.T([l[0], 0, l[2]]); put(q[0], q[2], 2); }
@@ -823,6 +836,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     put(p0[0], p0[1], 11);
     lmark(p0[0], p0[1], 12, 'the kettle', 'kettle');
     yield 0;
+    hush();
     // ---- the lines: from the top of the masts to poles all round, socks and socks ----
     for (let k = 0; k < 11; k++) {
       const a = thc + 0.32 + (k / 10) * (TAU - 0.64), d = Math.min(rA(a) - 5, 31), p = pol(a, d), y = topY(...p), Q = [p[0], y + 7.5, p[1]], P = A.T([0, top - 5, 0]), c = [0.5, 0.52][k % 2];

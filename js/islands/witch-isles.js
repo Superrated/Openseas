@@ -322,9 +322,13 @@ const WITCHY = (() => {
 
 // ---------- the islands ----------
 function* witchIsle(kind, K) {
+  let G = K.G;
   const W = WITCHY,
     { C, mul, IRON, BARK } = W,
-    { G, D, P, R, thc, tha, HX, HZ, rA, topY, limb, blob, loc, seed } = K,
+    K0 = K,
+    // (on: what comes now is only said, not built: a model from Blender stands there. islands/great-parts.js)
+    hush = on => { K = on ? greatNul(K0) : K0; G = K.G; },
+    { D, P, R, thc, tha, HX, HZ, rA, topY, limb, blob, loc, seed } = K,
     rg = rng(seed * 311 + 77),
     LEAF = P.leaf,
     at = (a, r) => [Math.cos(a) * r, Math.sin(a) * r],
@@ -472,7 +476,8 @@ function* witchIsle(kind, K) {
       cz = HZ * 0.35,
       y0 = topY(cx, cz),
       p = (a, r, y) => [cx + Math.cos(thc + a) * r, y, cz + Math.sin(thc + a) * r],
-      TR = W.tube(G, [p(0, 0, y0 - 4), p(2.2, 2.5, y0 + 6), p(3.6, 5.5, y0 + 15), p(5.2, 6, y0 + 24), p(6.6, 5, y0 + 32), p(7.4, 11, y0 + 37), p(7.6, 18, y0 + 34), p(7.55, 21, y0 + 27.5), p(7.4, 18, y0 + 24.5), p(7.25, 15.5, y0 + 27)], 42, t => (t < 0.12 ? 9.2 - 28 * t : 5.8 - 5.0 * Math.pow((t - 0.12) / 0.88, 0.75)), BARK, 10, { moss: 0.8, s: 3, kn: 0.2, tw: 4.5 });
+      NEW = greatSet(K, 'great crook', 0, 0, 0, thc - Math.PI / 2),
+      TR = W.tube(NEW ? SEAP.nul : G, [p(0, 0, y0 - 4), p(2.2, 2.5, y0 + 6), p(3.6, 5.5, y0 + 15), p(5.2, 6, y0 + 24), p(6.6, 5, y0 + 32), p(7.4, 11, y0 + 37), p(7.6, 18, y0 + 34), p(7.55, 21, y0 + 27.5), p(7.4, 18, y0 + 24.5), p(7.25, 15.5, y0 + 27)], 42, t => (t < 0.12 ? 9.2 - 28 * t : 5.8 - 5.0 * Math.pow((t - 0.12) / 0.88, 0.75)), BARK, 10, { moss: 0.8, s: 3, kn: 0.2, tw: 4.5 });
     const n = 10;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * TAU + 0.31 + (rg() - 0.5) * 0.2;
@@ -483,7 +488,7 @@ function* witchIsle(kind, K) {
         side = (rg() - 0.5) * 0.5,
         knee = 0.5 + rg() * 0.12,
         ky = y0 + 5.5 + rg() * 7;
-      W.tube(G, [p(a, 2, h1), p(a + side * 0.3, far * 0.27, h1 + 1.8), p(a + side, far * knee, ky), p(a + side * 0.6, far * 0.83, ky * 0.62), p(a + side * 0.4, far, -4)], 15, t => 3.3 - 2.0 * t, BARK, 7, { moss: 0.85, s: k * 3 });
+      W.tube(NEW ? SEAP.nul : G, [p(a, 2, h1), p(a + side * 0.3, far * 0.27, h1 + 1.8), p(a + side, far * knee, ky), p(a + side * 0.6, far * 0.83, ky * 0.62), p(a + side * 0.4, far, -4)], 15, t => 3.3 - 2.0 * t, BARK, 7, { moss: 0.85, s: k * 3 });
       const e = p(a + side * 0.4, far * 0.985, 0);
       K.solid(e[0], e[2]);
       yield 0;
@@ -505,7 +510,7 @@ function* witchIsle(kind, K) {
     if (!K.wild) {
       const f = (a, y, r, c, w, h) => {
         const q = p(a, r, y);
-        G.box(q[0], q[1], q[2], w, h, 0.5, c, thc + a + Math.PI / 2);
+        if (!NEW) G.box(q[0], q[1], q[2], w, h, 0.5, c, thc + a + Math.PI / 2);
         return q;
       };
       f(0, y0 - 0.2, 8.4, mul(P.wood, 0.6), 2.4, 3.4);
@@ -540,7 +545,8 @@ function* witchIsle(kind, K) {
         const b = q(e[0], e[1]);
         return [b[0] + Math.cos(ry) * d, b[1], b[2] + Math.sin(ry) * d];
       },
-      ST = K.GR;
+      NEW = greatSet(K, 'great hag', HX, y0, HZ, ry - Math.PI / 2),
+      ST = NEW ? SEAP.nul : K.GR;
     for (let i = 0; i < N; i++) {
       const j = (i + 1) % N;
       for (const f of [1, -1]) {
@@ -557,7 +563,7 @@ function* witchIsle(kind, K) {
     // moss on its shoulders; ribbons and small lanterns people have hung in the hole
     for (let i = 2; i < 8; i++) {
       const e = pt(O[i], (rg() - 0.5) * 2);
-      blob(G, e[0], e[1] + 0.1, e[2], 1.6 + rg(), 0.5, 1.3, W.MOSS[i % 3], i, 0.2);
+      blob(NEW ? SEAP.nul : G, e[0], e[1] + 0.1, e[2], 1.6 + rg(), 0.5, 1.3, W.MOSS[i % 3], i, 0.2);
     }
     for (const [k, l] of [[3, 1.4], [4, 2.8], [5, 3.4], [6, 1.8]]) {
       const e = pt(I[k], 0);
@@ -573,7 +579,7 @@ function* witchIsle(kind, K) {
       const y = topY(x, z),
         h = 2.4 + rg() * 2.6,
         l = k === 4 ? 1.2 : (rg() - 0.5) * 0.4;
-      W.tube(ST, [[x, y - 1, z], [x + l * h * 0.4, y + h * 0.55 * Math.cos(l), z], [x + l * h * 0.8, y + h * Math.cos(l), z + 0.2]], 3, t => 1.15 - 0.45 * t, Rk, 5, { kn: 0.2, tw: 0.4, s: k, moss: 0.9 });
+      W.tube(K.GR, [[x, y - 1, z], [x + l * h * 0.4, y + h * 0.55 * Math.cos(l), z], [x + l * h * 0.8, y + h * Math.cos(l), z + 0.2]], 3, t => 1.15 - 0.45 * t, Rk, 5, { kn: 0.2, tw: 0.4, s: k, moss: 0.9 });
       K.occupied.push([x, z, 1.8]);
     }
     K.lms.push({ x: HX, z: HZ, r: 7, name: 'the hagstone', id: 'hagstone' });
@@ -591,6 +597,7 @@ function* witchIsle(kind, K) {
         return [HX + Math.cos(a) * r + tilt * (S[k][0] - 4) * Math.cos(thc), y0 + S[k][0] * s - tilt * r * Math.cos(a - thc), HZ + Math.sin(a) * r + tilt * (S[k][0] - 4) * Math.sin(thc)];
       },
       IR = [C('#3c3746'), C('#474154'), C('#332f3d')];
+    hush(greatSet(K, 'great mags', HX, y0, HZ, thc - Math.PI / 2));
     for (let k = 0; k < S.length - 1; k++) for (let i = 0; i < n; i++) G.quad(pt(k, i), pt(k, i + 1), pt(k + 1, i + 1), pt(k + 1, i), k > 5 ? C('#5a5268') : IR[(i * 5 + k * 3) % 3], [HX, y0 + 9, HZ]);
     for (let i = 0; i < n; i++) G.tri(pt(0, i), pt(0, i + 1), [HX, y0 + 3.9, HZ], IR[2], [HX, y0 + 20, HZ]);
     // the brew, with bubbles, and a foam that runs over one lip
@@ -643,6 +650,7 @@ function* witchIsle(kind, K) {
       const a = (k / 9) * TAU + 0.2;
       limb(G, [HX + Math.cos(a) * 2, y0 + 1.2, HZ + Math.sin(a) * 2], [HX + Math.cos(a) * 7.4, y0 - 0.1, HZ + Math.sin(a) * 7.4], 0.6, 0.7, BARK[k % 4], 6);
     }
+    hush();
     K.occupied.push([HX, HZ, 14]);
     K.smoke.push([HX, y0 + 15, HZ, 2.6], [HX + 2, y0 + 14.5, HZ - 2, 2.0]);
     K.lms.push({ x: HX, z: HZ, r: 9, name: 'the kettle', id: 'kettle' });

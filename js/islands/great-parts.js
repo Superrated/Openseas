@@ -2,13 +2,13 @@
 //  WHAT IS AS BIG AS A HILL, from Blender (tools/blender/models/capitals.py, capitals2.py): the great pieces of the capitals, and what hangs in the air in the Sleeping Sea.
 //  The island's own code (ember-isles.js, sleep-isles.js ...) still says where; it asks great(...) first and builds the old one only when that says no.
 //    great(name)                        is there a new one?
-//    greatSet(K, name, x, y, z, ry, s, cols)     put down at its real size, its front to +z turned by ry. What burns in it goes to the mesh that is always lit
+//    greatSet(K, name, x, y, z, ry, s, cols)     put down at its real size (or s times that; [x, y, z] each its own), its front to +z turned by ry. What burns in it goes to the mesh that is always lit
 //    greatSpan(K, name, L, p, q, s, cols)        something L metres long (along x) hung from p to q; s: how much wider and deeper
 //    greatNul(K)                        the same tools, on land that keeps nothing: for an old piece that must still say where things are
 // =====================================================================
 const great = name => !BAKE.off && !!BAKED[name];
 function greatSet(K, name, x, y, z, ry, s, cols) {
-  return seaSet(K, name, cols || [], x, y, z, ry, s === undefined ? 1 : s);
+  return Array.isArray(s) ? seaSet(K, name, cols || [], x, y, z, ry, ...s) : seaSet(K, name, cols || [], x, y, z, ry, s === undefined ? 1 : s);
 }
 function greatSpan(K, name, L, p, q, s, cols) {
   if (!great(name)) return false;
@@ -68,6 +68,31 @@ const greatNul = K => Object.assign({}, K, { G: SEAP.nul, D: SEAP.nul, LG: K.LG 
       seaSet(K, 'sunk arcade' + (o.rail ? ' rail' : ''), [STONE_[i % 4]], c[0], y0, c[2], ry + Math.PI, w / 5.5, (y1 - y0) / 9.2, (o.th || 1.5) / 2.2);
     }
     return A;
+  };
+}
+// ---------- Pyrgos: a tower of glass is 1 wide and 6 high in Blender; the great one in the middle has its own size ----------
+{
+  const W = EMBERY,
+    old = W.glassTower;
+  W.glassTower = function (K, x, y, z, ry, b, h, i, o) {
+    if (!great('great blade') || !K.G.p || K.G.P) return old.apply(this, arguments);
+    const blade = o && o.blade;
+    if (blade) greatSet(K, 'great blade', x, y, z, K.thc - Math.PI / 2);
+    else seaSet(K, o && o.top === 'bell' ? 'great glass bell' : 'great glass', [], x, y, z, ry, b, h / 6, b);
+    return old.apply(this, [greatNul(K), x, y, z, ry, b, h, i, o]);
+  };
+}
+// ---------- the Sleeping Sea: a pillow of rock, 10 wide in Blender; how wide, how fat and how tilted is up to the heap it lies in ----------
+{
+  const W = DROWSY,
+    old = W.pillow;
+  W.pillow = function (A, x, y, z, w, h, d, c, i, o) {
+    const G = A.K && A.K.G;
+    if (!great('great pillow') || !G || !Array.isArray(G.p) || G.P) return old.apply(this, arguments);
+    o = o || {};
+    const p = A.T([x, y, z]),
+      v = q => A.T([x + q[0], y + q[1], z + q[2]]).map((e, j) => e - p[j]);
+    isleAxes(G, 'great pillow' + (o.dent ? ' dent' : o.stripe ? ' stripe' : ''), [], ...p, v([w / 10, ((o.tx || 0) * w) / 10, 0]), v([0, h / 4.9, 0]), v([0, ((o.tz || 0) * d) / 6.8, d / 6.8]));
   };
 }
 // ---------- Inis Ceo and its neighbours: the black columns that go down into the sea ----------

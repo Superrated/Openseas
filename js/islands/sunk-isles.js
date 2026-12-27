@@ -853,7 +853,8 @@ function* sunkIsle(kind, K) {
     const a = thc + 0.95,
       s = 17, // (from the middle of a pier to the middle of the arch)
       m = pol(a, rA(a) + s + 5),
-      A = at(K, m[0], 0, m[1], a),
+      NEW = greatSet(K, 'great gate', m[0], 0, m[1], a),
+      A = at(NEW ? greatNul(K) : K, m[0], 0, m[1], a),
       f = (u, y, d) => [u, y, (d || 0) + 4.5];
     W.archWall(A, f, -s - 5, s + 5, -5, 40, 0, 2 * s - 9, 35, 9, k => STONE[k % 4], 12);
     for (const q of [-1, 1]) {
@@ -923,7 +924,7 @@ function* sunkIsle(kind, K) {
       cx = -ux * R * 0.16,
       cz = -uz * R * 0.16,
       y0 = 0,
-      A = at(K, cx, y0, cz, thc, 0.02, 0.035);
+      A = at(greatSet(K, 'great seadome', cx, y0, cz, thc - Math.PI / 2) ? greatNul(K) : K, cx, y0, cz, thc, 0.02, 0.035);
     put(cx, cz, r + 1);
     const drum = r + 0.5;
     for (let i = 0; i < N; i++) {
@@ -975,7 +976,7 @@ function* sunkIsle(kind, K) {
       y0 = topY(cx, cz) - 1.5,
       b = 10.5,
       h = 40,
-      A = T({ x: cx, z: cz, y: y0, foot: 0, b, h, fl: 7.4, ry: thc, ax: -0.02, az: 0.03, bh: 19, bs: 0.52, top: 'tile', rh: 17, crown: 1, lit: 0.75, win: 1, lamp: 1, taper: 0.05, seed: 6 });
+      A = T({ as: 'great belfry', x: cx, z: cz, y: y0, foot: 0, b, h, fl: 7.4, ry: thc, ax: -0.02, az: 0.03, bh: 19, bs: 0.52, top: 'tile', rh: 17, crown: 1, lit: 0.75, win: 1, lamp: 1, taper: 0.05, seed: 6 });
     put(cx, cz, 17);
     K.lms.push({ x: cx, z: cz, r: 11, name: 'the belfry', id: 'belfry' });
     yield 0;
@@ -1054,7 +1055,7 @@ function* sunkIsle(kind, K) {
       e0 = 2.0,
       cx = -ux * R * 0.12,
       cz = -uz * R * 0.12,
-      A = at(K, cx, 0, cz, thc + Math.PI / 2, 0, 0),
+      A = at(greatSet(K, 'great rooftop', cx, 0, cz, thc + Math.PI / 2) ? greatNul(K) : K, cx, 0, cz, thc + Math.PI / 2, 0, 0),
       yz = z => lerp(H, e0, Math.pow(Math.min(1, Math.abs(z) / w), 0.88)),
       nx = 14,
       nz = 9;
