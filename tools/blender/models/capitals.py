@@ -253,7 +253,7 @@ def hammock(L, w, sag, n, fringe=True):
         if fringe:
             for v in (-1, 1):
                 for i in range(n): p = F(.12 + .76 * (i + .5) / n, v); M.hull([p + Vector((x, 0, 0)) for x in (-.09 * w, .09 * w)] + [p + Vector((0, .05 * v, 0)), p + Vector((0, .02 * v, -.24 * w))], '@1')
-        return done(M, 1.5, .4)
+        return done(M, 1.5, .12, (1.1, 1.22))
     return f
 
 
@@ -342,12 +342,12 @@ def bed():
     # the canopy: broad stripes, high in the middle; a scalloped edge; curtains tied to the posts
     N, m = 24, 6; HX_, HY_ = LX + 2.4, LY + 2.4
     def top(a, b, d=0.): u, v = a / N * 2 - 1, b / m * 2 - 1; return Vector((u * HX_, v * HY_, 49.1 + 8.2 * max(0, 1 - u * u) ** .8 * (1 - v * v) + (1.0 - 1.1 * abs(math.sin(a * math.pi / 3))) * (1 - v * v) - d))
-    for a in range(N): M.loft([[top(q, b) for b in range(m + 1)] + [top(q, b, .22) for b in range(m, -1, -1)] for q in (a, a + 1)], ROSE_ if (a // 3) % 2 == 0 else CREAM_, caps=a in (0, N - 1))
+    for a in range(N): M.loft([[top(q, b) for b in range(m + 1)] + [top(q, b, .22) for b in range(m, -1, -1)] for q in (a, a + 1)], (lambda i, j, a=a: (('#e8a9b4', '#fff4ea') if j < m else ('#ffd0d6', '#fffaf2'))[(a // 3) % 2]), caps=a in (0, N - 1))
     def edge(p, q, n, flip=0):
         p, q = Vector(p), Vector(q); d = (q - p) / n; o = Vector((d.y, -d.x, 0)).normalized()
         for k in range(n):
             a = p + d * k; L = [(0, 0), (1, 0)] + [(1 - t, -3.0 - 2.5 * math.sin(math.pi * t) ** .6) for t in (0, .3, .7, 1)]
-            M.loft([[a + d * u + Vector((0, 0, z)) + o * e for u, z in L] for e in (-.12, .16)], ROSE_ if (k + flip) % 2 == 0 else CREAM_)
+            M.loft([[a + d * u + Vector((0, 0, z)) + o * e for u, z in L] for e in (-.12, .16)], '#e8a3af' if (k + flip) % 2 == 0 else '#fff4ea')
             M.chunk(*(a + d * .5 + Vector((0, 0, -5.9))), .42, .42, .5, GLD, n=6, sq=1)
     c = lambda a, b: (a * HX_, b * HY_, 49.3); edge(c(-1, -1), c(1, -1), 14); edge(c(1, 1), c(-1, 1), 14); edge(c(1, -1), c(1, 1), 6); edge(c(-1, 1), c(-1, -1), 6)
     M.beam([c(-1, -1), c(1, -1), c(1, 1), c(-1, 1), c(-1, -1)], .42, GLD, n=6)

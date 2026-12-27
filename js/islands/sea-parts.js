@@ -213,7 +213,7 @@ function seaNew(W, key, put) {
     seaNew(W, 'sloop', (K, o, x, y, z, ry, s, heel, i) => seaSet(K, 'sleep sloop', [CLOTH[(i * 3) % 7], BLOOM[i % 3][1]], x, y, z, ry, s, s, s, 0, heel) && null);
     seaNew(W, 'hammock', (K, o, P, Q, sag, w, i, q) => {
       const n = w > 4 ? 1 : w > 2 ? 2 : 3;
-      greatSpan(K, 'sleep cloth' + n, [0, 31.72, 21.4, 10.4][n], P, Q, 1, [CLOTH[(q && q.c !== undefined ? q.c : i * 2) % 7], (q && q.c2) || CREAM]);
+      greatSpan(K, 'sleep cloth' + n, [0, 31.72, 21.4, 10.4][n], P, Q, 1, [mul(CLOTH[(q && q.c !== undefined ? q.c : i * 2) % 7], 1.3), mul((q && q.c2) || CREAM, 1.2)]); // (thin cloth: the light comes through)
     });
     seaNew(W, 'bloom', (K, o, x, y, z, s, i, far) => seaSet(K, of('sleep bloom', 3, i), [BLOOM[[0, 0, 2, 0, 1][i % 5]][1]], x, y, z, i * 2.4, s) && null);
     seaNew(W, 'sleeper', (K, o, x, y, z, ry, s, i, g) => seaSet(g ? Object.assign({}, K, { G: g }) : K, 'sleep sleeper', [CLOTH[(i * 2 + 1) % 7], i % 2 ? W.RED : CLOTH[3]], x, y, z, ry, s) && null);
