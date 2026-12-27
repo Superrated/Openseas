@@ -23,10 +23,16 @@ Details of the story parts: `docs/STORY-PLAN.md`. The rope and Pip's six things:
 
 These decide stage 9 and can change the order of everything else.
 
+## What stage 1 changed (27 December)
+- No new islands or cuts are made to sail into. Places that already have the shape (the canals of Aurelis Sunk, the Silent Gate, Zoutmond's quay vaults) may still be used where it costs next to nothing.
+- What a river would have given (a stream to work against, things to steer round, a line to choose) is looked for at sea: a tide race between islands, a reef with one way through, the rope, a guardian that needs skill.
+- In Phase C, read the column "Sail into" as "only if the shape is there already". The marks of the loop go on his boat and on the quays.
+- **Next: stage 2,** the toy boat's memory.
+
 ## Phase A: prove it (three small stages)
 | # | Stage | Done when | Fixes |
 |---|---|---|---|
-| 1 | **One island you sail into,** in the Kingdoms, with one mark of the loop inside. **Built in v2.273: Oudezand** (see `HANDOFF.md`). Waiting for his number | she goes in and out without getting stuck, the camera holds, he rates it | things to do |
+| 1 | ~~One island you sail into~~ **Done, and the test failed** (27 December). The gorge in Oudezand (v2.273): "a bit bland". A river to sail up, his idea, was built as a tryout and stopped before release: "the banks look bad", and it would not add enough (branch `river-tryout`). **Sailing into islands is dropped as a part of the plan; the game stays ocean.** Oudezand's gorge stays as a small side place (his choice) | | |
 | 2 | **One playable memory:** the toy boat (Witch Waters), Pip aboard for thirty seconds | he has played it and says whether it moves him | story, things to do |
 | 3 | **The rope playground** (`PLAY-PLAN` step 1): three posts, a barrel, a raft | he says whether swinging is fun with nothing to solve | things to do |
 

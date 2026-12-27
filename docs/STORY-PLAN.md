@@ -1,7 +1,7 @@
 # Story plan: four things to build
 
 Chosen by the player on 27 December 2026, after the assessment at v2.271: **sail into islands, playable memories, the loop leaves marks, more Vane.** Not chosen: a passenger per sea, the sea's mood as Pip's mood.
-**Built so far: one island you sail into, with one mark in it (Oudezand, v2.273, `js/play/inside.js`; not rated yet).** Each part below is a first design; marked **[open]** where he should be asked first. *(Story spoilers.)*
+**Part 1, sail into islands, is dropped (27 December): the gorge in Oudezand was "a bit bland" and a river tryout did not look good enough to be worth its cost. The gorge stays as a small side place; see `ROADMAP.md`.** Each part below is a first design; marked **[open]** where he should be asked first. *(Story spoilers.)*
 
 Two rules from him that decide the rest:
 - **Nobody walks.** "Do we need to go on land?" was answered with no, and he agreed. The land comes to the boat.
