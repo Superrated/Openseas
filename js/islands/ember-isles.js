@@ -109,6 +109,7 @@ const EMBERY = (() => {
   // ---- a stream of fire along a line: hot in the middle, black banks, slabs of crust riding on it ----
   const lava = (K, P, w, o) => {
     o = o || {};
+    if (great('great forge') && K.G.p && K.G !== SEAP.nul) { const g = isleMade(K.G), K0 = K; K = Object.assign({}, K, { G: { quad: g.quad, frustum: (...a) => seaSet(K0, 'stone boulder' + (1 + (a[1] * 7 & 1)), [ROCK[2], ROCK[1]], a[0], a[1], a[2], a[0], a[3] * 1.1, a[3] * 0.8, a[3] * 1.1) } }); }
     const D = P.map((p, i) => {
         const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
         return [-(b[2] - a[2]) / l, (b[0] - a[0]) / l];
@@ -463,11 +464,18 @@ function* emberIsle(kind, K) {
     yield 'ember: the mountain with a face';
     // ---- the mountain stands behind the bay. A: along x to the landing, its middle on the mountain's ----
     const c0 = -R * 0.43, cx = ux * c0, cz = uz * c0, y0 = topY(cx + ux * 22, cz + uz * 22) - 1.5, H = 66,
-      M = W.mount(K, cx, cz, y0 - 1, H, a => { const c = Math.cos(a - thc); return c > 0 ? lerp(38, 25, c) : lerp(38, 32, -c); }, { rim: 9.5, n: 28, m: 10, pw: 1.25, gul: 0.1, s: 4, jag: 0.07 }),
+      NEW = great('great forge'),
+      M = W.mount(NEW ? greatNul(K) : K, cx, cz, y0 - 1, H, a => { const c = Math.cos(a - thc); return c > 0 ? lerp(38, 25, c) : lerp(38, 32, -c); }, { rim: 9.5, n: 28, m: 10, pw: 1.25, gul: 0.1, s: 4, jag: 0.07 }),
       A = at(K, cx, y0, cz, thc);
     put(cx, cz, 34);
     lmark(cx, cz, 30, 'the Forge-Father', 'forgefather');
     yield 0;
+    if (NEW) {
+      // (from Blender: the mountain, his face, the fire in it)
+      greatSet(K, 'great forge', cx, y0, cz, thc - Math.PI / 2);
+      const p = A.T([24.5, 6, 0]);
+      K.big(p[0], p[1], p[2], 13);
+    } else {
     // ---- his head comes out of the slope ----
     const Hd = [[-3, 21, 23], [8, 20, 22.6], [18, 18, 22], [25, 16.4, 21.2], [31, 15.6, 20], [37, 16.4, 18.4], [42, 16, 16.6], [48, 12.5, 12.6], [54, 7, 8]],
       fr = y => { for (let k = 1; k < Hd.length; k++) if (y <= Hd[k][0]) return lerp(Hd[k - 1][2], Hd[k][2], (y - Hd[k - 1][0]) / (Hd[k][0] - Hd[k - 1][0])); return 8; };
@@ -505,11 +513,12 @@ function* emberIsle(kind, K) {
       }
       yield 0;
     }
+    }
     // ---- his hair burns ----
     for (let k = 0; k < 9; k++) { const a = (k / 9) * TAU, p = M(a, 0.985, -2); fireAt(lerp(p[0], cx, 0.3), p[1] - 1, lerp(p[2], cz, 0.3), 3.5 + 1.6 * hsh(k, 3)); }
     fireAt(cx, y0 + H * 0.95, cz, 6.2);
-    W.cracks(K, M, 13, { a0: thc, w: 0.75, skip: a => Math.abs(wrapA(a - thc)) < 0.5 });
-    for (const s of [-1, 1]) W.lava(K, [...Array(12)].map((_, k) => M(thc + s * (0.72 + 0.05 * Math.sin(k * 1.3)), 0.97 - 0.86 * (k / 11), 0.1)), t => 1.3 + 1.1 * t);
+    if (!NEW) W.cracks(K, M, 13, { a0: thc, w: 0.75, skip: a => Math.abs(wrapA(a - thc)) < 0.5 });
+    if (!NEW) for (const s of [-1, 1]) W.lava(K, [...Array(12)].map((_, k) => M(thc + s * (0.72 + 0.05 * Math.sin(k * 1.3)), 0.97 - 0.86 * (k / 11), 0.1)), t => 1.3 + 1.1 * t);
     yield 0;
     // ---- the stream out of his mouth, to the left of the quay, and into the sea ----
     {
@@ -533,6 +542,7 @@ function* emberIsle(kind, K) {
       let al = 34, p = A.T([al, 0, 15]);
       for (; al > 28 && !dry(p[0], p[2], 6); al -= 1) p = A.T([al, 0, 15]);
       const y = topY(p[0], p[2]), B2 = at(K, p[0], y, p[2], thc + Math.PI / 2);
+      if (!greatSet(K, 'great anvil', p[0], y, p[2], thc + Math.PI / 2)) {
       B2.skin([W.rnd8(17, 12, -4, 2), W.rnd8(16, 11, 1.0, 2)], (k, i) => ROCK[i % 4], ASH[1]);
       W.anvil(B2, 0, 1.0, 0, 1.75);
       // what is being made: a red-hot anchor for somebody's ship
@@ -541,6 +551,7 @@ function* emberIsle(kind, K) {
       // the trestle for the hammer, up the slope from the anvil (B2's -z is inland... its +z looks out to sea)
       for (const s of [-1, 1]) { limb(G, B2.T([s * 2.3, -3, 9.5]), B2.T([s * 1.5, 13.4, 9.5]), 0.75, 0.55, WOOD[1], 6); limb(G, B2.T([s * 2.3, -3, 13]), B2.T([s * 1.5, 12.6, 9.8]), 0.5, 0.45, WOOD[3], 5); }
       limb(G, B2.T([-2.2, 12.9, 9.5]), B2.T([2.2, 12.9, 9.5]), 0.5, 0.5, IRON[0], 7);
+      }
       const h = B2.T([0, 12.9, 9.5]);
       K.anim.hammer = [h[0], h[1], h[2], thc + Math.PI / 2, y + 8.6];
       put(p[0], p[2], 11);
@@ -732,12 +743,14 @@ function* emberIsle(kind, K) {
     yield 'ember: the ovens';
     // ---- the great oven looks at the landing; the shovel comes out of it with one loaf ----
     const cx = -ux * R * 0.2, cz = -uz * R * 0.2, y = topY(cx, cz), r = 13.5,
-      A = W.oven(K, cx, y, cz, thc - Math.PI / 2, r, 1, { pipe: 27, ice: 1 });
+      NEW = greatSet(K, 'great oven', cx, y, cz, thc - Math.PI / 2),
+      A = W.oven(NEW ? Object.assign(greatNul(K), { smoke: null }) : K, cx, y, cz, thc - Math.PI / 2, r, 1, { pipe: 27, ice: 1 });
+    if (NEW) K.smoke.push([...A.T([-5.1, 27.6, -4.9]), r * 0.22]);
     put(cx, cz, r * 1.15);
     lmark(cx, cz, r, 'the great oven', 'greatoven');
     { const p = A.T([0, 3, r]); K.big(p[0], p[1], p[2], 7); }
     // (whitewashed from the top, and it ran: o.ice)
-    {
+    if (!NEW) {
       const z0 = r * 0.96, z1 = r + 13;
       A.limb([0, 3.0, z0 + 3], [0, 4.4, z1 + 8], 0.34, 0.3, WOOD[2], 6);
       A.skin([[-2.9, 0], [2.9, 0], [3.1, 3.6], [1.9, 6.4], [0, 7.2], [-1.9, 6.4], [-3.1, 3.6]].map(p => [p[0], 2.6, z0 - 0.4 + p[1]]) && [[0, 0], [1, 0]].map(q => [[-2.9, 0], [2.9, 0], [3.1, 3.6], [1.9, 6.4], [0, 7.2], [-1.9, 6.4], [-3.1, 3.6]].map(p => [p[0], 2.55 + 0.4 * q[0], z0 - 0.2 + p[1]])), WOOD[2], WOOD[0]);

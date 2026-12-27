@@ -298,6 +298,19 @@ function* sleepIsle(kind, K) {
     lmark(o0[0], o0[1], 34, 'the bed', 'bed');
     for (let z = -44; z <= 44; z += 8) { const p = A.T([0, 0, z]); put(p[0], p[2], 21); }
     // the frame: a row of houses, really. Arches, lamps, doors in soft colours
+    if (greatSet(W.lit(K), 'great bed', o0[0], y0, o0[1], thc - Math.PI / 2)) {
+      // (from Blender, all of it. The trees along the hems, and the places other things have to know)
+      const g = (z, m, s) => Math.exp(-Math.pow((z - m) / s, 2)),
+        HH = z => 1.0 + 3.2 * g(z, -29, 5) + 4.6 * g(z, -18, 7) + 9.6 * g(z, -4, 7.5) + 2.4 * g(z, 5, 6) + 11.0 * g(z, 14, 6),
+        up = (x, z) => mt + 0.3 + HH(z) * Math.exp(-Math.pow(Math.abs((x + 1.5 + 3.5 * g(z, -16, 9)) / (6.2 + 2.2 * g(z, -4, 8) + 1.6 * g(z, 14, 7))), 2.6));
+      for (let k = 0; k < 15; k++) { const z = -30.25 + 7.25 * Math.floor(hsh(k, 1) * 7), x = -11 + 24 * hsh(k, 2), p = A.T([x, up(x, z), z]); W.bloom(K, p[0], p[1], p[2], 0.55 + 0.25 * hsh(k, 5), k); }
+      for (const [x, z, r] of [[23.5, 17, 3], [29, 11, 3]]) { const q = A.T([x, 0, z]); put(q[0], q[2], r); }
+      const q = A.T([32, 0, 5]), m = A.T([9.5, 38.5, -2]);
+      put(q[0], q[2], 4.5);
+      lmark(q[0], q[2], 5, 'the ribbon', 'ribbon');
+      K.big(m[0], m[1], m[2], 6.5);
+      yield 0;
+    } else {
     const rr = (w, d, y) => W.rnd8(w * 2, d * 2, y, 3.5);
     A.skin([rr(X + 1.6, Z - 1, -4), rr(X + 1.4, Z - 1.2, 0.8), rr(X + 0.4, Z - 2, 1.4), rr(X + 0.2, Z - 2, 8.2), rr(X + 1.2, Z - 1.2, 8.8), rr(X + 1.2, Z - 1.2, 9.9)], (k, j) => mul(k === 3 ? W.WALL[j % 4] : STONE[k < 1 ? 0 : k % 2 ? 1 : 2], 0.97 + 0.05 * hsh(j, k)), STONE[2]);
     for (const s of [1, -1]) for (let k = 0; k < 11; k++) { const f = (u, y, e) => [s * (X + 0.2 + (e || 0)), y, u * s]; pane(A, f, (k - 5) * 6.2, 1.5, k % 2 ? 2.0 : 2.7, k % 2 ? 3.4 : 5.2, k % 2 ? 1 : 0, { frame: CREAM, col: k % 2 ? DARK : CLOTH[(k + 3) % 7], m: 4 }); if (k % 2 === 0) for (const u of [-1, 1]) pane(A, f, (k - 5) * 6.2 + u * 2.1, 5.4, 0.8, 1.5, 1, { frame: CREAM, m: 3 }); }
@@ -384,14 +397,17 @@ function* sleepIsle(kind, K) {
       { const [x, y, z] = [7, 33.5, 21]; W.puff(A, x, y, z, 0.8, 1.2, 2.2, [CLOTH[5], CLOTH[5], CLOTH[1]], 2, { n: 7, j: 0.03 }); for (const e of [-1, 1]) A.tri([x, y, z - 1.8], [x + e * 0.2, y + 1.4, z - 3.6], [x - e * 0.2, y - 1.4, z - 3.6], CLOTH[0], null); A.limb([x, y + 1, z], [x, 51, z], 0.07, 0.07, ROPE, 3); }
       { const [x, y, z] = [7, 34, -7.5 - 22]; for (const e of [-1, 1]) A.quad([x + e, y, z - 2.4], [x + e, y, z + 2.4], [x, y - 1.3, z + 1.6], [x, y - 1.3, z - 1.6], RED, [x, y, z]); A.limb([x, y - 0.6, z], [x, 50, z], 0.09, 0.07, ROPE, 3); A.tri([x, y + 0.4, z + 0.3], [x, y + 4.4, z + 0.3], [x, y + 0.4, z + 2.4], CREAM, null); A.tri([x, y + 0.4, z - 0.1], [x, y + 3.6, z - 0.1], [x, y + 0.4, z - 1.8], CREAM, null); }
     }
+    }
     // ---- a choir, that has never been heard: five on a step, mouths open, and one who beats time ----
     {
       const p = pl(R * 0.42, 17); let q = p; for (let t = 0; t < 20 && !(dry(q[0], q[1], 6) && !taken(q[0], q[1], 3)); t++) q = pl(R * 0.42 - t * 0.9, 15 + t * 0.8);
       const y = topY(q[0], q[1]), T = at(K, q[0], y, q[1], thc - Math.PI / 2 + 0.5);
+      if (!greatSet(K, 'great choir', q[0], y, q[1], thc - Math.PI / 2 + 0.5)) {
       T.box(0, -0.5, -1.2, 8, 1.1, 1.8, STONE[1]);
       const kid = (x, yy, z, s, i) => { T.skin([T.ring(0.5 * s, yy, 6, 0, x, z), T.ring(0.42 * s, yy + 0.8 * s, 6, 0, x, z), T.ring(0.2 * s, yy + 1.3 * s, 6, 0, x, z)], CLOTH[(i * 2) % 7], CLOTH[(i * 2) % 7], K.D); W.puff(T, x, yy + 1.6 * s, z, 0.4 * s, 0.42 * s, 0.38 * s, SKIN, i, { n: 6, j: 0.03, g: K.D }); W.puff(T, x, yy + 1.86 * s, z - 0.06, 0.42 * s, 0.24 * s, 0.42 * s, HAIR, i, { n: 6, low: 1, g: K.D }); T.box(x, yy + 1.42 * s, z + 0.36 * s, 0.14 * s, 0.16 * s, 0.08, RED, K.D); };
       for (let k = 0; k < 5; k++) kid(-2.8 + k * 1.4, 0.6, -1.2, 1.1 + 0.2 * hsh(k, 3), k);
       kid(0, 0, 2.2, 1.7, 3); T.limb([0.6, 2.0, 2.0], [1.5, 3.4, 1.6], 0.12, 0.08, CLOTH[6], 4, K.D);
+      }
       put(q[0], q[1], 5); lmark(q[0], q[1], 5, 'the silent choir', 'choir');
     }
     homes(20, 1.15, 1.5);
@@ -528,9 +544,10 @@ function* sleepIsle(kind, K) {
     yield 'sleep: the hammocks';
     // ---- a ring of masts that lean outward, one tall one in the middle, and cloth between them ----
     const p0 = pl(-R * 0.1, 0), y0 = topY(p0[0], p0[1]), top = 37, N = 9, rm = Math.min(29, R * 0.62), LK = Object.assign({}, W.lit(K));
-    const M = [...Array(N)].map((_, k) => { const a = thc + ((k + 0.5) / N) * TAU, b = [p0[0] + Math.cos(a) * rm, 0, p0[1] + Math.sin(a) * rm], h = 21 + 5 * hsh(k, 2); b[1] = topY(b[0], b[2]) || 2; const t = [b[0] + Math.cos(a) * 5.5, b[1] + h, b[2] + Math.sin(a) * 5.5]; W.tube(G, [[b[0], b[1] - 2, b[2]], [b[0] - Math.cos(a) * 1.2, b[1] + h * 0.45, b[2] - Math.sin(a) * 1.2], t], 7, u => 1.15 - 0.65 * u, WOOD, 7, { kn: 0.05, s: k }); W.puff(at(K, ...t, 0), 0, 0.5, 0, 0.9, 0.9, 0.9, [GOLD, GOLD, mul(GOLD, 1.12)], k, { n: 6 }); put(b[0], b[2], 2.5); const m = [0, 1, 2].map(j => lerp(b[j], t[j], 0.8)); return { a, b, t, m }; });
-    limb(G, [p0[0], y0 - 2, p0[1]], [p0[0], y0 + top, p0[1]], 1.8, 0.8, WOOD[0], 9);
-    { const A = at(K, p0[0], y0, p0[1], thc); for (let k = 0; k < 7; k++) A.skin([A.ring(1.95 - k * 0.12, 3 + k * 4.2, 9), A.ring(1.93 - k * 0.12, 4.4 + k * 4.2, 9)], k % 2 ? CREAM : ROSE); W.moon(A, 0, top + 4.4, 0, 3.6, -0.35, K.LG); { const q = A.T([0, top + 4.4, 0]); K.big(q[0], q[1], q[2], 4); } put(p0[0], p0[1], 3); lmark(p0[0], p0[1], 5, 'the middle mast', 'mast'); }
+    const M = [...Array(N)].map((_, k) => { const a = thc + ((k + 0.5) / N) * TAU, b = [p0[0] + Math.cos(a) * rm, 0, p0[1] + Math.sin(a) * rm], h = 21 + 5 * hsh(k, 2); b[1] = topY(b[0], b[2]) || 2; const t = [b[0] + Math.cos(a) * 5.5, b[1] + h, b[2] + Math.sin(a) * 5.5]; if (!(great('sleep mast') && seaSet(K, 'sleep mast', [], b[0], b[1], b[2], a - Math.PI / 2, 1, h / 23.5, 1))) W.tube(G, [[b[0], b[1] - 2, b[2]], [b[0] - Math.cos(a) * 1.2, b[1] + h * 0.45, b[2] - Math.sin(a) * 1.2], t], 7, u => 1.15 - 0.65 * u, WOOD, 7, { kn: 0.05, s: k }); if (!great('sleep mast')) W.puff(at(K, ...t, 0), 0, 0.5, 0, 0.9, 0.9, 0.9, [GOLD, GOLD, mul(GOLD, 1.12)], k, { n: 6 }); put(b[0], b[2], 2.5); const m = [0, 1, 2].map(j => lerp(b[j], t[j], 0.8)); return { a, b, t, m }; });
+    const MID = greatSet(LK, 'sleep midmast', p0[0], y0, p0[1], thc - Math.PI / 2);
+    if (!MID) limb(G, [p0[0], y0 - 2, p0[1]], [p0[0], y0 + top, p0[1]], 1.8, 0.8, WOOD[0], 9);
+    { const A = at(MID ? greatNul(K) : K, p0[0], y0, p0[1], thc); for (let k = 0; k < 7; k++) A.skin([A.ring(1.95 - k * 0.12, 3 + k * 4.2, 9), A.ring(1.93 - k * 0.12, 4.4 + k * 4.2, 9)], k % 2 ? CREAM : ROSE); if (!MID) W.moon(A, 0, top + 4.4, 0, 3.6, -0.35, K.LG); { const q = A.T([0, top + 4.4, 0]); K.big(q[0], q[1], q[2], 4); } put(p0[0], p0[1], 3); lmark(p0[0], p0[1], 5, 'the middle mast', 'mast'); }
     yield 0;
     // from the middle outward: the big ones. In each somebody's house, or their boat, or only they
     for (let k = 0; k < N; k++) {

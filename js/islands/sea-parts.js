@@ -205,7 +205,16 @@ function seaNew(W, key, put) {
       seaSet(K, of('sleep house', 3, i), [WALL[i % 4], r[1], CLOTH[(i * 3) % 7], CREAM, STONE[0]], x, y, z, ry, s);
     });
     const nw = W.house;
-    W.house = function (K, x, y, z, ry, s, i, o) { return (o && o.air ? old : nw).apply(this, arguments); }; // (those that hang in the air have no foot)
+    // (those that hang in the air have no foot: a cottage of their own, stage 8)
+    W.house = old;
+    seaNew(W, 'house', (K, o, x, y, z, ry, s, i, q) => { const r = THATCH[[0, 1, 0, 2][i % 4]]; seaSet(K, 'sleep hang', [WALL[1], r[1], CLOTH[(i * 3) % 7], CREAM], x, y + 0.6 * s, z, ry, s); });
+    const air = W.house;
+    W.house = function (K, x, y, z, ry, s, i, o) { return (o && o.air ? air : nw).apply(this, arguments); };
+    seaNew(W, 'sloop', (K, o, x, y, z, ry, s, heel, i) => seaSet(K, 'sleep sloop', [CLOTH[(i * 3) % 7], BLOOM[i % 3][1]], x, y, z, ry, s, s, s, 0, heel) && null);
+    seaNew(W, 'hammock', (K, o, P, Q, sag, w, i, q) => {
+      const n = w > 4 ? 1 : w > 2 ? 2 : 3;
+      greatSpan(K, 'sleep cloth' + n, [0, 31.72, 21.4, 10.4][n], P, Q, 1, [CLOTH[(q && q.c !== undefined ? q.c : i * 2) % 7], (q && q.c2) || CREAM]);
+    });
     seaNew(W, 'bloom', (K, o, x, y, z, s, i, far) => seaSet(K, of('sleep bloom', 3, i), [BLOOM[[0, 0, 2, 0, 1][i % 5]][1]], x, y, z, i * 2.4, s) && null);
     seaNew(W, 'sleeper', (K, o, x, y, z, ry, s, i, g) => seaSet(g ? Object.assign({}, K, { G: g }) : K, 'sleep sleeper', [CLOTH[(i * 2 + 1) % 7], i % 2 ? W.RED : CLOTH[3]], x, y, z, ry, s) && null);
   }

@@ -97,7 +97,7 @@ function emberClang(v, big, pan) {
 }
 const emberPan = (x, z) => clamp(Math.sin(Math.atan2(x - camera.position.x, z - camera.position.z) - Math.atan2(B.x - camera.position.x, B.z - camera.position.z)) * -0.8, -0.8, 0.8);
 const emberHammer = () => {
-  const m = prop(351, (K, C) => {
+  const m = bakedMesh('great hammer') || prop(351, (K, C) => {
     // a tree for a handle, bound with bronze; a head of iron, scarred; a rope to pull it up by
     K.beam([[0, 0, 3.4], [0, 0, -2], [0, 0, -9.6]], [0.62, 0.5], 7, C.woodM, [0, 1, 0]);
     for (const z of [-7.2, -4, -0.9, 0.9]) K.beam([[0, 0, z - 0.3], [0, 0, z + 0.3]], [0.78, 0.78], 7, '#b0763a', [0, 1, 0]);

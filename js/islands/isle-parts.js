@@ -25,7 +25,7 @@ function isleGeo(name) {
   let r = 0;
   for (let i = 0; i < P.length; i += 3) r = Math.max(r, Math.abs(P[i]), Math.abs(P[i + 1]), Math.abs(P[i + 2]));
   const leaf = /^leaf (?!tuft|posy)|tree|bloom|cypress|mangrove|thorn|toad/.test(name),
-    E = / glow$|^stone|^cliff (?!flute)|tuft|posy/.test(name) ? null : edgesOf(P, Math.max(0.012, Math.min(leaf ? 0.026 : 0.042, r * (leaf ? 0.008 : 0.012))), leaf ? 0.5 : 0.56);
+    E = / glow$|^stone|^great|^cliff (?!flute)|tuft|posy/.test(name) ? null : edgesOf(P, Math.max(0.012, Math.min(leaf ? 0.026 : 0.042, r * (leaf ? 0.008 : 0.012))), leaf ? 0.5 : 0.56);
   return (ISLE_GEO[name] = { P, C: g.attributes.color.array, K, E });
 }
 // places through x, y, z and three axes X, Y, Z ([x, y, z] each)
