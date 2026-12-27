@@ -8431,7 +8431,10 @@ const LAB = (() => {
     const r0 = a => R * OSC * lut(LUT, a),
       rShape = a => lut(LUTS, a);
     const notch = a => Math.exp(-Math.pow(wrapA(a - thc) / wc, 2));
-    const rA = a => r0(a) - cove * R * 0.4 * notch(a);
+    // (a gorge: water you can sail on inside the island. Steep walls, a flat end, at S.gorge.a from the landing)
+    const GOR = S.gorge ? { a: thc + S.gorge.a, w: S.gorge.w, d: S.gorge.d, p: S.gorge.p || 4 } : null,
+      gorge = a => (GOR ? Math.exp(-Math.pow(Math.abs(wrapA(a - GOR.a)) / GOR.w, GOR.p)) : 0);
+    const rA = a => (r0(a) - cove * R * 0.4 * notch(a)) * (1 - (GOR ? GOR.d * gorge(a) : 0));
     const hr = rng(seed * 31 + 7),
       WILDH = ['Giant tree', 'Whale bones', 'Stone circle'],
       heroName =
@@ -13327,10 +13330,15 @@ const LAB = (() => {
         }
     }
     // ---- the small landmarks (landmark-parts.js): on what is left over, with none of the island's dice ----
+    // ---- water inside the island (play/inside.js): the gate at the mouth of the gorge, and what waits at its end ----
+    if (GOR && typeof insideOn === 'function') {
+      yield 'inside the island';
+      insideOn({ name: S.isle, R, rA, r0: a => r0(a) - cove * R * 0.4 * notch(a), topY, edgeY, seed, P, G, GR, thc, GOR, stacks: STK, lms: LMSL });
+    }
     if (SMALL && typeof marksOn === 'function' && isleGeo('mark wreck')) {
       yield 'the small landmarks';
       yield* marksOn({
-        name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
+        name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, gorge: GOR && gorge, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
         smoke: { push: q => anim.smoke.push({ x: q[0], y: q[1], z: q[2], p: [], big: true }) },
         all: [G, DGEO, FOLKG, GR].filter(q => q && q.p.length),
         path: nearPath,
@@ -13741,7 +13749,8 @@ const LAB = (() => {
         M: M
       },
       name: { arch: ARCH, life: LIFE, hero: heroName, lore: LORE },
-      aim: [thc, aw0 === null ? undefined : aw0] // (the bearings of the cove and of the waterfall)
+      aim: [thc, aw0 === null ? undefined : aw0], // (the bearings of the cove and of the waterfall)
+      inside: GOR && Object.assign({ rin: rA(GOR.a), rout: r0(GOR.a) - cove * R * 0.4 * notch(GOR.a) }, GOR) // (the gorge: play/inside.js)
     };
     yield "the island's card: what its mark";
     // ---- the island's card: what its market trades and the one small quest it offers ----
@@ -13944,6 +13953,11 @@ const LAB = (() => {
         Frostgard: 'Whale bones'
       }[o.name];
       if (H && !s.fix) s.hero = H;
+    }
+    if (typeof INSIDE !== 'undefined' && INSIDE.gorge[o.name]) {
+      // (water inside it: play/inside.js. It may ask for a bigger island, so that there is room for that water)
+      s.gorge = INSIDE.gorge[o.name];
+      if (s.gorge.size) s.size = s.gorge.size;
     }
     return s;
   }

@@ -1671,3 +1671,9 @@ She has added one: the sail, and nothing else, and a great deal of wind.
 -
 -
 Her own things, back from the boat. She had forgotten the slate. She hadn't forgotten the sums. "Nearly!" she says, and has to sit down for a moment.
+
+# =====================================================================
+#  INSIDE AN ISLAND (play/inside.js): what waits at the end of the water. One line, once, and nothing that explains it
+# =====================================================================
+[inside.oudezand]
+Strokes scratched in the stone, in fives. A long count. The last one is still white.

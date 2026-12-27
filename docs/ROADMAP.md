@@ -26,7 +26,7 @@ These decide stage 9 and can change the order of everything else.
 ## Phase A: prove it (three small stages)
 | # | Stage | Done when | Fixes |
 |---|---|---|---|
-| 1 | **One island you sail into,** in the Kingdoms, with one mark of the loop inside | she goes in and out without getting stuck, the camera holds, he rates it | things to do |
+| 1 | **One island you sail into,** in the Kingdoms, with one mark of the loop inside. **Built in v2.273: Oudezand** (see `HANDOFF.md`). Waiting for his number | she goes in and out without getting stuck, the camera holds, he rates it | things to do |
 | 2 | **One playable memory:** the toy boat (Witch Waters), Pip aboard for thirty seconds | he has played it and says whether it moves him | story, things to do |
 | 3 | **The rope playground** (`PLAY-PLAN` step 1): three posts, a barrel, a raft | he says whether swinging is fun with nothing to solve | things to do |
 

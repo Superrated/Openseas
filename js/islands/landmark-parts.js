@@ -144,6 +144,7 @@ function* marksOn(K) {
     for (let t = 0; t < 260; t++) {
       if ((t & 15) === 0 && performance.now() - t0 > 2) { yield 0; t0 = performance.now(); }
       const a = rg() * TAU, ra = rA(a), away = Math.abs(K.wrap(a - K.thc));
+      if (K.gorge && K.gorge(a) > 0.004 && (m.place === 'off' || m.place === 'foot')) continue; // (nothing of ours in the gorge: play/inside.js has its own)
       let r, y, s = rg() * 0.3;
       if (m.place === 'shore') {
         r = ra * 0.94 + rg() * 26;

@@ -230,6 +230,7 @@ $('bShore').onclick = () => {
 let landing = null;
 function findLanding() {
   landing = null;
+  if (typeof INSIDE !== 'undefined' && INSIDE.k > 0.25) return; // (no docking from inside an island: play/inside.js)
   let best = null;
   for (const e of ISL) {
     if (e.o.land === false) continue;

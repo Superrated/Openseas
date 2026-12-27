@@ -59,6 +59,8 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node smart.js out/game [fight\|often]` | the camera that looks about: a fight on both sides, glances, a thumb, the off switch; `fight`: three real fights, and what they cost to draw; `often`: how often it looks at something by itself |
 | `node small.js <game> <tag> hatboat,broom,toads` | the small visitors, close by |
 | `node witch.js out/robot <tag> [chase,cauldron,wisp,guard]` | the Witch Waters’ own moments, and how long a chase takes |
+| `node inside.js out/robot <tag> Oudezand [pics] [0,90,180,270]` | the island you sail into: a robot goes in under the arch, to the stone, round and out, with the wind from four sides; lists speed, bumps, a camera over rock, a Dock button inside, what was said (`out/<tag>_*.png`) |
+| `node inside-stone.js [game] [tag]` | the stone at the end of the gorge and the arch, close by, in seconds (`out/stone_*.jpg`) |
 | `node bare.js <game> <tag> "Saltgate;Low Belfry" 0.15,2.6 110` | islands by themselves on a flat sea, in seconds: for judging a shape while you build it |
 | `node drown.js <game> <tag> [spires,street,gate,cost]` | the Drowned Spires’ own things: eight spires, the lit street, sailing through the Silent Gate |
 | `node murk.js <game> <tag> ["Corran;Sruthan"] [tod] [distance] [angle]` | the islands of the Murk as you come in to them, by day (.42) or night (.97) |

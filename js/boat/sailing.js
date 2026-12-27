@@ -25,6 +25,7 @@ function sailUpdate(dt, held) {
   // (always a breath left to steer by, except in the Sleeping Sea, where lying still is the point)
   WIND.ws = Math.max(WIND.ws, typeof SPEC !== 'undefined' && SPEC.sea === 'sleep' ? 0.08 : 0.3);
   if (typeof raceWind === 'function') raceWind(dt); // a race holds its own fair wind
+  if (typeof insideWind === 'function') insideWind(dt); // between the cliffs of an island: a breath (play/inside.js)
   const wx = Math.sin(WIND.wf),
     wz = Math.cos(WIND.wf); // the way the wind blows
   // gusts roll down the wind; inside one, the boat lifts and speeds up

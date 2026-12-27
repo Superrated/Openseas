@@ -159,6 +159,7 @@ function camNear(dt) {
         if (groundH(x, z) > 0.7 || (e.lms || []).some(q => q.r && Math.hypot(e.o.x + q.x - x, e.o.z + q.z - z) < q.r + 3)) CAMN.to = Math.max(0.5, (r - 4) / 16);
       }
   }
+  if (typeof INSIDE !== 'undefined' && INSIDE.k > 0.3) CAMN.to = 1; // (inside an island the camera has a rule of its own: insideView, play/inside.js)
   CAMN.k += (CAMN.to - CAMN.k) * Math.min(1, dt * 2.2);
   return CAMN.k;
 }
@@ -269,6 +270,13 @@ function frame(now) {
     let cx = B.x + Math.sin(yaw) * dist,
       cz = B.z + Math.cos(yaw) * dist,
       cy = Math.max(B.y * (0.4 + 0.45 * stK) + hh, seaY(cx, cz) + 0.9, groundH(cx, cz) + 1.2);
+    if (typeof insideView === 'function' && INSIDE.k > 0.02) {
+      // (between the cliffs of an island it hangs where there is water to hang over: play/inside.js)
+      const v = insideView(dt, yaw, dist);
+      cx = B.x + Math.sin(v[0]) * v[1];
+      cz = B.z + Math.cos(v[0]) * v[1];
+      cy = Math.max(B.y * (0.4 + 0.45 * stK) + hh * v[2], seaY(cx, cz) + 0.9, Math.min(3, groundH(cx, cz) + 1.2));
+    }
     {
       const f0 =
         (1 - 0.74 * (typeof SPY !== 'undefined' ? SPY.k : 0)) *
