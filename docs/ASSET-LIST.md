@@ -123,7 +123,7 @@
 
 | Asset | Score | Now | Aim | What it becomes |
 |---|---|---|---|---|
-| twelve island heroes: giant tree, lighthouse, ruined tower, windmill, boat house, stone circle, observatory, crooked house, whale bones, stranded galleon, sleeping giant, chapel | - | ? / - | 12,000 | The outline comes first: each known from its shadow alone. **Made (v2.266), 2,600 to 5,100 triangles: giant tree, lighthouse, windmill, stone circle, crooked house, whale bones, chapel. No number yet.** Not made: ruined tower, boat house, observatory, stranded galleon, sleeping giant: no island has them (the galleon only as ships in Zoutmond) |
+| twelve island heroes: giant tree, lighthouse, ruined tower, windmill, boat house, stone circle, observatory, crooked house, whale bones, stranded galleon, sleeping giant, chapel | - | ? / - | 12,000 | The outline comes first: each known from its shadow alone. **Made (v2.266), 2,600 to 5,100 triangles: giant tree, lighthouse, windmill, stone circle, crooked house, whale bones, chapel. Approved ("good enough").** Not made: ruined tower, boat house, observatory, stranded galleon, sleeping giant: no island has them (the galleon only as ships in Zoutmond) |
 | capitals: Hush | 6 | ? / - | 15,000 | Soft and low, worthy of its name; with its sea in the roadmap |
 | capitals: Kaminos, Frostgard | 9 | ? / - | 15,000 | Kaminos: a town that lives on the ribs. Frostgard: slabs with light in them. Stays: volcano, tower of ice |
 | capitals: Zoutmond, Lantern Bight, Aurelis Sunk, Inis Ceo | 10 / - / - / - | ? / - | 15,000 | Put together again from the new parts. Stays: castle, root with lantern, dome and campanile, horn |
