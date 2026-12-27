@@ -564,7 +564,8 @@ function* sunkIsle(kind, K) {
     put = (x, z, r) => full.push([x, z, r]),
     dry = (x, z, m) => Math.hypot(x, z) < rA(Math.atan2(z, x)) - m,
     T = o => {
-      const A = W.tower(K, o);
+      const one = o.as && greatSet(K, o.as, o.x, o.y, o.z, o.ry - Math.PI / 2), // (a great one is a model by itself)
+        A = one ? Object.assign(at(greatNul(K), o.x, o.y, o.z, o.ry, o.ax, o.az), (({ bell, hang, top, deck }) => ({ bell, hang, top, deck }))(W.tower(greatNul(K), o))) : W.tower(K, o);
       put(o.x, o.z, o.b * 1.6);
       if (!dry(o.x, o.z, 0)) K.solid(o.x, o.z);
       return A;
@@ -625,6 +626,13 @@ function* sunkIsle(kind, K) {
         f = (u, h, d) => [u, h, -(d || 0)],
         c = k => mul(STONE[(i + k) % 4], 0.94 + 0.08 * W.hsh(i, k)),
         ins = [l / 2, y / 2, 9];
+      if (great('sunk seawall1')) {
+        const m = A.T([l / 2, 0, 0]);
+        seaSet(K, 'sunk seawall' + (t < 0.35 ? 3 : t > 0.8 ? 2 : 1), [mul(C(['#d4cdbf', '#ccc4b5', '#dad4c8', '#c6beae'][i % 4]), 0.95 + 0.08 * W.hsh(i, 1))], m[0], y, m[2], Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI, (l / 5.6) * 1.01, 1, 1);
+        if (t < 0.16) W.rubble(K, mx * 1.03, mz * 1.03, 2.5, 3, rg);
+        if (i % 8 === 0) yield 0;
+        continue;
+      }
       A.quad(f(0, -4, 0.7), f(l, -4, 0.7), f(l, 1.2, 0.35), f(0, 1.2, 0.35), WET[i % 3], ins);
       A.quad(f(0, 1.2, 0.35), f(l, 1.2, 0.35), f(l, 1.8, 0.3), f(0, 1.8, 0.3), W.SALT, ins);
       A.quad(f(0, 1.8, 0.3), f(l, 1.8, 0.3), f(l, y, 0), f(0, y, 0), c(1), ins);
@@ -644,7 +652,9 @@ function* sunkIsle(kind, K) {
     const y0 = topY(HX, HZ) - 1.5,
       ry = thc,
       B0 = 12.5,
-      D = at(K, HX, y0, HZ, ry);
+      NEW = greatSet(K, 'great basilica', HX, y0, HZ, ry - Math.PI / 2),
+      KN = NEW ? greatNul(K) : K,
+      D = at(KN, HX, y0, HZ, ry);
     put(HX, HZ, 21);
     // the body, square, and the drum on it
     D.box(0, -3, 0, 27, 13, 27, STONE[0]);
@@ -654,7 +664,7 @@ function* sunkIsle(kind, K) {
       if (i) for (const u of [-9, -4.5, 0, 4.5, 9]) W.pane(D, f, u, 2.2, 1.9, 5.6, (u + i) % 2);
       const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]][i];
       const c = D.T([p[0] * 12.2, 0, p[1] * 12.2]);
-      W.tower(K, { x: c[0], y: y0, z: c[2], ry, b: 2.0, h: 15, foot: 9, top: 'dome', n: 8, bh: 3.6, taper: 0, win: 0, seed: i });
+      W.tower(KN, { x: c[0], y: y0, z: c[2], ry, b: 2.0, h: 15, foot: 9, top: 'dome', n: 8, bh: 3.6, taper: 0, win: 0, seed: i });
     }
     D.skin([D.ring(B0, 10.8, 16), D.ring(B0, 17.6, 16), D.ring(B0 * 1.07, 17.9, 16), D.ring(B0 * 1.07, 18.8, 16)], (k, i) => (k ? TRIM : STONE[i % 4]), TRIM);
     for (let i = 0; i < 16; i++) W.pane(D, D.side(16, i, B0 * Math.cos(Math.PI / 16)), 0, 11.6, 2.1, 5.0, 1);
@@ -680,7 +690,7 @@ function* sunkIsle(kind, K) {
         q = (a, r, d) => f(Math.cos(a) * r, cy + Math.sin(a) * r, d);
       for (let k = 0; k < 16; k++) D.quad(q((k / 16) * TAU, 2.7, 0.25), q(((k + 1) / 16) * TAU, 2.7, 0.25), q(((k + 1) / 16) * TAU, 3.3, 0.3), q((k / 16) * TAU, 3.3, 0.3), GOLD, [0, cy, 0]);
       const GL = ['#4fc0c8', '#f0b84a', '#e0705a', '#7fd0a0'].map(C);
-      for (let k = 0; k < 16; k++) D.tri(q((k / 16) * TAU, 2.7, 0.22), q(((k + 1) / 16) * TAU, 2.7, 0.22), q(0, 0, 0.22), GL[k % 4], null, K.LG);
+      for (let k = 0; k < 16; k++) D.tri(q((k / 16) * TAU, 2.7, 0.22), q(((k + 1) / 16) * TAU, 2.7, 0.22), q(0, 0, 0.22), GL[k % 4], null, KN.LG);
       for (let k = 0; k < 6; k++) D.box(22 + k * 1.1, -4 - k * 0.55, 0, 1.2, 4, 14 + k * 1.4, k % 2 ? TRIM : STONE[1]);
     }
     K.lms.push({ x: HX, z: HZ, r: 14, name: 'the great dome', id: 'greatdome' });
@@ -691,13 +701,13 @@ function* sunkIsle(kind, K) {
     let tb = thc - 0.5;
     for (let a = thc - 1.15; a < thc - 0.4; a += 0.02) if (rA(a) > rA(tb)) tb = a;
     const cp = pol(ta, rA(ta) - 7),
-      cA = T({ x: cp[0], z: cp[1], y: topY(...cp) - 1.5, foot: 0, b: 4.6, h: 41, fl: 6.4, ry: thc, ax: -0.035, az: -0.05, bh: 10.5, bs: 0.56, top: 'tile', rh: 13, crown: 1, lit: 0.35, lamp: 1, seed: 4 });
+      cA = T({ as: 'great campanile', x: cp[0], z: cp[1], y: topY(...cp) - 1.5, foot: 0, b: 4.6, h: 41, fl: 6.4, ry: thc, ax: -0.035, az: -0.05, bh: 10.5, bs: 0.56, top: 'tile', rh: 13, crown: 1, lit: 0.35, lamp: 1, seed: 4 });
     K.big(cA.bell[0], cA.bell[1], cA.bell[2], 9);
     K.lms.push({ x: cp[0], z: cp[1], r: 6, name: 'the leaning campanile', id: 'campanile' });
     yield 0;
     // ---- the clock tower on the other point. It stopped when the water reached the bell floor of the fish market ----
     const ck = pol(tb, rA(tb) - 6),
-      kA = T({ x: ck[0], z: ck[1], y: topY(...ck) - 1.5, foot: 0, b: 3.7, h: 22, ry: thc, bh: 6, top: 'copper', rh: 15, crown: 1, lit: 0.4, seed: 9 });
+      kA = T({ as: 'great clock', x: ck[0], z: ck[1], y: topY(...ck) - 1.5, foot: 0, b: 3.7, h: 22, ry: thc, bh: 6, top: 'copper', rh: 15, crown: 1, lit: 0.4, seed: 9 });
     for (let i = 0; i < 4; i++) {
       const f = kA.side(4, i, 3.72),
         q = (a, r, d) => f(Math.sin(a) * r, 18.4 + Math.cos(a) * r, d);

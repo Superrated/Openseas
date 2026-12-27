@@ -421,7 +421,7 @@ def bed():
 def choir():
     """it has never been heard. Five on a step, mouths open, and one who beats time. The front to -y"""
     M = Model(1821)
-    with M.at(0, 1.2, .1): M.box(8.4, 2.0, 1.2, ST_, plane=.12)
+    with M.at(0, 1.2, -1.15): M.box(8.4, 2.0, 3.7, ST_, plane=.12)
     def kid(x, y, z, s, c, h, back=False):
         with M.at(x, y, z, s=s, rz=math.pi if back else .12 * math.sin(x * 3)):
             M.turned([(0, .56), (.5, .5), (1.15, .3), (1.4, .16)], 9, c); M.turned([(.05, .6), (.16, .6)], 9, CREAM_, caps=False); M.soft = 1; M.chunk(0, 0, 1.82, .5, .48, .47, SK, n=20, sq=1); M.soft = 0; M.chunk(0, .1, 2.02, .55, .52, .42, h, n=16, sq=1)

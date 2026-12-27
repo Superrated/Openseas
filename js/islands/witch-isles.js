@@ -352,8 +352,12 @@ function* witchIsle(kind, K) {
       hz = uz * ax + vz * 3,
       q = (f, y, o) => [bx + (hx - bx) * f + ux * (o || 0), y, bz + (hz - bz) * f + uz * (o || 0)],
       top = 45;
+    // (from Blender: root, feet, crowns, moss and lantern; the old one still says where the strings of lamps begin, and throws its dice)
+    const NEW = seaSet(K, 'great root', [], bx, by, bz, 0, 1),
+      GN = NEW ? SEAP.nul : G,
+      KN = NEW ? greatNul(K) : K;
     const TR = W.tube(
-      G,
+      GN,
       [q(-0.1, by - 3), q(-0.13, by + 7, 1.5), q(0.0, by + 17, 4), q(-0.09, by + 27, 2), q(0.12, top - 4.5, 0), q(0.52, top, -2), q(0.93, top - 4, -1), q(1.13, top - 11, 0), q(1.03, top - 15, 0), q(0.94, top - 12.6, 0)],
       40,
       t => (t < 0.08 ? 5.2 - 14 * t : 4.1 - 3.35 * Math.pow((t - 0.08) / 0.92, 0.8)),
@@ -368,15 +372,15 @@ function* witchIsle(kind, K) {
         e = [bx + Math.cos(a) * r, 0, bz + Math.sin(a) * r],
         land = Math.hypot(e[0], e[2]) < rA(Math.atan2(e[2], e[0])) - 1;
       e[1] = land ? topY(e[0], e[2]) - 0.8 : -3;
-      W.tube(G, [[bx + Math.cos(a) * 1.5, by + 7 + rg() * 4, bz + Math.sin(a) * 1.5], [bx + Math.cos(a) * r * 0.45, by + 3.4 + rg() * 2, bz + Math.sin(a) * r * 0.45], [bx + Math.cos(a) * r * 0.8, (by + e[1]) / 2 + 1.6, bz + Math.sin(a) * r * 0.8], e], 8, t => 1.7 - 1.2 * t, BARK, 6, { moss: 0.7, s: k });
+      W.tube(GN, [[bx + Math.cos(a) * 1.5, by + 7 + rg() * 4, bz + Math.sin(a) * 1.5], [bx + Math.cos(a) * r * 0.45, by + 3.4 + rg() * 2, bz + Math.sin(a) * r * 0.45], [bx + Math.cos(a) * r * 0.8, (by + e[1]) / 2 + 1.6, bz + Math.sin(a) * r * 0.8], e], 8, t => 1.7 - 1.2 * t, BARK, 6, { moss: 0.7, s: k });
     }
     K.occupied.push([bx, bz, 9]);
     // it is alive: a few branches with leaves on the outside of the bend
     for (const [f, a, r] of [[0.3, 2.4, 5], [0.42, 1.2, 6.5], [0.5, -1.4, 5], [0.58, 2.2, 6], [0.66, 0.6, 4.5]]) {
       const p = TR[Math.round(f * 40)],
         e = [p[0] + Math.cos(thc + a) * r, p[1] + 3.2 + rg() * 2.5, p[2] + Math.sin(thc + a) * r];
-      limb(G, p, e, 0.7, 0.25, BARK[1], 5);
-      W.crown(K, e[0], e[1] + 0.6, e[2], 2.3, LEAF[Math.floor(rg() * 2)], rg, 4);
+      limb(GN, p, e, 0.7, 0.25, BARK[1], 5);
+      W.crown(KN, e[0], e[1] + 0.6, e[2], 2.3, LEAF[Math.floor(rg() * 2)], rg, 4);
     }
     // hanging moss
     for (let k = 12; k < 34; k += 1) {
@@ -384,14 +388,14 @@ function* witchIsle(kind, K) {
         l = 2 + rg() * 5;
       if (rg() < 0.35) continue;
       const w = 0.35 + rg() * 0.4;
-      G.tri([p[0] - vx * w, p[1] - 1.0, p[2] - vz * w], [p[0] + vx * w, p[1] - 1.0, p[2] + vz * w], [p[0], p[1] - 1 - l, p[2]], W.MOSS[k % 3], null);
+      GN.tri([p[0] - vx * w, p[1] - 1.0, p[2] - vz * w], [p[0] + vx * w, p[1] - 1.0, p[2] + vz * w], [p[0], p[1] - 1 - l, p[2]], W.MOSS[k % 3], null);
     }
     // the lantern, on three links of chain
     const HK = TR[37],
       LS = 11.5,
       ly = HK[1] - 3.4 - LS * 0.62;
-    for (let k = 0; k < 4; k++) limb(G, [HK[0] + (k % 2 ? 0.25 : -0.25), HK[1] - 0.6 - k * 0.85, HK[2]], [HK[0] + (k % 2 ? -0.25 : 0.25), HK[1] - 1.6 - k * 0.85, HK[2]], 0.2, 0.2, IRON, 5);
-    W.lantern(K, HK[0], ly, HK[2], LS, 'amber', true);
+    for (let k = 0; k < 4; k++) limb(GN, [HK[0] + (k % 2 ? 0.25 : -0.25), HK[1] - 0.6 - k * 0.85, HK[2]], [HK[0] + (k % 2 ? -0.25 : 0.25), HK[1] - 1.6 - k * 0.85, HK[2]], 0.2, 0.2, IRON, 5);
+    W.lantern(KN, HK[0], ly, HK[2], LS, 'amber', true);
     K.lms.push({ x: HK[0], z: HK[2], r: 5, name: 'the great lantern', id: 'greatlantern' });
     K.big(HK[0], ly, HK[2], LS);
     yield 0;

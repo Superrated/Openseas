@@ -475,12 +475,13 @@ function* murkIsle(kind, K) {
     const [bx, bz] = pol(ta, rA(ta) - 13),
       by = topY(bx, bz),
       q = (al, y, ac) => [bx + ux * al + vx * (ac || 0), by + y, bz + uz * al + vz * (ac || 0)],
-      H = W.horn(K, [q(-7, 1), q(-9.5, 8), q(-6, 17), q(3, 22.5), q(13, 23), q(22, 21.5)], 1.7, 10.2, { flare: 4.2 });
+      NEW = greatSet(K, 'great horn', bx, by, bz, thc),
+      H = W.horn(NEW ? greatNul(K) : K, [q(-7, 1), q(-9.5, 8), q(-6, 17), q(3, 22.5), q(13, 23), q(22, 21.5)], 1.7, 10.2, { flare: 4.2 });
     K.big(H.throat[0], H.throat[1], H.throat[2], 11);
     lmark(bx, bz, 9, 'the great horn', 'greathorn');
     put(bx, bz, 13);
     // what carries it: two trestles, a boiler house with a tall pipe
-    for (const [al, y, w] of [[2, 19.2, 3.2], [13, 17.5, 3.8]]) {
+    if (!NEW) for (const [al, y, w] of [[2, 19.2, 3.2], [13, 17.5, 3.8]]) {
       const S = [-1, 1].map(s => [q(al, y, s * 1.4), (() => { const p = q(al, 0, s * w); p[1] = dry(p[0], p[2], 1) ? topY(p[0], p[2]) - 1 : -4; return p; })()]);
       for (const s of S) limb(G, s[1], s[0], 0.62, 0.48, WOOD[1], 6);
       for (const t of [0.25, 0.6, 0.98]) { const m = s => [0, 1, 2].map(j => lerp(s[1][j], s[0][j], t)); limb(G, m(S[0]), m(S[1]), 0.36, 0.36, WOOD[2], 5); }
@@ -490,8 +491,8 @@ function* murkIsle(kind, K) {
       const p = q(-10, 0, 0),
         A = W.low(K, p[0], topY(p[0], p[2]), p[2], thc - Math.PI / 2, 1.9, 0, { w: 7.5, cold: 1 }),
         c = A.T([4.4, 0, -3]);
-      G.frustum(c[0], c[1] - 1, c[2], 1.1, 0.75, 17, 8, STONE[1]);
-      G.frustum(c[0], c[1] + 15.6, c[2], 1.0, 1.0, 1.0, 8, W.RED);
+      if (!greatSet(K, 'great pipe', c[0], c[1], c[2], thc)) G.frustum(c[0], c[1] - 1, c[2], 1.1, 0.75, 17, 8, STONE[1]);
+      if (!NEW) G.frustum(c[0], c[1] + 15.6, c[2], 1.0, 1.0, 1.0, 8, W.RED);
       K.smoke.push([c[0], c[1] + 17, c[2], 2.4]);
     }
     yield 0;
@@ -520,8 +521,9 @@ function* murkIsle(kind, K) {
     for (const [a, r, h] of [[tb, 13, 15], [tb - 0.45, 11, 13], [ta + 0.5, 12, 15], [thc + 2.4, 13, 12], [thc - 2.3, 12, 14]]) yield* causeway(a, r, h);
     {
       const [x, z] = pol(tb, rA(tb) - 9), y = topY(x, z);
-      for (let k = 0; k < 6; k++) G.frustum(x, y - 0.8 + k * 1.35, z, 3.0 - k * 0.42, 2.6 - k * 0.42, 1.4, 7, STONE[k % 4], { rot: k });
-      WITCHY.lantern(K, x, y + 9.3, z, 3.4, 'amber', true);
+      const CN = greatSet(K, 'great cairn', x, y, z, thc);
+      if (!CN) for (let k = 0; k < 6; k++) G.frustum(x, y - 0.8 + k * 1.35, z, 3.0 - k * 0.42, 2.6 - k * 0.42, 1.4, 7, STONE[k % 4], { rot: k });
+      if (!CN) WITCHY.lantern(K, x, y + 9.3, z, 3.4, 'amber', true);
       put(x, z, 5);
       lmark(x, z, 4, 'the lamp cairn', 'cairn');
     }

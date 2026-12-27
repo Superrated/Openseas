@@ -361,8 +361,9 @@ function* frostIsle(kind, K) {
       sp = z => [-2 - 0.0022 * z * z, 35.5 - 0.0062 * (z + 6) * (z + 6) - (z > 8 ? Math.pow((z - 8) / 24, 2) * 5 : 0) - (z < -26 ? Math.pow(-26 - z, 1.5) * 0.2 : 0), z], // (her back: highest in the middle, down to the head)
       half = z => 15.5 * Math.sqrt(Math.max(0.12, 1 - Math.pow((z - 4) / 44, 2)));
     lmark(o0[0], o0[1], 26, 'the ribs', 'ribs');
+    const NEW = greatSet(K, 'great whale', o0[0], y0, o0[1], thc - Math.PI / 2);
     // the spine: a bone every three metres, each with its fin
-    for (let z = -44; z <= 32; z += 3.1) {
+    for (let z = -44; z <= 32 && !NEW; z += 3.1) {
       const p = sp(z), q = sp(z + 2.6), r = z < -26 ? lerp(1.0, 2.0, (z + 44) / 18) : 2.0;
       A.skin([[0, 1.1], [0.25, 0.86], [0.75, 0.86], [1, 1.1]].map(e => [...Array(7)].map((_, k) => { const a = (k / 7) * TAU; return [lerp(p[0], q[0], e[0]) + Math.cos(a) * r * e[1], lerp(p[1], q[1], e[0]) + Math.sin(a) * r * e[1], lerp(z, z + 2.6, e[0])]; })), (k, j) => (Math.sin(((j + 0.5) / 7) * TAU) > 0.6 ? SNOW[j % 3] : BONE[(j + k) % 4]), BONE[1]);
       A.limb([p[0], p[1] + r * 0.7, z + 1.2], [p[0] - 0.6, p[1] + r * 2.3, z + 0.4], r * 0.42, r * 0.2, BONE[2], 4);
@@ -376,16 +377,16 @@ function* frostIsle(kind, K) {
       for (const s of [1, -1]) {
         const broken = s > 0 && i === 2 ? 0.62 : 1,
           P = [[p[0] + s * 1.2, p[1] - 0.2, z], [p[0] + s * h * 0.72, p[1] * 0.93, z - 0.5], [p[0] + s * h * 1.14, p[1] * 0.6, z - 1], [p[0] + s * h * 1.1, p[1] * 0.25, z - 0.6], [p[0] + s * h * 0.86, -3, z + 0.4]].slice(0, broken < 1 ? 3 : 5);
-        W.tube(G, P.map(q => A.T(q)), broken < 1 ? 7 : 11, t => 1.75 - 0.95 * t * (broken < 1 ? 0.5 : 1), BONE, 6, { kn: 0.06, s: i * 3 + s, tw: 0.2 });
+        if (!NEW) W.tube(G, P.map(q => A.T(q)), broken < 1 ? 7 : 11, t => 1.75 - 0.95 * t * (broken < 1 ? 0.5 : 1), BONE, 6, { kn: 0.06, s: i * 3 + s, tw: 0.2 });
         const e = A.T([p[0] + s * h * 0.86, 0, z]);
-        if (broken === 1) { put(e[0], e[2], 2); blob(G, e[0], y0 + 0.4, e[2], 3.0, 1.1, 2.6, SNOW[i % 3], i, 0.12); }
+        if (broken === 1) { put(e[0], e[2], 2); if (!NEW) blob(G, e[0], y0 + 0.4, e[2], 3.0, 1.1, 2.6, SNOW[i % 3], i, 0.12); }
       }
       if (i % 2) K.smoke.length;
     });
     yield 0;
     // on the far side, and near the tail, she still has her coat of ice: panes of it between the ribs, dripping
     for (let i = 0; i < Z.length - 1; i++) for (const s of [-1, 1]) {
-      if (s > 0 && i > 0) continue;
+      if (NEW || (s > 0 && i > 0)) continue;
       const z0 = Z[i] + 0.7, z1 = Z[i + 1] - 0.7, m = 6, a0 = i < 3 ? 0.05 : 0.32, a1 = i < 2 ? 1 : 0.78 - 0.1 * (i % 2),
         P = (z, t) => { const p = sp(z), h = half(z), a = t * 2.5; return [p[0] + s * h * 1.1 * Math.sin(Math.min(a, 2.2)) * (a > 1.57 ? 1.04 : 1), p[1] * (0.5 + 0.5 * Math.cos(a)) + (a > 2 ? -1 : 0), z]; };
       for (let k = 0; k < m; k++) { const t0 = lerp(a0, a1, k / m), t1 = lerp(a0, a1, (k + 1) / m), jg = k === m - 1 ? 0.12 * (hsh(i, 3) - 0.3) : 0; A.quad(P(z0, t0), P(z1, t0), P(z1, t1 + jg), P(z0, t1), mul(k < 1 ? SNOW[1] : ICE[(k + i * 2) % 4], 0.95 + 0.08 * hsh(i, k)), [0, 10, (z0 + z1) / 2]); }
@@ -395,8 +396,8 @@ function* frostIsle(kind, K) {
     // ---- the skull: a long arched jaw coming down to the ground, two bows of jawbone round it, a hole where the eye was ----
     {
       const h0 = sp(34), Sk = [[29.5, 4.0, 12, 21.5], [33, 8.4, 9.5, 24], [38, 9.4, 8.6, 24], [42, 8.0, 9.6, 21.5], [47, 6.0, 10.6, 18.4], [53, 4.6, 10.2, 15.8], [59, 3.3, 8.6, 12.8], [64.5, 2.0, 6.4, 9.4], [68, 0.8, 5.2, 6.6]];
-      A.skin(Sk.map(([z, w, b, t]) => [[-w, lerp(b, t, 0.35)], [-w * 0.8, lerp(b, t, 0.85)], [-w * 0.25, t], [w * 0.25, t], [w * 0.8, lerp(b, t, 0.85)], [w, lerp(b, t, 0.35)], [w * 0.55, b], [-w * 0.55, b]].map(p => [h0[0] + p[0], p[1], z])), (k, j) => (j > 0 && j < 4 && (k < 4 || j === 2) ? SNOW[(j + k) % 3] : BONE[(j * 3 + k) % 4]), BONE[1]);
-      for (const s of [-1, 1]) {
+      if (!NEW) A.skin(Sk.map(([z, w, b, t]) => [[-w, lerp(b, t, 0.35)], [-w * 0.8, lerp(b, t, 0.85)], [-w * 0.25, t], [w * 0.25, t], [w * 0.8, lerp(b, t, 0.85)], [w, lerp(b, t, 0.35)], [w * 0.55, b], [-w * 0.55, b]].map(p => [h0[0] + p[0], p[1], z])), (k, j) => (j > 0 && j < 4 && (k < 4 || j === 2) ? SNOW[(j + k) % 3] : BONE[(j * 3 + k) % 4]), BONE[1]);
+      for (const s of NEW ? [] : [-1, 1]) {
         W.tube(G, [[h0[0] + s * 8.6, 12.5, 34], [h0[0] + s * 11.5, 4.5, 39], [h0[0] + s * 13, 1.6, 49], [h0[0] + s * 9.5, 1.5, 60], [h0[0] + s * 3.0, 2.4, 68.5], [h0[0] + s * 0.4, 3.2, 70]].map(p => A.T(p)), 13, t => 2.1 - 0.8 * t, BONE, 6, { kn: 0.05, s: 5 + s, tw: 0.2 });
         // the eye socket; and somebody lives there: a lamp
         const E = (u, v) => [h0[0] + s * (9.75 - 0.05 * u * u - 0.12 * v), 14.6 + v, 36.5 + u];
@@ -418,25 +419,26 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
       const b = A.T([-6, 0, -52]), T0 = at(K, b[0], Math.min(y0, 1), b[2], thc + Math.PI / 2 - 0.35, 0, 0), sc = 1.55, T = {};
       for (const f of ['tri', 'limb']) T[f] = (...q) => T0[f](...q.map((v, i) => (Array.isArray(v) && v.length === 3 && i < (f === 'tri' ? 3 : 2) ? v.map(e => e * sc) : f === 'tri' && i === 4 && v ? v.map(e => e * sc) : f === 'limb' && (i === 2 || i === 3) ? v * sc : v)));
       T.T = p => T0.T(p.map(e => e * sc));
-      W.tube(G, [[0, -4, 3], [0, 7, 1], [0, 15, -0.5], [0, 20, -1]].map(p => T.T(p)), 6, t => 5.2 - 2.9 * t, HIDE, 8, { kn: 0.04, tw: 0.1, closed: true });
-      for (const s of [-1, 1]) {
+      const FL = greatSet(K, 'great fluke', b[0], Math.min(y0, 1), b[2], thc + Math.PI / 2 - 0.35);
+      if (!FL) W.tube(G, [[0, -4, 3], [0, 7, 1], [0, 15, -0.5], [0, 20, -1]].map(p => T.T(p)), 6, t => 5.2 - 2.9 * t, HIDE, 8, { kn: 0.04, tw: 0.1, closed: true });
+      for (const s of FL ? [] : [-1, 1]) {
         const F = [[0, 16], [s * 5, 17.2], [s * 11, 20.4], [s * 15.5, 24.8], [s * 11.5, 22.6], [s * 5.4, 20.6], [0, 21]], th = [1.4, 1.1, 0.7, 0.1, 0.4, 0.7, 1.0];
         const pt = (k, e) => [F[k][0], F[k][1], -1 + e * th[k]]; // (a fluke: thick at the root, thin at the tip)
         for (const e of [-1, 1]) for (const [a, c, d] of [[0, 1, 5], [1, 4, 5], [1, 2, 4], [2, 3, 4], [0, 5, 6]]) T.tri(pt(a, e), pt(c, e), pt(d, e), HIDE[(a + (e > 0 ? 1 : 0)) % 3], [F[c][0] * 0.5, 18, -e * 9]);
         for (const [a, c] of [[6, 5], [5, 4], [4, 3]]) T.limb([F[a][0], F[a][1] + 0.1, -1], [F[c][0], F[c][1] + 0.1, -1], 0.62, a === 4 ? 0.12 : 0.55, SNOW[a % 3], 5);
       }
-      for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU + 0.4; W.peak(K, b[0] + Math.cos(a) * 7.5, 0, b[2] + Math.sin(a) * 7.5, 3.4, 5 + 5 * hsh(k, 3), k + 3, { n: 5 }); }
+      if (!FL) for (let k = 0; k < 5; k++) { const a = (k / 5) * TAU + 0.4; W.peak(K, b[0] + Math.cos(a) * 7.5, 0, b[2] + Math.sin(a) * 7.5, 3.4, 5 + 5 * hsh(k, 3), k + 3, { n: 5 }); }
       put(b[0], b[2], 10);
       lmark(b[0], b[2], 8, 'the tail', 'tail');
     }
     yield 0;
     // ---- the tower of ice blocks, behind her: a fire in the top that you steer by ----
     {
-      const p = pl(-R * 0.62, 8), y = topY(p[0], p[1]), T = at(K, p[0], y, p[1], thc + 0.2), n = 8;
+      const p = pl(-R * 0.62, 8), y = topY(p[0], p[1]), TN = greatSet(K, 'great icetower', p[0], y, p[1], thc - Math.PI / 2 + 0.2), T = at(TN ? greatNul(K) : K, p[0], y, p[1], thc + 0.2), n = 8;
       let yy = -2;
       for (let k = 0; k < 9; k++) {
         const r = 8.2 - 0.62 * k, h = 5.6;
-        for (let j = 0; j < n; j++) { const a = ((j + (k % 2) * 0.5) / n) * TAU, w = 2 * r * Math.tan(Math.PI / n) * 0.98, B2 = at(K, p[0] + Math.cos(a) * r * 0.86, y + yy, p[1] + Math.sin(a) * r * 0.86, a); if (hsh(j, k) < 0.05 && k > 1) continue; W.slab(B2, 0, 0, 0, r * 0.3 + 1.2 * hsh(j, k + 3), h, w, j + k * 3, { bare: k < 8, deep: k < 1 }); }
+        for (let j = 0; j < n && !TN; j++) { const a = ((j + (k % 2) * 0.5) / n) * TAU, w = 2 * r * Math.tan(Math.PI / n) * 0.98, B2 = at(K, p[0] + Math.cos(a) * r * 0.86, y + yy, p[1] + Math.sin(a) * r * 0.86, a); if (hsh(j, k) < 0.05 && k > 1) continue; W.slab(B2, 0, 0, 0, r * 0.3 + 1.2 * hsh(j, k + 3), h, w, j + k * 3, { bare: k < 8, deep: k < 1 }); }
         yy += h - 0.1;
         if (k % 3 === 2) yield 0;
       }
@@ -446,7 +448,7 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
       for (let k = 0; k < 4; k++) { const a = (k / 4) * TAU + 0.4; T.limb([Math.cos(a) * r, yy, Math.sin(a) * r], [Math.cos(a) * r * 0.95, yy + 6.2, Math.sin(a) * r * 0.95], 0.8, 0.65, ICE[k], 5); }
       T.skin([T.ring(r * 1.5, yy + 6, 8), T.ring(r * 1.55, yy + 6.8, 8), T.ring(r * 0.7, yy + 9.8, 8), T.ring(0.15, yy + 13, 8)], (k, j) => (k ? SNOW[(j + k) % 3] : ICE[j % 4]), SNOW[0]);
       T.skin([T.ring(1.2, yy + 0.4, 8), T.ring(2.2, yy + 1.8, 8), T.ring(2.0, yy + 2.1, 8)], IRON[0], C('#ff9a32'));
-      for (let j = 0; j < 8; j++) { const q = T.ring(1.9, yy + 1.9, 8); T.tri(q[j], q[(j + 1) % 8], [0, yy + 3.6, 0], j % 2 ? C('#ffd27a') : C('#ff9a32'), null, K.LG); }
+      for (let j = 0; j < 8; j++) { const q = T.ring(1.9, yy + 1.9, 8); T.tri(q[j], q[(j + 1) % 8], [0, yy + 3.6, 0], j % 2 ? C('#ffd27a') : C('#ff9a32'), null, TN ? SEAP.nul : K.LG); }
       const f = T.T([0, yy + 2.0, 0]);
       fireAt(f[0], f[1], f[2], 1.75);
       K.big(f[0], f[1] + 2, f[2], 7);
@@ -469,10 +471,10 @@ for (let k = 0; k < 10; k++) { const z = 42 + k * 2.3, y = lerp(10.8, 8, k / 9),
     {
       let al = R * 0.36, p = pl(al, -7);
       for (; al > 6 && !(dry(p[0], p[1], 5) && !taken(p[0], p[1], 2.5)); al -= 1) p = pl(al, -7);
-      const y = topY(p[0], p[1]), T = at(K, p[0], y, p[1], thc - Math.PI / 2, 0.02), GR = [C('#5b8a4a'), C('#4c7a42'), C('#6d9a54')];
+      const y = topY(p[0], p[1]), T = at(greatSet(K, 'great boardtree', p[0], y, p[1], thc - Math.PI / 2) ? greatNul(K) : K, p[0], y, p[1], thc - Math.PI / 2, 0.02), GR = [C('#5b8a4a'), C('#4c7a42'), C('#6d9a54')];
       T.box(0, 0, 0, 0.9, 4.4, 0.45, PLANK[0]);
       for (const [u, v, w, h, k] of [[0, 3.8, 5.2, 1.3, 0], [0.3, 5.0, 6.4, 1.4, 1], [-0.2, 6.3, 5.8, 1.4, 2], [0.1, 7.6, 3.8, 1.3, 0]]) T.box(u, v, 0.1, w, h, 0.4, GR[k]);
-      for (const [u, v] of [[-1.7, 5.7], [1.9, 5.4], [0.4, 7.0], [-0.7, 8.2], [2.0, 7.0], [-2.1, 7.1]]) { const r = 0.42, c = [u, v, 0.55]; for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU, b = ((k + 1) / 6) * TAU; T.tri([u + Math.cos(a) * r, v + Math.sin(a) * r, 0.36], [u + Math.cos(b) * r, v + Math.sin(b) * r, 0.36], c, RED, [u, v, 0], K.D); } }
+      for (const [u, v] of [[-1.7, 5.7], [1.9, 5.4], [0.4, 7.0], [-0.7, 8.2], [2.0, 7.0], [-2.1, 7.1]]) { const r = 0.42, c = [u, v, 0.55]; for (let k = 0; k < 6; k++) { const a = (k / 6) * TAU, b = ((k + 1) / 6) * TAU; T.tri([u + Math.cos(a) * r, v + Math.sin(a) * r, 0.36], [u + Math.cos(b) * r, v + Math.sin(b) * r, 0.36], c, RED, [u, v, 0], T.K.D); } }
       for (const s of [-1, 1]) T.limb([s * 2.2, 0, -1.9], [0, 4.2, -0.1], 0.14, 0.14, WOOD[2], 4); // (what holds it up)
       for (let k = 0; k < 14; k++) { const a = (k / 14) * TAU, q = [Math.cos(a) * 3.9, 0, Math.sin(a) * 3.4], e = [Math.cos(a + TAU / 14) * 3.9, 0, Math.sin(a + TAU / 14) * 3.4]; if (k === 3) continue; T.limb(q, [q[0], 1.5, q[2]], 0.13, 0.1, DOOR[k % 2 ? 0 : 3], 4); T.limb([q[0], 1.05, q[2]], [e[0], 1.05, e[2]], 0.07, 0.07, PLANK[2], 3); }
       put(p[0], p[1], 4.6);
