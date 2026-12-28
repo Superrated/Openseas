@@ -35,8 +35,12 @@ const SPG = { on: false, q: [], tales: [], last: undefined };
 }
 function storyPage(html) {
   SPG.q.push(html);
-  if (!SPG.on) spgNext();
+  if (!SPG.on && !(typeof rpeBusy === 'function' && rpeBusy())) spgNext();
 }
+// (one that came while she hung on the rope opens when the swing is over)
+SEA_TICKS.push(() => {
+  if (SPG.q.length && !SPG.on && !CUT.on && !rpeBusy()) spgNext();
+});
 function spgNext() {
   const el = $('spg');
   const h = SPG.q.shift();

@@ -39,7 +39,7 @@ const OPINION = [
   ],
   [
     'The rope (three posts, a barrel, a raft)',
-    'v2.275. A place to play with the rope, east of Lantaarnduin. A round Rope button shows when something is in reach: tap it (or the thing), tap again to let go. Swing round a post and be slung out; tow the barrel and let it skip to the bell; tow the raft.\nYour word: is swinging fun with nothing to solve? (If not, no rope puzzles are made.) Is the swing, or the camera in it, too fast?',
+    'v2.275, smoother since this morning. A place to play with the rope, east of Lantaarnduin. A round Rope button shows when something is in reach: tap it (or the thing), tap again to let go. Swing round a post and be slung out (throw from close by for a tight turn, from far for a wide one). When Let go turns gold, let go and you fly to the next post; tow the barrel and let it skip to the bell; tow the raft.\nYour word: is swinging fun with nothing to solve? (If not, no rope puzzles are made.) Is the swing, or the camera in it, too fast?',
     'Is swinging fun with nothing to solve? Too fast?',
     'The rope: three posts'
   ],
@@ -57,19 +57,19 @@ const OPINION = [
   ],
   [
     'Bell-Ringer (can be lost now)',
-    'v2.278. Ring his four bells as before. Then each pull on his rope lifts the sea: reach the bell that calls while its arch stands clear of the water. Sailing straight there is too early.\nYour word: do you see, without reading, that you must wait for the arch? May the first part go from four bells to two?',
+    'v2.278. Ring his four bells as before. Then each pull on his rope lifts the sea: reach the bell that calls while its arch stands clear of the water. The ring of light round it (new this morning) draws in, and turns gold when there is room. Sailing straight there is too early.\nYour word: do you see, without reading, that you must wait for the arch? May the first part go from four bells to two?',
     '',
     'Bell-Ringer'
   ],
   [
     'Black Galleon (can be lost now)',
-    'v2.279. Find the bell in the fog by ear and put it between you and the ship: its red light on the water stops at the bell when you are safe. Twice. About a minute; it was four to eight.\nYour word: is it clear without explaining? When you are safe the camera swings round to show the ship run aground: good, or dizzy? Do you miss the bow gun?',
+    'v2.279. Find the bell in the fog by ear and put it between you and the ship: red light on the water is where it sees you, the gold lane beyond the bell (new this morning) is where you are safe. Twice. About a minute; it was four to eight.\nYour word: is it clear without explaining? When you are safe the camera swings round to show the ship run aground: good, or dizzy? Do you miss the bow gun?',
     '',
     'Black Galleon'
   ],
   [
     'Fire Under (can be lost now)',
-    'v2.280. Rows of vents lie across the run to the Arch: go through the white steam, keep off the red rings, stay ahead of the ash behind you.\nYour word: do you see the steam in time? Is the ash exciting, or only a bar at the top? May the bombs and the lava stay gone? Losing is three seconds of dark and a little way back: enough?',
+    'v2.280, the ash itself made new this morning. Rows of vents lie across the run to the Arch: go through the white steam, keep off the red rings, stay ahead of the ash behind you.\nYour word: do you see the steam in time? Do you feel the ash behind you without looking at the bar? Is the one look back at the start good? May the bombs and the lava stay gone? Losing is three seconds of dark and a little way back: enough?',
     '',
     'Fire Under'
   ],

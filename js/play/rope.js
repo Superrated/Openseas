@@ -20,9 +20,11 @@ const RPE = {
   tow: 19, // (to something that floats)
   // the swing
   min: 5.2, // (metres: how close to the post he hauls her)
+  tight: 4.3, // (thrown from close by he keeps the rope short: a hook turn. From far off it is a wide, fast swing)
   haul: 9, // (m/s: how fast)
   acc: 2.6, // (m/s2: what the hauling gives her)
   top: [10.5, 1.6, 15.5], // (how fast she can get: at least this, or so many times what she came with, and never more than that)
+  whirl: 2.75, // (rad/s: no faster round than this, so on a short rope she goes less fast)
   turns: 2, // (times round: then the loop slips off)
   spin: 4, // (rad/s: how fast the rope can pull her bow round)
   // letting go
@@ -33,9 +35,11 @@ const RPE = {
   throw: 1.8, // (how much faster than she a barrel leaves)
   long: 60, // (seconds: then it slips)
   // now
-  on: null, back: null, go: null, cd: 0, L: [], g: null, pick: null, pickT: 0, heel: 0, press: 0, hinted: 0, quiet: 0, cam: { k: 0, yaw: 0, v: 0, tow: 0, wait: 0 }
+  on: null, back: null, go: null, cd: 0, calm: 9, L: [], g: null, pick: null, pickT: 0, heel: 0, press: 0, hinted: 0, quiet: 0, cam: { k: 0, yaw: 0, v: 0, tow: 0, wait: 0 }
 };
 const rpeHas = () => LOG.course !== 0 && Object.keys(LOG.visited || {}).length > 0;
+// nothing with words in it opens while she hangs on the rope, or in the breath after it (storyMoment, sea/director.js; storyPage)
+const rpeBusy = () => !!(RPE.on || RPE.go || RPE.calm < 1.5);
 const rpeOff = () => !!(grunOff() || TOY.on || SPG.on || RACE.state === 'on' || RACE.state === 'count' || DOCK.out || SPY.on || B.knock > 0);
 // ---------- the place ----------
 function rpeMake() {
@@ -203,6 +207,7 @@ function rpeThrow(T) {
   if (B.anchor) return false;
   RPE.on = { T, ph: 'fly', t: 0, T0: 0.2 + 0.011 * Math.hypot(T.x - B.x, T.z - B.z), taut: 0, turn: 0, v0: B.speed, v: B.speed, L: 0, s: 0, vib: 0, stuck: 0, creak: 0.4 };
   RPE.back = RPE.go = null;
+  RPE.on.min = RPE.tight + (RPE.min - RPE.tight) * smooth(13, 21, Math.hypot(T.x - B.x, T.z - B.z));
   RPE.sd = undefined;
   whoosh(0.13, false);
   buzz(12);
@@ -269,13 +274,14 @@ function rpeGo(how) {
   }
 }
 // a post more or less ahead when she flies off: she is helped to pass it at the right distance (never more than a little)
-function rpeAhead(not) {
+// h: seen from this course (hers, if it is left out)
+function rpeAhead(not, h) {
   let to = null,
     ba = 0.36;
   for (const Q of RPE.L) {
     if (Q === not || Q.k !== 'post') continue;
     const d = Math.hypot(Q.x - B.x, Q.z - B.z),
-      e = wrapA(Math.atan2(-(Q.x - B.x), -(Q.z - B.z)) - B.h),
+      e = wrapA(Math.atan2(-(Q.x - B.x), -(Q.z - B.z)) - (h === undefined ? B.h : h)),
       off = Math.asin(Math.min(1, (RPE.min + 1) / d)),
       a = e - (Math.sign(e) || 1) * off; // (past its nearer side)
     if (d < 70 && Math.abs(a) < ba) (ba = Math.abs(a)), (to = { Q, s: Math.sign(e) || 1 });
@@ -316,17 +322,25 @@ function rpePull(dt) {
   if (!R.s) R.s = Math.sign(-fx * uz + fz * ux) || 1; // (which way round: the way she was going)
   if (!R.taut) {
     // she comes up to it: he takes in the slack, and keeps her off the post
-    R.L = Math.max(RPE.min, Math.min(R.L || 99, d));
-    const need = Math.asin(Math.min(1, RPE.min / d)),
+    R.L = Math.max(R.min, Math.min(R.L || 99, d));
+    const need = Math.asin(Math.min(1, R.min / d)),
       a = Math.acos(clamp(-out, -1, 1));
     if (out < 0 && a < need) B.h += clamp(-R.s * (need - a), -2.2 * dt, 2.2 * dt);
-    if (B.speed < 5) B.speed += dt * 2.5; // (he hauls)
-    if (out > -0.12 && d >= RPE.min - 0.4) {
+    // he hauls, hand over hand: you feel it in her at once, not only when she is abeam of the post
+    if (B.speed < Math.max(5, R.v0 * 1.3) && B.speed < 11.5) B.speed += dt * 2.6;
+    if ((R.pullT = (R.pullT === undefined ? 0.1 : R.pullT) - dt) < 0) {
+      R.pullT = 0.42;
+      R.vib = 0.07;
+      feelGroan(0.012);
+      buzz(7);
+      bowSpray(1);
+    }
+    if (out > -0.12 && d >= R.min - 0.4) {
       R.taut = 1;
       R.t = 0;
       R.v0 = Math.max(R.v0, B.speed);
       R.v = Math.max(6, B.speed);
-      R.L = Math.max(RPE.min, d);
+      R.L = Math.max(R.min, d);
       R.th = Math.atan2(dz, dx);
       R.vib = 0.16;
       T.kick = 1;
@@ -336,8 +350,8 @@ function rpePull(dt) {
       GRUN.carve = 0;
     }
   } else {
-    R.L = Math.max(RPE.min, R.L - dt * Math.min(RPE.haul, R.v * 0.65));
-    const top = clamp(R.v0 * RPE.top[1], RPE.top[0], RPE.top[2]);
+    R.L = Math.max(R.min, R.L - dt * Math.min(RPE.haul, R.v * 0.65));
+    const top = Math.min(clamp(R.v0 * RPE.top[1], RPE.top[0], RPE.top[2]), RPE.whirl * Math.max(d, R.min));
     R.v += clamp(top - R.v, -3 * dt, RPE.acc * dt);
     // her bow comes round to the circle
     const ht = Math.atan2(R.s * uz, -R.s * ux),
@@ -605,6 +619,7 @@ SEA_TICKS.push(dt => {
     if (RPE.g && RPE.g.visible) {
       RPE.g.visible = RPM.m.visible = false;
       RPE.on = RPE.back = RPE.go = null;
+      RPE.calm = 9;
       RPE.hinted = 0;
       for (const T of RPE.L) Object.assign(T, { x: T.hx, z: T.hz, vx: 0, vz: 0, y: 0, vy: 0, skip: 0 }); // (you were gone: everything is where it was)
       rpeButton(null, false);
@@ -614,6 +629,7 @@ SEA_TICKS.push(dt => {
   if (!RPE.g) rpeMake();
   RPE.g.visible = true;
   if (RPE.cd > 0) RPE.cd -= dt;
+  RPE.calm = RPE.on || RPE.go ? 0 : RPE.calm + dt;
   const off = rpeOff(),
     R = RPE.on;
   // nobody comes to spoil it (the deck of events waits until it has been quiet for a while: sea/event-deck.js)
@@ -659,7 +675,7 @@ SEA_TICKS.push(dt => {
       rpeDraw(a, [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e + 2.6 * Math.sin(Math.PI * u), a[2] + (b[2] - a[2]) * e], -0.5 * Math.sin(Math.PI * u), 0.5);
     } else {
       const l = Math.hypot(b[0] - a[0], b[2] - a[2]);
-      R.sag = R.sag === undefined ? 0.8 : R.sag + ((R.taut ? 0.1 + 0.012 * l : Math.min(1.6, 0.3 + l * 0.07)) - R.sag) * Math.min(1, dt * (R.taut ? 14 : 4));
+      R.sag = R.sag === undefined ? 0.8 : R.sag + ((R.taut ? 0.1 + 0.012 * l : Math.min(1.1, 0.12 + l * 0.04)) - R.sag) * Math.min(1, dt * (R.taut ? 14 : 4));
       rpeDraw(a, b, R.sag, T.ring);
     }
   } else if (RPE.back) {
@@ -683,9 +699,24 @@ SEA_TICKS.push(dt => {
   }
   {
     const G = RPE.glow,
-      T = RPE.pick;
+      R = RPE.on,
+      // (in a swing: the post her bow comes round to lights up. Let go now, and that is where she flies)
+      S = R && R.taut && R.T.k === 'post' && R.turn > 0.9,
+      now = S && rpeAhead(R.T),
+      A = now || (S && rpeAhead(R.T, B.h + 0.75 * Math.sign(RPE.dh || 1))) || null, // (a moment before as well: a thumb needs time)
+      T = R ? A && A.Q : RPE.pick;
+    if (A && RPE.lit !== A.Q) {
+      ping(784);
+      buzz(9);
+    }
+    RPE.lit = A ? A.Q : null;
+    if (RPE.now !== !!A) rpeBtn.classList.toggle('now', (RPE.now = !!A)); // (the post itself is often outside the picture: the button goes gold as well)
     G.visible = !!T;
-    if (T) {
+    G.scale.setScalar(now ? 10 : A ? 7 : 5);
+    if (A) {
+      G.position.set(T.x, T.m.position.y + 3, T.z);
+      G.material.opacity = now ? 1 : 0.5;
+    } else if (T) {
       G.position.set(T.x, T.m.position.y + (T.k === 'post' ? 3 : T.tall), T.z);
       G.material.opacity = 0.34 + 0.14 * Math.sin(time * 5);
     }
@@ -704,7 +735,7 @@ document.body.append(rpeBtn);
   st.textContent =
     'html body #bRope{display:none;flex-direction:column;gap:0;right:14px;bottom:222px;width:76px;height:76px;min-width:76px;border-radius:38px;padding:0;z-index:6;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;font-size:14px;line-height:1.1}' +
     'html body #bRope.on{display:flex;opacity:1!important;background:var(--paper);color:var(--ink);border-color:var(--ink);animation:grunIn .3s cubic-bezier(.2,1.7,.5,1)}html body #bRope .ik{width:34px;height:34px;pointer-events:none}html body #bRope span{pointer-events:none}' +
-    'html body #bRope.on.hold{background:var(--ink);color:var(--paper);border-color:var(--paper)}html body.ropeOn #bRun{bottom:310px}' +
+    'html body #bRope.on.hold{background:var(--ink);color:var(--paper);border-color:var(--paper)}html body #bRope.on.hold.now{background:#f2b530;color:var(--ink);border-color:var(--ink);box-shadow:0 0 18px 5px rgba(255,206,90,.75)}html body.ropeOn #bRun{bottom:310px}' +
     'html body.lefty #bRope{right:auto;left:14px}body:is(.titleOn,.cutOn,.spyOn,.docking) #bRope{display:none!important}@media (max-height:520px){html body #bRope{bottom:150px;right:84px}html body.ropeOn #bRun{bottom:222px}}';
   document.head.append(st);
 }
@@ -801,10 +832,13 @@ function rpeCam(dt, x, y, z) {
     dn = Math.hypot(nx, nz);
   if (C.k === 0) (C.yaw = yn), (C.v = 0), (C.p = R.T);
   if (want) C.p = R.T;
-  C.k += ((want ? 1 : 0) - C.k) * Math.min(1, dt * (want ? 2.6 : 1.7));
-  // (turning speed with a weight of its own: no jerk when the rope holds, none when it goes)
-  const w = want ? (RPE.dh || 0) * 0.3 : clamp(wrapA(yn - C.yaw) * 3.4, SET.still ? -1.5 : -3, SET.still ? 1.5 : 3);
-  C.v += (w - C.v) * Math.min(1, dt * (want ? 4 : 7));
+  C.k += ((want ? 1 : Math.abs(wrapA(yn - C.yaw)) > 0.12 ? 0.16 : 0) - C.k) * Math.min(1, dt * (want ? 2.6 : 1.7));
+  // (turning speed with a weight of its own: no jerk when the rope holds, none when it goes.
+  // Coming back behind her it starts slowly and ends slowly, and never turns fast: she sails straight on, there is time)
+  const gap = wrapA(yn - C.yaw),
+    mx = SET.still ? 1.2 : 1.9,
+    w = want ? (RPE.dh || 0) * 0.45 : clamp(gap * 2.2, -mx, mx);
+  C.v += clamp((w - C.v) * Math.min(1, dt * (want ? 4 : 6)), want ? -9 : -5.5 * dt, want ? 9 : 5.5 * dt);
   C.yaw += C.v * dt;
   const k = smooth(0, 1, C.k),
     m = 0.42 * k * (Math.hypot(C.p.x - B.x, C.p.z - B.z) < 40 ? 1 : 0.4),

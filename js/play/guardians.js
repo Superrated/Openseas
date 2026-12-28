@@ -729,6 +729,7 @@ function bellsStart(e) {
 }
 function bellsTick(dt) {
   const L = BELLS.list;
+  if (BELLS.ring) BELLS.ring.visible = false; // (bellsRing shows it while a bell calls)
   if (BELLS.down > 0) {
     // drowned: a few seconds of high water, then again
     BELLS.down -= dt;
@@ -911,6 +912,7 @@ function galStart(e) {
   GAL.z += (far.z - B.z) * 0.65;
   GAL.seeing = true;
   if (GAL.light) GAL.light.visible = false;
+  if (GAL.lane) GAL.lane.visible = false;
   const place = dt => {
     GAL.x -= Math.sin(GAL.h) * 7 * dt;
     GAL.z -= Math.cos(GAL.h) * 7 * dt;
@@ -953,6 +955,7 @@ function galTick(dt) {
   if (GAL.kick && (GAL.kick.t -= dt) > 0) pushBoat(GAL.kick.x * 9 * dt * GAL.kick.t, GAL.kick.z * 9 * dt * GAL.kick.t);
   galBells(dt);
   galLight(dt);
+  galLane(dt);
   galWatch(dt);
   if (GAL.aground) return galGround(dt);
   if (GAL.stuck > 0 || GAL.off) return galStuck(dt);
@@ -1038,6 +1041,7 @@ SEA_TICKS.push(dt => {
   if (!GD.on && GAL.aground && GAL.aground < 31 && GAL.m && GAL.m.parent) {
     galBells(dt);
     galLight(dt);
+    galLane(dt);
     galGround(dt);
   }
 });

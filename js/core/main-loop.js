@@ -293,6 +293,7 @@ function frame(now) {
     const aim = camdAim(cx, cz, B.x - Math.sin(B.h) * la, B.z - Math.cos(B.h) * la);
     camera.lookAt(aim.x, B.y + 3.1 + CAMA.y + (zo > 1 ? 0.8 * (zo - 1) : 2.0 * (zo - 1)), aim.z);
     if (typeof rpeCam === 'function') rpeCam(dt, aim.x, B.y + 3.1 + CAMA.y, aim.z); // (swinging round a post: play/rope.js)
+    if (typeof toyCam === 'function' && TOY.on) toyCam(dt); // (the two of them and the little boat in one picture: play/toy-day.js)
     if (stK > 0.05) camera.rotateZ(B.rollW * 0.55 * stK);
     if (typeof SPY !== 'undefined' && SPY.k > 0.01) {
       const k = SPY.k,
