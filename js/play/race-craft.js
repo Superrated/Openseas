@@ -22,7 +22,7 @@ const RCF = {
   // 3: the start
   COUNT: 12, // seconds in the regatta, at most
   RUNUP: 58, // metres behind the line where it begins
-  GOOD: 1.3, // over the line within this many seconds of the gun, and
+  GOOD: 0.9, // over the line within this many seconds of the gun, and
   FAST: 4.6, // going at least this fast: a clean start
   k: 0, // a race is on (0 to 1, slowly)
   me: 0, // how much of your wind is taken right now (0 to 1)
@@ -283,7 +283,7 @@ SEA_TICKS.push(dt => {
     if (!B.anchor && CAP.t <= 0) for (const o of rcfFleet()) k = Math.max(k, rcfLee(B.x, B.z, o));
     RCF.me += (k - RCF.me) * Math.min(1, dt * 2.5);
     RCF.leeT = RCF.me > 0.35 ? (RCF.leeT || 0) + dt : 0;
-    if (RCF.leeT > 1.2 && !LOG.craft.lee && (REG.on ? REG.gone : RACE.i)) rcfTell('lee');
+    if (RCF.leeT > 1.2 && !LOG.craft.lee && (REG.on ? REG.gone && REG.t - REG.t0 > 6 : RACE.i && RACE.t > 12)) rcfTell('lee');
     if (!LOG.craft.puff && (REG.on ? REG.st === 'race' && REG.t - REG.t0 > 14 : RACE.state === 'on' && RACE.t > 14))
       for (const g of GUST) {
         const d = Math.hypot(g.x - B.x, g.z - B.z);

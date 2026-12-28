@@ -306,6 +306,7 @@ function raceOff() {
 }
 // DEV: a new course somewhere off Zoutmond, and he lies before its start gate (play/dev-opinion.js)
 function raceDev() {
+  if (REG.on) regEnd(null); // (one race at a time)
   const z = ISL.find(e => e.o.name === 'Zoutmond');
   for (let k = 0; k < 40; k++) {
     const a = Math.random() * TAU,
