@@ -68,7 +68,9 @@ DEV.sections.unshift([
         delete LOG.guard.ember;
         const A = emberArch();
         if (!A) return hint('no Ember Arch');
-        const w = gdWater(A.x, A.z, 1700, 1850, -8, 200) || gdWater(A.x, A.z, 1300, 2200, -6, 200);
+        let w = null;
+        for (let k = 0; k < 90 && !(w && emberClear(w.x, w.z)); k++) w = gdWater(A.x, A.z, 850, 930, -6, 60) || w;
+        if (!w) return hint('no open water');
         devTo(w.x, w.z);
         B.h = Math.atan2(-(A.x - B.x), -(A.z - B.z));
         emberStart(ISL.find(q => q.o.name === MAIN.ember));

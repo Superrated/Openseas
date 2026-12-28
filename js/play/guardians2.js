@@ -82,7 +82,7 @@ function gdWash(col, k) {
 // =====================================================================
 //  THE FIRE UNDER
 // =====================================================================
-const EMB = { g: new THREE.Group(), armed: false, bombs: [], vents: [], flows: [], boats: [] };
+const EMB = { g: new THREE.Group(), armed: false, rows: [], boats: [] };
 scene.add(EMB.g);
 const emberArch = () => (typeof WON !== 'undefined' ? WON.list.find(w => w.reg === 'ember') : null);
 // open water all the way from here to the Arch? (no island across the straight line)
@@ -110,254 +110,7 @@ function emberStart(e) {
   if (typeof markSet === 'function') markSet(A.x, A.z, 'The Ember Arch');
   say('', 'Steer for the Arch. The ground under Kaminos hums like a struck bell. It won’t wait long.');
 }
-function emberGo() {
-  const A = emberArch();
-  EMB.armed = false;
-  EMB.g.clear();
-  EMB.bombs = [];
-  EMB.vents = [];
-  EMB.flows = [];
-  EMB.boats = [];
-  EMB.A = A;
-  EMB.D0 = Math.hypot(A.x - B.x, A.z - B.z);
-  EMB.ash = -260; // how far along the run the ash wall is (you: 0 at the start)
-  EMB.surge = 0;
-  EMB.bt = 2;
-  EMB.flowT = 18;
-  EMB.flash = 0;
-  EMB.music = D.look.music;
-  EMB.quiet = false;
-  EMB.dir = Math.atan2(A.x - B.x, A.z - B.z); // the run's direction (x, z)
-  EMB.sx = B.x;
-  EMB.sz = B.z;
-  // steam vents along the way, a little off the straight line
-  const ux = Math.sin(EMB.dir),
-    uz = Math.cos(EMB.dir);
-  for (let d = 220; d < EMB.D0 - 150; d += 230) {
-    const o = (Math.random() < 0.5 ? -1 : 1) * (18 + Math.random() * 30),
-      x = B.x + ux * d + uz * o,
-      z = B.z + uz * d - ux * o;
-    if (groundH(x, z) > -3) continue;
-    const m = gdGlow(0xffffff, 12);
-    m.material.blending = THREE.NormalBlending;
-    m.material.opacity = 0.7;
-    EMB.g.add(m);
-    EMB.vents.push({ x, z, m, used: false });
-  }
-  // the burning boats of old loops, drifting by
-  for (let k = 0; k < 7; k++) {
-    const d = 150 + k * (EMB.D0 / 8),
-      o = (k % 2 ? 1 : -1) * (40 + Math.random() * 60),
-      x = B.x + ux * d + uz * o,
-      z = B.z + uz * d - ux * o;
-    if (groundH(x, z) > -3) continue;
-    const b = propHulk(0.3, null, true);
-    const f = gdGlow(0xff6a1a, 9);
-    f.position.y = 2.5;
-    b.add(f);
-    b.rotation.order = 'YXZ';
-    EMB.g.add(b);
-    EMB.boats.push({ x, z, m: b, f, h: Math.random() * TAU });
-  }
-  // the ash wall: dark billows across the run, behind you
-  EMB.wall = new THREE.Group();
-  for (let k = -11; k <= 11; k++) {
-    const up = k & 1,
-      s = gdGlow(up ? 0x3a322c : 0x241f1d, up ? 120 : 95);
-    s.material.blending = THREE.NormalBlending;
-    s.material.opacity = 0.92;
-    s.position.set(k * 19 + (Math.random() - 0.5) * 12, (up ? 52 : 18) + Math.random() * 16, up ? 14 : 0);
-    EMB.wall.add(s);
-  }
-  EMB.g.add(EMB.wall);
-  GD.on = 'ember';
-  thunder(1.2, 1);
-  sayNow('', 'The mountain splits open behind you with a sound like the sky tearing. Run for the Arch!');
-  evBegin('ember', 'The Fire Under', 'Reach the Arch. Steer out of the red rings, ride the steam vents, keep ahead of the ash.', 'danger');
-}
-// black slabs riding on the glow, with the red showing between them
-function lavaCrust(len) {
-  return prop(210 + ((Math.random() * 6) | 0), K => {
-    for (let x = -len / 2 + 2; x < len / 2 - 1; ) {
-      const w = 2.6 + K.rnd() * 3.6;
-      for (const z of [-2, 1.7]) if (K.rnd() < 0.82) kitChunk(K, w * (0.75 + K.rnd() * 0.3), 0.9 + K.rnd() * 1.1, 2.6 + K.rnd() * 1.6, x + w / 2, 0.55, z + (K.rnd() - 0.5), K.rnd() < 0.5 ? '#2c2224' : '#40302e', 0.7);
-      x += w + 0.35 + K.rnd() * 0.5;
-    }
-    // where it meets the sea it breaks up
-    for (const e of [-1, 1]) for (let q = 0; q < 3; q++) kitChunk(K, 1.6 + K.rnd(), 1, 1.5 + K.rnd(), e * (len / 2 + 1.5 + q * 2.2), 0.1, (K.rnd() - 0.5) * 7, '#33282a', 0.6);
-  });
-}
-function emberAlong() {
-  return (B.x - EMB.sx) * Math.sin(EMB.dir) + (B.z - EMB.sz) * Math.cos(EMB.dir);
-}
-function emberTick(dt) {
-  const A = EMB.A,
-    dA = Math.hypot(A.x - B.x, A.z - B.z),
-    p = emberAlong(),
-    ux = Math.sin(EMB.dir),
-    uz = Math.cos(EMB.dir);
-  // the ash: it comes in surges
-  EMB.surge -= dt;
-  if (EMB.surge < -14) EMB.surge = 6;
-  // (each time it catches you it comes on a little slower: a worn boat used to lose, wake up as worn as before, and lose again, for hours)
-  const v = (EMB.surge > 0 ? 12.5 : 8) * Math.max(0.6, 1 - 0.09 * (EMB.lost || 0));
-  EMB.ash += v * dt;
-  if (EMB.ash < p - 280) EMB.ash = p - 280; // never too far behind
-  const gap = p - EMB.ash;
-  const wx = EMB.sx + ux * EMB.ash,
-    wz = EMB.sz + uz * EMB.ash;
-  EMB.wall.position.set(wx, 0, wz);
-  EMB.wall.rotation.y = EMB.dir; // (across the run. It used to stand along it, as thin as a curtain seen from the side)
-  for (const s of EMB.wall.children) s.material.opacity = 0.75 + 0.2 * Math.sin(time * 0.7 + s.position.x);
-  // the world burns: sky and sea redden; near the Arch the light goes out and the sound with it
-  const near = smooth(380, 120, dA);
-  gdWash(
-    'radial-gradient(ellipse at 50% 40%, rgba(255,140,60,.55), rgba(120,20,0,.9))',
-    0.35 + 0.25 * smooth(300, 40, gap) - 0.25 * near + 0.3 * EMB.flash
-  );
-  EMB.flash *= Math.exp(-dt * 4);
-  if (near > 0.5 && !EMB.quiet) {
-    EMB.quiet = true;
-    D.look.music = 0.0001;
-    say('', '');
-  }
-  gdHud(EMB.surge > 0 ? 'The ash is surging!' : 'The ash · ' + Math.max(0, Math.round(gap)) + ' m behind', clamp(1 - gap / 300, 0, 1), gap < 80 ? '#e04a2a' : '#c9962c');
-  if (EMB.surge > 5.9 && !EMB.quiet && time - (EMB.said || -9) > 5) {
-    EMB.said = time;
-    say('', 'The ash wall surges. Go!');
-  }
-  // lava bombs: a red ring where it will land, then the bomb
-  EMB.bt -= dt;
-  if (EMB.bt < 0 && !EMB.quiet) {
-    EMB.bt = 2.8 + Math.random() * 1.8;
-    const lead = (B.speed || 3) * 2.2,
-      tx = B.x - Math.sin(B.h) * lead + (Math.random() - 0.5) * 44,
-      tz = B.z - Math.cos(B.h) * lead + (Math.random() - 0.5) * 44;
-    const ring = softRing(5.2, 7.3, { color: 0xff3a1a, opacity: 0.8, torn: 0.2 });
-    EMB.g.add(ring);
-    const ball = gdGlow(0xff8a3a, 4);
-    EMB.g.add(ball);
-    EMB.bombs.push({ x: tx, z: tz, t: 0, T: 2.3, ring, ball });
-  }
-  for (const b of EMB.bombs.slice()) {
-    b.t += dt;
-    const f = b.t / b.T;
-    b.ring.position.set(b.x, seaY(b.x, b.z) + 0.15, b.z);
-    b.ring.material.opacity = 0.4 + 0.5 * Math.abs(Math.sin(time * 8));
-    b.ball.position.set(b.x, 3 + 120 * (1 - f), b.z);
-    if (f >= 1) {
-      EMB.g.remove(b.ring);
-      EMB.g.remove(b.ball);
-      EMB.bombs.splice(EMB.bombs.indexOf(b), 1);
-      splash(b.x, b.z, 0.6);
-      EMB.flash = 1;
-      if (Math.hypot(B.x - b.x, B.z - b.z) < 7.5) {
-        hullWear(6, 'lava');
-        thud(1);
-        say('', 'A bomb lands on the deck and rolls off hissing. The planks smoke.');
-      } else thud(0.4);
-    }
-  }
-  // steam vents: a lift that feels just right
-  for (const s of EMB.vents) {
-    s.m.position.set(s.x, seaY(s.x, s.z) + 6 + 2 * Math.sin(time * 2 + s.x), s.z);
-    s.m.scale.setScalar(s.used ? 6 : 12 + 2 * Math.sin(time * 3 + s.z));
-    if (!s.used && Math.hypot(s.x - B.x, s.z - B.z) < 11) {
-      s.used = true;
-      B.speed = Math.min((B.speed || 0) + 4.5, 14);
-      for (const [n, dl] of [
-        [72, 0],
-        [76, 90],
-        [79, 180]
-      ])
-        setTimeout(() => hum(n, 0, 0.09, 0.9), dl);
-      EMB.ash -= 25;
-      if (!EMB.toldVent) {
-        EMB.toldVent = 1;
-        say('', 'The steam takes the sail and throws you forward. Ride every vent you can.');
-      }
-    }
-  }
-  // lava flows pour into the sea across your way, leaving one gap
-  EMB.flowT -= dt;
-  if (EMB.flowT < 0 && dA > 400 && !EMB.quiet) {
-    EMB.flowT = 26;
-    const d = 130,
-      cx = B.x + ux * d,
-      cz = B.z + uz * d,
-      side = Math.random() < 0.5 ? -1 : 1;
-    const len = 70,
-      off = side * 22; // the flow covers one side; the gap is on the other
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(len, 1.2, 7),
-      new THREE.MeshBasicMaterial({ color: 0xff5a1a })
-    );
-    const x = cx + uz * off,
-      z = cz - ux * off;
-    m.position.set(x, 0.2, z);
-    m.rotation.y = EMB.dir; // (across your way, as the words say: it used to lie beside it, and nobody ever had to find a gap)
-    m.add(lavaCrust(len));
-    EMB.g.add(m);
-    EMB.flows.push({ x, z, len, m, a: EMB.dir, t: 0 });
-    say('', 'Lava pours into the sea ahead, hissing, and cuts across your way. Find the gap!');
-  }
-  for (const F of EMB.flows) {
-    F.t += dt;
-    F.m.material.color.setHSL(0.04 + 0.02 * Math.sin(time * 3), 1, 0.5);
-    // distance from the boat to the flow's line
-    const ca = Math.cos(F.a),
-      sa = Math.sin(F.a),
-      rx = B.x - F.x,
-      rz = B.z - F.z;
-    const along = rx * ca - rz * sa,
-      across = rx * sa + rz * ca;
-    if (Math.abs(along) < F.len / 2 && Math.abs(across) < 5 && (F.hitCd || 0) < time) {
-      F.hitCd = time + 2;
-      hullWear(8, 'lava');
-      B.speed *= 0.3;
-      thud(1);
-      sayNow('', 'Into the lava! The hull screams and steams.');
-    }
-  }
-  // the burning boats drift
-  for (const b of EMB.boats) {
-    b.m.position.set(b.x, seaY(b.x, b.z) - 0.5, b.z);
-    b.m.rotation.set(0.1, b.h, 0.25);
-    b.f.scale.setScalar(8 + 2 * Math.sin(time * 6 + b.x));
-    if (!EMB.toldBoats && Math.hypot(b.x - B.x, b.z - B.z) < 70) {
-      EMB.toldBoats = 1;
-      say('', 'Burning boats drift past. Small ones. Like yours. Exactly like yours.');
-    }
-  }
-  // caught by the ash
-  if (gap <= 0) return emberLost();
-  // the Arch
-  if (dA < 55) return emberReveal();
-}
-function emberEnd() {
-  GD.on = null;
-  gdHud(null);
-  gdWash(null, 0);
-  if (EMB.music !== undefined) D.look.music = EMB.music;
-  EMB.g.clear();
-  EMB.bombs = [];
-  EMB.vents = [];
-  EMB.flows = [];
-  EMB.boats = [];
-}
-function emberLost() {
-  emberEnd();
-  evDone('ember', false, 'The ash caught you.');
-  EMB.lost = (EMB.lost || 0) + 1;
-  gdFade('', () => {
-    gdToHarbour(MAIN.ember);
-    WX.tod = 0.3;
-    LOG.hull = Math.max(LOG.hull, 70);
-    EMB.armed = true; // the mountain will go again as soon as you head for the Arch
-    if (typeof markSet === 'function' && emberArch()) markSet(emberArch().x, emberArch().z, 'The Ember Arch');
-    say('', 'You wake at ' + MAIN.ember + '. Somebody has patched the hull. The mountain is quiet again, smoking. When you’re ready, steer for the Arch again.');
-  }, 3600);
-}
+// (the run itself, the vents and the ash: play/ash-run.js)
 // ---------- the reveal, and the reset ----------
 function storyScene(lines, done, cls) {
   let s = $('storyScene');
@@ -527,7 +280,7 @@ SEA_TICKS.push(dt => {
   if (!A) return;
   const d = Math.hypot(A.x - B.x, A.z - B.z);
   // (not with an island between you and the Arch: the run starts once the way is open water, and only from far enough to be a run)
-  if (d < 1650 && d > 850 && seaAt(B.x, B.z) === 'ember' && emberClear(B.x, B.z)) return emberGo();
+  if (d < ASH.FROM && d > 450 && seaAt(B.x, B.z) === 'ember' && emberClear(B.x, B.z)) return emberGo();
   // came round behind an island and got there with no eruption at all? One voyage in seventeen sat under the Arch for good.
   // The sea draws back like a breath, and takes you out with it
   if (d < 450 && !EMB.out) {
@@ -536,7 +289,7 @@ SEA_TICKS.push(dt => {
       EMB.out = 0;
       let w = null;
       for (let k = 0; k < 400 && !w; k++) {
-        const a = Math.random() * TAU, r = 950 + Math.random() * 350, x = A.x + Math.cos(a) * r, z = A.z + Math.sin(a) * r;
+        const a = Math.random() * TAU, r = 760 + Math.random() * 130, x = A.x + Math.cos(a) * r, z = A.z + Math.sin(a) * r;
         if (groundH(x, z) < -6 && seaAt(x, z) === 'ember' && (k > 300 || (emberClear(x, z) && gateDepth(x, z) < -150))) w = { x, z };
       }
       if (w) {
@@ -556,7 +309,7 @@ GUARD_DEFS.ember = {
   note: 'The Fire Under · run the eruption to the Ember Arch',
   mapmaker: '“The next page? It’s carved on the Arch, they say. Not drawn. Carved. And the mountain’s about to go. If you’re going, go now.”',
   start: emberStart,
-  tick: emberTick
+  tick: dt => emberTick(dt)
 };
 
 // =====================================================================
@@ -799,11 +552,5 @@ gdOld();
   raceWind = function () {
     _rw.apply(this, arguments);
     if (GD.on === 'sleep') WIND.ws = Math.min(WIND.ws, 0.03);
-    // the eruption makes its own wind: hot air pouring off the mountain, toward the Arch
-    if (GD.on === 'ember' && EMB.A) {
-      const run = Math.atan2(-Math.sin(EMB.dir), -Math.cos(EMB.dir));
-      WIND.wf = run + Math.PI * 0.78;
-      WIND.ws = Math.max(WIND.ws, 0.7);
-    }
   };
 }

@@ -263,6 +263,9 @@ A bell, out there on the shallows. Get it between you and those eyes.
 [murk.ram]
 It goes over you like a wall, and on into the fog. The bell is still ringing.
 
+[ember.ash]
+The ash goes over you, hot and blind. Then the sea draws back like a breath, and takes you with it.
+
 [frost.ice]
 Ice is creeping across the water toward the hull. Keep her moving!
 
