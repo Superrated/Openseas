@@ -274,13 +274,14 @@ function rpeGo(how) {
   }
 }
 // a post more or less ahead when she flies off: she is helped to pass it at the right distance (never more than a little)
-function rpeAhead(not) {
+// h: seen from this course (hers, if it is left out)
+function rpeAhead(not, h) {
   let to = null,
     ba = 0.36;
   for (const Q of RPE.L) {
     if (Q === not || Q.k !== 'post') continue;
     const d = Math.hypot(Q.x - B.x, Q.z - B.z),
-      e = wrapA(Math.atan2(-(Q.x - B.x), -(Q.z - B.z)) - B.h),
+      e = wrapA(Math.atan2(-(Q.x - B.x), -(Q.z - B.z)) - (h === undefined ? B.h : h)),
       off = Math.asin(Math.min(1, (RPE.min + 1) / d)),
       a = e - (Math.sign(e) || 1) * off; // (past its nearer side)
     if (d < 70 && Math.abs(a) < ba) (ba = Math.abs(a)), (to = { Q, s: Math.sign(e) || 1 });
@@ -698,9 +699,24 @@ SEA_TICKS.push(dt => {
   }
   {
     const G = RPE.glow,
-      T = RPE.pick;
+      R = RPE.on,
+      // (in a swing: the post her bow comes round to lights up. Let go now, and that is where she flies)
+      S = R && R.taut && R.T.k === 'post' && R.turn > 0.9,
+      now = S && rpeAhead(R.T),
+      A = now || (S && rpeAhead(R.T, B.h + 0.75 * Math.sign(RPE.dh || 1))) || null, // (a moment before as well: a thumb needs time)
+      T = R ? A && A.Q : RPE.pick;
+    if (A && RPE.lit !== A.Q) {
+      ping(784);
+      buzz(9);
+    }
+    RPE.lit = A ? A.Q : null;
+    if (RPE.now !== !!A) rpeBtn.classList.toggle('now', (RPE.now = !!A)); // (the post itself is often outside the picture: the button goes gold as well)
     G.visible = !!T;
-    if (T) {
+    G.scale.setScalar(now ? 10 : A ? 7 : 5);
+    if (A) {
+      G.position.set(T.x, T.m.position.y + 3, T.z);
+      G.material.opacity = now ? 1 : 0.5;
+    } else if (T) {
       G.position.set(T.x, T.m.position.y + (T.k === 'post' ? 3 : T.tall), T.z);
       G.material.opacity = 0.34 + 0.14 * Math.sin(time * 5);
     }
@@ -719,7 +735,7 @@ document.body.append(rpeBtn);
   st.textContent =
     'html body #bRope{display:none;flex-direction:column;gap:0;right:14px;bottom:222px;width:76px;height:76px;min-width:76px;border-radius:38px;padding:0;z-index:6;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;font-size:14px;line-height:1.1}' +
     'html body #bRope.on{display:flex;opacity:1!important;background:var(--paper);color:var(--ink);border-color:var(--ink);animation:grunIn .3s cubic-bezier(.2,1.7,.5,1)}html body #bRope .ik{width:34px;height:34px;pointer-events:none}html body #bRope span{pointer-events:none}' +
-    'html body #bRope.on.hold{background:var(--ink);color:var(--paper);border-color:var(--paper)}html body.ropeOn #bRun{bottom:310px}' +
+    'html body #bRope.on.hold{background:var(--ink);color:var(--paper);border-color:var(--paper)}html body #bRope.on.hold.now{background:#f2b530;color:var(--ink);border-color:var(--ink);box-shadow:0 0 18px 5px rgba(255,206,90,.75)}html body.ropeOn #bRun{bottom:310px}' +
     'html body.lefty #bRope{right:auto;left:14px}body:is(.titleOn,.cutOn,.spyOn,.docking) #bRope{display:none!important}@media (max-height:520px){html body #bRope{bottom:150px;right:84px}html body.ropeOn #bRun{bottom:222px}}';
   document.head.append(st);
 }

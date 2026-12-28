@@ -179,7 +179,7 @@ FISH_CAST.push(() => {
 });
 // ---------- the convoy: pirates go for it ----------
 function trfConvoy(S, dt) {
-  if (!S.pir && !S.tried && !storyMoment() && trfNear(S, 1200) && S.t > 20 && !(typeof ENC !== 'undefined' && ENC.cur)) {
+  if (!S.pir && !S.tried && !storyMoment() && !(typeof RPE !== 'undefined' && RPE.g && RPE.g.visible) && trfNear(S, 1200) && S.t > 20 && !(typeof ENC !== 'undefined' && ENC.cur)) {
     S.tried = 1;
     if (Math.random() < 0.5) {
       const bx = S.x + Math.sin(S.h) * 160,
