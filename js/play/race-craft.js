@@ -88,7 +88,7 @@ function rcfPuffs(dt) {
   gustT = Math.max(gustT, 4); // (the ones that come by themselves wait until the race is over)
   const T = rcfMark(),
     leg = REG.on ? REG.i : 10 + RACE.i;
-  if (!T) return;
+  if (!T || (REG.on ? REG.st !== 'race' : RACE.state === 'count')) return; // (none during the count: a sudden puff would throw him over the line)
   if (leg !== RCF.leg) {
     RCF.leg = leg;
     RCF.fav = Math.random() < 0.5 ? -1 : 1;

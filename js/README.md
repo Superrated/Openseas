@@ -75,7 +75,8 @@ A file can use anything defined by files before it at load time, and anything at
 | `core/input.js`, `audio/*` | touch and keys; sound and the soundtrack |
 | `ui/text.js` | lines on screen: `say()` waits its turn, `sayNow()` is for danger |
 | `boat/sailing.js`, `boat/capsize.js` | how she sails, collisions, capsizing |
-| `play/buoy-runs.js`, `play/races.js` | buoy runs and races (rival boats) |
+| `play/race-craft.js` | **what both kinds of race have in common**: the wind shadow of a sail, puffs laid on the course, the timed start, and what the others make of it (`rcfHelm`). Every number in `RCF`; acts only while a race is on |
+| `play/buoy-runs.js`, `play/races.js` | buoy runs and races (rival boats); when the count at a start gate begins: `raceLineUp` |
 | `life/sea-beasts.js` | the dolphin and whale models, and how they swim |
 | `life/sea-life.js` | dolphins, the whale, birds, floating things |
 | `play/encounters.js` | pirates, cargo, whirlpool, the kraken, a bottle with a map |

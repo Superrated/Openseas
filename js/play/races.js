@@ -239,7 +239,7 @@ function raceLineUp(dt) {
   RACE.state = 'count';
   RACE.over = 0;
   RACE.i = 0;
-  RACE.cd = clamp(eta * 0.86 - 0.5, 3, 9); // (hold your course and you are a second late; a little more speed and you hit it)
+  RACE.cd = clamp(eta * 0.82 - 0.5, 3, 9); // (hold your course and you are a second late; a little more speed and you hit it)
   raceField(G);
   rcfTell('start');
   ping(660);

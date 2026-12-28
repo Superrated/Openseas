@@ -61,7 +61,7 @@ inX=()=>{const G=R.aim;if(!G)return 0;let h=Math.atan2(-(G.x-B.x),-(G.z-B.z));co
  const w=clamp(-wrapA(h-B.h)*2.2,-1,1);R.hx+=(w-R.hx)*(R.k==='mid'?.09:.5);return Math.abs(R.hx)<.05?0:R.hx};
 inY=()=>R.slow&&R.k!=='hands'?R.slow:0;
 R.remain=(x,z,i,G)=>{let d=0,p={x,z};for(let k=i;k<G.length;k++){d+=D2(p,G[k]);p=G[k]}return d};
-R.watch=dt=>{B.reef=WIND.ws>1.05;if(!R.slow){if(R.k==='good')B.sheet=B.sOpt;else if(R.k==='mid')B.sheet+=(B.sOpt-B.sheet)*.03}
+R.watch=dt=>{if(!R.dump&&time-R.t0>330)R.dump=JSON.stringify({x:B.x|0,z:B.z|0,v:+B.speed.toFixed(1),h:+wrapA(B.h-WIND.wf).toFixed(2),ws:+WIND.ws.toFixed(2),i:REG.i,over:REG.over,st:REG.st,cap:CAP.t,anchor:B.anchor,dock:DOCK.on,hb:!!HBR.e,knock:B.knock,aim:R.aim&&[R.aim.x|0,R.aim.z|0],stick:inX().toFixed(1),slow:R.slow,race:RACE.state,held:edOpen,gd:GD.on,cut:CUT.on,rope:typeof RPE!=='undefined'&&!!RPE.on,isl:ISL.map(e=>[e.o.name,Math.hypot(e.o.x-B.x,e.o.z-B.z)-e.o.r|0]).sort((a,b)=>a[1]-b[1])[0],mark:LOG.mark,said:R.said.slice(-6)});B.reef=WIND.ws>1.05;if(!R.slow){if(R.k==='good')B.sheet=B.sOpt;else if(R.k==='mid')B.sheet+=(B.sOpt-B.sheet)*.03}
  const on=R.kind==='reg'?REG.on&&REG.st==='race':RACE.state==='on';if(!on)return;
  const G=R.kind==='reg'?REG.legs:RACE.gates,i=R.kind==='reg'?Math.max(0,REG.i):RACE.i,o=R.kind==='reg'?[REG.v]:RACE.rivals;
  if(R.go===undefined){R.go=time;const L=R.line();R.q0=(B.x-L.x)*L.fx+(B.z-L.z)*L.fz;R.v0=B.speed}
@@ -72,7 +72,7 @@ R.watch=dt=>{B.reef=WIND.ws>1.05;if(!R.slow){if(R.k==='good')B.sheet=B.sOpt;else
  // (somebody is in: how far the other still had to go)
  if(R.m===undefined&&o.some(r=>r.done)){R.m=-R.remain(B.x,B.z,i,G);R.lostBy=1}};
 R.one=async function(kind,ks,keep){const [k,...o]=ks.split('+');R.kind=kind;R.k=k;R.o=Object.fromEntries(o.map(q=>[q,1]));
- Object.assign(R,{i:-9,go:undefined,st:undefined,m:undefined,lostBy:0,legs:[],gap:0,gT:0,shT:0,theirs:0,bumps:0,tack:0,tackT:0,look:0,away:0,offH:0,hx:0,pickT:0,puff:null,aim:null,slow:0});R.said.length=0;R.ev.length=0;
+ Object.assign(R,{dump:'',i:-9,go:undefined,st:undefined,m:undefined,lostBy:0,legs:[],gap:0,gT:0,shT:0,theirs:0,bumps:0,tack:0,tackT:0,look:0,away:0,offH:0,hx:0,pickT:0,puff:null,aim:null,slow:0});R.said.length=0;R.ev.length=0;
  R.off0=has('sharp')?.5:has('early')?-1.6:has('late')?4:k==='good'?.7+Math.random()*.6:-.7+Math.random()*3.2;if(k==='hands')R.off0=0;R.vrun=9.5;
  GUST.forEach(g=>g.on=0);SQ.on=false;SQ.k=0;B.reef=false;B.knock=0;B.anchor=false;GRUN.m=0;R.t0=time;const w0=LOG.wins||0;let r;
  if(kind==='reg'){if(!keep){LOG.vane.won=false;LOG.vane.races=0;D.sail.windDir=Math.random()*360}LOG.open=1;clearCourse();TEST.teleport('Zoutmond',{a:Math.random()*6.28,d:120});for(let t=0;t<2;t+=.05){WX.tod=.45;tick()}
@@ -83,7 +83,7 @@ R.one=async function(kind,ks,keep){const [k,...o]=ks.split('+');R.kind=kind;R.k=
    const g=RACE.gates[0],n=RACE.gates[1];let fx=n.x-g.x,fz=n.z-g.z;const l=Math.hypot(fx,fz),s=Math.sign(-fx*g.pz+fz*g.px)||1;R.f={x:-g.pz*s,z:g.px*s};const p={x:g.x-R.f.x*95,z:g.z-R.f.z*95};if(waterOK(p.x,p.z)&&waterOK((p.x+g.x)/2,(p.z+g.z)/2)){B.x=B.px=p.x;B.z=B.pz=p.z;B.h=Math.atan2(-R.f.x,-R.f.z);B.speed=5;B.sheet=.5;ok=1}}
   if(!ok)return{no:1};R.t0=time;if(R.film)return;const n0=LOG.races||0;let t=0;while((LOG.races||0)===n0&&time-R.t0<600&&(RACE.state!=='none')){tick();if(++t%400===0)await new Promise(r=>RealTimeout(r,0))}
   r={won:(LOG.wins||0)>w0,fin:(LOG.races||0)>n0,pl:RACE.place}}
- r.T=time-(R.go===undefined?R.t0:R.go);r.m=R.m===undefined?R.gap:R.m;r.st=R.st;r.q0=R.q0;r.v0=R.v0;Object.assign(r,{gT:R.gT,shT:R.shT,theirs:R.theirs,bumps:R.bumps,legs:R.legs.join(' '),said:R.said.slice(),er:TEST.errors.splice(0).slice(0,3),wait:(R.go||time)-R.t0,K:shipSpeedK()});
+ r.dump=R.dump;r.T=time-(R.go===undefined?R.t0:R.go);r.m=R.m===undefined?R.gap:R.m;r.st=R.st;r.q0=R.q0;r.v0=R.v0;Object.assign(r,{gT:R.gT,shT:R.shT,theirs:R.theirs,bumps:R.bumps,legs:R.legs.join(' '),said:R.said.slice(),er:TEST.errors.splice(0).slice(0,3),wait:(R.go||time)-R.t0,K:shipSpeedK()});
  for(let t=0;t<(kind==='reg'?160:60);t++)tick();return r};
 `});
 };await load(+seed);
@@ -92,6 +92,6 @@ if(what==='pics'){pg.load=load;await require('./racing-pics.js')(pg,tag,list.inc
 if(process.env.JS){console.log(await pg.evaluate(process.env.JS));await b.close();srv.close();process.exit()}
 for(const it of list.split(',')){const [k,n]=it.split(':'),L=[];
  for(let i=0;i<+(n||1);i++){let r;await load(+seed+i*17);if(process.env.KEEP&&what==='reg'){let t=0;do{r=await pg.evaluate(([a,b,c])=>R.one(a,b,c),[what,k,t>0]);if(!r.no)t++}while(!r.won&&t<9);r.tries=t}else r=await pg.evaluate(([a,b])=>R.one(a,b),[what,k]);
-  L.push(r);if(r.er&&r.er.length)console.log('   ERRORS',r.er.join(' | '));if(process.env.EV)console.log('  ',r.won?'won ':'lost',r.fin?'':'NOT FINISHED',f(r.T)+'s',f(r.m)+'m start',f(r.st,1),'q0',f(r.q0),'v0',f(r.v0,1),'| legs (s/lead)',r.legs,'| puffs',f(r.gT)+'s in her lee',f(r.shT)+'s she in mine',f(r.theirs)+'s wait',f(r.wait),'K',f(r.K,2),'bumps',r.bumps,r.tries?'tries '+r.tries:'');if(process.env.SAID)console.log('     '+r.said.join(' / ').slice(0,2500))}
+  L.push(r);if(r.er&&r.er.length)console.log('   ERRORS',r.er.join(' | '));if(process.env.EV)console.log('  ',r.won?'won ':'lost',r.fin?'':'NOT FINISHED',f(r.T)+'s',f(r.m)+'m start',f(r.st,1),'q0',f(r.q0),'v0',f(r.v0,1),'| legs (s/lead)',r.legs,'| puffs',f(r.gT)+'s in her lee',f(r.shT)+'s she in mine',f(r.theirs)+'s wait',f(r.wait),'K',f(r.K,2),'bumps',r.bumps,r.tries?'tries '+r.tries:'');if(r.dump&&!r.fin)console.log('     stuck: '+r.dump);if(process.env.SAID)console.log('     '+r.said.join(' / ').slice(0,2500))}
  const F=L.filter(r=>r.fin);console.log(`${what} ${k}: won ${L.filter(r=>r.won).length}/${L.length}${what==='gates'?' places '+L.map(r=>r.pl||'x').join(''):''}${L[0].tries?' tries '+L.map(r=>r.tries).join(' '):''} | ahead by ${F.map(r=>f(r.m)).join(' ')} m (mean ${f(av(F.map(r=>r.m)))}) | time ${f(av(F.map(r=>r.T)))} s | lead at the marks ${[1,2,3,4,5].map(k=>f(av(F.map(r=>+((r.legs.split(' ')[k+(what==='gates'?1:0)]||'').split('/')[1])).filter(isFinite)))).join(' ')} m | start +${f(av(F.filter(r=>r.st!==undefined).map(r=>r.st)),1)} s | puffs ${f(av(F.map(r=>r.gT)))} s, in their lee ${f(av(F.map(r=>r.shT)))} s, they in his ${f(av(F.map(r=>r.theirs)))} s | not finished ${L.length-F.length}, bumps ${L.reduce((a,r)=>a+(r.bumps||0),0)}`)}
 console.log('page errors',er.slice(0,5));await b.close();srv.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});
