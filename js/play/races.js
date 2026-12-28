@@ -9,7 +9,7 @@ const RACE = {
   place: 0,
   cd: 0, // the countdown at the start gate
   over: 0, // over the line before the gun: back behind it first
-  BAND: [300, -0.12, 0.4], // the others wait for him and chase him: (metres / this) faster or slower, and at most how much of each
+  BAND: [240, -0.14, 0.5], // the others wait for him and chase him: (metres / this) faster or slower, and at most how much of each
   nope: 0, // seconds without a countdown, after he turned away from one
   lined: 0,
   g: new THREE.Group(),
@@ -239,7 +239,7 @@ function raceLineUp(dt) {
   RACE.state = 'count';
   RACE.over = 0;
   RACE.i = 0;
-  RACE.cd = clamp(eta - 0.6, 3, 9); // (hold your course and you are half a second late; a little more speed and you hit it)
+  RACE.cd = clamp(eta * 0.86 - 0.5, 3, 9); // (hold your course and you are a second late; a little more speed and you hit it)
   raceField(G);
   rcfTell('start');
   ping(660);
