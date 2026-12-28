@@ -19,7 +19,8 @@ await pg.addInitScript(()=>{const RT=window.setTimeout.bind(window),pn=performan
 window.VT={start(){on=true;vt=pn()},run(ms){vt+=ms;for(let g=0;g<400;g++){let bi=-1;for(let i=0;i<Q.length;i++)if(Q[i].t<=vt&&(bi<0||Q[i].t<Q[bi].t))bi=i;if(bi<0)break;const q=Q[bi];if(q.every)q.t=Math.max(q.t+q.every,vt-q.every);else Q.splice(bi,1);try{q.f(...q.a)}catch(e){TEST.errors.push('timer: '+e.message+' '+String(e.stack).split('\n').slice(1,3).join('|'))}}}};
 const now=()=>on?vt:pn();window.setTimeout=(f,ms,...a)=>{Q.push({id:++id,t:now()+(ms||0),f,a});return id};window.setInterval=(f,ms,...a)=>{Q.push({id:++id,t:now()+(ms||1),every:Math.max(16,ms||16),f,a});return id};
 window.clearTimeout=window.clearInterval=i=>{const k=Q.findIndex(q=>q.id===i);if(k>=0)Q.splice(k,1)};(function own(){if(!on){vt=pn();VT.run(0);RT(own,8)}})()});
-await pg.goto('http://localhost:'+srv.address().port+'/?test&seed='+seed);await pg.waitForFunction(()=>window.__g&&window.__R,null,{timeout:120000});
+const load=async sd=>{ // (a fresh page for every race: the same number is the same race, in any build and for any robot)
+await pg.goto('http://localhost:'+srv.address().port+'/?test&seed='+sd);await pg.waitForFunction(()=>window.__g&&window.__R,null,{timeout:120000});
 await pg.evaluate(()=>{VT.start();menuAct('play');LOG.course=1;LOG.ob=99;LOG.dist=9000;CRS.on=false;LOG.story.beat=99;LOG.story.bookCut=1;LOG.light.told=1;LOG.light.wrote=9;LOG.story.lead={};LOG.lcSeen=1;if(typeof toyPlay==='function')toyPlay=()=>{};
  for(const q of SEA_ORDER){LOG.story.tale[q]=LOG.story.draw[q]=LOG.story.keep[q]=LOG.story.vane[q]=1}LOG.open=1;LOG.visited={Zoutmond:1};REG.intro=1})
 await pg.addScriptTag({content:`
@@ -55,7 +56,7 @@ R.brain=()=>{const L=R.line();R.slow=0;R.aim=null;if(!L)return;const q=(B.x-L.x)
 const _x=inX,_y=inY;R.hx=0;
 inX=()=>{const G=R.aim;if(!G)return 0;let h=Math.atan2(-(G.x-B.x),-(G.z-B.z));const NG=D.sail.nogo+.12,r=wrapA(h-WIND.wf);
  if(Math.abs(r)<NG){const cur=R.tack||Math.sign(wrapA(B.h-WIND.wf))||1,dM=Math.hypot(G.x-B.x,G.z-B.z)||1,vm=s=>{const a=WIND.wf+s*NG;return(-Math.sin(a)*(G.x-B.x)-Math.cos(a)*(G.z-B.z))/dM};if(!R.tack)R.tack=cur;if(time>R.tackT&&vm(-R.tack)>vm(R.tack)+(R.k==='mid'?.3:.14)){R.tack=-R.tack;R.tackT=time+(R.k==='mid'?11:7)}h=WIND.wf+R.tack*NG}else R.tack=Math.sign(r);
- for(const a of [0,.5,-.5,1,-1,1.5,-1.5]){const q=h+a;let ok=true;for(const r of [15,35,60])if(groundH(B.x-Math.sin(q)*r,B.z-Math.cos(q)*r)>-2)ok=false;if(ok){h=q;break}}
+ for(const a of [0,.35,-.35,.7,-.7,1.1,-1.1,1.6,-1.6,2.2,-2.2]){const q=h+a;if(a&&Math.abs(wrapA(q-WIND.wf))<NG-.02)continue;let ok=true;for(const r of [15,35,60])if(groundH(B.x-Math.sin(q)*r,B.z-Math.cos(q)*r)>-2)ok=false;if(ok){h=q;if(a){R.tack=Math.sign(wrapA(q-WIND.wf))||1;R.tackT=time+5}break}}
  if(R.k==='mid'){if(time>R.look){R.look=time+6+12*Math.random();R.away=time+.6+1.6*Math.random();R.offH=(Math.random()-.5)*.3}if(time<R.away)return 0;h+=R.offH}
  const w=clamp(-wrapA(h-B.h)*2.2,-1,1);R.hx+=(w-R.hx)*(R.k==='mid'?.09:.5);return Math.abs(R.hx)<.05?0:R.hx};
 inY=()=>R.slow&&R.k!=='hands'?R.slow:0;
@@ -79,16 +80,18 @@ R.one=async function(kind,ks,keep){const [k,...o]=ks.split('+');R.kind=kind;R.k=
   while(REG.on&&time-R.t0<700){tick();if(++t%400===0)await new Promise(r=>RealTimeout(r,0))}
   r={won:!!LOG.vane.won,fin:LOG.vane.races>n0}}
  else{LOG.open=2;REG.on=false;D.sail.windDir=Math.random()*360;const Z=ISL.find(e=>e.o.name==='Zoutmond').o;let ok=0;for(let q=0;q<60&&!ok;q++){const a=Math.random()*6.28,d=350+Math.random()*900;B.x=Z.x+Math.sin(a)*d;B.z=Z.z+Math.cos(a)*d;if(!waterOK(B.x,B.z)||seaAt(B.x,B.z)!=='king')continue;for(let t=0;t<6;t++){WX.tod=.45;RACE.cool=99;tick()}if(!newCourse())continue;
-   const g=RACE.gates[0],n=RACE.gates[1];let fx=n.x-g.x,fz=n.z-g.z;const l=Math.hypot(fx,fz),s=Math.sign(-fx*g.pz+fz*g.px)||1;R.f={x:-g.pz*s,z:g.px*s};const p={x:g.x-R.f.x*95,z:g.z-R.f.z*95};if(waterOK(p.x,p.z)&&waterOK((p.x+g.x)/2,(p.z+g.z)/2)){B.x=p.x;B.z=p.z;B.h=Math.atan2(-R.f.x,-R.f.z);B.speed=5;B.sheet=.5;ok=1}}
+   const g=RACE.gates[0],n=RACE.gates[1];let fx=n.x-g.x,fz=n.z-g.z;const l=Math.hypot(fx,fz),s=Math.sign(-fx*g.pz+fz*g.px)||1;R.f={x:-g.pz*s,z:g.px*s};const p={x:g.x-R.f.x*95,z:g.z-R.f.z*95};if(waterOK(p.x,p.z)&&waterOK((p.x+g.x)/2,(p.z+g.z)/2)){B.x=B.px=p.x;B.z=B.pz=p.z;B.h=Math.atan2(-R.f.x,-R.f.z);B.speed=5;B.sheet=.5;ok=1}}
   if(!ok)return{no:1};R.t0=time;const n0=LOG.races||0;let t=0;while((LOG.races||0)===n0&&time-R.t0<600&&(RACE.state!=='none')){tick();if(++t%400===0)await new Promise(r=>RealTimeout(r,0))}
   r={won:(LOG.wins||0)>w0,fin:(LOG.races||0)>n0,pl:RACE.place}}
- r.T=time-(R.go===undefined?R.t0:R.go);r.m=R.m===undefined?R.gap:R.m;r.st=R.st;r.q0=R.q0;r.v0=R.v0;Object.assign(r,{gT:R.gT,shT:R.shT,theirs:R.theirs,bumps:R.bumps,legs:R.legs.join(' '),said:R.said.slice(),er:TEST.errors.splice(0).slice(0,3),wait:(R.go||time)-R.t0});
+ r.T=time-(R.go===undefined?R.t0:R.go);r.m=R.m===undefined?R.gap:R.m;r.st=R.st;r.q0=R.q0;r.v0=R.v0;Object.assign(r,{gT:R.gT,shT:R.shT,theirs:R.theirs,bumps:R.bumps,legs:R.legs.join(' '),said:R.said.slice(),er:TEST.errors.splice(0).slice(0,3),wait:(R.go||time)-R.t0,K:shipSpeedK()});
  for(let t=0;t<(kind==='reg'?160:60);t++)tick();return r};
 `});
+};await load(+seed);
 const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,f=(x,n=0)=>isFinite(x)?x.toFixed(n):'-';
 if(what==='pics'){await require('./racing-pics.js')(pg,tag,list);console.log('page errors',er.slice(0,5));await b.close();srv.close();process.exit()}
+if(process.env.JS){console.log(await pg.evaluate(process.env.JS));await b.close();srv.close();process.exit()}
 for(const it of list.split(',')){const [k,n]=it.split(':'),L=[];
- for(let i=0;i<+(n||1);i++){let r;if(process.env.KEEP&&what==='reg'){let t=0;do{r=await pg.evaluate(([a,b,c])=>R.one(a,b,c),[what,k,t>0]);if(!r.no)t++}while(!r.won&&t<9);r.tries=t}else r=await pg.evaluate(([a,b])=>R.one(a,b),[what,k]);
-  L.push(r);if(r.er&&r.er.length)console.log('   ERRORS',r.er.join(' | '));if(process.env.EV)console.log('  ',r.won?'won ':'lost',r.fin?'':'NOT FINISHED',f(r.T)+'s',f(r.m)+'m start',f(r.st,1),'q0',f(r.q0),'v0',f(r.v0,1),'| legs (s/lead)',r.legs,'| puffs',f(r.gT)+'s in her lee',f(r.shT)+'s she in mine',f(r.theirs)+'s wait',f(r.wait),r.tries?'tries '+r.tries:'');if(process.env.SAID)console.log('     '+r.said.join(' / ').slice(0,2500))}
+ for(let i=0;i<+(n||1);i++){let r;await load(+seed+i*17);if(process.env.KEEP&&what==='reg'){let t=0;do{r=await pg.evaluate(([a,b,c])=>R.one(a,b,c),[what,k,t>0]);if(!r.no)t++}while(!r.won&&t<9);r.tries=t}else r=await pg.evaluate(([a,b])=>R.one(a,b),[what,k]);
+  L.push(r);if(r.er&&r.er.length)console.log('   ERRORS',r.er.join(' | '));if(process.env.EV)console.log('  ',r.won?'won ':'lost',r.fin?'':'NOT FINISHED',f(r.T)+'s',f(r.m)+'m start',f(r.st,1),'q0',f(r.q0),'v0',f(r.v0,1),'| legs (s/lead)',r.legs,'| puffs',f(r.gT)+'s in her lee',f(r.shT)+'s she in mine',f(r.theirs)+'s wait',f(r.wait),'K',f(r.K,2),'bumps',r.bumps,r.tries?'tries '+r.tries:'');if(process.env.SAID)console.log('     '+r.said.join(' / ').slice(0,2500))}
  const F=L.filter(r=>r.fin);console.log(`${what} ${k}: won ${L.filter(r=>r.won).length}/${L.length}${what==='gates'?' places '+L.map(r=>r.pl||'x').join(''):''}${L[0].tries?' tries '+L.map(r=>r.tries).join(' '):''} | ahead by ${F.map(r=>f(r.m)).join(' ')} m (mean ${f(av(F.map(r=>r.m)))}) | time ${f(av(F.map(r=>r.T)))} s | start +${f(av(F.filter(r=>r.st!==undefined).map(r=>r.st)),1)} s | puffs ${f(av(F.map(r=>r.gT)))} s, in their lee ${f(av(F.map(r=>r.shT)))} s, they in his ${f(av(F.map(r=>r.theirs)))} s | not finished ${L.length-F.length}, bumps ${L.reduce((a,r)=>a+(r.bumps||0),0)}`)}
 console.log('page errors',er.slice(0,5));await b.close();srv.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});

@@ -70,7 +70,7 @@ function deckNext() {
 function deckHeld() {
   if (SIGHT.cur || dirBusy()) return 'busy';
   if (B.speed < 1.5 || B.anchor || CAP.t > 0) return 'still';
-  if (RACE.state === 'on' || CRS.on) return 'race';
+  if (RACE.state === 'on' || RACE.state === 'count' || CRS.on) return 'race';
   if ((LOG.open || 1) === 1 && (LOG.clock || 0) < 120) return 'early';
   // (in the first sea it starts even quieter: play/course.js sets the gaps)
   const s = seaAt(B.x, B.z),

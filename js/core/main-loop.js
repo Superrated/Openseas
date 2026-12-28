@@ -169,7 +169,7 @@ const CAMS = { q: 0, to: 0, t: 0, v: new THREE.Vector3(), w: new THREE.Vector3()
 function camSail(dt, dist, yaw) {
   if ((CAMS.t -= dt) < 0) {
     CAMS.t = 0.25;
-    const T = RACE.state === 'on' ? RACE.gates[RACE.i] : LOG.mark || (ENC.tgt && isFinite(ENC.tgt.x) ? ENC.tgt : null),
+    const T = RACE.state === 'on' || RACE.state === 'count' ? RACE.gates[RACE.i] : LOG.mark || (ENC.tgt && isFinite(ENC.tgt.x) ? ENC.tgt : null),
       d = T ? Math.hypot(T.x - B.x, T.z - B.z) : 0;
     let to = 0;
     if (d > 26 && d < 900 && cam.idle > 3 && Math.abs(cam.yo) < 0.1 && !CAMD.mode && B.rig && !DOCK.on && !CUT.on && !(SPY.k > 0.01) && !B.anchor && !SET.still) {
@@ -524,7 +524,11 @@ function frame(now) {
       (t2 ? '<br>' + t2 : '') +
       (raceWaiting() && Math.hypot(RACE.gates[0].x - B.x, RACE.gates[0].z - B.z) < 120
         ? '<br>start gate ' + Math.round(Math.hypot(RACE.gates[0].x - B.x, RACE.gates[0].z - B.z)) + ' m'
-        : RACE.state === 'on'
+        : RACE.state === 'count'
+          ? '<br><b class="rcd">' + Math.max(1, Math.ceil(RACE.cd)) + '</b>'
+          : RACE.state === 'on' && !RACE.i
+          ? '<br>' + (RACE.over ? 'too soon \u00b7 go back' : 'go!')
+          : RACE.state === 'on'
           ? '<br>gate ' +
             RACE.i +
             '/' +
@@ -563,7 +567,7 @@ function frame(now) {
   }
   {
     // (your own mark, or the practice buoy, goes before a race that only waits)
-    const tg = RACE.state === 'on' ? RACE.gates[RACE.i] : REG.on && LOG.mark ? LOG.mark : ENC.tgt || markTgt() || (raceWaiting() ? RACE.gates[0] : null);
+    const tg = RACE.state === 'on' || RACE.state === 'count' ? RACE.gates[RACE.i] : REG.on && LOG.mark ? LOG.mark : ENC.tgt || markTgt() || (raceWaiting() ? RACE.gates[0] : null);
     if (tg) {
       tgtG.style.display = '';
       tgtG.setAttribute(

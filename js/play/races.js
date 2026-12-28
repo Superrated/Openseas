@@ -7,6 +7,11 @@ const RACE = {
   cool: 4,
   rivals: [],
   place: 0,
+  cd: 0, // the countdown at the start gate
+  over: 0, // over the line before the gun: back behind it first
+  BAND: [500, -0.1, 0.2], // the others wait for him and chase him: a tenth slower at most when they are ahead, a fifth faster when far behind
+  nope: 0, // seconds without a countdown, after he turned away from one
+  lined: 0,
   g: new THREE.Group(),
 };
 scene.add(RACE.g);
@@ -25,11 +30,15 @@ const waterOK = (x, z) => {
   for (const e of ROCKS.concat(STACKS)) if (Math.hypot(x - e.o.x, z - e.o.z) < e.o.s * 2 + 22) return false;
   return true;
 };
-function clearCourse() {
-  while (RACE.g.children.length) RACE.g.remove(RACE.g.children[0]);
+function clearRivals() {
   RACE.rivals.forEach(r => scene.remove(r.g));
   RACE.rivals = [];
+}
+function clearCourse() {
+  while (RACE.g.children.length) RACE.g.remove(RACE.g.children[0]);
+  clearRivals();
   RACE.gates = [];
+  RACE.i = RACE.over = RACE.side = RACE.lined = 0;
   RACE.state = 'none';
 }
 function newCourse() {
@@ -50,10 +59,12 @@ function newCourse() {
       z = B.z + Math.sin(a0) * d0,
       ok = waterOK(x, z);
     const gs = [];
-    // the start gate lies square to the first leg
+    // the start gate lies more or less square to the first leg
     for (let k = 0; k <= pat.length && ok; k++) {
-      const hd = up + rot + pat[Math.min(k, pat.length - 1)],
-        fx = -Math.sin(hd),
+      let hd = up + rot + pat[Math.min(k, pat.length - 1)];
+      // (the start line is one you can come down on from either side with the wind abeam: never a zigzag to the start)
+      if (!k) hd = up + Math.sign(wrapA(hd - up) || 1) * clamp(Math.abs(wrapA(hd - up)), 1.15, 1.95);
+      const fx = -Math.sin(hd),
         fz = -Math.cos(hd);
       if (k > 0) {
         const L = 150 + Math.random() * 110;
@@ -205,25 +216,57 @@ function rivalCloth(col, sailCol, n) {
   t.anisotropy = 4;
   return (RCLOTH[key] = new THREE.MeshToonMaterial({ map: t, gradientMap: gm, side: THREE.DoubleSide }));
 }
-function startRace() {
-  RACE.state = 'on';
-  RACE.t = 0;
-  RACE.i = 1;
-  RACE.place = 0;
-  const g0 = RACE.gates[0],
+// the start gate: which side he comes from. a: metres still to go to the line, la: metres off the middle of it, off: how far his bow points past it
+function raceGate() {
+  const g = RACE.gates[0],
+    sd = RACE.side || Math.sign((B.x - g.x) * -g.pz + (B.z - g.z) * g.px) || 1,
+    nx = g.pz * sd, // (the way over the line)
+    nz = -g.px * sd,
+    a = -((B.x - g.x) * nx + (B.z - g.z) * nz);
+  return { g, sd, nx, nz, a, la: (B.x - g.x) * g.px + (B.z - g.z) * g.pz, off: Math.abs(wrapA(Math.atan2(-nx, -nz) - B.h)) };
+}
+// he lines up for it: in the lane before the gate, bow on, under way, for a second or so, with three to nine seconds to go.
+// Then the count starts, and the two others come up from astern. Whoever only passes, or crosses the lane, hears and sees nothing
+function raceLineUp(dt) {
+  if (RACE.nope > 0) RACE.nope -= dt;
+  const G = raceGate(),
+    eta = G.a / Math.max(1, B.speed),
+    ok = RACE.nope <= 0 && G.a > 6 && G.off < 0.5 && Math.abs(G.la) < G.g.W + 3 && B.speed > 2.5 && eta > 3 && eta < 9.5 && !B.anchor && !storyMoment();
+  RACE.lined = ok ? RACE.lined + dt : 0;
+  if (RACE.lined < 0.9) return;
+  RACE.lined = 0;
+  RACE.side = G.sd;
+  RACE.state = 'count';
+  RACE.over = 0;
+  RACE.i = 0;
+  RACE.cd = clamp(eta - 0.6, 3, 9); // (hold your course and you are half a second late; a little more speed and you hit it)
+  raceField(G);
+  rcfTell('start');
+  ping(660);
+}
+// the two others: so far behind the line that they reach it just after the gun
+function raceField(G) {
+  clearRivals();
+  const g0 = G.g,
     cols = [
       [0xa8322a, 0xf6eedb], // Kaat, in the red boat
       [0x3d6b4a, 0xf6eedb]
     ];
   RACE.rivals = cols.map((c, k) => {
     const r = mkRival(c[0], c[1]),
-      sd = k ? 1 : -1;
+      sd = k ? 1 : -1,
+      late = k ? 0.9 + Math.random() * 1.6 : 0.4 + Math.random() * 1.2,
+      la = g0.W * 0.62 * sd;
+    let d = Math.max(G.a + 14 + 5 * k, 7.5 * (RACE.cd + late));
+    while (d > G.a + 4 && !waterOK(g0.x - G.nx * d + g0.px * la, g0.z - G.nz * d + g0.pz * la)) d -= 4;
     return Object.assign(r, {
-      x: g0.x + g0.px * g0.W * 0.55 * sd + Math.sin(B.h) * 5,
-      z: g0.z + g0.pz * g0.W * 0.55 * sd + Math.cos(B.h) * 5,
-      h: B.h,
-      sp: B.speed * 0.9,
-      i: 1,
+      x: g0.x - G.nx * d + g0.px * la,
+      z: g0.z - G.nz * d + g0.pz * la,
+      h: Math.atan2(-G.nx, -G.nz),
+      sp: Math.min(10, d / (RACE.cd + late)),
+      late,
+      la,
+      i: 0,
       tack: sd,
       tackT: 0,
       skill: k ? 0.9 + Math.random() * 0.04 : rivalSkill(),
@@ -234,11 +277,59 @@ function startRace() {
       heel: 0
     });
   });
-  rivalStart(); // (who she is and why it matters: play/rival.js)
-  ping(660);
-  setTimeout(() => ping(880), 180);
 }
-const _w3 = {};
+// the gun: from now on the race runs
+function raceGun() {
+  const G = raceGate();
+  RACE.state = 'on';
+  RACE.t = 0;
+  RACE.i = 0;
+  RACE.place = 0;
+  RACE.over = G.a < 0 ? 1 : 0;
+  if (RACE.over) rcfTell('early');
+  rcfGun();
+}
+// over the line: now it is his race too
+function raceAway() {
+  RACE.i = 1;
+  RACE.over = 0;
+  if (!rcfAway(RACE.t)) ping(880);
+  rivalStart(); // (who she is and why it matters: play/rival.js)
+}
+// he turned away from it: the others sail on, and nobody says a word
+function raceOff() {
+  RACE.state = 'ready';
+  RACE.i = RACE.over = RACE.side = 0;
+  RACE.nope = 25;
+  for (const r of RACE.rivals) r.quit = 25;
+  if (storyMoment()) clearRivals();
+}
+// straight through the gate without a countdown (he came round a corner to it): the race starts there and then
+function startRace() {
+  const g = RACE.gates[0];
+  RACE.side = Math.sign(-Math.sin(B.h) * g.pz + Math.cos(B.h) * g.px) || 1; // (the way he is going)
+  const G = raceGate();
+  RACE.cd = 0;
+  raceField(Object.assign(G, { a: 2 }));
+  RACE.state = 'on';
+  RACE.t = 0;
+  RACE.place = 0;
+  raceAway();
+}
+const _w3 = {},
+  G0N = [0, 0];
+// what is still to sail from here, gate by gate
+function raceLeft(p, i) {
+  let d = 0,
+    x = p.x,
+    z = p.z;
+  for (let k = i; k < RACE.gates.length; k++) {
+    d += Math.hypot(RACE.gates[k].x - x, RACE.gates[k].z - z);
+    x = RACE.gates[k].x;
+    z = RACE.gates[k].z;
+  }
+  return d;
+}
 // a start gate you could sail to now (it is put away during the practice course, the regatta and the other story moments)
 const raceWaiting = () => RACE.state === 'ready' && RACE.g.visible;
 function raceUpdate(dt) {
@@ -247,6 +338,7 @@ function raceUpdate(dt) {
     return;
   }
   // one set of buoys at a time: no start gate while a lesson or a guardian has buoys of its own out
+  if (RACE.state === 'count' && (storyMoment() || lessonAhead())) raceOff();
   if (RACE.state === 'ready' || RACE.state === 'none') {
     RACE.g.visible = !(storyMoment() || lessonAhead());
     if (!RACE.g.visible) return;
@@ -262,7 +354,7 @@ function raceUpdate(dt) {
   // only the buoys that matter show: the start gate while it waits; in the race the gate you are heading for and the one after it
   G.forEach((g, k) => {
     const show =
-      RACE.state === 'ready' ? k === 0 : RACE.state === 'on' ? k === RACE.i || k === RACE.i + 1 : false;
+      RACE.state === 'ready' || RACE.state === 'count' ? k === 0 : RACE.state === 'on' ? k === RACE.i || k === RACE.i + 1 : false;
     g.posts.forEach(m => {
       m.visible = show;
     });
@@ -284,14 +376,29 @@ function raceUpdate(dt) {
   );
   const dxB = B.x - B.px,
     dzB = B.z - B.pz;
-  if (nx) {
+  if (RACE.state === 'ready') raceLineUp(dt);
+  if (RACE.state === 'count' || (RACE.state === 'on' && !RACE.i)) {
+    // the start: the count, the gun, over the line
+    const Q = raceGate();
+    rcfLine(Q.g.posts[0].position, Q.g.posts[1].position, 1, RACE.state === 'on');
+    if (RACE.state === 'count') {
+      RACE.turn = Q.off > 1.4 && Q.a > 0 ? (RACE.turn || 0) + dt : 0;
+      if (Q.a > 95 || Q.a < -45 || Math.abs(Q.la) > 45 || RACE.turn > 2.5 || B.anchor) return raceOff();
+      if ((RACE.cd = rcfTick(RACE.cd, dt)) <= 0) raceGun();
+    } else if (RACE.over) {
+      if (Q.a > 0) raceAway();
+      else if (Q.a < -110 || RACE.t > 60) return raceOff();
+    } else if (Q.a < 0 && Math.abs(Q.la) < Q.g.W + 4) raceAway();
+    else if (RACE.t > 14 || Q.a > 95 || Math.abs(Q.la) > 45) return raceOff();
+  } else if (nx) {
     // did the boat's last step cross the line between the two posts?
     const a0 = (B.px - nx.x) * -nx.pz + (B.pz - nx.z) * nx.px,
       a1 = (B.x - nx.x) * -nx.pz + (B.z - nx.z) * nx.px,
       la = (B.x - nx.x) * nx.px + (B.z - nx.z) * nx.pz;
     if (a0 * a1 <= 0 && Math.abs(la) < nx.W + 1.5 && (dxB || dzB)) {
-      if (RACE.state === 'ready' && !(typeof storyMoment === 'function' && storyMoment())) startRace();
-      else {
+      if (RACE.state === 'ready') {
+        if (!storyMoment() && Math.abs(Math.sin(B.h) * nx.px + Math.cos(B.h) * nx.pz) < 0.5) startRace(); // (at a slant he only passes)
+      } else {
         RACE.i++;
         ping(880);
         if (RACE.i >= G.length) {
@@ -317,6 +424,8 @@ function raceUpdate(dt) {
         }
       }
     }
+  }
+  if (nx && RACE.state !== 'count') {
     const far = Math.hypot(B.x - nx.x, B.z - nx.z);
     if (RACE.state === 'ready' && far > 950) {
       RACE.state = 'none';
@@ -332,8 +441,11 @@ function raceUpdate(dt) {
     }
   }
   if (RACE.state === 'on') RACE.t += dt;
+  // (the way over the start line)
+  if (RACE.side && G[0]) (G0N[0] = G[0].pz * RACE.side), (G0N[1] = -G[0].px * RACE.side);
   // the other boats: they sail the same wind you do, tack when they must, and are a little slower than a well-sailed boat
   const NG = D.sail.nogo;
+  if (RACE.rivals.length && RACE.rivals[0].quit && !((RACE.rivals[0].quit -= dt) > 0 && Math.hypot(RACE.rivals[0].x - B.x, RACE.rivals[0].z - B.z) < 180)) clearRivals();
   for (const r of RACE.rivals) {
     r.wT -= dt;
     if (r.wT < 0) {
@@ -341,42 +453,41 @@ function raceUpdate(dt) {
       windAt(r.x, r.z, _w3);
       r.wf = _w3.wf;
       r.ws = _w3.ws * MC.wind;
+      // (how far she is ahead of him or behind, along the course)
+      r.ld = RACE.i ? raceLeft(r, r.i) - raceLeft(B, RACE.i) : 0;
     }
+    rcfShade(r, dt);
     const tg = G[Math.min(r.i, G.length - 1)],
-      hb = Math.atan2(-(tg.x - r.x), -(tg.z - r.z)),
+      start = !r.i && !r.quit, // (still before the line)
+      hb = start ? Math.atan2(-(tg.x + tg.px * r.la - r.x), -(tg.z + tg.pz * r.la - r.z)) : Math.atan2(-(tg.x - r.x), -(tg.z - r.z)),
       rel = wrapA(hb - r.wf);
     let want = hb;
     r.tackT += dt;
-    if (r.done) {
+    if (r.done || r.quit) {
       want = r.h;
+    } else if (start) {
+      want = Math.hypot(tg.x + tg.px * r.la - r.x, tg.z + tg.pz * r.la - r.z) < 6 ? r.h : hb;
     } else if (Math.abs(rel) < NG + 0.14) {
       if (
         (Math.sign(rel || 1) !== r.tack && Math.abs(rel) > 0.3 && r.tackT > 7) ||
-        r.tackT > 30 + 10 * r.skill
+        r.tackT > 30 + 10 * r.skill ||
+        (r.lee && r.tackT > 6) // (somebody sits on her wind)
       ) {
         r.tack = -r.tack;
         r.tackT = 0;
       }
       want = r.wf + r.tack * (NG + 0.13);
     } else r.tack = Math.sign(rel);
+    if (!r.done && !r.quit && !start) want = rcfHelm(r, want, tg, dt);
     r.h += clamp(wrapA(want - r.h) * 2, -1, 1) * 0.9 * dt;
     const ar = Math.abs(wrapA(r.h - r.wf)),
-      band = clamp(
-        1 +
-          (Math.hypot(r.x - B.x, r.z - B.z) > 60
-            ? r.i > RACE.i ||
-              (r.i === RACE.i && Math.hypot(tg.x - r.x, tg.z - r.z) < Math.hypot(tg.x - B.x, tg.z - B.z))
-              ? -0.07
-              : 0.07
-            : 0),
-        0.9,
-        1.1
-      );
-    const sp = r.done ? 2 : D.sail.speed * Math.min(1.25, r.ws) * polar(ar, NG) * r.skill * band * 1.06;
+      band = 1 + clamp(((r.ld || 0) - Math.sign(r.ld || 0) * 30) / RACE.BAND[0], RACE.BAND[1], RACE.BAND[2]) * (Math.abs(r.ld || 0) > 30);
+    let sp = r.done ? 2 : D.sail.speed * Math.min(1.25, rcfWs(r, r.ws)) * polar(ar, NG) * r.skill * band * 1.06;
+    if (start && RACE.state === 'count') sp = Math.min(10, Math.max(1, -((r.x - tg.x) * G0N[0] + (r.z - tg.z) * G0N[1])) / Math.max(0.5, RACE.cd + r.late));
     r.sp += (sp - r.sp) * Math.min(1, dt * 0.7);
     r.x += -Math.sin(r.h) * r.sp * dt;
     r.z += -Math.cos(r.h) * r.sp * dt;
-    if (!r.done && Math.hypot(tg.x - r.x, tg.z - r.z) < tg.W + 2) {
+    if (start ? RACE.state === 'on' && (r.x - tg.x) * G0N[0] + (r.z - tg.z) * G0N[1] > 0 : !r.done && !r.quit && Math.hypot(tg.x - r.x, tg.z - r.z) < tg.W + 2) {
       r.i++;
       if (r.i >= G.length) {
         r.done = 1;
@@ -385,7 +496,8 @@ function raceUpdate(dt) {
     const sd = wrapA(r.h - r.wf) > 0 ? -1 : 1;
     r.rig.rotation.y += (sd * (0.14 + 1.2 * smooth(NG, 2.7, ar)) - r.rig.rotation.y) * Math.min(1, dt * 4);
     {
-      const bl = sd * 0.55;
+      const bl = sd * 0.55 * (1 - 0.7 * (r.sh || 0)), // (soft, when somebody sits on her wind)
+        fl = 0.03 + 0.12 * (r.sh || 0);
       sailSet(
         r.g.userData.main.geometry,
         5,
@@ -393,7 +505,7 @@ function raceUpdate(dt) {
         [0, 6.3, 0.1],
         [0, 1.0, 2.5],
         bl,
-        0.03,
+        fl,
         time + r.skill * 9
       );
       sailSet(
@@ -403,7 +515,7 @@ function raceUpdate(dt) {
         [0, 5.3, -0.05],
         [0, 1.15, -0.12],
         bl * 0.8,
-        0.03,
+        fl,
         time + 1
       );
       r.g.userData.pen.rotation.y = r.wf - r.h;

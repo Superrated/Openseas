@@ -23,7 +23,7 @@ function camdOff(T) {
 function camdMay() {
   return (
     SET.camSmart !== false && !SET.still && look.id === null && !DOCK.on && !DOCK.out && !HBR.e && !CUT.on && !SPY.on && !(SPY.k > 0.01) &&
-    !MENU.title && !GD.on && !CRS.on && !REG.on && RACE.state !== 'on' && !B.anchor && !(CAP.t > 0) && !(END.ph && END.ph !== 'go') && !window.__aer
+    !MENU.title && !GD.on && !CRS.on && !REG.on && RACE.state !== 'on' && RACE.state !== 'count' && !B.anchor && !(CAP.t > 0) && !(END.ph && END.ph !== 'go') && !window.__aer
   );
 }
 // open water where she is heading? (looked at four times a second)

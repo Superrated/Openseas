@@ -14,7 +14,7 @@ const SMO = { seat: 0, off: 0, look: 30, won: 0 };
 const smallClear = m => !ISL.some(e => e.o.land !== false && dist2(e.o.x, e.o.z) < e.o.r + m);
 const smallOk = cross =>
   !dirBusy() && !SPG.on && !B.anchor && B.speed > 1.5 && smallClear(130) && !LQ.length && lineEl.style.opacity !== '1' && !(EVUI.t > 0) && !SEA3.choice && !DOCK.on && !DOCK.out &&
-  !PASS.on && !KEEPS.m && !STORY.bottle && !STORY.ship && !(ECHO.wake || ECHO.ghost) && (cross || !LOG.cross) && (WX.stS || 0) < 0.4 && !(CAP.t > 0) && !LOG.story.end && RACE.state !== 'on' && !(REEL.on);
+  !PASS.on && !KEEPS.m && !STORY.bottle && !STORY.ship && !(ECHO.wake || ECHO.ghost) && (cross || !LOG.cross) && (WX.stS || 0) < 0.4 && !(CAP.t > 0) && !LOG.story.end && RACE.state !== 'on' && RACE.state !== 'count' && !(REEL.on);
 // a question that waits for you over a picture (a tap beside it changes nothing)
 function askOver(shot, title, text, opts) {
   let pick = null;

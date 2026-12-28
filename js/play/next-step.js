@@ -78,7 +78,7 @@ function nextStep() {
 }
 // is this a moment to be told? (never in a lesson, a race, a cutscene, a fight or a guardian)
 const nextQuiet = () =>
-  LOG.course === 0 || CRS.on || firstSail() || REG.on || GD.on || CUT.on || END.ph || LOG.cross || SPG.on || ENC.cur || RACE.state === 'on' || DOCK.on || storyMoment() || (MENU && MENU.title);
+  LOG.course === 0 || CRS.on || firstSail() || REG.on || GD.on || CUT.on || END.ph || LOG.cross || SPG.on || ENC.cur || RACE.state === 'on' || RACE.state === 'count' || DOCK.on || storyMoment() || (MENU && MENU.title);
 // where the arrow points: a cargo has a clock, then your job, then the story
 function nextTarget() {
   if (nextQuiet() || HBR.e) return null;

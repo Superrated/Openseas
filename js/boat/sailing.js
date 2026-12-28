@@ -60,11 +60,12 @@ function sailUpdate(dt, held) {
     const u = SU.uGu.value[i];
     if (!g.on) {
       u.w = 0;
+      g.v = 0;
       return;
     }
     g.life += dt;
-    g.x += wx * 7.5 * dt;
-    g.z += wz * 7.5 * dt;
+    g.x += wx * (g.v || 7.5) * dt; // (in a race they come slower: play/race-craft.js)
+    g.z += wz * (g.v || 7.5) * dt;
     const k = smooth(0, 3, g.life) * smooth(g.T, g.T - 4, g.life);
     if (g.life > g.T) g.on = 0;
     u.set(g.x, g.z, g.r, k);

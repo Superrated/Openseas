@@ -36,7 +36,7 @@ const RPE = {
   on: null, back: null, go: null, cd: 0, L: [], g: null, pick: null, pickT: 0, heel: 0, press: 0, hinted: 0, quiet: 0, cam: { k: 0, yaw: 0, v: 0, tow: 0, wait: 0 }
 };
 const rpeHas = () => LOG.course !== 0 && Object.keys(LOG.visited || {}).length > 0;
-const rpeOff = () => !!(grunOff() || TOY.on || SPG.on || RACE.state === 'on' || DOCK.out || SPY.on || B.knock > 0);
+const rpeOff = () => !!(grunOff() || TOY.on || SPG.on || RACE.state === 'on' || RACE.state === 'count' || DOCK.out || SPY.on || B.knock > 0);
 // ---------- the place ----------
 function rpeMake() {
   const G = (RPE.g = new THREE.Group()),

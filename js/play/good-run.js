@@ -1,6 +1,6 @@
 // =====================================================================
 //  A GOOD RUN: the loop under the sailing. Good moves fill a gold ring round the compass; a full ring is yours to spend.
-//    good moves     a gust caught, a tack, the sail singing, a surf, a carve, a close shave, a leap off a crest, a line of glass floats, a swing on the rope (play/rope.js)
+//    good moves     a gust caught, a tack, the sail singing, a surf, a carve, a close shave, a leap off a crest, a line of glass floats, a swing on the rope (play/rope.js), a clean start (play/race-craft.js)
 //    the chain      one good move after another, within CHAIN seconds: each a note higher and worth more (the little number on the compass).
 //                   The same trick twice in a row counts for less. When the chain ends it pays a few coins
 //    let her run    the gold sail button, only there when the ring is full (key G): she leaps, and flies for RUN seconds
@@ -12,7 +12,7 @@ saveDefaults({ run: { told: 0, n: 0, best: 0, floats: 0, lines: 0 } });
 const GRUN = { CHAIN: 16, RUN: 4.6, m: 0, n: 0, t: 0, last: '', run: 0, v0: 0, hop: null, hopCd: 0, carve: 0, carveCd: 0, near: null, nearT: 0, shaved: new Map(), css: '', was: {}, crest: 0 };
 const GRUN_NOTES = [62, 66, 69, 71, 74, 78, 81, 83, 86, 90, 93];
 // what each move puts in the ring (a full ring is 1)
-const GRUN_PAY = { gust: 0.12, tack: 0.16, sing: 0.14, surf: 0.16, carve: 0.1, shave: 0.16, leap: 0.12, floats: 0.2, buoy: 0.1, sling: 0.2 };
+const GRUN_PAY = { gust: 0.12, tack: 0.16, sing: 0.14, surf: 0.16, carve: 0.1, shave: 0.16, leap: 0.12, floats: 0.2, buoy: 0.1, sling: 0.2, start: 0.2 };
 const grunOff = () =>
   !!(B.anchor || CAP.t > 0 || DOCK.on || CUT.on || GD.on || END.ph || CRS.on || (typeof HBR !== 'undefined' && HBR.e) || (typeof MENU !== 'undefined' && (MENU.title || MENU.paused)));
 // ---------- the ring, the number, the button ----------

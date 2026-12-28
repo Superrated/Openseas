@@ -22,7 +22,6 @@ const REG = {
   i: 0,
   v: null,
   cd: 0,
-  pen: 0,
   gapLeg: [],
   said: {}
 };
@@ -113,9 +112,10 @@ function regVaneMesh() {
 function regVaneSpeed(V, h) {
   const S = D.sail,
     NG = S.nogo,
-    ar = Math.abs(wrapA(h - WIND.wf));
+    ar = Math.abs(wrapA(h - RCF.w.wf));
   const area = 1 - 0.42 * V.reefK,
-    drive = WIND.ws * area,
+    clean = RCF.w.ws * area,
+    drive = clean > 1.02 ? clean : Math.min(1.02, rcfWs(V, RCF.w.ws) * area), // (a puff in her sails, or your sail in her wind: play/race-craft.js)
     eff =
       drive <= 1.02 ? drive : ar > 2.0 ? Math.min(drive, 1.7) : Math.max(0.55, 1.02 - 0.5 * (drive - 1.02));
   // a sharp crew: always trimmed, in the groove; her cutter is a touch quicker off the wind
@@ -131,20 +131,32 @@ function regVaneTick(dt) {
   if (!V) return;
   // she looks at you a beat too long, when you are close
   if (V.M && V.M.fig) castLook(V.M.fig, Math.hypot(V.x - B.x, V.z - B.z) < 45 ? { x: B.x, y: B.y + 1, z: B.z } : null);
-  const leg = REG.legs[V.i];
-  let want;
-  if (REG.st === 'count') {
-    // waiting behind the line, head to wind-ish, drifting
-    want = Math.atan2(-(REG.C.S.x - REG.C.dx * 30 - V.x), -(REG.C.S.z - REG.C.dz * 30 - V.z));
+  const leg = REG.legs[V.i],
+    wait = REG.st === 'toLine' || REG.st === 'count';
+  let want,
+    hold = 0;
+  rcfShade(V, wait ? 0 : dt);
+  if (wait) {
+    // behind the line with her sails shaking, until it is time: then she comes down on it, to be there just after the gun.
+    // (she used to be on her way to the first mark while you were still sailing to the line)
+    const C = REG.C,
+      px = C.S.x - C.dx * 38 + C.px * 15,
+      pz = C.S.z - C.dz * 38 + C.pz * 15,
+      d = Math.hypot(px - V.x, pz - V.z),
+      q = -((V.x - C.S.x) * C.dx + (V.z - C.S.z) * C.dz),
+      go = REG.st === 'count' && REG.cd + V.late < q / 8.2 + 1.6;
+    want = go || d < 6 || q < 34 ? Math.atan2(-C.dx, -C.dz) : Math.atan2(-(px - V.x), -(pz - V.z));
+    hold = go ? 0 : d < 6 || q < 34 ? 0.25 : Math.min(3, d * 0.3);
+    V.away = go;
   } else if (!leg) want = V.h;
   else {
     const toM = Math.atan2(-(leg.x - V.x), -(leg.z - V.z)),
-      rel = wrapA(toM - WIND.wf);
+      rel = wrapA(toM - RCF.w.wf);
     if (Math.abs(rel) < NG + 0.12) {
       // to windward: sail close-hauled on a tack; change tack when the mark is past the layline, or when headed
-      const cur = Math.sign(wrapA(V.h - WIND.wf)) || 1,
-        onT = WIND.wf + cur * (NG + 0.12),
-        other = WIND.wf - cur * (NG + 0.12),
+      const cur = Math.sign(wrapA(V.h - RCF.w.wf)) || 1,
+        onT = RCF.w.wf + cur * (NG + 0.12),
+        other = RCF.w.wf - cur * (NG + 0.12),
         dM = Math.hypot(leg.x - V.x, leg.z - V.z);
       // made-good to the mark on each tack
       const vm = a => (-Math.sin(a) * (leg.x - V.x)) / dM - (Math.cos(a) * (leg.z - V.z)) / dM;
@@ -156,14 +168,23 @@ function regVaneTick(dt) {
         V.since = 0;
       }
       want = V.tackT ? V.tackTo : onT;
+      if (V.lee && !V.tackT && V.since > 6) V.tackT = V.slow ? 3.4 : 1.9, V.tackTo = other, V.since = 0; // (you sit on her wind: she goes the other way)
     } else want = toM;
+    want = rcfHelm(V, want, leg, dt);
+    // home, with you close behind: she keeps to windward, between you and the wind
+    if (V.i === 2 && !V.tackT) {
+      const w = -((V.x - B.x) * REG.C.dx + (V.z - B.z) * REG.C.dz),
+        ld = regRemain(B.x, B.z, REG.i) - regRemain(V.x, V.z, V.i),
+        s = Math.sign(wrapA(want - RCF.w.wf)) || 1;
+      if (ld > -5 && ld < 45 && Math.hypot(leg.x - V.x, leg.z - V.z) > 60) want -= s * clamp((14 - w) / 60, 0, 0.22);
+    }
     // keep off the land: if it is shoal ahead, go about
     const fx = V.x - Math.sin(V.h) * 30,
       fz = V.z - Math.cos(V.h) * 30;
     if (groundH(fx, fz) > -3 && !V.tackT && V.since > 5) {
       V.since = 0;
       V.tackT = 2.2;
-      V.tackTo = WIND.wf - (Math.sign(wrapA(V.h - WIND.wf)) || 1) * (NG + 0.12);
+      V.tackTo = RCF.w.wf - (Math.sign(wrapA(V.h - RCF.w.wf)) || 1) * (NG + 0.12);
     }
   }
   // turn toward the wanted heading
@@ -180,28 +201,28 @@ function regVaneTick(dt) {
   V.sqT = sq > 0.3 ? V.sqT + dt : 0;
   V.reef = sq > 0.3 ? V.sqT > 7 : sq < 0.1 ? false : V.reef;
   V.reefK += ((V.reef ? 1 : 0) - V.reefK) * Math.min(1, dt * 2);
-  V.over = WIND.ws * (1 - 0.42 * V.reefK) > 1.05 ? 1 : 0;
+  V.over = RCF.w.ws * (1 - 0.42 * V.reefK) > 1.05 ? 1 : 0;
   // she races you, not the clock: ahead of her, she finds more; far behind her, she looks round once too often
   const ld = REG.st === 'race' && leg ? regRemain(V.x, V.z, V.i) - regRemain(B.x, B.z, REG.i) : 0,
-    tgt = REG.st === 'count' ? 1.2 : regVaneSpeed(V, V.h) * (LOG.vane.won ? REG_PACE : Math.max(0.9, REG_PACE - 0.11 * (LOG.vane.races || 0))) * (1 + (ld > 0 ? Math.min(0.62, ld / 200) * (LOG.vane.won ? 1 : Math.max(0.25, 1 - 0.25 * (LOG.vane.races || 0))) : Math.max(-0.17, ld / 420)) + (V.surge > 0 ? 0.25 : 0));
+    tgt = hold ? hold : regVaneSpeed(V, V.h) * (LOG.vane.won ? REG_PACE : Math.max(0.9, REG_PACE - 0.11 * (LOG.vane.races || 0))) * (1 + (ld > 0 ? Math.min(0.62, ld / 200) * (LOG.vane.won ? 1 : Math.max(0.25, 1 - 0.25 * (LOG.vane.races || 0))) : Math.max(-0.17, ld / 420)) + (V.surge > 0 ? 0.25 : 0));
   if (V.surge > 0 && (V.surge -= dt) > 0 && Math.random() < dt * 6) splash(V.x - Math.sin(V.h) * 3.4, V.z - Math.cos(V.h) * 3.4, 0.25);
   V.v += (tgt - V.v) * Math.min(1, dt * (tgt > V.v ? 0.6 : 0.9));
   V.x -= Math.sin(V.h) * V.v * dt;
   V.z -= Math.cos(V.h) * V.v * dt;
   // her cutter on the water: heel with the wind, the sail on the lee side
-  const rel = wrapA(V.h - WIND.wf);
+  const rel = wrapA(V.h - RCF.w.wf);
   V.M.m.position.set(V.x, seaY(V.x, V.z) - 0.15, V.z);
   V.M.m.rotation.set(
     0.04 * Math.sin(time * 1.3),
     V.h,
-    -Math.sign(rel) * Math.min(0.3, 0.08 + 0.18 * V.over + 0.1 * WIND.ws)
+    -Math.sign(rel) * Math.min(0.3, 0.08 + 0.18 * V.over + 0.1 * RCF.w.ws)
   );
   // (the sails swing over in a tack, and belly out to lee)
   const ls = -Math.sign(rel) || 1;
   V.M.sail.rotation.y += (ls * Math.max(0.15, Math.min(1.25, Math.abs(rel) * 0.5)) - V.M.sail.rotation.y) * Math.min(1, dt * 4);
   V.M.ls = (V.M.ls === undefined ? ls : V.M.ls) + (ls - (V.M.ls === undefined ? ls : V.M.ls)) * Math.min(1, dt * 5);
-  V.M.sail.scale.x = V.M.ls * (1 + 0.06 * Math.sin(time * 3)) || 0.01;
-  V.M.jib.scale.x = V.M.ls || 0.01;
+  V.M.sail.scale.x = V.M.ls * (1 - 0.5 * Math.max(V.sh || 0, hold ? 0.8 : 0)) * (1 + (hold || V.sh > 0.2 ? 0.16 : 0.06) * Math.sin(time * (hold || V.sh > 0.2 ? 11 : 3))) || 0.01;
+  V.M.jib.scale.x = V.M.ls * (1 - 0.5 * Math.max(V.sh || 0, hold ? 0.7 : 0)) || 0.01;
   V.M.pen.rotation.y = 0.4 * Math.sin(time * 6);
   if (V.v > 4 && Math.random() < dt * 1.5) splash(V.x - Math.sin(V.h) * 3.4, V.z - Math.cos(V.h) * 3.4, 0.05);
   // rounding her mark
@@ -250,13 +271,13 @@ function regOffer() {
   REG.st = 'toLine';
   REG.t = 0;
   REG.i = 0;
-  REG.pen = 0;
   REG.said = {};
   REG.gapLeg = [];
   REG.v = {
-    x: C.S.x - C.dx * 40 + C.px * 14,
-    z: C.S.z - C.dz * 40 + C.pz * 14,
-    h: WIND.wf,
+    x: C.S.x - C.dx * 38 + C.px * 15,
+    z: C.S.z - C.dz * 38 + C.pz * 15,
+    h: WIND.wf + Math.PI,
+    late: 0.5 + Math.random() * 1.2 + (LOG.vane.won ? 0 : 0.6 * Math.min(4, LOG.vane.races || 0)), // (how long after the gun she is over the line)
     v: 0,
     i: 0,
     reef: false,
@@ -268,7 +289,9 @@ function regOffer() {
     slow: false,
     M: regVaneMesh()
   };
-  if (typeof markSet === 'function') markSet(C.S.x, C.S.z, 'The start line');
+  C.P = { x: C.S.x - C.dx * RCF.RUNUP, z: C.S.z - C.dz * RCF.RUNUP }; // (where you wait for the count: a run-up behind the line)
+  REG.over = 0;
+  markSet(C.P.x, C.P.z, 'The start line');
   LOG.vane.met = true;
   saveLogSoon();
   if (!REG.intro) {
@@ -308,55 +331,54 @@ function regTick(dt) {
     k.m.rotation.z = 0.06 * Math.sin(time * 1.4 + k.x);
   }
   const leg = REG.legs[REG.i],
-    tgt = REG.st === 'race' && leg ? leg : { x: C.S.x, z: C.S.z };
+    tgt = REG.st === 'race' && leg && !REG.over ? leg : REG.st === 'toLine' ? C.P : { x: C.S.x, z: C.S.z };
   REG.ring.position.set(tgt.x, seaY(tgt.x, tgt.z) + 0.1, tgt.z);
   REG.ring.material.opacity = 0.35 + 0.25 * Math.sin(time * 3);
   REG.ring.scale.setScalar(tgt.r ? tgt.r / 9 : 3.5);
   // the arrow always points at the next mark, whatever anybody else wants from it
   {
-    const nm = REG.st === 'race' && leg ? leg.name : REG.st === 'toLine' ? 'The start line' : '';
-    if (nm && (!LOG.mark || LOG.mark.name !== nm)) markSet(tgt.x, tgt.z, nm);
+    const nm = REG.st === 'race' && leg && !REG.over ? leg.name : 'The start line';
+    if (!LOG.mark || LOG.mark.name !== nm || (nm === 'The start line' && Math.hypot(LOG.mark.x - tgt.x, LOG.mark.z - tgt.z) > 3)) markSet(tgt.x, tgt.z, nm);
   }
   // which side of the start line you are on (negative: behind it)
   const q = (B.x - C.S.x) * C.dx + (B.z - C.S.z) * C.dz,
     lat = Math.abs((B.x - C.S.x) * C.px + (B.z - C.S.z) * C.pz);
+  // the line itself, while it matters
+  if (REG.st === 'count' || REG.over || (REG.st === 'toLine' && Math.hypot(B.x - C.S.x, B.z - C.S.z) < 160)) rcfLine(REG.marks[0], REG.marks[1], 1, REG.st === 'race');
   if (REG.st === 'toLine') {
-    const d = Math.hypot(B.x - C.S.x, B.z - C.S.z);
+    const d = Math.hypot(B.x - C.P.x, B.z - C.P.z);
     seaPill('&#9872; <b>The Royal Regatta</b> · sail to the start line · ' + Math.round(d) + ' m');
-    if (d < 110) {
+    if (d < 24 || (q < -18 && q > -75 && lat < 45)) {
       REG.st = 'count';
-      REG.cd = 10;
-      regCrew('“Ten seconds to the gun!” Stay behind the line between the blue buoys.');
+      REG.cd = RCF.COUNT;
+      rcfTell('start');
       ping(660);
     }
     if (d > 1500 || REG.t > 240) regEnd('Admiral Vane gives up waiting and sails back into Zoutmond.');
   } else if (REG.st === 'count') {
-    const s0 = Math.ceil(REG.cd);
-    REG.cd -= dt;
-    seaPill(
-      '&#9872; <b>Start in ' +
-        Math.max(0, Math.ceil(REG.cd)) +
-        '</b> · stay behind the line' +
-        (q > 0 && lat < 40 ? ' · <b>you are over!</b>' : '')
-    );
-    if (Math.ceil(REG.cd) !== s0 && REG.cd > 0 && REG.cd < 5) ping(520);
+    REG.cd = rcfTick(REG.cd, dt);
+    seaPill('&#9872; <b>Start in ' + Math.max(0, Math.ceil(REG.cd)) + '</b>' + (q > 0 ? ' · over the line: <b>go back</b>' : ''));
     if (REG.cd <= 0) {
       REG.st = 'race';
       REG.t0 = REG.t;
-      if (q > 0 && lat < 40) {
-        REG.pen = 5;
-        regCrew('“Over the line early! Five seconds’ penalty.”');
-      }
-      thunder(0.5, 0.1);
-      ping(880);
-      seaPill('&#9872; <b>Go!</b>');
-      say('', 'The gun! Downwind to the first mark: her cutter is quick off the wind. Hang on to her.');
+      REG.gone = 0;
+      rcfGun();
+      REG.over = q > 0 ? 1 : 0;
+      if (REG.over) rcfTell('early');
       REG.gap0 = regRemain(B.x, B.z, 0) - regRemain(REG.v.x, REG.v.z, 0);
-      if (typeof markSet === 'function') markSet(REG.legs[0].x, REG.legs[0].z, REG.legs[0].name);
     }
   } else if (REG.st === 'race') {
+    if (REG.over && q < 0) {
+      REG.over = 0; // (back behind it: now the race is yours too)
+      ping(880);
+    }
+    if (!REG.over && !REG.gone && q > 0) {
+      REG.gone = 1;
+      rcfAway(REG.t - REG.t0);
+      if (!LOG.vane.won) say('', 'Downwind to the first mark: her cutter is quick off the wind. Hang on to her.');
+    }
     // rounding your mark (and the finish: through the line)
-    if (leg && Math.hypot(leg.x - B.x, leg.z - B.z) < leg.r) {
+    if (leg && !REG.over && Math.hypot(leg.x - B.x, leg.z - B.z) < leg.r) {
       const gap = regRemain(B.x, B.z, REG.i + 1) - regRemain(REG.v.x, REG.v.z, REG.v.i);
       REG.gapLeg.push(gap);
       REG.i++;
@@ -397,7 +419,8 @@ function regTick(dt) {
       hers = REG.v.done ? 0 : regRemain(REG.v.x, REG.v.z, REG.v.i),
       gap = Math.round(mine - hers);
     const legN = Math.min(3, REG.i + 1);
-    seaPill(
+    if (REG.over) seaPill('&#9872; <b>Over too soon</b> · back behind the line');
+    else seaPill(
       '&#9872; <b>Leg ' +
         legN +
         ' of 3</b> · ' +
@@ -429,7 +452,7 @@ function regTick(dt) {
     }
     // the finish
     if (REG.i >= REG.legs.length)
-      regFinish(REG.t - REG.t0 + REG.pen, REG.v.done ? REG.v.done - REG.t0 : null);
+      regFinish(REG.t - REG.t0, REG.v.done ? REG.v.done - REG.t0 : null);
     else if (REG.v.done && !REG.said.vaneIn) {
       REG.said.vaneIn = 1;
       regCrew('The gun goes for the Admiral: she is across the line.');

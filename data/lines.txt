@@ -239,6 +239,18 @@ Green lights, low down, in a row. As if someone had been here with a taper.
 One light. Then two. They wait until you look.
 The lights are out again tonight. They seem to know the boat.
 
+[race.lee]
+She has your wind. Get out from behind her sail.
+
+[race.puff]
+Dark water ahead. That's wind. Go and get it.
+
+[race.start]
+Be at the line when the count runs out. Not before.
+
+[race.early]
+Too soon. Back behind the line, then go.
+
 [witch.flame]
 Her flame hops out of the lantern and looks back at you. It wants to play.
 

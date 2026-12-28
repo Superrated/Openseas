@@ -589,7 +589,7 @@ function encUpdate(dt) {
     } else LOG.tmap = null;
   } else if (ENC.xm) ENC.xm.visible = false; // the sea waits while you are ashore
   if (!ENC.cur) {
-    if (RACE.state !== 'on' && B.speed > 1.5) ENC.cool -= dt;
+    if (RACE.state !== 'on' && RACE.state !== 'count' && B.speed > 1.5) ENC.cool -= dt;
     if (ENC.cool < 0) {
       const pool = ENC.order.filter(
         k =>
