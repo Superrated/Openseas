@@ -43,6 +43,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `islands/sleep-isles.js`, `render/sleep-light.js`, `life/sleep-life.js` | **the Sleeping Sea**: its islands and what stands in its open water, its light, the breath clock, the answer from below, its small lives |
 | `islands/ember-isles.js`, `render/ember-light.js`, `life/ember-life.js` | **the Ember Sea**: its islands and what stands in the open water, its light, every flame, the smoke, the great hammer, its small lives |
 | `islands/murk-isles.js`, `render/murk-light.js`, `life/murk-life.js` | **the Murk**: its islands and what stands in the fog at sea, the fog and its lamps, its small lives, the wheels and the eye |
+| `play/witch-flame.js` | the Lantern Witch's last part: her own flame, a chase that can be lost (numbers in `WFL`) |
 | `play/flame-chase.js` | the stolen flames: a chase from ring to ring |
 | `play/rival.js` | Kaat (gate races), the navy and the smuggler: people at sea with a face |
 | `discovery/find-pics.js`, `discovery/notices.js` | the pictures of the finds; small notices, tide and sandbars |

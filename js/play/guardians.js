@@ -6,7 +6,13 @@
 //    GUARD_DEFS[sea] = { title, sub, start(e), active(), note }   (seas 5-7 add theirs in their own files)
 //  Here: the Lantern Witch (Witch Waters), the Bell-Ringer (Drowned Spires), the Black Galleon (the Murk).
 // =====================================================================
-saveDefaults({ guard: {} });
+saveDefaults({ guard: {}, gtry: {} });
+// how often you have lost to a guardian. Every defeat takes something off (as REG_PACE does for the Admiral), so nobody is ever stuck
+const guardEase = sea => Math.min(3, (LOG.gtry && LOG.gtry[sea]) || 0);
+function guardLoss(sea) {
+  LOG.gtry[sea] = (LOG.gtry[sea] || 0) + 1;
+  saveLogSoon();
+}
 const GUARD_DEFS = {};
 const GD = { on: null, hud: null };
 // Pip's song: the little tune she hummed, used wherever she is near (wisps, islanders, the end)
@@ -238,6 +244,18 @@ function gdWin(sea, line, who) {
   // (unless you've already been handed it in the meantime)
   setTimeout(() => LOG.open === open0 && say('', 'The mapmaker at ' + MAIN[sea] + ' will have the next page ready.'), 6500);
 }
+// won by sailing well: the sea holds its breath for a beat, and the notes of a full ring. The ring round the compass itself turns gold once she lets you by (guardGold)
+function guardShine() {
+  DREAD.slowT = 0.9;
+  for (const s of [-1, 1]) for (const q of [-1, 2.4]) splash(B.x - Math.sin(B.h) * q + Math.cos(B.h) * s * 1.5, B.z - Math.cos(B.h) * q - Math.sin(B.h) * s * 1.5, 0.45);
+  [62, 67, 71, 74, 79, 83].forEach((m, i) => setTimeout(() => hum(m, 0, 0.07, 1.1), i * 95));
+  buzz([20, 60, 30, 60, 60]);
+}
+function guardGold() {
+  if (grunOff()) return;
+  GRUN.m = Math.max(GRUN.m, 0.95);
+  grunMove('guard', 1);
+}
 // ---------- the gate: the next page waits for the guardian ----------
 {
   const _sb = seaBoss;
@@ -315,13 +333,14 @@ function gdRock(x, z, s) {
 
 // =====================================================================
 //  THE LANTERN WITCH (the Witch Waters)
-//  At night two wisp trails run through the dark reefs: one hers, one a trick. Hers hums Pip's song and
+//  At night two wisps shine over the dark reefs: one hers, one a trick. Hers hums Pip's song and
 //  drifts smoothly; the false one flickers and darts. Sail through hers. A wrong pick dims her lantern a
-//  step and drags a reef up in front of you. Three wrong picks, or the lantern burning down: it goes out,
-//  and the trail goes on two wisps back (it used to start all over: one voyage needed 23 tries). Hers leaves a soft
-//  trail of sparks on the water, so it can be told with the sound off; after each time the false one is a little poorer.
+//  step and drags a reef up in front of you. Hers leaves a soft trail of sparks on the water, so it can be told with the sound off.
+//  Three of hers (they were seven), and then the fight itself: her flame hops out of the lantern and you follow it from ring to ring,
+//  as you did the stolen ones (play/witch-flame.js). Lost, there or here (three wrong picks, or the lantern burnt down): it goes dark for
+//  three seconds and you go on from the same place, a little easier every time (guardEase): the false light poorer, hers more ahead of you.
 // =====================================================================
-const WITCH = { g: new THREE.Group(), N: 7, help: 0 };
+const WITCH = { g: new THREE.Group(), N: 3 };
 scene.add(WITCH.g);
 function witchFigure() {
   const g = new THREE.Group(),
@@ -352,21 +371,26 @@ function witchFigure() {
 function witchClear() {
   WITCH.g.clear();
   WITCH.rocks = [];
-  WITCH.pair = null;
+  WITCH.pair = WITCH.fl = null;
+  WITCH.out = 0;
+  for (const r of WITCH.rings || []) r.on = false;
 }
 function witchPair() {
   // two wisps ahead, one each side of the bow; open water for both
+  const E = guardEase('witch'),
+    ti = Math.random() < 0.5 ? 0 : 1,
+    // (every defeat brings hers a little more ahead of you, and the trick further off)
+    off = i => (i ? -1 : 1) * (i === ti ? 0.42 - 0.14 * E : 0.42 + 0.12 * E);
   let a0 = B.h,
     pts = null;
   for (let k = 0; k < 14 && !pts; k++) {
     const a = a0 + (k ? (Math.random() - 0.5) * 2.6 : 0),
       r = 80;
-    const L = { x: B.x - Math.sin(a + 0.42) * r, z: B.z - Math.cos(a + 0.42) * r },
-      R = { x: B.x - Math.sin(a - 0.42) * r, z: B.z - Math.cos(a - 0.42) * r };
+    const L = { x: B.x - Math.sin(a + off(0)) * r, z: B.z - Math.cos(a + off(0)) * r },
+      R = { x: B.x - Math.sin(a + off(1)) * r, z: B.z - Math.cos(a + off(1)) * r };
     if (groundH(L.x, L.z) < -3 && groundH(R.x, R.z) < -3 && gateDepth(L.x, L.z) < -200 && gateDepth(R.x, R.z) < -200) pts = [L, R];
   }
   if (!pts) pts = [0.42, -0.42].map(o => ({ x: B.x - Math.sin(B.h + o) * 80, z: B.z - Math.cos(B.h + o) * 80 }));
-  const ti = Math.random() < 0.5 ? 0 : 1;
   WITCH.pair = pts.map((p, i) => {
     const m = gdGlow(0x8dffb0, 7);
     const tail = i === ti ? [0, 1, 2, 3, 4].map(k => { const q = gdGlow(0xc8ffd8, 1.5 - k * 0.2); WITCH.g.add(q); return q; }) : [];
@@ -376,6 +400,12 @@ function witchPair() {
     return { ...p, ox: p.x, oz: p.z, m, tail, real: i === ti, ph: Math.random() * TAU };
   });
   // the witch drifts on ahead of the pair
+  if (E >= 3) {
+    // (and no trick any more)
+    const q = WITCH.pair.find(w => !w.real);
+    WITCH.g.remove(q.m);
+    WITCH.pair = WITCH.pair.filter(w => w.real);
+  }
   const c = { x: (pts[0].x + pts[1].x) / 2, z: (pts[0].z + pts[1].z) / 2 };
   WITCH.to = { x: c.x - Math.sin(B.h) * 50, z: c.z - Math.cos(B.h) * 50 };
   // dark reefs about the trail
@@ -404,7 +434,7 @@ function witchStart(e) {
     WITCH.i = 0;
     WITCH.L = 1;
     WITCH.bad = 0;
-    WITCH.help = 0;
+    WITCH.lit = true;
     WITCH.note = 0;
     WITCH.nt = 0;
     WITCH.hitCd = 0;
@@ -414,7 +444,7 @@ function witchStart(e) {
     WITCH.fz = p.z;
     GD.on = 'witch';
     witchPair();
-    const begin = () => evBegin('witch', 'The Lantern Witch', 'Two trails of wisps. One is hers: it hums, moves gently and trails sparks. Sail through hers.', 'danger');
+    const begin = () => evBegin('witch', 'The Lantern Witch', 'Two lights. One is hers: it hums, and trails sparks. Sail through hers.', 'danger');
     if (WITCH.seen) return begin();
     WITCH.seen = 1;
     const F = WITCH.fig,
@@ -455,27 +485,37 @@ function witchStart(e) {
     );
   });
 }
-function witchOut(why) {
-  GD.on = null;
-  gdHud(null);
-  gdFade(why + ' The lantern goes out. In the dark, very close, someone sighs.', () => {
-    witchClear();
-    WITCH.i = Math.max(0, WITCH.i - 2);
-    WITCH.L = 1;
-    WITCH.bad = 0;
-    WITCH.help++;
-    WITCH.fig = witchFigure();
-    WITCH.fx = B.x - Math.sin(B.h) * 120;
-    WITCH.fz = B.z - Math.cos(B.h) * 120;
-    GD.on = 'witch';
-    witchPair();
-    say('', 'The lantern flares green again, further off. She has waited for you.');
-  });
+// lost: her lantern goes dark, someone sighs, and three seconds later it flares again and you go on where you were
+function witchLost(how) {
+  const first = !LOG.gtry.witch;
+  guardLoss('witch');
+  WITCH.out = 3.2;
+  WITCH.L = 0;
+  WITCH.bad = 0;
+  if (WITCH.pair) for (const q of WITCH.pair) for (const m of [q.m, ...q.tail]) WITCH.g.remove(m);
+  WITCH.pair = null;
+  if (WITCH.fl) {
+    WITCH.g.remove(WITCH.fl.m);
+    splash(WITCH.fl.x, WITCH.fl.z, 0.2);
+    WITCH.fl = null;
+  }
+  for (const r of WITCH.rings || []) if (r.on && !r.took) r.t = Math.max(r.t, 6);
+  WITCH.to = { x: B.x - Math.sin(B.h) * 55, z: B.z - Math.cos(B.h) * 55 };
+  thud(0.4);
+  cineSfx('breath', 0.4);
+  if (first) say('', 'The lantern goes out. In the dark, very close, someone sighs.');
+}
+function witchAgain() {
+  WITCH.L = 1;
+  WITCH.lit = true;
+  hum(74, gdPan(WITCH.fx, WITCH.fz), 0.08, 0.7);
+  if (WITCH.i >= WITCH.N) witchFlameOut();
+  else witchPair();
 }
 function witchTick(dt) {
-  WITCH.L -= dt / 110;
+  if (WITCH.pair) WITCH.L -= dt / 60;
   WX.tod = Math.max(WX.tod, 0.86); // she only walks in the dark
-  gdHud('Her lantern · wisp ' + Math.min(WITCH.N, WITCH.i + 1) + ' of ' + WITCH.N, WITCH.L, WITCH.L > 0.35 ? '#7fe08c' : '#e0b04a');
+  gdHud('Her lantern', WITCH.L, WITCH.L > 0.35 ? '#7fe08c' : '#e0b04a');
   // her raft drifts ahead; the lamp is as bright as the lantern is full
   if (WITCH.fig) {
     WITCH.fx += ((WITCH.to ? WITCH.to.x : WITCH.fx) - WITCH.fx) * Math.min(1, dt * 0.4);
@@ -489,15 +529,32 @@ function witchTick(dt) {
       H.flame.getWorldPosition(lp.position);
       WITCH.fig.worldToLocal(lp.position);
       castLook(WITCH.fig.userData.fig, { x: B.x, y: B.y + 1.5, z: B.z });
+      H.flame.visible = WITCH.lit && !(WITCH.out > 0); // (it is out there, or it is out)
     }
-    lp.material.opacity = 0.25 + 0.75 * WITCH.L;
+    lp.material.opacity = WITCH.out > 0 ? 0 : WITCH.lit ? 0.25 + 0.75 * WITCH.L : 0.12 + 0.2 * WITCH.L;
     lp.scale.setScalar(2 + 2.5 * WITCH.L + 0.3 * Math.sin(time * 5));
+  }
+  if (WITCH.out > 0) {
+    witchRings(dt);
+    if ((WITCH.out -= dt) <= 0) witchAgain();
+  } else if (WITCH.fl) {
+    // she drifts along beside the chase
+    const F = WITCH.fl;
+    if (!F.home) WITCH.to = { x: F.x - Math.sin(B.h - 0.5 * F.side0) * 34, z: F.z - Math.cos(B.h - 0.5 * F.side0) * 34 };
+    witchFlameTick(dt);
+    if (GD.on !== 'witch') return;
   }
   // the wisps: hers drifts in a slow figure of eight and hums; the other flickers and darts
   if (WITCH.pair)
     for (const w of WITCH.pair) {
       w.ph += dt;
       if (w.real) {
+        if (guardEase('witch') >= 3) {
+          // (after three defeats she sends it to you)
+          const d = Math.hypot(B.x - w.ox, B.z - w.oz) || 1;
+          w.ox += ((B.x - w.ox) / d) * 4 * dt;
+          w.oz += ((B.z - w.oz) / d) * 4 * dt;
+        }
         w.x = w.ox + Math.sin(w.ph * 0.7) * 3;
         w.z = w.oz + Math.sin(w.ph * 1.4) * 1.5;
         w.m.material.opacity = 0.85;
@@ -516,7 +573,7 @@ function witchTick(dt) {
           w.z = w.oz + (Math.random() - 0.5) * 8;
         }
         w.m.material.opacity = Math.random() < 0.15 ? 0.2 : 0.9;
-        w.m.scale.setScalar((6.6 + Math.random() * 2) * Math.max(0.4, 1 - 0.2 * WITCH.help));
+        w.m.scale.setScalar((6.6 + Math.random() * 2) * Math.max(0.4, 1 - 0.2 * guardEase('witch')));
       }
       w.m.position.set(w.x, seaY(w.x, w.z) + 2.4 + 0.4 * Math.sin(w.ph * 1.3), w.z);
     }
@@ -538,8 +595,13 @@ function witchTick(dt) {
           WITCH.i++;
           WITCH.L = Math.min(1, WITCH.L + 0.28);
           ping(880);
-          if (WITCH.i >= WITCH.N) return witchWin();
-          if (WITCH.i === 3) say('', 'The lantern burns brighter. Somewhere ahead, someone is humming.');
+          if (WITCH.i >= WITCH.N) {
+            WITCH.i = WITCH.N;
+            if (!WITCH.told) say('', lineFrom('witch.flame') || '');
+            WITCH.told = 1;
+            WITCH.pair = null;
+            return witchFlameOut();
+          }
         } else {
           WITCH.bad++;
           WITCH.L -= 0.3;
@@ -554,7 +616,7 @@ function witchTick(dt) {
             WITCH.g.add(r);
             WITCH.rocks.push(r);
           }
-          if (WITCH.bad >= 3) return witchOut('Three wrong lights.');
+          if (WITCH.bad >= 3) return witchLost();
         }
         witchPair();
         break;
@@ -563,15 +625,20 @@ function witchTick(dt) {
   WITCH.hitCd -= dt;
   for (const r of WITCH.rocks) {
     r.position.y = seaY(r.userData.x, r.userData.z) * 0.6;
+    if (r.userData.up < 1) {
+      r.userData.up = Math.min(1, r.userData.up + dt / 1.1);
+      r.position.y -= 5 * (1 - smooth(0, 1, r.userData.up));
+    }
     if (WITCH.hitCd < 0 && Math.hypot(r.userData.x - B.x, r.userData.z - B.z) < r.userData.r + 1.2) {
       WITCH.hitCd = 2;
-      hullWear(4, 'reef');
-      B.speed *= 0.25;
+      hullWear(r.userData.soft ? 1 : 2, 'reef');
+      B.speed *= r.userData.soft ? 0.65 : 0.3;
       thud(0.8);
-      say('', 'The reef bites into the hull.');
+      if (!WITCH.bit) say('', 'The reef bites into the hull.');
+      WITCH.bit = 1;
     }
   }
-  if (WITCH.L <= 0) witchOut('Too slow.');
+  if (WITCH.L <= 0 && WITCH.pair) witchLost();
   // far off the trail: give up
   if (Math.hypot(WITCH.fx - B.x, WITCH.fz - B.z) > 900) {
     GD.on = null;
@@ -585,6 +652,7 @@ function witchWin() {
   WITCH.to = { x: B.x - Math.sin(B.h) * 22, z: B.z - Math.cos(B.h) * 22 };
   evDone('witch', true, 'Her lantern lets you through.');
   gdWin('witch', 'From under the veil, very gently: “Further than last time. She asked me to turn you round, you know. I never could say no to a child.” Then the lantern goes out, and the raft is gone.', 'The Lantern Witch');
+  guardGold();
   setTimeout(witchClear, 5000);
 }
 GUARD_DEFS.witch = {

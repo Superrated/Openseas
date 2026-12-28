@@ -50,7 +50,7 @@ For each sea, in story order: Kingdoms, Witch Waters, Drowned Spires, Murk, Embe
 | # | Sea | Sail into | Memory | Guardian |
 |---|---|---|---|---|
 | 5 | Kingdoms | Zoutmond's quay vaults (and stage 1's island) | none | the regatta: already decided by sailing well |
-| 6 | Witch Waters | to choose | toy boat (stage 2) | The Lantern Witch (43 s today) |
+| 6 | Witch Waters | to choose | toy boat (stage 2) | ~~The Lantern Witch~~ **built (v2.277, 28 December), not played by him yet**: her own flame, a chase from ring to ring against her lantern |
 | 7 | Drowned Spires | canals of Aurelis Sunk, Low Belfry | wrist bell | The Bell-Ringer |
 | 8 | The Murk | to choose | red mitten | The Black Galleon |
 | 9 | Ember Sea | Porta Muta | slate | The Fire Under |
