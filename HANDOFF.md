@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.281**.
+Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.282**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -119,6 +119,10 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.282** (28 December, refining; `js/play/rope.js`, `rpeBusy` in `storyMoment`): **the first swing feels better.** Not rated by him.
+  - **Was weak:** two seconds between throw and swing in which nothing happened; the turn no tighter than with the helm; the camera whipped round after letting go (2.9 rad/s); a story page could open in the middle of it.
+  - **Now:** he hauls from the moment the loop holds (she gains speed at once, the rope tugs and is nearly straight). Thrown from close by (under about 15 m) he keeps it short, `RPE.tight` 4.3 m: half a turn in 1.3 to 1.4 s, 10 to 12 m across, 12 m/s left. The helm: 3.0 s, 10 to 20 m, 7 m/s. Thrown from far it stays the wide, fast swing (half a turn 1.4 to 1.9 s). No faster round than `RPE.whirl`. The camera goes round with her a little more during the swing and comes back in a second and a half, 1.5 rad/s at the most. Pages, cards and events wait until she has flown out of the swing (`rpeBusy`; a page that came meanwhile opens after it).
+  - **Weak:** nobody has felt it under a thumb or listened to it.
 - **v2.281** (28 December; `js/play/dev-opinion.js`, test `opinion.js`): **DEV > "Your opinion"**, at the top of the DEV menu. He asked for "a dev option where I can jump to anything that needs my opinion, and some text explaining". Eight entries (the toy boat memory, the rope, the letters, the four guardians, Oudezand's gorge): each says what it is, what to do there and what he is asked, and one tap takes him there (it stops whatever was running first). A DEV button may now carry a note (`['Label', fn, 'note']`), a section too. Checked: every entry tapped in turn by a robot, no page errors.
 - **v2.280** (roadmap stage 9, part b: the Fire Under can be lost; `js/play/ash-run.js`, the Arch and what comes after in `play/guardians2.js`, test `guards.js ... ember`). **Not played by him yet.**
   - **What it was** (robots on v2.279): 68 to 75 s straight at the Arch with the wind behind, first try, the ash never nearer than 270 m; bombs and lava only cost hull (up to all of it). With the wind ahead, three losses in a row for no fault, each waking up at Kaminos. Hands off: never.
