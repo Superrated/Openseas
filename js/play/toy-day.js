@@ -18,7 +18,8 @@ const TOY = {
   far: 60, // (metres to the buoy)
   fast: 3.3, // (m/s beside it: more than this swamps it. In the wind there is she would do 6)
   long: 40, // (seconds: then it is over, whatever you did)
-  size: 0.74 // (in the water; in her hands it is as big as on the bench)
+  size: 0.74, // (in the water; in her hands it is as big as on the bench)
+  big: 1.65 // (and so much bigger when it is well ahead, so that you still see on a phone how it does)
 };
 // ---------- the weather of that evening ----------
 {
@@ -75,7 +76,7 @@ function toyPlay(done) {
   if (TOY.on) return;
   Object.assign(TOY, {
     on: true, done, ph: 'open', t: 0, tips: 0, spd: 2, hot: 0, gust: 0, said: 0, end: '',
-    back: { x: B.x, z: B.z, h: B.h, speed: B.speed, sheet: B.sheet, tod: WX.tod, reef: B.reef, zw: cam.zw, off: SMO.off, hert: HERT.m && HERT.m.visible }
+    back: { x: B.x, z: B.z, h: B.h, speed: B.speed, sheet: B.sheet, tod: WX.tod, reef: B.reef, zw: cam.zw, fov: camera.fov, off: SMO.off, hert: HERT.m && HERT.m.visible }
   });
   GD.on = 'toy';
   document.body.classList.add('toyOn');
@@ -214,6 +215,7 @@ function toyBack() {
   SMO.off = b.off;
   SMO.last = SPG.last = time; // (nothing else with words in it for a while)
   cam.zw = cam.z = b.zw;
+  if (CUT.on) CUT.fov0 = b.fov; // (the memory had a lens of its own)
   cam.yo = 0;
   raceWind(0);
   toyMood();
@@ -242,7 +244,7 @@ function toyTick(dt) {
       q = Math.hypot(bx, bz);
     if (q < 2.9) pushBoat((bx / (q || 1)) * (2.9 - q), (bz / (q || 1)) * (2.9 - q));
   }
-  // near and low, over her shoulder: a thumb still turns it
+  // near and low (toyCam, below): a thumb still turns it
   cam.zw = 0.62;
   if (cam.idle > 1.2 && look.id === null) cam.yo += wrapA(clamp(0.5 - 0.055 * toyAhead() - 0.4 * smooth(16, 5, Math.hypot(T.bx - T.x, T.bz - T.z)), -0.12, 0.5) - cam.yo) * Math.min(1, dt * 1.6); // (it keeps the little boat in the picture, and the buoy)
   const dx = B.x - T.x,
@@ -293,6 +295,44 @@ function toyTick(dt) {
     if ((T.tt += dt) > 2.6) toyEnd('bell');
   }
 }
+// the camera: low, off her side of the boat, looking along the way to the buoy. It holds the two of them (left) and the little boat (right) in one
+// picture, and comes as close as that allows: closer when it lies under her hand, and when it is at the bell
+function toyCam(dt) {
+  const T = TOY,
+    C = (T.cm = T.cm || { k: 1, fov: 0, p: -0.05 });
+  if (CUT.on) return void (C.fov = 0);
+  C.k += ((look.id === null && cam.idle > 1.2 ? 1 : 0) - C.k) * Math.min(1, dt * 2);
+  const e = Math.min(1, dt * 2.2);
+  C.h = C.fov ? C.h + wrapA(B.h - C.h) * Math.min(1, dt * 1.6) : B.h;
+  const f = [-Math.sin(C.h), -Math.cos(C.h)],
+    r = [Math.cos(C.h), -Math.sin(C.h)],
+    x = B.x + r[0] * 2.8 - f[0] * 8.6,
+    z = B.z + r[1] * 2.8 - f[1] * 8.6,
+    y = Math.max(seaY(x, z) + 1.2, 2.75),
+    yaw = (px, pz) => wrapA(Math.atan2(-(px - x), -(pz - z)) - C.h),
+    a = yaw(B.x - f[0] * (T.seat[2] - 0.2) - r[0] * 0.95, B.z - f[1] * (T.seat[2] - 0.2) - r[1] * 0.95), // (his far shoulder)
+    b = yaw(T.x + r[0] * 0.7, T.z + r[1] * 0.7),
+    lo = Math.min(a, b),
+    hi = Math.max(a, b),
+    mid = (lo + hi) / 2,
+    half = (hi - lo) / 2 + 0.05,
+    fov = clamp((Math.atan(Math.tan(half) / camera.aspect) * 360) / Math.PI, 44, 66);
+  if (!C.fov) (C.fov = fov), (C.a = mid);
+  C.fov += (fov - C.fov) * e;
+  C.a += (mid - C.a) * e;
+  const k = smooth(0, 1, C.k),
+    p = camera.position,
+    q = camera.quaternion.clone();
+  p.set(p.x + (x - p.x) * k, p.y + (y - p.y) * k, p.z + (z - p.z) * k);
+  // (the water below them, the sky above: they are in the lower half)
+  const h = C.h + C.a,
+    low = Math.atan2(0.2 - y, Math.hypot(T.x - x, T.z - z)) + ((C.fov * Math.PI) / 360) * 0.56; // (the little boat never at the very bottom)
+  C.p += (Math.min(-0.03, low) - C.p) * e;
+  camera.lookAt(p.x - Math.sin(h) * 10, p.y + 10 * Math.tan(C.p), p.z - Math.cos(h) * 10);
+  camera.quaternion.slerp(q, 1 - k);
+  camera.fov += (C.fov - camera.fov) * k;
+  camera.updateProjectionMatrix();
+}
 const toyAhead = () => -(TOY.x - B.x) * Math.sin(B.h) - (TOY.z - B.z) * Math.cos(B.h);
 function toyGust() {
   const g = GUST[0],
@@ -337,13 +377,13 @@ function toyMove(dt) {
     m.scale.setScalar(0.4 + (T.size - 0.4) * k);
     return;
   }
-  m.scale.setScalar(T.size);
+  m.scale.setScalar(T.size * (1 + (T.big - 1) * smooth(0, 5, toyAhead())));
   const ux = T.bx - T.x,
     uz = T.bz - T.z,
     D = Math.hypot(ux, uz) || 1;
   // how far she is ahead of it (metres along the way to the buoy): it waits a little, and hurries a little
   const lead = ((B.x - T.x) * ux + (B.z - T.z) * uz) / D;
-  let v = clamp(2.1 + 0.3 * (lead + 1.2), 0.9, 3.0);
+  let v = clamp(2.1 + 0.45 * (lead + 1.2), 0.8, 3.0);
   if (T.ph === 'tip') {
     // flat on the water, it drifts in under her hand
     const p = toyAt(1.6, 0, T.seat[2] - 0.15)(),
