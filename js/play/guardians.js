@@ -823,13 +823,11 @@ GUARD_DEFS.drown = {
 
 // =====================================================================
 //  THE BLACK GALLEON (the Murk)
-//  It hunts you through the fog. It is faster than you downwind and slow upwind; its bow gun fires when you
-//  are dead ahead of it, and if it catches you it rams. It doesn't know the shallows: lead it onto them and
-//  it runs aground. The first time it tears itself loose again, and then it comes for you: one long charge, straight
-//  ahead, that you can step out of. The second time it stays. Nobody aboard, ever. On the stern, under the black paint: WREN.
-//  Sunk (hull worn right down): you wake at the harbour.
+//  It hunts you through the fog, and it is much faster than you with the wind behind it. It doesn't know the shallows: get the bell that stands
+//  on them between you and its eyes, and it runs aground (play/black-shoal.js, where it can be lost). The first time it tears itself loose
+//  again, and another bell starts. The second time it stays. Nobody aboard, ever. On the stern, under the black paint: WREN.
 // =====================================================================
-const GAL = { g: new THREE.Group(), balls: [] };
+const GAL = { g: new THREE.Group(), bells: [] };
 scene.add(GAL.g);
 function galMesh() {
   const g = galleonShip(); // boat/ship-build.js
@@ -876,38 +874,43 @@ function galMesh() {
 }
 function galStart(e) {
   GAL.g.clear();
-  GAL.balls = [];
+  GAL.bells = [];
+  GAL.bell = null;
+  GAL.wf = undefined;
   const a = B.h + Math.PI + (Math.random() - 0.5) * 0.6;
-  GAL.x = B.x - Math.sin(a) * 280;
-  GAL.z = B.z - Math.cos(a) * 280;
+  GAL.x = B.x - Math.sin(a) * 170;
+  GAL.z = B.z - Math.cos(a) * 170;
   if (groundH(GAL.x, GAL.z) > -6) {
-    const w = gdWater(B.x, B.z, 220, 340, -8, 80);
+    const w = gdWater(B.x, B.z, 130, 200, -8, 80);
     if (w) {
       GAL.x = w.x;
       GAL.z = w.z;
     }
   }
-  GAL.age = 0;
   GAL.h = Math.atan2(-(B.x - GAL.x), -(B.z - GAL.z));
   GAL.v = 2;
   GAL.m = galMesh();
-  GAL.cd = 8;
-  GAL.tackT = 0;
-  GAL.side = 1;
-  GAL.ram = 0;
   GAL.stage = 0; // 1: it has been aground once
-  GAL.stuck = 0;
-  GAL.off = null;
-  GAL.chg = 0; // the charge: 0 not yet, 1 taking aim, 2 coming, 3 done
-  GAL.aground = 0;
-  GAL.lost = 0;
+  GAL.stuck = GAL.aground = GAL.back = GAL.slips = GAL.lk = 0;
+  GAL.off = GAL.kick = null;
+  GAL.seeing = false;
   GAL.told = {};
   GD.on = 'murk';
+  galProwl();
   if (typeof foghorn === 'function') foghorn(gdPan(GAL.x, GAL.z), 0.4);
-  evBegin('murk', 'The Black Galleon', 'It hunts you. It’s faster downwind, slow upwind. Lead it onto the shallows.', 'danger');
+  evBegin('murk', 'The Black Galleon', 'It hunts you, and it never learned the shallows.', 'danger');
   GAL.nameUp = GAL.nameT = GAL.deep = 0;
-  if (GAL.seen) return say('', 'Out of the fog behind you: two red lights, high up, where a ship’s eyes would be. Then the bow.');
+  const bell = () => {
+    if (!LOG.gtry.murk) sayNow('', lineFrom('murk.bell') || '');
+  };
+  if (GAL.seen) return bell();
   GAL.seen = 1; // (the first time, you see it come)
+  const far = { x: GAL.x, z: GAL.z };
+  // (seen from a good way off, bows on; the hunt itself starts nearer by)
+  GAL.x += (far.x - B.x) * 0.65;
+  GAL.z += (far.z - B.z) * 0.65;
+  GAL.seeing = true;
+  if (GAL.light) GAL.light.visible = false;
   const place = dt => {
     GAL.x -= Math.sin(GAL.h) * 7 * dt;
     GAL.z -= Math.cos(GAL.h) * 7 * dt;
@@ -915,7 +918,6 @@ function galStart(e) {
     GAL.m.rotation.set(0.05 * Math.sin(time * 0.9), GAL.h, 0.06 * Math.sin(time * 0.6));
   };
   place(0);
-  const far = { x: GAL.x, z: GAL.z };
   cutPlay(
     [
       CAP.t > 0 ? null : {
@@ -938,204 +940,51 @@ function galStart(e) {
     () => {
       GAL.x = far.x;
       GAL.z = far.z;
-      say('', 'It is hunting you. Head for the shallows.');
+      GAL.h = Math.atan2(-(B.x - GAL.x), -(B.z - GAL.z));
+      GAL.seeing = false;
+      GAL.t = 0;
+      bell();
     }
   );
 }
 function galTick(dt) {
-  const dx = B.x - GAL.x,
-    dz = B.z - GAL.z,
-    d = Math.hypot(dx, dz),
-    toB = Math.atan2(-dx, -dz);
+  if (GAL.seeing && CUT.on) return;
+  GAL.back = Math.max(0, GAL.back - dt);
+  if (GAL.kick && (GAL.kick.t -= dt) > 0) pushBoat(GAL.kick.x * 9 * dt * GAL.kick.t, GAL.kick.z * 9 * dt * GAL.kick.t);
+  galBells(dt);
+  galLight(dt);
+  galWatch(dt);
   if (GAL.aground) return galGround(dt);
   if (GAL.stuck > 0 || GAL.off) return galStuck(dt);
-  GAL.age += dt;
-  // sail toward you as well as the wind lets it: square-rigged, it can't point high
-  const NG = 1.1;
-  let want = toB;
-  const rel = wrapA(toB - WIND.wf);
-  if (Math.abs(rel) < NG) {
-    GAL.tackT -= dt;
-    if (GAL.tackT < 0) {
-      GAL.tackT = 22;
-      GAL.side = Math.sign(rel) || -GAL.side;
-    }
-    want = WIND.wf + GAL.side * NG;
-  }
-  // the charge: it takes aim (horn, eyes), then comes straight at where you were. It can't turn. Once only
-  if (GAL.stage && !GAL.chg && GAL.age > 6 && d < 230 && d > 60) {
-    GAL.chg = 1;
-    GAL.ct = 3.2;
-    foghorn(gdPan(GAL.x, GAL.z), 0.6);
-    sayNow('', 'The red eyes open wide. It’s going to ram. Wait for it, then turn out of its way!');
-  }
-  if (GAL.chg === 1 || GAL.chg === 2) {
-    GAL.ct -= dt;
-    if (GAL.chg === 1) {
-      GAL.h += clamp(wrapA(toB - GAL.h), -0.9 * dt, 0.9 * dt);
-      GAL.v += (1.5 - GAL.v) * Math.min(1, dt);
-      if (GAL.ct <= 0) {
-        GAL.chg = 2;
-        GAL.ct = clamp(d / 14 + 3, 5, 14);
-        thud(1);
-        SHAKE = 0.6;
-      }
-    } else {
-      GAL.v += (14 - GAL.v) * Math.min(1, dt * 0.9);
-      if (GAL.ct <= 0) {
-        GAL.chg = 3;
-        GAL.age = 9;
-        if (GAL.ram < 0) say('', 'It thunders past, and it takes a long time to turn. The shallows, now!');
-      }
-    }
-  } else GAL.h += clamp(wrapA(want - GAL.h), -0.35 * dt, 0.35 * dt);
-  const ar = Math.abs(wrapA(GAL.h - WIND.wf)),
-    top = (D.sail.speed || 8) * Math.max(0.35, WIND.ws),
-    k = ar < NG ? 0.3 : ar < 1.6 ? 0.55 : ar < 2.3 ? 0.9 : 1.2;
-  const tgt = top * k * (d > 600 ? 1.15 : 1);
-  if (GAL.chg !== 1 && GAL.chg !== 2) GAL.v += (tgt - GAL.v) * Math.min(1, dt * 0.35);
-  GAL.x -= Math.sin(GAL.h) * GAL.v * dt;
-  GAL.z -= Math.cos(GAL.h) * GAL.v * dt;
-  GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.4, GAL.z);
-  // (her eyes: they narrow and flare as she closes in)
-  GAL.m.userData.glow.forEach((q, i) => q.scale.setScalar((2.2 + 2.2 * clamp(1 - d / 160, 0, 1)) * (0.85 + 0.15 * Math.sin(time * 9 + i * 2)) * (GAL.chg === 1 || GAL.chg === 2 ? 2 : 1)));
-  GAL.m.rotation.set(0.04 * Math.sin(time * 0.9), GAL.h, -0.05 * Math.sign(wrapA(GAL.h - WIND.wf)));
-  gdHud((GAL.chg === 1 || GAL.chg === 2 ? 'It is ramming · ' : GAL.stage ? 'The Black Galleon, holed · ' : 'The Black Galleon · ') + Math.round(d) + ' m', clamp(1 - d / 400, 0, 1), '#d8503a');
-  if (!GAL.told.up && d < 200) {
-    GAL.told.up = 1;
-    say('', 'Too fast to run from downwind. Head up into the wind: it can’t follow you there. And find the shallows.');
-  }
-  // the bow gun: when you are dead ahead
-  GAL.cd -= dt;
-  const off = Math.abs(wrapA(toB - GAL.h));
-  if (GAL.chg !== 1 && GAL.chg !== 2 && GAL.cd < 0 && off < 0.22 && d < 170 && d > 25) {
-    GAL.cd = 8;
-    const t = 1.8;
-    GAL.balls.push({ x: GAL.x, z: GAL.z, tx: B.x - Math.sin(B.h) * (B.speed || 0) * 0.3, tz: B.z - Math.cos(B.h) * (B.speed || 0) * 0.3, t: 0, T: t, m: gdGlow(0xffa060, 1.6) });
-    {
-      const b = GAL.balls[GAL.balls.length - 1];
-      GAL.g.add(b.m);
-      // a red ring where it will land: steer out of it
-      b.ring = softRing(5.2, 7.3, { color: 0xff3a1a, opacity: 0.8, torn: 0.2 });
-      b.ring.position.set(b.tx, seaY(b.tx, b.tz) + 0.15, b.tz);
-      GAL.g.add(b.ring);
-    }
-    thud(0.6);
-    if (!GAL.told.gun) {
-      GAL.told.gun = 1;
-      sayNow('', 'Its bow gun! Steer out of the red ring. Never sail dead ahead of it.');
-    }
-  }
-  for (const b of GAL.balls.slice()) {
-    b.t += dt;
-    const f = b.t / b.T,
-      x = b.x + (b.tx - b.x) * f,
-      z = b.z + (b.tz - b.z) * f;
-    b.m.position.set(x, 3 + 10 * Math.sin(f * Math.PI), z);
-    if (f >= 1) {
-      GAL.g.remove(b.m);
-      if (b.ring) GAL.g.remove(b.ring);
-      GAL.balls.splice(GAL.balls.indexOf(b), 1);
-      splash(b.tx, b.tz, 0.4);
-      if (Math.hypot(B.x - b.tx, B.z - b.tz) < 7) {
-        hullWear(8, 'cannon');
-        thud(0.9);
-        say('', again('hit', 'A hit. Splinters fly.'));
-      }
-    }
-  }
-  // the ram
-  GAL.ram -= dt;
-  if (d < 12 && GAL.ram < 0) {
-    GAL.ram = 25; // (after that it only scrapes past: one ram is what you remember)
-    hullWear(GAL.chg === 2 ? 16 : 8, 'ram');
-    if (GAL.chg === 2) GAL.ct = Math.min(GAL.ct, 1.5);
-    thud(1);
-    B.speed = Math.max(B.speed, 4);
-    B.h = toB + Math.PI + (Math.random() - 0.5);
-    GAL.v = 0.5;
-    sayNow('', 'It rams you. Wood screams. Get away from it!');
-  }
-  // onto the shallows: it never learned them
-  const fx = GAL.x - Math.sin(GAL.h) * 9,
-    fz = GAL.z - Math.cos(GAL.h) * 9;
-  // (a deep keel: shallow water anywhere along her length or beside her)
-  let shoal = groundH(fx, fz) > -3.5;
-  for (let k = 0; k < 4 && !shoal; k++) {
-    const a = GAL.h + (k * Math.PI) / 2;
-    shoal = groundH(GAL.x - Math.sin(a) * 14, GAL.z - Math.cos(a) * 14) > -3;
-  }
-  if (GAL.age > 8 && shoal && !GAL.stage) {
-    GAL.stage = 1;
-    GAL.stuck = 9;
-    GAL.v = 0;
-    thud(1);
-    SHAKE = 0.6;
-    cineSfx('groan', 0.6);
-    say('', 'It runs onto the shallows with a groan you feel in your teeth. But the black sails keep pulling.');
-    return;
-  }
-  if (GAL.age > 8 && shoal) {
-    GAL.aground = 0.01;
-    thud(1);
-    say('', 'A long grinding groan in the fog. The black ship has run onto the shallows.');
-    return;
-  }
-  // sunk
-  if (LOG.hull < 10) {
-    GD.on = null;
-    gdHud(null);
-    evDone('murk', false, 'The black ship caught you.');
-    gdFade('The black hull closes over you, and the fog, and then nothing.', () => {
-      GAL.g.clear();
-      gdToHarbour(MAIN.murk);
-      LOG.hull = Math.max(LOG.hull, 70);
-      say('', 'You wake on the quay at ' + MAIN.murk + '. Somebody has pulled your boat in, and mended what they could. Nobody will say who.');
-    }, 2200);
-    return;
-  }
-  // lost in the fog: it finds you again
-  if (d > 1100) {
-    GAL.lost += dt;
-    if (GAL.lost > 15) {
-      GAL.lost = 0;
-      const a = B.h + Math.PI;
-      const w = gdWater(B.x - Math.sin(a) * 320, B.z - Math.cos(a) * 320, 0, 120, -8, 40);
-      GAL.x = w ? w.x : B.x - Math.sin(a) * 320;
-      GAL.z = w ? w.z : B.z - Math.cos(a) * 320;
-      GAL.age = 0;
-      say('', 'You thought you’d lost it. The red lights come out of the fog behind you again.');
-    }
-  } else GAL.lost = 0;
+  galHunt(dt);
 }
 // hung up on the shallows for a moment, and then off again, stern first, with a hole in her
 function galStuck(dt) {
+  gdHud('The Black Galleon', 0, '#a8503f');
   if (GAL.stuck > 0) {
     GAL.stuck -= dt;
     GAL.m.rotation.set(0.1 + 0.02 * Math.sin(time * 7), GAL.h, 0.1 + 0.03 * Math.sin(time * 5));
     GAL.m.position.y = seaY(GAL.x, GAL.z) - 0.2;
-    gdHud('It hangs on the shallows', 1 - GAL.stuck / 9, '#d8503a');
     if (GAL.stuck <= 0) {
-      const w = gdWater(GAL.x, GAL.z, 45, 90, -8, 60) || { x: GAL.x + Math.sin(GAL.h) * 60, z: GAL.z + Math.cos(GAL.h) * 60 };
-      GAL.off = w;
+      GAL.off = { x: GAL.x + Math.sin(GAL.h) * 34, z: GAL.z + Math.cos(GAL.h) * 34, t: 6 }; // (the way it came: there was water there)
       thud(1);
       splash(GAL.x, GAL.z, 1);
-      say('', 'Something tears. It drags itself loose, and turns. Lower in the water now. Angrier.');
+      say('', 'Something tears. It drags itself loose. Lower in the water now. Angrier. And another bell starts.');
+      galProwl();
     }
     return;
   }
   const dx = GAL.off.x - GAL.x,
     dz = GAL.off.z - GAL.z,
     r = Math.hypot(dx, dz);
-  if (r < 4) {
+  GAL.t += dt;
+  if (r < 4 || (GAL.off.t -= dt) < 0) {
     GAL.off = null;
-    GAL.age = 0;
     GAL.v = 1;
     return;
   }
-  GAL.x += (dx / r) * 7 * dt;
-  GAL.z += (dz / r) * 7 * dt;
-  GAL.h += clamp(wrapA(Math.atan2(-(B.x - GAL.x), -(B.z - GAL.z)) - GAL.h), -0.5 * dt, 0.5 * dt);
+  GAL.x += (dx / r) * 9 * dt;
+  GAL.z += (dz / r) * 9 * dt;
   GAL.m.position.set(GAL.x, seaY(GAL.x, GAL.z) - 0.7, GAL.z);
   GAL.m.rotation.set(0.05, GAL.h, 0.08);
 }
@@ -1180,12 +1029,17 @@ function galGround(dt) {
   if (t > 14 && !GAL.told.win) {
     GAL.told.win = 1;
     gdWin('murk', 'The fog takes it, a piece at a time. From somewhere in the grey, a creak like a word: “Home.” It doesn’t sound like a threat. It sounds like somebody pleading.', 'The Black Galleon');
+    guardGold();
   }
   if (t > 30) GAL.g.clear();
 }
 // (after the win GD.on is cleared, so keep its last moments going here)
 SEA_TICKS.push(dt => {
-  if (!GD.on && GAL.aground && GAL.aground < 31 && GAL.m && GAL.m.parent) galGround(dt);
+  if (!GD.on && GAL.aground && GAL.aground < 31 && GAL.m && GAL.m.parent) {
+    galBells(dt);
+    galLight(dt);
+    galGround(dt);
+  }
 });
 GUARD_DEFS.murk = {
   title: 'The Black Galleon',

@@ -44,6 +44,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `islands/ember-isles.js`, `render/ember-light.js`, `life/ember-life.js` | **the Ember Sea**: its islands and what stands in the open water, its light, every flame, the smoke, the great hammer, its small lives |
 | `islands/murk-isles.js`, `render/murk-light.js`, `life/murk-life.js` | **the Murk**: its islands and what stands in the fog at sea, the fog and its lamps, its small lives, the wheels and the eye |
 | `play/bell-tide.js` | the Bell-Ringer's last part: answer the bell that calls while its arch stands clear; can be lost (numbers in `BTD`) |
+| `play/black-shoal.js` | the Black Galleon's hunt: get the bell on the shallows between you and its red eyes; can be lost (numbers in `BSH`) |
 | `play/witch-flame.js` | the Lantern Witch's last part: her own flame, a chase that can be lost (numbers in `WFL`) |
 | `play/flame-chase.js` | the stolen flames: a chase from ring to ring |
 | `play/rival.js` | Kaat (gate races), the navy and the smuggler: people at sea with a face |

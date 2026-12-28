@@ -257,6 +257,12 @@ Between the drowned stones at the foot of the tower, something the sea gave back
 [murk.compass]
 The compass needle swings and will not settle. Listen instead: a foghorn calls from somewhere.
 
+[murk.bell]
+A bell, out there on the shallows. Get it between you and those eyes.
+
+[murk.ram]
+It goes over you like a wall, and on into the fog. The bell is still ringing.
+
 [frost.ice]
 Ice is creeping across the water toward the hull. Keep her moving!
 
@@ -589,7 +595,7 @@ The Lantern Witch walks the reefs after dark. Pick the wisp that sings, not the 
 Four bells in the spires, and the tide rising with every toll. Plan your way round before you ring the first.
 
 [harbour.boss.murk]
-The black ship's out there. Run upwind, and lead it onto the shallows. It's never learned them.
+The black ship's out there. It comes down on you with the wind behind it. Listen for the bell on the shallows. It's never learned them.
 
 [harbour.boss.ember]
 The mountain's going. The Arch is the only way through. Ride the steam, keep clear of the red rings.

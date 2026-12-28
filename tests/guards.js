@@ -1,6 +1,6 @@
 // the guardians that ask for the skill of their sea: robots that do the right thing, the wrong thing, nothing at all, and something in between.
 // For each run: how many tries, how long a try takes, how long from losing to being back in it, bumps, hull and coins spent, page errors.
-//   node guards.js [out/robot] [tag] [witch|drown] [right:4,wrong:4,hands:3,mid:20] [seed] [pics]        (run from tests/, after prep.sh)
+//   node guards.js [out/robot] [tag] [witch|drown|murk|ember] [right:4,wrong:4,hands:3,mid:20] [seed] [pics]        (run from tests/, after prep.sh)
 //     right   sails well and does what is asked          wrong   sails well and does the obvious wrong thing (goes straight at it)
 //     trick, flame   (the Witch) takes the false light every time; goes straight for the flame and never mind the rings
 //     hands   touches nothing, no helm and no sheet      sail    steers right, never touches the sheet or waits for anything
@@ -24,7 +24,7 @@ await pg.evaluate(sea=>{VT.start();menuAct('play');LOG.course=1;LOG.ob=99;LOG.di
  window.R={sea,kind:'',said:[],ev:[]};for(const n of ['say','sayNow','hint']){const f=window[n]||eval(n);const w=function(){R.said.push((time-R.t0).toFixed(0)+' '+(n==='hint'?'(hint) '+arguments[0]:arguments[1]));return f.apply(this,arguments)};eval(n+'=w')}
  const _b=bump;bump=function(){if(B.hitCd<0&&B.speed>1.2){R.bumps++;R.ev.push((time-R.t0|0)+' BUMP g'+groundH(B.x-Math.sin(B.h)*3,B.z-Math.cos(B.h)*3).toFixed(0))}return _b.apply(this,arguments)};
  // one small step of the game, nothing drawn
- window.tick=(dt=1/20)=>{TEST.noRender=true;ENC.cool=SEV.cd=SIGHT.cd=COG.cd=LIL.cd=WISP.cd=1e9;SQ.cd=1e9;for(let g=0;g<60&&CUT.on;g++)cutNext();for(let g=0;g<9&&SPG.on;g++){SPG.q.length=0;spgNext()}TEST.now+=dt*1000;frame(TEST.now);VT.run(dt*1000)};
+ window.tick=(dt=1/20)=>{TEST.noRender=true;ENC.cool=SEV.cd=SIGHT.cd=COG.cd=LIL.cd=WISP.cd=1e9;SQ.cd=1e9;for(let g=0;g<60&&CUT.on&&!R.film;g++)cutNext();for(let g=0;g<9&&SPG.on;g++){SPG.q.length=0;spgNext()}TEST.now+=dt*1000;frame(TEST.now);VT.run(dt*1000)};
  // the hand on the helm: toward R.aim, off the wind when it has to; late and unsteady when it is a middling one
  R.look=0;R.off=0;R.hx=0;const _x=inX,_y=inY;
  inX=()=>{if(R.kind==='hands')return 0;const G=R.aim;if(!G)return 0;let h=Math.atan2(-(G.x-B.x),-(G.z-B.z));const NG=D.sail.nogo+.12,r=wrapA(h-WIND.wf);if(Math.abs(r)<NG){if(!(R.tackT>time)){R.tackT=time+9;R.tack=r<0?-1:1}h=WIND.wf+R.tack*NG}
@@ -50,21 +50,39 @@ R.brain={
   const d=Math.hypot(c.x-B.x,c.z-B.z),v=Math.max(1.5,B.speed),eta=(d-6)/v+(k==='mid'?R.mis:0),w=bellsOpenIn(eta);
   if(w<=0||d>75)return c;                         // (it will stand clear when I get there; or too far off to say)
   if(d<30||R.round===c){R.round=c;if(bellsOpenIn((d-6)/v)<=0&&d>14){R.round=0;return c}const a=Math.atan2(B.x-c.x,B.z-c.z)+.8,r=34;return{x:c.x+Math.sin(a)*r,z:c.z+Math.cos(a)*r}} // (round it once)
-  R.slow=-1;return c}};
-R.start=async function(kind,o={}){R.kind=kind;GD.on=null;for(const g of [WITCH.g,BELLS.g])g.clear();delete LOG.guard[R.sea];LOG.gtry={};LOG.open=SEA_ORDER.indexOf(R.sea)+1;LOG.hull=100;if(LOG.mark)markClear();R.pair=null;R.round=0;R.nextLook=0;R.away=0;R.hx=0;
+  R.slow=-1;return c},
+ // the Black Galleon: the lee of the bell; wrong = up to the bell and stay there; flee = straight away from the ship
+ murk(k){R.slow=0;if(!GAL.bell||GAL.aground)return R.aim;const b=GAL.bell,bx=B.x-b.x,bz=B.z-b.z,bd=Math.hypot(bx,bz);
+  if(k==='flee')return{x:B.x+(B.x-GAL.x)*3,z:B.z+(B.z-GAL.z)*3};
+  if(k==='wrong'||k==='sail'){if(bd<20)R.slow=-1;return b}
+  const gk=GAL.stage+'.'+(LOG.gtry.murk||0);if(k==='mid'&&R.cc!==gk){R.cc=gk;R.blind=Math.random()<.3;R.mis=(Math.random()-.5)*1.1}
+  if(k==='mid'&&R.blind)return b;
+  const sa=Math.atan2(b.x-GAL.x,b.z-GAL.z)+(k==='mid'?R.mis:0),me=Math.atan2(bx,bz),off=wrapA(sa-me),S={x:b.x+Math.sin(sa)*24,z:b.z+Math.cos(sa)*24};
+  if(GAL.lee&&bd>14&&(GAL.ph==='aim'||GAL.ph==='come'))return{x:B.x+(B.x-GAL.x),z:B.z+(B.z-GAL.z)}; // (straight away from it, the bell in between)
+  if(Math.hypot(S.x-B.x,S.z-B.z)<11){R.slow=-1;return S}
+  if(Math.abs(off)>.9&&bd<60){const a=me+Math.sign(off)*.85;return{x:b.x+Math.sin(a)*22,z:b.z+Math.cos(a)*22}}return S},
+ // the Black Galleon as it was (v2.278): to the nearest shallows and round them; wrong = straight away from it
+ murkOld(k){R.slow=0;if(GAL.aground||GAL.stuck>0)return{x:B.x+(B.x-GAL.x),z:B.z+(B.z-GAL.z)};
+  if(k==='wrong')return{x:B.x+(B.x-GAL.x)*3,z:B.z+(B.z-GAL.z)*3};
+  const D=o=>Math.hypot(o.x-B.x,o.z-B.z),e=ISL.filter(e=>e.o.land!==false).sort((a,b)=>D(a.o)-a.o.r-D(b.o)+b.o.r)[0],r=e.o.r+30,a=Math.atan2(e.o.x-GAL.x,e.o.z-GAL.z);
+  if(D(e.o)>e.o.r+60)return{x:e.o.x-Math.sin(a)*r,z:e.o.z-Math.cos(a)*r};const b=Math.atan2(B.x-e.o.x,B.z-e.o.z)+.7;return{x:e.o.x+Math.sin(b)*r,z:e.o.z+Math.cos(b)*r}},
+ ember(k){R.slow=0;const A=emberArch();return A}};
+{const _r=emberReveal;emberReveal=function(){if(R.show)return _r.apply(this,arguments);emberEnd();R.won=1}}
+R.start=async function(kind,o={}){R.kind=kind;GD.on=null;for(const g of [WITCH.g,BELLS.g,GAL.g,EMB.g])g.clear();GAL.aground=0;delete LOG.guard[R.sea];LOG.gtry={};LOG.open=SEA_ORDER.indexOf(R.sea)+1;LOG.hull=100;if(LOG.mark)markClear();R.pair=null;R.round=0;R.nextLook=0;R.away=0;R.hx=0;
  if(o.kind2!==1){D.sail.windDir=Math.random()*360;TEST.teleport(MAIN[R.sea],{a:Math.random()*6.28,d:200+80*Math.random()});B.anchor=false;for(let t=0;t<3;t+=.05){WX.tod=.5;tick()}}
- R.t0=time;R.said.length=0;R.ev.length=0;R.g=-1;R.bumps=0;R.lost=[];R.back=[];R.coins=LOG.coins;R.phase='';R.start0=0;GUARD_DEFS[R.sea].start(ISL.find(e=>e.o.name===MAIN[R.sea]))};
+ R.t0=time;R.said.length=0;R.ev.length=0;R.g=-1;R.bumps=0;R.lost=[];R.back=[];R.coins=LOG.coins;R.phase='';R.start0=0;R.won=0;R.again=0;GUARD_DEFS[R.sea].start(ISL.find(e=>e.o.name===MAIN[R.sea]))};
 // is the fight on, and has it just been lost? (a loss: the lantern goes out / the tide closes)
-R.state=()=>R.sea==='witch'?(GD.on==='witch'&&(WITCH.pair||WITCH.fl)&&!(WITCH.out>0)?'on':'off'):(GD.on==='drown'&&!(BELLS.down>0)?'on':'off');
+R.state=()=>R.sea==='murk'||R.sea==='ember'?(GD.on===R.sea&&!(R.sea==='murk'&&GAL.back>0)&&!(R.sea==='ember'&&EMB.back>0)?'on':'off'):R.sea==='witch'?(GD.on==='witch'&&(WITCH.pair||WITCH.fl)&&!(WITCH.out>0)?'on':'off'):(GD.on==='drown'&&!(BELLS.down>0)?'on':'off');
 R.run=async function(max,until){const t1=time;let n=0;while(time-t1<max){
-  if(LOG.guard[R.sea])return 'won';const s=R.state();if(s!==R.phase){if(s==='on'){if(!R.start0)R.start0=time;else R.back.push(+(time-R.lost[R.lost.length-1]).toFixed(1))}else if(R.phase==='on'){R.lost.push(time);R.ev.push((time-R.t0|0)+' lost'+(R.sea==='witch'?' rings '+R.g:' bell '+BELLS.k))}R.phase=s}if(R.sea==='drown'&&GD.on){const g=BELLS.round+'.'+(BELLS.round===2?BELLS.k+'m'+BELLS.miss:BELLS.list.filter(b=>b.rung).length);if(g!==R.g){R.g=g;R.ev.push((time-R.t0|0)+' b'+g)}}if(R.sea==='witch'){if(WITCH.fl){if(WITCH.fl.got!==R.g){R.g=WITCH.fl.got;R.ev.push((time-R.t0).toFixed(1)+' r'+R.g+' L'+WITCH.L.toFixed(2)+' d'+(Math.hypot(WITCH.fl.x-B.x,WITCH.fl.z-B.z)|0)+' v'+B.speed.toFixed(1))}}else{if(WITCH.pair&&WITCH.i!==R.g){R.g=WITCH.i;R.ev.push((time-R.t0|0)+' wisp'+R.g)}}}
-  if(R.kind==='right'||/wrong|trick|mid|flame/.test(R.kind)){if(R.slow===0||R.sea==='witch')B.sheet+=(B.sOpt-B.sheet)*(R.kind==='mid'?.03:.5)}
-  R.aim=GD.on?R.brain[R.sea](R.kind):null;tick();if(until&&until())return 'here';if(++n%400===0)await new Promise(r=>RealTimeout(r,0))}return 'time'};
+  if(LOG.guard[R.sea]||R.won)return 'won';const s=R.state();
+if(s!==R.phase){if(s==='on'){if(!R.start0)R.start0=time;else R.back.push(+(time-R.lost[R.lost.length-1]).toFixed(1))}else if(R.phase==='on'){R.lost.push(time);R.ev.push((time-R.t0|0)+' lost'+(R.sea==='witch'?' rings '+R.g:R.sea==='drown'?' bell '+BELLS.k:''))}R.phase=s}if(R.sea==='murk'&&GD.on&&GAL.bell){const g=GAL.stage+GAL.ph;if(g!==R.g){R.g=g;R.ev.push((time-R.t0).toFixed(0)+' '+g+(GAL.lee?' LEE':'')+' bell'+(Math.hypot(GAL.bell.x-B.x,GAL.bell.z-B.z)|0)+' ship'+(Math.hypot(GAL.x-B.x,GAL.z-B.z)|0))}}if(R.sea==='ember'&&GD.on==='ember'&&(time-R.t0|0)%10===0&&R.g!==(time-R.t0|0)){R.g=time-R.t0|0;R.ev.push(R.g+' A'+(Math.hypot(EMB.A.x-B.x,EMB.A.z-B.z)|0)+' v'+B.speed.toFixed(0)+' gap'+(emberAlong()-EMB.ash|0))}if(R.sea==='drown'&&GD.on){const g=BELLS.round+'.'+(BELLS.round===2?BELLS.k+'m'+BELLS.miss:BELLS.list.filter(b=>b.rung).length);if(g!==R.g){R.g=g;R.ev.push((time-R.t0|0)+' b'+g)}}if(R.sea==='witch'){if(WITCH.fl){if(WITCH.fl.got!==R.g){R.g=WITCH.fl.got;R.ev.push((time-R.t0).toFixed(1)+' r'+R.g+' L'+WITCH.L.toFixed(2)+' d'+(Math.hypot(WITCH.fl.x-B.x,WITCH.fl.z-B.z)|0)+' v'+B.speed.toFixed(1))}}else{if(WITCH.pair&&WITCH.i!==R.g){R.g=WITCH.i;R.ev.push((time-R.t0|0)+' wisp'+R.g)}}}
+  if(R.kind==='right'||/wrong|trick|mid|flame|flee/.test(R.kind)){if(R.slow===0||R.sea==='witch')B.sheet+=(B.sOpt-B.sheet)*(R.kind==='mid'?.03:.5)}
+  R.aim=GD.on||(R.sea==='ember'&&EMB.armed)?R.brain[R.sea](R.kind):null;tick();if(until&&until())return 'here';if(++n%400===0)await new Promise(r=>RealTimeout(r,0))}return 'time'};
 `});
 const shot=async n=>{await pg.evaluate(()=>{TEST.noRender=false;TEST.now+=33;frame(TEST.now);hudStack()});await pg.waitForTimeout(700);await pg.evaluate(()=>{TEST.noRender=false;TEST.now+=33;frame(TEST.now)});await pg.screenshot({path:`out/${tag}_${n}.png`,timeout:150000})};
 const mm=a=>a.length?`${Math.min(...a).toFixed(0)}-${Math.max(...a).toFixed(0)} (mean ${(a.reduce((x,y)=>x+y,0)/a.length).toFixed(0)})`:'-';
 for(const it of list.split(',')){const [kind,n]=it.split(':'),T=[],D1=[],BK=[],WN=[];let line='',bumps=0,hull=0,coin=0;
- if(pics){for(const [nm,cond,max] of JSON.parse(fs.readFileSync(pics))[kind]||[]){if(nm==='start')await pg.evaluate(k=>R.start(k),kind);else{const r=await pg.evaluate(([c,m])=>R.run(m,new Function('return '+c)),[cond,max]);console.log(kind,nm,r);await shot(kind+'_'+nm)}}continue}
+ if(pics){for(const [nm,cond,max] of JSON.parse(fs.readFileSync(pics))[kind]||[]){if(nm==='start')await pg.evaluate(k=>R.start(k),kind);else{const r=await pg.evaluate(([c,m])=>R.run(m,new Function('return '+c)),[cond,max]);console.log(kind,nm,r,await pg.evaluate(()=>R.sea==='murk'?JSON.stringify({yo:+cam.yo.toFixed(2),idle:+cam.idle.toFixed(1),rel:+wrapA(Math.atan2(-(GAL.x-B.x),-(GAL.z-B.z))-B.h).toFixed(2),d:Math.hypot(GAL.x-B.x,GAL.z-B.z)|0,lee:GAL.lee|0,ph:GAL.ph,cq:+CAMD.q.toFixed(2)}):''));await shot(kind+'_'+nm)}}continue}
  for(let i=0;i<+(n||1);i++){const r=await pg.evaluate(async k=>{await R.start(k);const w=await R.run(900);const o={w,tries:R.lost.length+1,first:(R.lost[0]||time)-(R.start0||time),lastT:time-(R.lost.length?R.lost[R.lost.length-1]+(R.back[R.back.length-1]||0):R.start0),back:R.back,all:time-R.start0,bumps:R.bumps,hull:100-LOG.hull,coins:LOG.coins-R.coins,said:R.said.slice(),ev:R.ev.slice(),er:TEST.errors.splice(0).slice(0,3)};for(let t=0;t<7;t+=.05)tick();return o},kind);
   T.push(r.w==='won'?r.tries:'>'+r.tries);D1.push(r.first);BK.push(...r.back);WN.push(r.lastT);bumps+=r.bumps;hull=Math.max(hull,r.hull);coin=Math.min(coin,r.coins);if(r.er.length)line+='\n   ERRORS '+r.er.join(' | ');if(process.env.EV)line+='\n   '+r.ev.join(' ');if(process.env.SAID)line+='\n   said: '+r.said.join(' / ').slice(0,1500)}
  T.sort();console.log(`${sea} ${kind}: tries ${T.join(' ')} | first try ${mm(D1)} s, the winning one ${mm(WN)} s | from losing to back in it ${mm(BK)} s | bumps ${bumps}, hull lost at most ${hull.toFixed(0)}, coins lost ${-coin}`+line)}

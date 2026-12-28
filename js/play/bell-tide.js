@@ -213,11 +213,11 @@ function bellsDrift(dt, b) {
   if (Math.abs(up) < ng) h = WIND.wf + (wrapA(B.h - WIND.wf) < 0 ? -ng : ng);
   B.h += clamp(wrapA(h - B.h), -0.6, 0.6) * dt * 1.6;
 }
-// nothing else asks for you while the Witch or the Bell-Ringer does (a convoy, a wreck, a place on the horizon)
+// nothing else asks for you while a guardian does (a convoy, a wreck, a current, a place on the horizon). The bell in the fog may (play/black-shoal.js)
 {
   const _sp = seaPill;
   seaPill = function () {
-    if (GD.on === 'witch' || GD.on === 'drown') return;
+    if (GD.on === 'witch' || GD.on === 'drown' || GD.on === 'ember' || (GD.on === 'murk' && !/A bell in the fog/.test(arguments[0] || ''))) return;
     return _sp.apply(this, arguments);
   };
 }
