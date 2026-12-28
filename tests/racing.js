@@ -76,19 +76,19 @@ R.one=async function(kind,ks,keep){const [k,...o]=ks.split('+');R.kind=kind;R.k=
  R.off0=has('sharp')?.5:has('early')?-1.6:has('late')?4:k==='good'?.7+Math.random()*.6:-.7+Math.random()*3.2;if(k==='hands')R.off0=0;R.vrun=9.5;
  GUST.forEach(g=>g.on=0);SQ.on=false;SQ.k=0;B.reef=false;B.knock=0;B.anchor=false;GRUN.m=0;R.t0=time;const w0=LOG.wins||0;let r;
  if(kind==='reg'){if(!keep){LOG.vane.won=false;LOG.vane.races=0;D.sail.windDir=Math.random()*360}LOG.open=1;clearCourse();TEST.teleport('Zoutmond',{a:Math.random()*6.28,d:120});for(let t=0;t<2;t+=.05){WX.tod=.45;tick()}
-  for(let q=0;q<20&&!REG.on;q++){regOffer();if(!REG.on){D.sail.windDir=Math.random()*360;for(let t=0;t<40;t++)tick()}}if(!REG.on)return{no:1};R.t0=time;const n0=LOG.vane.races;let t=0;LOG.vane.won=false;
+  for(let q=0;q<20&&!REG.on;q++){regOffer();if(!REG.on){D.sail.windDir=Math.random()*360;for(let t=0;t<40;t++)tick()}}if(!REG.on)return{no:1};R.t0=time;if(R.film)return;const n0=LOG.vane.races;let t=0;LOG.vane.won=false;
   while(REG.on&&time-R.t0<700){tick();if(++t%400===0)await new Promise(r=>RealTimeout(r,0))}
   r={won:!!LOG.vane.won,fin:LOG.vane.races>n0}}
  else{LOG.open=2;REG.on=false;D.sail.windDir=Math.random()*360;const Z=ISL.find(e=>e.o.name==='Zoutmond').o;let ok=0;for(let q=0;q<60&&!ok;q++){const a=Math.random()*6.28,d=350+Math.random()*900;B.x=Z.x+Math.sin(a)*d;B.z=Z.z+Math.cos(a)*d;if(!waterOK(B.x,B.z)||seaAt(B.x,B.z)!=='king')continue;for(let t=0;t<6;t++){WX.tod=.45;RACE.cool=99;tick()}if(!newCourse())continue;
    const g=RACE.gates[0],n=RACE.gates[1];let fx=n.x-g.x,fz=n.z-g.z;const l=Math.hypot(fx,fz),s=Math.sign(-fx*g.pz+fz*g.px)||1;R.f={x:-g.pz*s,z:g.px*s};const p={x:g.x-R.f.x*95,z:g.z-R.f.z*95};if(waterOK(p.x,p.z)&&waterOK((p.x+g.x)/2,(p.z+g.z)/2)){B.x=B.px=p.x;B.z=B.pz=p.z;B.h=Math.atan2(-R.f.x,-R.f.z);B.speed=5;B.sheet=.5;ok=1}}
-  if(!ok)return{no:1};R.t0=time;const n0=LOG.races||0;let t=0;while((LOG.races||0)===n0&&time-R.t0<600&&(RACE.state!=='none')){tick();if(++t%400===0)await new Promise(r=>RealTimeout(r,0))}
+  if(!ok)return{no:1};R.t0=time;if(R.film)return;const n0=LOG.races||0;let t=0;while((LOG.races||0)===n0&&time-R.t0<600&&(RACE.state!=='none')){tick();if(++t%400===0)await new Promise(r=>RealTimeout(r,0))}
   r={won:(LOG.wins||0)>w0,fin:(LOG.races||0)>n0,pl:RACE.place}}
  r.T=time-(R.go===undefined?R.t0:R.go);r.m=R.m===undefined?R.gap:R.m;r.st=R.st;r.q0=R.q0;r.v0=R.v0;Object.assign(r,{gT:R.gT,shT:R.shT,theirs:R.theirs,bumps:R.bumps,legs:R.legs.join(' '),said:R.said.slice(),er:TEST.errors.splice(0).slice(0,3),wait:(R.go||time)-R.t0,K:shipSpeedK()});
  for(let t=0;t<(kind==='reg'?160:60);t++)tick();return r};
 `});
 };await load(+seed);
 const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN,f=(x,n=0)=>isFinite(x)?x.toFixed(n):'-';
-if(what==='pics'){await require('./racing-pics.js')(pg,tag,list);console.log('page errors',er.slice(0,5));await b.close();srv.close();process.exit()}
+if(what==='pics'){pg.load=load;await require('./racing-pics.js')(pg,tag,list.includes(':')?'':list);console.log('page errors',er.slice(0,5));await b.close();srv.close();process.exit()}
 if(process.env.JS){console.log(await pg.evaluate(process.env.JS));await b.close();srv.close();process.exit()}
 for(const it of list.split(',')){const [k,n]=it.split(':'),L=[];
  for(let i=0;i<+(n||1);i++){let r;await load(+seed+i*17);if(process.env.KEEP&&what==='reg'){let t=0;do{r=await pg.evaluate(([a,b,c])=>R.one(a,b,c),[what,k,t>0]);if(!r.no)t++}while(!r.won&&t<9);r.tries=t}else r=await pg.evaluate(([a,b])=>R.one(a,b),[what,k]);

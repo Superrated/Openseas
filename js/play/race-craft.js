@@ -20,7 +20,7 @@ const RCF = {
   DRIFT: 5.5, // how fast they come down the wind (an ordinary gust: 7.5)
   FAV: 0.75, // the share of them on the better side of a leg
   // 3: the start
-  COUNT: 12, // seconds, in the regatta
+  COUNT: 12, // seconds in the regatta, at most
   RUNUP: 58, // metres behind the line where it begins
   GOOD: 1.3, // over the line within this many seconds of the gun, and
   FAST: 4.6, // going at least this fast: a clean start

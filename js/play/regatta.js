@@ -45,8 +45,10 @@ function regCourse() {
     dz = Math.cos(wf), // the way the wind blows
     px = Math.cos(wf),
     pz = -Math.sin(wf); // across the wind
-  for (let t = 0; t < 60; t++) {
-    const a = Math.random() * TAU,
+  // (on your side of the island if it can be: nobody wants to sail round Zoutmond to get to the start)
+  const mine = Math.atan2(B.x - z.o.x, B.z - z.o.z);
+  for (let t = 0; t < 160; t++) {
+    const a = mine + (Math.random() - 0.5) * (t < 60 ? 2 : t < 100 ? 4 : TAU),
       r = z.o.r + 160 + Math.random() * 200,
       S = { x: z.o.x + Math.sin(a) * r, z: z.o.z + Math.cos(a) * r },
       side = Math.random() < 0.5 ? -1 : 1,
@@ -56,6 +58,8 @@ function regCourse() {
       regWaterLine(S, A, 45) &&
       regWaterLine(A, Bm, 45) &&
       regWaterLine(Bm, S, 45) &&
+      // (and room to zigzag up to the second mark, on both sides)
+      (t > 119 || [-1, 1].every(k => { const c = { x: (A.x + Bm.x) / 2 + px * k * 110, z: (A.z + Bm.z) / 2 + pz * k * 110 }; return regWaterLine(A, c, 20) && regWaterLine(c, Bm, 20); })) &&
       regWaterLine({ x: S.x - dx * 75, z: S.z - dz * 75 }, S, 45)
     )
       return { S, A, B: Bm, dx, dz, px, pz, wf };
@@ -204,7 +208,7 @@ function regVaneTick(dt) {
   V.over = RCF.w.ws * (1 - 0.42 * V.reefK) > 1.05 ? 1 : 0;
   // she races you, not the clock: ahead of her, she finds more; far behind her, she looks round once too often
   const ld = REG.st === 'race' && leg ? regRemain(V.x, V.z, V.i) - regRemain(B.x, B.z, REG.i) : 0,
-    tgt = hold ? hold : regVaneSpeed(V, V.h) * (LOG.vane.won ? REG_PACE : Math.max(0.9, REG_PACE - 0.11 * (LOG.vane.races || 0))) * (1 + (ld > 0 ? Math.min(0.62, ld / 200) * (LOG.vane.won ? 1 : Math.max(0.25, 1 - 0.25 * (LOG.vane.races || 0))) : Math.max(-0.17, ld / 420)) + (V.surge > 0 ? 0.25 : 0));
+    tgt = hold ? hold : regVaneSpeed(V, V.h) * (LOG.vane.won ? REG_PACE : Math.max(0.9, REG_PACE - 0.11 * (LOG.vane.races || 0))) * (1 + (ld > 0 ? Math.min(0.62, Math.max(0, ld - 20) / 200) * (LOG.vane.won ? 1 : Math.max(0.25, 1 - 0.25 * (LOG.vane.races || 0))) : Math.max(-0.17, ld / 420)) + (V.surge > 0 ? 0.25 : 0));
   if (V.surge > 0 && (V.surge -= dt) > 0 && Math.random() < dt * 6) splash(V.x - Math.sin(V.h) * 3.4, V.z - Math.cos(V.h) * 3.4, 0.25);
   V.v += (tgt - V.v) * Math.min(1, dt * (tgt > V.v ? 0.6 : 0.9));
   V.x -= Math.sin(V.h) * V.v * dt;
@@ -350,7 +354,8 @@ function regTick(dt) {
     seaPill('&#9872; <b>The Royal Regatta</b> · sail to the start line · ' + Math.round(d) + ' m');
     if (d < 24 || (q < -18 && q > -85 && lat < 45)) {
       REG.st = 'count';
-      REG.cd = RCF.COUNT;
+      // (as long as it takes from here, the turn onto the line with it: go for it at once, sail well, and you are there at the gun)
+      REG.cd = clamp(-q / 8.5 + Math.abs(wrapA(Math.atan2(-C.dx, -C.dz) - B.h)) * 1.2 + 1, 7, RCF.COUNT);
       rcfTell('start');
       ping(660);
     }
