@@ -244,8 +244,9 @@ const seaMat = new THREE.ShaderMaterial({
       // gusts: a dark ruffled patch coming down the wind, with a ragged edge and a darker heart; now and then a short pale ripple
       if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
         gl+=0.10*sin(p.x*0.13+uT*0.5+sin(p.y*0.09)*2.2)+0.07*sin(p.y*0.21-uT*0.7+sin(p.x*0.12)*1.8)+0.03*fz;
-        float ga=smoothstep(1.0,0.95,gl)*G.w, gb=smoothstep(0.66,0.6,gl+0.05*nz)*G.w;
+        float gr=max(0.0,G.w-1.0), gk=min(1.0,G.w), ga=smoothstep(1.0,0.95,gl)*gk, gb=smoothstep(0.66,0.6,gl+0.05*nz)*gk;   // (w over 1: a puff of a race, darker and with torn caps in it, so that you can steer for it from afar)
         c=mix(c,c*vec3(0.42,0.54,0.68),ga*0.85); c=mix(c,c*vec3(0.70,0.79,0.87),gb*0.75);
+        if(gr>0.01){ c=mix(c,c*vec3(0.66,0.72,0.80),ga*gr*0.8); float gc2=T1.b+0.55*(T2.b-0.5)+0.5*(T1.a-0.5), gf2=fwidth(gc2)+0.01; c=mix(c,mix(uP3,uP4,0.6),smoothstep(0.84-gf2,0.84+gf2,gc2)*ga*gr*0.5*smoothstep(8.0,24.0,d)*(1.0-smoothstep(170.0,320.0,d))); }
         float gq=wa.x*0.11-uT*0.4+0.34*sin(wa.y*0.15+wa.x*0.021)+0.10*sin(wa.y*0.41); float gm=sin(wa.y*0.23+sin(wa.x*0.05-uT*0.2)*2.6)*sin(wa.x*0.07+wa.y*0.09-uT*0.25); float gw=0.013*smoothstep(0.25,0.7,gm); float gx=abs(fract(gq)-0.5), gf=fwidth(gq)+0.002; c=mix(c,uP3,(1.0-smoothstep(gw-gf,gw+gf,gx))*step(0.25,gm)*ga*0.6*smoothstep(10.0,34.0,d)*(1.0-smoothstep(60.0,150.0,d))*(1.0-sl)); } } }
       // in the lee of a racing sail: no ripples, the water lies flat and holds the sky (the same as a flat calm, a few metres wide)
       if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 L=uLee[i]; if(L.z>0.01){ vec2 q=p-L.xy; float al=dot(q,uWd); if(al>0.0&&al<L.w){ float ac=abs(dot(q,vec2(-uWd.y,uWd.x)))+0.9*nz+0.5*fz, w=1.8+0.13*al; c=mix(c,mix(uP3,uFogC,0.5),(1.0-smoothstep(w*0.75,w,ac))*smoothstep(1.5,6.0,al)*(1.0-smoothstep(L.w*0.35,L.w,al))*L.z*0.42); } } }

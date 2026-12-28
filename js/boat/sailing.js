@@ -59,8 +59,7 @@ function sailUpdate(dt, held) {
   GUST.forEach((g, i) => {
     const u = SU.uGu.value[i];
     if (!g.on) {
-      u.w = 0;
-      g.v = 0;
+      u.w = g.v = 0;
       return;
     }
     g.life += dt;
@@ -68,7 +67,7 @@ function sailUpdate(dt, held) {
     g.z += wz * (g.v || 7.5) * dt;
     const k = smooth(0, 3, g.life) * smooth(g.T, g.T - 4, g.life);
     if (g.life > g.T) g.on = 0;
-    u.set(g.x, g.z, g.r, k);
+    u.set(g.x, g.z, g.r, g.v ? 2 * k : k); // (over 1: drawn darker)
     if (Math.hypot(B.x - g.x, B.z - g.z) < g.r * 0.85) inG = Math.max(inG, k);
   });
   const wasG = B.gB;

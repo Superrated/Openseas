@@ -24,6 +24,7 @@ const RCF = {
   RUNUP: 58, // metres behind the line where it begins
   GOOD: 1.3, // over the line within this many seconds of the gun, and
   FAST: 4.6, // going at least this fast: a clean start
+  k: 0, // a race is on (0 to 1, slowly)
   me: 0, // how much of your wind is taken right now (0 to 1)
   w: { wf: 0, ws: 0.6 }, // the wind of the race, before anybody takes it
   t: 0,
@@ -34,7 +35,7 @@ const RCF = {
 {
   // the count, under the speed: a little bigger than the rest of that slip
   const st = document.createElement('style');
-  st.textContent = '#spd .rcd{display:inline-block;font-size:30px;line-height:32px;color:var(--ink,#2b2620)}';
+  st.textContent = '#spd .rcd{display:inline-block;font-size:34px;line-height:36px;color:#ffdc94}';
   document.head.append(st);
 }
 const rcfOn = () => (REG.on && REG.st !== 'off' && REG.st !== 'toLine') || RACE.state === 'on' || RACE.state === 'count';
@@ -126,6 +127,14 @@ function rcfHelm(r, want, tg, dt) {
     ar = Math.abs(wrapA(want - RCF.w.wf)),
     free = ar > D.sail.nogo + 0.3; // (off the wind she can steer as she likes)
   r.lee = false;
+  // (not right up his stern: she goes past him on one side)
+  {
+    const fx = -Math.sin(r.h),
+      fz = -Math.cos(r.h),
+      ah = (B.x - r.x) * fx + (B.z - r.z) * fz,
+      sd = (B.x - r.x) * -fz + (B.z - r.z) * fx;
+    if (free && ah > 0 && ah < 30 && Math.abs(sd) < 6) return h0 + (sd >= 0 ? 0.25 : -0.25);
+  }
   // in somebody's shadow: it takes her a moment to see it, then she gets out
   r.shT = r.sh > 0.25 ? (r.shT || 0) + dt : Math.max(0, (r.shT || 0) - dt);
   if (r.shT > 2 && dM > 50) {
@@ -179,7 +188,7 @@ function rcfShade(r, dt) {
 const rcfWs = (r, ws) => ws * (1 - RCF.TAKE * (r.sh || 0)) * (1 + 0.85 * D.sail.gustStr * rcfPuff(r.x, r.z));
 // ---------- 3: the start ----------
 // the line on the water, from buoy to buoy: a row of dashes, cream while you wait, gold after the gun
-const RCL = { n: 26, m: null, k: 0, c: new THREE.Color() };
+const RCL = { n: 40, m: null, k: 0, c: new THREE.Color() };
 function rcfLine(a, b, k, gold) {
   RCL.want = k;
   if (!k) return;
@@ -218,7 +227,7 @@ function rcfLineDraw(dt) {
       z0 = a.z + uz * d0,
       x1 = a.x + ux * d1,
       z1 = a.z + uz * d1,
-      w = 0.2,
+      w = 0.13,
       y0 = seaY(x0, z0) + 0.16,
       y1 = seaY(x1, z1) + 0.16;
     for (const [x, y, z, s] of [[x0, y0, z0, 1], [x0, y0, z0, -1], [x1, y1, z1, 1], [x0, y0, z0, -1], [x1, y1, z1, -1], [x1, y1, z1, 1]]) {
@@ -267,6 +276,7 @@ function rcfTell(k) {
 // ---------- every frame ----------
 SEA_TICKS.push(dt => {
   const on = rcfOn();
+  RCF.k = clamp(RCF.k + (on ? dt / 4 : -dt / 6), 0, 1);
   if (on) {
     rcfPuffs(dt);
     let k = 0;
@@ -282,7 +292,12 @@ SEA_TICKS.push(dt => {
   } else if (RCF.me) RCF.me = RCF.me < 0.02 ? 0 : RCF.me * (1 - Math.min(1, dt * 3));
   // the flat water in the lee of each sail (the nearest three; render/sea.js)
   const L = on ? rcfFleet() : [];
-  if (on && !B.anchor) L.push(B);
+  for (const r of L) {
+    // (never a sail right in the lens)
+    const m = r.M ? r.M.m : r.g;
+    m.visible = Math.hypot(r.x - camera.position.x, r.z - camera.position.z) > 6;
+  }
+  if (on && !B.anchor && L.some(r => Math.hypot(r.x - B.x, r.z - B.z) < 60)) L.push(B);
   if (L.length > 3) L.sort((a, b) => Math.hypot(a.x - B.x, a.z - B.z) - Math.hypot(b.x - B.x, b.z - B.z));
   SU.uLee.value.forEach((u, i) => (L[i] ? u.set(L[i].x, L[i].z, 1, RCF.LEN) : (u.z = 0)));
   rcfLineDraw(dt);

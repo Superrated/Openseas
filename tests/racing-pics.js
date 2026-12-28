@@ -8,7 +8,7 @@ module.exports=async(pg,tag,list)=>{
  for(const kind of ['reg','gates']){if(/^(reg|gates)$/.test(list)&&list!==kind)continue;await pg.load(kind==='reg'?7:41);
   await pg.evaluate(kind=>{R.film=1;return R.one(kind,'good+sharp+blind')},kind);
   const on=kind==='reg'?"REG.st==='count'":"RACE.state==='count'",cd=kind==='reg'?'REG.cd':'RACE.cd',go=kind==='reg'?"REG.st==='race'&&REG.gone":"RACE.state==='on'&&RACE.i>0";
-  console.log(kind,'count',await until(on));await shot(kind+'_count');await until(cd+'<2.6');await shot(kind+'_three');console.log('away',await until(go,30));await pg.evaluate(()=>{for(let i=0;i<8;i++)tick()});await shot(kind+'_away');
+  if(process.env.ONLY&&process.env.ONLY!==kind)continue;console.log(kind,'count',await until(on));await shot(kind+'_count');await until(cd+'<2.6');await shot(kind+'_three');console.log('away',await until(go,30));await pg.evaluate(()=>{for(let i=0;i<8;i++)tick()});await shot(kind+'_away');
   await until('false',9);console.log('puff',await until(puff));await shot(kind+'_puff');
   await beside('me');await shot(kind+'_inlee');await beside('her');await shot(kind+'_mylee');
   console.log('leg 2',await until(kind==='reg'?'REG.i===1&&R.gap>-900':'RACE.i===3'));await until('false',6);console.log('puff',await until(puff));await shot(kind+'_puff2');

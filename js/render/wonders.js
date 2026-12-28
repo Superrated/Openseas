@@ -343,7 +343,7 @@ SEA_TICKS.push(dt => {
   if (typeof sleepLate === 'function') sleepLate();
   // the shadows of the clouds: patches of shade that go over sea, land and boat together
   {
-    const k = clear * (1 - night) * (1 - smooth(0.25, 0.6, KU.uCover.value)),
+    const k = clear * (1 - night) * (1 - smooth(0.25, 0.6, KU.uCover.value)) * (typeof RCF !== 'undefined' ? 1 - 0.85 * RCF.k : 1), // (in a race the only dark water is wind: play/race-craft.js)
       T = SU.uT.value,
       D2 = SU.uTd.value,
       qx = (B.x - D2.x * T * 6) * 0.0068,
