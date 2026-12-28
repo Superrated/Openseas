@@ -498,6 +498,11 @@ Calms last long on the Sleeping Sea. Bring oars, and patience.
 Ice calves off the bergs without warning. Give them a wide berth.
 Your hull doesn't like the cold. Copper sheathing helps, if you can afford it.
 
+# what his own island is short of (the news: play/world-news.js). {what} = food, timber ...; {n} = how many are still wanted
+[harbour.need]
+We're short of {what} here ourselves, so you'll find none in our market. {n} more is what's asked. Bring it and you'll be thanked for it.
+It's {what} we want on this island, more than coins. There's none to sell you. {n} would see us through.
+
 [harbour.hull]
 Your hull's at {hull}% and taking water. Any yard will patch it, before the next blow does it for you.
 That boat's leaking like a basket. {hull}%, I'd say. Get it seen to.

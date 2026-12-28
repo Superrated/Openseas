@@ -82,7 +82,10 @@ function priceList(e) {
     if (!sells.some(q => q[0] === g) && !want.some(q => q[0] === g)) sells.push([g, Math.round(BASEP[g] * 1.15)]);
   const buys = {};
   for (const [g, p] of want) buys[g] = isFish(g) || /fish/.test(g) ? p : Math.round(p * TUNE.wantPay);
-  return { sells: sells.map(([g, p]) => [g, Math.round(p * mktBuyK(e, g))]), buys };
+  // (what this island is asking for in the news, food in a bad harvest say, it has none of to sell: play/world-news.js)
+  const need = typeof newsAsks === 'function' && ISL.includes(e) ? newsAsks(e).map(q => q.Q) : [],
+    short = g => need.some(Q => Q.good(g));
+  return { sells: sells.filter(q => !short(q[0])).map(([g, p]) => [g, Math.round(p * mktBuyK(e, g))]), buys, need, short, none: sells.some(q => short(q[0])) };
 }
 function sellPrice(e, g) {
   const L = priceList(e),
@@ -149,11 +152,17 @@ function openTrade(e) {
       },
       LOG.coins < p || holdN() >= HOLD_MAX
     );
-  const t2 = document.createElement('div');
+  if (L.need.length) {
+    // (they are short of it themselves: it is not for sale here, and it is the first thing they want)
+    const p = document.createElement('p');
+    p.className = 'sub';
+    p.textContent = 'No ' + L.need.map(Q => Q.what).join(' or ') + ' for sale: they are short of it themselves.';
+    box.append(p);
+  }
+  const t2 = document.createElement('div'),
+    wants = [...new Set(L.need.map(Q => Q.what).concat(Object.keys(L.buys)))];
   t2.className = 'th';
-  t2.textContent =
-    'Sell from your hold' +
-    (Object.keys(L.buys).length ? ' · they want ' + Object.keys(L.buys).join(' and ') : '');
+  t2.textContent = 'Sell from your hold' + (wants.length ? ' · they want ' + (wants.length > 2 ? wants.slice(0, -1).join(', ') + ' and ' + wants[wants.length - 1] : wants.join(' and ')) : '');
   box.append(t2);
   const goods = Object.keys(LOG.hold).filter(g => BASEP[g]);
   if (!goods.length) {
@@ -183,7 +192,7 @@ function openTrade(e) {
       g +
         ' ×' +
         LOG.hold[g] +
-        (L.buys[g] || (isFish(g) && L.buys.fish) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
+        (L.buys[g] || (isFish(g) && L.buys.fish) || L.short(g) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
       sellPrice(e, g),
       'Sell',
       () => {

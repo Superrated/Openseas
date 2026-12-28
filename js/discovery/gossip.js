@@ -37,5 +37,5 @@ function gossipOnLand(e) {
   const P = (e.lab && e.lab.people) || [],
     names = LINES.sec['names.' + e.o.reg] || ['Someone'],
     t = gossipLine(e);
-  if (t) say(names[Math.floor(Math.random() * names.length)], t);
+  if (t) say(typeof localName === 'function' ? localName(e.o.reg, t) : names[Math.floor(Math.random() * names.length)], t);
 }

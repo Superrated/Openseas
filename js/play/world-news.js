@@ -271,11 +271,27 @@ function openNews(e) {
   saveLogSoon();
   $('pnl').style.display = 'flex';
 }
-// the locals, and the harbourmasters between their stories, talk about it
+// the harbourmaster says first what his island is short of, in his own words (and why there is none of it in the market)
+if (typeof HM_TIPS !== 'undefined')
+  HM_TIPS.unshift(e => {
+    const q = newsAsks(e)[0];
+    if (!q || HM.need === e.o.name + q.A.id) return null; // (once a visit)
+    HM.need = e.o.name + q.A.id;
+    return lineFrom('harbour.need', { what: q.Q.what, n: q.Q.n - (q.s.got[q.Q.end] | 0) });
+  });
+// who of the locals says a line: a woman if it speaks of "my husband", a man if of "my wife"
+function localName(reg, t) {
+  let N = LINES.sec['names.' + reg] || ['Someone'];
+  const she = typeof FACE_SHE !== 'undefined' ? n => FACE_SHE.test(n) : () => false,
+    pick = /\bmy husband\b/i.test(t || '') ? N.filter(she) : /\bmy wife\b/i.test(t || '') ? N.filter(n => !she(n)) : N;
+  if (pick.length) N = pick;
+  return N[Math.floor(Math.random() * N.length)];
+}
+// the locals talk about it (the harbourmaster does not: he has his own words, above)
 {
   const _g = gossipLine;
-  gossipLine = function (e) {
-    if (e && e.o && Math.random() < 0.5) {
+  gossipLine = function (e, hm) {
+    if (e && e.o && !hm && Math.random() < 0.5) {
       const t = newsTalk(e.o.reg);
       if (t) return t;
     }

@@ -167,7 +167,7 @@ function hbTidy(e, box, rows) {
       gold = b.classList.contains('gold');
     if (order === 22 && gold && !act) act = b; // (the race, the guardian: the story itself)
     else if (order === 40 || (order === 22 && b.disabled && !/notice/i.test(t))) b.remove(); // (the mapmaker, and what a race still wants: the gold frame says it)
-    else if (b.disabled && order !== 14) more.push(b);
+    else if (b.disabled && order !== 14 && order !== 13) more.push(b); // (what this island is short of stays in front, also when you have none: play/world-news.js)
     else if (gold || [10, 12, 14, 20].includes(order) || (order === 25 && !/passage/i.test(t)) || (order === 25 && LOG.passage) || (order === 13) || (order === 60 && LOG.hull < 80)) main.push([order, b]);
     else more.push(b);
   }

@@ -162,7 +162,7 @@ hbAddRows(30, (e, L) =>
     ? hbRow('&#10077;', 'Talk to the locals', 'what they say about the other islands', () => {
         const t = gossipLine(e);
         const names = LINES.sec['names.' + e.o.reg] || ['Someone'];
-        if (t) say(names[Math.floor(Math.random() * names.length)], t);
+        if (t) say(typeof localName === 'function' ? localName(e.o.reg, t) : names[Math.floor(Math.random() * names.length)], t);
         else say('', 'Nobody has much to say today.');
         openHarbour(e);
       })

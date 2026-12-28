@@ -73,7 +73,7 @@ function hmNext(e, fresh) {
   const t =
     HM.tipI % 2
       ? lineFrom('harbour.tip.' + e.o.reg, linesVars(e)) || lineFrom('harbour.tip.any', linesVars(e))
-      : (typeof gossipLine === 'function' && gossipLine(e)) || lineFrom('harbour.tip.any', linesVars(e));
+      : (typeof gossipLine === 'function' && gossipLine(e, true)) || lineFrom('harbour.tip.any', linesVars(e)); // (true: his own words, not what the people say about the news)
   return t ? { t } : null;
 }
 const hmLives = L => !L || !L.name || L.name.life === 'Inhabited';
@@ -81,6 +81,7 @@ const hmLives = L => !L || !L.name || L.name.life === 'Inhabited';
 HB_ARRIVE.push(e => {
   if (HM.at !== e.o.name || HBR.visit !== e.o.name) {
     HM.at = e.o.name;
+    HM.need = null; // (what the island is short of he says once a visit: play/world-news.js)
     HM.said = hmLives(e.lab) ? hmNext(e, true) : null;
     HM.intro = !!HM.said; // (he speaks first, on his own; the harbour's menu comes after)
   }
