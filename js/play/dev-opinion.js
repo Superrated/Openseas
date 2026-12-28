@@ -24,7 +24,7 @@ const OPINION = [
   ],
   [
     'The rope (three posts, a barrel, a raft)',
-    'v2.275. A place to play with the rope, east of Lantaarnduin. A round Rope button shows when something is in reach: tap it (or the thing), tap again to let go. Swing round a post and be slung out; tow the barrel and let it skip to the bell; tow the raft.\nYour word: is swinging fun with nothing to solve? (If not, no rope puzzles are made.) Is the swing, or the camera in it, too fast?',
+    'v2.275, smoother since this morning. A place to play with the rope, east of Lantaarnduin. A round Rope button shows when something is in reach: tap it (or the thing), tap again to let go. Swing round a post and be slung out (throw from close by for a tight turn, from far for a wide one); tow the barrel and let it skip to the bell; tow the raft.\nYour word: is swinging fun with nothing to solve? (If not, no rope puzzles are made.) Is the swing, or the camera in it, too fast?',
     'Is swinging fun with nothing to solve? Too fast?',
     'The rope: three posts'
   ],
