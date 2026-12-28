@@ -73,10 +73,10 @@ function questSteps(e) {
     case 'Oil for the lamp':
       return [
         {
-          kind: 'deliver',
+          ...home,
+          kind: 'deliver', // (after home, which says 'dock': the other way round nothing had to be handed over)
           good: 'lamp oil',
           n: 2,
-          ...home,
           text: 'Bring 2 lamp oil to ' + o.name + ' from another market'
         }
       ];
@@ -129,10 +129,10 @@ function questSteps(e) {
       const g = questGood(e);
       return [
         {
-          kind: 'deliver',
+          ...home,
+          kind: 'deliver', // (after home, which says 'dock': the other way round nothing had to be handed over)
           good: g,
           n: 3,
-          ...home,
           text: 'Buy 3 ' + g + ' elsewhere and bring them to ' + o.name
         }
       ];
@@ -282,10 +282,10 @@ function questSteps(e) {
     case 'Fire for the forge':
       return [
         {
-          kind: 'deliver',
+          ...home,
+          kind: 'deliver', // (after home, which says 'dock': the other way round nothing had to be handed over)
           good: 'timber',
           n: 3,
-          ...home,
           text: 'Bring 3 timber to ' + o.name + ' to keep the forge lit'
         }
       ];
@@ -380,6 +380,8 @@ function regionQuest(e) {
   if ((e.o.seed | 0) % 2 !== 0) return;
   L.quest = Object.assign({}, pool[(e.o.seed >>> 3) % pool.length]);
 }
+// (a job taken before v2.291: its goods count again)
+if (LOG.q && LOG.q.steps) for (const s of LOG.q.steps) if (s.good && s.n && s.kind === 'dock') s.kind = 'deliver';
 function questAccept(e) {
   const Q = e.lab.quest,
     steps = questSteps(e);

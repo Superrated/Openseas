@@ -75,6 +75,16 @@ async function collect(){
    if(i<5)run('after the Arch',()=>{LOG.open=6;LOG.story.act=1;LOG.news.again=1;LOG.vane.won=1;for(const q of ['king','witch','drown','murk','ember'])LOG.guard[q]=1});
    run('the Wren found',()=>{LOG.open=8;LOG.story.act=1;LOG.news.again=1;LOG.vane.won=1;LOG.story.wren=1;for(const q of SEA_ORDER.slice(0,7)){LOG.guard[q]=1;LOG.task[q]={d:[1,1,1],ok:1,told:3}}});
    run('after the end',()=>{LOG.open=8;LOG.story.act=1;LOG.news.again=1;LOG.vane.won=1;LOG.story.wren=1;LOG.story.end=6;LOG.story.book=1;for(const q of SEA_ORDER.slice(0,7)){LOG.guard[q]=1;LOG.task[q]={d:[1,1,1],ok:1,told:3}}});
+   if(e.lab.quest){run('job taken',()=>{if(!LOG.q)questAccept(e)});run('job for another island',()=>{const o=ISL.find(q=>q!==e&&q.o.reg===s&&isleLives(q))||e;LOG.q={isl:o.o.name,title:'The big one',steps:[{kind:'sea',x:o.o.x+300,z:o.o.z,r:9,text:'Follow the diving gulls'}],i:0,cov:0,reward:40,giver:'Pier, fishing off the jetty',gift:''}});
+    run('job done',()=>{LOG.qdone=[n];LOG.qlog={[n]:{t:e.lab.quest.title,c:40,g:''}}})}
+   if(e.lab.market)run('cargo aboard',()=>{const o=cargoOffer(e);if(o&&!LOG.cargo)cargoTake(o)});
+   // what is promised and what is paid, really handed over
+   {baseFor(s);WX.tod=.42;visit(e,{ask:1});const P=[],paid=f=>{const c=LOG.coins;f();return LOG.coins-c},fill=h=>{LOG.hold=h;freshSync()};
+    if(e.lab.market){for(const q of bountyBoard(e)){fill({[q.kind==='cured'?'smoked fish':q.good]:q.n});LOG.bounty.list=[{...q}];P.push([q.n+' '+q.good,bountyPays(q),paid(()=>bountyHandIn(q))])}
+     for(const g of Object.keys(BASEP).filter(g=>BASEP[g]<50)){LOG.mkt={};fill({[g]:1});const p=sellPrice(e,g);openTrade(e);const b=[...document.querySelectorAll('#pnlB .tr')].find(r=>r.textContent.includes(g+' ×1'));if(b)P.push(['sell '+g,p,paid(()=>b.querySelector('button').click())])}}
+    if(e.lab.quest){LOG.q=null;questAccept(e);const w=LOG.q.reward,clk=LOG.q.steps.some(x=>x.clock||x.late);delete LOG.q.clock;let c=LOG.coins,k=0;while(LOG.q&&k++<9)questStepDone();P.push([e.lab.quest.title,questPay(e),LOG.coins-c])}
+    for(const A of NEWS)for(const Q of A.ask)if(Q.at===n){LOG.news.a={[A.id]:{st:Q.to,t:0,got:{},seen:1}};fill({[Q.what==='food'?'eggs':Q.what]:Q.n});PGS.length=0;const got=paid(()=>newsGive(e,A,Q,LOG.news.a[A.id])),m=(PGS.join(' ').match(/\+(\d+) coins/)||[])[1];P.push(['news '+A.id,+m,got])}
+    out.push({isl:n,reg:s,state:'paid',paid:P,say:[],rows:[],life:e.lab.name.life,tod:.42})}
    // each day has its own board: a week of them
    for(let d=7;d<14;d++)if(i>0&&e.lab.market)run('day '+d,()=>{LOG.food.day=d},{ask:1});
    // buying something and selling it back here never pays
@@ -108,6 +118,7 @@ function rules(world,out){
   if(R.hm)person(R,R.hm,R.hmFace,'the harbourmaster');if(R.quest){const g=R.quest.giver;/^Harbourmaster/.test(g)?person(R,g,'','the harbourmaster'):person(R,g,'',g.split(', ')[1])}for(const q of R.jobsAll||[])person(R,q.who,'',q.who.split(', ')[1])}
  for(const n in P)for(const k of ['isl','face','job']){const L=Object.keys(P[n][k]);if(L.length>1)bad(null,'one name, one '+{isl:'island',face:'face',job:'trade'}[k],n,L.join(' / '))}
  for(const R of out){const day=R.tod>.24&&R.tod<.82,sea=R.reg,home=isl[R.isl],sells=(R.sells||[]).map(q=>q[0]),wants=Object.keys(R.buys||{}).concat(R.need||[]);
+  for(const [w,p,g] of R.paid||[])if(p!==g)bad(R,'promised and paid',w+' promised '+p,'paid '+g);if(R.paid)continue;
   // ---- goods
   if(R.market){
    for(const w of wants)for(const g of sells)if(is(w,g))bad(R,'sells what it wants','for sale: '+g,'they want '+w);
@@ -120,7 +131,7 @@ function rules(world,out){
    for(const q of R.jobsAll||[])if(!(R.jobs||[]).some(t=>t.includes(q.who)&&t.includes(q.shown+'c')))bad(R,'pay on the board',q.who+' pays '+q.shown,'not on the board');
    for(const q of R.say.filter(q=>q[4]==='market')){let m;if((m=q[1].match(/We'll take (.+?) off|If it's (.+?) you're/)))if(!wants.includes(m[1]||m[2]))bad(R,'the stall says',q[1],'they want '+wants);if((m=q[1].match(/squeeze the (.+?)\./))&&!sells.includes(m[1]))bad(R,'the stall says',q[1],'for sale: '+sells)}
    for(const b of R.board||[]){const m=b.match(/Dear now: (.+?)(➤|$)/);if(m&&ord[R.isl])for(const g of m[1].split(', '))for(const [x,p] of R.sells)if(is(g,x)&&p<=(ord[R.isl].sells.find(y=>y[0]===x)||[0,0])[1])bad(R,'dear now','Dear now: '+m[1],x+' costs '+p+', as always')}}
-  if(R.quest&&R.quest.good){const g=R.quest.good;if(sells.includes(g)&&!(R.state==='x'))bad(R,'a job for what they sell',R.quest.title+': '+g,'for sale: '+g);if(!R.questTxt.includes(g)&&!/timber/.test(R.quest.text))bad(R,'the job and its step',R.questTxt.slice(0,160),R.questSteps[0].text);if(!R.questSteps.some(q=>q.text.includes(g)))bad(R,'the job and its step',g,R.questSteps[0].text);
+  if(R.quest&&R.quest.good&&R.state!=='job done'){const g=R.quest.good;if(sells.includes(g)&&!(R.state==='x'))bad(R,'a job for what they sell',R.quest.title+': '+g,'for sale: '+g);if(!R.questTxt.includes(g)&&!/timber/.test(R.quest.text))bad(R,'the job and its step',R.questTxt.slice(0,160),R.questSteps[0].text);if(!R.questSteps.some(q=>q.text.includes(g)))bad(R,'the job and its step',g,R.questSteps[0].text);
    const c=Object.values(ord).filter(x=>x.market&&x.isl!==R.isl&&world.open.indexOf(x.reg)<=world.open.indexOf(R.reg)).map(x=>(x.sells.find(y=>y[0]===g)||[])[1]).filter(Boolean);if(!c.length)bad(R,'a job for what nobody sells',R.quest.title,g);else if(Math.min(...c)*(R.questSteps[0].n||1)>R.quest.pay)bad(R,'a job that costs money',R.quest.title,'pays '+R.quest.pay)}
   for(const c of R.cargo||[])if(!lives(c.to))bad(R,'cargo to nobody',c.n+' '+c.kind+' to '+c.to,c.to+' is '+world.early[c.to].life);
   // ---- people
@@ -152,15 +163,18 @@ function rules(world,out){
   const g=R.rows.find(r=>r.gold&&!r.more&&!/old light|Repair the hull/i.test(r.t));if(g&&R.nextStep&&R.nextStep.at!==R.isl)bad(R,'what to do next','gold row: '+g.t,R.nextStep.t+' at '+R.nextStep.at);
   if(R.nextStep&&(R.nextStep.x===undefined||R.nextStep.x===null)&&/\d (k?m)\b/.test(R.next))bad(R,'what to do next',R.next,'it has no place');
   if(R.nextStep&&/^Do \d/.test(R.nextStep.t)&&R.nextStep.at===R.isl&&!R.rows.some(r=>/waiting for you|^.?A job here/.test(r.t)))bad(R,'what to do next',R.next,'no job here');
-  if(R.pin&&R.nextStep&&R.nextStep.x!==undefined&&(Math.abs(R.pin.x-R.nextStep.x)>1||Math.abs(R.pin.z-R.nextStep.z)>1))bad(R,'what to do next','pin '+JSON.stringify(R.pin),JSON.stringify(R.nextStep));if(R.pin&&R.nextStep&&R.nextStep.x===undefined)bad(R,'what to do next','a pin on nothing',R.nextStep.t);
+  const mine=/^(job taken|job for another island|cargo aboard)$/.test(R.state); // (a job in hand goes first: the pin is on that)
+  if(!mine&&R.pin&&R.nextStep&&R.nextStep.x!==undefined&&(Math.abs(R.pin.x-R.nextStep.x)>1||Math.abs(R.pin.z-R.nextStep.z)>1))bad(R,'what to do next','pin '+JSON.stringify(R.pin),JSON.stringify(R.nextStep));if(!mine&&R.pin&&R.nextStep&&R.nextStep.x===undefined)bad(R,'what to do next','a pin on nothing',R.nextStep.t);
   // ---- numbers
-  const w=R.rows.map(r=>r.t.match(/(\d+) waiting for you/)).find(Boolean);if(w){const n=(R.jobs||[]).filter(t=>/(Take|Read)$/.test(t)&&!/✓ Done/.test(t)).length;if(n!==+w[1])bad(R,'how many jobs',w[0],n+' on the board')}
-  if(R.quest&&R.life&&!R.questTxt.includes('Reward: '+R.quest.pay+' coins'))bad(R,'what a job pays',R.questTxt,R.quest.pay);
+  const w=R.rows.map(r=>r.t.match(/(\d+) waiting for you/)).find(Boolean);if(w){const n=(R.jobs||[]).filter(t=>/Take$|^Has a job|^Your job here/.test(t)).length;if(n!==+w[1]&&!(R.state==='job taken'&&n===+w[1]+1))bad(R,'how many jobs',w[0],n+' on the board')}
+  if(R.quest&&R.life&&R.state!=='job done'&&!R.questTxt.includes('Reward: '+R.quest.pay+' coins'))bad(R,'what a job pays',R.questTxt,R.quest.pay);
+  for(const q of R.questSteps||[])if(/^(Bring|Buy) \d/.test(q.text)&&q.kind!=='deliver')bad(R,'a job that can be done with empty hands',q.text,q.kind);if(R.state==='job taken'&&R.quest.good&&!R.rows.some(r=>/^.?Hand over/.test(r.t)&&r.dis))bad(R,'a job that can be done with empty hands',R.quest.title,R.rows[0].t);
+  for(const t of R.say.map(q=>q[1]))if(/\b1 (more )?(jobs|islands|coins)\b/.test(t))bad(R,'one and more',t,'one');
   // ---- one thing, one name
   for(const t of [...R.rows.map(r=>r.t),...R.say.map(q=>q[1]),...(R.board||[]),...(R.jobs||[]),R.next||''])for(const n of ['Floating Market','Royal Regatta','Lantern Witch','Bell-Ringer','Black Galleon','Ember Arch']){const m=t.match(new RegExp(n,'i'));if(m&&m[0]!==n)bad(R,'one thing, one name',m[0],n)}}
  const tot=Object.values(N).reduce((a,L)=>a+L.length,0);for(const r of Object.keys(N).sort((a,b)=>N[b].length-N[a].length)){const L=[...new Set(N[r])];console.log(`\n${r}: ${L.length}`);for(const t of L.slice(0,+process.env.MAX||6))console.log('   '+t.slice(0,420))}
  console.log(`\n${out.length} harbours in ${new Set(out.map(R=>R.state)).size} states, ${new Set(out.map(R=>R.isl)).size} islands: ${tot} breaches`);return tot}
-const words=R=>'\n=== '+R.isl+' · '+R.state+'  ['+[R.reg,R.life,R.hero,R.market?'market':'no market','open '+R.open,'dark '+R.dark].join(', ')+']\n'+
+const words=R=>R.paid?'\n=== '+R.isl+' · paid '+R.paid.map(q=>q.join(' ')).join(' / '):'\n=== '+R.isl+' · '+R.state+'  ['+[R.reg,R.life,R.hero,R.market?'market':'no market','open '+R.open,'dark '+R.dark].join(', ')+']\n'+
  [R.title+' | '+R.sub,'NEXT '+R.next,...(R.rows||[]).map(r=>'  '+(r.more?'(more) ':'')+(r.gold?'* ':'')+(r.dis?'- ':'')+r.t),...[...new Set((R.say||[]).map(q=>'  '+q[4]+' | '+q[0]+(q[2]?' ['+q[2]+']':'')+(q[3]?' ('+q[3]+')':'')+': '+q[1]))],
  R.mk?'MARKET '+R.mk.join(' / '):'',R.jobs?'JOBS '+R.jobs.join(' / '):'',R.questTxt?'QUEST '+R.questTxt+' >> '+(R.questSteps||[]).map(q=>q.text).join(' >> '):'',R.board?'BOARD '+R.board.join(' / '):'',(R.pages||[]).length?'PAGES '+R.pages.join(' / '):''].filter(Boolean).join('\n');
 (async()=>{if(root!=='rules')await collect();const {world,out}=JSON.parse(fs.readFileSync(FILE));

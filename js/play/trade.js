@@ -94,7 +94,12 @@ function mktWants(e) {
   for (const c of e.o.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   let L = TRADE_LOCAL.filter(g => !E.sells.some(q => q[0] === g));
   const had = L.filter(g => !e.o.reg || goodsAt(g, e.o.reg, e.o.name).length); // (it wanted dressed stone, which nobody in the whole world sells)
-  if (had.length && !had.includes(L[h % L.length])) L = had;
+  if (had.length && !had.includes(L[h % L.length])) {
+    // (then something from as close by as can be: a job may ask for it too)
+    const far = g => Math.min(...goodsAt(g, e.o.reg, e.o.name).map(n => ISL.find(q => q.o.name === n)).map(q => Math.hypot(q.o.x - e.o.x, q.o.z - e.o.z))),
+      m = Math.min(...had.map(far));
+    L = had.filter(g => far(g) < m + 1);
+  }
   const a = L[h % L.length],
     far = E.buys.filter(q => q[0] !== 'lamp oil' && q[0] !== a),
     b = h % 3 === 0 || !far.length ? E.buys[0] : far[0];

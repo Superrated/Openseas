@@ -44,7 +44,7 @@ const HM_TIPS = [
     if (!(typeof seaBossNote === 'function' && seaBossNote(cur) && seaNeed(cur) <= 0)) return null;
     // (the Admiral wants missions done first)
     if (cur === 'king' && typeof regMissions === 'function' && regMissions() < VANE_NEED && !LOG.vane.won)
-      return lineFrom('harbour.boss.king.wait', { n: VANE_NEED - regMissions() });
+      return lineFrom('harbour.boss.king.wait', { n: VANE_NEED - regMissions() === 1 ? 'one more job' : VANE_NEED - regMissions() + ' more jobs' });
     return lineFrom('harbour.boss.' + cur);
   },
   e => {

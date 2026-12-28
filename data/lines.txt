@@ -464,7 +464,7 @@ Sailing at night? Go slowly, or the reefs will find you before you find them.
 It's black out there. Rest here if you can; the sea's harder at night, and the fish bolder.
 
 [harbour.boss.king.wait]
-Admiral Vane won't race a nobody. Do {n} more jobs in these waters first: a cargo run, an islander's errand. Then she'll know your name.
+Admiral Vane won't race a nobody. Do {n} in these waters first: a cargo run, an islander's errand. Then she'll know your name.
 
 [harbour.boss.king]
 The mapmaker's next page needs the King's charter, and Admiral Vane has it. Beat her in the Royal Regatta at Zoutmond.
