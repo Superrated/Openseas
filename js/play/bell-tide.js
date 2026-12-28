@@ -83,6 +83,7 @@ function bellsSecond(dt) {
     c = BELLS.call,
     clear = w < BTD.CLEAR;
   if (!c) return;
+  bellsRing(dt, c, clear);
   // (under water, the arch that calls turns to face you: it comes up as a gate to sail through)
   if (w > 0.95) c.g.rotation.y += Math.asin(Math.sin(Math.atan2(B.x - c.x, B.z - c.z) - c.g.rotation.y)) * Math.min(1, dt * 2);
   // the water rises and falls round every arch; the bell that calls rings itself as it comes clear, and on as long as it is
@@ -140,6 +141,27 @@ function bellsSecond(dt) {
       bellsBeat();
     }
   }
+}
+// when: a ring of light on the water round the bell that calls. While its arch is under it draws in, pale; as it touches the arch the water has
+// dropped, and it goes gold and stays as long as there is room to go through
+function bellsRing(dt, c, clear) {
+  let r = BELLS.ring;
+  if (!r) {
+    r = BELLS.ring = softRing(8.6, 11.6, { color: 0xffffff, opacity: 0, torn: 0.3 });
+    r.renderOrder = 2;
+  }
+  if (r.parent !== BELLS.g) BELLS.g.add(r);
+  const S = BELLS.beat,
+    left = clear || !S ? 0 : bellsOpenIn(0),
+    T = S ? Math.max(3, S.P * (1 - S.open)) : 1,
+    k = 1 + 2.1 * Math.min(1, left / T);
+  BELLS.rg = (BELLS.rg || 0) + ((clear ? 1 : 0) - (BELLS.rg || 0)) * Math.min(1, dt * 6);
+  BELLS.rk = clear || !BELLS.rk || k < BELLS.rk ? k : BELLS.rk + (k - BELLS.rk) * Math.min(1, dt * 3); // (out again softly when he pulls)
+  r.visible = !(BELLS.down > 0) && !!BELLS.call;
+  r.position.set(c.x, seaY(c.x, c.z) + 0.75, c.z);
+  r.scale.setScalar(BELLS.rk);
+  r.material.color.setRGB(0.8 + 0.2 * BELLS.rg, 0.95 - 0.27 * BELLS.rg, 0.95 - 0.83 * BELLS.rg);
+  r.material.opacity = (0.4 + 0.3 * (1 - left / T)) * (1 - BELLS.rg) + BELLS.rg * (0.85 + 0.15 * Math.sin(time * 6));
 }
 // high water after a loss: nobody sails through the stones then either
 function bellsStones() {

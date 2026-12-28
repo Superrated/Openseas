@@ -42,13 +42,13 @@ const OPINION = [
   ],
   [
     'Bell-Ringer (can be lost now)',
-    'v2.278. Ring his four bells as before. Then each pull on his rope lifts the sea: reach the bell that calls while its arch stands clear of the water. Sailing straight there is too early.\nYour word: do you see, without reading, that you must wait for the arch? May the first part go from four bells to two?',
+    'v2.278. Ring his four bells as before. Then each pull on his rope lifts the sea: reach the bell that calls while its arch stands clear of the water. The ring of light round it (new this morning) draws in, and turns gold when there is room. Sailing straight there is too early.\nYour word: do you see, without reading, that you must wait for the arch? May the first part go from four bells to two?',
     '',
     'Bell-Ringer'
   ],
   [
     'Black Galleon (can be lost now)',
-    'v2.279. Find the bell in the fog by ear and put it between you and the ship: its red light on the water stops at the bell when you are safe. Twice. About a minute; it was four to eight.\nYour word: is it clear without explaining? When you are safe the camera swings round to show the ship run aground: good, or dizzy? Do you miss the bow gun?',
+    'v2.279. Find the bell in the fog by ear and put it between you and the ship: red light on the water is where it sees you, the gold lane beyond the bell (new this morning) is where you are safe. Twice. About a minute; it was four to eight.\nYour word: is it clear without explaining? When you are safe the camera swings round to show the ship run aground: good, or dizzy? Do you miss the bow gun?',
     '',
     'Black Galleon'
   ],

@@ -2,7 +2,7 @@
 //  THE BLACK GALLEON, THE HUNT: a bell rings somewhere in the fog. It stands on the shallows, and the black ship never learned them. So go
 //  where it is louder, as with the three lost bells of the Murk, and get it between you and the red eyes.
 //    red light    from its eyes a red light lies over the water, right to your boat: there it is, and it sees you. With the bell in between the
-//                 light stops at the bell, whose lamp goes gold: there you want to be
+//                 light stops at the bell, whose lamp goes gold: there you want to be. A lane of gold on the water shows it (galLane)
 //    the hunt     it works its way round to windward (it is fast with the wind behind it). Then the horn, the eyes wide open, and it comes
 //                 straight at you, and it is much too fast to run from. Into the shallows, or into you
 //    the catch    the lee of the bell is never on the side you come from: whoever just sails up to the bell is still in the light
@@ -153,6 +153,49 @@ function galLight(dt) {
       x = GAL.x + ux * q - uz * w,
       z = GAL.z + uz * q + ux * w;
     p.setXYZ(i, x, seaY(x, z) + 0.35, z);
+  }
+  p.needsUpdate = true;
+}
+// where you want to be: beyond the bell, as its red eyes see it, the lamp of the bell lies on the water. A lane of gold, as wide as the shallows are,
+// that swings round with the ship. So the two lights together say it: out of the red, into the gold
+function galLane(dt) {
+  let m = GAL.lane;
+  const n = 14;
+  if (!m) {
+    const g = new THREE.PlaneGeometry(1, 1, 4, n),
+      c = new Float32Array(g.attributes.position.count * 3);
+    for (let i = 0; i < c.length / 3; i++) {
+      const u = Math.floor(i / 5) / n,
+        k = [0, 0.75, 1, 0.75, 0][i % 5] * smooth(0, 0.12, u) * (1 - u) * (1 - 0.3 * u);
+      c.set([0.95 * k, 0.56 * k, 0.1 * k], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    m = GAL.lane = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false, blending: THREE.AdditiveBlending }));
+    m.material.userData.noPoly = m.userData.noPoly = true;
+    m.frustumCulled = false;
+    m.renderOrder = 2;
+  }
+  if (m.parent !== GAL.g) GAL.g.add(m);
+  const b = GAL.bell,
+    hunt = GAL.ph === 'prowl' || GAL.ph === 'aim' || GAL.ph === 'come',
+    on = !b || b.done || !hunt ? 0 : GAL.ph === 'prowl' ? 0.45 + 0.35 * clamp(GAL.t / GAL.T, 0, 1) : 0.85;
+  GAL.nk = (GAL.nk || 0) + (on * (1 + 0.12 * Math.sin(time * 3)) - (GAL.nk || 0)) * Math.min(1, dt * 2);
+  m.material.opacity = GAL.nk;
+  m.visible = GAL.nk > 0.02 && !!b;
+  if (!m.visible) return;
+  const dx = b.x - GAL.x,
+    dz = b.z - GAL.z,
+    D = Math.hypot(dx, dz) || 1,
+    ux = dx / D,
+    uz = dz / D,
+    p = m.geometry.attributes.position,
+    W = BSH.LEE[galEase()] - 1;
+  for (let i = 0; i < p.count; i++) {
+    const q = 5 + 46 * (Math.floor(i / 5) / n),
+      w = W * (1 + q / D) * ((i % 5) - 2) * 0.55,
+      x = b.x + ux * q - uz * w,
+      z = b.z + uz * q + ux * w;
+    p.setXYZ(i, x, seaY(x, z) + 0.32, z);
   }
   p.needsUpdate = true;
 }
