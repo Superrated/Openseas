@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.285**.
+Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.286**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -119,6 +119,9 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.286** (28 December, refining; `js/ui/cutscene.js`, `galBells` in `js/play/black-shoal.js`): **two untidy edges.**
+  - **Every cut scene, held upright:** under the top bar lay a dark strip of 34 px with ghosts of the picture in it, a second hard edge (on the test machine's Chrome; so perhaps on his phone too). Chrome leaves out what lies behind a solid bar, and with a colour filter on the picture it leaves that out upside down. The bars are now 99.6% solid, which stops it. Keep them so.
+  - **The lamp of the bell in the Black Galleon** was a big white disc against the pale sky as soon as you lay safe; it is a small gold light now, and the lane on the water does the talking.
 - **v2.285** (28 December, refining; `galLane` in `js/play/black-shoal.js`, `bellsRing` in `js/play/bell-tide.js`): **what the Galleon and the Bell-Ringer ask can be seen on the water.** No words added, no rule changed; the four bells and the camera swing are as they were.
   - **The Black Galleon, was weak:** the red light said where you must not be, nothing said where you must. **Now** the bell throws a lane of gold on the water, on the side away from the ship, as wide as the shallows really are there (`BSH.LEE`), and it swings round with the ship. Red on you, gold beyond the bell: out of the one, into the other.
   - **The Bell-Ringer, was weak:** you saw an arch that was under, not that it would come up, nor when. **Now** a pale ring on the water draws in round the bell that calls; as it touches the arch the water has dropped, it goes gold, and it stays as long as there is room.
