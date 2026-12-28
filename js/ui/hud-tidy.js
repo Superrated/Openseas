@@ -330,7 +330,7 @@ function announce(title, sub) {
   const _mt = markTick;
   markTick = function (dt) {
     const M = LOG.mark;
-    if (M && !REG.on && !/^(Practice buoy|Zoutmond harbour)/.test(M.name || '')) {
+    if (M && !REG.on && !/^(Practice buoy|Zoutmond harbour|The bell)/.test(M.name || '')) {
       const e = ISL.find(q => Math.hypot(q.o.x - M.x, q.o.z - M.z) < q.o.r + 30);
       if (e && Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 70) {
         if (!(typeof END !== 'undefined' && END.ph)) say('', 'You have reached ' + (M.name || e.o.name) + '.');

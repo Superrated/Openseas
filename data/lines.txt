@@ -245,6 +245,12 @@ Her flame hops out of the lantern and looks back at you. It wants to play.
 [witch.chest]
 The last light sinks, and something knocks against the hull: a little chest on a rope.
 
+[drown.call]
+The rope is pulled, hard, and the whole sea jumps. Now he rings. Go to the bell that calls, while its arch stands clear.
+
+[drown.under]
+Too early: the arch is under. Wait for the water to drop.
+
 [drown.salvage]
 Between the drowned stones at the foot of the tower, something the sea gave back.
 

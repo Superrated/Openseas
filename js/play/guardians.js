@@ -669,8 +669,9 @@ GUARD_DEFS.witch = {
 //  THE BELL-RINGER (the Drowned Spires)
 //  Never seen: only a rope out of the sky, and the tolls. Four bells hang in arches; sail under one to ring
 //  it. The tide rises the whole time (and a little with every toll), and as it rises the arches go under,
-//  the low ones first. Pick a route. If the tide wins, the spires go under and the bells fall silent; the
-//  water drains back after a while and you can try again.
+//  the low ones first. Pick a route. If the tide wins, the spires go under; the water drains back in a few seconds and you go
+//  on with the ones still silent. All four rung: then he rings, the sea goes up and down with every pull, and the bell that calls
+//  has to be answered while its arch stands clear (play/bell-tide.js). That part can be lost.
 // =====================================================================
 const BELLS = { g: new THREE.Group(), list: [], T: 0 };
 scene.add(BELLS.g);
@@ -700,6 +701,13 @@ function bellsStart(e) {
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * TAU + Math.random() * 0.6;
     let p = { x: c.x + Math.cos(a) * 95, z: c.z + Math.sin(a) * 95 };
+    // (open water all the way to it, clear of rocks and of the shore, and not on top of another)
+    const ok = p => BELLS.list.every(b => Math.hypot(b.x - p.x, b.z - p.z) > 70) && ISL.every(e => Math.hypot(e.o.x - p.x, e.o.z - p.z) > e.o.r + 45) && [0.2, 0.4, 0.6, 0.8, 1, 1.12].every(u => bellsFree(lerp(c.x, p.x, u), lerp(c.z, p.z, u)));
+    for (let t = 0; t < 60 && !ok(p); t++) {
+      const q = a + (Math.random() - 0.5) * (1 + t * 0.1),
+        w = 95 + (Math.random() - 0.5) * (20 + t);
+      p = { x: c.x + Math.cos(q) * w, z: c.z + Math.sin(q) * w };
+    }
     if (groundH(p.x, p.z) > -4) p = gdWater(c.x, c.z, 60, 140, -4, 40) || p;
     BELLS.list.push(bellArch(p.x, p.z, closes[k]));
   }
@@ -710,29 +718,37 @@ function bellsStart(e) {
   BELLS.down = 0;
   BELLS.rs = 0;
   BELLS.round = 1;
-  BELLS.call = null;
+  BELLS.call = BELLS.beat = null;
+  BELLS.miss = 0;
+  BELLS.lift = null;
   GD.on = 'drown';
   if (typeof markSet === 'function') markSet(c.x, c.z, 'The bells');
   toll(0.3, 0, true);
-  evBegin('drown', 'The Bell-Ringer', 'Sail under all four bells before the tide drowns the arches. Low arches go under first. Then he rings, and you answer.', 'danger');
+  evBegin('drown', 'The Bell-Ringer', 'Sail under all four bells before the tide drowns the arches. Low arches go under first.', 'danger');
   say('', 'A toll, from nowhere and everywhere. Far above the spires, a rope you can’t see the top of starts to move.');
 }
 function bellsTick(dt) {
   const L = BELLS.list;
   if (BELLS.down > 0) {
-    // drowned: the water drains back, then again
+    // drowned: a few seconds of high water, then again
     BELLS.down -= dt;
-    BELLS.T = Math.max(0, BELLS.T - dt / 18);
-    gdHud('The tide drains back…', BELLS.T, '#6aa0d8');
+    bellsLift(dt);
+    if (BELLS.round === 2) bellsStones();
+    if (BELLS.round === 1) BELLS.T = Math.max(0, BELLS.T - dt / BTD.BACK);
+    gdHud('The tide', BELLS.round === 1 ? BELLS.T : 1, '#d86a4a');
     if (BELLS.down <= 0) {
       BELLS.T = 0;
-      if (BELLS.round === 1) for (const b of L) b.rung = false;
-      say('', 'The water has drained back. The arches stand clear again. The rope sways, waiting.');
       toll(0.25, 0, true);
+      if (BELLS.round === 2) bellsCall();
     }
+  } else if (BELLS.round === 2) {
+    const w = bellsLevel(0);
+    gdHud('The tide · ' + BELLS.k + ' of 3 bells', 0.06 + 0.94 * w, w < BTD.CLEAR ? '#7fe08c' : '#d86a4a');
+    bellsDrift(dt, BELLS.call);
   } else {
-    BELLS.T += dt / 200;
-    gdHud(BELLS.round === 2 ? 'The tide · follow the bell that calls · ' + BELLS.k + ' of 3' : 'The tide · ' + L.filter(b => b.rung).length + ' of 4 bells', BELLS.T, BELLS.T > 0.75 ? '#d86a4a' : '#6aa0d8');
+    BELLS.T += dt / 170;
+    gdHud('The tide · ' + L.filter(b => b.rung).length + ' of 4 bells', BELLS.T, BELLS.T > 0.75 ? '#d86a4a' : '#6aa0d8');
+    if (bellEase() > 2) bellsDrift(dt, L.filter(b => !b.rung && BELLS.T / b.close < 0.7).sort((a, b) => a.close - b.close)[0]);
   }
   // the rope swings with every toll
   BELLS.rs *= Math.exp(-dt * 0.6);
@@ -740,16 +756,14 @@ function bellsTick(dt) {
   BELLS.rope.rotation.set(0.05 * BELLS.rs * Math.sin(time * 1.3), 0, 0.05 * BELLS.rs * Math.cos(time * 1.1) + 0.01 * Math.sin(time * 0.4));
   for (const b of L) {
     // the arch sinks as the tide comes up: clear room under it shrinks to nothing at its level
-    const sink = clamp(BELLS.T / b.close, 0, 1.15),
+    const sink = BELLS.round === 2 ? 1.1 * (BELLS.down > 0 ? smooth(BTD.BACK, BTD.BACK - 1, BELLS.down) : bellsLevel(0)) : clamp(BELLS.T / b.close, 0, 1.15),
       y = seaY(b.x, b.z) - 7.6 * sink;
     b.g.position.set(b.x, y, b.z);
     b.sw *= Math.exp(-dt * 0.8);
     b.bell.rotation.z = 0.5 * b.sw * Math.sin(time * 3.2);
-    b.glow.material.opacity = b === BELLS.call ? 0.8 + 0.2 * Math.sin(time * 5) : b.rung ? 0.55 + 0.2 * Math.sin(time * 2) : 0;
+    b.glow.material.opacity = b === BELLS.call ? (bellsLevel(0) < BTD.CLEAR ? 0.8 + 0.2 * Math.sin(time * 5) : 0.12) : b.rung ? 0.55 + 0.2 * Math.sin(time * 2) : 0;
     const open = sink < 0.8 && BELLS.down <= 0;
-    if (BELLS.round === 2) {
-      if (open && bellsSecond(b, dt)) return;
-    } else if (!b.rung && open && Math.hypot(b.x - B.x, b.z - B.z) < 7.5) {
+    if (BELLS.round === 1 && !b.rung && open && Math.hypot(b.x - B.x, b.z - B.z) < 7.5) {
       b.rung = true;
       b.sw = 1;
       BELLS.rs = 1;
@@ -765,72 +779,20 @@ function bellsTick(dt) {
       say('', 'An arch goes under, its bell still silent.');
     }
   }
-  if (BELLS.T >= 1 && BELLS.down <= 0) {
-    BELLS.down = 22;
-    for (const b of L) b.told = 0;
-    toll(0.4, 0, true);
-    say('', 'The tide closes over the spires. The bells you rang fall silent, one by one.');
+  if (BELLS.round === 2 && BELLS.down <= 0) {
+    bellsSecond(dt);
+    if (GD.on !== 'drown') return;
   }
-  if (Math.hypot(BELLS.c.x - B.x, BELLS.c.z - B.z) > 700) {
+  // (drifting off is a loss too, with the arches coming up again where you are; only after that can you really leave)
+  const far = Math.hypot(BELLS.c.x - B.x, BELLS.c.z - B.z);
+  if ((BELLS.T >= 1 || (far > 330 && bellEase() < 3)) && BELLS.down <= 0) bellsLost();
+  if (far > 700) {
     GD.on = null;
     gdHud(null);
     BELLS.g.clear();
     evDone('drown', false, 'You left the spires.');
     say('', 'Behind you the rope goes still. Try again from the harbour at ' + MAIN.drown + '.');
   }
-}
-// the second round: now he rings. One bell calls (it swings, it shines, you hear where it is); answer it, three times
-function bellsAgain() {
-  const L = BELLS.list;
-  BELLS.round = 2;
-  BELLS.k = 0;
-  BELLS.T = 0;
-  for (const b of L) {
-    b.close = 1.01; // (the water drops: every arch stands clear)
-    b.told = 0;
-  }
-  BELLS.rs = 1.5;
-  toll(0.5, 0, true);
-  sayNow('', 'The rope is pulled, hard, from above. The water falls. Now he is the one who rings: go to the bell that calls.');
-  bellsCall();
-}
-function bellsCall() {
-  // the next one is never the one you are under, and not the one closest by
-  const L = BELLS.list.filter(b => b !== BELLS.call).sort((a, b) => Math.hypot(a.x - B.x, a.z - B.z) - Math.hypot(b.x - B.x, b.z - B.z));
-  for (const b of BELLS.list) b.rung = false;
-  BELLS.call = L[1 + Math.floor(Math.random() * (L.length - 1))];
-  BELLS.ct = 0.8;
-  markSet(BELLS.call.x, BELLS.call.z, 'The bell that calls');
-}
-function bellsSecond(b, dt) {
-  const near = Math.hypot(b.x - B.x, b.z - B.z) < 7.5;
-  if (b === BELLS.call) {
-    BELLS.ct -= dt;
-    if (BELLS.ct < 0) {
-      BELLS.ct = 2.6;
-      b.sw = 1;
-      toll(0.24, gdPan(b.x, b.z));
-    }
-    if (!near) return false;
-    BELLS.k++;
-    BELLS.T = Math.max(0, BELLS.T - 0.05);
-    BELLS.rs = 1;
-    toll(0.4, gdPan(b.x, b.z));
-    ping(880);
-    if (BELLS.k >= 3) {
-      BELLS.call = null;
-      bellsWin();
-      return true;
-    }
-    bellsCall();
-    say('', ['It falls silent, as if satisfied. Another one starts, across the water.', 'Once more. The rope is trembling.'][BELLS.k - 1]);
-  } else if (near && !(b.cd > time)) {
-    b.cd = time + 12;
-    BELLS.T += 0.05;
-    thud(0.5);
-    say('', again('bellwrong', 'Not that one. The water comes up a hand.'));
-  }
-  return false;
 }
 function bellsWin() {
   setTimeout(() => {
@@ -843,6 +805,7 @@ function bellsWin() {
     'Far above, the rope goes slack and falls, and keeps falling, and never lands. A voice like a bell, very far off: “She rang them too, once. Laughing. She asked me to keep this door shut. Go on, then. Don’t tell her I let you.”',
     'The Bell-Ringer'
   );
+  guardGold();
   setTimeout(() => {
     BELLS.g.clear();
     if (LOG.mark) markClear();
