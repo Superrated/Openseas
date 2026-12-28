@@ -29,6 +29,18 @@ function seaSpot(o, dmin, dmax) {
   }
   return { x: o.x + o.r + dmin, z: o.z };
 }
+// the jobs that ask for goods: how many, and which. As long as the job stands the island does not sell it (isleShort, play/trade.js)
+const QUEST_GOOD = { 'Oil for the lamp': [2, () => 'lamp oil'], 'A full hold': [3, e => mktWants(e)[0][0]], 'Fire for the forge': [3, () => 'timber'] };
+const questGood = e => {
+  const Q = e.lab && e.lab.quest && QUEST_GOOD[e.lab.quest.title];
+  return Q && e.lab.econ ? Q[1](e) : '';
+};
+// what it pays: never less than the goods cost at the dearest market that has them, and a bit for the trouble
+const questPay = e => {
+  const t = e.lab.quest.title,
+    g = questGood(e);
+  return Math.max(QREW[t] || 15, g ? Math.ceil((QUEST_GOOD[t][0] * BASEP[g] * 1.15 * 1.6 + 15) / 5) * 5 : 0);
+};
 function questSteps(e) {
   const o = e.o,
     Q = e.lab.quest,
@@ -39,8 +51,9 @@ function questSteps(e) {
       return q ? { x: o.x + q.x, z: o.z + q.z, r: q.r + 5 } : null;
     };
   const other =
-      ISL.filter(q => q !== e && q.o.land !== false).sort(
-        (a, b) => Math.hypot(a.o.x - o.x, a.o.z - o.z) - Math.hypot(b.o.x - o.x, b.o.z - o.z)
+      // (where somebody lives, in a sea that is open: a birthday parcel used to go to an empty rock)
+      ISL.filter(q => q !== e && q.o.land !== false && isleLives(q) && seaOpen(q.o.reg)).sort(
+        (a, b) => (a.o.reg !== o.reg) - (b.o.reg !== o.reg) || Math.hypot(a.o.x - o.x, a.o.z - o.z) - Math.hypot(b.o.x - o.x, b.o.z - o.z)
       )[0] || e,
     oth = { kind: 'dock', x: other.o.x, z: other.o.z, r: other.o.r * 1.2, isl: other.o.name };
   const st =
@@ -64,7 +77,7 @@ function questSteps(e) {
           good: 'lamp oil',
           n: 2,
           ...home,
-          text: 'Bring 2 lamp oil to ' + o.name + ' (any market sells it)'
+          text: 'Bring 2 lamp oil to ' + o.name + ' from another market'
         }
       ];
     case 'A new millstone':
@@ -113,7 +126,7 @@ function questSteps(e) {
         }
       ];
     case 'A full hold': {
-      const g = (e.lab.econ.buys[0] || ['rope'])[0];
+      const g = questGood(e);
       return [
         {
           kind: 'deliver',
@@ -163,7 +176,7 @@ function questSteps(e) {
           kind: 'sea',
           ...seaSpot(o, 220, 320),
           r: 16,
-          text: 'Find the lost rowing boat out in the fog',
+          text: 'Find the lost rowing boat',
           prop: 'rowboat'
         },
         { ...home, text: 'Bring them home to ' + o.name }
@@ -182,7 +195,7 @@ function questSteps(e) {
         {
           kind: 'dock',
           ...lm('hero'),
-          text: 'Dock and ask who rings the bell up by the ' + e.lab.name.hero.toLowerCase()
+          text: 'Dock and find out who rings the bell up by the ' + e.lab.name.hero.toLowerCase()
         }
       ];
     case 'Salvage':
@@ -215,7 +228,7 @@ function questSteps(e) {
           x: w ? o.x + w.g.position.x : o.x,
           z: w ? o.z + w.g.position.z : o.z,
           r: 9,
-          text: 'Dock: the harbour folk know where the white stag grazes'
+          text: 'Dock and look for the white stag'
         }
       ];
     }
@@ -361,7 +374,7 @@ Object.assign(QREW, {
 });
 function regionQuest(e) {
   const L = e.lab;
-  if (!L || !L.quest || e.o.main) return;
+  if (!L || !L.quest || e.o.main || !isleLives(e)) return; // (these are asked by people: not on an empty island)
   const pool = REGQ[e.o.reg];
   if (!pool) return;
   if ((e.o.seed | 0) % 2 !== 0) return;
@@ -370,10 +383,11 @@ function regionQuest(e) {
 function questAccept(e) {
   const Q = e.lab.quest,
     steps = questSteps(e);
-  LOG.q = { isl: e.o.name, title: Q.title, steps, i: 0, cov: 0, reward: QREW[Q.title] || 15, giver: Q.giver, gift: Q.reward };
+  LOG.q = { isl: e.o.name, title: Q.title, steps, i: 0, cov: 0, reward: questPay(e), giver: Q.giver, gift: Q.reward };
   if (Q.title === 'Post run') holdAdd('parcel', 1);
   saveLog();
-  say(Q.giver, 'Thank you. ' + steps[0].text + '.');
+  if (giverTalks(Q.giver)) say(Q.giver, 'Thank you. ' + steps[0].text + '.');
+  else say('', steps[0].text + '.');
   ping(660);
 }
 saveDefaults({ qlog: {} }); // (what each finished island job was, and what it paid: for the jobs board)
@@ -392,7 +406,7 @@ function questStepDone() {
     const c0 = LOG.coins;
     coins(q.reward);
     LOG.qlog[q.isl] = { t: q.title, c: LOG.coins - c0, g: q.gift || '' };
-    jobDone({ title: q.title, isl: q.isl, who: q.giver, say: lineFrom('quest.thanks'), pay: LOG.coins - c0, gift: q.gift });
+    jobDone({ title: q.title, isl: q.isl, who: q.giver, say: giverTalks(q.giver) ? lineFrom('quest.thanks') : '', pay: LOG.coins - c0, gift: q.gift });
     musicLift(1.2);
     if (q.title === 'The big one') {
       LOG.fishing.gear = (LOG.fishing.gear | 0) + 1;
@@ -609,7 +623,9 @@ function openQuest(e) {
   const d = document.createElement('div');
   const V = Object.assign(linesVars(e), { giver: Q.giver }),
     qt = lineFrom('quest.' + Q.title, V, 0) || Q.text,
-    pre = done
+    pre = !giverTalks(Q.giver)
+      ? ''
+      : done
       ? lineFrom('quest.done', V)
       : q && q.isl !== e.o.name
         ? lineFrom('quest.busy', V)
@@ -624,7 +640,7 @@ function openQuest(e) {
     '</b>: ' +
     qt +
     '</p><p class="sub">Reward: ' +
-    (QREW[Q.title] || 15) +
+    (q && q.isl === e.o.name ? q.reward : questPay(e)) +
     ' coins' +
     (jobGift(Q.reward) ? ' and ' + jobGift(Q.reward) : '') +
     '</p>' +

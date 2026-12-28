@@ -25,12 +25,13 @@ function hbNews(e) {
   if (!L) return { jobs: 0, search: false, map: false };
   let jobs = 0;
   const seen = LOG.jobsSeen[e.o.name] === jobDay();
+  // (every job that hangs there counts as one: "3 waiting for you" used to be three kinds of them)
   if (L.quest && !LOG.qdone.includes(e.o.name) && !LOG.q && !seen) jobs++;
   if (L.market && !seen) {
     try {
-      jobs += bountyBoard(e).filter(q => !(LOG.bounty.taken || {})[q.id]).length ? 1 : 0;
+      jobs += bountyBoard(e).filter(q => !(LOG.bounty.taken || {})[q.id]).length;
+      if (!LOG.cargo) jobs += [cargoOffer(e), cargoOffer(e, true)].filter(Boolean).length;
     } catch (err) {}
-    if (!LOG.cargo) jobs++;
   }
   if (LOG.bounty.list.some(q => q.isl === e.o.name && bountyHave(q) >= q.n)) jobs++; // something ready to hand in
   if (LOG.cargo && LOG.cargo.to === e.o.name) jobs++;
@@ -108,7 +109,7 @@ function openJobs(e) {
     if (q.isl !== e.o.name)
       mine.push([
         'For ' + bountyWho(q).name + ' on ' + q.isl + ': ' + bountyText(q) + ' · you have ' + bountyHave(q),
-        Math.round(q.pay * ((ISL.find(i => i.o.name === q.isl) && SEA_PAY[ISL.find(i => i.o.name === q.isl).o.reg]) || 1)) + 'c',
+        bountyPays(q) + 'c',
         null,
         null
       ]);
@@ -121,15 +122,16 @@ function openJobs(e) {
     const done = LOG.qdone.includes(e.o.name),
       busy = LOG.q && LOG.q.isl !== e.o.name,
       here = LOG.q && LOG.q.isl === e.o.name;
-    head('The harbourmaster');
+    const lives = hmLives(L); // (nobody lives on a wild island: no harbourmaster, and no list of his)
+    head(lives ? 'The harbourmaster' : 'A job here');
     row(
       done
         ? (q => '<b>✓ Done' + (q ? ': ' + q.t : '') + '</b><br><span class="sub">' + (q ? '+' + q.c + ' coins' + (jobGift(q.g) ? ' and ' + jobGift(q.g) : '') : 'You helped here. They have not forgotten.') + '</span>')(LOG.qlog[e.o.name])
         : here
           ? 'Your job here: ' + LOG.q.title
           : busy
-            ? 'They have a job, but you are busy with one for ' + LOG.q.isl + '.'
-            : 'Has a job: ' + L.quest.title,
+            ? 'There is a job, but you are busy with one for ' + LOG.q.isl + '.'
+            : (lives ? 'Has a job: ' : '') + L.quest.title,
       '',
       done ? null : 'Read',
       () => {
@@ -173,7 +175,7 @@ function openJobs(e) {
     }
   }
   // the harbour master's standing list
-  const G = goalsActive();
+  const G = hmLives(L) ? goalsActive() : [];
   if (G.length) {
     head('The harbourmaster’s list');
     for (const g of G) row('<b>' + g[1] + '</b><br><span class="sub">' + g[2] + '</span>', g[4] + 'c');
@@ -187,8 +189,8 @@ hbAddRows(25, (e, L) => {
   const N = hbNews(e);
   const jb = hbRow(
     '&#9873;',
-    'Jobs board',
-    N.jobs ? N.jobs + ' waiting for you' : 'the harbourmaster’s list, bounties, cargo',
+    hmLives(L) ? 'Jobs board' : 'A job here',
+    !hmLives(L) ? L.quest.title : N.jobs ? N.jobs + ' waiting for you' : 'the harbourmaster’s list' + (L.market ? (unl('bounty') ? ', bounties' : '') + ', cargo' : ''),
     () => openJobs(e)
   );
   return N.jobs ? hbBadge(jb, 'new') : jb;

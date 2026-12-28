@@ -20,8 +20,13 @@ function gossipLine(e) {
         Math.round(((Math.atan2(dx, -dz) / TAU + 1) % 1) * 8) % 8
       ]
     };
-  const kinds = [q.o.feat === 'ruin' ? 'gossip.empty' : 'gossip.help', 'gossip.find', 'gossip.strange'];
-  if ((q.o.seed | 0) % 3 !== 1) kinds.push('gossip.chest');
+  // (only what is so: help where somebody lives and still wants it, a find or a chest that is still there, "nobody lives there" where nobody does)
+  const F = foundOf(q),
+    kinds = ['gossip.strange'];
+  if (!isleLives(q)) kinds.push('gossip.empty');
+  else if (!(LOG.qdone || []).includes(q.o.name)) kinds.push('gossip.help');
+  if (!F[0]) kinds.push('gossip.find');
+  if (isleBar(q) && !F[3]) kinds.push('gossip.chest');
   const t = lineFrom(kinds[Math.floor(r() * kinds.length)], V) || lineFrom('gossip.strange', V);
   if (!t) return null;
   LOG.rumor[q.o.name] = 1;
@@ -31,11 +36,10 @@ function gossipLine(e) {
 }
 function gossipOnLand(e) {
   if (!e) return;
+  HBR.first = !LOG.visited[e.o.name]; // (lines for a first visit: play/dialogue.js, lineCan)
   LOG.visited[e.o.name] = 1;
   saveLog();
   if (e.lab && e.lab.name && e.lab.name.life !== 'Inhabited') return; // nobody here to talk to
-  const P = (e.lab && e.lab.people) || [],
-    names = LINES.sec['names.' + e.o.reg] || ['Someone'],
-    t = gossipLine(e);
-  if (t) say(typeof localName === 'function' ? localName(e.o.reg, t) : names[Math.floor(Math.random() * names.length)], t);
+  const t = gossipLine(e);
+  if (t) say(whoTalks(e, t), t); // (who lives where: people/residents.js)
 }

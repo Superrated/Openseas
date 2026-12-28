@@ -10,7 +10,6 @@ const FACES = {};
 // ---------- the photographs ----------
 const FACE_W = 208;
 const FACE_BG = { king: '#7f9bb0', witch: '#6d7f78', drown: '#5f97a0', murk: '#7d8288', ember: '#b07a58', sleep: '#8d85ab', frost: '#8fb0c4' };
-const FACE_SHE = /Anke|Femke|Lieve|Rosalie|Bet$|Morwen|Tansy|Hazel|Mother|Serafina|Livia|Chiara|Brenna|Una|Saoirse|Eleni|Daphne|Mira|Ilse|Nell|Sigrun|Ragna|Tove/;
 // who: a name from CAST_DEF, or { seed, she, name } for somebody of a small harbour. Gives three canvases, or null
 function faceMake(who, bg) {
   const key = typeof who === 'string' ? who : 'f' + who.seed;
@@ -117,7 +116,7 @@ function faceMake(who, bg) {
 function faceHM(e) {
   if (e.o.main && STORY_HM[e.o.reg]) return HMF_WHO[e.o.reg];
   const n = hmName(e);
-  return { seed: Math.abs(e.o.seed | 0) % 9973, she: FACE_SHE.test(n), name: n };
+  return { seed: Math.abs(e.o.seed | 0) % 9973, she: whoShe(n), name: n };
 }
 // ---------- the pile ----------
 function hbtAdd(it) {
@@ -131,7 +130,7 @@ function hbtSay(who, text) {
   if (!HBT.opening && !HBT.on) return false;
   const map = /mapmaker/i.test((who || '') + ' ' + text.slice(0, 60)),
     cast = who && CAST_SAYS.find(r => r[0].test(who));
-  hbtAdd({ who: who || (map ? 'The mapmaker' : ''), html: text, face: cast ? cast[1] : map ? 'mapmaker' : who && /^[A-Z]/.test(who) && !/ in |letter|crew/i.test(who) ? { seed: [...who].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), she: FACE_SHE.test(who) } : null });
+  hbtAdd({ who: who || (map ? 'The mapmaker' : ''), html: text, face: cast ? cast[1] : map ? 'mapmaker' : who && /^[A-Z]/.test(who) && !/ in |letter|crew/i.test(who) ? { seed: [...who.split(',')[0]].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), she: whoShe(who) } : null });
   if (HBT.on && !HBT.opening) hbtButton();
   return true;
 }
@@ -266,7 +265,7 @@ function hbtVoice(it) {
   if (!f && !it.who) return 0;
   const key = typeof f === 'string' ? f : (it.who || '') + ((f && f.seed) || ''),
     h = [...key].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997,
-    she = typeof f === 'string' ? !HBT_LOW.test(f) : f ? f.she : FACE_SHE.test(it.who || '');
+    she = typeof f === 'string' ? !HBT_LOW.test(f) : f ? f.she : whoShe(it.who);
   return (she ? 300 : 165) * (0.9 + 0.25 * h);
 }
 // one syllable: a soft reedy note through a mouth that opens and closes

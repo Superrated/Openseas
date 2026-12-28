@@ -1,16 +1,18 @@
 // ---------- the harbourmaster: he meets every boat that ties up, and always has something to say ----------
-// Story first: each sea has its own lines (data/lines.txt, harbour.story.<sea>), told in order: one when you tie up, the next whenever you ask.
+// Story first, in the main harbour of each sea: its lines (data/lines.txt, harbour.story.<sea>), told in order: one when you tie up, the next whenever you ask.
+// (Only there: they are written for one person, with a pipe, a cat or burnt hands, and the logbook keeps them under that name. They used to be told
+// by whoever kept the next small harbour.)
 // (One line of each sea made way for a letter that the harbourmaster of its main harbour hands over: play/vane-letters.js.)
 // After that: a useful word about your boat, the sea, the mapmaker, the old chart, the night (harbour.tip.*),
 // or what he's heard of the islands nearby (that marks them on your chart).
 // What he said stays on the card until you sail; "Ask the harbourmaster" gets the next thing.
 const HM = { said: null, at: null, tipI: 0 };
 function hmName(e) {
-  const N = LINES.sec['names.' + e.o.reg] || ['Joris'];
-  return 'Harbourmaster ' + N[Math.abs((e.o.seed | 0) + 3) % N.length];
+  const w = whoOn(e).hm; // (who lives where: people/residents.js)
+  return 'Harbourmaster ' + (w ? w.n : 'of ' + e.o.name);
 }
 function hmStory(e) {
-  if (LOG.story.end) return null; // (it is Pip who ties up now: play/long-way-round.js)
+  if (LOG.story.end || !e.o.main) return null; // (after the end it is Pip who ties up: play/long-way-round.js)
   // after the reset at the Ember Arch, the ones you met before have something else to say
   if (typeof storyAfter === 'function' && storyAfter()) {
     const A = LINES.sec['harbour.after.' + e.o.reg];
@@ -35,9 +37,10 @@ function hmStory(e) {
 // useful things, most urgent first; each returns a line or nothing
 const HM_TIPS = [
   e => (LOG.hull < 50 ? lineFrom('harbour.hull', { hull: Math.round(LOG.hull) }) : null),
-  e => (DARK > 0.45 ? lineFrom('harbour.night') : null),
+  e => (byNight() ? lineFrom('harbour.night') : null), // (by the clock: fog is dark too)
   e => {
     const cur = SEA_ORDER[LOG.open - 1];
+    if (e.o.reg !== cur) return null; // (what waits in another sea is not his to talk about)
     if (!(typeof seaBossNote === 'function' && seaBossNote(cur) && seaNeed(cur) <= 0)) return null;
     // (the Admiral wants missions done first)
     if (cur === 'king' && typeof regMissions === 'function' && regMissions() < VANE_NEED && !LOG.vane.won)
@@ -77,6 +80,7 @@ function hmNext(e, fresh) {
   return t ? { t } : null;
 }
 const hmLives = L => !L || !L.name || L.name.life === 'Inhabited';
+const byNight = () => WX.tod < 0.22 || WX.tod > 0.82; // (dawn is .24, nightfall .86: "Make camp", sea/treasure.js)
 // a new visit: he speaks first
 HB_ARRIVE.push(e => {
   if (HM.at !== e.o.name || HBR.visit !== e.o.name) {

@@ -151,8 +151,9 @@ hbAddRows(20, (e, L) =>
           openTrade(e);
           $('pnlB').prepend(hbBack(e));
           HBR.mk = (HBR.mk | 0) + 1;
-          const t = HBR.mk % 2 ? lineFrom('market.hello', linesVars(e)) : null; // (every other visit)
-          if (t) say('At the market', t);
+          const m = whoOn(e).market,
+            t = HBR.mk % 2 ? lineFrom('market.hello', Object.assign(linesVars(e), { she: m && m.she })) : null; // (every other visit)
+          if (t) say(marketWho(e), t);
         }
       )
     : null
@@ -161,8 +162,7 @@ hbAddRows(30, (e, L) =>
   L && L.name && L.name.life === 'Inhabited'
     ? hbRow('&#10077;', 'Talk to the locals', 'what they say about the other islands', () => {
         const t = gossipLine(e);
-        const names = LINES.sec['names.' + e.o.reg] || ['Someone'];
-        if (t) say(typeof localName === 'function' ? localName(e.o.reg, t) : names[Math.floor(Math.random() * names.length)], t);
+        if (t) say(whoTalks(e, t), t);
         else say('', 'Nobody has much to say today.');
         openHarbour(e);
       })

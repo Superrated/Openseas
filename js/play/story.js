@@ -12,25 +12,19 @@
 // =====================================================================
 saveDefaults({ story: { draw: {}, vane: {}, tale: {}, note: {}, act: 0, gust: 0 } });
 const STORY = { inSea: 0, sea: null, bottle: null, calm: 0, gust: 0, ship: null, horn: 0 };
-// the harbourmaster of each main harbour: a name and one habit
+// the harbourmaster of each main harbour: a name, one habit, he or she
 const STORY_HM = {
-  king: ['Old Bertel', 'pipe'],
-  witch: ['Maud', 'cat'],
-  drown: ['Ottilie', 'squint'],
-  murk: ['Fergus', 'stick'],
-  ember: ['Yiannis', 'burnt hands'],
-  sleep: ['Old Nell', 'humming'],
-  frost: ['Sigrun', 'dog']
+  king: ['Old Bertel', 'pipe', 'he'],
+  witch: ['Maud', 'cat', 'she'],
+  drown: ['Ottilie', 'squint', 'she'],
+  murk: ['Fergus', 'stick', 'he'],
+  ember: ['Yiannis', 'burnt hands', 'he'],
+  sleep: ['Old Nell', 'humming', 'she'],
+  frost: ['Sigrun', 'dog', 'she']
 };
+// (their words, [harbour.story.*] and [harbour.after.*], are theirs alone: the pipe, the cat, the burnt hands. Small harbours do not tell them: play/harbourmaster.js)
 const storyIdx = s => Math.max(0, SEA_ORDER.indexOf(s));
 const storyAfter = () => (LOG.story.act | 0) >= 1; // after the reset at the Ember Arch
-{
-  const _n = hmName;
-  hmName = function (e) {
-    const H = e && e.o && e.o.main && STORY_HM[e.o.reg];
-    return H ? 'Harbourmaster ' + H[0] : _n.apply(this, arguments);
-  };
-}
 // ---------- the book ----------
 const STORY_HAND = "font-family:'Segoe Script','Bradley Hand','Comic Sans MS',cursive;color:#2b3550";
 function storyBook(e) {
@@ -250,7 +244,7 @@ HB_AFTER.push((e, box) => {
   const _g = gossipLine;
   gossipLine = function (e) {
     const i = e && e.o ? storyIdx(e.o.reg) : 0,
-      p = i < 2 && !storyAfter() ? 0 : 0.04 + 0.05 * i + (storyAfter() ? 0.2 : 0); // (nobody slips in the first two seas: too soon)
+      p = LOG.story.end || (i < 2 && !storyAfter()) ? 0 : 0.04 + 0.05 * i + (storyAfter() ? 0.2 : 0); // (nobody slips in the first two seas: too soon; and nobody any more after the end)
     if (STORY.slipOK && Math.random() < p) {
       const t = lineFrom(i >= 4 || storyAfter() ? 'slip.deep' : 'slip.early', linesVars(e));
       if (t) return t;

@@ -56,13 +56,46 @@ function islandAt(x, z) {
 // what a harbour is short of. Every island used to ask for lamp oil and for something no other island had, so no trip ever paid.
 // Now: one thing its neighbours make, and one from the chandler or from far away (tea and spice come with the trading cog)
 const TRADE_LOCAL = ['wool', 'cheese', 'sea salt', 'wool', 'dressed stone', 'cheese', 'basalt slabs', 'eggs'];
+// What every market makes and sells, known before the island is built (tests/agree.js checks it against the islands). Whoever promises that
+// something can be bought "at another market" asks goodsAt: no job, no want and no neighbour may ask for what nobody sells
+const MKT_SELLS = {
+  Zoutmond: ['wool', 'fish', 'eggs'],
+  Hollewiek: ['apples', 'sea salt', 'fish'],
+  Kraaienhoek: ['apples', 'sea salt', 'fish'],
+  Veerhaven: ['apples', 'fish', 'sea salt'],
+  'Lantern Bight': ['wool', 'fish', 'hay'],
+  Nettlewick: ['fish', 'apples', 'sea salt'],
+  Kaminos: ['basalt slabs', 'hay', 'fish'],
+  Hush: ['hay', 'wool', 'fish'],
+  Frostgard: ['apples', 'fish', 'basalt slabs']
+};
+const CHANDLER = ['lamp oil', 'rope', 'timber']; // (for sale everywhere, but not where they are short of them)
+// the markets you can get to from this sea that sell a thing, not counting this island's own
+const goodsAt = (g, reg, not) => Object.keys(MKT_SELLS).filter(n => {
+  const q = n !== not && ISL.find(e => e.o.name === n);
+  return q && SEA_ORDER.indexOf(q.o.reg) <= SEA_ORDER.indexOf(reg) && (MKT_SELLS[n].includes(g) || (CHANDLER.includes(g) && !(q.lab && q.lab.econ && mktWants(q).some(w => w[0] === g))));
+});
+// WHAT AN ISLAND IS SHORT OF, and why: the one answer for its market, its harbourmaster, its jobs and the tags in other markets.
+//  [{ good: g => is it that, what: 'food', n, why: 'news' (play/world-news.js) or 'job' (its own island job), early }]
+//  early: after the Arch he knows what is coming, but nobody there does: they keep what they have, and nobody says a word about it
+function isleShort(e) {
+  const L = [];
+  if (!e || !ISL.includes(e)) return L; // (a trading cog is not short of anything)
+  if (typeof newsAsks === 'function')
+    for (const { A, Q, s } of newsAsks(e)) L.push({ good: Q.good, what: Q.what, n: Q.n - (s.got[Q.end] | 0), id: A.id, why: 'news', early: s.st < Q.from });
+  const g = !(LOG.qdone || []).includes(e.o.name) && questGood(e);
+  if (g && !L.some(q => q.good(g))) L.push({ good: q => q === g, what: g, n: QUEST_GOOD[e.lab.quest.title][0], why: 'job' });
+  return L;
+}
 function mktWants(e) {
   const E = e.lab.econ;
   if (E.want) return E.want;
   let h = 7;
   for (const c of e.o.name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const L = TRADE_LOCAL.filter(g => !E.sells.some(q => q[0] === g)),
-    a = L[h % L.length],
+  let L = TRADE_LOCAL.filter(g => !E.sells.some(q => q[0] === g));
+  const had = L.filter(g => !e.o.reg || goodsAt(g, e.o.reg, e.o.name).length); // (it wanted dressed stone, which nobody in the whole world sells)
+  if (had.length && !had.includes(L[h % L.length])) L = had;
+  const a = L[h % L.length],
     far = E.buys.filter(q => q[0] !== 'lamp oil' && q[0] !== a),
     b = h % 3 === 0 || !far.length ? E.buys[0] : far[0];
   return (E.want = [[a, Math.round(BASEP[a] * 1.4)], b]);
@@ -70,22 +103,24 @@ function mktWants(e) {
 // where you have been that is short of this (they told you when you were there)
 saveDefaults({ short: {} });
 function shortOf(g, not) {
-  const L = Object.keys(LOG.short).filter(n => n !== not && LOG.short[n].includes(g));
+  const news = ISL.filter(e => LOG.visited[e.o.name] && isleShort(e).some(q => q.why === 'news' && !q.early && q.good(g))).map(e => e.o.name),
+    L = [...new Set(news.concat(Object.keys(LOG.short).filter(n => LOG.short[n].includes(g))))].filter(n => n !== not);
   return L.length ? L.map(n => [n, ISL.find(e => e.o.name === n)]).filter(q => q[1]).sort((a, b) => dist2(a[1].o.x, a[1].o.z) - dist2(b[1].o.x, b[1].o.z)).map(q => q[0])[0] : '';
 }
 function priceList(e) {
   const E = e.lab.econ,
     want = mktWants(e),
     sells = E.sells.map(([g, p]) => [g, p]);
-  // (chandlers' goods are for sale everywhere, but not where they are short of them)
-  for (const g of ['lamp oil', 'rope', 'timber'])
+  for (const g of CHANDLER)
     if (!sells.some(q => q[0] === g) && !want.some(q => q[0] === g)) sells.push([g, Math.round(BASEP[g] * 1.15)]);
   const buys = {};
   for (const [g, p] of want) buys[g] = isFish(g) || /fish/.test(g) ? p : Math.round(p * TUNE.wantPay);
-  // (what this island is asking for in the news, food in a bad harvest say, it has none of to sell: play/world-news.js)
-  const need = typeof newsAsks === 'function' && ISL.includes(e) ? newsAsks(e).map(q => q.Q) : [],
-    short = g => need.some(Q => Q.good(g));
-  return { sells: sells.filter(q => !short(q[0])).map(([g, p]) => [g, Math.round(p * mktBuyK(e, g))]), buys, need, short, none: sells.some(q => short(q[0])) };
+  // (what this island is asking for, in the news or in its own job, it has none of to sell)
+  const all = isleShort(e),
+    need = all.filter(q => !q.early),
+    short = g => all.some(Q => Q.good(g)),
+    wants = g => need.some(Q => Q.good(g));
+  return { sells: sells.filter(q => !short(q[0])).map(([g, p]) => [g, Math.round(p * mktBuyK(e, g))]), buys, need, all, short, wants, none: sells.some(q => short(q[0])) };
 }
 function sellPrice(e, g) {
   const L = priceList(e),
@@ -95,6 +130,7 @@ function sellPrice(e, g) {
     L.buys[g] ||
     (isFish(g) && L.buys.fish ? Math.round((L.buys.fish * (BASEP[g] || 6)) / (BASEP.fish || 6)) : 0) ||
     Math.max(1, Math.round((BASEP[g] || 8) * 0.6));
+  if (L.wants(g)) p = Math.max(p, Math.round((BASEP[g] || 6) * 1.25)); // (what they are short of they pay for: "wanted" used to mean 60% of the usual price)
   if (typeof newsK === 'function') p *= newsK(e, g); // (dear for them is dear for you)
   if (own) p = Math.min(p, Math.floor(own[1] * 0.85));
   return Math.max(1, Math.round(p * mktSellK(e, g)));
@@ -152,11 +188,11 @@ function openTrade(e) {
       },
       LOG.coins < p || holdN() >= HOLD_MAX
     );
-  if (L.need.length) {
+  if (L.all.length) {
     // (they are short of it themselves: it is not for sale here, and it is the first thing they want)
     const p = document.createElement('p');
     p.className = 'sub';
-    p.textContent = 'No ' + L.need.map(Q => Q.what).join(' or ') + ' for sale: they are short of it themselves.';
+    p.textContent = 'No ' + L.all.map(Q => Q.what).join(' or ') + ' for sale: they ' + (L.need.length ? 'are short of it themselves.' : 'are keeping what they have.');
     box.append(p);
   }
   const t2 = document.createElement('div'),
@@ -192,7 +228,7 @@ function openTrade(e) {
       g +
         ' ×' +
         LOG.hold[g] +
-        (L.buys[g] || (isFish(g) && L.buys.fish) || L.short(g) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
+        (L.buys[g] || (isFish(g) && L.buys.fish) || L.wants(g) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
       sellPrice(e, g),
       'Sell',
       () => {

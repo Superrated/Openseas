@@ -13,9 +13,9 @@ const NOTE_OWN = [
   ['Choir', 'Thursdays, whatever the weather. We are short of a bass and of patience.'],
   ['Wanted', 'Somebody who can read tide tables to somebody who can’t. Pays in eggs.'],
   ['To whoever takes the apples', 'We know. Take the lower ones, the ladder is broken.'],
-  ['Lessons', 'Knots, whistling, and how to look at clouds. Old Harm, end of the jetty.'],
+  ['Lessons', 'Knots, whistling, and how to look at clouds. End of the jetty.'],
   ['Thank you', 'To the stranger who mended the gate. It squeaks again, but that’s our fault.'],
-  ['Notice', 'The bell will be rung at noon. If it rings at any other time, that’s the wind, or Pieter.'],
+  ['Notice', 'The bell will be rung at noon. If it rings at any other time, that’s the wind.'],
   ['Swap', 'Two geese for one quiet goose.'],
   ['Dance', 'On the quay, first warm evening. Bring your own chair and somebody else’s aunt.'],
   ['Please', 'Stop feeding the big gull. He has started coming in.']

@@ -8,62 +8,13 @@
 #   {island} this island   {sea} the sea you are in   {other} another island   {dir} which way it lies
 #   {good} something this market sells   {want} something this market wants   {giver} who gives the quest
 #
-#  Section names: greet.<sea> or greet.any for islanders; names.<sea> for their names; market.*; quest.*;
+#  A line may start with what it needs, between < and >: <at Hush, Drowse> only there, <not Hush> anywhere else, <first> / <again> on his
+#  first visit or later, <he> / <she> who says it, <race> Vane not beaten yet, <room> in the hold, <soft> no copper yet (js/play/dialogue.js).
+#  Who says it (names, faces, who is a man or a woman, on which island): js/people/residents.js.
+#
+#  Section names: greet.<sea> or greet.any for islanders; market.*; quest.*;
 #  quest.<exact quest title> to rewrite a quest's text; gossip.*; fish.*; story.* for the main story (later).
 # =====================================================================
-
-[names.king]
-Anke
-Bram
-Femke
-Joost
-Lieve
-Maarten
-Rosalie
-Wout
-
-[names.witch]
-Old Bet
-Morwen
-Tansy
-Corvin
-Hazel
-Mother Ash
-
-[names.drown]
-Serafina
-Matteo
-Livia
-Old Tomas
-Chiara
-
-[names.murk]
-Brenna
-Ciaran
-Una
-Old Fergal
-Saoirse
-
-[names.ember]
-Nikos
-Eleni
-Stavros
-Ilias
-Daphne
-
-[names.sleep]
-Mira
-Soren
-Hush-the-elder
-Ilse
-Nell
-
-[names.frost]
-Sigrun
-Halvard
-Ragna
-Eskil
-Tove
 
 [greet.any]
 Morning. Or whatever it is out there.
@@ -118,17 +69,17 @@ We hunt whales, fish cod, and tell lies by the fire. Sit down.
 Your fingers will freeze to the sheets out there. Wear gloves.
 
 [market.hello]
-Fresh this morning. Mostly.
+Fresh today. Mostly.
 Take a look. Fair prices, mostly.
-Buying or selling? Either way, don't haggle with my wife.
-You've a good hold on that boat. Fill it up.
+<he> Buying or selling? Either way, don't haggle with my wife.
+<room> You've a good hold on that boat. Fill it up.
 We'll take {want} off your hands, if you've got any.
 Mind the crates. Mind the cat.
-You again. Good. You pay.
+<again> You again. Good. You pay.
 Don't squeeze the {good}.
 Everything you see is for sale. Not the cat.
 Slow day. Be kind.
-The wind's been at the stall all morning. So have my nephews.
+The wind's been at the stall all day. So have my nephews.
 If it's {want} you're carrying, we should talk.
 My mother ran this stall. She'd have charged you more.
 
@@ -181,10 +132,10 @@ Still talking about what you did, round here.
 Our kite snapped its string and blew out to sea. A gull saw it caught on a sea stack. Sail close and pick it off the rock.
 
 [quest.Oil for the lamp]
-The lamp drinks a barrel a week and the supply boat is three days late. Bring 2 barrels of lamp oil from any market before the lamp goes dark.
+The lamp drinks a barrel a week and the supply boat is three days late. Bring 2 barrels of lamp oil from another market before the lamp goes dark.
 
 [quest.A full hold]
-Nobody has brought {want} in a month. Buy 3 {want} cheap at another market and sell them here before the next fair.
+Nobody has brought {want} in a month. Buy 3 {want} at another market and bring them here before the next fair.
 
 [quest.The big one]
 There is a fish out there the size of a rowing boat. Follow the diving gulls and you will find where it feeds. Mark the spot for me, and I'll give you my old rod. It's better than yours.
@@ -193,7 +144,7 @@ There is a fish out there the size of a rowing boat. Follow the diving gulls and
 They say there's a chest on the sandbar off {other}, out to the {dir}. Only when the tide is right out.
 
 [gossip.find]
-My cousin lost something on {other}, out to the {dir}. Never went back for it.
+Somebody lost something on {other}, out to the {dir}. Never went back for it.
 
 [gossip.help]
 They could use a hand on {other}, out to the {dir}, I hear.
@@ -471,8 +422,9 @@ A dry hold sells better. Salt your fish before they spoil.
 Pirates fire a warning shot first. Run downwind, they're slow when they turn.
 
 [harbour.tip.king]
-Admiral Vane races every captain who wants the King's charter. Sharp on a beat, she is, but she's slow through a tack.
-The Kingdoms are the gentlest water you'll ever sail. Learn the boat here.
+<race> Admiral Vane races every captain who wants the King's charter. Sharp on a beat, she is, but she's slow through a tack.
+<race> The Kingdoms are the gentlest water you'll ever sail. Learn the boat here.
+The Kingdoms are the gentlest water you'll ever sail.
 
 [harbour.tip.witch]
 Green lights on the water at night? Follow them if you're brave. Most come back richer. Most.
@@ -496,12 +448,12 @@ Calms last long on the Sleeping Sea. Bring oars, and patience.
 
 [harbour.tip.frost]
 Ice calves off the bergs without warning. Give them a wide berth.
-Your hull doesn't like the cold. Copper sheathing helps, if you can afford it.
+<soft> Your hull doesn't like the cold. Copper sheathing helps, if you can afford it.
 
 # what his own island is short of (the news: play/world-news.js). {what} = food, timber ...; {n} = how many are still wanted
 [harbour.need]
-We're short of {what} here ourselves, so you'll find none in our market. {n} more is what's asked. Bring it and you'll be thanked for it.
-It's {what} we want on this island, more than coins. There's none to sell you. {n} would see us through.
+We're short of {what} here ourselves. {n} more is what's asked. Bring it and you'll be thanked for it.
+It's {what} we want on this island, more than coins. {n} would see us through.
 
 [harbour.hull]
 Your hull's at {hull}% and taking water. Any yard will patch it, before the next blow does it for you.
@@ -509,7 +461,7 @@ That boat's leaking like a basket. {hull}%, I'd say. Get it seen to.
 
 [harbour.night]
 Sailing at night? Light your lantern, or the reefs will find you before you find them.
-Dark's coming in. Rest here if you can; the sea's harder at night, and the fish bolder.
+It's black out there. Rest here if you can; the sea's harder at night, and the fish bolder.
 
 [harbour.boss.king.wait]
 Admiral Vane won't race a nobody. Do {n} more jobs in these waters first: a cargo run, an islander's errand. Then she'll know your name.
@@ -658,9 +610,9 @@ The sea, as she does, gives back small things. A bottle. A drawing. A child's ha
 
 [slip.early]
 Same as last time? (They blink.) Sorry. Don't know why I said that.
-Back already? (They frown.) No, wait. You've never been here.
+<first> Back already? (They frown.) No, wait. You've never been here.
 You'll want the north channel, like before. (A pause.) Like... before what?
-The little one not with you today? (They look confused.) I thought there was a little one.
+The little one not with you? (They look confused.) I thought there was a little one.
 
 [slip.deep]
 You always stop here. Every time. Every single time.
@@ -891,18 +843,18 @@ Food for the soup kitchen
 the ferryman's boathouse
 [talk.harvest.0]
 My knee says more rain. My knee has never once been wrong, and I wish it would try.
-The barley's lying flat at Drieschouw. Three windmills, and nothing to put in them.
+<not Drieschouw> The barley's lying flat at Drieschouw. Three windmills, and nothing to put in them.
 [talk.harvest.1]
 Bread's the size of my fist now, and I've small fists.
-If you've anything to eat in that hold, Veerhaven will kiss you for it. The ferryman cooks for the whole street.
+<not Veerhaven> If you've anything to eat in that hold, Veerhaven will kiss you for it. The ferryman cooks for the whole street.
 My husband sells eggs. He's started locking up the hens. The hens are insulted.
 [talk.harvest.2]
 We've had turnip nine days running. You start seeing faces in them.
-The Jansens left in the night. Took the cat, left the clock.
+<at Veerhaven> The Jansens left in the night. Took the cat, left the clock.
 Somebody could make a fortune selling food this winter. I hope he chokes on it.
 [talk.harvest.good]
 They're keeping the long table. Every year, they say. Bring your own door.
-You're the one with the boat full of food. Sit down. No, sit. You're eating.
+<at Veerhaven> You're the one with the boat full of food. Sit down. No, sit. You're eating.
 [talk.harvest.bad]
 It's quiet at Veerhaven. You don't notice children until there aren't any.
 Next year will be better. We say that, here. It's a sort of prayer.
@@ -935,12 +887,12 @@ they won't say what for
 Rope for Kraaienhoek
 they won't say what for
 [talk.feud.0]
-I'm not saying they took it. I'm saying the Goose didn't fly.
-My cousin married into the other village. We send a card.
+<at Hollewiek, Kraaienhoek> I'm not saying they took it. I'm saying the Goose didn't fly.
+<at Hollewiek, Kraaienhoek> My cousin married into the other village. We send a card.
 [talk.feud.1]
 Have you seen a goat in a hat? No reason.
 There's a boat goes out at midnight, no lantern. And one comes back at four. Smugglers, I expect. Very cheerful smugglers.
-We need a hand, but don't tell the others. Whatever they've told you, we were first.
+<at Hollewiek, Kraaienhoek> We need a hand, but don't tell the others. Whatever they've told you, we were first.
 [talk.feud.holle]
 Hollewiek built the floor. You can tell. It's level.
 [talk.feud.kraai]
@@ -968,10 +920,10 @@ for Mag and Mother Ash
 You can buy a wind off either of them. Just don't buy the same one twice.
 Mother Ash hasn't said Mag's name in thirty years. She says “the kettle woman”, and spits.
 [talk.wind.1]
-Hang your washing out and it dries down one side.
+<at Lantern Bight> Hang your washing out and it dries down one side.
 It wants more rope. Everything wants more rope, if you ask me.
 [talk.wind.good]
-They sit on the jetty of an evening, one at each end. It's nearly friendly.
+<at Lantern Bight> They sit on the jetty of an evening, one at each end. It's nearly friendly.
 [talk.wind.bad]
 If you find a hat out there, it's mine. It's got my name in it. So have I.
 
@@ -997,7 +949,7 @@ Old Tomas coughed up something green and named it. Doctors have no sense of humo
 Don't shake hands. Wave. We all wave now. It looks like we're leaving.
 My grandmother says it came out of the cistern they opened. There's a thing or two down there that was put there on purpose.
 [talk.fever.good]
-I had three apples a day. I never want to see another apple. Thank you for the apples.
+<at Saltgate> I had three apples a day. I never want to see another apple. Thank you for the apples.
 [talk.fever.bad]
 Hear that high one? That's Livia's boy. He'd be pleased. He never could keep quiet.
 
@@ -1023,7 +975,7 @@ Fog plays tricks. So do people. The fog's better at it.
 I'll not say who. I'll say his children had no shoes in autumn, and they've shoes now.
 Count the lights. Lantern Hold is seven. If you see one, stay out.
 [talk.lights.good]
-Seven windows! I could see my own feet. I'd forgotten about them.
+<at Lantern Hold, Corran> Seven windows! I could see my own feet. I'd forgotten about them.
 [talk.lights.bad]
 Nineteen off, and not one lost. They're good men on the Sgeir. That's the worst of it.
 
@@ -1044,10 +996,10 @@ They held out for nine days. On the tenth the youngest smith's child asked for b
 Food for the smiths
 they won't forge another blade
 [talk.hammers.0]
-I've made eleven hundred swords and I've never met anyone who was pleased to see one.
+<at Pyrgos> I've made eleven hundred swords and I've never met anyone who was pleased to see one.
 [talk.hammers.1]
-Hear that? No. Nor me. Isn't it lovely? I haven't slept a wink.
-Bread shop's shut. The masters think we'll fold. My wife can live on spite alone, but the children take after me.
+<at Pyrgos> Hear that? No. Nor me. Isn't it lovely? I haven't slept a wink.
+<at Pyrgos> Bread shop's shut. The masters think we'll fold. My wife can live on spite alone, but the children take after me.
 [talk.hammers.good]
 When they ring it, the fish jump. We think they like it.
 [talk.hammers.bad]
@@ -1070,12 +1022,12 @@ It rang once. Then something very large, a long way down, turned over. Every boa
 Wool for a bell
 quietly, please
 [talk.loud.0]
-(They lean in close.) He sneezed. In the street.
+<at Hush> (They lean in close.) He sneezed. In the street.
 [talk.loud.1]
-(They write it down for you.) WE ARE NOT ANGRY. WE ARE KNITTING.
-We'd tell him to stop, but you'd have to shout to be heard over him.
+<at Hush> (They write it down for you.) WE ARE NOT ANGRY. WE ARE KNITTING.
+<at Hush> We'd tell him to stop, but you'd have to shout to be heard over him.
 [talk.loud.good]
-(A whisper.) He's no trouble now. He breeds moths.
+<at Hush> (A whisper.) He's no trouble now. He breeds moths.
 [talk.loud.bad]
 It turned over. That's all. It turned over, and it didn't wake. We've been holding our breath since Tuesday.
 
@@ -1096,14 +1048,14 @@ The ice took her before they had finished arguing. Each town got its half: Grimh
 Timber for the fires
 a road out to the grain ship
 [talk.ice.0]
-You can see her from here. She looks as if she's waiting to be asked in.
+<at Last Kettle> You can see her from here. She looks as if she's waiting to be asked in.
 [talk.ice.1]
-It was my grandfather's ice. No, listen, there are papers.
-Last Kettle's burning its fence posts. When Last Kettle does something daft, it's usually right.
+<at Grimholm> It was my grandfather's ice. No, listen, there are papers.
+<not Last Kettle> Last Kettle's burning its fence posts. When Last Kettle does something daft, it's usually right.
 [talk.ice.good]
-I hauled next to a Frostgard man. He's got a song about us. It's very rude. I'm learning it.
+<at Grimholm> I hauled next to a Frostgard man. He's got a song about us. It's very rude. I'm learning it.
 [talk.ice.bad]
-Half a ship each. We've made a bench out of ours. Nobody sits on it.
+<at Grimholm, Frostgard> Half a ship each. We've made a bench out of ours. Nobody sits on it.
 
 # ---- the war, and the Crown it is about ----
 [news.war.0]
@@ -1369,7 +1321,7 @@ The sailing school of Zoutmond. Five children, five boats, and one teacher who h
 [little.capsize]
 One of them goes over. The others cheer.
 [little.balloon]
-The mapmaker’s balloon. She says the only honest way to draw a coast is from above.
+The mapmaker’s balloon. He says the only honest way to draw a coast is from above.
 [little.cat]
 The harbour cat has seen you coming for some time. It is not impressed.
 [little.hat]

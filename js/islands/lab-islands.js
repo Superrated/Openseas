@@ -5388,7 +5388,7 @@ const LAB = (() => {
         },
         {
           title: 'Salvage',
-          giver: nm() + ', a trader two islands over',
+          giver: (nm(), 'Floor, a trader'),
           text: 'The old store here still holds good rope and timber. Bring three loads to any market before the winter storms.',
           reward: 'what the trader pays, and first pick of the salvage'
         }
@@ -5397,20 +5397,20 @@ const LAB = (() => {
       return pick(rg, [
         {
           title: 'The white stag',
-          giver: nm() + ', a naturalist',
-          text: 'There is said to be a white stag on this island. Dock there: the harbour folk know where it grazes.',
+          giver: (nm(), 'Warre, a naturalist'),
+          text: 'There is said to be a white stag on this island. Dock there, and find out where it grazes.',
           reward: '25 coins and a page in the naturalist’s book'
         },
         {
           title: 'Count the seals',
-          giver: nm() + ', the harbourmaster',
+          giver: (nm(), 'Rutger, who counts them'),
           text: 'Sail slowly round the island and count every seal hauled out on the rocks. The colony is watched every year.',
           reward: '15 coins and the seal rocks marked on your chart'
         },
         {
           title: 'Feathers for a quill',
-          giver: nm() + ', a scribe',
-          text: 'Puffins nest on the cliff tops here. Walk the edge and pick up five fallen feathers. Do not disturb the nests.',
+          giver: (nm(), 'Marthe, a scribe'),
+          text: 'Puffins nest on the cliff tops here. Walk the edge and pick up three fallen feathers. Do not disturb the nests.',
           reward: 'a fine quill and 10 coins'
         }
       ]);
@@ -5461,7 +5461,7 @@ const LAB = (() => {
         return {
           title: 'The lantern in the cave',
           giver: n + ', the harbourmaster',
-          text: 'Every night a lantern burns in the sea cave under the cliff, and nobody owns up to it. Row in after dark and find out who lights it.',
+          text: 'Every night a lantern burns in the sea cave under the cliff, and nobody owns up to it. Row in and find out who lights it.',
           reward: '25 coins, and whatever you choose to keep quiet about'
         };
       });
@@ -5488,14 +5488,14 @@ const LAB = (() => {
             ' in a month. Buy 3 ' +
             g +
             ' cheap at another market and sell them here before the next fair.',
-          reward: 'you keep the profit, and ' + n + ' gives you a tenth off for good'
+          reward: 'a good word at every stall'
         };
       });
     if (F.falls)
       add(2, () => ({
         title: 'Fresh water',
-        giver: nm() + ', on a becalmed ketch',
-        text: 'A ketch sits becalmed beyond the stacks and the crew have run dry. Fill casks at the waterfall pool and take them out before nightfall.',
+        giver: nm() + ', on the quay',
+        text: 'A ketch sits becalmed beyond the stacks and the crew have run dry. Fill casks at the waterfall pool and take them out to her.',
         reward: 'a spare sail patch and a song in your honour'
       }));
     if (F.arch)
@@ -5525,8 +5525,8 @@ const LAB = (() => {
     });
     add(1, () => ({
       title: 'Lost in the fog',
-      giver: nm() + ', the lighthouse spotter',
-      text: 'A rowing boat went out at dawn and has not come back. The fog is lifting. Find them, they cannot be far.',
+      giver: nm() + ', on the quay',
+      text: 'A rowing boat went out in the fog and has not come back. Find them, they cannot be far.',
       reward: 'the family’s thanks and a hot meal at any cottage on the island'
     }));
     const t = Q.reduce((a, q) => a + q[0], 0);

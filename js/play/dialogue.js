@@ -57,9 +57,38 @@ function lineBag(sec, n) {
   b.last = b.left.splice(Math.floor(Math.random() * b.left.length), 1)[0];
   return b.last;
 }
+// MAY THIS LINE BE SAID HERE AND NOW? A line may start with what it needs, between < and >, with ; between them:
+//   at A, B      only on these islands            not A, B     anywhere but there
+//   first / again   the first time he ties up here / not the first time          he / she    said by a man / a woman
+//   race         as long as Admiral Vane has not been beaten                     room       there is room in the hold
+//   soft         the hull is not coppered yet
+// Whoever picks a line from a section gets one that is true, or nothing. (Lines asked for by number are the story's: they carry no needs.)
+const LINE_NEEDS = /^<([^>]+)>\s*/;
+function lineCan(t, vars) {
+  const m = t.match(LINE_NEEDS);
+  if (!m) return true;
+  const isl = (vars && vars.island) || (HBR.e && HBR.e.o.name) || '';
+  return m[1].split(';').every(q => {
+    q = q.trim();
+    const at = q.match(/^(at|not) (.+)$/);
+    if (at) return at[2].split(/, */).includes(isl) === (at[1] === 'at');
+    if (q === 'first') return !!HBR.first;
+    if (q === 'again') return !HBR.first;
+    if (q === 'he' || q === 'she') return !vars || vars.she === undefined || !!vars.she === (q === 'she');
+    if (q === 'race') return !LOG.vane.won;
+    if (q === 'room') return holdN() < HOLD_MAX;
+    if (q === 'soft') return !refitLv('copper');
+    console.error('lines.txt: what does <' + q + '> need?');
+    return false;
+  });
+}
 function lineFrom(sec, vars, key) {
-  const L = LINES.sec[sec];
+  let L = LINES.sec[sec];
   if (!L || !L.length) return null;
+  if (L.some(t => LINE_NEEDS.test(t))) {
+    L = L.filter(t => lineCan(t, vars)).map(t => t.replace(LINE_NEEDS, ''));
+    if (!L.length) return null;
+  }
   let i = key === undefined ? lineBag(sec, L.length) : Math.floor(Math.abs(key)) % L.length; // (not |0: a big key turned negative and the line came back undefined)
   return L[i].replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
 }
@@ -86,7 +115,7 @@ function linesVars(e) {
     dir: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][
       Math.round(((Math.atan2(dx, -dz) / TAU + 1) % 1) * 8) % 8
     ],
-    good: E && E.sells[0] ? E.sells[0][0] : 'fish',
+    good: (S => (S && S[0] ? S[0][0] : 'fish'))(E && priceList(e).sells), // (what is really on the stall now)
     want: E ? mktWants(e)[0][0] : 'lamp oil'
   };
 }

@@ -590,7 +590,7 @@ if (typeof HM_TIPS !== 'undefined')
       ? COMPASS[Math.round(((Math.atan2(F.x - n.o.x, -(F.z - n.o.z)) / TAU + 1) % 1) * 8) % 8]
       : '';
     return (
-      'The floating market’s moored ' +
+      'The Floating Market’s moored ' +
       (dir ? dir + ' of ' : 'near ') +
       F.near +
       ' today. Odd things for sale, and they pay well for pearls.'

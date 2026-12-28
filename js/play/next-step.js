@@ -69,7 +69,8 @@ function nextStep() {
       const T = taskState(s),
         P = s === 'murk' ? null : (taskPlaces(s) || []).slice(0, SEA_TASKS[s].n).filter((p, i) => !T.d[i]),
         p = P && P.sort((a, b) => dist2(a.x, a.z) - dist2(b.x, b.z))[0];
-      return { t: seaNeedText(s), s: NEXT_HOW[s], x: p && p.x, z: p && p.z, at: '', r: 60 };
+      // (no place: no arrow and no distance. In the Murk it said "No arrow this time" and pointed at the middle of the world)
+      return { t: seaNeedText(s), s: NEXT_HOW[s], x: p ? p.x : undefined, z: p ? p.z : undefined, at: '', r: 60 };
     }
     const G = GUARD_DEFS[s];
     if (G && !LOG.guard[s]) return nextAt(G.title, 'From ' + M.o.name + ': ' + G.sub.replace(/ · /g, ', ') + '.', M);

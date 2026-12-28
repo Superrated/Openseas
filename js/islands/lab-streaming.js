@@ -208,6 +208,7 @@ function labSwap(e, on, built, msUsed, frozen) {
     e.stacks = L.stacks;
     restack();
     regionQuest(e);
+    whoQuest(e); // (who asks: people/residents.js)
     findsSpawn(e);
     if (e.o.main && e.o.name === 'Zoutmond' && !LOG.zStart) {
       const q = e.lms.find(q => q.id === 'quay'),

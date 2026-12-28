@@ -45,7 +45,7 @@ function cargoOffer(e) {
       q !== e &&
       q.o.land !== false &&
       (typeof seaOpen !== 'function' || seaOpen(q.o.reg)) &&
-      (!q.lab || q.lab.market)
+      isleLives(q) // (there is no doctor on an empty rock)
   )
     .map(q => ({ q, d: Math.hypot(q.o.x - e.o.x, q.o.z - e.o.z) }))
     .filter(q => q.d > 450 && q.d < 2000);
@@ -78,7 +78,7 @@ function cargoTake(o) {
   holdAdd(o.kind, o.n);
   LOG.cargo = Object.assign({}, o, { t0: time });
   saveLog();
-  say('The harbourmaster', o.line.replace('{to}', o.to));
+  say(ISL.some(q => q.o.name === o.from) ? hmName(ISL.find(q => q.o.name === o.from)) : 'The harbourmaster', o.line.replace('{to}', o.to));
   ping(660);
   return true;
 }

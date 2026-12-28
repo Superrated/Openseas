@@ -11,7 +11,7 @@ const ERRAND = {
   'Three lanterns adrift': [{ move: 'drift' }, { move: 'drift' }, { move: 'drift' }],
   'The big one': [{ move: 'swim', stay: 16, r: 30, text: 'Follow the diving gulls and stay with the big fish until it tires' }],
   'Follow the light': [{ move: 'lead', stay: 38, r: 62, text: 'A light is moving out in the fog. Follow it, and don’t lose it' }],
-  'Lost in the fog': [{ slow: 3, text: 'Find the lost rowing boat out in the fog, and come alongside gently' }],
+  'Lost in the fog': [{ slow: 3, text: 'Find the lost rowing boat, and come alongside gently' }],
   'Fresh water': [null, { slow: 3, text: 'Take the water out to the becalmed ketch, and come alongside gently' }],
   'The lantern in the cave': [{ slow: 2.6, text: 'Creep in close under the cliffs to the sea cave' }],
   'The bells below': [{ fast: 5 }, { fast: 5 }, { fast: 5 }],
@@ -27,7 +27,7 @@ const ERRAND = {
 //  out: [near, far] = a spot at sea that far off the island · late: the clock starts when this step does
 const ERR_MORE = {
   'Oil for the lamp': { out: [170, 260], r: 18, stay: 6, prop: 'rowboat', text: 'Now somebody has to say if it can be seen. The keeper’s brother is out there in a rowing boat. Go and look back with him' },
-  'A full hold': { out: [140, 230], r: 16, slow: 3, prop: 'rowboat', text: 'One of the three was for old Mieke, who won’t come ashore. Bring it to her boat, and come alongside gently' },
+  'A full hold': { out: [140, 230], r: 16, slow: 3, prop: 'rowboat', text: 'One of the three was for somebody who won’t come ashore. Bring it to her boat, and come alongside gently' },
   'Sheep on the ledges': { out: [25, 60], r: 11, slow: 2.6, prop: 'sheep', text: 'One of them has fallen in and is swimming the wrong way. Come alongside gently and pull it out by the wool' },
   'The last entry': { out: [200, 320], r: 20, stay: 9, prop: 'lantern', text: 'The last line in the logbook is a place on the water. Go there, and wait a moment' },
   'The bell that rings itself': { out: [30, 70], r: 11, slow: 2.6, prop: 'bell', text: 'A line runs from the bell down into the sea, and something is pulling on it. Creep up and cut it loose' },

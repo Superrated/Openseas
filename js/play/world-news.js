@@ -48,17 +48,17 @@ const NEWS = [
   {
     id: 'hammers', sea: 'ember', icon: '&#9874;',
     st: [{ min: 5, k: g => (g === 'tools' ? 1.4 : 1) }, { min: 16, k: g => (g === 'tools' ? 1.8 : 1) }],
-    ask: [{ at: 'Pyrgos', from: 0, to: 1, good: isFood, what: 'food', n: 6, end: 'good' }]
+    ask: [{ at: 'Pyrgos', from: 1, to: 1, good: isFood, what: 'food', n: 6, end: 'good' }]
   },
   {
     id: 'loud', sea: 'sleep', icon: '&#128276;',
     st: [{ min: 4 }, { min: 16, k: g => (g === 'wool' ? 1.5 : 1) }],
-    ask: [{ at: 'Hush', from: 0, to: 1, good: g => g === 'wool', what: 'wool', n: 4, end: 'good' }]
+    ask: [{ at: 'Hush', from: 1, to: 1, good: g => g === 'wool', what: 'wool', n: 4, end: 'good' }]
   },
   {
     id: 'ice', sea: 'frost', icon: '&#10052;',
     st: [{ min: 4 }, { min: 16, k: g => (isFood(g) ? 1.6 : g === 'timber' ? 1.4 : 1) }],
-    ask: [{ at: 'Last Kettle', from: 0, to: 1, good: g => g === 'timber', what: 'timber', n: 5, end: 'good' }]
+    ask: [{ at: 'Last Kettle', from: 1, to: 1, good: g => g === 'timber', what: 'timber', n: 5, end: 'good' }]
   },
   {
     // the war: not by the clock but by how far you have come
@@ -191,8 +191,9 @@ function newsGive(e, A, Q, s) {
   newsEnd(A.id, k);
   s.seen = 1;
   LOG.rep = (LOG.rep | 0) + 1;
-  const pay = Math.min(150, Math.round(worth * 1.3 + 25));
-  coins(pay, 'from the people of ' + e.o.name);
+  const c0 = LOG.coins;
+  coins(Math.min(150, Math.round(worth * 1.3 + 25)), 'from the people of ' + e.o.name);
+  const pay = LOG.coins - c0; // (what was really paid: a far sea pays more, play/sea-pay.js)
   saveLog();
   const T = newsText(A.id, k);
   if (typeof storyPage === 'function') storyPage('<b>' + (T[0] || '') + '</b><i>' + (T[1] || '') + '</i><div class="sub" style="font-size:13px;opacity:.75;margin-top:8px">+' + pay + ' coins, all they could put together</div>');
@@ -209,7 +210,7 @@ hbAddRows(13, e =>
     return hbRow(
       A.icon,
       T[0] || 'They need ' + Q.what,
-      (T[1] ? T[1] + ' · ' : '') + need + ' ' + Q.what + (have ? ' · you have ' + have : ''),
+      (s.st < Q.from ? 'nobody has asked yet · ' : T[1] ? T[1] + ' · ' : '') + need + ' ' + Q.what + (have ? ' · you have ' + have : ''),
       () => {
         newsGive(e, A, Q, s);
         openHarbour(e);
@@ -230,7 +231,7 @@ hbAddRows(22, e => {
 function newsNow(A) {
   const s = newsOf(A.id);
   if (s.end) return newsText(A.id, s.end);
-  if (LOG.news.again && s.st === 0) {
+  if (LOG.news.again && s.st === 0 && !LOG.story.end) {
     const T = newsText(A.id, 'again');
     if (T.length) return T;
   }
@@ -257,7 +258,7 @@ function openNews(e) {
     if (dear.length) H += '<small>Dear now: ' + dear.join(', ') + '</small>';
     if (!s.end)
       for (const Q of A.ask)
-        if (s.st <= Q.to && (s.st >= Q.from || LOG.news.again))
+        if (s.st <= Q.to && s.st >= Q.from)
           H += '<small>&#10148; ' + (Q.n - (s.got[Q.end] | 0)) + ' ' + Q.what + ' wanted at ' + Q.at + '</small>';
     H += '</div>';
     s.seen = 1;
@@ -274,39 +275,36 @@ function openNews(e) {
 // the harbourmaster says first what his island is short of, in his own words (and why there is none of it in the market)
 if (typeof HM_TIPS !== 'undefined')
   HM_TIPS.unshift(e => {
-    const q = newsAsks(e)[0];
-    if (!q || HM.need === e.o.name + q.A.id) return null; // (once a visit)
-    HM.need = e.o.name + q.A.id;
-    return lineFrom('harbour.need', { what: q.Q.what, n: q.Q.n - (q.s.got[q.Q.end] | 0) });
+    const q = isleShort(e).find(q => q.why === 'news' && !q.early); // (play/trade.js: the same answer the market gives)
+    if (!q || HM.need === e.o.name + q.id) return null; // (once a visit)
+    HM.need = e.o.name + q.id;
+    return lineFrom('harbour.need', { what: q.what, n: q.n });
   });
-// who of the locals says a line: a woman if it speaks of "my husband", a man if of "my wife"
-function localName(reg, t) {
-  let N = LINES.sec['names.' + reg] || ['Someone'];
-  const she = typeof FACE_SHE !== 'undefined' ? n => FACE_SHE.test(n) : () => false,
-    pick = /\bmy husband\b/i.test(t || '') ? N.filter(she) : /\bmy wife\b/i.test(t || '') ? N.filter(n => !she(n)) : N;
-  if (pick.length) N = pick;
-  return N[Math.floor(Math.random() * N.length)];
-}
 // the locals talk about it (the harbourmaster does not: he has his own words, above)
 {
   const _g = gossipLine;
   gossipLine = function (e, hm) {
     if (e && e.o && !hm && Math.random() < 0.5) {
-      const t = newsTalk(e.o.reg);
+      const t = newsTalk(e.o.reg, e.o.name);
       if (t) return t;
     }
     return _g.apply(this, arguments);
   };
 }
-function newsTalk(reg) {
+function newsTalk(reg, isl) {
   const L = [];
   for (const A of NEWS) {
     const s = newsOf(A.id);
     if (!s || (A.sea && A.sea !== reg)) continue;
-    const k = 'talk.' + A.id + '.' + (s.end || (LOG.news.again && s.st === 0 && LINES.sec['talk.' + A.id + '.again'] ? 'again' : s.st));
+    const k = 'talk.' + A.id + '.' + (s.end || (LOG.news.again && s.st === 0 && !LOG.story.end && LINES.sec['talk.' + A.id + '.again'] ? 'again' : s.st));
     if (LINES.sec[k] && LINES.sec[k].length) L.push(k);
   }
-  return L.length ? lineFrom(L[Math.floor(Math.random() * L.length)]) : null;
+  // (some lines are only true on one island: <at ...> in data/lines.txt)
+  while (L.length) {
+    const t = lineFrom(L.splice(Math.floor(Math.random() * L.length), 1)[0], { island: isl || '' });
+    if (t) return t;
+  }
+  return null;
 }
 // ---------- at sea: ships that call the news across, and the King's squadron ----------
 {

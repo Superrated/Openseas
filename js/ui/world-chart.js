@@ -521,7 +521,7 @@ const WC = { open: false };
       2895,
       30,
       'town',
-      'A crooked jetty and a crooked inn. The innkeeper reads your fortune in the beer foam.'
+      'A crooked jetty and a crooked inn. The innkeeper read fortunes in the beer foam, until one morning he read his own.'
     ],
     [
       'Nettlewick',
@@ -589,7 +589,7 @@ const WC = { open: false };
       356,
       30,
       'town',
-      'Hot tea, dry socks, and the last market before the long cold.'
+      'Hot tea, dry socks, and the last stove before the long cold.'
     ]
   );
   const NAMED = ISL.map((d, i) => {

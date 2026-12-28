@@ -392,7 +392,7 @@ function openLogbook(tab) {
             '</b><br><span class="sub">hand in at ' +
             q.isl +
             ' · ' +
-            q.pay +
+            bountyPays(q) +
             ' coins</span>'
         );
     }
@@ -529,15 +529,10 @@ function bountyBoard(e) {
   if (B0[key] && B0[key].day === day) return B0[key].jobs;
   const r = rng(((hashS ? hashS(key) : key.length * 977) + day * 7919) >>> 0),
     L = priceList(e),
-    wants = Object.keys(L.buys),
-    here = L.sells.map(q => q[0]),
-    goods = Object.keys(BASEP).filter(
-      g =>
-        !isFish(g) &&
-        !here.includes(g) &&
-        BASEP[g] < 26 &&
-        !['salvage', 'old coins', 'salted fish', 'smoked fish'].includes(g)
-    );
+    // (only what this island does not sell and another market that is open does: play/trade.js, goodsAt)
+    had = g => !isFish(g) && !e.lab.econ.sells.some(q => q[0] === g) && !L.sells.some(q => q[0] === g) && goodsAt(g, e.o.reg, key).length > 0,
+    wants = Object.keys(L.buys).filter(had),
+    goods = Object.keys(BASEP).filter(had);
   const sea = e.o.reg || 'king',
     fishHere = FISH.list.filter(
       f => (f.seas === '*' || f.seas.includes(sea)) && f.when === 'any' && f.price < 20
@@ -569,6 +564,14 @@ function bountyBoard(e) {
   saveLogSoon();
   return jobs;
 }
+// (an older save may have promised goods that nobody sells, dressed stone say: such a job goes, and the boards are written again)
+saveDefaults({ btyV: 0 });
+if (!LOG.btyV) {
+  LOG.btyV = 1;
+  LOG.bounty.boards = {};
+  LOG.short = {};
+  LOG.bounty.list = LOG.bounty.list.filter(q => q.kind !== 'deliver' || CHANDLER.includes(q.good) || Object.values(MKT_SELLS).some(L => L.includes(q.good)));
+}
 const bountyText = q =>
   q.kind === 'cured'
     ? 'Bring ' + q.n + ' salted or smoked fish'
@@ -576,19 +579,23 @@ const bountyText = q =>
       ? 'Bring ' + q.n + ' ' + q.good
       : 'Bring ' + q.n + ' ' + q.good + ' from another market';
 // who asks, and why: always the same person for the same job (made from its id, so old jobs have one too)
-const BTY_TRADE = ['the cooper', 'the baker', 'the netmender', 'the midwife', 'the carpenter', 'the schoolteacher', 'the ferryman', 'the innkeeper', 'the gravedigger', 'the smith’s widow'];
 const BTY_WHY = {
-  deliver: ['“The last boat had none, and the one before that sank.”', '“I promised it to somebody. Don’t ask.”', '“Before the week is out, or my sister does it her way.”', '“The roof won’t wait.”', '“I’d fetch it myself, but I get sick on a jetty.”'],
+  deliver: ['“The last boat had none, and the one before that sank.”', '“I promised it to somebody. Don’t ask.”', '“Before the week is out, or my sister does it her way.”', '“I’d fetch it myself, but I get sick on a jetty.”'],
   catch: ['“My father’s birthday. He only ever wants the one thing.”', '“For the cat. All right, for me and the cat.”', '“There’s a wedding on Sunday and nobody told the cook.”', '“I dreamt about it. Three nights now.”'],
-  cured: ['“For the winter shelf. You can hear the wind through it.”', '“My boys go out for a month. They’ll need it.”', '“The smokehouse burnt down. Smelled wonderful.”']
+  cured: ['“For the winter shelf. You can hear the wind through it.”', '“My boys go out for a month. They’ll need it.”']
 };
 function bountyWho(q) {
   const h = (hashS ? hashS(q.id) : q.id.length * 977) >>> 0,
-    e = ISL.find(i => i.o.name === q.isl),
-    N = LINES.sec['names.' + ((e && e.o.reg) || 'king')] || ['Joris'],
+    F = whoOn(ISL.find(i => i.o.name === q.isl)).folk.filter(p => p.job), // (people/residents.js: a trade of their own, always the same)
+    p = F[(h >>> 3) % F.length] || { n: 'Somebody', job: 'on the quay' },
     W = BTY_WHY[q.kind];
-  return { name: N[(h >>> 3) % N.length] + ', ' + BTY_TRADE[(h >>> 7) % BTY_TRADE.length], why: W[(h >>> 11) % W.length] };
+  return { name: p.n + ', ' + p.job, why: W[(h >>> 11) % W.length] };
 }
+// what it really pays: coins() puts the sea's own pay on top (play/sea-pay.js). Every screen that names the amount asks here
+const bountyPays = q => {
+  const e = ISL.find(i => i.o.name === q.isl);
+  return Math.round(q.pay * ((e && SEA_PAY[e.o.reg]) || 1));
+};
 const bountyHave = q =>
   q.kind === 'cured'
     ? (LOG.hold['salted fish'] || 0) + (LOG.hold['smoked fish'] || 0)
@@ -635,7 +642,7 @@ function bountyPanel(e, box, redo) {
   for (const q of mine.filter(x => x.isl === e.o.name))
     row(
       '<b>' + bountyWho(q).name + '</b><br>' + bountyText(q) + ' · you have ' + bountyHave(q),
-      q.pay,
+      bountyPays(q),
       'Hand in',
       () => bountyHandIn(q),
       bountyHave(q) < q.n
@@ -644,7 +651,7 @@ function bountyPanel(e, box, redo) {
     if (mine.some(x => x.id === q.id) || (LOG.bounty.taken || {})[q.id]) continue;
     row(
       '<b>' + bountyWho(q).name + '</b><br>' + bountyText(q) + '<br><span class="sub">' + bountyWho(q).why + '</span>',
-      q.pay,
+      bountyPays(q),
       'Take',
       () => {
         LOG.bounty.list.push(Object.assign({}, q));
