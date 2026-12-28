@@ -17,6 +17,21 @@ function devShut() {
 }
 const OPINION = [
   [
+    'Racing 1: the regatta against Vane',
+    'New: three things that make a race more than sailing round marks, in both kinds of race.\n1. The start: a count under your speed (last three seconds tick), a dashed line on the water, a gun. Over the line just after it and moving: she leaps. Too soon: back behind the line first.\n2. Wind shadow: whoever sails to windward of you takes your wind. Your sail goes soft, the wind goes quiet, the water behind a sail lies pale and flat. It works on Vane too.\n3. Dark water is wind: patches come down the course, more of them on one side. Steer for them. (The shadows of clouds fade during a race, so dark is always wind.)\nThis takes you to Zoutmond with the regatta on; sail to the start line.\nYour word: is it more interesting? Does the count feel fair, or in the way? Do you notice losing your wind without reading it? Do you see the dark water in time?',
+    '',
+    'Regatta (Vane)'
+  ],
+  [
+    'Racing 2: a small race with Kaat',
+    'The same three things in the races that appear by themselves. This puts you in front of a start gate. Sail straight at it: the count starts only when you line up for it (in the lane, bow on, three to nine seconds away). Turn away and nothing is said. At sea the gates lie about, two orange-flagged buoys; the compass points to one when you have no other mark.\nYour word: does the count ever get in your way when you are only passing? The two others now chase you harder when you are far ahead: closer, or annoying?',
+    '',
+    () => {
+      $('pnl').style.display = 'none';
+      if (!raceDev()) hint('no room for a course here: sail out a little and tap again');
+    }
+  ],
+  [
     'The toy boat (a memory you sail)',
     'v2.274. The one look at the toy boat is now thirty seconds you play: an evening off Zoutmond, and she is on the empty seat. She launches her boat; sail slowly beside it to the bell buoy. Too fast and you swamp it, and she sets it right.\nYour word: does it move you? (If not, the other five memories are not made.) Is her one line enough to know what to do?',
     '',

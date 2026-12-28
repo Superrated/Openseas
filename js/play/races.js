@@ -304,6 +304,29 @@ function raceOff() {
   for (const r of RACE.rivals) r.quit = 25;
   if (storyMoment()) clearRivals();
 }
+// DEV: a new course somewhere off Zoutmond, and he lies before its start gate (play/dev-opinion.js)
+function raceDev() {
+  const z = ISL.find(e => e.o.name === 'Zoutmond');
+  for (let k = 0; k < 40; k++) {
+    const a = Math.random() * TAU,
+      d = z.o.r + 350 + Math.random() * 500;
+    if (!waterOK(z.o.x + Math.sin(a) * d, z.o.z + Math.cos(a) * d)) continue;
+    devTo(z.o.x + Math.sin(a) * d, z.o.z + Math.cos(a) * d);
+    if (!newCourse()) continue;
+    const g = RACE.gates[0],
+      n = RACE.gates[1],
+      s = Math.sign(-(n.x - g.x) * g.pz + (n.z - g.z) * g.px) || 1,
+      x = g.x + g.pz * s * 100,
+      z1 = g.z - g.px * s * 100;
+    if (!waterOK(x, z1) || !waterOK((x + g.x) / 2, (z1 + g.z) / 2)) continue;
+    B.x = B.px = x;
+    B.z = B.pz = z1;
+    B.h = Math.atan2(-(g.x - x), -(g.z - z1));
+    B.speed = 4;
+    return true;
+  }
+  return false;
+}
 // straight through the gate without a countdown (he came round a corner to it): the race starts there and then
 function startRace() {
   const g = RACE.gates[0];
