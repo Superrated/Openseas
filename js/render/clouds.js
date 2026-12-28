@@ -127,7 +127,7 @@ SEA_TICKS.push(dt => {
     U = CLD.u,
     cx = camera.position.x,
     cz = camera.position.z;
-  U.uGrey.value = clamp(cov * 2.0 + 1.6 * st, 0, 1);
+  U.uGrey.value = clamp(cov * 2.0 + 1.6 * st + (EMB.h || 0), 0, 1);
   const fade = clamp(smooth(0.35, 0.95, st) + 0.8 * (WX.loc.fog || 0) + smooth(620, 330, MC.fogDist || 900) + (typeof MLT === 'undefined' ? 0 : 1.3 * MLT.k), 0, 1),
     jump = CLD.px === undefined || Math.hypot(cx - CLD.px, cz - CLD.pz) > 500; // (a new place, a story picture: a new sky)
   U.uFade.value = jump ? fade : U.uFade.value + clamp(fade - U.uFade.value, -dt / 7, dt / 7);

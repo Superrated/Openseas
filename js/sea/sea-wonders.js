@@ -432,7 +432,8 @@ function wonFind(W) {
   }
   saveLog();
   const story = lineFrom('wonder.' + W.reg) || '';
-  if (typeof evShow === 'function')
+  // (not over the last hundred metres of the Fire Under: it is found, the card stays away)
+  if (typeof evShow === 'function' && !GD.on)
     evShow(
       'find',
       '<b>' +

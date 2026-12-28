@@ -54,7 +54,7 @@ const OPINION = [
   ],
   [
     'Fire Under (can be lost now)',
-    'v2.280. Rows of vents lie across the run to the Arch: go through the white steam, keep off the red rings, stay ahead of the ash behind you.\nYour word: do you see the steam in time? Is the ash exciting, or only a bar at the top? May the bombs and the lava stay gone? Losing is three seconds of dark and a little way back: enough?',
+    'v2.280, the ash itself made new this morning. Rows of vents lie across the run to the Arch: go through the white steam, keep off the red rings, stay ahead of the ash behind you.\nYour word: do you see the steam in time? Do you feel the ash behind you without looking at the bar? Is the one look back at the start good? May the bombs and the lava stay gone? Losing is three seconds of dark and a little way back: enough?',
     '',
     'Fire Under'
   ],

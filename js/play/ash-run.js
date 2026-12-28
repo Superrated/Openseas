@@ -23,6 +23,176 @@ const ASH = {
   BACK: 3
 };
 const ashEase = () => guardEase('ember');
+// ---------- what hunts you ----------
+// it is behind you, so you must feel it without turning round: its fire lies on your sail and on the water, the sky goes red and dark, embers and ash
+// blow past you on ahead, and it roars. One look back at it when it comes (ashLook).
+// the wall itself: the great clouds of the sky (render/cloud-shapes.js), black, with the fire in their feet. One piece
+function ashWall() {
+  if (ASH.wall) return ASH.wall;
+  const P = [],
+    C = [],
+    k0 = new THREE.Color('#171110'),
+    k1 = new THREE.Color('#4a3a36'),
+    f0 = new THREE.Color('#ff7a24'),
+    f1 = new THREE.Color('#b52a10'),
+    c = new THREE.Color(),
+    S = CLOUD_SHAPES.map(([nv, nt, b64]) => {
+      const bs = atob(b64),
+        U = new Uint8Array(bs.length);
+      for (let i = 0; i < bs.length; i++) U[i] = bs.charCodeAt(i);
+      return { nt, V: new Int16Array(U.buffer, 0, nv * 3), I: new Uint16Array(U.buffer, nv * 6, nt * 3) };
+    });
+  // (a row in front, a higher one behind)
+  for (const [q, x, z, s, h, a] of [[0, -8, 0, 70, 1.1, 0.4], [1, 88, -8, 78, 1.1, 0.2], [0, -105, -6, 74, 1.2, 3.5], [2, 190, -14, 90, 0.8, 0.5], [1, -205, -12, 88, 1.1, 2.9], [2, 34, -66, 125, 1.05, 3.3], [0, -110, -74, 130, 1.15, 0.3], [2, 180, -90, 135, 0.95, 0.2], [2, -240, -96, 130, 0.9, 3]]) {
+    const G = S[q],
+      ca = Math.cos(a) * s,
+      sa = Math.sin(a) * s,
+      at = i => {
+        const u = G.V[i] / 20000,
+          v = G.V[i + 1] / 20000,
+          w = G.V[i + 2] / 20000;
+        return [x + u * ca + w * sa, v * s * h, z + w * ca - u * sa];
+      };
+    for (let t = 0; t < G.nt; t++) {
+      const v = [0, 1, 2].map(j => at(G.I[t * 3 + j] * 3)),
+        A = v[0],
+        ux = v[1][0] - A[0], uy = v[1][1] - A[1], uz = v[1][2] - A[2], wx = v[2][0] - A[0], wy = v[2][1] - A[1], wz = v[2][2] - A[2],
+        nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx,
+        l = Math.hypot(nx, ny, nz) || 1,
+        y = (A[1] + v[1][1] + v[2][1]) / 3,
+        up = 0.5 + (0.5 * ny) / l,
+        fire = smooth(26, 2, y) * (1.1 - 0.8 * up) + 0.3 * smooth(80, 15, y) * smooth(0.42, 0.1, up);
+      c.copy(k0).lerp(k1, up * up * 0.9 + 0.1 * Math.random());
+      c.lerp(fire > 0.55 ? f0 : f1, Math.min(0.95, fire));
+      for (const p of v) P.push(...p), C.push(c.r, c.g, c.b);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
+  m.material.userData.noPoly = m.userData.noPoly = true;
+  return (ASH.wall = m);
+}
+// embers (light) and flakes of ash (dark), blown past you on its wind
+const ASHF = { n: 70, L: [], hot: null, dark: null };
+function ashFlakes() {
+  const mk = (size, hot) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(ASHF.n * 3).fill(-999), 3));
+    const m = new THREE.Points(g, new THREE.PointsMaterial({ size, map: SOFT_TEX, color: hot ? 0xffa04a : 0x1c1412, transparent: true, opacity: hot ? 1 : 0.85, depthWrite: false, blending: hot ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false }));
+    m.frustumCulled = false;
+    m.userData.noPoly = m.material.userData.noPoly = true;
+    return m;
+  };
+  if (!ASHF.hot) {
+    ASHF.hot = mk(0.24, true);
+    ASHF.dark = mk(0.17, false);
+    for (let i = 0; i < ASHF.n * 2; i++) ASHF.L.push({ t: 9, l: 1, x: 0, y: -999, z: 0, v: 0, s: 0, w: 0, p: 0 });
+    ASHF.fire = new THREE.Mesh(new THREE.PlaneGeometry(2, 2, 8, 10).rotateX(-Math.PI / 2), AMBM.glow.clone()); // (it lies on the waves)
+    ASHF.fire.frustumCulled = false;
+    ASHF.fire.material.blending = THREE.AdditiveBlending;
+    ASHF.fire.material.color.set(0xff5a1c);
+    ASHF.fire.material.fog = false;
+  }
+  EMB.g.add(ASHF.hot, ASHF.dark, ASHF.fire);
+}
+// h: how near it is, 0..1; (ux, uz): the way you run
+function ashFeel(dt, h, ux, uz) {
+  // the fire of it on everything: the light, the sky, the sea
+  const fl = 1 + 0.1 * Math.sin(time * 7.3) + 0.07 * Math.sin(time * 12.1),
+    c = ASHF.c || (ASHF.c = ['#ff7a30', '#241019', '#e2481c', '#8a2f1c', '#150a10', '#2c1218', '#d8501e'].map(q => new THREE.Color(q)));
+  sunL.color.lerp(c[0], 0.75 * h);
+  KU.uTop.value.lerp(c[1], 0.95 * h);
+  KU.uHor.value.lerp(c[2], 0.7 * h);
+  SU.uFogC.value.lerp(c[3], 0.7 * h);
+  scene.fog.color.lerp(c[3], 0.7 * h);
+  SU.uP0.value.lerp(c[4], 0.7 * h);
+  SU.uP1.value.lerp(c[4], 0.6 * h);
+  SU.uP2.value.lerp(c[5], 0.6 * h);
+  SU.uP3.value.lerp(c[6], 0.3 * h);
+  KU.uGoldK.value *= 1 - 0.75 * h; // (no golden evening any more: smoke)
+  KU.uSunC.value.lerp(c[2], 0.8 * h);
+  // its light on the water comes up from behind and under her
+  const F = ASHF.fire,
+    r = 34 + 14 * h,
+    b = 50 - 24 * h;
+  F.position.set(B.x - ux * b, 0, B.z - uz * b);
+  F.scale.set(r, 1, r * 1.25);
+  F.rotation.y = Math.atan2(ux, uz);
+  F.visible = h > 0.06;
+  if (F.visible) {
+    const G = F.geometry.attributes.position;
+    for (let i = 0; i < G.count; i++) {
+      const u = G.getX(i) * r,
+        w = G.getZ(i) * r * 1.25;
+      G.setY(i, seaY(F.position.x + u * uz + w * ux, F.position.z - u * ux + w * uz) + 0.3);
+    }
+    G.needsUpdate = true;
+  }
+  F.material.opacity = 0.62 * smooth(0.05, 0.8, h) * fl;
+  // what flies past
+  const P = [ASHF.hot.geometry.attributes.position, ASHF.dark.geometry.attributes.position];
+  let born = dt * (8 + 95 * h) + (ASHF.r || 0);
+  ASHF.L.forEach((q, i) => {
+    const k = i % 2,
+      j = i >> 1;
+    if (q.t >= q.l) {
+      if (born >= 1 && h > 0.02) {
+        born--;
+        const o = (Math.random() + Math.random() - 1) * 13;
+        q.t = 0;
+        q.l = 1.5 + Math.random();
+        const a = 3 + 7 * Math.random(); // (never right before the lens)
+        q.x = camera.position.x + ux * a - uz * o;
+        q.z = camera.position.z + uz * a + ux * o;
+        q.y = 0.6 + 7 * Math.random();
+        q.v = B.speed + 9 + 12 * Math.random() + 6 * h;
+        q.s = (Math.random() - 0.5) * 3;
+        q.w = k ? -0.7 : 0.5 + Math.random();
+        q.p = Math.random() * 9;
+      } else {
+        if (q.y > -900) P[k].setXYZ(j, 0, (q.y = -999), 0);
+        return;
+      }
+    }
+    q.t += dt;
+    const w = q.s + 2.4 * Math.sin(q.t * 5 + q.p);
+    q.x += (ux * q.v - uz * w) * dt;
+    q.z += (uz * q.v + ux * w) * dt;
+    q.y = Math.max(0.3, q.y + (q.w + 1.6 * Math.sin(q.t * 4 + q.p * 2)) * dt);
+    P[k].setXYZ(j, q.x, q.y, q.z);
+  });
+  ASHF.r = Math.min(3, born);
+  P[0].needsUpdate = P[1].needsUpdate = true;
+  // and it roars, deeper and more often the nearer it is
+  if ((EMB.roar = (EMB.roar === undefined ? 2 : EMB.roar) - dt) < 0) {
+    EMB.roar = 3.4 - 2.2 * h;
+    if (h > 0.25) {
+      if (typeof seachRumble === 'function') seachRumble(0.06 + 0.2 * h);
+      buzz(10 + 30 * h);
+    }
+  }
+}
+// the one look back: she runs toward you, and behind her it comes up out of the sea
+function ashLook(done) {
+  const w = EMB.wall,
+    sd = Math.sin(EMB.wf - B.h) < 0 ? 1 : -1; // (from windward: the sail does not hide him)
+  EMB.look = 0;
+  cutPlay([{
+    cut: 'none', lens: [58, 50], shake: 0.5, hush: 0, sail: true, min: 3.1,
+    from: cutBoat(3 * sd, 8.5, 1.1), to: cutBoat(2.2 * sd, 10, 1.5), look: cutBoat(-0.5 * sd, -30, 11),
+    tick: dt => {
+      EMB.look += dt;
+      w.position.y = -70 + 70 * smooth(0, 1.7, EMB.look);
+      EMB.gap = 150 - 34 * EMB.look;
+      SHAKE = Math.max(SHAKE, 0.35);
+    }
+  }], () => {
+    w.position.y = 0;
+    done && done();
+  });
+}
 // ---------- the vents ----------
 function ashVent(x, z, open) {
   const g = new THREE.Group(),
@@ -206,22 +376,19 @@ function emberGo(again) {
     EMB.g.add(b);
     EMB.boats.push({ x, z, m: b, f, h: Math.random() * TAU });
   }
-  // the ash wall: dark billows across the run, behind you
-  EMB.wall = new THREE.Group();
-  for (let k = -11; k <= 11; k++) {
-    const up = k & 1,
-      s = gdGlow(up ? 0x3a322c : 0x241f1d, up ? 120 : 95);
-    s.material.blending = THREE.NormalBlending;
-    s.material.opacity = 0.92;
-    s.position.set(k * 19 + (Math.random() - 0.5) * 12, (up ? 52 : 18) + Math.random() * 16, up ? 14 : 0);
-    EMB.wall.add(s);
-  }
-  EMB.g.add(EMB.wall);
+  // the ash wall, across the run, behind you
+  EMB.g.add((EMB.wall = ashWall()));
+  EMB.wall.position.y = 0;
+  EMB.gap = undefined;
+  EMB.h = Math.min(EMB.h || 0, 0.4);
+  ashFlakes();
   GD.on = 'ember';
   if (again) return;
   thunder(1.2, 1);
   sayNow('', 'The mountain splits open behind you with a sound like the sky tearing. Run for the Arch!');
   evBegin('ember', 'The Fire Under', 'Run for the Arch. Ride the steam, keep clear of the red rings.', 'danger');
+  B.speed = Math.max(B.speed, 5);
+  ashLook();
 }
 function emberTick(dt) {
   const A = EMB.A,
@@ -251,15 +418,15 @@ function emberTick(dt) {
     if (E >= 3) ashDrift(dt, ux, uz);
   }
   const L = clamp(EMB.L, 0, 1),
-    gap = EMB.back > 0 ? -12 : 214 * L - 6;
+    gap = EMB.back > 0 ? -12 : 70 + 150 * L; // (never so near that you are in it before it has you)
   EMB.gap = (EMB.gap === undefined ? gap : EMB.gap) + (gap - (EMB.gap === undefined ? gap : EMB.gap)) * Math.min(1, dt * 2.2);
-  EMB.wall.position.set(B.x - ux * EMB.gap, 0, B.z - uz * EMB.gap);
+  EMB.wall.position.set(B.x - ux * EMB.gap, EMB.wall.position.y, B.z - uz * EMB.gap);
   EMB.wall.rotation.y = Math.atan2(ux, uz);
-  for (const s of EMB.wall.children) s.material.opacity = 0.75 + 0.2 * Math.sin(time * 0.7 + s.position.x);
+  EMB.h += ((EMB.back > 0 ? 1 : smooth(0.95, 0.12, L) * (1 - near)) - EMB.h) * Math.min(1, dt * 1.6);
+  ashFeel(dt, EMB.h, ux, uz);
   // the world burns: sky and sea redden; near the Arch the light goes out and the sound with it
   if (EMB.back > 0) gdWash('#1a1210', 0.96);
-  else if (L < 0.38 && near < 0.3) gdWash('radial-gradient(ellipse at 50% 38%, rgba(255,140,60,.45), rgba(52,26,18,.92) 72%)', 0.4 + 1.5 * (0.38 - L)); // (it is close: dark from all sides)
-  else gdWash('radial-gradient(ellipse at 50% 40%, rgba(255,140,60,.55), rgba(120,20,0,.9))', 0.22 + 0.2 * (1 - L) * (1 - near) - 0.12 * near + 0.3 * EMB.flash);
+  else gdWash('radial-gradient(ellipse 78% 62% at 50% 50%, rgba(255,255,255,0) 30%, rgba(60,20,12,.75) 78%, rgba(22,8,6,.96))', 0.12 + 0.88 * EMB.h + 0.2 * EMB.flash); // (the edges close as it comes)
   if (near > 0.5 && !EMB.quiet) {
     EMB.quiet = true;
     D.look.music = 0.0001;
@@ -293,6 +460,7 @@ function emberEnd() {
   GRUN.css = ''; // (the ring round the compass is its own again)
   if (EMB.music !== undefined) D.look.music = EMB.music;
   EMB.g.clear();
+  EMB.h = 0;
   EMB.rows = [];
   EMB.boats = [];
 }
@@ -340,6 +508,17 @@ function ashDrift(dt, ux, uz) {
   const _rw = raceWind;
   raceWind = function () {
     _rw.apply(this, arguments);
+    if (EMB.armed && !GD.on && !HBR.e && !DOCK.on && !DOCK.out) {
+      // on the way out to it as well: a good breeze, and never from ahead (in light wind it took minutes before the run could begin)
+      const A = emberArch();
+      WIND.ws = Math.max(WIND.ws, 0.62);
+      if (A) {
+        const h = Math.atan2(-(A.x - B.x), -(A.z - B.z)),
+          q = wrapA(WIND.wf - h);
+        if (Math.abs(q) < 1.35) WIND.wf = h + (q < 0 ? -1.35 : 1.35);
+      }
+      return;
+    }
     if (GD.on !== 'ember') return;
     WIND.wf = EMB.wf;
     WIND.ws = clamp(WIND.ws, 0.66, 0.85);
