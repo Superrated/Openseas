@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.283**.
+Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.284**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -119,6 +119,12 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.284** (28 December, refining; `ashWall`, `ashFlakes`, `ashFeel`, `ashLook` in `js/play/ash-run.js`): **the ash of the Fire Under can be seen and felt.** The rules of the run did not change.
+  - **Was weak:** the ash was a bar at the top and a dark tint; as it came nearer the picture even looked calmer. In light wind the way out to where the run begins took a minute or more.
+  - **Now:** *one look back* when the mountain opens (3 s, first time in a fight only, a tap skips it): she runs at you, and behind her a black wall with fire in its feet comes up out of the sea. The wall is made of the game's own faceted clouds, one piece, about 11,000 triangles, only drawn when looked at. *After that, without turning round:* its fire on the sail and on the water behind and under her, the sky red and the clouds grey, embers and ash blowing past you on ahead, a rumble that comes more often, the edges of the picture closing. All of it goes with how near it is (`EMB.h`), and falls away at once after a ride on the steam. *Wind:* from the moment the fight is taken there is a good breeze that is never from ahead: from 1100 m with a wind of 0.1 dead ahead the run starts after 17 to 24 s (was 43 to 66).
+  - **Also:** the card about the Arch no longer opens over the last hundred metres (it is still found, with its coins).
+  - **Robots** (32 runs): right 12 of 12 at the first try (43 to 66 s), straight at the Arch 4 of 4 at the 4th, hands off 2 of 2 at the 4th, middling hand 14 runs: 5, 7, 1, 1. Same range as v2.280 (its middling hand was 11, 16, 1 of 28).
+  - **Weak:** nobody has listened to it; not measured on the A56 (two clouds of 70 points and one sheet of 99 corners more while it runs).
 - **v2.283** (28 December, refining; `toyCam` in `js/play/toy-day.js`): **the toy boat's memory has a camera of its own.** Nothing else in it changed: not what happens, not the two lines.
   - **Was weak:** the little boat ran ahead and was a speck on a phone; she had her back to you behind the mast.
   - **Now:** low, off her side of the boat, looking along the way to the buoy: he and she on the left, the little boat on the right with the buoy behind it, in one picture all the time. It comes closer when the boat lies under her hand and when it is at the bell. The little boat waits for you a bit sooner, and is drawn a little bigger when it is well ahead (`TOY.big`). A thumb that looks round still wins.
