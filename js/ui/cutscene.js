@@ -469,7 +469,9 @@ SEA_TICKS.push(dt => {
 {
   const st = document.createElement('style');
   st.textContent =
-    '#cutTop,#cutBot{position:fixed;left:0;right:0;height:0;background:#020305;z-index:60;transition:height .9s cubic-bezier(.6,0,.2,1);pointer-events:none}#cutTop{top:0}#cutBot{bottom:0}' +
+    // (not quite solid: Chrome leaves out what lies behind a solid bar, and with a filter on the picture it leaves it out at the wrong end,
+    // so the bottom bar, the higher one, showed as a dark strip under the top one)
+    '#cutTop,#cutBot{position:fixed;left:0;right:0;height:0;background:rgba(2,3,5,.996);z-index:60;transition:height .9s cubic-bezier(.6,0,.2,1);pointer-events:none}#cutTop{top:0}#cutBot{bottom:0}' +
     '#cutFade{position:fixed;inset:0;z-index:58;background:#020305;opacity:0;pointer-events:none}' +
     // the picture darkens to its corners
     '#cutVig{position:fixed;inset:0;z-index:57;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 42%,rgba(2,4,8,.62) 100%)}body.cutOn #cutVig{opacity:1}' +

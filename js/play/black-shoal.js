@@ -219,8 +219,8 @@ function galBells(dt) {
     b.lit += ((now && lee ? 1 : b.done ? 0.35 : 0) - b.lit) * Math.min(1, dt * 5);
     g.glow.material.fog = false;
     g.glow.material.color.set(0xffb65a).lerp(_galGold, b.lit);
-    g.glow.material.opacity = Math.min(1, 0.45 + 0.5 * b.sw + 0.5 * b.lit);
-    g.glow.scale.setScalar(7 + 5 * b.sw + 7 * b.lit);
+    g.glow.material.opacity = Math.min(0.8, 0.45 + 0.4 * b.sw + 0.25 * b.lit); // (more than this and it is a white disc against the pale sky)
+    g.glow.scale.setScalar(7 + 3 * b.sw + 3.5 * b.lit);
     if (d < BSH.STONES) {
       const k = BSH.STONES - d;
       pushBoat(((B.x - b.x) / d) * k, ((B.z - b.z) / d) * k);
@@ -246,7 +246,7 @@ function galBells(dt) {
   }
   GAL.lee = lee;
 }
-const _galGold = new THREE.Color(1, 0.83, 0.3);
+const _galGold = new THREE.Color(1, 0.62, 0.14);
 // ---------- the hunt ----------
 function galHunt(dt) {
   const E = galEase(),
