@@ -165,7 +165,8 @@ const UNL_PAGES = [
     const r = _td.apply(this, arguments);
     if (LOG.trove.done.length > n0) {
       LOG.unl.pages = (LOG.unl.pages | 0) + 1;
-      const t = UNL_PAGES[(LOG.unl.pages - 1) % UNL_PAGES.length];
+      const P = UNL_PAGES.filter(t => storyAfter() || !/Pip/.test(t)), // (she has no name before the Arch)
+        t = P[(LOG.unl.pages - 1) % P.length];
       setTimeout(() => say('', t), 5000);
       (LOG.story.found = LOG.story.found || []).push(t);
       saveLogSoon();

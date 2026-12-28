@@ -110,7 +110,7 @@ SEV_KINDS.toll = {
       if (d > 300) {
         coins(25, 'outsailed the King’s cutter');
         sev3Done('toll');
-        say('', 'The cutter gives up and goes about. Your crew cheer.');
+        say('', 'The cutter gives up and goes about.');
         return true;
       }
     }

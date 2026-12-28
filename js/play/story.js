@@ -336,7 +336,7 @@ LOGBOOK_TABS.push({
     const nd = Object.keys(LOG.story.draw).length;
     add('<p><b>Where you are bound</b><br><span class="sub">' + storyBound() + '</span></p>');
     add(
-      '<div class="th">Pip’s drawings<span class="cn">' +
+      '<div class="th">' + (storyAfter() ? 'Pip’s' : 'A child’s') + ' drawings<span class="cn">' +
         nd +
         ' / 7</span></div><div class="pipGrid">' +
         SEA_ORDER.filter(s => s !== 'mael')

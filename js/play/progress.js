@@ -538,7 +538,7 @@ function bountyBoard(e) {
       f => (f.seas === '*' || f.seas.includes(sea)) && f.when === 'any' && f.price < 20
     ),
     jobs = [];
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0, tries = 0; k < 3; k++) {
     const t = r();
     let j;
     if (t < 0.4 && goods.length) {
@@ -555,6 +555,10 @@ function bountyBoard(e) {
     } else {
       const n = 2 + Math.floor(r() * 3);
       j = { kind: 'cured', good: 'salted fish', n, pay: Math.round(BASEP['smoked fish'] * n * 1.3 + 20) };
+    }
+    if (jobs.some(q => q.good === j.good) && tries++ < 8) {
+      k--; // (not the same thing twice on one board)
+      continue;
     }
     j.isl = key;
     j.id = key + ':' + day + ':' + k;
@@ -585,11 +589,12 @@ const BTY_WHY = {
   cured: ['“For the winter shelf. You can hear the wind through it.”', '“My boys go out for a month. They’ll need it.”']
 };
 function bountyWho(q) {
-  const h = (hashS ? hashS(q.id) : q.id.length * 977) >>> 0,
-    F = whoOn(ISL.find(i => i.o.name === q.isl)).folk.filter(p => p.job), // (people/residents.js: a trade of their own, always the same)
-    p = F[(h >>> 3) % F.length] || { n: 'Somebody', job: 'on the quay' },
+  const F = whoOn(ISL.find(i => i.o.name === q.isl)).folk.filter(p => p.job), // (people/residents.js: a trade of their own, always the same)
+    [isl, day, k] = q.id.split(':'),
+    p = F[((hashS(isl + ':' + day) >>> 3) + (k | 0)) % F.length] || // (three jobs on a board, three people)
+      { n: 'Somebody', job: 'on the quay' },
     W = BTY_WHY[q.kind];
-  return { name: p.n + ', ' + p.job, why: W[(h >>> 11) % W.length] };
+  return { name: p.n + ', ' + p.job, why: W[((hashS(isl + ':' + day) >>> 11) + (k | 0)) % W.length] }; // (nor the same reason twice)
 }
 // what it really pays: coins() puts the sea's own pay on top (play/sea-pay.js). Every screen that names the amount asks here
 const bountyPays = q => {

@@ -143,7 +143,7 @@ function questSteps(e) {
         {
           kind: 'dock',
           ...p,
-          text: 'Dock at ' + o.name + ' and fill casks at ' + (lm('pool') ? 'the spring pool' : 'the spring'),
+          text: 'Dock at ' + o.name + ' and fill casks at ' + (lm('pool') ? 'the waterfall pool' : 'the spring'),
           give: 'fresh water'
         },
         {

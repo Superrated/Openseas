@@ -211,7 +211,7 @@ function hbTidy(e, box, rows) {
         m.classList.toggle('open', NXT.more);
       });
     m.classList.add('hbMore');
-    const names = more.map(b => b.querySelector('.ht b').firstChild.textContent.trim().replace(/^The /, '').toLowerCase());
+    const names = more.map(b => b.querySelector('.ht b').firstChild.textContent.trim().replace(/^The /, '').replace(/^./, c => c.toLowerCase()));
     m.querySelector('.ht').insertAdjacentHTML('beforeend', '<small>' + names.slice(0, 3).join(', ') + (names.length > 3 ? ' ...' : '') + '</small>');
     if (fresh) hbBadge(m, 'new');
     m.classList.toggle('open', NXT.more);

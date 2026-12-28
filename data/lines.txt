@@ -432,11 +432,11 @@ The witches sometimes brew at sea. Stop by a cauldron, it might put wind in your
 
 [harbour.tip.drown]
 Keep off the spires at low tide. Half of them are just under the water.
-Wrecks round here still have things worth salvaging, if you've got the gear.
+Wrecks round here still have things worth salvaging. Come alongside slowly.
 
 [harbour.tip.murk]
-In the Murk, trust your chart, not your eyes. The fog lies.
-Sound your fog bell and listen. Sometimes something answers.
+In the Murk, trust your ears, not your eyes. The fog lies.
+Stop now and then, and listen. Sometimes something answers.
 
 [harbour.tip.ember]
 Ash on the water means the mountain's restless. Don't linger downwind of it.
@@ -460,7 +460,7 @@ Your hull's at {hull}% and taking water. Any yard will patch it, before the next
 That boat's leaking like a basket. {hull}%, I'd say. Get it seen to.
 
 [harbour.night]
-Sailing at night? Light your lantern, or the reefs will find you before you find them.
+Sailing at night? Go slowly, or the reefs will find you before you find them.
 It's black out there. Rest here if you can; the sea's harder at night, and the fish bolder.
 
 [harbour.boss.king.wait]
@@ -476,7 +476,7 @@ The mapmaker wants {n} of this sea on his page before he'll draw the next. Go an
 You've got the whole of an old chart now, haven't you? Read the riddle on it, then go dig.
 
 [harbour.pieces]
-Torn bits of old charts turn up in bottles, wrecks and under race buoys. Three of them make a map to something good.
+Torn bits of old charts turn up in old jugs, wrecks and under buoys. Three of them make a map to something good.
 
 [bottle.note]
 "If you find this, the sea runs downhill. Follow it. W."
@@ -619,7 +619,7 @@ You always stop here. Every time. Every single time.
 I've seen this morning before. Have you?
 Don't go north. You never listen. (They don't seem to know they spoke.)
 My gran used to say a sailor comes through who never gets older. (They stare at you a long time.)
-We keep a candle for the Wren. Every year. Every year it's the same year.
+<at Lantern Bight, Aurelis Sunk, Inis Ceo, Kaminos, Hush, Frostgard> We keep a candle for the Wren. Every year. Every year it's the same year.
 
 [vane.log.ember]
 At the Ember Arch, before you. She had read it too. She has told you, other years. You never believed her until you saw it in the stone.
@@ -1092,16 +1092,16 @@ Admiral Vane's left her own fleet lying at anchor. Thirty ships, and she's off c
 Forty hands on the Halcyon. I'd sold one of them his boots.
 Nobody saw it happen. That's what makes everybody so certain.
 [talk.war.3]
-My brother's on the King's side and my wife's from Pyrgos. We're not talking about it. We're really very much not talking about it.
+<not Pyrgos> My brother's on the King's side and my wife's from Pyrgos. We're not talking about it. We're really very much not talking about it.
 Both lots say the sea is on their side. Has anyone asked the sea?
 [talk.war.again]
 They say there'll be war. (They say it cheerfully, the way you'd talk about snow.)
-Halcyon's sailing this week. Lovely ship. My sister's boy is on her, first voyage.
+<at Zoutmond> Halcyon's sailing this week. Lovely ship. My sister's boy is on her, first voyage.
 [talk.war.peace]
 Did you hear about the Halcyon? Nothing happened to her! Nothing at all!
-My sister's boy is home. He's grown a moustache. It's terrible. We're so happy.
+<at Zoutmond> My sister's boy is home. He's grown a moustache. It's terrible. We're so happy.
 [talk.war.bad]
-My sister's boy was on the Halcyon.
+<at Zoutmond> My sister's boy was on the Halcyon.
 You look as if you knew. (They let go of your sleeve.) Sorry. How could you have.
 [talk.war.wind]
 Nine days without a breath of wind, and then the kindest breeze you ever felt, all the way home.
@@ -1645,7 +1645,7 @@ A table with two chair-marks in the floor and one chair.
 -
 There are two chairs again. Mama comes on Thursdays, and cheats.
 [room.drawings]
-Pip's drawings, in a row, at the height where a child would hang them. You didn't think about it. You just hung them there.
+A child's drawings, in a row, at the height where a child would hang them. You didn't think about it. You just hung them there.
 Her drawings. You know now who drew them, and who the man with the big hands is.
 "I couldn't do hands," says Pip.
 [room.cup]

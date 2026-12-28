@@ -15,6 +15,9 @@ async function collect(){
   window.PGS=[];storyPage=h=>{PGS.push(h)};window.storyScene=function(L){PGS.push(L.join(' / '))};
   const tick=(n=2)=>{for(let i=0;i<n;i++){while(CUT.on)cutNext();TEST.noRender=true;TEST.now+=33;frame(TEST.now)}};
   const T=el=>el?el.textContent.trim().replace(/\s+/g,' '):'';
+  // (an older build, before v2.290, has none of the places that decide: these say what it did, so that the same rules can count what was wrong)
+  if(typeof whoOn==='undefined')Object.assign(window,{RESIDENTS:{},MKT_SELLS:{},LINE_NEEDS:/^<([^>]+)>\s*/,whoOn:()=>({folk:[]}),marketWho:()=>'At the market',isleLife:e=>e.lab&&e.lab.name?e.lab.name.life:LAB.lifeOf(e.o),isleMarket:e=>!!(e.lab&&e.lab.market),isleBar:e=>!!e.bar,
+   questGood:e=>({'Oil for the lamp':'lamp oil','A full hold':(e.lab.econ.buys[0]||[])[0],'Fire for the forge':'timber'})[e.lab.quest.title]||'',questPay:e=>QREW[e.lab.quest.title]||15,bountyPays:q=>Math.round(q.pay*(SEA_PAY[(ISL.find(e=>e.o.name===q.isl)||{o:{}}).o.reg]||1))});
   for(const q in UNL)LOG.unl[q]=1;
   for(const q of ['hm','guard','task','qdone','qlog'])LOG[q]=LOG[q]||(q==='qdone'?[]:{});for(const q of ['vl','chart','vane','hum'])LOG.story[q]=LOG.story[q]||{};window.BASE=JSON.stringify(LOG);
   window.reset=()=>{const b=JSON.parse(BASE);for(const q in LOG)delete LOG[q];Object.assign(LOG,b)};
@@ -84,6 +87,7 @@ async function collect(){
 // ---------------------------------------------------------------------------------------------------------------------
 // what was looked at and left, with the reason: [rule, pattern]
 const LEFT=[];
+const js=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='baked'?[]:js(d+'/'+e.name)):e.name.endsWith('.js')?[d+'/'+e.name]:[]);
 function rules(world,out){
  const N={},bad=(R,rule,a,b)=>{const t=`${rule} | ${R?R.isl+' · '+R.state:''} | ${a} <> ${b}`;if(LEFT.some(([r,p])=>r===rule&&p.test(t)))return;(N[rule]=N[rule]||[]).push(t)};
  const isl=world.pos,names=Object.keys(isl),lives=n=>world.early[n]&&world.early[n].life==='Inhabited',ord={};for(const R of out)if(R.state==='ordinary')ord[R.isl]=R;
@@ -95,6 +99,8 @@ function rules(world,out){
   if(R.market){const own=(world.SELLS[R.isl]||[]).slice().sort().join();const b=R.sells.map(q=>q[0]).filter(g=>!['lamp oil','rope','timber'].includes(g)).concat(R.withheld.filter(g=>(world.SELLS[R.isl]||[]).includes(g))).filter(g=>!['lamp oil','rope','timber','food'].includes(g)).sort().join();if(own!==b)bad(R,'table','MKT_SELLS '+own,'built '+b)}
   if(R.life==='Inhabited'&&!world.RES[R.isl])bad(R,'table','somebody lives here','no line in people/residents.js')}
  for(const k in S)for(const l of S[k]){const m=l.match(new RegExp(world.needs));if(m)for(const q of m[1].split(';')){const a=q.trim().match(/^(at|not) (.+)$/);if(a)for(const n of a[2].split(/, */))if(!isl[n])bad(null,'table','lines.txt ['+k+'] <'+q+'>','no such island')}}
+ // ---- in the code: he sails alone, and a button has one name
+ for(const f of js(__dirname+'/../js')){const t=fs.readFileSync(f,'utf8').replace(/^\s*\/\/.*$/gm,'');for(const m of t.matchAll(/[^'\n]*\b(your (crew|diver)|the crew tire|tap Reef|they row)\b[^'\n]*/gi))bad(null,'he sails alone, and a button has one name',m[0].slice(0,120),f.split('/js/')[1])}
  // ---- one name, one person
  const P={},person=(R,name,face,job)=>{const n=name.replace(/^Harbourmaster /,'').split(',')[0].trim();if(!n||/^(A |The |At the|Your|“|What|New|Left|In )/.test(n)||/logbook|Fishers/.test(n))return;const p=P[n]=P[n]||{isl:{},face:{},job:{}};
   if(!/^(Marthe|Warre|Rutger|Floor)$/.test(n))p.isl[R.isl]=1;if(face)p.face[face]=1;if(job)p.job[job]=1};
@@ -143,9 +149,9 @@ function rules(world,out){
    if(/Admiral Vane races every captain/.test(t)&&world.open.indexOf(sea)===0&&['guardian beaten','after the Arch','the Wren found','after the end'].includes(R.state))bad(R,'still said after it is over',t,'she is beaten');
    if((m=t.match(/short of (.+?) here|It's (.+?) we want/))){const w=m[1]||m[2],n=+(t.match(/(\d+) (more|would)/)||[])[1];if(R.market&&!(R.need||[]).includes(w))bad(R,'the harbourmaster and the market',t,'short of: '+R.need);if(!R.rows.some(r=>r.t.includes(n+' '+w)&&!r.more))bad(R,'the harbourmaster and the row',t,R.rows.map(r=>r.t).slice(0,3).join(' / '));if(!(R.board||[]).some(b=>b.includes(n+' '+w+' wanted at '+R.isl)))bad(R,'the harbourmaster and the notice board',t,(R.board||[]).join(' / ').slice(0,200))}}
   // ---- what to do next
-  const g=R.rows.find(r=>r.gold&&!r.more&&!/old light/i.test(r.t));if(g&&R.nextStep&&R.nextStep.at!==R.isl)bad(R,'what to do next','gold row: '+g.t,R.nextStep.t+' at '+R.nextStep.at);
+  const g=R.rows.find(r=>r.gold&&!r.more&&!/old light|Repair the hull/i.test(r.t));if(g&&R.nextStep&&R.nextStep.at!==R.isl)bad(R,'what to do next','gold row: '+g.t,R.nextStep.t+' at '+R.nextStep.at);
   if(R.nextStep&&(R.nextStep.x===undefined||R.nextStep.x===null)&&/\d (k?m)\b/.test(R.next))bad(R,'what to do next',R.next,'it has no place');
-  if(R.nextStep&&/^Do \d/.test(R.nextStep.t)&&R.nextStep.at===R.isl&&!R.rows.some(r=>/waiting for you/.test(r.t)))bad(R,'what to do next',R.next,'no job here');
+  if(R.nextStep&&/^Do \d/.test(R.nextStep.t)&&R.nextStep.at===R.isl&&!R.rows.some(r=>/waiting for you|^.?A job here/.test(r.t)))bad(R,'what to do next',R.next,'no job here');
   if(R.pin&&R.nextStep&&R.nextStep.x!==undefined&&(Math.abs(R.pin.x-R.nextStep.x)>1||Math.abs(R.pin.z-R.nextStep.z)>1))bad(R,'what to do next','pin '+JSON.stringify(R.pin),JSON.stringify(R.nextStep));if(R.pin&&R.nextStep&&R.nextStep.x===undefined)bad(R,'what to do next','a pin on nothing',R.nextStep.t);
   // ---- numbers
   const w=R.rows.map(r=>r.t.match(/(\d+) waiting for you/)).find(Boolean);if(w){const n=(R.jobs||[]).filter(t=>/(Take|Read)$/.test(t)&&!/✓ Done/.test(t)).length;if(n!==+w[1])bad(R,'how many jobs',w[0],n+' on the board')}

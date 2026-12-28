@@ -29,7 +29,7 @@ function rowToggle(on) {
   thud(0.15);
   if (on && !ROW.told) {
     ROW.told = true;
-    hint('rowing · slow, but it gets you out of a calm · the crew tire after a while');
+    hint('rowing · slow, but it gets you out of a calm · you tire after a while');
   }
 }
 rowBtn.onclick = () => rowToggle();

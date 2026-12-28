@@ -42,7 +42,7 @@ HB_ARRIVE.push(e => {
   saveLog();
   const L = (LINES.sec['round.' + s] || ['']).slice(),
     n = roundN();
-  L.push((LINES.sec[more ? 'round.gift' : 'round.gift.done'] || [])[n - 1] || '');
+  L.push((LINES.sec[more ? 'round.gift' : 'round.gift.done'] || [])[ROUND.indexOf(s)] || ''); // (each harbour its own: Fergus’s lid came from whoever was third)
   if (n === ROUND.length) L.push(lineFrom('round.all') || '');
   setTimeout(() => storyScene(L.filter(Boolean)), 1100);
 });

@@ -49,7 +49,7 @@ const SEV_KINDS = {
         q.m.rotation.set(0.15 * Math.sin(time + q.r), q.r + time * 0.03, 0.15 * Math.cos(time * 0.8 + q.r));
       }
       const d = dist2(S.x, S.z);
-      // alongside: salvage from the deck (safe), or send someone down to the strongroom (more, or a scraped hull)
+      // alongside: salvage from the deck (safe), or go down to the strongroom (more, or a scraped hull)
       if (d < 16 && !S.asked && typeof seaChoice === 'function') {
         S.asked = 1;
         seaChoice('The wreck', 'Her deck is awash. Below, the strongroom door hangs open.', [
@@ -62,13 +62,13 @@ const SEV_KINDS = {
                 const c = 40 + Math.floor(Math.random() * 30);
                 coins(c, 'the wreck’s strongroom');
                 if (holdN() < HOLD_MAX) holdAdd('old coins', 1);
-                say('', 'Your diver comes up blue-lipped and grinning, a strongbox under one arm.');
+                say('', 'You come up blue-lipped and grinning, a strongbox under one arm.');
               } else {
                 if (typeof hullWear === 'function') hullWear(6, 'the wreck');
                 coins(8, 'salvage from a wreck');
                 say(
                   '',
-                  'The wreck shifts as your diver goes in: she grinds against your hull. A few coins, and a dent.'
+                  'The wreck shifts as you go in: she grinds against your hull. A few coins, and a dent.'
                 );
               }
               LOG.sev.wrecks++;
@@ -95,7 +95,7 @@ const SEV_KINDS = {
           say(
             '',
             got.length
-              ? 'Your crew hauls up ' + got.join(' and ') + ', and a purse that still clinks.'
+              ? 'You haul up ' + got.join(' and ') + ', and a purse that still clinks.'
               : 'Your hold is full: only the purse comes up.'
           );
           return true;

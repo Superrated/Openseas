@@ -283,7 +283,7 @@ SEA_TICKS.push(dt => {
 
 // ---------- sea events (every sea, and each sea's own) and the small sights ----------
 const SEV_UI = {
-  wreck: ['A wreck', 'Sail close and slow right down: your crew salvages what is left.', 'find'],
+  wreck: ['A wreck', 'Sail close and slow right down, and salvage what is left.', 'find'],
   trader: [
     S => 'A race to ' + S.T.o.name,
     S => 'Dock at ' + S.T.o.name + ' before her: the harbour pays the first ship in.',
@@ -369,7 +369,7 @@ SEA_TICKS.push(() => {
       );
     EVUI.sqW = !!SQ.warned;
   }
-  const night = DARK > 0.55;
+  const night = DARK > 0.55 && (WX.tod > 0.72 || WX.tod < 0.26); // (a thick fog is as dark, but it is not night)
   if (night && !EVUI.night && LOG.dist > 300 && !ENC.cur && !SEV.cur) {
     LOG.nights = (LOG.nights | 0) + 1;
     if (LOG.nights <= 3)

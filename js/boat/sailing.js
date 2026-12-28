@@ -100,7 +100,7 @@ function sailUpdate(dt, held) {
       if (time - CAP.lastKnock < 45 || (WIND.ws > 1.3 && !B.reef))
         setTimeout(() => capsize('knocked flat'), 900);
       CAP.lastKnock = time;
-      hint('knocked flat \u00b7 too much sail for this wind \u00b7 tap Reef');
+      hint('knocked flat \u00b7 too much sail for this wind \u00b7 tap Less sail');
       if (navigator.vibrate)
         try {
           navigator.vibrate(160);

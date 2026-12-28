@@ -335,7 +335,7 @@ function lhRows(P) {
           ? 'you have ' + oil + ' · he keeps the light for three nights and pays 20c'
           : 'he needs lamp oil (markets sell it)',
       () => {
-        if (!oil) return plMsg('<b>The keeper</b>“No oil, no light. Any market has it, skipper.”');
+        if (!oil) return plMsg('<b>The keeper</b>“No oil, no light. Ask at a market, skipper.”');
         holdAdd('lamp oil', -1);
         LOG.lh[P.id] = Math.max(LOG.lh[P.id] || 0, day) + 2;
         coins(20, 'oil for the lighthouse');
@@ -354,7 +354,7 @@ function lhRows(P) {
       S.read === day ? 'you have read today’s page' : 'news of the sea, and an old story',
       () => {
         if (S.read === day)
-          return plMsg('<b>The keeper</b>“Nothing new since this morning. Come by tomorrow.”');
+          return plMsg('<b>The keeper</b>“Nothing new since you asked. Come by tomorrow.”');
         S.read = day;
         let t = '';
         // a piece of the story first, then islands he has seen

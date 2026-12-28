@@ -70,6 +70,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `boat/sail-cloth.js` | **the sails**: real cloth pushed by the wind (belly, gusts, flogging, tacks, reefing), the boom's swing and the sheets; numbers to play with in `CLOTH` |
 | `boat/ship-build.js` | **the big ships of the story**: the Wren (also the one in the ice), Vane's flagship (and her wreck), Vane's race boat, the Black Galleon (`galleonShip`); `shipHull` lofts any hull |
 | `people/cast.js` | **everybody else in the story**, in the captain's style: Pip (as a child, made of the sea, grown up), her mother, Admiral Vane, the Lantern Witch, the seven harbourmasters and the mapmaker; what they wear, what they do (`castAct`), their habits |
+| `people/residents.js` | **who lives where, and what an island is**: every harbourmaster, stallholder, quest giver and local by island, with sex and trade; `isleLife`, `isleLives`, `isleMarket`, `isleBar` also for islands that are not built yet. Whoever names somebody or asks if somebody lives there asks here |
 | `boat/hero.js` | the older lanky sailor, still used for the rival racers; `heroSit`, the seat pose |
 | `weather/*` | wind, gusts, weather systems, rain, lightning, the waterspout |
 | `core/input.js`, `audio/*` | touch and keys; sound and the soundtrack |

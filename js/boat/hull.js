@@ -12,7 +12,7 @@ saveDefaults({ hull: 100, refit: { copper: 0, rudder: 0, crew: 0, bow: 0 }, hull
 const REFITS = [
   { id: 'copper', name: 'Copper bottom', does: '+2.5% speed a level' },
   { id: 'rudder', name: 'A bigger rudder', does: 'she turns quicker' },
-  { id: 'crew', name: 'More hands', does: 'they row 40% longer a level' },
+  { id: 'crew', name: 'Longer oars', does: 'you row 40% longer a level' },
   { id: 'bow', name: 'A reinforced bow', does: 'the hull wears 20% less a level' },
   {
     id: 'ice',
@@ -316,7 +316,7 @@ SHOP_SECTIONS.push(function (e, box, redo) {
       n.className = 'sub';
       n.style.margin = '2px 0 8px';
       n.textContent =
-        'A bigger rudder, more hands, a reinforced bow: the shipwright in the next sea does those.';
+        'A bigger rudder, longer oars, a reinforced bow: the shipwright in the next sea does those.';
       box.append(n);
     }
   } catch (err) {

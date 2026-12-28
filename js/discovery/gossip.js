@@ -23,8 +23,8 @@ function gossipLine(e) {
   // (only what is so: help where somebody lives and still wants it, a find or a chest that is still there, "nobody lives there" where nobody does)
   const F = foundOf(q),
     kinds = ['gossip.strange'];
-  if (!isleLives(q)) kinds.push('gossip.empty');
-  else if (!(LOG.qdone || []).includes(q.o.name)) kinds.push('gossip.help');
+  if (isleLife(q) === 'Abandoned') kinds.push('gossip.empty');
+  if (isleLives(q) && !(LOG.qdone || []).includes(q.o.name)) kinds.push('gossip.help');
   if (!F[0]) kinds.push('gossip.find');
   if (isleBar(q) && !F[3]) kinds.push('gossip.chest');
   const t = lineFrom(kinds[Math.floor(r() * kinds.length)], V) || lineFrom('gossip.strange', V);

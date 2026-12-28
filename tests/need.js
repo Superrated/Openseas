@@ -9,7 +9,7 @@ const r=await pg.evaluate(async()=>{LOG.course=1;LOG.ob=99;LOG.visited={Zoutmond
  const before=priceList(e).sells.map(q=>q[0]);
  LOG.news.a.harvest={st:1,t:0,got:{},seen:1};LOG.hm=LOG.hm||{};LOG.hm[e.o.reg]=99; // (his stories told: the next thing he says is a tip)
  const L=priceList(e);const tip=hmNext(e,true);
- window.__e=e;return {before,sells:L.sells.map(q=>q[0]),food:L.sells.filter(q=>isFood(q[0])).map(q=>q[0]),tip:tip&&tip.t,hm:hmName(e),names:[1,2,3,4,5,6].map(()=>localName('king','My husband sells eggs.')).join(' ')+' | '+[1,2,3,4].map(()=>localName('king','Ask my wife.')).join(' ')}});
+ window.__e=e;return {before,sells:L.sells.map(q=>q[0]),food:L.sells.filter(q=>isFood(q[0])).map(q=>q[0]),tip:tip&&tip.t,hm:hmName(e),names:[1,2,3,4,5,6].map(()=>whoTalks(e,'My husband sells eggs.')).join(' ')+' | '+[1,2,3,4].map(()=>whoTalks(e,'Ask my wife.')).join(' ')}});
 console.log('sold before the bad harvest: '+r.before.join(', '));console.log('sold in it:                  '+r.sells.join(', ')+(r.food.length?'   FOOD STILL SOLD: '+r.food.join(', '):''));
 console.log(r.hm+' says first: '+r.tip);console.log('who says a line with "my husband" | "my wife": '+r.names);
 await pg.evaluate(()=>{TEST.noRender=false;HBR.visit=null;openHarbour(__e);TEST.step(.05)});await pg.waitForTimeout(400);
