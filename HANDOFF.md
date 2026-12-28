@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.286**.
+Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.287**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -119,6 +119,9 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.287** (28 December, refining; `rpeAhead`, `RPE.lit` in `js/play/rope.js`, test `rope.js` chain): **the swing tells you when to let go.** Swinging round and letting go anywhere was half a game. Now, as her bow comes round to another post, the button "Let go" turns gold, a small note sounds, and that post lights up; let go then and she flies to it. A quarter of a second early it already glows, for a thumb. A robot that lets go at the light passes the next post at 6 to 7 m, close enough to throw again. No words added.
+  - **Also:** no convoy is attacked while you are near the posts (that card came up over a swing). `tests/rope.js touch` tapped a post outside the picture and failed since v2.281 or before: test mended. `gate` reloads the page: always last in the list.
+  - **Weak:** when the gold ring is full, two gold buttons stand one above the other for a moment.
 - **v2.286** (28 December, refining; `js/ui/cutscene.js`, `galBells` in `js/play/black-shoal.js`): **two untidy edges.**
   - **Every cut scene, held upright:** under the top bar lay a dark strip of 34 px with ghosts of the picture in it, a second hard edge (on the test machine's Chrome; so perhaps on his phone too). Chrome leaves out what lies behind a solid bar, and with a colour filter on the picture it leaves that out upside down. The bars are now 99.6% solid, which stops it. Keep them so.
   - **The lamp of the bell in the Black Galleon** was a big white disc against the pale sky as soon as you lay safe; it is a small gold light now, and the lane on the water does the talking.
