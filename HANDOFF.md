@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.282**.
+Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.283**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -119,6 +119,10 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.283** (28 December, refining; `toyCam` in `js/play/toy-day.js`): **the toy boat's memory has a camera of its own.** Nothing else in it changed: not what happens, not the two lines.
+  - **Was weak:** the little boat ran ahead and was a speck on a phone; she had her back to you behind the mast.
+  - **Now:** low, off her side of the boat, looking along the way to the buoy: he and she on the left, the little boat on the right with the buoy behind it, in one picture all the time. It comes closer when the boat lies under her hand and when it is at the bell. The little boat waits for you a bit sooner, and is drawn a little bigger when it is well ahead (`TOY.big`). A thumb that looks round still wins.
+  - **Checked:** gentle, rough, hands off, tapping through, from the story, an older save, the pirate sloop: 28 to 48 s in all, everything put back. (Once the story did not start it within the robot's 150 s, because a bottle was drifting by; alone it did.) **Weak:** a very wild helm brings the hull before the little boat for a moment.
 - **v2.282** (28 December, refining; `js/play/rope.js`, `rpeBusy` in `storyMoment`): **the first swing feels better.** Not rated by him.
   - **Was weak:** two seconds between throw and swing in which nothing happened; the turn no tighter than with the helm; the camera whipped round after letting go (2.9 rad/s); a story page could open in the middle of it.
   - **Now:** he hauls from the moment the loop holds (she gains speed at once, the rope tugs and is nearly straight). Thrown from close by (under about 15 m) he keeps it short, `RPE.tight` 4.3 m: half a turn in 1.3 to 1.4 s, 10 to 12 m across, 12 m/s left. The helm: 3.0 s, 10 to 20 m, 7 m/s. Thrown from far it stays the wide, fast swing (half a turn 1.4 to 1.9 s). No faster round than `RPE.whirl`. The camera goes round with her a little more during the swing and comes back in a second and a half, 1.5 rad/s at the most. Pages, cards and events wait until she has flown out of the swing (`rpeBusy`; a page that came meanwhile opens after it).
