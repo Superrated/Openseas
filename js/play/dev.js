@@ -3,6 +3,7 @@
 //  cheat a little, keep your save safe, and rate everything you see (the gallery at the bottom).
 //  The world keeps running while it is open, so you can watch what you started.
 //  To add a button: put a line in DEV.sections below: ['Label', ()=>{ what it does }].
+//  A third item is a note shown under the button; a section may have one too: ['Title', [buttons], 'note'] (play/dev-opinion.js uses both).
 // =====================================================================
 const DEV = { open: false, tideOff: null, god: false, fps: false, shown: null, shownT: 0, fpsA: 0, fpsN: 0 };
 const devAhead = (d, side) => {
@@ -631,15 +632,24 @@ DEV.sections.splice(1, 0, [
       p.classList.remove('open');
     };
     p.append(x);
-    for (const [title, list] of DEV.sections) {
+    // (a section may carry a note under its title, and a button a note under itself: ['Label', fn, 'what it is and what to judge'])
+    const note = (t, to) => {
+      const d = document.createElement('div');
+      d.textContent = t;
+      d.style.cssText = 'font-size:11.5px;line-height:1.4;opacity:.82;margin:3px 2px 10px;white-space:pre-line;flex-basis:100%';
+      to.append(d);
+    };
+    for (const [title, list, about] of DEV.sections) {
       const h = document.createElement('h4');
       h.textContent = title;
       p.append(h);
+      if (about) note(about, p);
       const bb = document.createElement('div');
       bb.className = 'bb';
-      for (const [lab, fn] of list) {
+      for (const [lab, fn, txt] of list) {
         const q = document.createElement('button');
         q.textContent = lab;
+        if (txt) q.style.cssText = 'flex-basis:100%;text-align:left;font-weight:600';
         q.onclick = () => {
           try {
             fn();
@@ -649,6 +659,7 @@ DEV.sections.splice(1, 0, [
           }
         };
         bb.append(q);
+        if (txt) note(txt, bb);
       }
       p.append(bb);
     }

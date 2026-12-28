@@ -9,7 +9,7 @@ const RACE = {
   place: 0,
   cd: 0, // the countdown at the start gate
   over: 0, // over the line before the gun: back behind it first
-  BAND: [500, -0.1, 0.2], // the others wait for him and chase him: a tenth slower at most when they are ahead, a fifth faster when far behind
+  BAND: [300, -0.12, 0.4], // the others wait for him and chase him: (metres / this) faster or slower, and at most how much of each
   nope: 0, // seconds without a countdown, after he turned away from one
   lined: 0,
   g: new THREE.Group(),

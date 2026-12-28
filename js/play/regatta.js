@@ -56,7 +56,7 @@ function regCourse() {
       regWaterLine(S, A, 45) &&
       regWaterLine(A, Bm, 45) &&
       regWaterLine(Bm, S, 45) &&
-      regWaterLine({ x: S.x - dx * 60, z: S.z - dz * 60 }, S, 45)
+      regWaterLine({ x: S.x - dx * 75, z: S.z - dz * 75 }, S, 45)
     )
       return { S, A, B: Bm, dx, dz, px, pz, wf };
   }
@@ -123,7 +123,7 @@ function regVaneSpeed(V, h) {
   const sharp = ar < NG + 0.4 ? 1.5 : ar > 2.2 ? 1.1 : 1.32;
   return S.speed * eff * polar(ar, NG) * sharp * (V.over > 0 ? 0.78 : 1);
 }
-const REG_PACE = 1.3; // how sharp the Admiral sails (1 = as she did when 19 of 20 robots beat her at the first try). Until you have won, every defeat takes a little off: she is the gate to the second sea
+const REG_PACE = 1.24; // how sharp the Admiral sails (1 = as she did when 19 of 20 robots beat her at the first try). Until you have won, every defeat takes a little off: she is the gate to the second sea
 function regVaneTick(dt) {
   const V = REG.v,
     S = D.sail,
@@ -348,7 +348,7 @@ function regTick(dt) {
   if (REG.st === 'toLine') {
     const d = Math.hypot(B.x - C.P.x, B.z - C.P.z);
     seaPill('&#9872; <b>The Royal Regatta</b> · sail to the start line · ' + Math.round(d) + ' m');
-    if (d < 24 || (q < -18 && q > -75 && lat < 45)) {
+    if (d < 24 || (q < -18 && q > -85 && lat < 45)) {
       REG.st = 'count';
       REG.cd = RCF.COUNT;
       rcfTell('start');

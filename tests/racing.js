@@ -41,7 +41,7 @@ R.brain=()=>{const L=R.line();R.slow=0;R.aim=null;if(!L)return;const q=(B.x-L.x)
   if(L.cd>50){R.aim=R.kind==='reg'?(typeof RCF==='undefined'?{x:L.x-L.fx*14,z:L.z-L.fz*14}:{x:L.x-L.fx*RCF.RUNUP,z:L.z-L.fz*RCF.RUNUP}):{x:L.x+L.fx*20,z:L.z+L.fz*20};return}
   if(R.kind==='reg'&&typeof RCF==='undefined'){R.aim=D2(B,{x:L.x-L.fx*14,z:L.z-L.fz*14})<12?null:{x:L.x-L.fx*14,z:L.z-L.fz*14};return}
   if(q>-1&&L.cd>.6&&!has('early')){R.aim={x:L.x-L.fx*30-L.fz*8,z:L.z-L.fz*30+L.fx*8};return}
-  const v=Math.max(2.5,(B.speed+R.vrun)/2),eta=-q/v;R.aim={x:L.x+L.fx*30-L.fz*clamp(la,-7,7),z:L.z+L.fz*30+L.fx*clamp(la,-7,7)};
+  const v=Math.max(3,B.speed*.35+R.vrun*.65),eta=-q/v;R.aim={x:L.x+L.fx*30-L.fz*clamp(la,-7,7),z:L.z+L.fz*30+L.fx*clamp(la,-7,7)};
   if(eta<L.cd+R.off0-.15)R.slow=-1;return}
  R.aim={x:T.x,z:T.z};const d=D2(B,T),kk=R.k,want=has('hunt')?1:has('blind')?0:kk==='mid'?.35:0;
  if(R.kind==='reg'&&T.line)R.aim=T;
@@ -73,7 +73,7 @@ R.watch=dt=>{B.reef=WIND.ws>1.05;if(!R.slow){if(R.k==='good')B.sheet=B.sOpt;else
  if(R.m===undefined&&o.some(r=>r.done)){R.m=-R.remain(B.x,B.z,i,G);R.lostBy=1}};
 R.one=async function(kind,ks,keep){const [k,...o]=ks.split('+');R.kind=kind;R.k=k;R.o=Object.fromEntries(o.map(q=>[q,1]));
  Object.assign(R,{i:-9,go:undefined,st:undefined,m:undefined,lostBy:0,legs:[],gap:0,gT:0,shT:0,theirs:0,bumps:0,tack:0,tackT:0,look:0,away:0,offH:0,hx:0,pickT:0,puff:null,aim:null,slow:0});R.said.length=0;R.ev.length=0;
- R.off0=has('sharp')?.5:has('early')?-1.6:has('late')?4:k==='good'?.7+Math.random()*.6:-.7+Math.random()*3.2;if(k==='hands')R.off0=0;R.vrun=7;
+ R.off0=has('sharp')?.5:has('early')?-1.6:has('late')?4:k==='good'?.7+Math.random()*.6:-.7+Math.random()*3.2;if(k==='hands')R.off0=0;R.vrun=9.5;
  GUST.forEach(g=>g.on=0);SQ.on=false;SQ.k=0;B.reef=false;B.knock=0;B.anchor=false;GRUN.m=0;R.t0=time;const w0=LOG.wins||0;let r;
  if(kind==='reg'){if(!keep){LOG.vane.won=false;LOG.vane.races=0;D.sail.windDir=Math.random()*360}LOG.open=1;clearCourse();TEST.teleport('Zoutmond',{a:Math.random()*6.28,d:120});for(let t=0;t<2;t+=.05){WX.tod=.45;tick()}
   for(let q=0;q<20&&!REG.on;q++){regOffer();if(!REG.on){D.sail.windDir=Math.random()*360;for(let t=0;t<40;t++)tick()}}if(!REG.on)return{no:1};R.t0=time;const n0=LOG.vane.races;let t=0;LOG.vane.won=false;

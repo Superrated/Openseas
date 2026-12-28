@@ -1,6 +1,6 @@
 # Handoff
 
-Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.280**.
+Where Open Seas stands, how to work on it, and what is still open. Written 28 December 2026 at **v2.281**.
 Update this file when something here stops being true. *(Contains story spoilers.)*
 
 ## In one minute
@@ -24,6 +24,7 @@ He said: "Continue on the roadmap fully automatically. Use your best judgement. 
 - There is no Blender on this machine (the models were made elsewhere): build from the parts that exist.
 
 ### Waiting for him
+**He can jump to each of these from DEV > "Your opinion" (v2.281, `js/play/dev-opinion.js`), which says what it is and what he is asked.** He asked for that on 28 December. When something new waits for him, add it to `OPINION` there as well as here; when he has answered, take it out of both.
 - Stage 9, part b (v2.280): **the Fire Under: does he see the column of steam in time, and is the ash behind him exciting or only a bar at the top?** DEV, Story & bosses, "Fire Under". To decide: (1) may the falling bombs and the lava across the way stay gone? (2) lost now means three seconds of dark and a little way back, no longer waking up at Kaminos: good?
 - Stage 8, part b (v2.279): **the Black Galleon: does he see without explaining that the bell has to stand between him and the red light?** DEV, Story & bosses, "Black Galleon". To decide: (1) once he lies safe behind the bell the camera swings round to show the ship running aground, and back: good, or dizzy? (one line, `galWatch` in `black-shoal.js`; off with Settings, Camera) (2) the bow gun is gone from this fight: miss it?
 - Stage 7, part b (v2.278): **the Bell-Ringer: does he see without reading that he must wait for the arch?** DEV, Story & bosses, "Bell-Ringer". To decide: may the first part go from four bells to two (it is half the time and the easy half)? I left it, because "ring all four" is in the words of the mapmaker and the harbourmaster.
@@ -118,6 +119,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
   *Words*: everything speaks from the one slip beside the compass, the lesson too (no "?" tab; it returns after 45 s). Floating words (`seaPop`) go there on a phone. "Bump!" is gone. A story page or a docking hides the rest of the screen. Edit sits beside DEV. `tests/first-stretch.js` sails it all and lists any texts that lie over each other.
   *Docking* (`play/dock.js`): one curve in, sail half down, alongside the jetty on its free side, two lines, then the talk; a tap hurries it. Casting off is the reverse, and the helm is yours half way. No way round to the jetty: bow in, at anchor. `tests/dock-ring.js` checks the curves at eight harbours.
   *Talk*: letter by letter with a small voice for each speaker (`hbtType`, `hbtBlip`). *Camera*: comes closer when a tower or quay is where it wants to hang (`camNear`). *Water*: no coloured stripes under the town, one soft glow.
+- **v2.281** (28 December; `js/play/dev-opinion.js`, test `opinion.js`): **DEV > "Your opinion"**, at the top of the DEV menu. He asked for "a dev option where I can jump to anything that needs my opinion, and some text explaining". Eight entries (the toy boat memory, the rope, the letters, the four guardians, Oudezand's gorge): each says what it is, what to do there and what he is asked, and one tap takes him there (it stops whatever was running first). A DEV button may now carry a note (`['Label', fn, 'note']`), a section too. Checked: every entry tapped in turn by a robot, no page errors.
 - **v2.280** (roadmap stage 9, part b: the Fire Under can be lost; `js/play/ash-run.js`, the Arch and what comes after in `play/guardians2.js`, test `guards.js ... ember`). **Not played by him yet.**
   - **What it was** (robots on v2.279): 68 to 75 s straight at the Arch with the wind behind, first try, the ash never nearer than 270 m; bombs and lava only cost hull (up to all of it). With the wind ahead, three losses in a row for no fault, each waking up at Kaminos. Hands off: never.
   - **What it is:** row after row of five vents lies across the way. In four the water boils inside a red ring: about to blow, keep off. Out of one stands a tall white column of steam: go through it, it throws you on, and the ash falls back. **The steam is never straight ahead.** The rest of the row goes up on both sides as you shoot through. That is what the sea taught (a vent that bubbles is about to blow, one that has blown carries you), in the words the harbourmaster already had: ride the steam, keep clear of the red rings. The last hundred metres are quiet, on a gold ring; then the Arch, as it was.
