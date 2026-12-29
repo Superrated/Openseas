@@ -8831,12 +8831,14 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         idx = [];
       // the ground of a large island, painted: sand blown up into the grass behind a beach, turf that pales on the ridges and deepens in the hollows,
       // bare rock where it is steep, paths, and over all of it the soft light a hill has of itself. The same at every level of detail
-      const DUNE = SP && S.part.kind === 'dunes', STRAW = col('#c9b872'), COOL = [0.80, 0.90, 1.10], WARM = [1.06, 1.02, 0.93],
+      const DUNE = SP && S.part.kind === 'dunes', STRAW = col('#c9b872'), CROPS = ['#d8bc52', '#86ae4e', '#a8b85a', '#b49ac8', '#c9a84c', '#7fa04a', '#cfc468'].map(col), COOL = [0.80, 0.90, 1.10], WARM = [1.06, 1.02, 0.93],
         partGround = (c, x, z, yy, sl, n1, n2, n3) => {
           const X = x + SP.ox, Z = z + SP.oz, dc = SP.dc(x, z), so = SP.big.soft(X, Z), li = SP.big.lie(X, Z);
           const strand = so * smooth(17, 3, dc + 26 * n2 + 9 * n3) * smooth(4.6, 2.6, yy);
           if (!DUNE) c = mix(c, mix(P.grass[2], STRAW, 0.5), so * smooth(30, 8, dc + 30 * n1) * 0.55);
           c = mix(c, mul(P.sand, 0.98 + 0.12 * n3), strand * 0.92);
+          // (terraces: each has its own crop)
+          if (S.part.steps && SP.big.weigh(X, Z, false)[SP.i] > 0.75) { const q = (yy - 1.4) / S.part.steps; if (q > 0.8) c = mix(c, CROPS[(Math.floor(q + 0.2) * 3 + Math.floor(3 + 3 * fbm(X * 0.012, Z * 0.012, SP.big.S.seed + 440))) % CROPS.length], 0.62); }
           // (what lies high and open is drier, what lies low and wet is greener)
           if (!DUNE) c = li > 0 ? mix(c, mix(P.grass[2], STRAW, 0.35), Math.min(0.55, li * 1.5)) : mix(c, mul(P.grass[1], 0.8), Math.min(0.6, -li * 1.6));
           const st = sl + 0.5 * n3;
@@ -9059,6 +9061,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
     // turf hanging over an edge, all the way round: put(angle, up, out), ok(i): not here
     // (a part of a large island: where its edge comes down steeply the cliff ends, and there it is broken rock)
     const fall = SP ? i => { const l = (TAU * R) / M; return Math.max(Math.abs(edgeY(A(i + 1)) - edgeY(A(i))), Math.abs(edgeY(A(i + 2)) - edgeY(A(i))) / 2, Math.abs(edgeY(A(i + 1)) - edgeY(A(i - 1))) / 2) / l; } : () => 0,
+      nearEnd = i => SP.big.end(PX(A(i), R) + SP.ox, PZ(A(i), R) + SP.oz) > 0.08,
       ROCKT = mul(mix(P.rock[0], P.rock[1], 0.4), 1.15), ROCKU = mul(P.rock[1], 1.02);
     const cliffTurf = (put, ok, k) => {
       const n = Math.max(1, Math.round(5 / ((TAU * R) / M)));
@@ -9069,7 +9072,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         const a0 = A(i),
           a1 = A(i + m),
           g = P.grass[0],
-          bare = SP && Math.max(fall(i), fall(i + m - 1)) > 0.62;
+          bare = SP && Math.max(fall(i), fall(i + m - 1)) > 0.62 && nearEnd(i);
         cliffTile(G_, isleOf('cliff turf', 3, i, k), bare ? [ROCKT, ROCKU] : [mul(g, 1.12), mul(P.grass[1], 1.1)], (a, b, d) => put(lerp(a1, a0, (a + 2.5) / 5), b, d));
       }
     };
@@ -9643,7 +9646,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           if (k < nL - 1) {
             const p0 = LGo(a0, k + 1),
               p1 = LGo(a1, k + 1),
-              gc = SP && fall(i) * fr[k + 1] > 0.5 ? mul(ROCKU, 0.92 + gl() * 0.1) : mul(P.grass[(k + (i >> 3)) % 3], 0.92 + gl() * 0.1);
+              gc = SP && fall(i) * fr[k + 1] > 0.5 && nearEnd(i) ? mul(ROCKU, 0.92 + gl() * 0.1) : mul(P.grass[(k + (i >> 3)) % 3], 0.92 + gl() * 0.1);
             G_.quad(
               W(a0, y1a + 0.06, o0 + 0.25),
               W(a1, y1b + 0.06, o1 + 0.25),

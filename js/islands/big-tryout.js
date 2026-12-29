@@ -51,7 +51,7 @@ BIG.Walland = {
     {
       name: 'Donkerwoud', at: [270, -110], shore: 'cliff', edge: 13, high: 20, rise: 90, rough: 1.2,
       dials: { palette: 'Emerald', cliff: 'Layered strata', height: 13, green: 0.2, stacks: 1, marks: 'menhir', tint: { grass: ['#5a9455', '#477f4c', '#86ad62'] } },
-      things: [['pine', 46, 6, 400, 1.4, 0.6], ['slim', 4, 8, 400, 1.2, 0.4], ['bush', 12, 5, 400, 1, 0.3], ['log', 3, 10, 400, 1, 0.2]]
+      things: [['pine', 35, 6, 400, 1.5, 0.65], ['slim', 3, 8, 400, 1.2, 0.4], ['bush', 12, 5, 400, 1, 0.3], ['log', 3, 10, 400, 1, 0.2]]
     },
     {
       name: 'De Slikken', at: [265, 135], shore: 'beach', wide: 21, edge: 1.0, high: 1.9, rise: 60, kind: 'marsh', reach: 49, land: [215, 175],
@@ -72,10 +72,12 @@ BIG.DeBoog = {
   title: 'De Boog', from: [120, 0, 1.57],
   look: '900 m across, nine parts round a bay that is open to the east. Look at: the harbour at the back of the bay, the autumn wood, the castle, the wreck on the southern tip.',
   coast: { spine: [[215, -335, 34], [120, -350, 62], [-30, -335, 92], [-190, -270, 112], [-310, -140, 128], [-350, 10, 135], [-310, 160, 126], [-190, 280, 104], [-40, 335, 78], [110, 345, 56], [240, 305, 34]], rough: 1.8, swell: 13 },
-  hills: [[-400, -20, 34, 125], [-395, -130, 24, 110], [-385, 95, 20, 110]],
+  // (the last three: the knoll of the observatory, the castle's own height, the stones on the pasture)
+  hills: [[-400, -20, 36, 125], [-395, -130, 26, 110], [-385, 95, 22, 110], [-262, -56, 7, 44, 0], [-196, 322, 4, 60, 0], [-22, 356, 7, 62, 0.2]],
+  ways: [[[-198, -18], [-214, -20], [-228, -34], [-244, -44], [-256, -50]], [[-214, -20], [-216, 14], [-224, 60], [-210, 118], [-190, 160], [-190, 230], [-196, 312]], [[-190, 240], [-110, 292], [-40, 330]]],
   parts: [
     {
-      name: 'De Hoorn', at: [160, -350], shore: 'cliff', edge: 15, high: 17, rise: 40, rough: 1.7,
+      name: 'De Hoorn', at: [160, -350], shore: 'cliff', edge: 15, high: 18, rise: 40, rough: 1.25,
       dials: { palette: 'Rose & slate', cliff: 'Basalt columns', height: 15, green: 0, stacks: 4, marks: 'cairn hand' },
       things: [['crag', 7, 9, 300, 2, 0.6], ['tor', 4, 8, 300, 1.2, 0.3], ['heather', 60, 4, 300, 1.1, 0.8], ['rock', 9, 5, 300, 1, 0.3]]
     },
@@ -95,29 +97,38 @@ BIG.DeBoog = {
       things: [['crag', 9, 10, 300, 3, 0.7], ['tor', 5, 10, 300, 1.5, 0.4], ['wind', 3, 8, 300, 0.9, 0.5], ['heather', 40, 5, 300, 1.1, 0.7]]
     },
     {
-      name: 'Binnenhaven', at: [-245, -30], shore: 'beach', wide: 10, edge: 2.0, high: 22, rise: 120, rough: 0.5, reach: 38, land: [-215, -20], hero: [-282, -82],
+      name: 'Binnenhaven', at: [-245, -30], shore: 'beach', wide: 8, edge: 2.0, high: 22, rise: 90, rough: 0.5, reach: 38, land: [-215, -20], hero: [-262, -56], roll: 0.8, bank: 0.4,
       dials: { palette: 'Ochre & teal', life: 'Inhabited', hero: 'Observatory', settle: 'Fishing', green: 0.2, market: 'On', marks: 'boathouse nets' },
-      things: [{ homes: 14, at: [-236, 14] }, { homes: 5, at: [-238, -72] }, ['flat', 10, 12, 300, 1, 0.5], ['posy', 25, 6, 200, 1, 0.6], ['bloom', 8, 8, 200, 1, 0.4]]
+      things: [
+        { homes: 17, at: [-211, 22], per: 6, gap: [8.2, 9.6] }, { homes: 6, at: [-205, -56], per: 3, gap: [8.4, 9.6] }, { row: 'lamp', along: [[-199, -52], [-203, -20], [-202, 14], [-203, 46]], step: 14 },
+        { boats: [[-184, -32, 0.4], [-182, 4, 1.4], [-186, 20, 0.2], [-180, -58, 2.4]] }, { row: 'tall', along: [[-268, -34], [-280, -46], [-282, -62]], step: 6, size: 1.1 }, { row: 'wall', along: [[-236, 66], [-262, 60], [-284, 44]], step: 2.3 },
+        ['flat', 7, 14, 300, 1.05, 0.7], ['posy', 25, 6, 200, 1, 0.6], ['bloom', 9, 8, 200, 1, 0.6]
+      ]
     },
     {
-      name: 'De Terrassen', at: [-275, 135], shore: 'beach', wide: 9, edge: 2, high: 22, rise: 110, rough: 0.6, reach: 38, tiers: [[-300, 120, 38, 3], [-312, 122, 25, 3]],
+      name: 'De Terrassen', at: [-275, 135], shore: 'beach', wide: 9, edge: 2, high: 25, rise: 95, rough: 0.6, reach: 38, steps: 3.4, roll: 1.4,
       dials: { palette: 'Ochre & teal', life: 'Inhabited', hero: 'None', settle: 'Orchard', green: 0.1, market: 'Off', marks: 'hives orchard' },
-      things: [{ fields: 8, at: [-252, 104], across: 4, turn: -0.5 }, { homes: 3, at: [-215, 165] }, ['flat', 26, 12, 300, 1, 0.55], ['posy', 30, 6, 200, 1, 0.6]]
+      things: [{ homes: 5, at: [-196, 132], per: 3, gap: [9, 10] }, { homes: 1, at: [-262, 108] }, { row: 'tall', along: [[-206, 96], [-226, 92], [-250, 88]], step: 6, size: 1.1 }, ['flat', 24, 12, 300, 1, 0.45], ['posy', 30, 6, 200, 1, 0.6], ['bush', 10, 8, 300, 1, 0.5]]
     },
     {
       name: 'Oud Slot', at: [-205, 300], shore: 'cliff', edge: 13, high: 18, rise: 60, rough: 0.7,
       dials: { palette: 'Highland', cliff: 'Green ledges', height: 13, life: 'Wild', green: 0.2, stacks: 1, marks: 'graves' },
       things: [
-        { set: 'castle keep', at: [-196, 330], size: 1.2, cols: ['#a8a49a', '#6a5a50', '#8a3a2e'], r: 12, name: 'the old keep', sink: 0.8 },
-        { set: 'castle tower', at: [-168, 344], size: 1.15, cols: ['#a8a49a', '#6a5a50', '#8a3a2e'], r: 6, sink: 0.8 }, { set: 'castle tower', at: [-228, 340], size: 1, cols: ['#a09c92', '#6a5a50', '#8a3a2e'], r: 6, sink: 1 },
-        { set: 'castle wall', at: [-182, 341], turn: 0.35, size: 0.9, cols: ['#a8a49a', '#6a5a50', '#8a3a2e'], r: 6, sink: 1.2 }, { set: 'castle wall', at: [-213, 339], turn: -0.1, size: 0.9, cols: ['#a09c92', '#6a5a50', '#8a3a2e'], r: 6, sink: 1.2 },
+        // (one castle: the keep in the middle, its curtain wall round the edge of the height, a tower at each end, the gate to the land)
+        { set: 'castle keep', at: [-196, 326], size: 1.3, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 10, name: 'the old keep', sink: 0.8, turn: 0 },
+        { set: 'castle wall', at: [-206, 343], turn: 0.06, size: 1, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 5, sink: 1.2 }, { set: 'castle wall', at: [-186, 343], turn: -0.06, size: 1, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 5, sink: 1.2 }, { set: 'castle wall', at: [-196, 344], turn: 0, size: 1, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 5, sink: 1.2 },
+        { set: 'castle tower', at: [-213, 341], size: 1.1, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 5, sink: 1, turn: 0 }, { set: 'castle tower', at: [-179, 341], size: 1.25, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 5, sink: 1, turn: 0 },
+        { set: 'castle wall', at: [-214, 332], turn: 1.57, size: 1, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 5, sink: 1.2 }, { set: 'castle wall', at: [-178, 332], turn: -1.57, size: 1, cols: ['#b0aa9e', '#6a5a50', '#8a3a2e'], r: 5, sink: 1.2 }, { set: 'castle hall', at: [-183, 322], turn: 0, size: 1.1, cols: ['#b0aa9e', '#6a4a40', '#8a3a2e'], r: 6, sink: 0.6 },
         ['tor', 2, 8, 200, 1, 0.3], ['wind', 3, 8, 200, 1, 0.4], ['bush', 14, 6, 200, 1, 0.5], ['sheep', 6, 10, 200, 1, 0.9]
       ]
     },
     {
-      name: 'Zuiderweide', at: [-15, 335], shore: 'beach', wide: 14, edge: 1.7, high: 8, rise: 60, rough: 1.3,
-      dials: { palette: 'Meadow', green: 0.2, marks: 'fold rowboat' },
-      things: [['posy', 55, 5, 200, 1, 0.8], ['sheep', 9, 10, 200, 1, 0.9], ['gorse', 16, 6, 200, 1, 0.7], ['round', 4, 9, 200, 1, 0.6]]
+      name: 'Zuiderweide', at: [-15, 335], shore: 'beach', wide: 12, edge: 1.7, high: 8, rise: 60, rough: 1.3, roll: 3.4, bank: 2.6, hero: [-22, 356],
+      dials: { palette: 'Meadow', hero: 'Stone circle', green: 0.2, marks: 'fold rowboat' },
+      things: [
+        { row: 'bush', along: [[-104, 352], [-70, 344], [-58, 372], [-52, 394]], step: 2.8, size: 1.5 }, { row: 'round', along: [[24, 384], [52, 372], [84, 368]], step: 9, size: 1.1 }, { row: 'wall', along: [[10, 398], [16, 370], [40, 352], [80, 344]], step: 2.3 },
+        ['posy', 55, 5, 200, 1, 0.8], ['sheep', 10, 8, 200, 1, 0.9], ['gorse', 18, 6, 200, 1.05, 0.8], ['round', 4, 9, 200, 1.1, 0.8]
+      ]
     },
     {
       name: 'Palmstrand', at: [165, 335], shore: 'beach', wide: 22, edge: 1.7, high: 3.4, rise: 40, rough: 0.7,
@@ -131,7 +142,8 @@ BIG.Zandrug = {
   title: 'Zandrug', from: [70, 300, 0.1],
   look: '1.5 km, long and low, nine parts; there is something to steer for on every stretch. Look at: the galleon on the north beach, the drowned church off the mud, the row of mills, the red cliff.',
   coast: { spine: [[-725, 40, 45], [-590, 10, 92], [-370, -20, 140], [-90, 0, 160], [180, 10, 168], [420, -10, 148], [610, -40, 108], [745, -65, 58]], bites: [[80, 290, 80], [70, 190, 62], [60, 140, 40]], rough: 1.6, swell: 19 },
-  hills: [[650, -45, 11, 110], [-90, -70, 9, 100]],
+  hills: [[650, -45, 14, 110], [-110, -60, 19, 125], [-395, -40, 13, 120], [200, -55, 13, 120], [450, -55, 14, 110], [345, 122, 3.5, 80, 0], [196, -78, 5, 50, 0]],
+  ways: [[[60, 108], [58, 92], [52, 84]], [[58, 92], [96, 88], [124, 112], [180, 124], [262, 116], [345, 118], [440, 112]], [[58, 92], [20, 96], [2, 118]], [[345, 118], [420, 40], [520, 0], [640, -34]]],
   parts: [
     {
       name: 'De Punt', at: [-650, 25], shore: 'beach', wide: 24, edge: 1.3, high: 2, rise: 40, rough: 0.6,
@@ -142,8 +154,9 @@ BIG.Zandrug = {
       name: 'Wrakduin', at: [-385, -100], shore: 'beach', wide: 24, edge: 1.7, high: 6, rise: 50, kind: 'dunes', rough: 1.5,
       dials: { palette: 'Ochre & teal', tint: { grass: ['#d8cf8a', '#e6d9a4', '#b9bf66'], sand: '#f0dfae' }, dry: 0.9, green: 0, marks: 'pyre rowboat' },
       things: [
-        { set: 'galleon hull', at: [-392, -186], size: 1.35, turn: 1.9, y: -0.2, cols: ['#7a5a3a'], solid: 13, lift: [2.1, 0.07], name: 'the stranded galleon' }, { set: 'galleon rig', at: [-392, -186], size: 1.1, turn: 1.9, y: 1.5, cols: ['#7a5a3a'], r: 2, lift: [2.1, 0.07] },
-        ['tuft', 150, 4, 300, 1.25, 0.7], ['gorse', 6, 14, 300, 0.9, 0.6]
+        // (hull and rig are one model in two pieces: the same place, size and turn for both, and one list to the sand. Her sails, with the skull, stay with the Black Galleon of the Murk)
+        { set: 'galleon hull', at: [-392, -183], size: 1.35, turn: 1.9, y: -0.5, lean: [0.13, 1.25], cols: ['#7a5a3a'], solid: 14, lift: [2.1, 0.07], name: 'the stranded galleon' }, { set: 'galleon rig', at: [-392, -183], size: 1.35, turn: 1.9, y: -0.5, lean: [0.13, 1.25], cols: ['#7a5a3a'], r: 2, lift: [2.1, 0.07] },
+        ['tuft', 200, 4, 300, 1.45, 0.75], ['gorse', 9, 14, 300, 1, 0.7], ['wind', 1.6, 20, 300, 0.95, 0.7]
       ]
     },
     {
@@ -151,35 +164,44 @@ BIG.Zandrug = {
       dials: { palette: 'Highland', tint: { grass: ['#a9a85a', '#8f9a50', '#c4b872'], sand: '#c9bd98' }, dry: 0.7, green: 0, marks: 'weir oldpier' },
       things: [
         // (a village the sea took: its church tower and two roofs still stand out of the water)
-        { set: 'sunk tfoot4', at: [-395, 222], turn: 0.3, y: -3.5, size: 1, cols: ['#b8a68c'], solid: 5.5, name: 'the drowned church' }, { set: 'sunk tfloor4a', at: [-395, 222], turn: 0.3, y: 5.6, size: 1, cols: ['#c4b296'], r: 1 }, { set: 'sunk tbelfry4', at: [-395, 222], turn: 0.3, y: 10.4, size: 1, cols: ['#c4b296'], r: 1 }, { set: 'sunk ttop slate', at: [-395, 222], turn: 0.3, y: 19.2, size: 1, cols: ['#4a6a78'], r: 1 },
-        { set: 'sunk house1', at: [-350, 216], turn: 0.9, y: -3.6, size: 1, cols: ['#b8a68c', '#8a7f70', '#7a4a3a'], solid: 5 }, { set: 'sunk house1', at: [-430, 214], turn: -0.7, y: -4.2, size: 1, cols: ['#a89a84', '#8a7f70', '#4a6a78'], solid: 5 },
+        { set: 'sunk tfoot4', at: [-395, 214], turn: 0.3, y: -0.6, lean: [0.085, 2.6], size: 1.15, cols: ['#b0a086'], solid: 5.5, name: 'the drowned church' }, { set: 'sunk tfloor4a', at: [-395, 214], turn: 0.3, y: 1.4, lean: [0.085, 2.6], size: 1.15, cols: ['#c4b296'], r: 1 }, { set: 'sunk tfloor4b', at: [-395, 214], turn: 0.3, y: 5.7, lean: [0.085, 2.6], size: 1.15, cols: ['#cbbb9e'], r: 1 },
+        { set: 'sunk tbelfry4', at: [-395, 214], turn: 0.3, y: 10, lean: [0.085, 2.6], size: 1.15, cols: ['#c4b296'], r: 1 }, { set: 'sunk ttop slate', at: [-395, 214], turn: 0.3, y: 18.1, lean: [0.085, 2.6], size: 1.15, cols: ['#50707e'], r: 1 },
+        // (what is left of the nave behind it, and the roofs of the houses round the church)
+        { set: 'sunk arcade', at: [-388.5, 208], turn: 0.3, y: -3.2, size: 1.1, cols: ['#bfae92'], solid: 4 }, { set: 'sunk arcade', at: [-383, 206.3], turn: 0.3, y: -5.4, size: 1.1, cols: ['#b3a288'], solid: 4 },
+        { set: 'sunk house1', at: [-362, 204], turn: 0.9, y: -3.3, size: 1.1, lean: [0.1, 0.6], cols: ['#b8a68c', '#8a7f70', '#8f4a38'], solid: 5 }, { set: 'sunk house3', at: [-424, 206], turn: -0.7, y: -4.6, size: 1.1, lean: [0.07, 3], cols: ['#a89a84', '#8a7f70', '#4a6a78'], solid: 5 }, { set: 'sunk house1', at: [-346, 220], turn: 2.1, y: -5, size: 1.1, cols: ['#b8a68c', '#8a7f70', '#a8623e'], solid: 5 },
+        { set: 'sunk fallen2', at: [-404, 224], y: -0.2, turn: 0.4, size: 1.8, cols: ['#a89a84'], solid: 2.5 }, { set: 'sunk fallen3', at: [-376, 219], y: -0.3, turn: 2, size: 1.5, cols: ['#a89a84'], solid: 2.5 },
         ['reed', 100, 0, 300, 1.1, 0.75], ['tuft', 40, 4, 200, 1, 0.5], { stakes: 12, at: [-290, 176] }
       ]
     },
     {
       name: 'Dennenrand', at: [-95, -95], shore: 'beach', wide: 16, edge: 1.8, high: 11, rise: 70, rough: 1.5, hero: [-120, -112],
       dials: { palette: 'Highland', hero: 'Whale bones', green: 0.1, dry: 0.5, marks: 'camp' },
-      things: [['pine', 36, 16, 300, 1.25, 0.45], ['wind', 7, 6, 24, 0.95, 0.4], ['tuft', 50, 4, 60, 1.1, 0.5], ['log', 2, 14, 300, 1, 0.2]]
+      things: [['pine', 30, 12, 300, 1.45, 0.6], ['wind', 7, 6, 24, 0.95, 0.4], ['tuft', 50, 4, 60, 1.1, 0.5], ['log', 2, 14, 300, 1, 0.2]]
     },
     {
-      name: 'Zandrugdorp', at: [40, 70], shore: 'beach', wide: 8, edge: 2.2, high: 6, rise: 70, rough: 0.5, reach: 35, land: [58, 90], hero: [5, 58],
-      dials: { palette: 'Meadow', life: 'Inhabited', hero: 'Chapel', settle: 'Fishing', green: 0.15, market: 'On', marks: 'boathouse nets' },
-      things: [{ homes: 16, at: [82, 76] }, { homes: 5, at: [138, 112] }, ['round', 6, 8, 200, 0.95, 0.4], ['posy', 25, 6, 200, 1, 0.6]]
+      name: 'Zandrugdorp', at: [40, 70], shore: 'beach', wide: 7, edge: 2.2, high: 9, rise: 70, rough: 0.5, reach: 35, land: [58, 92], hero: [38, 78], roll: 0.8, bank: 0.4,
+      dials: { palette: 'Meadow', life: 'Inhabited', hero: 'Chapel', settle: 'Fishing', green: 0.15, market: 'On', marks: 'boathouse nets', tint: { roof: '#4a6f8c', accent: '#d9a441' } },
+      things: [
+        // (the church at the head of the bay, right above the quay; the houses along both arms of it, so that you sail in between them)
+        { homes: 13, at: [98, 104], per: 5, gap: [8.2, 9.6] }, { homes: 9, at: [18, 124], per: 5, gap: [8.2, 9.6] }, { row: 'lamp', along: [[30, 132], [30, 112], [42, 102], [74, 100], [90, 112]], step: 13 },
+        { boats: [[48, 124, 0.3], [80, 122, 1.1], [42, 138, 2.0], [92, 134, 0.6], [88, 146, 1.9]] }, { row: 'tall', along: [[18, 74], [22, 62], [36, 56], [54, 58]], step: 6, size: 1.15 },
+        ['round', 7, 8, 200, 1.05, 0.7], ['posy', 25, 6, 200, 1, 0.6]
+      ]
     },
     {
-      name: 'De Hei', at: [205, -95], shore: 'beach', wide: 10, edge: 1.8, high: 9, rise: 80, rough: 1.4, hero: [195, -78],
+      name: 'De Hei', at: [205, -95], shore: 'beach', roll: 3.6, bank: 3, wide: 9, edge: 1.8, high: 9, rise: 80, rough: 1.4, hero: [195, -78],
       dials: { palette: 'Rose & slate', tint: { grass: ['#a88a9a', '#8f7a72', '#b0a070'] }, hero: 'Stone circle', green: 0.05, marks: 'menhir' },
-      things: [['heather', 170, 5, 300, 1.25, 0.85], ['sheep', 9, 10, 300, 1, 0.9], ['rock', 5, 6, 300, 1, 0.4], ['slim', 3, 12, 300, 0.85, 0.4]]
+      things: [['heather', 200, 4, 300, 1.4, 0.8], ['pine', 3, 12, 300, 1.2, 0.85], ['sheep', 9, 10, 300, 1, 0.9], ['rock', 5, 6, 300, 1, 0.4], ['slim', 3, 12, 300, 0.85, 0.4]]
     },
     {
-      name: 'Molenmeed', at: [320, 90], shore: 'beach', wide: 12, edge: 1.7, high: 5, rise: 110, rough: 0.9, hero: [268, 108], land: [335, 165],
+      name: 'Molenmeed', at: [320, 90], shore: 'beach', wide: 10, edge: 1.7, high: 5, rise: 110, rough: 0.9, hero: [296, 134], land: [335, 165], bank: 2.6,
       dials: { palette: 'Meadow', life: 'Inhabited', hero: 'Windmill', settle: 'Farm', green: 0.2, market: 'Off', marks: 'fold' },
-      things: [{ mills: [[322, 112], [376, 104], [428, 90]] }, { fields: 9, at: [345, 30], across: 5, turn: -0.12 }, { homes: 3, at: [300, 135] }, ['sheep', 6, 12, 200, 1, 0.9], ['posy', 45, 8, 200, 1, 0.8]]
+      things: [{ mills: [[348, 138], [398, 138], [446, 132]] }, { fields: 8, at: [360, 84], across: 4, turn: -0.05 }, { homes: 4, at: [322, 136], per: 2, gap: [9, 10] }, { row: 'tall', along: [[290, 84], [316, 78], [340, 76]], step: 7, size: 1.1 }, { row: 'bush', along: [[414, 150], [430, 128], [436, 100]], step: 2.8, size: 1.5 }, ['sheep', 6, 12, 200, 1, 0.9], ['posy', 45, 8, 200, 1, 0.8]]
     },
     {
-      name: 'Bakenduin', at: [455, -100], shore: 'beach', wide: 20, edge: 1.7, high: 8, rise: 50, kind: 'dunes', rough: 1.2, tiers: [[462, -96, 13, 5]],
+      name: 'Bakenduin', at: [455, -100], shore: 'beach', wide: 20, edge: 1.7, high: 8, rise: 50, kind: 'dunes', rough: 1.2, tiers: [[462, -112, 13, 4]],
       dials: { palette: 'Ochre & teal', tint: { grass: ['#a9bf66', '#93ab58', '#d8cf8a'], sand: '#f0dfae' }, dry: 0.5, green: 0.05, marks: 'pots' },
-      things: [{ set: 'great lamphouse', at: [462, -96], size: 0.8, cols: ['#a49a8a', '#6a5a50', '#8a3a2e'], r: 7, sink: 0.4, name: 'the old beacon', lift: [1.35, 0.03] }, ['bloom', 30, 8, 300, 1, 0.7], ['tuft', 90, 4, 300, 1.15, 0.6], ['gorse', 12, 10, 300, 1, 0.6]]
+      things: [{ set: 'great lamphouse', at: [462, -112], size: 1, cols: ['#a49a8a', '#6a5a50', '#8a3a2e'], r: 7, sink: 0.4, name: 'the old beacon', lift: [1.35, 0.03] }, ['bloom', 30, 8, 300, 1, 0.7], ['tuft', 90, 4, 300, 1.15, 0.6], ['gorse', 12, 10, 300, 1, 0.6]]
     },
     {
       name: 'Rood Klif', at: [665, -45], shore: 'cliff', edge: 17, high: 23, rise: 50, rough: 1.1, hero: [650, -40],

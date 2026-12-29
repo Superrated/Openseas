@@ -11,6 +11,7 @@
 //             high   how high further in, reached after `rise` metres       rough   how bumpy
 //             reach  how far (m) its height pushes into its neighbours: a beach takes 30 of them, so that the cliff next door comes down in time
 //             roll   how far (m) the ground swells and sinks behind a beach (2.6)     bank   how high the turf stands where it breaks off above the sand: in places only (2)
+//             steps  laid out in terraces, each so many metres high
 //             kind   'marsh' (creeks) or 'dunes', if the ground is not just ground
 //             dials  what the generator should make of it (settingsFor)
 //             things what grows and stands there (partThings, below)
@@ -25,7 +26,7 @@ function* bigMake(name) {
     C = yield* shapeCoast(S.coast, S.seed, 3),
     K = S.parts,
     PT = K.map(p => ({ x: p.at[0], z: p.at[1], reach: p.reach === undefined ? (p.shore === 'beach' ? 46 : 0) : p.reach, soft: p.shore === 'beach' ? 1 : 0, wide: p.wide || 12, edge: p.edge === undefined ? (p.shore === 'beach' ? 1.7 : 14) : p.edge, high: p.high || 0, rise: p.rise || 60, rough: p.rough === undefined ? 1 : p.rough, kind: p.kind,
-      roll: p.roll === undefined ? 2.6 : p.roll, bank: p.bank === undefined ? 2 : p.bank }));
+      steps: p.steps || 0, roll: p.roll === undefined ? 2.6 : p.roll, bank: p.bank === undefined ? 2 : p.bank }));
   // metres from the coast, on a grid
   const H = 4, X0 = C.x0 - 60, Z0 = C.z0 - 60, W = Math.ceil((C.x1 - C.x0 + 120) / H) + 2, V = Math.ceil((C.z1 - C.z0 + 120) / H) + 2, G = new Float32Array(W * V), near = shapeNear(C.O, C.NR);
   let t0 = performance.now();
@@ -87,6 +88,7 @@ function* bigMake(name) {
           // (long swells of the ground, and stretches where the turf stands a step above the sand; between them the meadow runs out into the beach)
           const g1 = fbm(x * 0.0125 + 21, z * 0.0125, sd + 406), g2 = fbm(x * 0.015 + 4, z * 0.015 + 31, sd + 407);
           v += p.rough * (1.6 * n1 + 0.7 * n2) * smooth(3, 30, e) + 0.15 * n3 + p.roll * 2.2 * g1 * smooth(8, 46, e) + p.bank * smooth(0, 0.2, g2) * smooth(1.5, 9, e);
+          if (p.steps) { const q = (v - 1.4) / p.steps, f = Math.floor(q), u2 = smooth(8, 22, e) * smooth(0.55, 0.9, W2[k]); v = lerp(v, 1.4 + (f + 0.12 * (q - f) + 0.88 * smooth(0.83, 0.97, q - f)) * p.steps, u2); }
         }
         // (the rim of a cliff rises and dips; stretches and steps, as on the small islands)
         else v += p.rough * (p.edge * (0.32 * clamp(n1 * 2.6, -1, 1) + 0.1 * n2) + 0.4 * n3);
@@ -432,7 +434,14 @@ function* partThings(K) {
     } else if (T.set) {
       const y = T.y !== undefined ? T.y : topY(x0, z0) - (T.sink || 0);
       const c0 = G.c.length;
-      set(T.set, (T.cols || ['wall', 'roof', 'accent']).map(c => (c[0] === '#' ? col(c) : Array.isArray(P[c]) && Array.isArray(P[c][0]) ? P[c][1] : P[c])), x0, y, z0, T.turn === undefined ? face(x0, z0) : T.turn, ...[].concat(T.size || 1));
+      const cs = (T.cols || ['wall', 'roof', 'accent']).map(c => (c[0] === '#' ? col(c) : Array.isArray(P[c]) && Array.isArray(P[c][0]) ? P[c][1] : P[c])),
+        tn = T.turn === undefined ? face(x0, z0) : T.turn, [s1, s2 = s1, s3 = s1] = [].concat(T.size || 1);
+      if (T.lean) {
+        // (out of plumb: [how far, which way], about the point at sea level under it; a tower of several pieces leans as one)
+        const [e, w] = T.lean, kx = -Math.sin(w), kz = Math.cos(w), ce = Math.cos(e), se = Math.sin(e),
+          R = v => { const d = kx * v[0] + kz * v[2]; return [v[0] * ce - kz * v[1] * se + kx * d * (1 - ce), v[1] * ce + (kz * v[0] - kx * v[2]) * se, v[2] * ce + kx * v[1] * se + kz * d * (1 - ce)]; }, c = Math.cos(tn), n = Math.sin(tn), o = R([0, y, 0]);
+        isleAxes(G, T.set, cs, x0 + o[0], o[1], z0 + o[2], R([c * s1, 0, n * s1]), R([0, s2, 0]), R([-n * s3, 0, c * s3]));
+      } else set(T.set, cs, x0, y, z0, tn, s1, s2, s3);
       if (T.lift)
         // (a model that was made for a darker place: lighter and warmer, the light and shade in it stay)
         for (let c = G.c, k = c0; k < c.length; k += 3) {
@@ -449,22 +458,22 @@ function* partThings(K) {
   }
   // steep ground inland (the end of a cliff, a scarp, the side of a knoll) is rock, not a green sheet: blocks as in the cliffs, set along the slope
   if (SH.part && SH.part.big.S.parts[SH.part.i].kind !== 'dunes') {
-    const e = Math.ceil(SH.ext / 4.6);
+    const e = Math.ceil(SH.ext / 4.6), STEP = SH.part.big.S.parts[SH.part.i].steps || 0;
     for (let j = -e; j <= e; j++)
       for (let i = -e; i <= e; i++) {
         if ((i & 15) === 0 && late()) yield 0;
         const x0 = (i + (j & 1) * 0.5) * 5.2 + J(-0.9, 0.9), z0 = j * 4.6 + J(-0.9, 0.9);
         if (SH.d(x0, z0) < 0.4 || big.d(x0 + ox, z0 + oz) < 1.2) continue;
         const grad = (x, z) => [(topY(x + 1.6, z) - topY(x - 1.6, z)) / 3.2, (topY(x, z + 1.6) - topY(x, z - 1.6)) / 3.2], [hx, hz] = grad(x0, z0), s0 = Math.hypot(hx, hz);
-        if (s0 < 1.32 || K.path(x0, z0, 2.2) || big.way(x0 + ox, z0 + oz) < 2.6 || occupied.some(o => o[2] < 7 && Math.hypot(o[0] - x0, o[1] - z0) < o[2])) continue;
+        if (s0 < (STEP ? 0.85 : 1.32) || K.path(x0, z0, 2.2) || big.way(x0 + ox, z0 + oz) < 2.6 || occupied.some(o => o[2] < 7 && Math.hypot(o[0] - x0, o[1] - z0) < o[2])) continue;
         // (the steeper, the more of them one above the other)
         const n = clamp(Math.round((s0 * 4.6) / 5), 1, 6);
         for (let k = 0; k < n; k++) {
           const t = ((k + 0.5) / n - 0.5) * 4.8, x = x0 + (hx / s0) * t, z = z0 + (hz / s0) * t, y = topY(x, z);
           if (y < 0.8 || SH.d(x, z) < 0.3) continue;
           const [gx, gz] = n > 1 ? [hx, hz] : grad(x, z), sl = Math.hypot(gx, gz) || 1, ox1 = -gx / sl, oz1 = -gz / sl, q = 0.62, l = Math.hypot(1, sl), ux = (-ox1 / l) * q, uz = (-oz1 / l) * q, uy = (sl / l) * q + 1 - q, ul = Math.hypot(ux, uy, uz), U = [ux / ul, uy / ul, uz / ul],
-            T1 = [oz1, 0, -ox1], N1 = [ox1 * U[1], -(ox1 * U[0] + oz1 * U[2]), oz1 * U[1]], w = J(0.95, 1.4), h = J(1.05, 1.6) * Math.min(1.25, 0.7 + 0.25 * sl), c = K.cool(mix(P.rock[(rg() * 2) | 0], P.rock[1], 0.45), J(0.98, 1.16));
-          isleAxes(G, isleOf('cliff block', 4, x, z), [c, mix(P.grass[(rg() * 2) | 0], c, 0.25)], x + ox1 * 0.5, y - 1.8 * h, z + oz1 * 0.5, T1.map(v => v * w), U.map(v => v * h), N1.map(v => v * 1.25));
+            T1 = [oz1, 0, -ox1], N1 = [ox1 * U[1], -(ox1 * U[0] + oz1 * U[2]), oz1 * U[1]], w = J(0.95, 1.4), h = STEP ? J(0.8, 0.95) * STEP / 3.4 : J(1.05, 1.6) * Math.min(1.25, 0.7 + 0.25 * sl), c = K.cool(mix(P.rock[(rg() * 2) | 0], P.rock[1], 0.45), J(0.98, 1.16));
+          isleAxes(G, isleOf('cliff block', 4, x, z), [c, mix(P.grass[(rg() * 2) | 0], c, 0.25)], x + ox1 * 0.5, y - (STEP ? 2.1 : 1.8) * h, z + oz1 * 0.5, T1.map(v => v * w), U.map(v => v * h), N1.map(v => v * 1.25));
         }
       }
   }
