@@ -72,7 +72,8 @@ function windAt(x, z, o, tOff) {
     const L = Math.hypot(vx, vz) || 1,
       ux = vx / L,
       uz = vz / L;
-    for (const e of ISL) {
+    for (const e0 of ISL)
+     for (const e of e0.o.form ? islDiscs(e0) : [e0]) {
       const dx = x - e.o.x,
         dz = z - e.o.z,
         al = dx * ux + dz * uz,

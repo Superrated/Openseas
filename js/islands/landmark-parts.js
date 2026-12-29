@@ -81,8 +81,8 @@ const MARK_SEA = e => { const s = LAB.settingsFor(e.o); return s.witch ? 'witch'
 const marksMany = (r, name) => (name === 'Zoutmond' ? 1 : Math.max(2, Math.min(6, Math.round(1.2 + r / 26))));
 // K: the island while it is being built (lab-islands.js, "the small landmarks")
 function* marksOn(K) {
-  const { name, R, rA, topY, edgeY, sand, seed, P } = K,
-    N = Math.ceil(R * 1.35) * 2 + 40,
+  const { name, R, rA, topY, edgeY, sand, seed, P, SH, PX, PZ, AN, RD, BE } = K, // (PX, PZ, AN, RD, BE: a place on the coast and back, whatever its shape)
+    N = Math.ceil(SH ? SH.ext + 30 : R * 1.35) * 2 + 40,
     H = N / 2,
     busy = new Uint8Array(N * N),
     put = [],
@@ -91,7 +91,7 @@ function* marksOn(K) {
   const mark = (x, y, z) => {
     const a = Math.round(x + H), b = Math.round(z + H);
     if (a < 0 || b < 0 || a >= N || b >= N || busy[b * N + a]) return;
-    const r = Math.hypot(x, z), g = r < rA(Math.atan2(z, x)) ? topY(x, z) : sand(x, z);
+    const r = RD(x, z), g = r < rA(AN(x, z)) ? topY(x, z) : sand(x, z);
     if (g === null || g === undefined ? y > -1 : y > g + 0.75) busy[b * N + a] = 1;
   };
   let t0 = performance.now();
@@ -133,7 +133,7 @@ function* marksOn(K) {
       return hi - lo > most ? null : lo;
     };
   // (the beach first: it is small, and what belongs there fits nowhere else. What finds no sand may stand on the grass near it: `else`)
-  const like = marksFor(name),
+  const like = K.like ? K.like.split(' ').map(id => MARKS.find(m => m.id === id)).filter(Boolean) : marksFor(name),
     list = [...like.filter(m => m.place === 'shore').slice(0, 9), ...like.filter(m => m.place !== 'shore'), ...like.filter(m => m.orElse).map(m => Object.assign({}, m, { place: 'flat' }))];
   const cap = { shore: R > 60 ? 2 : 1, flat: 2, high: 1, foot: 1, off: 1 };
   for (const m of list) {
@@ -148,17 +148,17 @@ function* marksOn(K) {
       let r, y, s = rg() * 0.3;
       if (m.place === 'shore') {
         r = ra * 0.94 + rg() * 26;
-        y = sand(Math.cos(a) * r, Math.sin(a) * r);
+        y = sand(PX(a, r), PZ(a, r));
         if (y === null || y < 0.25 || y > 2.2) continue;
         // (it lies along the beach: sand to its left and right, and one step up and down)
-        const w = (m.r * 0.75) / r, L = [sand(Math.cos(a + w) * r, Math.sin(a + w) * r), sand(Math.cos(a - w) * r, Math.sin(a - w) * r), sand(Math.cos(a) * (r + 1), Math.sin(a) * (r + 1))];
+        const w = (m.r * 0.75) / r, L = [sand(PX(a + w, r), PZ(a + w, r)), sand(PX(a - w, r), PZ(a - w, r)), sand(PX(a, r + 1), PZ(a, r + 1))];
         if (L.some(q => q === null || Math.abs(q - y) > 0.7)) continue;
         y = Math.min(y, ...L) + 0.1;
         s += 1 - Math.min(1, Math.abs(y - 0.8));
       } else if (m.place === 'off') {
         r = ra + 9 + m.r + rg() * 14;
         if (away < 0.7) continue;
-        if (sand(Math.cos(a) * r, Math.sin(a) * r) !== null) continue;
+        if (sand(PX(a, r), PZ(a, r)) !== null) continue;
         y = 0;
         s += Math.max(0, 1 - Math.abs(away - 1.1)); // (just round the corner of the harbour: you pass it on your way in)
       } else if (m.place === 'foot') {
@@ -168,19 +168,20 @@ function* marksOn(K) {
         s += Math.max(0, 1 - Math.abs(away - 0.9));
       } else {
         r = ra * (m.place === 'high' ? Math.sqrt(rg()) * 0.88 : 0.45 + 0.45 * rg());
-        if (r > ra - m.r - 1.6) continue;
-        y = level(topY, Math.cos(a) * r, Math.sin(a) * r, m.r, m.place === 'high' ? 1.8 : 1.3);
+        if (r > ra - m.r - 1.6 || (SH && SH.d(PX(a, r), PZ(a, r)) < m.r + 1.6)) continue;
+        y = level(topY, PX(a, r), PZ(a, r), m.r, m.place === 'high' ? 1.8 : 1.3);
         if (y === null) continue;
         s += m.place === 'high' ? y * 0.12 + r / ra : Math.max(0, 1 - away * 0.4) + (r / ra) * 0.6; // (to be seen from the water)
       }
-      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const x = PX(a, r), z = PZ(a, r);
+      if (SH && m.place === 'off' && !SH.open(x, z, m.r)) continue;
       if (best && s <= best[0]) continue;
       if (m.place === 'foot' ? put.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 10) || K.stacks.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 6) : !clear(x, z, m.place === 'shore' ? m.r * 0.72 : m.r)) continue;
       best = [s, x, y, z, a];
     }
     if (!best) continue;
     const [, x, y, z, a] = best,
-      ry = a - Math.PI / 2 + (m.place === 'foot' ? 0 : (rg() - 0.5) * 0.5),
+      ry = BE(a) - Math.PI / 2 + (m.place === 'foot' ? 0 : (rg() - 0.5) * 0.5),
       c = Math.cos(ry), s = Math.sin(ry),
       cols = [K.stone(m.place === 'foot'), mix3(P.grass[0], P.grass[1], 0.4), hex(m.col[(isleDie(x, z, 3) * m.col.length) | 0])];
     for (const [model, u, v, t, k] of m.parts) {

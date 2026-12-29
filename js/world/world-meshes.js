@@ -113,7 +113,7 @@ function groundH(x, z) {
 function islThumb(e) {
   let c = mapIslCache.get(e.o.id);
   if (c) return c;
-  const n = 44;
+  const n = e.o.form ? 88 : 44;
   c = document.createElement('canvas');
   c.width = c.height = n;
   const x2 = c.getContext('2d'),

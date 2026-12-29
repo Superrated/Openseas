@@ -411,8 +411,9 @@ function frame(now) {
       (a, b) => Math.hypot(a.o.x - px, a.o.z - pz) - Math.hypot(b.o.x - px, b.o.z - pz)
     );
     NEAR = near.slice(0, 8);
+    if (NEAR.some(e => e.o.form)) NEAR = NEAR.flatMap(islDiscs).slice(0, 8);
     for (let i = 0; i < 8; i++) {
-      const e = near[i];
+      const e = NEAR[i];
       if (e) SU.uIsl.value[i].set(e.o.x, e.o.z, e.o.r, e.topY || 0); // (the last one: how high it stands, for its reflection)
       else SU.uIsl.value[i].z = SU.uIsl.value[i].w = 0;
     }

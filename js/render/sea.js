@@ -333,6 +333,12 @@ const sea = (() => {
 let seaT = 0,
   seaAmp = 1;
 let NEAR = [];
+// a long or bent island is no disc: what asks for one gets three or four small ones along it (islands/island-shape.js)
+const islDiscs = e => {
+  const F = e.o.form && e.lab && e.lab.form;
+  if (!F) return [e];
+  return e.discs || (e.discs = F.discs.map(q => ({ o: { x: e.o.x + q.x, z: e.o.z + q.z, r: q.r, h: e.o.h, land: e.o.land }, topY: e.topY })));
+};
 const _wo = [0, 0, 0];
 // where the water has been pushed to, starting from a point of the flat sea: [sideways x, height, sideways z]
 const ROG = { on: false, ox: 0, oz: 0, s: 0, h: 0, ux: 1, uz: 0, w: 26, lw: 150 };

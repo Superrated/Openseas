@@ -40,7 +40,7 @@ function* islandShade(root, L, o) {
       W[i + 1] = M[1] * x + M[5] * y + M[9] * z + M[13];
       W[i + 2] = M[2] * x + M[6] * y + M[10] * z + M[14];
       const r = Math.max(Math.abs(W[i]), Math.abs(W[i + 2]));
-      if (r > R && r < 150) R = r;
+      if (r > R && r < (o && o.form ? 230 : 150)) R = r;
       if ((i & 16383) === 0 && late()) {
         yield 'shade 1';
         tS = performance.now();
@@ -49,7 +49,7 @@ function* islandShade(root, L, o) {
     V.push([m, W, M]);
   }
   R += 4;
-  const N = Math.min(320, Math.ceil((2 * R) / 0.8)),
+  const N = Math.min(o && o.form ? 460 : 320, Math.ceil((2 * R) / 0.8)),
     q = N / (2 * R),
     H = new Float32Array(N * N).fill(-3);
   for (const [m, W] of V) {

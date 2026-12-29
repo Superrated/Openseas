@@ -196,7 +196,8 @@ const LAB = (() => {
     cliffWeight = () => 1;
   const CUR = { hero: '', pal: '', cliff: '', quest: '', market: false, arch: '', outline: '', life: '' };
   let S = {};
-  const GM = (() => {
+  let SHG = null; // (the shape of the island being built, for the faces of its coast: Geo.tri)
+const GM = (() => {
     const arr = [105, 175, 235, 255],
       t = new THREE.DataTexture(
         new Uint8Array(arr.flatMap(v => [v, v, v, 255])),
@@ -237,6 +238,7 @@ const LAB = (() => {
     tri(A, B, C, c, ref) {
       if (window.LAB_TRIS) LAB_TRIS[LAB_TRIS._k] = (LAB_TRIS[LAB_TRIS._k] || 0) + 1; // for the triangle count test
       if (ref) {
+        if (SHG && ref[0] === 0 && ref[2] === 0) ref = SHG.ref([(A[0] + B[0] + C[0]) / 3, 0, (A[2] + B[2] + C[2]) / 3], ref);
         const ux = B[0] - A[0],
           uy = B[1] - A[1],
           uz = B[2] - A[2],
@@ -8253,8 +8255,16 @@ const LAB = (() => {
     anim.foam = [];
     anim.tree = null;
     anim.beam = null;
-    const seed = S.seed | 0,
-      R = S.size,
+    // the shape of this island (island-shape.js), or null: then a bearing and a distance are just that
+    const SH = (SHG = S.form ? yield* islandShape(S.form, S.seed | 0) : null),
+      PX = (a, r, k) => (SH ? SH.x(a, k === undefined ? r : r * k) : k === undefined ? Math.cos(a) * r : Math.cos(a) * r * k),
+      PZ = (a, r, k) => (SH ? SH.z(a, k === undefined ? r : r * k) : k === undefined ? Math.sin(a) * r : Math.sin(a) * r * k),
+      AN = (x, z) => (SH ? SH.a(x, z) : Math.atan2(z, x)),
+      RD = (x, z) => (SH ? SH.r(x, z) : Math.hypot(x, z)),
+      BE = a => (SH ? SH.b(a) : a), // (which way the sea is from there)
+      seed = S.seed | 0,
+      R = SH ? SH.R : S.size,
+      RS = SH ? SH.RS : R, // (what hills and terraces are measured by)
       Hh = S.height,
       root = new THREE.Group();
     island = root;
@@ -8317,7 +8327,7 @@ const LAB = (() => {
       HM = [];
     for (let k = 2; k <= 7; k++) HM.push([k, ((or() * 2 - 1) * 0.15) / Math.pow(k, 0.75), or() * TAU]);
     const thc0 = or() * TAU,
-      thc = S.aim === undefined ? thc0 : S.aim, // (which way the landing looks)
+      thc = SH && SH.F.land ? SH.of(SH.F.land) : S.aim === undefined ? thc0 : S.aim, // (which way the landing looks)
       wc = 0.26 + or() * 0.12,
       cove = ARCH === 'Hook harbour' ? Math.min(S.cove, 0.3) : S.cove;
     // the outline family: round, long, lobed, angular, with headlands, or bitten by a big bay; tabulated once, read by interpolation
@@ -8395,7 +8405,13 @@ const LAB = (() => {
       };
       hk = 0.35;
     }
-    const OSC = ARCH === 'Sand cay' ? 0.62 : ARCH === 'Island cluster' ? 0.6 : ARCH === 'Fang' ? 0.85 : 1;
+    if (SH) {
+      // (the coast has its shape already: only a little life along it)
+      base = () => 1;
+      hk = 3.2 / R;
+      for (const h of HM) h[0] = Math.max(2, Math.round((h[0] * R) / 26)), h[1] = Math.sign(h[1]) * (0.12 + Math.abs(h[1]));
+    }
+    const OSC = SH ? 1 : ARCH === 'Sand cay' ? 0.62 : ARCH === 'Island cluster' ? 0.6 : ARCH === 'Fang' ? 0.85 : 1;
     const LN = 1024,
       LUT = new Float32Array(LN + 1),
       LUTS = new Float32Array(LN + 1);
@@ -8434,7 +8450,7 @@ const LAB = (() => {
     // (a gorge: water you can sail on inside the island. Steep walls, a flat end, at S.gorge.a from the landing)
     const GOR = S.gorge ? { a: thc + S.gorge.a, w: S.gorge.w, d: S.gorge.d, p: S.gorge.p || 4 } : null,
       gorge = a => (GOR ? Math.exp(-Math.pow(Math.abs(wrapA(a - GOR.a)) / GOR.w, GOR.p)) : 0);
-    const rA = a => (r0(a) - cove * R * 0.4 * notch(a)) * (1 - (GOR ? GOR.d * gorge(a) : 0));
+    const rA = a => (r0(a) - cove * (SH ? 45 : R) * 0.4 * notch(a)) * (1 - (GOR ? GOR.d * gorge(a) : 0));
     const hr = rng(seed * 31 + 7),
       WILDH = ['Giant tree', 'Whale bones', 'Stone circle'],
       heroName =
@@ -8462,8 +8478,8 @@ const LAB = (() => {
           'Sand cay': 0.2,
           Volcano: 0.74
         }[ARCH],
-      HX = Math.cos(tha) * hR,
-      HZ = Math.sin(tha) * hR;
+      HX = SH && SH.F.hero ? SH.F.hero[0] : PX(tha, hR),
+      HZ = SH && SH.F.hero ? SH.F.hero[1] : PZ(tha, hR);
     // the plateau tilts a little, and rises into knolls: one under the hero, one or two elsewhere crowned with rock
     const kr = rng(seed * 53 + 12),
       td = kr() * TAU,
@@ -8472,7 +8488,7 @@ const LAB = (() => {
           HX,
           HZ,
           S.sunk ? 0.6 : ARCH === 'Terraced hill' || ARCH === 'Volcano' ? 1.2 : ARCH === 'Sand cay' ? 0.4 : 4.5 + kr() * 3,
-          R * (ARCH === 'Terraced hill' || ARCH === 'Volcano' ? 0.15 : 0.26)
+          RS * (ARCH === 'Terraced hill' || ARCH === 'Volcano' ? 0.15 : 0.26)
         ]
       ];
     for (
@@ -8485,11 +8501,12 @@ const LAB = (() => {
     ) {
       const a = kr() * TAU,
         d = R * (0.2 + kr() * 0.4),
-        x = Math.cos(a) * d,
-        z = Math.sin(a) * d;
-      if (Math.hypot(x - HX, z - HZ) < R * 0.45) continue;
-      KN.push([x, z, 3 + kr() * 4, R * (0.15 + kr() * 0.1), 1]);
+        x = PX(a, d),
+        z = PZ(a, d);
+      if (Math.hypot(x - HX, z - HZ) < RS * 0.45) continue;
+      KN.push([x, z, 3 + kr() * 4, RS * (0.15 + kr() * 0.1), 1]);
     }
+    if (SH && SH.F.hills) for (const q of SH.F.hills) KN.push([q[0], q[1], q[2], q[3]]);
     // an upper terrace: a second, smaller table rising round the hero, with its own little cliff
     // tiers: the mesa's upper terrace, or the stacked terraces of a terraced hill; each a wobbly ring with a little cliff
     const MOUND = S.main === 'Zoutmond' ? [HX, HZ, 8, 19, 33] : null; // Zoutmond's castle stands on its own flat-topped hill
@@ -8513,7 +8530,7 @@ const LAB = (() => {
             r = rTi(T, a),
             x = cx + Math.cos(a) * r,
             z = cz + Math.sin(a) * r;
-          if (Math.hypot(x, z) > rA(Math.atan2(z, x)) * 0.9 - 5) {
+          if (SH ? SH.d(x, z) < 7.5 : RD(x, z) > rA(AN(x, z)) * 0.9 - 5) {
             ok = false;
             break;
           }
@@ -8525,13 +8542,13 @@ const LAB = (() => {
     };
     if (ARCH === 'Mesa') {
       const TH = Hh >= 16 ? 3.5 + tr() * 3.5 : 0;
-      if (TH) mkTier(HX * 0.78, HZ * 0.78, R * (0.27 + tr() * 0.08), TH);
+      if (TH && !(SH && SH.F.tiers)) mkTier(SH ? HX : HX * 0.78, SH ? HZ : HZ * 0.78, RS * (0.27 + tr() * 0.08), TH);
     } else if (ARCH === 'Fang') {
       const sd = tr() < 0.5 ? 1 : -1,
         sa = tha + sd * (1.3 + tr() * 0.5),
         sr = rA(sa) * 0.4,
-        SX = Math.cos(sa) * sr,
-        SZ = Math.sin(sa) * sr;
+        SX = PX(sa, sr),
+        SZ = PZ(sa, sr);
       mkTier(SX, SZ, R * 0.22, Hh * 0.75);
       mkTier(SX + Math.cos(sa) * 0.8, SZ + Math.sin(sa) * 0.8, R * 0.16, Hh * 0.6);
       mkTier(SX + Math.cos(sa) * 1.6, SZ + Math.sin(sa) * 1.6, R * 0.105, Hh * 0.5);
@@ -8541,13 +8558,14 @@ const LAB = (() => {
       for (let i = 1; i <= nT; i++) {
         const f = i / nT;
         mkTier(
-          HX * f * 0.85,
-          HZ * f * 0.85,
-          R * lerp(0.68, 0.33, (i - 1) / (nT - 1)),
+          SH ? HX : HX * f * 0.85,
+          SH ? HZ : HZ * f * 0.85,
+          RS * lerp(0.68, 0.33, (i - 1) / (nT - 1)),
           ((Hh - E0) / nT) * (0.85 + tr() * 0.3)
         );
       }
     }
+    if (SH && SH.F.tiers) for (const q of SH.F.tiers) mkTier(q[0], q[1], q[2], q[3]);
     const tK = (T, x, z) => {
       const a = Math.atan2(z - T.cz, x - T.cx),
         r = rTi(T, a);
@@ -8573,7 +8591,8 @@ const LAB = (() => {
     const RLF = S.main === 'Zoutmond' ? 0 : 1,
       rs1 = (seed % 89) * 0.37,
       rimN = a => {
-        const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3 * Math.sin(a * 9 - rs1 * 1.7);
+        if (SH) a *= Math.max(1, Math.round(R / 52)); // (a long coast has more of them, not longer ones)
+const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3 * Math.sin(a * 9 - rs1 * 1.7);
         return clamp(v * 1.5, -1, 1); // (flat stretches with a step between them)
       },
       gulA = (a, u) => {
@@ -8589,8 +8608,8 @@ const LAB = (() => {
     for (let t = 0; t < 30; t++) {
       cA = tha + (sr2() < 0.5 ? 1 : -1) * (0.45 + sr2() * 0.5);
       cR = rA(cA) * (ARCH === 'Volcano' ? 0.77 + sr2() * 0.07 : 0.5 + sr2() * 0.2); // (down in the meadow, not on the cone)
-      cx = Math.cos(cA) * cR;
-      cz = Math.sin(cA) * cR;
+      cx = PX(cA, cR);
+      cz = PZ(cA, cR);
       if (tierK(cx, cz) < 0.02 && tierK(cx * 1.15, cz * 1.15) < 0.02 && tierK(cx * 0.85, cz * 0.85) < 0.02)
         break;
     }
@@ -8599,7 +8618,7 @@ const LAB = (() => {
     {
       const a = thc - 0.35 * wc,
         r0p = rA(a) - 3.4,
-        pS = [Math.cos(a) * r0p, Math.sin(a) * r0p],
+        pS = [PX(a, r0p), PZ(a, r0p)],
         pE = [HX + Math.cos(tha + Math.PI) * 8.5, HZ + Math.sin(tha + Math.PI) * 8.5];
       let pM = [
         (pS[0] + pE[0]) / 2 + (pE[1] - pS[1]) * 0.22 * (sr2() < 0.5 ? 1 : -1),
@@ -8610,7 +8629,7 @@ const LAB = (() => {
           a2 = Math.atan2(pE[1], pE[0]),
           am = a1 + wrapA(a2 - a1) / 2 + (Math.abs(wrapA(a2 - a1)) > 2.9 ? Math.PI / 2 : 0),
           rm = rA(am) * 1.02;
-        pM = [Math.cos(am) * rm, Math.sin(am) * rm];
+        pM = [PX(am, rm), PZ(am, rm)];
       }
       const L = Math.hypot(pE[0] - pS[0], pE[1] - pS[1]) || 1,
         wx = -(pE[1] - pS[1]) / L,
@@ -8634,7 +8653,7 @@ const LAB = (() => {
       planPath.push(...best);
     }
     // LEVEL: for each square metre near the path or a house plot: how much it is laid level [0..1], and to what height
-    const LVN = Math.ceil(R * 1.15),
+    const LVN = Math.ceil(SH ? SH.ext + 6 : R * 1.15),
       LVS = 2 * LVN + 1,
       LVW = new Float32Array(LVS * LVS),
       LVH = new Float32Array(LVS * LVS),
@@ -8674,7 +8693,7 @@ const LAB = (() => {
         // (the hero's own yard: his outbuildings stand up to a dozen metres off, so a proper terrace, a little below the old top)
         let hh = 0;
         for (let k = 0; k < 8; k++) hh += bare(HX + Math.cos((k / 8) * TAU) * 9, HZ + Math.sin((k / 8) * TAU) * 9) / 8;
-        const far = rA(tha) - Math.hypot(HX, HZ);
+        const far = SH ? SH.d(HX, HZ) : rA(tha) - Math.hypot(HX, HZ);
         // (on a volcano a small one: it must not bite into the cone)
         if (ARCH === 'Volcano') put(HX, HZ, 6, 11, bare(HX, HZ));
         else put(HX, HZ, Math.min(15, far * 0.6), Math.min(23, far * 0.95), hh);
@@ -8701,8 +8720,8 @@ const LAB = (() => {
     yield 'the plateau: gently domed, softl';
     // ---- the plateau: gently domed, softly rolling ----
     const bareY = (x, z) => {
-      const a = Math.atan2(z, x),
-        u = clamp(Math.hypot(x, z) / rA(a), 0, 1);
+      const a = AN(x, z),
+        u = clamp(RD(x, z) / rA(a), 0, 1);
       let y;
       if (ARCH === 'Green dome')
         y =
@@ -8751,10 +8770,11 @@ const LAB = (() => {
       return y;
     };
     levelPlan(bareY);
-    const topY = (x, z) => {
+    const topY = (x, z) => (SH && SH.low ? SH.low(x, z, topY0(x, z)) : topY0(x, z));
+    const topY0 = (x, z) => {
       if (!RLF) return bareY(x, z) + tierSum(x, z);
-      const a = Math.atan2(z, x);
-      return level(x, z, relief(x, z, a, clamp(Math.hypot(x, z) / rA(a), 0, 1), bareY(x, z))) + tierSum(x, z);
+      const a = AN(x, z);
+      return level(x, z, relief(x, z, a, clamp(RD(x, z) / rA(a), 0, 1), bareY(x, z))) + tierSum(x, z);
     };
     let Z_TOWN = null;
     const PROM = []; // (the promenade: where people stroll, life/bay-life.js)
@@ -8766,12 +8786,12 @@ const LAB = (() => {
         let v = edgeM.get(a);
         if (v === undefined) {
           const r = rA(a) * 0.985;
-          v = topY(Math.cos(a) * r, Math.sin(a) * r);
+          v = topY(PX(a, r), PZ(a, r));
           if (edgeM.size < 60000) edgeM.set(a, v);
         }
         return v;
       };
-    const M = Math.round(clamp(R * 1.7, 80, 150)), // points round the island's edge (fewer: lighter surfaces, same shape)
+    const M = Math.round(clamp(R * 1.7, 80, SH ? 260 : 150)), // points round the island's edge (fewer: lighter surfaces, same shape)
       A = i => (i / M) * TAU;
     const G = new Geo(),
       G0 = G;
@@ -8799,7 +8819,7 @@ const LAB = (() => {
             smooth(e0 + 2, e0 + 7, yy)
           );
           // the ribs between the gullies stand out in rust and pale ash; the gullies hold black sand; the rim is burnt
-          const gu = gulA(Math.atan2(z, x), Math.hypot(x, z) / rA(Math.atan2(z, x))),
+          const gu = gulA(AN(x, z), RD(x, z) / rA(AN(x, z))),
             up = smooth(e0 + 4, e0 + 9, yy);
           c = mix(c, mul(c, 0.55), up * smooth(0.55, 0.2, gu));
           c = mix(c, mix(P.rock[0], col('#a8523a'), 0.5), up * smooth(0.72, 0.98, gu) * 0.55);
@@ -8809,7 +8829,7 @@ const LAB = (() => {
           c = mix(
             mul(P.sand, 1.02),
             c,
-            smooth(0.12, 0.32, n2) * 0.85 * smooth(0.1, 0.5, 1 - Math.hypot(x, z) / (R * 0.62))
+            smooth(0.12, 0.32, n2) * 0.85 * smooth(0.1, 0.5, 1 - RD(x, z) / (R * 0.62))
           );
         // where the ground is steep the turf gives way to bare earth and rock
         if (RLF && ARCH !== 'Volcano' && ARCH !== 'Sand cay') {
@@ -8824,8 +8844,8 @@ const LAB = (() => {
         for (let i = 0; i < M; i++) {
           const a = A(i),
             r = rA(a) * 0.985 * Math.pow(k / K, 0.85),
-            x = Math.cos(a) * r,
-            z = Math.sin(a) * r;
+            x = PX(a, r),
+            z = PZ(a, r);
           const yy = topY(x, z);
           pos.push(x, yy, z);
           cols.push(...gcol(x, z, yy));
@@ -8916,7 +8936,7 @@ const LAB = (() => {
       };
     const W = (a, y, o) => {
       const rr = rA(a) + o + batter(a, y) + macro(a, y);
-      return [Math.cos(a) * rr, y, Math.sin(a) * rr];
+      return [PX(a, rr), y, PZ(a, rr)];
     };
     let caveN = 0,
       archN = 0;
@@ -8954,7 +8974,7 @@ const LAB = (() => {
             t = j / NR,
             r = j ? shR(a, t) : rA(a) * 0.975,
             y = j ? shY(a, t) : edgeY(a) - 0.03; // (its inner rim goes up under the turf: there was a gap, and the sea shone through it as a blue line)
-          pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+          pos.push(PX(a, r), y, PZ(a, r));
           cols.push(
             ...(y < 0.05
               ? mix(P.sand, P.rock[2], 0.45)
@@ -8990,16 +9010,16 @@ const LAB = (() => {
           if (sh() < 0.6) {
             const t = 0.06 + sh() * 0.14,
               r = shR(a, t);
-            tallGrass(G, Math.cos(a) * r, shY(a, t), Math.sin(a) * r, mix(P.grass[2], P.sand, 0.35), sh);
+            tallGrass(G, PX(a, r), shY(a, t), PZ(a, r), mix(P.grass[2], P.sand, 0.35), sh);
           }
         if (sh() < 0.05 && stZ(a) < 0.1) {
           const t = 0.55 + sh() * 0.3,
             r = shR(a, t);
           boulder(
             G,
-            Math.cos(a) * r,
+            PX(a, r),
             shY(a, t) - 0.2,
-            Math.sin(a) * r,
+            PZ(a, r),
             0.6 + sh() * 0.6,
             P,
             sh,
@@ -9010,14 +9030,14 @@ const LAB = (() => {
       }
       const ba = thc + wc * 0.5,
         bt = 0.42,
-        bx = Math.cos(ba) * shR(ba, bt),
-        bz = Math.sin(ba) * shR(ba, bt);
-      rowBoat(G, bx, shY(ba, bt) - 0.05, bz, ba, P, sh, 0);
+        bx = PX(ba, shR(ba, bt)),
+        bz = PZ(ba, shR(ba, bt));
+      rowBoat(G, bx, shY(ba, bt) - 0.05, bz, BE(ba), P, sh, 0);
       for (let k = 0; k < 2; k++) {
         const a = thc + 0.06 + k * 0.07,
           t = 0.35,
           r = shR(a, t);
-        person(G, Math.cos(a) * r, shY(a, t), Math.sin(a) * r, k, [P.accent, col('#3f6f8a')][k], sh);
+        person(G, PX(a, r), shY(a, t), PZ(a, r), k, [P.accent, col('#3f6f8a')][k], sh);
       }
     } else if (cliffName === 'Cut stone') {
       const G = CN ? NUL : G_;
@@ -9243,8 +9263,8 @@ const LAB = (() => {
         const a = wr() * TAU;
         if (stZ(a) > 0.05 || notch(a) > 0.3) continue;
         const rr = rA(a) + 3 + wr() * 7,
-          x = Math.cos(a) * rr,
-          z = Math.sin(a) * rr,
+          x = PX(a, rr),
+          z = PZ(a, rr),
           w = 1.6 + wr() * 2.4,
           h = 1.4 + wr() * 2.2,
           c = mul(P.rock[wr() < 0.5 ? 1 : 2], 0.8 + wr() * 0.2),
@@ -9261,7 +9281,7 @@ const LAB = (() => {
         k_ = 0;
       // (a dark wall behind the columns, so no daylight shows between them)
       for (let i = 0; i < M; i++) {
-        const p = (b, y) => [Math.cos(b) * (rA(b) - 1.5), y, Math.sin(b) * (rA(b) - 1.5)];
+        const p = (b, y) => [PX(b, rA(b) - 1.5), y, PZ(b, rA(b) - 1.5)];
         G_.quad(p(A(i), -6), p(A(i + 1), -6), p(A(i + 1), edgeY(A(i + 1)) - 1), p(A(i), edgeY(A(i)) - 1), mul(P.rock[2], 0.5), [0, 0, 0]);
       }
       const post = (x, z, top, r, rot, c, t, far) => {
@@ -9282,8 +9302,8 @@ const LAB = (() => {
           top = edgeY(am) - 0.75;
         for (const ring of [1, 0]) {
           const rr = rA(am) + (ring ? -1.1 : 0.15 + bc() * 0.6 * (1 - z)),
-            x = Math.cos(am) * rr,
-            zz = Math.sin(am) * rr,
+            x = PX(am, rr),
+            zz = PZ(am, rr),
             cut = ring ? bc() * 0.4 : bc() < 0.32 ? (0.25 + bc() * 0.6) * (top - 1.0) * (1 - z) : bc() * 0.9,
             h = top - cut + 6,
             rot = bc() * TAU,
@@ -9296,8 +9316,8 @@ const LAB = (() => {
           for (let k = 0; k < 1 + Math.floor(bc() * 3); k++) {
             const rr = rA(am) + cw * (1.1 + k * 0.95),
               b = am + (bc() - 0.5) * da,
-              x = Math.cos(b) * rr,
-              zz = Math.sin(b) * rr,
+              x = PX(b, rr),
+              zz = PZ(b, rr),
               h = 0.4 + bc() * 2.2 * (1 - k * 0.3),
               rot = bc() * TAU;
             if (CN) post(x, zz, h, cw * 0.55, rot, mul(P.rock[2], 0.92), cool(mix(P.rock[2], P.rock[0], 0.6), 1.2));
@@ -9542,7 +9562,7 @@ const LAB = (() => {
           if (LGo(a, k) - LGo(a, k + 1) < 1.6) continue;
           const y = yAt(a, k + 1),
             q = W(a, y, (LGo(a, k) + LGo(a, k + 1)) / 2);
-          sheep(G_, q[0], y + 0.06, q[2], a + Math.PI / 2 + (gl() - 0.5), gl);
+          sheep(G_, q[0], y + 0.06, q[2], BE(a) + Math.PI / 2 + (gl() - 0.5), gl);
           break;
         }
     }
@@ -9624,36 +9644,34 @@ const LAB = (() => {
       for (let i = 0; i <= M; i++) drop[i] *= 1.6;
       if (CN)
         cliffTurf(
-          (a, y, o) => { const r = o < -1 ? rA(a) * 0.975 : rA(a) + 0.4 + o; return [Math.cos(a) * r, edgeY(a) + (o < -1 ? Math.max(y, -0.04) : 0.05 + y), Math.sin(a) * r]; },
-          i => Math.abs(wrapA(A(i) + (0.5 / M) * TAU - stTopA)) * rA(stTopA) >= 1.25,
+          (a, y, o) => { const r = o < -1 ? rA(a) * 0.975 : rA(a) + 0.4 + o; return [PX(a, r), edgeY(a) + (o < -1 ? Math.max(y, -0.04) : 0.05 + y), PZ(a, r)]; },
+          i => S.bare || Math.abs(wrapA(A(i) + (0.5 / M) * TAU - stTopA)) * rA(stTopA) >= 1.25,
           9
         );
       for (let i = 0; i < M; i++) {
-        if (Math.abs(wrapA(A(i) + (0.5 / M) * TAU - stTopA)) * rA(stTopA) < 1.25) continue;
+        if (!S.bare && Math.abs(wrapA(A(i) + (0.5 / M) * TAU - stTopA)) * rA(stTopA) < 1.25) continue;
         const a0 = A(i),
           a1 = A(i + 1),
           e0 = edgeY(a0),
           e1 = edgeY(a1),
           r0_ = rA(a0),
           r1_ = rA(a1),
-          c0 = Math.cos(a0),
-          s0 = Math.sin(a0),
-          c1 = Math.cos(a1),
-          s1 = Math.sin(a1),
+          c0 = Math.cos(BE(a0)),
+          s0 = Math.sin(BE(a0)),
           ov = ovs[i],
           ov1 = ovs[i + 1];
-        const In0 = [c0 * r0_ * 0.985, e0, s0 * r0_ * 0.985],
-          In1 = [c1 * r1_ * 0.985, e1, s1 * r1_ * 0.985],
-          Out0 = [c0 * (r0_ + ov), e0 - 0.15, s0 * (r0_ + ov)],
-          Out1 = [c1 * (r1_ + ov1), e1 - 0.15, s1 * (r1_ + ov1)];
-        const Dr0 = [c0 * (r0_ + ov * 0.8), e0 - 0.75 - drop[i], s0 * (r0_ + ov * 0.8)],
-          Dr1 = [c1 * (r1_ + ov1 * 0.8), e1 - 0.75 - drop[i + 1], s1 * (r1_ + ov1 * 0.8)],
-          Wa0 = [c0 * (r0_ - 1.2), e0 - 0.85, s0 * (r0_ - 1.2)],
-          Wa1 = [c1 * (r1_ - 1.2), e1 - 0.85, s1 * (r1_ - 1.2)];
+        const In0 = [PX(a0, r0_, 0.985), e0, PZ(a0, r0_, 0.985)],
+          In1 = [PX(a1, r1_, 0.985), e1, PZ(a1, r1_, 0.985)],
+          Out0 = [PX(a0, r0_ + ov), e0 - 0.15, PZ(a0, r0_ + ov)],
+          Out1 = [PX(a1, r1_ + ov1), e1 - 0.15, PZ(a1, r1_ + ov1)];
+        const Dr0 = [PX(a0, r0_ + ov * 0.8), e0 - 0.75 - drop[i], PZ(a0, r0_ + ov * 0.8)],
+          Dr1 = [PX(a1, r1_ + ov1 * 0.8), e1 - 0.75 - drop[i + 1], PZ(a1, r1_ + ov1 * 0.8)],
+          Wa0 = [PX(a0, r0_ - 1.2), e0 - 0.85, PZ(a0, r0_ - 1.2)],
+          Wa1 = [PX(a1, r1_ - 1.2), e1 - 0.85, PZ(a1, r1_ - 1.2)];
         if (!CN) {
           G.quad(In0, In1, Out1, Out0, GT, [0, -999, 0]);
           G.quad(Out0, Out1, Dr1, Dr0, GS, [0, (e0 + e1) / 2, 0]);
-          G.quad(Dr0, Dr1, Wa1, Wa0, GU, [c0 * r0_, e0 + 20, s0 * r0_]);
+          G.quad(Dr0, Dr1, Wa1, Wa0, GU, [PX(a0, r0_), e0 + 20, PZ(a0, r0_)]);
         }
         if (lr() < 0.07 && notch(a0) < 0.3) {
           const L = 3 + lr() * 6,
@@ -9700,7 +9718,7 @@ const LAB = (() => {
             t = i / NR,
             rr = lerp(rA(a) - 0.6, beachR(a), t),
             y = beachY(a, t);
-          pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr);
+          pos.push(PX(a, rr), y, PZ(a, rr));
           const c =
             y < 0.05
               ? mix(P.sand, P.rock[2], 0.45)
@@ -9730,17 +9748,17 @@ const LAB = (() => {
         bt = 0.38,
         ba = thc + wc * 0.5,
         brr = lerp(rA(ba), beachR(ba), bt),
-        bx = Math.cos(ba) * brr,
-        bz = Math.sin(ba) * brr,
+        bx = PX(ba, brr),
+        bz = PZ(ba, brr),
         by = beachY(ba, bt);
-      rowBoat(G, bx, by - 0.05, bz, ba, P, br, 0);
+      rowBoat(G, bx, by - 0.05, bz, BE(ba), P, br, 0);
       const na = thc - wc * 0.55;
       for (let k = 0; k < 3; k++) {
         const t = 0.25 + k * 0.07,
           a = na + k * 0.04,
           rr = lerp(rA(a), beachR(a), t),
-          x = Math.cos(a) * rr,
-          z = Math.sin(a) * rr,
+          x = PX(a, rr),
+          z = PZ(a, rr),
           y = beachY(a, t);
         limb(G, [x, y - 0.3, z], [x, y + 2.6, z], 0.08, 0.06, P.wood);
       }
@@ -9750,7 +9768,7 @@ const LAB = (() => {
           const a = thc + 0.05,
             t = 0.45,
             rr = lerp(rA(a), beachR(a), t);
-          return [Math.cos(a) * rr, beachY(a, t), Math.sin(a) * rr];
+          return [PX(a, rr), beachY(a, t), PZ(a, rr)];
         })(),
         0,
         P.accent,
@@ -9762,7 +9780,7 @@ const LAB = (() => {
           const a = thc + 0.12,
             t = 0.42,
             rr = lerp(rA(a), beachR(a), t);
-          return [Math.cos(a) * rr, beachY(a, t), Math.sin(a) * rr];
+          return [PX(a, rr), beachY(a, t), PZ(a, rr)];
         })(),
         1,
         col('#3f6f8a'),
@@ -9792,8 +9810,8 @@ const LAB = (() => {
     };
     yield 'the way up: a jetty to moor at, ';
     // ---- the way up: a jetty to moor at, a stair zig-zagging up the cliff, a gap in the turf at the top onto the path ----
-    // (wild islands get the same way up, in rough stone, unlit: an old landing left by whoever was here before)
-    {
+    // (wild islands get the same way up, in rough stone, unlit: an old landing left by whoever was here before. S.bare: nobody ever was)
+    if (!S.bare) {
       const top = edgeY(stTopA),
         sr = a => rA(a) + 5.8,
         sr2 = a => rA(a) + 2.2,
@@ -9825,7 +9843,7 @@ const LAB = (() => {
             t => {
               const a = lerp(a0, a1, t),
                 rr = sr(a);
-              return [Math.cos(a) * rr, lerp(ya, yb, t), Math.sin(a) * rr, a];
+              return [PX(a, rr), lerp(ya, yb, t), PZ(a, rr), BE(a)];
             },
             P,
             srg,
@@ -9835,21 +9853,21 @@ const LAB = (() => {
         });
       if (!SOFT) {
         const lr = rA(fm2) + 4.0,
-          x = Math.cos(fm2) * lr,
-          z = Math.sin(fm2) * lr,
-          tg = fm2 + Math.PI / 2;
+          x = PX(fm2, lr),
+          z = PZ(fm2, lr),
+          tg = BE(fm2) + Math.PI / 2;
         G.box(x, mid - 0.2, z, 2.4, 0.2, 5.9, sv ? mix(P.rock[0], col('#d9d2c4'), 0.4) : P.wood, tg);
         if (!sv)
           for (const k of [-1, 1]) {
-            const px = x + Math.cos(fm2) * 2.7 + Math.cos(tg) * k * 1.1,
-              pz = z + Math.sin(fm2) * 2.7 + Math.sin(tg) * k * 1.1;
+            const px = x + Math.cos(BE(fm2)) * 2.7 + Math.cos(tg) * k * 1.1,
+              pz = z + Math.sin(BE(fm2)) * 2.7 + Math.sin(tg) * k * 1.1;
             limb(G, [px, mid - 7, pz], [px, mid, pz], 0.1, 0.1, mul(P.wood, 0.8), 4);
           }
       }
       {
         const a = stTopA,
-          x = Math.cos(a) * (rA(a) + 0.4),
-          z = Math.sin(a) * (rA(a) + 0.4);
+          x = PX(a, rA(a) + 0.4),
+          z = PZ(a, rA(a) + 0.4);
         G.box(
           x,
           top - 0.22,
@@ -9858,11 +9876,11 @@ const LAB = (() => {
           0.24,
           5.0,
           sv ? mix(P.rock[0], col('#d9d2c4'), 0.4) : P.wood,
-          a + Math.PI / 2
-        );
-        for (const k of [-1, 1]) {
-          const px = Math.cos(a) * (rA(a) - 1.8) + Math.cos(a + Math.PI / 2) * k * 1.4,
-            pz = Math.sin(a) * (rA(a) - 1.8) + Math.sin(a + Math.PI / 2) * k * 1.4,
+          BE(a) + Math.PI / 2
+      );
+      for (const k of [-1, 1]) {
+          const px = PX(a, rA(a) - 1.8) + Math.cos(BE(a) + Math.PI / 2) * k * 1.4,
+            pz = PZ(a, rA(a) - 1.8) + Math.sin(BE(a) + Math.PI / 2) * k * 1.4,
             py = topY(px, pz);
           limb(G, [px, py - 0.3, pz], [px, py + 1.9, pz], 0.09, 0.08, mul(P.wood, 0.8), 4);
           G.box(px, py + 1.6, pz, 0.32, 0.42, 0.32, LAMPC, 0);
@@ -9870,19 +9888,22 @@ const LAB = (() => {
         }
       }
       // the jetty: out from the foot of the stair over the water, on piles, a boat moored alongside
-      const ja = fa - 0.02,
+      const ja0 = fa - 0.02,
+        ja = BE(ja0),
         cj = Math.cos(ja),
         sj = Math.sin(ja),
         tg = ja + Math.PI / 2,
         tx = Math.cos(tg),
         tz = Math.sin(tg),
-        r0j = cove > 0.08 || SOFT ? Math.max(sr(ja) - 0.5, waterR(ja) - 2.5) : sr(ja) - 0.6,
+        r0j = cove > 0.08 || SOFT ? Math.max(sr(ja0) - 0.5, waterR(ja0) - 2.5) : sr(ja0) - 0.6,
+        jx = SH ? PX(ja0, r0j) - cj * r0j : 0, // (the jetty is a straight line, out from wherever it starts)
+        jz = SH ? PZ(ja0, r0j) - sj * r0j : 0,
         jl = 15 + srg() * 6,
         dy = 1.25,
         JW = P.wood,
         DK = mul(P.wood, 0.6),
-        at = (d, s) => [cj * (r0j + d) + tx * s, sj * (r0j + d) + tz * s];
-      JET = { ja, r0j, jl, dy };
+        at = (d, s) => [jx + cj * (r0j + d) + tx * s, jz + sj * (r0j + d) + tz * s];
+      JET = { ja, r0j, jl, dy, jx, jz };
       {
         const [ex, ez] = at(jl - 1.6, 0);
         LMSL.push({ x: ex, z: ez, r: 4, name: 'the end of the jetty', id: 'jetty' });
@@ -10035,8 +10056,8 @@ const LAB = (() => {
         if (notch(a) > 0.25 || br() > 0.5) continue;
         if (stZ(a) > 0.2 || SOFT) continue;
         const rr = rA(a) + 1.8 + br() * 2.2 + baseOut(a),
-          x = Math.cos(a) * rr,
-          z = Math.sin(a) * rr,
+          x = PX(a, rr),
+          z = PZ(a, rr),
           s = 0.8 + br() * 1.6;
         boulder(G, x, -0.5 + br() * 0.4, z, s, P, br, br() < 0.7 ? 0 : 1, true);
       }
@@ -10238,8 +10259,8 @@ const LAB = (() => {
       for (let k = 0; k <= n; k++) {
         const a = tha - 0.32 + (0.64 * k) / n,
           rr = rA(a) * 0.95 - 0.8,
-          x = Math.cos(a) * rr,
-          z = Math.sin(a) * rr;
+          x = PX(a, rr),
+          z = PZ(a, rr);
         fp.push([x, topY(x, z), z]);
       }
       fenceRun(G, fp, P, rng(seed * 109 + 27));
@@ -10249,8 +10270,9 @@ const LAB = (() => {
       [cx, cz, 7]
     ];
     const inside = (x, z, m) => {
-      const rr = rA(Math.atan2(z, x)),
-        d = Math.hypot(x, z);
+      if (SH) return SH.d(x, z) > Math.max(6, RS * 0.17) + m;
+      const rr = rA(AN(x, z)),
+        d = RD(x, z);
       return d < rr * 0.86 - m && !(ARCH === 'Volcano' && d < rr * 0.68 + m);
     };
     const free = (x, z, r) =>
@@ -10362,8 +10384,8 @@ const LAB = (() => {
       for (let t = 0; t < 80; t++) {
         const a = stTopA + (mr() - 0.5) * (0.5 + t * 0.02),
           d = rA(a) * (0.62 - mr() * 0.3),
-          x = Math.cos(a) * d,
-          z = Math.sin(a) * d,
+          x = PX(a, d),
+          z = PZ(a, d),
           rad = marketV ? 7 : 8.5;
         if (!free(x, z, rad) || tierK(x, z) > 0.01) continue;
         const ry = Math.atan2(-(pS[0] - x), pS[1] - z);
@@ -11460,10 +11482,10 @@ const LAB = (() => {
         const a = thc + (hb() < 0.5 ? -1 : 1) * (0.35 + hb() * 0.75);
         if (stZ(a) > 0.05) continue;
         const r = rA(a) - 5.5,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
+          x = PX(a, r),
+          z = PZ(a, r);
         if (!free(x, z, 3.2)) continue;
-        const ry = Math.atan2(-Math.cos(a), Math.sin(a));
+        const ry = Math.atan2(-Math.cos(BE(a)), Math.sin(BE(a)));
         const ch = house(
           G,
           x,
@@ -11481,8 +11503,8 @@ const LAB = (() => {
         anim.smoke.push({ x: ch[0], y: ch[1], z: ch[2], p: [] });
         occupied.push([x, z, 4]);
         nh++;
-        const lx = Math.cos(a + 0.06) * (rA(a + 0.06) - 1.4),
-          lz = Math.sin(a + 0.06) * (rA(a + 0.06) - 1.4),
+        const lx = PX(a + 0.06, rA(a + 0.06) - 1.4),
+          lz = PZ(a + 0.06, rA(a + 0.06) - 1.4),
           ly = topY(lx, lz);
         limb(G, [lx, ly - 0.3, lz], [lx, ly + 2.2, lz], 0.07, 0.06, INK, 4);
         G.box(lx, ly + 1.9, lz, 0.3, 0.4, 0.3, LAMPC, 0);
@@ -11493,9 +11515,9 @@ const LAB = (() => {
         for (let t = 0; t < 20; t++) {
           const a = thc + (hb() - 0.5) * bw * 1.2,
             r = rA(thc) + 6 + hb() * R * 0.55,
-            x = Math.cos(a) * r,
-            z = Math.sin(a) * r;
-          if (Math.hypot(x, z) < rA(Math.atan2(z, x)) + 6) continue;
+            x = PX(a, r),
+            z = PZ(a, r);
+          if (RD(x, z) < rA(AN(x, z)) + 6) continue;
           rowBoat(G, x, -0.2, z, hb() * TAU, P, hb);
           break;
         }
@@ -11508,8 +11530,8 @@ const LAB = (() => {
         }
         a = best;
         const r = rA(a) - 3,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r,
+          x = PX(a, r),
+          z = PZ(a, r),
           y = topY(x, z);
         for (let k = 0; k < 3; k++)
           G.frustum(
@@ -11858,8 +11880,8 @@ const LAB = (() => {
         for (let k = 0; k <= 40; k++) {
           const a = a0 + (span * k) / 40,
             r = rA(a) * (rf + 0.06 * Math.sin(k * 0.4 + w)),
-            x = Math.cos(a) * r,
-            z = Math.sin(a) * r;
+            x = PX(a, r),
+            z = PZ(a, r);
           if (!free(x, z, 0.4)) {
             flush();
             continue;
@@ -11892,8 +11914,8 @@ const LAB = (() => {
       for (let t = 0; t < 60; t++) {
         const a = fm() * TAU,
           d = Math.sqrt(fm()) * R * 0.7,
-          fx = Math.cos(a) * d,
-          fz = Math.sin(a) * d;
+          fx = PX(a, d),
+          fz = PZ(a, d);
         if (!free(fx, fz, 7) || tierK(fx, fz) > 0.02) continue;
         const n = 6 + Math.floor(fm() * 5);
         for (let k = 0; k < n; k++) {
@@ -11916,8 +11938,8 @@ const LAB = (() => {
     for (let t = 0; t < 200 && groves.length < nG; t++) {
       const a = gr() * TAU,
         d = Math.sqrt(gr()) * R * 0.8,
-        x = Math.cos(a) * d,
-        z = Math.sin(a) * d,
+        x = PX(a, d),
+        z = PZ(a, d),
         gR = 4 + gr() * 4;
       if (!free(x, z, gR) || groves.some(g2 => Math.hypot(g2[0] - x, g2[1] - z) < g2[2] + gR + 10)) continue;
       groves.push([x, z, gR]);
@@ -11959,8 +11981,8 @@ const LAB = (() => {
       for (let t = 0; t < 20; t++) {
         const a = gr() * TAU,
           d = Math.sqrt(gr()) * R * 0.85,
-          x = Math.cos(a) * d,
-          z = Math.sin(a) * d;
+          x = PX(a, d),
+          z = PZ(a, d);
         if (!free(x, z, 1.5)) continue;
         bush(G, x, topY(x, z), z, 0.9 + gr() * 0.5, P, gr);
         break;
@@ -11975,8 +11997,8 @@ const LAB = (() => {
         for (let t = 0; t < 20; t++) {
           const a = tx() * TAU,
             d = Math.sqrt(tx()) * R * 0.85,
-            x = Math.cos(a) * d,
-            z = Math.sin(a) * d;
+            x = PX(a, d),
+            z = PZ(a, d);
           if (!free(x, z, 2.5)) continue;
           outcrop(G, x, topY(x, z), z, P, tx);
           occupied.push([x, z, 2.5]);
@@ -11987,8 +12009,8 @@ const LAB = (() => {
         for (let t = 0; t < 20; t++) {
           const a = tx() * TAU,
             d = Math.sqrt(tx()) * R * 0.8,
-            mx = Math.cos(a) * d,
-            mz = Math.sin(a) * d,
+            mx = PX(a, d),
+            mz = PZ(a, d),
             mr = 3.5 + tx() * 3;
           if (!free(mx, mz, mr * 0.6)) continue;
           const fc = FLC[Math.floor(tx() * FLC.length)];
@@ -12019,8 +12041,8 @@ const LAB = (() => {
       for (let k = 0; k < Math.round(R * 3.5); k++) {
         const a = tx() * TAU,
           d = Math.sqrt(tx()) * R * 0.9,
-          x = Math.cos(a) * d,
-          z = Math.sin(a) * d;
+          x = PX(a, d),
+          z = PZ(a, d);
         if (
           fbm(x * 0.05, z * 0.05, seed + 77) < 0.05 ||
           !inside(x, z, 0.5) ||
@@ -12039,8 +12061,8 @@ const LAB = (() => {
         for (let t = 0; t < 60; t++) {
           const a = wl() * TAU,
             d = Math.sqrt(wl()) * R * 0.7,
-            hx = Math.cos(a) * d,
-            hz = Math.sin(a) * d;
+            hx = PX(a, d),
+            hz = PZ(a, d);
           if (!free(hx, hz, 5) || tierK(hx, hz) > 0.05) continue;
           const n = 3 + Math.floor(wl() * 4);
           for (let k = 0; k < n; k++) {
@@ -12068,8 +12090,8 @@ const LAB = (() => {
         for (let t = 0; t < 20; t++) {
           const a = wl() * TAU,
             d = Math.sqrt(wl()) * R * 0.8,
-            x = Math.cos(a) * d,
-            z = Math.sin(a) * d;
+            x = PX(a, d),
+            z = PZ(a, d);
           if (!free(x, z, 0.6)) continue;
           critter(root, 'rabbit', x, topY(x, z), z, wl() * TAU, wl, {}, topY, [x, z, 4]);
           break;
@@ -12078,8 +12100,8 @@ const LAB = (() => {
         for (let t = 0; t < 20; t++) {
           const a = wl() * TAU,
             d = Math.sqrt(wl()) * R * 0.75,
-            x = Math.cos(a) * d,
-            z = Math.sin(a) * d;
+            x = PX(a, d),
+            z = PZ(a, d);
           if (!free(x, z, 1)) continue;
           critter(root, 'fox', x, topY(x, z), z, wl() * TAU, wl, {}, topY, [x, z, 9]);
           break;
@@ -12087,19 +12109,19 @@ const LAB = (() => {
       for (let k = 0; k < 5 + Math.floor(wl() * 4); k++) {
         const a = thc + (wl() - 0.5) * (cove > 0.08 || SOFT ? 1.4 : TAU),
           r = waterR(a) - 0.6 - wl() * 1.5,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
+          x = PX(a, r),
+          z = PZ(a, r);
         const y = SOFT || (cove > 0.08 && notch(a) > 0.3) ? Math.max(0.1, SOFT ? shY(a, 0.55) : 0.2) : 0.2;
         if (!SOFT && !(cove > 0.08 && notch(a) > 0.3))
-          rock(G, x, -0.3, z, 1.4, 0.7, 1.6, mul(P.rock[2], 0.7), k, null, a);
+          rock(G, x, -0.3, z, 1.4, 0.7, 1.6, mul(P.rock[2], 0.7), k, null, BE(a));
         critter(
           root,
           'seal',
           x,
           y + (SOFT || (cove > 0.08 && notch(a) > 0.3) ? 0 : 0.25),
           z,
-          a + Math.PI / 2 + (wl() - 0.5),
-          wl
+          BE(a) + Math.PI / 2 + (wl() - 0.5),
+wl
         );
       }
       if (!SOFT)
@@ -12107,9 +12129,9 @@ const LAB = (() => {
           const a = wl() * TAU;
           if (notch(a) > 0.3) continue;
           const r = rA(a) * 0.95,
-            x = Math.cos(a) * r,
-            z = Math.sin(a) * r;
-          critter(root, 'puffin', x, topY(x, z), z, a + Math.PI / 2 + (wl() - 0.5) * 2, wl);
+            x = PX(a, r),
+            z = PZ(a, r);
+          critter(root, 'puffin', x, topY(x, z), z, BE(a) + Math.PI / 2 + (wl() - 0.5) * 2, wl);
         }
       // fallen logs, toadstools, a pond of wildflowers
       const G1 = G;
@@ -12117,8 +12139,8 @@ const LAB = (() => {
         for (let t = 0; t < 20; t++) {
           const a = wl() * TAU,
             d = Math.sqrt(wl()) * R * 0.75,
-            x = Math.cos(a) * d,
-            z = Math.sin(a) * d;
+            x = PX(a, d),
+            z = PZ(a, d);
           if (!free(x, z, 2)) continue;
           const b = wl() * TAU,
             y = topY(x, z),
@@ -12149,8 +12171,8 @@ const LAB = (() => {
       for (let k = 0; k < 10; k++) {
         const a = cw() * TAU,
           d = Math.sqrt(cw()) * R * 0.8,
-          x = Math.cos(a) * d,
-          z = Math.sin(a) * d;
+          x = PX(a, d),
+          z = PZ(a, d);
         critter(root, 'crow', x, topY(x, z), z, cw() * TAU, cw, {}, topY, [x, z, 3]);
       }
       {
@@ -12162,8 +12184,8 @@ const LAB = (() => {
         for (let t = 0; t < 20; t++) {
           const a = cw() * TAU,
             d = Math.sqrt(cw()) * R * 0.8,
-            x = Math.cos(a) * d,
-            z = Math.sin(a) * d;
+            x = PX(a, d),
+            z = PZ(a, d);
           if (!free(x, z, 1.2)) continue;
           bush(G, x, topY(x, z), z, 0.8 + cw() * 0.5, P, cw, 2);
           break;
@@ -12244,8 +12266,8 @@ const LAB = (() => {
         if (why === 'storm') {
           const a = tha + 0.7,
             r = rA(a) * 0.55,
-            x = Math.cos(a) * r,
-            z = Math.sin(a) * r,
+            x = PX(a, r),
+            z = PZ(a, r),
             y = topY(x, z);
           limb(G, [x, y + 0.4, z], [x + 4.5, y + 0.6, z + 1.2], 0.45, 0.3, col('#6b4a34'), 7);
           blob(G, x - 0.3, y + 0.8, z, 1.0, 1.1, 0.6, mix(col('#6b4a34'), P.path, 0.4), 2, 0.3);
@@ -12295,12 +12317,12 @@ const LAB = (() => {
           {
             const a = tha + Math.PI * 0.5,
               r = rA(a) * 0.93,
-              x = Math.cos(a) * r,
-              z = Math.sin(a) * r,
+              x = PX(a, r),
+              z = PZ(a, r),
               y2 = topY(x, z),
-              L3 = loc(x, y2, z, Math.atan2(-Math.cos(a), Math.sin(a)));
+              L3 = loc(x, y2, z, Math.atan2(-Math.cos(BE(a)), Math.sin(BE(a))));
             G.box(...L3(0, 0.45, 0), 0.6, 0.06, 0.6, P.wood, 0);
-            G.box(...L3(0, 0.45, -0.3), 0.6, 0.7, 0.06, P.wood, Math.atan2(-Math.cos(a), Math.sin(a)));
+            G.box(...L3(0, 0.45, -0.3), 0.6, 0.7, 0.06, P.wood, Math.atan2(-Math.cos(BE(a)), Math.sin(BE(a))));
             for (const q of [-0.25, 0.25])
               for (const w of [-0.25, 0.25]) limb(G, L3(q, 0.45, w), L3(q, 0, w), 0.03, 0.03, P.wood, 3);
           }
@@ -12349,12 +12371,12 @@ const LAB = (() => {
             base = edgeY(a);
           for (let k = 0; k < 3; k++) {
             const b = a + (k - 1) * 0.03,
-              x = Math.cos(b) * r,
-              z = Math.sin(b) * r;
+              x = PX(b, r),
+              z = PZ(b, r);
             G.quad(
               [x, base - 2, z],
-              [x + Math.cos(b) * 0.2, base - 2, z + Math.sin(b) * 0.2],
-              [x + Math.cos(b) * 0.2, 2, z + Math.sin(b) * 0.2],
+              [x + Math.cos(BE(b)) * 0.2, base - 2, z + Math.sin(BE(b)) * 0.2],
+              [x + Math.cos(BE(b)) * 0.2, 2, z + Math.sin(BE(b)) * 0.2],
               [x, 2, z],
               col('#1e1a1e'),
               null
@@ -12363,8 +12385,8 @@ const LAB = (() => {
           {
             const a2 = tha + 1.4,
               r2 = rA(a2) * 0.6,
-              x = Math.cos(a2) * r2,
-              z = Math.sin(a2) * r2,
+              x = PX(a2, r2),
+              z = PZ(a2, r2),
               y = topY(x, z);
             for (let q = 0; q < 20; q++) {
               const t = (q / 20) * TAU,
@@ -12434,8 +12456,8 @@ const LAB = (() => {
         const roll = PR();
         if (roll < 0.45 && !DECAY) lanternPost(G, px, topY(px, pz), pz, P);
         else if (roll < 0.7) {
-          const a = Math.atan2(pz, px);
-          bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
+          const a = SH ? BE(AN(px, pz)) : Math.atan2(pz, px);
+bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
         } else if (roll < 0.85) barrel(G, px, topY(px, pz), pz, P, PR, DECAY || PR() < 0.3);
         else crateStack(G, px, topY(px, pz), pz, PR() * TAU, P, PR);
       }
@@ -12443,13 +12465,13 @@ const LAB = (() => {
       {
         const a = stTopA + (PR() < 0.5 ? 0.12 : -0.12),
           r = rA(a) - 6.5,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
-        if (propAt(x, z, 2)) netRack(G, x, topY(x, z), z, a + Math.PI / 2, P, PR);
+          x = PX(a, r),
+          z = PZ(a, r);
+        if (propAt(x, z, 2)) netRack(G, x, topY(x, z), z, BE(a) + Math.PI / 2, P, PR);
         const a2 = stTopA - (a - stTopA) * 0.8,
           r2 = rA(a2) - 4.5,
-          x2 = Math.cos(a2) * r2,
-          z2 = Math.sin(a2) * r2;
+          x2 = PX(a2, r2),
+          z2 = PZ(a2, r2);
         if (propAt(x2, z2, 1.2)) {
           crateStack(G, x2, topY(x2, z2), z2, PR() * TAU, P, PR);
           barrel(G, x2 + 1.1, topY(x2 + 1.1, z2), z2 + 0.4, P, PR);
@@ -12500,8 +12522,8 @@ const LAB = (() => {
             }
             const a = VR() * TAU,
               d = dmin + VR() * (dmax - dmin),
-              x = (ox || 0) + Math.cos(a) * d,
-              z = (oz || 0) + Math.sin(a) * d;
+              x = SH && ox === undefined ? PX(a, d) : (ox || 0) + Math.cos(a) * d,
+          z = SH && ox === undefined ? PZ(a, d) : (oz || 0) + Math.sin(a) * d;
             if (
               !inside(x, z, rad * 0.6) ||
               tierK(x, z) > 0.03 ||
@@ -12828,10 +12850,10 @@ const LAB = (() => {
         }
         a = best === null ? a : best;
         const r = SOFT ? shR(a, 0.75) : waterR(a) + 1.5,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r,
+          x = PX(a, r),
+          z = PZ(a, r),
           y = SOFT ? shY(a, 0.75) - 0.3 : -0.4,
-          ry = a + Math.PI / 2 + 0.4,
+          ry = BE(a) + Math.PI / 2 + 0.4,
           L = loc(x, y, z, ry),
           WD = mul(P.wood, 0.7);
         limb(G, L(0, 0.2, -5), L(0, 0.5, 5), 0.3, 0.25, WD, 6);
@@ -12867,16 +12889,16 @@ const LAB = (() => {
           const a = a0 + (VR() - 0.5) * 0.9;
           if (stZ(a) > 0.05) continue;
           const r = rA(a) * (0.92 + VR() * 0.06),
-            x = Math.cos(a) * r,
-            z = Math.sin(a) * r;
-          critter(root, 'puffin', x, topY(x, z), z, a + Math.PI / 2 + (VR() - 0.5) * 2, VR);
+            x = PX(a, r),
+            z = PZ(a, r);
+          critter(root, 'puffin', x, topY(x, z), z, BE(a) + Math.PI / 2 + (VR() - 0.5) * 2, VR);
         }
         for (let k = 0; k < 60; k++) {
           const a = a0 + (VR() - 0.5) * 1.0,
             r = rA(a) + 0.6 + VR() * 0.8,
             h = edgeY(a) * (0.25 + VR() * 0.7),
-            x = Math.cos(a) * r,
-            z = Math.sin(a) * r;
+            x = PX(a, r),
+            z = PZ(a, r);
           blob(G, x, h, z, 0.14, 0.1, 0.14, k % 3 ? CLOTH : col('#2a2a2e'), k, 0);
           blob(G, x, h - 0.45, z, 0.08, 0.4, 0.08, mix(CLOTH, P.rock[0], 0.3), k + 1, 0);
         }
@@ -12886,8 +12908,8 @@ const LAB = (() => {
           root.add(m);
           anim.birds.push({
             m,
-            cx: Math.cos(a0) * (rA(a0) + 4),
-            cz: Math.sin(a0) * (rA(a0) + 4),
+            cx: PX(a0, rA(a0) + 4),
+            cz: PZ(a0, rA(a0) + 4),
             r: 5 + VR() * 10,
             a: VR() * TAU,
             sp: (VR() < 0.5 ? -1 : 1) * (0.3 + VR() * 0.4),
@@ -12895,8 +12917,8 @@ const LAB = (() => {
           });
         }
         LMSL.push({
-          x: Math.cos(a0) * rA(a0) * 0.9,
-          z: Math.sin(a0) * rA(a0) * 0.9,
+          x: PX(a0, rA(a0), 0.9),
+          z: PZ(a0, rA(a0), 0.9),
           r: 6,
           name: 'the bird cliffs',
           id: 'feature'
@@ -12922,8 +12944,8 @@ const LAB = (() => {
       for (let t = 0; t < 30; t++) {
         const a = FR() * TAU,
           r = rA(a) * 0.9,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
+          x = PX(a, r),
+          z = PZ(a, r);
         if (Math.abs(wrapA(a - stTopA)) < 0.5 || tierK(x, z) > 0.05) continue;
         spot(x, z, 'rim');
         break;
@@ -12931,8 +12953,8 @@ const LAB = (() => {
       for (let t = 0; t < 40; t++) {
         const a = FR() * TAU,
           r = rA(a) * (0.25 + FR() * 0.45),
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
+          x = PX(a, r),
+          z = PZ(a, r);
         if (
           (!S.sunk && !S.murk && !S.ember && !S.rime && !S.doze && occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 1)) ||
           nearPath(x, z, 4) ||
@@ -12953,8 +12975,8 @@ const LAB = (() => {
       if (Math.abs(wrapA(aw - tha)) < 0.7) aw = thc - (aw - thc);
       const rw = rA(aw),
         ey = edgeY(aw);
-      const px = Math.cos(aw) * rw * 0.72,
-        pz = Math.sin(aw) * rw * 0.72,
+      const px = PX(aw, rw, 0.72),
+        pz = PZ(aw, rw, 0.72),
         py = topY(px, pz);
       const WMAT = new THREE.ShaderMaterial({
         uniforms: {
@@ -12995,20 +13017,22 @@ const LAB = (() => {
       const pts = [];
       for (let t = 0; t <= 1.0001; t += 0.1) {
         const r = lerp(rw * 0.72, rw * 0.985, t),
-          x = Math.cos(aw) * r,
-          z = Math.sin(aw) * r;
+          x = PX(aw, r),
+          z = PZ(aw, r);
         pts.push([x, topY(x, z) + 0.12, z]);
       }
-      const ox = Math.cos(aw),
-        oz = Math.sin(aw);
+      const ox = Math.cos(BE(aw)),
+        oz = Math.sin(BE(aw)),
+        fx0 = SH ? PX(aw, rw) - ox * rw : 0, // (it falls in a straight line, square to the coast)
+        fz0 = SH ? PZ(aw, rw) - oz * rw : 0;
       const nx = -oz,
         nz = ox;
       // the rock under the water, as it really stands: how far out is it, at every height of this strip of cliff?
       const near = [],
         q = GR.p;
       for (let i = 0; i < q.length; i += 9) {
-        const U = [0, 3, 6].map(d => q[i + d] * nx + q[i + d + 2] * nz),
-          V = [0, 3, 6].map(d => q[i + d] * ox + q[i + d + 2] * oz);
+        const U = [0, 3, 6].map(d => (q[i + d] - fx0) * nx + (q[i + d + 2] - fz0) * nz),
+          V = [0, 3, 6].map(d => (q[i + d] - fx0) * ox + (q[i + d + 2] - fz0) * oz);
         if (Math.min(...U) > 1.2 || Math.max(...U) < -1.2 || Math.max(...V) < rw * 0.6) continue;
         near.push([U, V, [q[i + 1], q[i + 4], q[i + 7]]]);
       }
@@ -13028,17 +13052,17 @@ const LAB = (() => {
       // over the lip, down the face, out over every ledge it meets and down again
       const spl = [];
       let rf = Math.max(rw + 1.5, face(ey - 1.2) + 0.3);
-      pts.push([ox * (rw + 0.9), ey + 0.02, oz * (rw + 0.9)], [ox * rf, ey - 0.45, oz * rf]);
+      pts.push([fx0 + ox * (rw + 0.9), ey + 0.02, fz0 + oz * (rw + 0.9)], [fx0 + ox * rf, ey - 0.45, fz0 + oz * rf]);
       for (let y = ey - 1; y > 0.1; y -= 0.4) {
         const f = face(y) + 0.28;
         if (f > rf + 0.45) {
-          pts.push([ox * (rf + 0.1), y + 0.34, oz * (rf + 0.1)], [ox * f, y + 0.26, oz * f]);
+          pts.push([fx0 + ox * (rf + 0.1), y + 0.34, fz0 + oz * (rf + 0.1)], [fx0 + ox * f, y + 0.26, fz0 + oz * f]);
           spl.push([rf + 0.3, y + 0.4]);
           rf = f + 0.05;
         } else rf = Math.max(rf, f);
-        pts.push([ox * rf, y, oz * rf]);
+        pts.push([fx0 + ox * rf, y, fz0 + oz * rf]);
       }
-      pts.push([ox * (rf + 0.1), 0.05, oz * (rf + 0.1)]);
+      pts.push([fx0 + ox * (rf + 0.1), 0.05, fz0 + oz * (rf + 0.1)]);
       const pos = [],
         uv = [],
         aF = [],
@@ -13069,9 +13093,9 @@ const LAB = (() => {
       spl.forEach(([r, y], i) => {
         for (let k = 0; k < 5; k++) {
           const u = (k - 2) * 0.62 + 0.2 * Math.sin(k * 7 + i);
-          blob(G, ox * (r + 0.15) + nx * u, y + 0.02, oz * (r + 0.15) + nz * u, 0.42, 0.26, 0.42, FOAMC, k + i * 7, 0.25);
+          blob(G, fx0 + ox * (r + 0.15) + nx * u, y + 0.02, fz0 + oz * (r + 0.15) + nz * u, 0.42, 0.26, 0.42, FOAMC, k + i * 7, 0.25);
         }
-        for (const sd of [-1, 1]) blob(G, ox * (r + 0.7) + nx * 2.3 * sd, y + 0.05, oz * (r + 0.7) + nz * 2.3 * sd, 0.6, 0.45, 0.55, mul(P.rock[2], 0.85), i * 3 + sd, 0.2);
+        for (const sd of [-1, 1]) blob(G, fx0 + ox * (r + 0.7) + nx * 2.3 * sd, y + 0.05, fz0 + oz * (r + 0.7) + nz * 2.3 * sd, 0.6, 0.45, 0.55, mul(P.rock[2], 0.85), i * 3 + sd, 0.2);
       });
       root.add(new THREE.Mesh(fg, WMAT));
       // the pool, ringed with stones; spray where it lands
@@ -13097,8 +13121,8 @@ const LAB = (() => {
           0.2
         );
       }
-      const fx = ox * (rf + 0.4),
-        fz = oz * (rf + 0.4);
+      const fx = fx0 + ox * (rf + 0.4),
+        fz = fz0 + oz * (rf + 0.4);
       for (let k = 0; k < 7; k++) {
         const m = new THREE.Mesh(
           new THREE.IcosahedronGeometry(1, 1),
@@ -13117,11 +13141,12 @@ const LAB = (() => {
       for (let s = 0; s < (ARCH === 'Island cluster' ? 0 : S.stacks); s++) {
         const a = thc + Math.PI + (sr3() - 0.5) * 2.6,
           d = rA(a) + 10 + sr3() * 26,
-          cx2 = Math.cos(a) * d,
-          cz2 = Math.sin(a) * d,
+          cx2 = PX(a, d),
+          cz2 = PZ(a, d),
           rr = 3 + sr3() * 5,
           hh = Hh * (SOFT ? 0.15 + sr3() * 0.2 : 0.35 + sr3() * 0.5),
           n = 10 + Math.round(rr * 2);
+        if (SH && !SH.open(cx2, cz2, rr)) continue;
         STK.push([cx2, cz2, rr * 1.1, hh]);
         seaStack(
           G,
@@ -13138,6 +13163,14 @@ const LAB = (() => {
             return v;
           })()
         );
+      }
+    }
+    if (SH && SH.F.tail) {
+      // (the tail of a ridge: stacks one behind the other, each lower than the last)
+      const st = rng(seed * 241 + 71);
+      for (const [x, z, rr, hh] of SH.F.tail) {
+        STK.push([x, z, rr * 1.1, hh]);
+        seaStack(G, x, z, rr, hh, P, k => (k === 0 ? mul(P.rock[2], 0.5) : k === 1 ? P.rock[1] : P.rock[0]), st, 0);
       }
     }
     yield 'island cluster: satellite islets';
@@ -13305,8 +13338,8 @@ const LAB = (() => {
         const a = cg() * TAU,
           u = ARCH === 'Volcano' ? 0.3 + cg() * 0.38 : 0.3 + cg() * 0.52,
           r = rA(a) * u,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
+          x = PX(a, r),
+          z = PZ(a, r);
         if (ARCH !== 'Volcano' && (occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] + 2.5) || nearPath(x, z, 3.5))) continue;
         const s = 1.3 + cg() * 1.5;
         crag(GR, x, topY(x, z), z, s, s * (1.1 + cg() * 1.3), cg);
@@ -13326,7 +13359,7 @@ const LAB = (() => {
           if (bMask(a) < 0.9) continue;
           const s = 0.9 + cg() * 1.9,
             r = rA(a) + 1.2 + Math.max(0, macro(a, 0)) + baseOut(a) + s * (0.3 + cg());
-          crag(GR, Math.cos(a) * r, -0.3, Math.sin(a) * r, s, s * (0.7 + cg() * 1.2), cg);
+          crag(GR, PX(a, r), -0.3, PZ(a, r), s, s * (0.7 + cg() * 1.2), cg);
         }
     }
     // ---- the small landmarks (landmark-parts.js): on what is left over, with none of the island's dice ----
@@ -13338,13 +13371,13 @@ const LAB = (() => {
     if (SMALL && typeof marksOn === 'function' && isleGeo('mark wreck')) {
       yield 'the small landmarks';
       yield* marksOn({
-        name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, gorge: GOR && gorge, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
+        name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, SH, PX, PZ, AN, RD, BE, like: S.marks, gorge: GOR && gorge, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
         smoke: { push: q => anim.smoke.push({ x: q[0], y: q[1], z: q[2], p: [], big: true }) },
         all: [G, DGEO, FOLKG, GR].filter(q => q && q.p.length),
         path: nearPath,
         stone: wet => cool(mix(P.rock[1], P.rock[0], 0.45), wet ? 1.1 : 1.2),
         sand: (x, z) => {
-          const a = Math.atan2(z, x), r = Math.hypot(x, z), ra = rA(a);
+          const a = AN(x, z), r = RD(x, z), ra = rA(a);
           if (SOFT) return r > shR(a, 0) && r < shR(a, 1) ? shY(a, clamp((r - shR(a, 0)) / (shR(a, 1) - shR(a, 0)), 0, 1)) : null;
           if (cove > 0.08 && notch(a) > 0.1 && r > ra - 0.6) return r < beachR(a) ? beachY(a, clamp((r - ra + 0.6) / (beachR(a) - ra + 0.6), 0, 1)) : null;
           return null;
@@ -13381,7 +13414,7 @@ const LAB = (() => {
       );
       m.renderOrder = 2;
       root.add(m);
-      anim.foam.push({ ring, m, P2, fr: Array.from({ length: FN + 1 }, (_, i) => foamR(A(i))) });
+      anim.foam.push({ ring, m, P2, fr: Array.from({ length: FN + 1 }, (_, i) => foamR(A(i))), sh: SH ? Array.from({ length: FN + 1 }, (_, i) => [PX(A(i), R), PZ(A(i), R), Math.cos(BE(A(i))), Math.sin(BE(A(i))), R]) : null });
     }
 
     yield 'gulls over the hero ----';
@@ -13429,8 +13462,8 @@ const LAB = (() => {
         for (let i = 0; i < n; i++) {
           const a = (i / n) * TAU + Math.random() * 0.6,
             r = 0.08 + Math.random() * 0.1,
-            bx = Math.cos(a) * r,
-            bz = Math.sin(a) * r,
+            bx = PX(a, r),
+            bz = PZ(a, r),
             hh = h * (0.6 + Math.random() * 0.6),
             lean = 0.25 + Math.random() * 0.3,
             tx = bx + Math.cos(a) * lean * hh,
@@ -13466,7 +13499,7 @@ const LAB = (() => {
         m.setColorAt(m.count, cc.setRGB(c[0], c[1], c[2]));
         m.count++;
       };
-      const area = Math.PI * R * R,
+      const area = SH ? SH.area : Math.PI * R * R,
         nT = Math.min(3200, Math.round(area * (WILD ? 0.5 : 0.32))),
         tuft = IM(blades(6, 0.62, 0.07), nT, true),
         tall = IM(blades(9, 1.25, 0.06), Math.round(nT * 0.25), true);
@@ -13493,8 +13526,8 @@ const LAB = (() => {
       const slope = (x, z) =>
         Math.hypot(topY(x + 0.6, z) - topY(x - 0.6, z), topY(x, z + 0.6) - topY(x, z - 0.6)) / 1.2;
       const ok = (x, z, pad) => {
-        const a = Math.atan2(z, x),
-          r = Math.hypot(x, z);
+        const a = AN(x, z),
+          r = RD(x, z);
         if (r > rA(a) * 0.95) return false;
         if (occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] * 0.8)) return false;
         if (pathPts.length && nearPath(x, z, pad)) return false;
@@ -13516,8 +13549,8 @@ const LAB = (() => {
         }
         const a = cr() * TAU,
           r = Math.sqrt(cr()) * R * 1.05,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
+          x = PX(a, r),
+          z = PZ(a, r);
         if (!ok(x, z, 1.2)) continue;
         const sl = slope(x, z);
         if (sl > 1.2) continue;
@@ -13540,8 +13573,8 @@ const LAB = (() => {
         }
         const a = cr() * TAU,
           r = Math.sqrt(cr()) * R * 0.85,
-          px = Math.cos(a) * r,
-          pz = Math.sin(a) * r,
+          px = PX(a, r),
+          pz = PZ(a, r),
           fc = FLC[Math.floor(cr() * FLC.length)],
           fc2 = FLC[Math.floor(cr() * FLC.length)],
           pr = 3 + cr() * 6;
@@ -13564,8 +13597,8 @@ const LAB = (() => {
         }
         const a = cr() * TAU,
           r = Math.sqrt(cr()) * R,
-          x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
+          x = PX(a, r),
+          z = PZ(a, r);
         if (!ok(x, z, 0.6) || slope(x, z) > 0.8) continue;
         if (fbm(x * 0.05, z * 0.05, seed + 81) < 0.1) continue;
         const nx = topY(x + 0.5, z) - topY(x - 0.5, z),
@@ -13585,10 +13618,11 @@ const LAB = (() => {
         }
         const a = cr() * TAU,
           r = R * (0.55 + cr() * 0.45),
-          x = Math.cos(a) * r * (cr() < 0.3 ? 0.6 : 1),
-          z = Math.sin(a) * r * (cr() < 0.3 ? 0.6 : 1);
+          q6 = SH ? (cr() < 0.3 ? 0.6 : 1) : 1,
+          x = SH ? PX(a, r * q6) : Math.cos(a) * r * (cr() < 0.3 ? 0.6 : 1),
+          z = SH ? PZ(a, r * q6) : Math.sin(a) * r * (cr() < 0.3 ? 0.6 : 1);
         if (
-          Math.hypot(x, z) > rA(a) * 0.95 ||
+          RD(x, z) > rA(a) * 0.95 ||
           occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] * 0.8)
         )
           continue;
@@ -13612,8 +13646,8 @@ const LAB = (() => {
     yield 'for the game: where the ground i';
     // ---- for the game: where the ground is (to land and walk on), the landmarks, the stacks, the animations ----
     const groundAt = (x, z) => {
-      const a = Math.atan2(z, x),
-        r = Math.hypot(x, z),
+      const a = AN(x, z),
+        r = RD(x, z),
         ra = rA(a);
       if (Z_TOWN && Z_TOWN.SQY && Math.hypot(x - Z_TOWN.SQx, z - Z_TOWN.SQz) < Z_TOWN.SQR + 0.3)
         return Z_TOWN.SQY;
@@ -13637,8 +13671,8 @@ const LAB = (() => {
           return 1.3;
       }
       if (JET) {
-        const al = x * Math.cos(JET.ja) + z * Math.sin(JET.ja),
-          sd = -x * Math.sin(JET.ja) + z * Math.cos(JET.ja);
+        const al = (x - JET.jx) * Math.cos(JET.ja) + (z - JET.jz) * Math.sin(JET.ja),
+          sd = -(x - JET.jx) * Math.sin(JET.ja) + (z - JET.jz) * Math.cos(JET.ja);
         if (al > JET.r0j - 0.5 && al < JET.r0j + JET.jl + 0.5 && Math.abs(sd) < 1.4) return JET.dy;
       }
       if (SOFT) {
@@ -13749,7 +13783,8 @@ const LAB = (() => {
         M: M
       },
       name: { arch: ARCH, life: LIFE, hero: heroName, lore: LORE },
-      aim: [thc, aw0 === null ? undefined : aw0], // (the bearings of the cove and of the waterfall)
+      aim: [BE(thc), aw0 === null ? undefined : BE(aw0)], // (the bearings of the cove and of the waterfall)
+      form: SH && { kind: SH.F.kind, discs: SH.discs, ext: SH.ext, len: SH.len, area: SH.area, coast: SH.O, d: SH.d },
       inside: GOR && Object.assign({ rin: rA(GOR.a), rout: r0(GOR.a) - cove * R * 0.4 * notch(GOR.a) }, GOR) // (the gorge: play/inside.js)
     };
     yield "the island's card: what its mark";
@@ -13818,6 +13853,7 @@ const LAB = (() => {
     sc.far = 600;
     sc.updateProjectionMatrix();
     sun.target.position.set(0, 0, 0);
+    SHG = null;
     return root;
   }
 
@@ -13959,7 +13995,9 @@ const LAB = (() => {
       s.gorge = INSIDE.gorge[o.name];
       if (s.gorge.size) s.size = s.gorge.size;
     }
-    return s;
+    // (another shape than round, and what goes with it: island-shape.js)
+    if (o.form) Object.assign(s, { form: o.form, outline: 'Round' }, o.dials);
+return s;
   }
   function make(o) {
     S = settingsFor(o);
@@ -14015,6 +14053,16 @@ const LAB = (() => {
           c = Math.cos(a),
           s = Math.sin(a),
           q = i * 6;
+        if (f.sh) {
+          // (a coast of another shape: square to the shore, not away from the middle)
+          const p = f.sh[Math.min(i, f.sh.length - 1)], d = r - p[4];
+          f.P2[q] = p[0] + p[2] * d;
+          f.P2[q + 1] = f.P2[q + 4] = 0.12;
+          f.P2[q + 2] = p[1] + p[3] * d;
+          f.P2[q + 3] = p[0] + p[2] * (d + w);
+          f.P2[q + 5] = p[1] + p[3] * (d + w);
+          continue;
+        }
         f.P2[q] = c * r;
         f.P2[q + 1] = 0.12;
         f.P2[q + 2] = s * r;
