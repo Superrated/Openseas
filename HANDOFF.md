@@ -73,6 +73,7 @@ Lessons paid for: foam from cell patterns reads as pebbles, use strokes from `WA
 
 ## Agreed on, so don't undo
 **The camera looks about** (v2.250, the player's idea, 26 December; `render/camera-director.js`, test `smart.js`)
+- **One name is one person** (he said yes, 29 December): the harbourmasters' stories are told only in the seven main harbours, and the people of the small harbours keep the names of `js/people/residents.js` (v2.290). A harbourmaster kept his old name wherever he was the only one with it; eleven share no name any more (Bram is Veerhaven's).
 - Built: the broadside (guns aboard and pirates abeam: both ships in the picture) and "his eyes" (he looks, the camera follows, 25 degrees at the most). A thumb always wins, never near rocks, in races, lessons, harbours or guardians. Settings, Camera.
 - The skull flag is the pirates' (`jollyRoger`, `ships.js`): never on his own boat, also not on the pirate sloop he can buy (26 December).
 - **The pirate sloop he can buy is "super piratey"** (v2.251, "great", 26 December; `boat/pirate-gear.js`, test `pirate.js`): bulwark with ports, four guns that kick, gilt stern, kraken's arm round the bowsprit, crow's nest, red flag, chest, parrot, black shot-through sails with the anchor from his cap over two cutlasses. Made again in Blender in v2.269 (`pirate.py`). **Aboard her he wears a three-cornered hat and an eyepatch** (v2.253, asked for): his coat stays, and in the night with the wave and the evening with Vane he has his own cap on.
