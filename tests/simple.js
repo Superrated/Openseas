@@ -1,5 +1,6 @@
 // HOW MUCH IS THERE TO READ, AND TO TAP? Opens every working screen in four saves (start, middle, late, after the end), at the size of his
 // phone, takes a picture of each and counts words, rows and buttons. For a before and after: run it on two builds and compare.
+// (a line somebody happens to be saying is not counted)
 //   node simple.js [out/game] [tag] [start,mid,late,end] [nopics]      (from tests/, after prep.sh)     out/<tag>_<state>_<screen>.png, out/<tag>.json
 const fs=require('fs');
 (async()=>{const [root='out/game',tag='simple',states='start,mid,late,end',np='']=process.argv.slice(2);
@@ -7,7 +8,7 @@ const k=await require('./kit.js')(root,{seed:5,dpr:1});const {pg}=k;await pg.set
 const OUT={},pics=np!=='nopics';
 const shot=async(s,n)=>{await pg.waitForTimeout(330);const r=await pg.evaluate(()=>{const v=e=>{const c=getComputedStyle(e),b=e.getBoundingClientRect();return c.display!=='none'&&c.visibility!=='hidden'&&b.width>1&&b.height>1};
   const m=document.getElementById('menu'),p=document.getElementById('pnl');const el=m.classList.contains('on')?m:getComputedStyle(p).display==='flex'?p:document.getElementById('w_card')&&v(document.getElementById('w_card'))?document.getElementById('w_card'):null;if(!el)return null;
-  const t=(el.innerText||'').trim(),sc=el.querySelector('.pc,.card')||el;return {words:(t.match(/[A-Za-z0-9’'+]+/g)||[]).length,btn:[...el.querySelectorAll('button')].filter(v).length,rows:[...el.querySelectorAll('.hb,.tr,.r')].filter(v).length,h:sc.scrollHeight,see:sc.clientHeight,t}});
+  const M=document.getElementById('pnlM'),mt=M&&el.contains(M)?M.innerText.trim():''; const t=(el.innerText||'').trim().replace(mt,''),sc=el.querySelector('.pc,.card')||el;return {words:(t.match(/[A-Za-z0-9’'+]+/g)||[]).length,btn:[...el.querySelectorAll('button')].filter(v).length,rows:[...el.querySelectorAll('.hb,.tr,.r')].filter(v).length,h:sc.scrollHeight,see:sc.clientHeight,t}});
  (OUT[s]=OUT[s]||{})[n]=r;if(pics)await pg.screenshot({path:`out/${tag}_${s}_${n}.png`,timeout:150000});if(r)console.log(s.padEnd(6),n.padEnd(16),String(r.words).padStart(4)+' words',String(r.rows).padStart(3)+' rows',String(r.btn).padStart(3)+' buttons',r.h>r.see+4?'scrolls '+r.h+'/'+r.see:'')};
 await shot('title','title');for(const [n,f] of [['settings','menuSettings()'],['how','menuControls()'],['voyages','menuSlots()']]){await pg.evaluate(f);await shot('title',n)}
 await pg.evaluate(()=>{menuAct('play');LOG.course=1;LOG.ob=99;CRS.on=false;ENC.cool=SEV.cd=1e9;encStart=()=>false;for(const q in UNL)LOG.unl[q]=1;window.PG0=storyPage;storyPage=()=>{};LOG.toldStart=1;window.B0=JSON.stringify(LOG)});

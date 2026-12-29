@@ -466,9 +466,7 @@ function fmRows(P) {
     );
   else
     R.push(
-      hbRow('&#9878;', 'They buy', 'pearls, old coins, salvage, spice, tea: for more than any harbour', () =>
-        plMsg('<b>The traders</b>“Bring us pearls, old coins, salvage, spice or tea. We pay well.”')
-      )
+      hbRow('&#9878;', 'They buy', 'pearls, old coins, salvage, spice, tea · you have none', () => {}, true) // (tapping it only said the same again)
     );
   // (the dice barge is gone: gambling didn't fit the voyage; fmDice is kept below, unused)
   return R;

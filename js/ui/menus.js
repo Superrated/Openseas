@@ -142,12 +142,13 @@ function menuTitle() {
   MENU.title = true;
   MENU.sea = undefined;
   document.body.classList.add('titleOn');
+  const which = slotInfo().filter(Boolean).length > 1 ? ' · voyage ' + SAVE.slot : ''; // (only if there is more than one)
   menuShow(
     '<h1>Open Seas</h1><div class="tag">a voyage across the Wide Water</div><div class="bs">' +
       (hasSave()
-        ? '<button data-a="play">Continue · voyage ' + SAVE.slot + '</button><button class="sec" data-a="new">Voyages (3 saves)</button>'
-        : '<button data-a="play">Set sail · voyage ' + SAVE.slot + '</button>' +
-          (slotInfo().some((s, i) => s && i + 1 !== SAVE.slot) ? '<button class="sec" data-a="new">Voyages (3 saves)</button>' : '')) +
+        ? '<button data-a="play">Continue' + which + '</button><button class="sec" data-a="new">Voyages</button>'
+        : '<button data-a="play">Set sail</button>' +
+          (slotInfo().some((s, i) => s && i + 1 !== SAVE.slot) ? '<button class="sec" data-a="new">Voyages</button>' : '')) +
       '<button class="sec" data-a="settings">Settings</button><button class="sec" data-a="controls">How to play</button><button class="sec" data-a="credits">Credits</button>' +
       (window.steam || window.OPEN_SEA_DESKTOP ? '<button class="sec" data-a="quit">Quit</button>' : '') +
       '</div><div class="foot">' +
@@ -307,7 +308,7 @@ function menuSettings() {
       ]) +
       '</div>' +
       (SET.praise === false ? '' : '<div class="r"><span>Sailing praise</span>' + seg('praise', [[true, 'All'], [false, 'Quiet']]) + '</div>') +
-      '<p style="text-align:center;margin-top:12px">' + '<button data-a="back">Done</button></p></div>'
+      '<p style="text-align:center;margin-top:12px"><button data-a="back">Back</button></p></div>'
   );
   const m = $('menu');
   m.querySelectorAll('[data-r]').forEach(

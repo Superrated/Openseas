@@ -17,6 +17,18 @@ function devShut() {
 }
 const OPINION = [
   [
+    'The harbour and the market, simpler',
+    'v2.292. A pass over every screen for less to read and fewer taps. This ties you up at Zoutmond.\nTry: the market (what you sell comes first, with All beside Sell); the jobs board (one list; a job no longer casts you off, and a cargo’s clock starts when you leave); the logbook, Jobs (everything you promised, in one place).\nYour word: do you miss anything? Is leaving the harbour by yourself after taking a job right, or did you like that she went at once?',
+    '',
+    () => {
+      devShut();
+      $('pnl').style.display = 'none';
+      HBR.e = null;
+      devToIsland('Zoutmond');
+      setTimeout(() => openHarbour(ISL.find(q => q.o.name === 'Zoutmond')), 900);
+    }
+  ],
+  [
     'Racing 1: the regatta against Vane',
     'New: three things that make a race more than sailing round marks, in both kinds of race.\n1. The start: a count under your speed (last three seconds tick), a dashed line on the water, a gun. Over the line just after it and moving: she leaps. Too soon: back behind the line first.\n2. Wind shadow: whoever sails to windward of you takes your wind. Your sail goes soft, the wind goes quiet, the water behind a sail lies pale and flat. It works on Vane too.\n3. Dark water is wind: patches come down the course, more of them on one side. Steer for them. (The shadows of clouds fade during a race, so dark is always wind.)\nThis takes you to Zoutmond with the regatta on; sail to the start line.\nYour word: is it more interesting? Does the count feel fair, or in the way? Do you notice losing your wind without reading it? Do you see the dark water in time?',
     '',
