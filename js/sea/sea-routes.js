@@ -12,7 +12,7 @@ function rtClearLine(x0, z0, x1, z1) {
   for (let i = 0; i <= n; i++) {
     const x = x0 + ((x1 - x0) * i) / n,
       z = z0 + ((z1 - z0) * i) / n;
-    if (groundH(x, z) > -6) return false;
+    if (groundH(x, z) > -6 || ISL.some(e => e.o.big && islNear(e, x, z, 45))) return false; // (a large island has spits narrower than these steps)
   }
   return true;
 }

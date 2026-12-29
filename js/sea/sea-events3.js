@@ -566,7 +566,7 @@ SEV_KINDS.spouts = {
         sw = (k % 2 ? 1 : -1) * 25,
         x = B.x + Math.sin(a) * d + Math.cos(a) * sw,
         z = B.z + Math.cos(a) * d - Math.sin(a) * sw;
-      if (groundH(x, z) > -5) return null;
+      if ([0, -13, 13].some(s => groundH(x + Math.cos(a) * s, z - Math.sin(a) * s) > -5)) return null; // (both spouts of a pair in water)
       G.push({ x, z });
     }
     const mat = new THREE.MeshBasicMaterial({

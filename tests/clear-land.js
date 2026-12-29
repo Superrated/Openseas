@@ -1,0 +1,13 @@
+// nothing that the sea sets out may stand on a large island: every sea event, encounter and sighting begun 60 and 150 m off its coast all round, and the ships' ways.   node clear-land.js <game> <island>...
+(async()=>{const [root,...N]=process.argv.slice(2);const k=await require('./kit.js')(root,{seed:5,dpr:1});const {pg}=k;await k.go(.5);await pg.evaluate(()=>{menuAct('play');TEST.noRender=true;LOG.course=1;LOG.ob=99;LOG.open=8;LOG.dist=9e4;CRS.on=false});let bad=0;
+for(const n of N){const r=await pg.evaluate(async n=>{await shapesLoad();if(!ISL.some(e=>e.o.big===n))bigAdd(n);for(let i=0;i<20;i++){while(CUT.on)cutNext();for(let q=0;q<9&&SPG.on;q++)spgNext();TEST.step(.5,{dt:.1})}
+ bigFull(n);const S=BIG[n],C=BIG_AT[n].C,O={},hit=[];const see=(o,k,x0,z0)=>{const L=[],go=(v,d)=>{if(!v||typeof v!=='object'||d>3||v.isObject3D||v.isMaterial||v.buffer||v.o)return;if(Array.isArray(v)){v.slice(0,40).forEach(q=>go(q,d+1));return}for(const [a,b] of [['x','z'],['gx','gz'],['tx','tz']])if(isFinite(v[a])&&isFinite(v[b])&&typeof v[a]==='number'&&Math.hypot(v[a]-x0,v[b]-z0)<900&&Math.hypot(v[a],v[b])>30)L.push([v[a],v[b],a]);for(const q in v)go(v[q],d+1)};go(o,0);
+  O[k]=O[k]||[0,0,0];O[k][0]++;for(const p of L){O[k][1]++;if(groundH(p[0],p[1])>-.4){O[k][2]++;hit.push(k+' '+p.map(v=>typeof v==='number'?v|0:v)+' h '+groundH(p[0],p[1]).toFixed(1))}}};
+ for(const off of [60,150])for(let i=0;i<24;i++){const q=Math.floor(i/24*C.O.length),x=S.x+C.O[q][0]+C.NR[q][0]*off,z=S.z+C.O[q][1]+C.NR[q][1]*off;if(groundH(x,z)>-1.5)continue;const put=()=>{B.x=x;B.z=z;B.speed=0;B.h=i};
+  for(const kk in SEV_KINDS){put();sevClear();let r=null;try{r=sevForce(kk)}catch(e){O['ERR '+kk+' '+e.message.slice(0,60)]=[1,0,0]}if(r)see(r,'event '+kk,x,z)}sevClear();
+  for(const kk of Object.keys(ENC_NAME)){put();try{if(encStart(kk)!==false&&ENC.cur)see(ENC.cur,'meeting '+kk,x,z)}catch(e){O['ERR '+kk+' '+e.message.slice(0,60)]=[1,0,0]}if(ENC.cur)encEnd(null)}
+  for(const kk of SIGHT.kinds){put();SIGHT.cur=null;if(sightNow(kk))see(SIGHT.cur,'sight '+kk,x,z);SIGHT.cur=null}await new Promise(r=>setTimeout(r,1))}
+ let R=trfRoutes('king'),over=0;for(const r of R)for(let i=0;i<=400;i++)if(groundH(r.x0+(r.x1-r.x0)*i/400,r.z0+(r.z1-r.z0)*i/400)>-2)over++;
+ return{O,hit,ways:R.length,mine:R.filter(r=>r.a.o.big||r.b.o.big).length,over}},n);
+ console.log('\n'+n,'ships\' ways',r.ways,', to this island',r.mine,', points of them over land',r.over);for(const q in r.O)console.log('  ',q.padEnd(24),'begun',r.O[q][0],' things',r.O[q][1],' on land',r.O[q][2]);bad+=r.hit.length+r.over;console.log('  ',r.hit.slice(0,14).join('\n   '))}
+console.log(bad?bad+' ON LAND':'nothing on land');await k.end();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -8985,6 +8985,8 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         const d = Math.max(wrapA(stA0 - a), wrapA(a - stA1), 0);
         return smooth(0.08, 0, d);
       };
+    // (a part of a large island has a cliff on some of its outline only: nothing is made for the rest)
+    const noWall = (a, b) => SP && !SP.cliff(a) && !SP.cliff(b) && !SP.cliff((a + b) / 2);
     const batter = (a, y) => 1.1 * Math.pow(clamp(1 - y / edgeY(a), 0, 1), 1.6);
     // the great shapes of a cliff: buttresses that reach out at the foot, gullies between them, broad shelves on the way up
     // (none at the stair, in the cove, behind the waterfall)
@@ -9445,7 +9447,8 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
               y0 = lay[k].y,
               nx = lay[k + 1] ? lay[k + 1].y : 1e9,
               top = a => Math.max(y0, Math.min(nx, edgeY(a) - 0.75));
-            if (i1 <= i0 || Math.max(top(A(i0)), top(A(i1)), top(A((i0 + i1) >> 1))) < y0 + 0.2) continue;
+            if (performance.now() - LAB_T0 > 2) { yield 0; LAB_T0 = performance.now(); }
+            if (i1 <= i0 || noWall(A(i0), A(i1)) || Math.max(top(A(i0)), top(A(i1)), top(A((i0 + i1) >> 1))) < y0 + 0.2) continue;
             const am = A((i0 + i1) / 2),
               c = cool(lay[k].c, 1.15 + 0.1 * isleDie(i, k, 5)),
               j = 0.3 * (isleDie(i, k, 6) - 0.5) * (1 - stZ(am));
@@ -9516,6 +9519,8 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         };
       if (CN)
         for (let k = 0; k < NRb; k++) {
+          if (performance.now() - LAB_T0 > 2) { yield 0; LAB_T0 = performance.now(); }
+          if (noWall((k / NRb) * TAU, ((k + 1) / NRb) * TAU)) continue;
           const b0 = P.rock[1],
             c = mul(mix(b0, P.rock[0], 0.35 + 0.4 * isleDie(k, seed % 89, 2)), 1.12 + 0.14 * isleDie(k, seed % 89, 3));
           cliffTile(G_, isleOf('cliff flute', 3, k, seed % 89), [c, c, mul(P.rock[2], 0.8)], (a, b, d) => {
@@ -9577,7 +9582,9 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         const seg = (TAU * R) / M;
         for (let k = 0; k < nL; k++) {
           for (let i = 0, n; i < M; i += n) {
+            if (performance.now() - LAB_T0 > 2) { yield 0; LAB_T0 = performance.now(); }
             n = Math.min(M - i, Math.max(2, Math.round((9 + 5 * isleDie(i, k, seed % 97)) / seg)));
+            if (noWall(A(i), A(i + n))) continue;
             const i0 = i,
               a0 = A(i0),
               a1 = A(i0 + n),
@@ -9697,7 +9704,9 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
     if (!SOFT) {
       GR.p = G.p.splice(rock0);
       GR.c = G.c.splice(rock0);
-      if (SP) trim(GR, 0);
+      yield 0;
+      LAB_T0 = performance.now();
+      if (SP) { trim(GR, 0); yield 0; LAB_T0 = performance.now(); }
       const p = GR.p,
         c = GR.c;
       for (let i = 0; i < p.length; i += 9) {
