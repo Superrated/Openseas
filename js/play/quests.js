@@ -52,7 +52,7 @@ function questSteps(e) {
     };
   const other =
       // (where somebody lives, in a sea that is open: a birthday parcel used to go to an empty rock)
-      isles().filter(q => q !== e && q.o.land !== false && isleLives(q) && seaOpen(q.o.reg)).sort(
+      isles().filter(q => q !== e && !(e.o.big && q.o.big) && q.o.land !== false && isleLives(q) && seaOpen(q.o.reg)).sort(
         (a, b) => (a.o.reg !== o.reg) - (b.o.reg !== o.reg) || Math.hypot(a.o.x - o.x, a.o.z - o.z) - Math.hypot(b.o.x - o.x, b.o.z - o.z)
       )[0] || e,
     oth = { kind: 'dock', x: other.o.x, z: other.o.z, r: other.o.r * 1.2, isl: other.o.name };

@@ -43,6 +43,7 @@ function cargoOffer(e) {
   const to = isles().filter(
     q =>
       q !== e &&
+      !(e.o.big && q.o.big) &&
       q.o.land !== false &&
       (typeof seaOpen !== 'function' || seaOpen(q.o.reg)) &&
       isleLives(q) // (there is no doctor on an empty rock)

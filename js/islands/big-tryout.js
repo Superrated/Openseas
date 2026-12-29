@@ -106,7 +106,7 @@ BIG.DeBoog = {
     {
       name: 'Palmstrand', at: [165, 335], shore: 'beach', wide: 22, edge: 1.7, high: 3.4, rise: 40, rough: 0.7,
       dials: { palette: 'Ochre & teal', tint: { grass: ['#a8bf5a', '#8fae4e', '#d8cf8a'], sand: '#f6e4b4' }, dry: 0.5, green: 0.05, marks: 'canoe pyre' },
-      things: [['palm', 24, 3, 200, 1.05, 0.6], ['tuft', 60, 3, 200, 1, 0.6], ['bloom', 6, 6, 200, 0.9, 0.5], { set: 'won wreck', at: [244, 350], size: 0.42, turn: 0.7, y: -0.4, cols: ['#8a6a4a', '#8a6a4a', '#8a3a2e'], solid: 11, lift: [2.6, 0.075] }]
+      things: [['palm', 24, 3, 200, 1.05, 0.6], ['tuft', 60, 3, 200, 1, 0.6], ['bloom', 6, 6, 200, 0.9, 0.5], { set: 'won wreck', at: [244, 350], size: 0.42, turn: 0.7, y: -0.4, cols: ['#8a6a4a', '#8a6a4a', '#8a3a2e'], solid: 11, lift: [3.4, 0.12] }]
     }
   ]
 };

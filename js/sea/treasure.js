@@ -466,6 +466,7 @@ hbAddRows(70, (e, L) => {
       const seen = isles().filter(
         q =>
           q !== e &&
+          !(e.o.big && q.o.big) &&
           q.o.land !== false &&
           Math.hypot(q.o.x - e.o.x, q.o.z - e.o.z) < 1800 &&
           !LOG.seen[q.o.name]

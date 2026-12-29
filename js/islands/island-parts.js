@@ -201,7 +201,7 @@ function bigObjs(name) {
 }
 // what big-baked.js keeps of it
 function bigBase(name) {
-  return { parts: bigFull(name).parts.map(q => ({ ox: q.ox, oz: q.oz, r: q.r, edge: q.O.filter((_, i) => i % 7 === 0).flatMap(p => [Math.round(p[0]), Math.round(p[1])]) })) };
+  return { parts: bigFull(name).parts.map(q => ({ ox: q.ox, oz: q.oz, r: Math.ceil(q.r), edge: q.O.filter((_, i) => i % 7 === 0).flatMap(p => [Math.round(p[0]), Math.round(p[1])]) })) };
 }
 // ---------- what grows and stands on a part ----------
 // things: [[what, how many on a hectare, from, to (metres from the coast), size, how much in clumps (0..1)] ...] scattered,
@@ -358,7 +358,7 @@ function* partThings(K) {
       if (T.lift)
         // (a model that was made for a darker place: lighter and warmer, the light and shade in it stay)
         for (let c = G.c, k = c0; k < c.length; k += 3) {
-          const m = c[k] >= GEO_MADE ? GEO_MADE : 0, e = c[k + 1] >= 8 ? 8 : 0;
+          const m = c[k] >= GEO_MADE ? GEO_MADE : 0, e = 8 * Math.floor(c[k + 1] / 8);
           c[k] = m + Math.min(1.9, (c[k] - m) * T.lift[0] + T.lift[1] * 1.25);
           c[k + 1] = e + Math.min(1.9, (c[k + 1] - e) * T.lift[0] + T.lift[1] * 0.92);
           c[k + 2] = Math.min(1.9, c[k + 2] * T.lift[0] + T.lift[1] * 0.62);

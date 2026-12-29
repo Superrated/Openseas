@@ -320,6 +320,6 @@ function labTick(px, pz) {
     } else if (e.lab && !e.lab.fail && d > 1050) labSwap(e, false);
   }
   labInit = false;
-  if (LABQ.job && Math.hypot(LABQ.job.e.o.x - px, LABQ.job.e.o.z - pz) - LABQ.job.e.o.r > 1050)
+  if (LABQ.job && LABQ.job.e.o.big ? LABQ.job.e.gap > LEVEL.drop : LABQ.job && Math.hypot(LABQ.job.e.o.x - px, LABQ.job.e.o.z - pz) - LABQ.job.e.o.r > 1050)
     LABQ.job = null;
 }

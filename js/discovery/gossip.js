@@ -1,7 +1,7 @@
 // ---------- gossip: what people say about the other islands (the words are in data/lines.txt, gossip.*) ----------
 // pick an island worth hearing about (one you haven't visited, close by), mark it on your chart, and return the line
 function gossipLine(e) {
-  const others = isles().filter(q => q !== e && q.o.land !== false),
+  const others = isles().filter(q => q !== e && !(e.o.big && q.o.big) && q.o.land !== false),
     r = Math.random;
   const pool = others.filter(
       q => !LOG.visited[q.o.name] && (typeof seaOpen !== 'function' || seaOpen(q.o.reg))
