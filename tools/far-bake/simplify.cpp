@@ -17,7 +17,7 @@ struct Q{D a[10]={0};void plane(V n,D d,D w){D v[4]={n.x,n.y,n.z,d};int k=0;for(
  bool best(V&p)const{D A=a[0],B=a[1],C=a[2],E=a[4],F=a[5],I=a[7];D d=A*(E*I-F*F)-B*(B*I-F*C)+C*(B*F-E*C);D t=A+E+I;if(fabs(d)<1e-4*t*t*t)return false;D x=-a[3],y=-a[6],z=-a[8];
  p.x=(x*(E*I-F*F)-B*(y*I-F*z)+C*(y*F-E*z))/d;p.y=(A*(y*I-z*F)-x*(B*I-F*C)+C*(B*z-y*C))/d;p.z=(A*(E*z-F*y)-B*(B*z-y*C)+x*(B*F-E*C))/d;return true;}};
 struct T{int v[3];float c[3];int k;D w;bool dead=false;};
-int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;rewind(f);vector<float>d(N*13);if(fread(d.data(),52,N,f)!=(size_t)N)return 1;fclose(f);size_t target=atoi(a[3]);
+int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;rewind(f);vector<float>d(N*13);if(fread(d.data(),52,N,f)!=(size_t)N)return 1;fclose(f);size_t target=atoi(a[3]);D KC=n>4?atof(a[4]):1; // (4th: how dearly a border between two colours is kept; 1 for the ordinary islands)
  // (kind 2: ground that is kept as it is, tools/far-bake/pack.py puts it back: here it only hides what lies in it)
  vector<char>gr(N,0);for(long i=0;i<N;i++)if(d[i*13+12]>1.5){gr[i]=1;d[i*13+12]=0;}
  // --- what shows: 24 bearings at sea level, 12 from higher up (a pass near by, the chart, a story picture)
@@ -39,7 +39,7 @@ int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;
  auto fn=[&](const T&t){return cr(P[t.v[1]]-P[t.v[0]],P[t.v[2]]-P[t.v[0]]);};
  unordered_map<uint64_t,vector<int>>E;auto ek=[](int a,int b){if(a>b)swap(a,b);return(uint64_t)a<<32|(uint32_t)b;};
  for(size_t i=0;i<F.size();i++){V m=fn(F[i]);D l=len(m);for(int j=0;j<3;j++){vf[F[i].v[j]].push_back(i);E[ek(F[i].v[j],F[i].v[(j+1)%3])].push_back(i);}if(l<1e-9)continue;m=m*(1/l);D W=l*.5*(F[i].k?2.5:1);for(int j=0;j<3;j++)q[F[i].v[j]].plane(m,-dot(m,P[F[i].v[0]]),W/3);}
- for(auto&e:E){int u=e.first>>32,v=(uint32_t)e.first;V ed=P[v]-P[u];D l=len(ed);if(l<1e-6)continue;D W=0;if(e.second.size()==1)W=.8;else{T&A=F[e.second[0]],&B=F[e.second[1]];D c=0;for(int j=0;j<3;j++)c+=fabs(A.c[j]-B.c[j]);if(c>.12)W=min(.5,c*.5);}
+ for(auto&e:E){int u=e.first>>32,v=(uint32_t)e.first;V ed=P[v]-P[u];D l=len(ed);if(l<1e-6)continue;D W=0;if(e.second.size()==1)W=.8;else{T&A=F[e.second[0]],&B=F[e.second[1]];D c=0;for(int j=0;j<3;j++)c+=fabs(A.c[j]-B.c[j]);if(c>.12)W=min(.5,c*.5)*KC;}
   if(W>0)for(int i:e.second){V m=cr(ed,fn(F[i]));D L=len(m);if(L<1e-9)continue;m=m*(1/L);for(int x:{u,v})q[x].plane(m,-dot(m,P[u]),W*l*l*.5);}
   // a little pull towards where it was, so flat ground keeps an even net
   for(int x:{u,v}){V c=P[x];q[x].plane({1,0,0},-c.x,l*l*1e-4);q[x].plane({0,1,0},-c.y,l*l*1e-4);q[x].plane({0,0,1},-c.z,l*l*1e-4);}}

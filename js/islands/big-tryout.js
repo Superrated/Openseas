@@ -13,7 +13,7 @@ BIG.Walland = {
   ways: [[[42, 88], [40, 70], [31, 60], [16, 55], [4, 48]], [[40, 70], [64, 66], [90, 72], [108, 96], [114, 124]], [[4, 48], [-40, 62], [-100, 88], [-160, 84], [-208, 102]], [[214, 172], [230, 120], [262, 70], [330, 40], [430, 46], [505, 52]]],
   parts: [
     {
-      name: 'De Duinen', at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 6, rise: 45, kind: 'dunes', rough: 1.55,
+      name: 'De Duinen', at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 6, rise: 45, kind: 'dunes', rough: 1.3,
       dials: { palette: 'Ochre & teal', tint: { grass: ['#cfca7e', '#e6d9a4', '#a9b660'], sand: '#f0dfae' }, dry: 0.9, green: 0.05, marks: 'bones pyre canoe' },
       things: [['tuft', 210, 5, 200, 1.5, 0.75], ['gorse', 12, 10, 200, 1, 0.7], ['wind', 1.6, 25, 200, 0.9, 0.6]]
     },
@@ -63,7 +63,7 @@ BIG.Walland = {
       dials: { palette: 'Emerald', cliff: 'Green ledges', height: 16, life: 'Inhabited', hero: 'Lighthouse', green: 0.1, market: 'Off', stacks: 0, marks: 'flagpole', tint: { grass: ['#6aa850', '#549048', '#a3bd66'] } },
       things: [['posy', 60, 5, 200, 1, 0.7], ['gorse', 16, 6, 200, 1, 0.8], ['tuft', 40, 4, 200, 1, 0.4], ['wind', 2, 6, 200, 1, 0.7],
         // (the gate: a rock the sea has bored through, off the point under the lighthouse)
-        { set: 'stone gate1', at: [622, 118], size: [1.5, 1.35, 1.7], turn: 0.5, y: -0.4, cols: ['#8f8d84', '#7fa05a'], legs: [[-11, 0, 5], [11, 0, 5]], name: 'the gate' }]
+        { set: 'stone gate1', at: [622, 118], size: [1.5, 1.35, 1.7], turn: 0.5, y: -0.4, cols: ['#8f8d84', '#8b8c78'], legs: [[-11, 0, 5], [11, 0, 5]], name: 'the gate' }]
     }
   ]
 };

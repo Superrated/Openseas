@@ -82,7 +82,7 @@ function* bigMake(name) {
           v += 0.35 * n2 - 2.1 * smooth(0.075, 0.02, c) * smooth(2, 9, e);
         } else if (p.kind === 'dunes') {
           const c = 1 - Math.abs(fbm(x * 0.03 + 0.4 * n1, z * 0.044, sd + 405)) * 3.2;
-          v += p.rough * 5.2 * Math.pow(Math.max(0, c), 1.6) * smooth(5, 22, e);
+          v += p.rough * 5.2 * Math.pow(Math.max(0, c), 1.25) * smooth(5, 26, e);
         } else if (p.soft) {
           // (long swells of the ground, and stretches where the turf stands a step above the sand; between them the meadow runs out into the beach)
           const g1 = fbm(x * 0.0125 + 21, z * 0.0125, sd + 406), g2 = fbm(x * 0.015 + 4, z * 0.015 + 31, sd + 407);
@@ -281,6 +281,20 @@ function* partThings(K) {
     sheep: (x, y, z) => K.sheep(x, y, z),
     log: (x, y, z, s) => set(isleOf('small log', 2, x, z), [bark, Q.grass[1], col('#d8453a')], x, y, z, rg() * TAU, s)
   };
+  // (for the bake of the middle level: a trunk as thin as these is melted away and the crown is left hanging in the air. A plain beam in it holds the two together)
+  if (window.LAB_NET > 3)
+    for (const [k, h, q] of [['wind', 0.62, 0.32], ['flat', 0.6, 0.02], ['round', 0.45, 0], ['tall', 0.4, 0], ['palm', 0.85, 0.12]]) {
+      const f = GROW[k];
+      GROW[k] = (x, y, z, s) => {
+        f(x, y, z, s);
+        const M = bakedGeo('leaf ' + k + '1').boundingBox || (bakedGeo('leaf ' + k + '1').computeBoundingBox(), bakedGeo('leaf ' + k + '1').boundingBox), H = M.max.y * h * s, w = 0.3 * s, a = k === 'wind' ? K.lean : 0, X = x + Math.cos(a) * M.max.x * q * s, Z = z + Math.sin(a) * M.max.x * q * s;
+        for (let i = 0; i < 3; i++) {
+          const p = (i / 3) * TAU, r = ((i + 1) / 3) * TAU, A = (t, c, d) => [c + Math.cos(t) * w, 0, d + Math.sin(t) * w], a0 = A(p, x, z), a1 = A(r, x, z), b0 = A(p, X, Z), b1 = A(r, X, Z);
+          a0[1] = a1[1] = y - 0.6; b0[1] = b1[1] = y + H;
+          G.quad(a0, a1, b1, b0, bark, [x, y + H / 2, z]);
+        }
+      };
+    }
   const R0 = { pine: 1.7, round: 2.2, flat: 2.4, slim: 1.3, wind: 2.2, palm: 1.6, tor: 3, crag: 2.2, bush: 1.1, rock: 1.1, hay: 1.6 };
   // what grows next door comes a little way over the border, and ours goes over there: the line itself is nowhere to be seen
   const ALL = L.map(T => [T, -1]);
@@ -434,18 +448,24 @@ function* partThings(K) {
     }
   }
   // steep ground inland (the end of a cliff, a scarp, the side of a knoll) is rock, not a green sheet: blocks as in the cliffs, set along the slope
-  if (SH.part) {
+  if (SH.part && SH.part.big.S.parts[SH.part.i].kind !== 'dunes') {
     const e = Math.ceil(SH.ext / 4.6);
     for (let j = -e; j <= e; j++)
       for (let i = -e; i <= e; i++) {
         if ((i & 15) === 0 && late()) yield 0;
-        const x = (i + (j & 1) * 0.5) * 5.2 + J(-0.9, 0.9), z = j * 4.6 + J(-0.9, 0.9);
-        if (SH.d(x, z) < 0.4 || big.d(x + ox, z + oz) < 1.2) continue;
-        const gx = (topY(x + 1.6, z) - topY(x - 1.6, z)) / 3.2, gz = (topY(x, z + 1.6) - topY(x, z - 1.6)) / 3.2, sl = Math.hypot(gx, gz), y = topY(x, z);
-        if (sl < 1.02 || y < 0.8 || K.path(x, z, 2.2) || big.way(x + ox, z + oz) < 2.6 || occupied.some(o => o[2] < 7 && Math.hypot(o[0] - x, o[1] - z) < o[2])) continue;
-        const ox1 = -gx / sl, oz1 = -gz / sl, q = 0.62, l = Math.hypot(1, sl), ux = (-ox1 / l) * q, uz = (-oz1 / l) * q, uy = (sl / l) * q + 1 - q, ul = Math.hypot(ux, uy, uz), U = [ux / ul, uy / ul, uz / ul],
-          T1 = [oz1, 0, -ox1], N1 = [ox1 * U[1], -(ox1 * U[0] + oz1 * U[2]), oz1 * U[1]], w = J(0.95, 1.35), h = J(0.95, 1.5) * Math.min(1.25, 0.7 + 0.25 * sl), c = K.cool(mix(P.rock[(rg() * 2) | 0], P.rock[1], 0.4), J(1.1, 1.28));
-        isleAxes(G, isleOf('cliff block', 4, x, z), [c, mix(P.grass[(rg() * 2) | 0], c, 0.25)], x + ox1 * 0.1, y - 1.7 * h, z + oz1 * 0.1, T1.map(v => v * w), U.map(v => v * h), N1.map(v => v * 1.15));
+        const x0 = (i + (j & 1) * 0.5) * 5.2 + J(-0.9, 0.9), z0 = j * 4.6 + J(-0.9, 0.9);
+        if (SH.d(x0, z0) < 0.4 || big.d(x0 + ox, z0 + oz) < 1.2) continue;
+        const grad = (x, z) => [(topY(x + 1.6, z) - topY(x - 1.6, z)) / 3.2, (topY(x, z + 1.6) - topY(x, z - 1.6)) / 3.2], [hx, hz] = grad(x0, z0), s0 = Math.hypot(hx, hz);
+        if (s0 < 1.32 || K.path(x0, z0, 2.2) || big.way(x0 + ox, z0 + oz) < 2.6 || occupied.some(o => o[2] < 7 && Math.hypot(o[0] - x0, o[1] - z0) < o[2])) continue;
+        // (the steeper, the more of them one above the other)
+        const n = clamp(Math.round((s0 * 4.6) / 5), 1, 6);
+        for (let k = 0; k < n; k++) {
+          const t = ((k + 0.5) / n - 0.5) * 4.8, x = x0 + (hx / s0) * t, z = z0 + (hz / s0) * t, y = topY(x, z);
+          if (y < 0.8 || SH.d(x, z) < 0.3) continue;
+          const [gx, gz] = n > 1 ? [hx, hz] : grad(x, z), sl = Math.hypot(gx, gz) || 1, ox1 = -gx / sl, oz1 = -gz / sl, q = 0.62, l = Math.hypot(1, sl), ux = (-ox1 / l) * q, uz = (-oz1 / l) * q, uy = (sl / l) * q + 1 - q, ul = Math.hypot(ux, uy, uz), U = [ux / ul, uy / ul, uz / ul],
+            T1 = [oz1, 0, -ox1], N1 = [ox1 * U[1], -(ox1 * U[0] + oz1 * U[2]), oz1 * U[1]], w = J(0.95, 1.4), h = J(1.05, 1.6) * Math.min(1.25, 0.7 + 0.25 * sl), c = K.cool(mix(P.rock[(rg() * 2) | 0], P.rock[1], 0.45), J(0.98, 1.16));
+          isleAxes(G, isleOf('cliff block', 4, x, z), [c, mix(P.grass[(rg() * 2) | 0], c, 0.25)], x + ox1 * 0.5, y - 1.8 * h, z + oz1 * 0.5, T1.map(v => v * w), U.map(v => v * h), N1.map(v => v * 1.25));
+        }
       }
   }
   // the shore: what grows between grass and sand and lies on it, and what has come down at the foot of a cliff. In bunches, with bare stretches between them
