@@ -6,7 +6,7 @@
 //  To add one: a line in CARGO_KINDS with a rule, and what the rule does in RULE_DO.
 // =====================================================================
 CARGO_KINDS.push(
-  { id: 'glass', w: 4, n: [4, 4], pay: 1.0, perish: false, rule: 'glass', does: 'don’t knock her about: every hard bump breaks one', say: 'Window glass for {to}. No hurry in the world. Just don’t hit anything.' },
+  { id: 'glass', w: 4, n: [4, 4], pay: 1.0, perish: false, rule: 'glass', does: 'every hard bump breaks one', say: 'Window glass for {to}. No hurry in the world. Just don’t hit anything.' },
   { id: 'passenger', w: 4, n: [1, 1], pay: 1.7, perish: false, rule: 'smooth', does: 'a smooth ride: keep her upright, no bumps', say: 'A passenger for {to}. First time on the water, by the look of it. Go gently.' },
   { id: 'barge', w: 3, n: [1, 1], pay: 2.4, perish: false, rule: 'tow', does: 'a slow, heavy tow · don’t capsize', say: 'There’s a stone barge wants taking to {to}. Take the line, and be patient with her.' }
 );

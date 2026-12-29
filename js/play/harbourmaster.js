@@ -116,7 +116,7 @@ HB_AFTER.push((e, box) => {
 });
 hbAddRows(12, (e, L) =>
   hmLives(L)
-    ? hbRow('&#9875;', 'Ask the harbourmaster', 'news, hints and old stories', () => {
+    ? hbRow('&#9875;', 'Ask the harbourmaster', '', () => {
         // never the same line twice in a row
         let n = null;
         for (let k = 0; k < 6 && (!n || (HM.said && n.t === HM.said.t)); k++) n = hmNext(e, false);

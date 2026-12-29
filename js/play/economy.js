@@ -139,7 +139,7 @@ const shipwrightOpen = () => LOG.open >= 2;
 const UPG = [
   {
     id: 'hold',
-    name: 'A bigger hold (+5)',
+    name: 'A bigger hold (room for five more)',
     max: 2,
     cost: l => [120, 260][l],
     have: () => LOG.up.hold | 0,
@@ -198,7 +198,8 @@ function econPanel(e, box, redo) {
       console.error(err);
     }
 }
-function econPanelBase(e, box, redo) {
+// the fresh fish aboard: how long it keeps, and what can be done about it (under what he sells: play/trade.js)
+function catchPanel(e, box, redo) {
   const head = t => {
     const d = document.createElement('div');
     d.className = 'th';
@@ -225,39 +226,40 @@ function econPanelBase(e, box, redo) {
   if (fresh && e.lab.name.life !== 'Abandoned') {
     const left = freshDaysLeft();
     head(
-      'Your catch · ' +
-        fresh +
-        ' fresh fish · ' +
-        (left <= 1 ? 'goes bad tomorrow' : 'keeps ' + left + ' more days')
+      'Your fresh fish · ' +
+        (left <= 1 ? 'goes bad tomorrow' : 'good for ' + left + ' more days')
     );
     const n = Object.keys(LOG.fresh)
       .filter(g => (BASEP[g] || 6) <= 21)
       .reduce((a, g) => a + LOG.fresh[g].length, 0);
-    row(
-      'Smoke one fish (it keeps for ever)',
-      '3c',
-      'Smoke',
-      () => {
-        const g = Object.keys(LOG.fresh)
-          .filter(g => (BASEP[g] || 6) <= 21)
-          .sort((a, b) => Math.min(...LOG.fresh[a]) - Math.min(...LOG.fresh[b]))[0];
-        coins(-3);
-        holdAdd(g, -1);
-        _holdAdd0('smoked fish', 1);
-        const t = lineFrom('market.smoke');
-        if (t && Math.random() < 0.5) say('', t);
-      },
-      !n || LOG.coins < 3
-    );
-    if (LOG.hold['sea salt'])
+    const can = Math.min(n, Math.floor(LOG.coins / 3)) || (n ? 1 : 0); // (all of it in one go, or as much as he can pay for)
+    if (can)
       row(
-        'Salt up to 4 fish with 1 sea salt',
+        'Smoke ' + (can > 1 ? can + ' fish' : 'a fish') + ' to keep',
+        3 * can + 'c',
+        'Smoke',
+        () => {
+          for (let i = 0; i < can; i++) {
+            const g = Object.keys(LOG.fresh)
+              .filter(g => (BASEP[g] || 6) <= 21)
+              .sort((a, b) => Math.min(...LOG.fresh[a]) - Math.min(...LOG.fresh[b]))[0];
+            coins(-3);
+            holdAdd(g, -1);
+            _holdAdd0('smoked fish', 1);
+          }
+          const t = lineFrom('market.smoke');
+          if (t && Math.random() < 0.5) say('', t);
+        },
+        LOG.coins < 3
+      );
+    if (LOG.hold['sea salt'] && n)
+      row(
+        'Salt ' + (n > 1 ? Math.min(n, 4) + ' fish' : 'a fish') + ' to keep · 1 sea salt',
         '',
         'Salt',
         () => {
           if (saltFish(4)) holdAdd('sea salt', -1);
-        },
-        !n
+        }
       );
     if (!n) {
       const p = document.createElement('p');
@@ -266,6 +268,29 @@ function econPanelBase(e, box, redo) {
       box.append(p);
     }
   }
+}
+function econPanelBase(e, box, redo) {
+  const head = t => {
+    const d = document.createElement('div');
+    d.className = 'th';
+    d.textContent = t;
+    box.append(d);
+  };
+  const row = (label, price, btn, fn, dis) => {
+    const r = document.createElement('div');
+    r.className = 'tr';
+    r.innerHTML = '<span>' + label + '</span><i>' + price + '</i>';
+    const b = document.createElement('button');
+    b.textContent = btn;
+    b.disabled = !!dis;
+    b.onclick = () => {
+      fn();
+      ping(700);
+      redo();
+    };
+    r.append(b);
+    box.append(r);
+  };
   if (shipwrightOpen() && e.o.main) {
     head('The shipwright');
     const t = lineFrom('shipwright.hello');
@@ -276,14 +301,16 @@ function econPanelBase(e, box, redo) {
       box.append(p);
     }
     for (const u of UPG) {
-      const l = u.have();
+      const l = u.have(),
+        [, name, does] = u.name.match(/^(.*?)(?: \((.*)\))?$/),
+        label = '<b>' + name + '</b> ' + '●'.repeat(l) + '○'.repeat(u.max - l) + (does ? '<br><span class="sub">' + does + '</span>' : ''); // (as the refits below it)
       if (l >= u.max) {
-        row(u.name, '', 'Fitted', () => {}, true);
+        row(label, '', 'Fitted', () => {}, true);
         continue;
       }
       const c = u.cost(l);
       row(
-        u.name + (u.max > 1 ? ' · ' + (l + 1) + '/' + u.max : ''),
+        label,
         c + 'c',
         'Fit',
         () => {

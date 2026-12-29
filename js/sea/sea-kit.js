@@ -57,6 +57,9 @@ function seaPill(html) {
     p.style.opacity = 0;
     return;
   }
+  // (no sign in front, an anchor for a wreck only looked like the anchor button; and no distance if the pin on the thing itself says it)
+  html = html.replace(/^&#\d+; /, '');
+  if (innerWidth <= 600 && $('evPin').style.display === 'block') html = html.replace(/ · \d+ m$/, '');
   if (p._h !== html) p.innerHTML = inkText((p._h = html));
   p.style.opacity = 1;
   _pillT = 0.3;

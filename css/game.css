@@ -82,7 +82,6 @@
   .note{color:#93a4b3;font-size:12px;margin:6px 0}
   .card{border:1px solid #33475a;border-radius:8px;padding:8px 10px;margin:8px 0}
 
-  #threat{position:fixed;width:36px;height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e0503a;text-shadow:0 1px 4px rgba(0,0,0,.7);font:12px Georgia,serif;opacity:0;transition:opacity .4s;pointer-events:none;z-index:7} #threat b{font-size:22px;line-height:22px;display:block} #threat span{font-size:11px;color:#f6efe0}
   body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(40,0,20,.55) 100%)}
   body.kraken::after{opacity:1;animation:kpulse 3.2s ease-in-out infinite} @keyframes kpulse{0%,100%{opacity:.75}50%{opacity:1}}
   #markPin{position:fixed;left:0;top:0;z-index:6;pointer-events:none;display:none;margin:-22px 0 0 -60px;width:120px;text-align:center;font:15px Georgia,serif;color:#fff;text-shadow:0 1px 3px #000}

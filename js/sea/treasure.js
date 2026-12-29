@@ -495,7 +495,6 @@ hbAddRows(70, (e, L) => {
 function troveCamp(e) {
   const box = $('pnlB');
   box.innerHTML = '';
-  box.append(hbBack(e));
   const h = document.createElement('div');
   h.innerHTML =
     '<h3>Make camp</h3><p class="sub">A fire on the beach, the boat pulled up. How long do you wait?</p>';

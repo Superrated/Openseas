@@ -140,6 +140,17 @@ function sellPrice(e, g) {
   if (own) p = Math.min(p, Math.floor(own[1] * 0.85));
   return Math.max(1, Math.round(p * mktSellK(e, g)));
 } // never more than 85% of what this market asks for the same thing
+const andList = L => (L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L[L.length - 1] : L[0] || '');
+// what they want here, the most pressing first: on the market's page and on its row in the harbour
+const mktWant = L => [...new Set(L.need.map(Q => Q.what).concat(Object.keys(L.buys)))];
+function mktSays(e) {
+  try {
+    const w = mktWant(priceList(e)).slice(0, 3);
+    return (w.length ? 'they want ' + andList(w) : 'buy and sell') + (e.o.main && shipwrightOpen() ? ' · shipwright' : '');
+  } catch (err) {
+    return '';
+  }
+}
 function openTrade(e) {
   const L = priceList(e),
     box = $('pnlB');
@@ -158,97 +169,108 @@ function openTrade(e) {
     HOLD_MAX +
     '</p>';
   box.append(h);
-  const row = (label, price, btn, fn, dis) => {
+  // a row: what, what it costs, and one button or two: [word, what it does, grey]
+  const row = (label, price, ...btns) => {
     const r = document.createElement('div');
     r.className = 'tr';
     r.innerHTML = '<span>' + label + '</span><i>' + price + 'c</i>';
-    const b = document.createElement('button');
-    b.textContent = btn;
-    b.disabled = !!dis;
-    b.onclick = () => {
-      fn();
-      ping(700);
-      openTrade(e);
-    };
-    r.append(b);
+    for (const [word, fn, dis] of btns) {
+      const b = document.createElement('button');
+      b.textContent = word;
+      b.disabled = !!dis;
+      b.onclick = () => {
+        fn();
+        ping(700);
+        openTrade(e);
+      };
+      r.append(b);
+    }
     box.append(r);
   };
-  const t1 = document.createElement('div');
-  t1.className = 'th';
-  t1.textContent = 'Buy here';
-  box.append(t1);
-  for (const [g, p] of L.sells)
-    row(
-      g + priceTag(p / (BASEP[g] || 8)) + (shortOf(g, e.o.name) ? '<em class="tag g">short in ' + shortOf(g, e.o.name) + '</em>' : ''),
-      p,
-      'Buy',
-      () => {
-        coins(-p);
-        holdAdd(g, 1);
-        mktNote(e, g, 'b');
-        if (Math.random() < 0.35) {
-          const t = lineFrom('market.buy');
-          if (t) say('', t);
-        }
-      },
-      LOG.coins < p || holdN() >= HOLD_MAX
-    );
-  if (L.all.length) {
+  const head = t => {
+      const d = document.createElement('div');
+      d.className = 'th';
+      d.textContent = t;
+      box.append(d);
+    },
+    note = t => {
+      const p = document.createElement('p');
+      p.className = 'sub';
+      p.textContent = t;
+      box.append(p);
+    };
+  const goods = Object.keys(LOG.hold).filter(g => BASEP[g]),
+    wants = mktWant(L);
+  // sells n of a thing, or all of it (each next one fetches a little less, as it always did)
+  const sell = (g, n) => {
+    while (n-- > 0 && LOG.hold[g]) {
+      coins(sellPrice(e, g));
+      holdAdd(g, -1);
+      mktNote(e, g, 's');
+      questCheckSale(g);
+    }
+  };
+  // what he came with first, then what he can take away
+  const selling = () => {
+    head('Sell' + (wants.length ? ' · they want ' + andList(wants) : ''));
+    if (!goods.length) return note('Your hold is empty.');
+    // the whole catch in one go
+    const fish = goods.filter(isFish),
+      nf = fish.reduce((a, g) => a + LOG.hold[g], 0);
+    if (fish.length > 1) {
+      let sum = 0;
+      for (const g of fish) sum += sellPrice(e, g) * LOG.hold[g];
+      row('<b>All your fish</b> ×' + nf, 'about ' + sum, ['Sell all', () => fish.forEach(g => sell(g, 99))]);
+    }
+    for (const g of goods) {
+      const n = LOG.hold[g];
+      row(
+        g +
+          ' ×' +
+          n +
+          (L.buys[g] || (isFish(g) && L.buys.fish) || L.wants(g) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
+        sellPrice(e, g),
+        [
+          'Sell',
+          () => {
+            sell(g, 1);
+            if (Math.random() < 0.35) {
+              const t = lineFrom(isFish(g) ? 'market.fish' : 'market.sell');
+              if (t) say('', t);
+            }
+          }
+        ],
+        ...(n > 1 ? [['All', () => sell(g, 99)]] : [])
+      );
+    }
+  };
+  const buying = () => {
+    head('Buy');
+    for (const [g, p] of L.sells) {
+      const far = shortOf(g, e.o.name);
+      row(g + priceTag(p / (BASEP[g] || 8)) + (far ? '<em class="tag g">short in ' + far + '</em>' : ''), p, [
+        'Buy',
+        () => {
+          coins(-p);
+          holdAdd(g, 1);
+          mktNote(e, g, 'b');
+          if (Math.random() < 0.35) {
+            const t = lineFrom('market.buy');
+            if (t) say('', t);
+          }
+        },
+        LOG.coins < p || holdN() >= HOLD_MAX
+      ]);
+    }
     // (they are short of it themselves: it is not for sale here, and it is the first thing they want)
-    const p = document.createElement('p');
-    p.className = 'sub';
-    p.textContent = 'No ' + L.all.map(Q => Q.what).join(' or ') + ' for sale: they ' + (L.need.length ? 'are short of it themselves.' : 'are keeping what they have.');
-    box.append(p);
-  }
-  const t2 = document.createElement('div'),
-    wants = [...new Set(L.need.map(Q => Q.what).concat(Object.keys(L.buys)))];
-  t2.className = 'th';
-  t2.textContent = 'Sell from your hold' + (wants.length ? ' · they want ' + (wants.length > 2 ? wants.slice(0, -1).join(', ') + ' and ' + wants[wants.length - 1] : wants.join(' and ')) : '');
-  box.append(t2);
-  const goods = Object.keys(LOG.hold).filter(g => BASEP[g]);
-  if (!goods.length) {
-    const p = document.createElement('p');
-    p.className = 'sub';
-    p.textContent = 'Your hold is empty.';
-    box.append(p);
-  }
-  // the whole catch in one go
-  const fish = goods.filter(isFish),
-    nf = fish.reduce((a, g) => a + LOG.hold[g], 0);
-  if (nf > 1) {
-    let sum = 0;
-    for (const g of fish) sum += sellPrice(e, g) * LOG.hold[g];
-    row('<b>All your fish</b> ×' + nf, 'about ' + sum, 'Sell all', () => {
-      for (const g of fish)
-        while (LOG.hold[g]) {
-          coins(sellPrice(e, g));
-          holdAdd(g, -1);
-          mktNote(e, g, 's');
-          questCheckSale(g);
-        }
-    });
-  }
-  for (const g of goods)
-    row(
-      g +
-        ' ×' +
-        LOG.hold[g] +
-        (L.buys[g] || (isFish(g) && L.buys.fish) || L.wants(g) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
-      sellPrice(e, g),
-      'Sell',
-      () => {
-        coins(sellPrice(e, g));
-        holdAdd(g, -1);
-        mktNote(e, g, 's');
-        questCheckSale(g);
-        if (Math.random() < 0.35) {
-          const t = lineFrom(isFish(g) ? 'market.fish' : 'market.sell');
-          if (t) say('', t);
-        }
-      }
-    );
+    if (L.all.length) note('No ' + L.all.map(Q => Q.what).join(' or ') + ' for sale: they ' + (L.need.length ? 'are short of it themselves.' : 'are keeping what they have.'));
+    // (why every button is grey)
+    if (holdN() >= HOLD_MAX) note('Your hold is full.');
+  };
+  // (with an empty hold there is nothing to sell: then what is for sale comes first)
+  if (goods.length) selling(), catchPanel(e, box, () => openTrade(e)), buying();
+  else buying(), selling();
   econPanel(e, box, () => openTrade(e));
-  if (typeof bountyPanel === 'function') bountyPanel(e, box, () => openTrade(e));
   trdPages(e, box);
   $('pnl').style.display = 'flex';
 }

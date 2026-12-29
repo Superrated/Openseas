@@ -215,6 +215,8 @@ function evTarget() {
   if (typeof RUN !== 'undefined' && RUN.to && dist2(RUN.to.o.x, RUN.to.o.z) < 1500) return { x: RUN.to.o.x, z: RUN.to.o.z, name: 'Next buoy' };
   if (typeof COG !== 'undefined' && COG.on)
     return { x: COG.x, z: COG.z, name: 'A trading cog' + (COG.name ? ' · ' + COG.name : '') };
+  // (it stood in small letters under the speed: "start gate 95 m")
+  if (raceWaiting() && dist2(RACE.gates[0].x, RACE.gates[0].z) < 120) return { x: RACE.gates[0].x, z: RACE.gates[0].z, name: 'Start of a race' };
   return null;
 }
 function evPinTick() {
@@ -246,14 +248,26 @@ function evPinTick() {
   }
   stS(P, 'display', 'block');
   const tx = T.name + ' · ' + fmtM(d),
-    X = pinClampX(P, tx, (sx * 0.5 + 0.5) * innerWidth);
-  let Y = (sy * 0.5 + 0.5) * innerHeight;
-  Y = pinClampY(Y);
+    Y = pinClampY((sy * 0.5 + 0.5) * innerHeight),
+    X = pinOffTrim(P, pinClampX(P, tx, (sx * 0.5 + 0.5) * innerWidth), Y);
   P._x = X;
   P._y = Y;
   stS(P, 'transform', `translate(${X.toFixed(0)}px, ${Y.toFixed(0)}px)`);
   if (P.classList.contains('red') !== !!T.red) P.classList.toggle('red', !!T.red);
   stS(P.firstChild, 'transform', `rotate(${(off ? Math.atan2(sx, -sy) : Math.PI).toFixed(2)}rad)`);
+}
+// a label at the left edge stands beside the sail's gauge, not on top of it (where the gauge is, is measured once for each size of the screen)
+const PINT = { w: 0, r: null };
+function pinOffTrim(P, X, Y) {
+  if (PINT.w !== innerWidth) {
+    const r = $('trim').getBoundingClientRect();
+    if (!r.width) return X;
+    PINT.w = innerWidth;
+    PINT.r = [r.right + (r.left < innerWidth / 2 ? 58 : 0), r.top - 34, r.bottom + 12, r.left];
+  }
+  const [R, t, b, l] = PINT.r,
+    h = (P._w || 120) / 2 + 4;
+  return Y > t && Y < b && l < innerWidth / 2 && X - h < R ? R + h : X;
 }
 // writes the label and keeps all of it on the screen (how wide it is, is only measured when its length changes)
 function pinClampX(P, tx, X) {
@@ -365,7 +379,10 @@ function markPinClear() {
     const E = $('evPin');
     if (E.style.display === 'block' && E._x !== undefined) {
       const w = 7 * ((P.lastChild.textContent.length + E.lastChild.textContent.length) / 2) + 16;
-      if (Math.abs(E._x - P._x) < w && Math.abs(E._y - P._y) < 36) stS(E, 'display', 'none');
+      if (Math.abs(E._x - P._x) < w && Math.abs(E._y - P._y) < 36) {
+        if (LOG.mark) stS(E, 'display', 'none');
+        else P.style.visibility = 'hidden'; // (your own mark stays; where the story goes next can wait until this is past)
+      }
     }
     return;
   }

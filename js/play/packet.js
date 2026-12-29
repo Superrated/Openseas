@@ -32,7 +32,6 @@ hbAddRows(26, e => {
 function packetPanel(e) {
   const box = $('pnlB');
   box.innerHTML = '';
-  box.append(hbBack(e));
   const h = document.createElement('div');
   h.innerHTML =
     '<h3>The packet boat</h3><p class="sub">She carries the mail and a few passengers, with your boat in tow. One passage a day. Purse ' +

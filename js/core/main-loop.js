@@ -446,7 +446,6 @@ function frame(now) {
     }
   }
   encUpdate(dt);
-  threatTick();
   fishUpdate(dt);
   foodTick();
   markTick(dt);
@@ -508,9 +507,9 @@ function frame(now) {
               : B.ride > 1
                 ? 'surfing ' + B.ride.toFixed(1) + ' s'
                 : B.point >= 1
-                  ? 'just right \u25b2\u25b2'
+                  ? 'just right'
                   : B.lock
-                    ? 'close to the wind \u25b2'
+                    ? 'close to the wind'
                     : B.surf > 0.2
                       ? 'surfing'
                       : WX.loc.lee > 0.4
@@ -523,9 +522,7 @@ function frame(now) {
       (B.speed * 1.25).toFixed(1) +
       '</b> kn' +
       (t2 && RACE.state !== 'on' && RACE.state !== 'count' && !(REG.on && REG.st === 'count') ? '<br>' + t2 : '') + // (in a race of gates the place and the count stand here)
-      (raceWaiting() && Math.hypot(RACE.gates[0].x - B.x, RACE.gates[0].z - B.z) < 120
-        ? '<br>start gate ' + Math.round(Math.hypot(RACE.gates[0].x - B.x, RACE.gates[0].z - B.z)) + ' m'
-        : REG.on && REG.st === 'count'
+      (REG.on && REG.st === 'count'
           ? '<br><b class="rcd">' + Math.max(1, Math.ceil(REG.cd)) + '</b>'
         : RACE.state === 'count'
           ? '<br><b class="rcd">' + Math.max(1, Math.ceil(RACE.cd)) + '</b>'

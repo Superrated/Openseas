@@ -219,7 +219,9 @@ function menuPause(on) {
       (SEA_NAME[seaAt(B.x, B.z)] || '') + // (the sea you are in, not the furthest one you have opened)
       ' · day ' +
       ((LOG.food && LOG.food.day) || 1) +
-      '</div><div class="bs"><button data-a="resume">Back to the sea</button><button class="sec" data-a="qsave">Save now</button><button class="sec" data-a="log">Logbook</button><button class="sec" data-a="chart">Chart</button><button class="sec" data-a="settings">Settings</button><button class="sec" data-a="controls">How to play</button><button class="sec" data-a="totitle">Title screen</button></div>'
+      '</div><div class="bs"><button data-a="resume">' +
+      (typeof HBR !== 'undefined' && HBR.e ? 'Back to the harbour' : 'Back to the sea') +
+      '</button><button class="sec" data-a="qsave">Save now</button><button class="sec" data-a="log">Logbook</button><button class="sec" data-a="settings">Settings</button><button class="sec" data-a="controls">How to play</button><button class="sec" data-a="totitle">Title screen</button></div>'
   );
 }
 function menuBack() {
@@ -272,7 +274,7 @@ function menuSettings() {
         [1.25, 'Large']
       ]) +
       '</div>' +
-      '<div class="r"><span>Movement</span>' +
+      '<div class="r"><span>Shaking and rolling</span>' +
       seg('still', [
         [false, 'Full'],
         [true, 'Less']
@@ -296,25 +298,16 @@ function menuSettings() {
         [false, 'Off']
       ]) +
       '</div>' +
-      '<div class="r"><span>Heartbeat in danger</span>' +
-      seg('heart', [
-        [true, 'On'],
-        [false, 'Off']
-      ]) +
-      '</div>' +
+      // (two that nobody turned: they only show if somebody once did)
+      (SET.heart === true ? '' : '<div class="r"><span>Heartbeat in danger</span>' + seg('heart', [[true, 'On'], [false, 'Off']]) + '</div>') +
       '<div class="r"><span>Hints</span>' +
       seg('hints', [
         [true, 'On'],
         [false, 'Off']
       ]) +
       '</div>' +
-      '<div class="r"><span>Sailing praise</span>' +
-      seg('praise', [
-        [true, 'All'],
-        [false, 'Quiet']
-      ]) +
-      '</div>' +
-      '<p style="text-align:center;margin-top:12px">' + (RELEASE ? '' : '<button data-a="listen">Listening round</button> ') + '<button data-a="back">Done</button></p></div>'
+      (SET.praise === false ? '' : '<div class="r"><span>Sailing praise</span>' + seg('praise', [[true, 'All'], [false, 'Quiet']]) + '</div>') +
+      '<p style="text-align:center;margin-top:12px">' + '<button data-a="back">Done</button></p></div>'
   );
   const m = $('menu');
   m.querySelectorAll('[data-r]').forEach(
@@ -381,8 +374,7 @@ function menuAct(a) {
         6000 // first a few seconds of nothing but the sea and a gull
       );
     }
-  } else if (a === 'listen') lsnOpen();
-  else if (a === 'new') menuSlots();
+  } else if (a === 'new') menuSlots();
   else if (a.startsWith('slot:')) {
     const n = +a.slice(5);
     if (n === SAVE.slot) return menuAct('play');
@@ -425,9 +417,6 @@ function menuAct(a) {
   else if (a === 'log') {
     menuPause(false);
     openLogbook();
-  } else if (a === 'chart') {
-    menuPause(false);
-    WC.show();
   } else if (a === 'totitle') {
     saveLog();
     MENU.paused = false;

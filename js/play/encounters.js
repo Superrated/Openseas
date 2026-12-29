@@ -939,7 +939,7 @@ function encUpdate(dt) {
     E.gl.position.set(E.x, seaY(E.x, E.z) + 0.1, E.z);
     E.gl.scale.setScalar(1 + 0.25 * Math.sin(time * 3));
     ENC.tgt = { x: E.x, z: E.z };
-    encHUD('<b>A stoneware jug</b> · sail over it · ' + Math.round(d(E.x, E.z)) + ' m');
+    encHUD('<b>A stoneware jug</b> · sail over it'); // (how far: the pin says it)
     // (if you leave it, the swell takes it: otherwise no other encounter could ever come)
     if (d(E.x, E.z) > 450 || E.t > 150) encEnd(null, again('lost', 'You lose sight of the jug in the swell.'));
     if (d(E.x, E.z) < 4.5 && typeof trovePiece === 'function' && !LOG.tmap) {
@@ -1087,42 +1087,4 @@ coinEl.onclick = () => {
   encStart(k);
 };
 
-// where the pirates are, when you can't see them: a red mark at the edge of the screen pointing their way, with the distance
-const THR = (() => {
-  const el = document.createElement('div');
-  el.id = 'threat';
-  el.innerHTML = '<b>&#9650;</b><span></span>';
-  document.body.append(el);
-  return { el, v: new THREE.Vector3() };
-})();
-function threatTick() {
-  const E = ENC.cur,
-    el = THR.el;
-  if (!E || E.k !== 'pirates') {
-    el.style.opacity = 0;
-    return;
-  }
-  THR.v.set(E.x, 2, E.z).project(camera);
-  let x = THR.v.x,
-    y = -THR.v.y;
-  const behind = THR.v.z > 1;
-  if (behind) {
-    x = -x;
-    y = -y;
-  }
-  const on = !behind && Math.abs(x) < 0.92 && Math.abs(y) < 0.85;
-  if (on) {
-    el.style.opacity = 0;
-    return;
-  }
-  const m = Math.max(Math.abs(x) / 0.9, Math.abs(y) / 0.8, 1e-3);
-  x /= m;
-  y /= m;
-  const W = innerWidth,
-    H = innerHeight;
-  el.style.left = (x * 0.5 + 0.5) * W - 18 + 'px';
-  el.style.top = (y * 0.5 + 0.5) * H - 18 + 'px';
-  el.querySelector('b').style.transform = 'rotate(' + Math.atan2(x, -y) + 'rad)';
-  el.querySelector('span').textContent = Math.round(Math.hypot(E.x - B.x, E.z - B.z)) + ' m';
-  el.style.opacity = 1;
-}
+// (where the pirates are when you can't see them: the pin says it, red, ui/hud-tidy.js. There were two arrows for one ship)

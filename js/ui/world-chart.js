@@ -1968,6 +1968,7 @@ const WC = { open: false };
     const [gx, gz] = toG(sel.x, sel.y);
     markSet(gx, gz, sel.name || '');
     hideCard();
+    WC.hide(); // (that is what he looked it up for)
   };
   // ---- the overlay: you, your mark, and the line between, redrawn every frame so the boat can pulse ----
   const ov = document.getElementById('w_ov'),
@@ -2054,6 +2055,7 @@ const WC = { open: false };
     oc.fill();
     oc.stroke();
     oc.restore();
+    if (WC.n > 5 || LOG.mark) return; // (the first few times; after that the red boat says it, and the word lay over the names)
     oc.save();
     oc.font = `${17 * dpr}px "IM Fell English",Georgia,serif`;
     oc.textAlign = 'center';
@@ -2074,7 +2076,9 @@ const WC = { open: false };
   document.getElementById('w_cx').onclick = hideCard;
   document.getElementById('w_zin').onclick = () => zoomAt(VW / 2, VH / 2, 1.4);
   document.getElementById('w_zout').onclick = () => zoomAt(VW / 2, VH / 2, 1 / 1.4);
+  // (it said "to my boat" and always showed the whole world: now your boat, and the whole world if you were there already)
   document.getElementById('w_fit').onclick = () => {
+    if (Math.hypot((B.x / WS + W0.x - view.x) * view.s, (B.z / WS + W0.y - view.y) * view.s) > 60 || view.s < fitScale() * 1.6) return WC.home();
     view.x = W / 2;
     view.y = H / 2;
     view.s = fitScale();
@@ -2185,6 +2189,10 @@ const WC = { open: false };
     document.getElementById('wc').classList.add('open');
     resize();
     hideCard(); // opens close in, on you
+    WC.n = (LOG.hintN && (LOG.hintN.chart = (LOG.hintN.chart | 0) + 1)) || 9;
+    WC.home();
+  };
+  WC.home = () => {
     const px = B.x,
       pz = B.z;
     view.s = Math.max(fitScale() * 2.6, Math.min(VW, VH) / 650);

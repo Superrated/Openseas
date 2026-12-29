@@ -240,7 +240,6 @@ function newsNow(A) {
 function openNews(e) {
   const box = $('pnlB');
   box.innerHTML = '';
-  box.append(hbBack(e));
   const h = document.createElement('div');
   let H = '<h3>The notice board</h3><p class="sub">' + e.o.name + ' · day ' + ((LOG.food && LOG.food.day) || 1) + '</p>';
   for (const A of newsHere(e)) {

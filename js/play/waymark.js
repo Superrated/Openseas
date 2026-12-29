@@ -103,12 +103,15 @@ function markTick(dt) {
     sy *= k;
   }
   if (WMK.pin.style.display !== 'block') WMK.pin.style.display = 'block';
-  const X = pinClampX(WMK.pin, (M.name && (off || d < 500) ? M.name + ' · ' : '') + (d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'), (sx * 0.5 + 0.5) * innerWidth),
+  const X0 = pinClampX(WMK.pin, (M.name && (off || d < 500) ? M.name + ' · ' : '') + (d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'), (sx * 0.5 + 0.5) * innerWidth),
     Y =
       typeof pinClampY === 'function'
         ? pinClampY((sy * 0.5 + 0.5) * innerHeight)
         : (sy * 0.5 + 0.5) * innerHeight,
-    P = WMK.pin;
+    P = WMK.pin,
+    X = pinOffTrim(P, X0, Y);
+  P._x = X; // (markPinClear, ui/hud-tidy.js: without these two it never knew that two labels lay on each other)
+  P._y = Y;
   P.style.transform = `translate(${X.toFixed(0)}px,${Y.toFixed(0)}px)`;
   const a = (off ? Math.atan2(sx, -sy) : Math.PI) + (typeof SPEC !== 'undefined' ? SPEC.lie : 0);
   P.firstChild.style.transform = `rotate(${a.toFixed(2)}rad)`;

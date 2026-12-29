@@ -166,12 +166,12 @@ function rules(world,out){
   const mine=/^(job taken|job for another island|cargo aboard)$/.test(R.state); // (a job in hand goes first: the pin is on that)
   if(!mine&&R.pin&&R.nextStep&&R.nextStep.x!==undefined&&(Math.abs(R.pin.x-R.nextStep.x)>1||Math.abs(R.pin.z-R.nextStep.z)>1))bad(R,'what to do next','pin '+JSON.stringify(R.pin),JSON.stringify(R.nextStep));if(!mine&&R.pin&&R.nextStep&&R.nextStep.x===undefined)bad(R,'what to do next','a pin on nothing',R.nextStep.t);
   // ---- numbers
-  const w=R.rows.map(r=>r.t.match(/(\d+) waiting for you/)).find(Boolean);if(w){const n=(R.jobs||[]).filter(t=>/Take$|^Has a job|^Your job here/.test(t)).length;if(n!==+w[1]&&!(R.state==='job taken'&&n===+w[1]+1))bad(R,'how many jobs',w[0],n+' on the board')}
+  const w=R.rows.map(r=>r.t.match(/(\d+) waiting for you/)).find(Boolean);if(w){const n=(R.jobs||[]).filter(t=>/(Take|Read)$/.test(t)).length;if(n!==+w[1]&&!(R.state==='job taken'&&n===+w[1]+1))bad(R,'how many jobs',w[0],n+' on the board')}
   if(R.quest&&R.life&&R.state!=='job done'&&!R.questTxt.includes('Reward: '+R.quest.pay+' coins'))bad(R,'what a job pays',R.questTxt,R.quest.pay);
   for(const q of R.questSteps||[])if(/^(Bring|Buy) \d/.test(q.text)&&q.kind!=='deliver')bad(R,'a job that can be done with empty hands',q.text,q.kind);if(R.state==='job taken'&&R.quest.good&&!R.rows.some(r=>/^.?Hand over/.test(r.t)&&r.dis))bad(R,'a job that can be done with empty hands',R.quest.title,R.rows[0].t);
   for(const t of R.say.map(q=>q[1]))if(/\b1 (more )?(jobs|islands|coins)\b/.test(t))bad(R,'one and more',t,'one');
   // ---- one thing, one name
-  for(const t of [...R.rows.map(r=>r.t),...R.say.map(q=>q[1]),...(R.board||[]),...(R.jobs||[]),R.next||''])for(const n of ['Floating Market','Royal Regatta','Lantern Witch','Bell-Ringer','Black Galleon','Ember Arch']){const m=t.match(new RegExp(n,'i'));if(m&&m[0]!==n)bad(R,'one thing, one name',m[0],n)}}
+  for(const t of [...R.rows.map(r=>r.t),...R.say.map(q=>q[1]),...(R.board||[]),...(R.jobs||[]),R.next||''])for(const n of ['Floating Market','Royal Regatta','Lantern Witch','Bell-Ringer','Black Galleon','Ember Arch']){const m=t.replace(/The old bell-ringer/g,'').match(new RegExp(n,'i'));/* (he is a man with a trade, not the guardian) */if(m&&m[0]!==n)bad(R,'one thing, one name',m[0],n)}}
  const tot=Object.values(N).reduce((a,L)=>a+L.length,0);for(const r of Object.keys(N).sort((a,b)=>N[b].length-N[a].length)){const L=[...new Set(N[r])];console.log(`\n${r}: ${L.length}`);for(const t of L.slice(0,+process.env.MAX||6))console.log('   '+t.slice(0,420))}
  console.log(`\n${out.length} harbours in ${new Set(out.map(R=>R.state)).size} states, ${new Set(out.map(R=>R.isl)).size} islands: ${tot} breaches`);return tot}
 const words=R=>R.paid?'\n=== '+R.isl+' · paid '+R.paid.map(q=>q.join(' ')).join(' / '):'\n=== '+R.isl+' · '+R.state+'  ['+[R.reg,R.life,R.hero,R.market?'market':'no market','open '+R.open,'dark '+R.dark].join(', ')+']\n'+

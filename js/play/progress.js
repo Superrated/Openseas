@@ -315,15 +315,12 @@ function openLogbook(tab) {
     }
   const box = $('pnlB');
   box.innerHTML = '';
-  const xp = progXP(),
-    r = rankOf(xp),
-    nx = RANKS[r + 1];
+  if ($('pnlM')) $('pnlM').classList.remove('on'); // (what somebody just said on another page does not belong in the book)
   const head = document.createElement('div');
   head.innerHTML =
     '<h3>Logbook</h3><p class="sub">' +
     Math.min(7, LOG.open || 1) +
-    ' of 7 seas on your chart' +
-    ' · day ' +
+    ' of 7 seas · day ' +
     ((LOG.food && LOG.food.day) || 1) +
     '</p>';
   box.append(head);
@@ -331,7 +328,7 @@ function openLogbook(tab) {
   tabs.className = 'tabs';
   for (const [k, n] of [
     ...LOGBOOK_TABS.filter(t => t.id === 'story').map(t => [t.id, t.name]), // (the story is what it is about)
-    ['goals', 'Goals'],
+    ['goals', 'Jobs'],
     ['finds', 'Finds'],
     ['album', 'Album'],
     ['coll', 'Collection'],
@@ -359,6 +356,22 @@ function openLogbook(tab) {
     return;
   }
   if (tab === 'goals') {
+    // (what he promised first: it used to show the bounties only, and nowhere what an island job or a cargo asked)
+    const th = (t, n) => {
+        const d = document.createElement('div');
+        d.className = 'th';
+        d.innerHTML = t + (n ? '<span class="cn">' + n + '</span>' : '');
+        box.append(d);
+      },
+      mine = myJobs();
+    if (mine.length) th('Your jobs');
+    for (const [txt, pay] of mine) {
+      const r = document.createElement('div');
+      r.className = 'tr';
+      r.innerHTML = '<span>' + txt + '</span><i>' + pay + '</i>';
+      box.append(r);
+    }
+    th('Goals', GOALS.filter(g => LOG.goals.done[g[0]]).length + ' / ' + GOALS.length);
     for (const g of goalsActive())
       p(
         '<b>' +
@@ -369,33 +382,6 @@ function openLogbook(tab) {
           (g[2] ? '<br><span class="sub">' + g[2] + '</span>' : ''),
         'goal'
       );
-    const done = GOALS.filter(g => LOG.goals.done[g[0]]);
-    p(
-      '<span class="sub">' +
-        done.length +
-        ' of ' +
-        GOALS.length +
-        ' goals done' +
-        (done.length ? ': ' + done.map(g => g[1].toLowerCase()).join(' · ') : '') +
-        '</span>'
-    );
-    const B2 = LOG.bounty.list;
-    if (B2.length) {
-      const h = document.createElement('div');
-      h.className = 'th';
-      h.textContent = 'Your bounties';
-      box.append(h);
-      for (const q of B2)
-        p(
-          '<b>' +
-            bountyText(q) +
-            '</b><br><span class="sub">hand in at ' +
-            q.isl +
-            ' · ' +
-            bountyPays(q) +
-            ' coins</span>'
-        );
-    }
   } else if (tab === 'coll') {
     for (const s of collSets()) {
       if (!s.items.length) continue;
@@ -417,7 +403,7 @@ function openLogbook(tab) {
       const left = s.items.filter(q => !q[2]).length;
       if (s.id === 'fish') {
         c.className = 'fishes';
-        c.innerHTML = s.items.map(q => '<div class="' + (q[2] ? 'got1' : 'no1') + '">' + fishShape(q[0]) + '<b>' + (q[2] ? q[1] : '?') + '</b><small>' + fishHint(q[0]) + '</small></div>').join('');
+        c.innerHTML = s.items.map(q => '<div class="' + (q[2] ? 'got1' : 'no1') + '">' + fishShape(q[0]) + '<b>' + (q[2] ? q[1] : '') + '</b><small>' + fishHint(q[0]) + '</small></div>').join('');
       } else c.innerHTML = s.items.filter(q => q[2]).map(q => '<span class="chip">' + q[1] + '</span>').join('') + (left ? '<span class="rw">' + left + ' more out there</span>' : '');
       if (!LOG.sets[s.id]) c.insertAdjacentHTML('beforeend', '<span class="rw">' + s.reward + ' coins when full</span>');
       box.append(c);
@@ -429,7 +415,7 @@ function openLogbook(tab) {
       p(
         '<span class="sub">No pictures yet. Tap the spyglass when something is in view.</span>'
       );
-    p('<span class="sub">A new picture of something at sea is worth 25 coins, an island 8. Look for whales, lighthouses, other ships, the wonders, and strange lights.</span>');
+    p('<span class="sub">A new picture pays 25 coins, an island 8. Whales, ships, lighthouses, wonders, strange lights.</span>');
     const grid = document.createElement('div');
     grid.className = 'album';
     for (const k of ks) {
@@ -626,10 +612,6 @@ function bountyPanel(e, box, redo) {
   if (e.lab && e.lab.name && e.lab.name.life === 'Abandoned') return;
   const jobs = bountyBoard(e),
     mine = LOG.bounty.list;
-  const h = document.createElement('div');
-  h.className = 'th';
-  h.textContent = 'People who need something';
-  box.append(h);
   const row = (txt, pay, btn, fn, dis) => {
     const r = document.createElement('div');
     r.className = 'tr';

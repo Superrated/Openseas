@@ -30,7 +30,6 @@ const STORY_HAND = "font-family:'Segoe Script','Bradley Hand','Comic Sans MS',cu
 function storyBook(e) {
   const box = $('pnlB');
   box.innerHTML = '';
-  box.append(hbBack(e));
   const day = (LOG.food && LOG.food.day) || 1;
   const others = ['the Gull, cod, out', 'Saint Brine, cargo, in', 'the Molly, two crew, out', 'the Heron, barley, in'];
   const n = e.o.name === 'Zoutmond' ? (storyAfter() ? 99 : 0) : 0;

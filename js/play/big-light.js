@@ -260,7 +260,6 @@ function blPanel(e) {
     n = blStep(),
     S = BL_STEPS[n];
   box.innerHTML = '';
-  box.append(hbBack(e));
   const h = document.createElement('div');
   h.innerHTML =
     '<h3>The old light</h3><p class="sub">Purse <b>' + LOG.coins + '</b> coins</p><div class="hmSay"><b>' + hmName(ISL.find(i => i.o.name === 'Zoutmond') || e) + (e.o.name === 'Zoutmond' ? '' : ', in a letter') + '</b>“' + (lineFrom('light.' + n, {}, 0) || '') + '”</div>';

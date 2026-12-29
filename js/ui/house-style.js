@@ -52,7 +52,6 @@ html body #pnl .tr{border-bottom:1px solid var(--ink3)} html body #pnl .tr i{col
 /* harbour card rows */
 html body #pnl button.hb{border-radius:8px;border:1.5px solid var(--ink);background:var(--paper2);padding:9px 12px}
 html body #pnl .hb .hi{background:var(--ink);color:var(--paper)}
-html body #pnl .hbBack{border:none;background:none;color:var(--red);padding:0 0 6px}
 /* logbook bits */
 html body #pnl .cbar i{background:var(--red)} html body #pnl .chip{background:var(--paper2);border:1px solid var(--ink2)} html body #pnl .chip.no{border:1px dashed var(--ink2);background:transparent}
 html body #pnl .goal{border-left-color:var(--red)}
@@ -90,7 +89,7 @@ html body #tmap .tm button{font-family:var(--fsc)}
 html body .rb .ik{width:25px;height:25px;vertical-align:middle} html body #bMenu .ik{width:21px;height:21px} html body .dockStar .ik{width:15px;height:15px;fill:currentColor}
 html body #coin .ik{width:17px;height:17px;vertical-align:-3.5px} html body #coin b{font-weight:400} html body #coin .hold{color:var(--ink);opacity:.6;font-size:12.5px}
 html body #wc .ui button .ik,html body #ctop .ik,html body #w_cx .ik{width:20px;height:20px;vertical-align:middle}
-html body #pnl,html body #menu,html body #obCard,html body #evCard,html body #reel,html body #spg,html body #tmap,html body #threat,html body #markPin,html body #waveWarn,html body .seaPop{font-family:var(--fe)}
+html body #pnl,html body #menu,html body #obCard,html body #evCard,html body #reel,html body #spg,html body #tmap,html body #markPin,html body #waveWarn,html body .seaPop{font-family:var(--fe)}
 html body #pnl b,html body #menu .card b,html body #evCard b,html body #evPin b{font-family:var(--fsc);font-weight:400;letter-spacing:.02em}
 html body #pnl .pc{font-size:16px;line-height:1.4}
 html body #pnl .sub,html body #pnl small,html body #menu .slotRow .sl{color:var(--ink);opacity:.72;font-size:14.5px}

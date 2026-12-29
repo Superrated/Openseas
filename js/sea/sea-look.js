@@ -105,7 +105,7 @@ function squallTick(dt) {
     const inside = Math.abs(q) < SQ.w;
     SQ.k += ((inside ? 1 : 0) - SQ.k) * Math.min(1, dt * (inside ? 0.8 : 0.4));
     if (q > SQ.w && q < SQ.w + 460) {
-      seaPill('&#9928; <b>A squall is coming</b> · ' + Math.round(q - SQ.w) + ' m · reef now');
+      seaPill('&#9928; <b>A squall is coming</b> · ' + Math.round(q - SQ.w) + ' m · tap Less sail');
       if (!SQ.warned) {
         SQ.warned = true;
         if (!SQ.told) {

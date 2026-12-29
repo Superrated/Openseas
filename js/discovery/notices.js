@@ -48,14 +48,28 @@ function noticeLocal(e) {
 }
 hbAddRows(52, e => {
   if (!e.bar || foundOf(e)[3]) return null;
-  if (tideIsLow()) return hbRow('&#9660;', 'It is low tide', 'the sandbar is dry: cast off and sail to the chest', () => {}, true);
-  return hbRow('&#9660;', 'Wait for low tide', 'a sandbar falls dry here, with a chest on it', () => {
-    time = tideLowAt();
-    TIDE.v = 0.5 + 0.5 * Math.sin((time * TAU) / 300);
-    say('', 'You wait while the sea draws back. The sandbar shows, and the chest. It won’t stay dry for long.');
-    openHarbour(e);
+  const low = tideIsLow();
+  return hbRow('&#9660;', low ? 'Sail to the chest' : 'Wait for low tide', low ? 'the sandbar is dry now' : 'a sandbar falls dry then, with a chest on it', () => {
+    if (!low) {
+      time = tideLowAt();
+      TIDE.v = 0.5 + 0.5 * Math.sin((time * TAU) / 300);
+    }
+    BARGO.e = e;
+    castOff(); // (it does not stay dry for long: straight out, with a pin on it. There was a grey row that told him to do this himself)
+    say('', low ? 'The sandbar lies dry, and the chest on it. It won’t stay that way for long.' : 'You wait while the sea draws back. The sandbar shows, and the chest. It won’t stay dry for long.');
   });
 });
+const BARGO = { e: null };
+{
+  const _et = evTarget;
+  evTarget = function () {
+    const T = _et.apply(this, arguments),
+      e = BARGO.e;
+    if (T || !e || HBR.e) return T;
+    if (!e.bar || foundOf(e)[3] || !tideIsLow() || Math.hypot(e.bar.x - B.x, e.bar.z - B.z) > 500) return (BARGO.e = null);
+    return { x: e.bar.x, z: e.bar.z, name: 'The chest' };
+  };
+}
 let _ntT = 0;
 SEA_TICKS.push(dt => {
   if ((_ntT -= dt) > 0) return;

@@ -388,8 +388,9 @@ function questAccept(e) {
   LOG.q = { isl: e.o.name, title: Q.title, steps, i: 0, cov: 0, reward: questPay(e), giver: Q.giver, gift: Q.reward };
   if (Q.title === 'Post run') holdAdd('parcel', 1);
   saveLog();
-  if (giverTalks(Q.giver)) say(Q.giver, 'Thank you. ' + steps[0].text + '.');
-  else say('', steps[0].text + '.');
+  const first = steps[0].kind === 'dock' && (steps[0].isl || e.o.name) === e.o.name ? steps[0].text.replace(/^Dock (at .+? )?and /, '').replace(/^./, c => c.toUpperCase()) : steps[0].text; // (he lies here already)
+  if (giverTalks(Q.giver)) say(Q.giver, 'Thank you. ' + first + '.');
+  else say('', first + '.');
   ping(660);
 }
 saveDefaults({ qlog: {} }); // (what each finished island job was, and what it paid: for the jobs board)
@@ -654,14 +655,14 @@ function openQuest(e) {
     b.textContent = 'Done. They still talk about it.';
     b.disabled = true;
   } else if (q && q.isl === e.o.name) {
-    b.textContent = 'Give up this quest';
+    b.textContent = 'Give up this job';
     b.onclick = () => {
       for (const g of ['millstone', 'kite', 'fresh water', 'parcel'])
         if (LOG.hold[g]) holdAdd(g, -LOG.hold[g]);
       qpropClear();
       LOG.q = null;
       saveLog();
-      $('pnl').style.display = 'none';
+      openJobs(e);
     };
   } else if (q) {
     b.textContent = 'You are already on "' + q.title + '"';
@@ -670,7 +671,7 @@ function openQuest(e) {
     b.textContent = 'I will do it';
     b.onclick = () => {
       questAccept(e);
-      $('pnl').style.display = 'none';
+      openHarbour(e); // (it cast off by itself, also when the job began right here on the quay)
     };
   }
   box.append(b);

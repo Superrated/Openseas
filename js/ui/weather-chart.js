@@ -356,11 +356,7 @@ function drawChart() {
     (L0.lee > 0.3 ? ' (in the lee)' : '') +
     (L0.rain > 0.3 ? ', rain' : '') +
     (L0.fog > 0.3 ? ', fog' : '') +
-    '  ·  sailed ' +
-    (LOG.dist / 1852).toFixed(1) +
-    ' nm  ·  best speed ' +
-    (LOG.top * 1.25).toFixed(1) +
-    ' kn. Slide to see the forecast.';
+    '. Slide to see what is coming.';
 }
 {
   const pp = new Map();

@@ -444,7 +444,6 @@ SEV_KINDS.mirage = {
       }
     });
     SEV.g.add(m);
-    hint('a mirage island · it drifts away from slow boats · come at it fast');
     return { m, x: p.x, z: p.z, busy: 1, life: 200 };
   },
   tick(S, dt) {

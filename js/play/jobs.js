@@ -3,7 +3,6 @@
 //  be four separate things that all meant "go there, bring that". Now every harbour has one board:
 //   Your jobs       what you carry or have promised, with hand-in buttons where they can be handed in
 //   Here            this island's job (the harbour master), its bounties, a cargo run
-//   The list        the harbour master's three standing goals, with what they pay
 //  One job is pinned at the bottom of the screen: a cargo run first (it has a clock), then the
 //  island job you took, then the next goal on the list.
 //  Badges: "new" on the harbour card where something is waiting, and a gold star on the Dock button.
@@ -48,6 +47,36 @@ function hbNews(e) {
   }
   return { jobs, search, map };
 }
+// ---------- what you have promised: one list, for the board and for the logbook ----------
+//  [text, pay, button, what the button does, stay] (e: the harbour whose board it is, or nothing in the logbook)
+function myJobs(e) {
+  const L = [],
+    C = LOG.cargo;
+  if (C) {
+    const left = Math.round(cargoLeft());
+    L.push([
+      C.n + ' ' + cargoNoun(C.kind) + ' to ' + C.to + (C.rule ? '' : ' · ' + (left >= 0 ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left' : 'late')),
+      cargoPays(C) + 'c',
+      e && e.lab && e.lab.market ? 'Drop' : null,
+      () => cargoDrop()
+    ]);
+  }
+  if (LOG.q) {
+    const st = LOG.q.steps[LOG.q.i],
+      own = e && e.o.name === LOG.q.isl;
+    L.push([
+      '<b>' + LOG.q.title + '</b> · ' + LOG.q.isl + '<br><span class="sub">' + (st ? st.text : '') + '</span>',
+      LOG.q.reward + 'c',
+      own ? 'Read' : null,
+      () => openQuest(e),
+      true
+    ]);
+  }
+  for (const q of LOG.bounty.list)
+    if (!e || q.isl !== e.o.name)
+      L.push(['<b>' + bountyWho(q).name + '</b> · ' + q.isl + '<br>' + bountyText(q) + ' · you have ' + bountyHave(q), bountyPays(q) + 'c', null, null]);
+  return L;
+}
 // ---------- the board ----------
 function openJobs(e) {
   const L = e.lab && !e.lab.fail ? e.lab : null,
@@ -55,7 +84,6 @@ function openJobs(e) {
   box.innerHTML = '';
   LOG.jobsSeen[e.o.name] = jobDay();
   saveLogSoon();
-  box.append(hbBack(e));
   const h = document.createElement('div');
   h.innerHTML = '<h3>Jobs on ' + e.o.name + '</h3>';
   box.append(h);
@@ -82,65 +110,29 @@ function openJobs(e) {
     }
     box.append(r);
   };
-  // your jobs
-  const mine = [];
-  if (LOG.cargo) {
-    const C = LOG.cargo,
-      left = Math.round(cargoLeft());
-    mine.push([
-      'Cargo: ' +
-        C.n +
-        ' ' +
-        cargoNoun(C.kind) +
-        ' to ' +
-        C.to +
-        ' · ' +
-        (left >= 0 ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' left' : 'late'),
-      cargoPays(C) + 'c',
-      L && L.market ? 'Drop' : null,
-      () => cargoDrop()
-    ]);
-  }
-  if (LOG.q) {
-    const st = LOG.q.steps[LOG.q.i];
-    mine.push(['Job for ' + LOG.q.isl + ': ' + (st ? st.text : LOG.q.title), '', null, null]);
-  }
-  for (const q of LOG.bounty.list)
-    if (q.isl !== e.o.name)
-      mine.push([
-        'For ' + bountyWho(q).name + ' on ' + q.isl + ': ' + bountyText(q) + ' · you have ' + bountyHave(q),
-        bountyPays(q) + 'c',
-        null,
-        null
-      ]);
+  const mine = myJobs(e);
   if (mine.length) {
     head('Your jobs');
-    for (const m of mine) row(...m);
+    for (const [txt, pay, btn, fn, stay] of mine) row(txt, pay, btn, fn, false, stay);
   }
-  // here
-  if (L && L.quest) {
+  // here: the island's own job first, then everybody else who needs something (it was a list of its own, under "The harbourmaster", who hardly ever asked)
+  const lives = hmLives(L), // (nobody lives on a wild island)
+    own = L && L.quest && !(LOG.q && LOG.q.isl === e.o.name),
+    asks = L && L.market && (unl('bounty') || LOG.bounty.list.length);
+  if (own || asks) head(lives ? 'People who need something' : 'A job here');
+  if (own) {
     const done = LOG.qdone.includes(e.o.name),
-      busy = LOG.q && LOG.q.isl !== e.o.name,
-      here = LOG.q && LOG.q.isl === e.o.name;
-    const lives = hmLives(L); // (nobody lives on a wild island: no harbourmaster, and no list of his)
-    head(lives ? 'The harbourmaster' : 'A job here');
-    row(
-      done
-        ? (q => '<b>✓ Done' + (q ? ': ' + q.t : '') + '</b><br><span class="sub">' + (q ? '+' + q.c + ' coins' + (jobGift(q.g) ? ' and ' + jobGift(q.g) : '') : 'You helped here. They have not forgotten.') + '</span>')(LOG.qlog[e.o.name])
-        : here
-          ? 'Your job here: ' + LOG.q.title
-          : busy
-            ? 'There is a job, but you are busy with one for ' + LOG.q.isl + '.'
-            : (lives ? 'Has a job: ' : '') + L.quest.title,
-      '',
-      done ? null : 'Read',
-      () => {
-        openQuest(e);
-        $('pnlB').prepend(hbBack(e));
-      },
-      false,
-      true
-    );
+      q = LOG.qlog[e.o.name];
+    if (done) row('<b>✓ Done' + (q ? ': ' + q.t : '') + '</b><br><span class="sub">' + (q ? '+' + q.c + ' coins' + (jobGift(q.g) ? ' and ' + jobGift(q.g) : '') : 'You helped here. They have not forgotten.') + '</span>');
+    else
+      row(
+        '<b>' + L.quest.giver + '</b><br>' + L.quest.title + (LOG.q ? '<br><span class="sub">first finish “' + LOG.q.title + '”</span>' : ''),
+        questPay(e) + 'c',
+        LOG.q ? null : 'Read',
+        () => openQuest(e),
+        false,
+        true
+      );
   }
   if (L && L.market) {
     JOBS.board = true;
@@ -151,35 +143,22 @@ function openJobs(e) {
     }
     if (!LOG.cargo) {
       const two = [cargoOffer(e), cargoOffer(e, true)].filter(Boolean);
-      if (two.length) head('Cargo runs · ' + (cargoFull(e.o.reg) ? 'the warehouses here are filling up' : 'one at a time'));
-      for (const o of two) {
+      if (two.length) head('Cargo' + (cargoFull(e.o.reg) ? ' · the warehouses here are filling up' : ''));
+      for (const o of two)
         row(
-          o.n +
-            ' ' +
-            cargoNoun(o.kind) +
-            ' to ' +
-            o.to +
-            (o.rule
-              ? '<br><span class="sub">' + o.does + '</span>'
-              : ' · ' + Math.floor(o.limit / 60) + ':' + String(o.limit % 60).padStart(2, '0') + (o.perish ? ' · spoils if late' : '')),
+          '<b>' + o.n + ' ' + cargoNoun(o.kind) + ' to ' + o.to + '</b><br><span class="sub">' +
+            (o.rule ? o.does : 'be there within ' + Math.floor(o.limit / 60) + ':' + String(o.limit % 60).padStart(2, '0') + (o.perish ? ', or it spoils' : '')) +
+            '</span>',
           cargoPays(o) + 'c',
           'Take',
-          () => {
-            if (cargoTake(o)) {
-              $('pnl').style.display = 'none';
-              castOff();
-            }
-          }
+          // (you stay tied up until you cast off, and only then the clock starts: sea/cargo.js. It cast off by itself, also with a hold still to sell)
+          () => (cargoTake(o) ? openHarbour(e) : openJobs(e)),
+          false,
+          true
         );
-      }
     }
   }
-  // the harbour master's standing list
-  const G = hmLives(L) ? goalsActive() : [];
-  if (G.length) {
-    head('The harbourmaster’s list');
-    for (const g of G) row('<b>' + g[1] + '</b><br><span class="sub">' + g[2] + '</span>', g[4] + 'c');
-  }
+  // (the three goals that hung here as "the harbourmaster's list" are in the logbook, under Goals: they pay by themselves, wherever you are)
   $('pnl').style.display = 'flex';
 }
 // ---------- on the harbour card ----------
@@ -190,7 +169,7 @@ hbAddRows(25, (e, L) => {
   const jb = hbRow(
     '&#9873;',
     hmLives(L) ? 'Jobs board' : 'A job here',
-    !hmLives(L) ? L.quest.title : N.jobs ? N.jobs + ' waiting for you' : 'the harbourmaster’s list' + (L.market ? (unl('bounty') ? ', bounties' : '') + ', cargo' : ''),
+    !hmLives(L) ? L.quest.title : N.jobs ? N.jobs + ' waiting for you' : '',
     () => openJobs(e)
   );
   return N.jobs ? hbBadge(jb, 'new') : jb;

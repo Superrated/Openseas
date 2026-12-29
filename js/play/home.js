@@ -133,4 +133,4 @@ function homePanel(box) {
   document.head.append(st);
 }
 // the logbook gets a Home tab
-LOGBOOK_TABS.push({ id: 'home', name: 'Home', draw: box => homePanel(box) });
+LOGBOOK_TABS.push({ id: 'home', name: 'Room', draw: box => homePanel(box) });

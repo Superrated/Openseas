@@ -264,7 +264,8 @@ hbAddRows(60, (e, L) => {
   return b;
 });
 // ---------- refits at the shipwright ----------
-SHOP_SECTIONS.push(function (e, box, redo) {
+// (straight under what else the shipwright does, as one list: there were two, with two kinds of row and two words for the button)
+SHOP_SECTIONS.unshift(function (e, box, redo) {
   try {
     // before the shipwright opens (the first sea), the yard at Zoutmond already sheathes hulls in copper:
     // something worth saving for in the Kingdoms. The other refits wait for the shipwright in the next sea.
@@ -272,11 +273,12 @@ SHOP_SECTIONS.push(function (e, box, redo) {
     // the Frozen Reach's harbours all fit ice sheathing (it's what they know best)
     const icy = e.o.reg === 'frost' && !e.o.main;
     if (!(shipwrightOpen() && e.o.main) && !early && !icy) return;
-    const d = document.createElement('div');
-    d.className = 'th';
-    d.textContent =
-      (early ? 'The yard · copper only, for now' : 'Refits') + ' · hull ' + Math.round(LOG.hull) + '%';
-    box.append(d);
+    if (early || icy) {
+      const d = document.createElement('div');
+      d.className = 'th';
+      d.textContent = 'The yard';
+      box.append(d);
+    }
     for (const F of early
       ? REFITS.filter(f => f.id === 'copper')
       : icy
@@ -298,7 +300,7 @@ SHOP_SECTIONS.push(function (e, box, redo) {
         (l < 3 ? c + 'c' : '') +
         '</i>';
       const b = document.createElement('button');
-      b.textContent = l < 3 ? 'Refit' : 'Done';
+      b.textContent = l < 3 ? 'Fit' : 'Fitted';
       b.disabled = l >= 3 || LOG.coins < c;
       b.onclick = () => {
         coins(-c, 'a refit');
@@ -316,7 +318,7 @@ SHOP_SECTIONS.push(function (e, box, redo) {
       n.className = 'sub';
       n.style.margin = '2px 0 8px';
       n.textContent =
-        'A bigger rudder, longer oars, a reinforced bow: the shipwright in the next sea does those.';
+        'For more than copper: the shipwright, in the next sea.';
       box.append(n);
     }
   } catch (err) {

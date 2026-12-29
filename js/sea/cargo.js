@@ -154,6 +154,8 @@ SEA_TICKS.push(dt => {
     LOG.cargo = null;
     return;
   }
+  if (HBR.e && HBR.e.o.name === C.from && !C.off) C.t0 = time; // (the clock starts when you cast off)
+  else C.off = 1;
   const left = cargoLeft(),
     d = Math.hypot(e.o.x - B.x, e.o.z - B.z),
     mm = Math.floor(Math.abs(left) / 60),

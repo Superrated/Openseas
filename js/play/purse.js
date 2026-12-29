@@ -97,6 +97,6 @@ function purseSection() {
   }
   if (LOG.open < 2)
     h +=
-      '<p class="sub">The shipwright opens once the Witch Waters are on your chart. Until then: fish, sell, take jobs, fit out your room.</p>';
+      '<p class="sub">The shipwright opens once the Witch Waters are on your chart. </p>';
   add(h);
 }

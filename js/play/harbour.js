@@ -24,13 +24,6 @@ function hbRow(icon, title, sub, fn, dis) {
   b.onclick = fn;
   return b;
 }
-function hbBack(e) {
-  const b = document.createElement('button');
-  b.className = 'hbBack';
-  b.textContent = '← ' + e.o.name + ' harbour';
-  b.onclick = () => openHarbour(e);
-  return b;
-}
 // ---------- what a harbour card offers: every feature adds to these lists, in its own file ----------
 //  HB_ARRIVE: fn(e)            runs each time the card opens, before it is drawn (a delivery, a race won)
 //  HB_ROWS:   {order, rows}    rows(e, L) returns a row (or a list of rows, or nothing); lowest order on top
@@ -78,7 +71,7 @@ function openHarbour(e) {
     e.o.name +
     '</h3><p class="sub">' +
     (SEA_NAME[e.o.reg] || '') +
-    (life ? ' · ' + life.toLowerCase() : '') +
+    (life && life !== 'Inhabited' ? ' · ' + life.toLowerCase() : '') + // (you see that somebody lives there)
     '</p>';
   box.append(h);
   if (!L) {
@@ -146,10 +139,9 @@ hbAddRows(20, (e, L) =>
     ? hbRow(
         '&#9878;',
         'The market',
-        e.o.main && LOG.open >= 2 ? 'goods and the shipwright' : 'buy and sell goods',
+        mktSays(e),
         () => {
           openTrade(e);
-          $('pnlB').prepend(hbBack(e));
           HBR.mk = (HBR.mk | 0) + 1;
           const m = whoOn(e).market,
             t = HBR.mk % 2 ? lineFrom('market.hello', Object.assign(linesVars(e), { she: m && m.she })) : null; // (every other visit)
@@ -192,7 +184,6 @@ hbAddRows(45, e =>
     ? hbBadge(
         hbRow('&#8962;', 'Your room', roomN() ? roomN() + ' things in it have a story' : 'above the harbour', () => {
           openLogbook('home');
-          $('pnlB').prepend(hbBack(e));
         }),
         roomN() > (LOG.home.seen | 0) ? 'new' : ''
       )
