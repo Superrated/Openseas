@@ -17,7 +17,10 @@
   ["cape-dusk", "sea", 470, 235, -0.35, 0, "dusk"],
   ["village-night", "sea", 55, 165, 0.15, 0, "night"],
   ["village-grey", "sea", 70, 215, 0.12, 0, "grey"],
-  ["wall-grey", "sea", -264.9, -224, 2.049, 0.942, "grey"]
+  ["wall-grey", "sea", -264.9, -224, 2.049, 0.942, "grey"],
+  ["strip-village", "sea", 62, 308, 0.02, 0, "noon"],
+  ["strip-wall", "sea", -262, -312, 3.1, 0.1, "noon"],
+  ["strip-cape", "sea", 470, 270, -0.35, 0, "noon"]
 ],
 "DeBoog": [
   ["far-east", "sea", 420, 0, 1.57, 0, "noon"],

@@ -28,7 +28,7 @@ const LAND = {
   lamps: [] // (every PointLight that may stand near land puts itself in here)
 };
 // what is the same all over a facet: its own colour (lit is kept apart, for what is painted over it), and all the light on it
-const LAND_VERT = far => `
+const LAND_VERT = (far, big) => `
 #include <common>
 #include <fog_pars_vertex>
 attribute vec3 color;
@@ -42,7 +42,7 @@ vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y, back=max(dot(N,normalize(vec3(-uCa
   return (mix(vec3(0.13,0.14,0.20),vec3(0.31,0.34,0.45),sky)+vec3(0.21,0.18,0.13)*back)*mix(1.5,1.0,uCaK.y)*mix(1.45,1.0,uCaK.x); }
 vec3 capTone(vec3 a,float lit){ float g=dot(a,vec3(0.3,0.59,0.11)); return mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit)); }
 void main() {
-  vec3 transformed=position, n0=normal; bool made=dot(normal,normal)>2.2; // (islands/geo-kit.js, geoMade)
+  vec3 transformed=position, n0=normal; bool made=${big ? 'dot(normal,normal)<0.5' : 'dot(normal,normal)>2.2'}; // (islands/geo-kit.js, geoMade)
   #ifdef USE_INSTANCING
   mat4 mI=modelMatrix*instanceMatrix; n0=mat3(instanceMatrix)*n0; vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(position,1.0)).xyz;
   #else
@@ -52,7 +52,7 @@ void main() {
   #include <project_vertex>
   #include <fog_vertex>
   float ph=fract(sin(dot(floor(n*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453);
-  vAlb=color*(made?1.0:1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph);
+  vAlb=color*(made?${big ? '1.6' : '1.0'}:1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph);
   #ifdef USE_INSTANCING_COLOR
   vAlb*=instanceColor;
   #endif
@@ -64,7 +64,7 @@ void main() {
   // the shadows of the clouds, and the warm and the cool side of things
   { vec2 cq=(W.xz-uCsD*uCsT*6.0)*0.0068; float cs=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); L*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,cs)*uCsV); }
   if(uDa>0.01&&!made){ float gl=smoothstep(-0.15,0.55,dot(n,uSuD)); L*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }
-  ${far ? `vAlb*=L; ${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vE=aE.xyz; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0); if(made) vShI.y+=2.0;
+  ${far ? `vAlb*=L; ${big ? 'if(!made) ' : ''}${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vE=aE.xyz; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0); if(made) vShI.y+=2.0;
   // a back that nobody can see (islands/seen.js) goes no further than this: all three corners to one place off the screen
   if(eye<-0.03&&aSh.w<0.995&&mod(floor(aSh.w*255.0+0.5),2.0)>0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);`}
 }`;
@@ -95,7 +95,7 @@ function landMake(far, rock, big, fade) {
   const m = new THREE.ShaderMaterial({
     name: far ? 'land far' : rock ? 'land rock' : 'land',
     uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), POLYU, LAND.u, { uCsD: SU.uTd, uCsT: SU.uT }, fade || {}),
-    vertexShader: LAND_VERT(far),
+    vertexShader: LAND_VERT(far, big),
     fragmentShader: LAND_FRAG(far, rock, big, fade),
     side: THREE.DoubleSide,
     fog: true

@@ -9,7 +9,7 @@ def one(m):
     if t=='f': n=560; e=run(i,n)
     elif t=='m':
         n=3300; e=run(i,n)
-        if e>2: n=4300 if e<6 else 5600; e=run(i,n)
+        if e>2: n=3900 if e<6 else 5000; e=run(i,n)
         elif e<1.2: n=2300; e=run(i,n)
     else: n=round(1500*max(1,m['len']/330)*(1.25 if m['len']>700 else 1)); e=run(i,n)
     print(i,m['name'],n,'err',e)

@@ -285,11 +285,11 @@ function* partThings(K) {
   };
   // (for the bake of the middle level: a trunk as thin as these is melted away and the crown is left hanging in the air. A plain beam in it holds the two together)
   if (window.LAB_NET > 3)
-    for (const [k, h, q] of [['wind', 0.62, 0.32], ['flat', 0.6, 0.02], ['round', 0.45, 0], ['tall', 0.4, 0], ['palm', 0.85, 0.12]]) {
+    for (const [k, h, q] of [['wind', 0.74, 0.5], ['flat', 0.6, 0.02], ['round', 0.45, 0], ['tall', 0.4, 0], ['palm', 0.85, 0.12]]) {
       const f = GROW[k];
       GROW[k] = (x, y, z, s) => {
         f(x, y, z, s);
-        const M = bakedGeo('leaf ' + k + '1').boundingBox || (bakedGeo('leaf ' + k + '1').computeBoundingBox(), bakedGeo('leaf ' + k + '1').boundingBox), H = M.max.y * h * s, w = 0.3 * s, a = k === 'wind' ? K.lean : 0, X = x + Math.cos(a) * M.max.x * q * s, Z = z + Math.sin(a) * M.max.x * q * s;
+        const M = bakedGeo('leaf ' + k + '1').boundingBox || (bakedGeo('leaf ' + k + '1').computeBoundingBox(), bakedGeo('leaf ' + k + '1').boundingBox), H = M.max.y * h * s, w = 0.5 * s, a = k === 'wind' ? K.lean : 0, X = x + Math.cos(a) * M.max.x * q * s, Z = z + Math.sin(a) * M.max.x * q * s;
         for (let i = 0; i < 3; i++) {
           const p = (i / 3) * TAU, r = ((i + 1) / 3) * TAU, A = (t, c, d) => [c + Math.cos(t) * w, 0, d + Math.sin(t) * w], a0 = A(p, x, z), a1 = A(r, x, z), b0 = A(p, X, Z), b1 = A(r, X, Z);
           a0[1] = a1[1] = y - 0.6; b0[1] = b1[1] = y + H;
