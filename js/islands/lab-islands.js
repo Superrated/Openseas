@@ -8829,6 +8829,24 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         pos = [],
         cols = [],
         idx = [];
+      // the ground of a large island, painted: sand blown up into the grass behind a beach, turf that pales on the ridges and deepens in the hollows,
+      // bare rock where it is steep, paths, and over all of it the soft light a hill has of itself. The same at every level of detail
+      const DUNE = SP && S.part.kind === 'dunes', STRAW = col('#c9b872'), COOL = [0.80, 0.90, 1.10], WARM = [1.06, 1.02, 0.93],
+        partGround = (c, x, z, yy, sl, n1, n2, n3) => {
+          const X = x + SP.ox, Z = z + SP.oz, dc = SP.dc(x, z), so = SP.big.soft(X, Z), li = SP.big.lie(X, Z);
+          const strand = so * smooth(17, 3, dc + 26 * n2 + 9 * n3) * smooth(4.6, 2.6, yy);
+          if (!DUNE) c = mix(c, mix(P.grass[2], STRAW, 0.5), so * smooth(30, 8, dc + 30 * n1) * 0.55);
+          c = mix(c, mul(P.sand, 0.98 + 0.12 * n3), strand * 0.92);
+          // (what lies high and open is drier, what lies low and wet is greener)
+          if (!DUNE) c = li > 0 ? mix(c, mix(P.grass[2], STRAW, 0.35), Math.min(0.55, li * 1.5)) : mix(c, mul(P.grass[1], 0.8), Math.min(0.6, -li * 1.6));
+          const st = sl + 0.5 * n3;
+          c = mix(c, DUNE ? mul(P.sand, 0.95) : mul(mix(P.grass[1], P.grass[2], 0.35), 0.82), smooth(0.6, 1.05, sl) * 0.6);
+          c = mix(c, DUNE ? mul(P.sand, 0.92 + 0.1 * n3) : mul(mix(P.rock[1], P.rock[0], 0.45), 1.02 + 0.3 * n3), smooth(1.05, 1.5, st));
+          const w = SP.big.way(X, Z);
+          if (w < 4) c = mix(c, mul(P.path || P.sand, 0.98 + 0.12 * n3), smooth(2.6, 1.2, w + 1.6 * n3));
+          const k = 1 + clamp(li * (DUNE ? 0.34 : 0.62), DUNE ? -0.17 : -0.34, 0.2), t = li < 0 ? Math.min(1, -li * 1.7) : 0, u = li > 0 ? Math.min(1, li * 1.8) : 0, h = 0.96 + 0.08 * n3;
+          return [0, 1, 2].map(i => c[i] * k * h * (1 + (COOL[i] - 1) * t) * (1 + (WARM[i] - 1) * u));
+        };
       const gcol = (x, z, yy) => {
         const bx = SP ? SP.ox : 0, bz = SP ? SP.oz : 0, gs = SP ? SP.big.S.seed : seed, // (over a seam the same patches run on)
           n1 = fbm((x + bx) * 0.028, (z + bz) * 0.028, gs + 11),
@@ -8871,6 +8889,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         if (RLF && ARCH !== 'Volcano' && ARCH !== 'Sand cay') {
           const sl = Math.hypot(topY(x + 0.9, z) - topY(x - 0.9, z), topY(x, z + 0.9) - topY(x, z - 0.9)) / 1.8;
           if (SP && yy < 1.5) c = mix(mul(P.sand, 0.8), c, smooth(0.5, 1.5, yy)); // (wet ground, the banks of a creek)
+          if (SP) return partGround(c, x, z, yy, sl, n1, n2, n3);
           c = mix(c, S.part && S.part.kind === 'dunes' ? mul(P.sand, 0.95) : mul(P.grass[1], 0.72), smooth(0.42, 0.8, sl) * 0.7);
           c = mix(c, S.part && S.part.kind === 'dunes' ? mul(P.sand, 0.86 + 0.1 * n3) : mul(P.rock[1], 1.0 + 0.2 * n3), smooth(0.85, 1.25, sl + 0.5 * n3));
         }
@@ -9038,6 +9057,9 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
     const shR = (a, t) => lerp(rA(a) * 0.96, rA(a) + 7 + 3 * (0.5 + 0.5 * Math.sin(a * 5 + seed)), t),
       shY = (a, t) => lerp(edgeY(a) - 0.35, -1.3, Math.pow(t, 0.8));
     // turf hanging over an edge, all the way round: put(angle, up, out), ok(i): not here
+    // (a part of a large island: where its edge comes down steeply the cliff ends, and there it is broken rock)
+    const fall = SP ? i => { const l = (TAU * R) / M; return Math.max(Math.abs(edgeY(A(i + 1)) - edgeY(A(i))), Math.abs(edgeY(A(i + 2)) - edgeY(A(i))) / 2, Math.abs(edgeY(A(i + 1)) - edgeY(A(i - 1))) / 2) / l; } : () => 0,
+      ROCKT = mul(mix(P.rock[0], P.rock[1], 0.4), 1.15), ROCKU = mul(P.rock[1], 1.02);
     const cliffTurf = (put, ok, k) => {
       const n = Math.max(1, Math.round(5 / ((TAU * R) / M)));
       for (let i = 0, m; i < M; i += m) {
@@ -9046,8 +9068,9 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         while (m < n && i + m < M && ok(i + m)) m++;
         const a0 = A(i),
           a1 = A(i + m),
-          g = P.grass[0];
-        cliffTile(G_, isleOf('cliff turf', 3, i, k), [mul(g, 1.12), mul(P.grass[1], 1.1)], (a, b, d) => put(lerp(a1, a0, (a + 2.5) / 5), b, d));
+          g = P.grass[0],
+          bare = SP && Math.max(fall(i), fall(i + m - 1)) > 0.62;
+        cliffTile(G_, isleOf('cliff turf', 3, i, k), bare ? [ROCKT, ROCKU] : [mul(g, 1.12), mul(P.grass[1], 1.1)], (a, b, d) => put(lerp(a1, a0, (a + 2.5) / 5), b, d));
       }
     };
     if (SOFT) {
@@ -9620,7 +9643,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           if (k < nL - 1) {
             const p0 = LGo(a0, k + 1),
               p1 = LGo(a1, k + 1),
-              gc = mul(P.grass[(k + (i >> 3)) % 3], 0.92 + gl() * 0.1);
+              gc = SP && fall(i) * fr[k + 1] > 0.5 ? mul(ROCKU, 0.92 + gl() * 0.1) : mul(P.grass[(k + (i >> 3)) % 3], 0.92 + gl() * 0.1);
             G_.quad(
               W(a0, y1a + 0.06, o0 + 0.25),
               W(a1, y1b + 0.06, o1 + 0.25),
@@ -9661,15 +9684,31 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
 
     // a part of a large island: a beach wherever its shore is one, narrower and lower where the cliff takes over
     const sbY = (a, t) => lerp(Math.min(edgeY(a) - 0.3, 0.25 + 1.6 * SOFTA(a)), -1.3, Math.pow(t, 0.8)),
-      sbR = (a, t) => lerp(rA(a) - (SOFTA(a) > 0.9 ? 2.6 : 0.8), rA(a) + 1 + (SP ? SP.wide(a) : 0) * (0.86 + 0.14 * Math.sin(a * 5 + seed)) * SOFTA(a), t);
+      sbN = new Map(),
+      // (how broad: bays and points, and small cusps as the waves leave them; the same number on both sides of a seam)
+      sbW = a => {
+        let v = sbN.get(a);
+        if (v === undefined) {
+          const x = PX(a, R) + SP.ox, z = PZ(a, R) + SP.oz, s = SP.big.S.seed;
+          v = SP.wide(a) * clamp(0.98 + 1.7 * fbm(x * 0.013, z * 0.013 + 6, s + 420) + 0.5 * fbm(x * 0.055 + 2, z * 0.055, s + 421), 0.42, 1.75);
+          if (sbN.size < 60000) sbN.set(a, v);
+        }
+        return v;
+      },
+      sbR = (a, t) => lerp(rA(a) - (SOFTA(a) > 0.9 ? 2.6 : 0.8), rA(a) + 1 + (SP ? sbW(a) : 0) * SOFTA(a), t);
     if (SP) {
-      const NR = 12, pos = [], cols = [], idx = [], gs = SP.big.S.seed;
+      const NR = 14, pos = [], cols = [], idx = [], gs = SP.big.S.seed, SANDP = mix(P.sand, col('#fff6df'), 0.5), SANDW = mul(mix(P.sand, P.rock[2], 0.34), 0.86), WRACK = mul(mix(P.sand, col('#5c5a34'), 0.6), 0.9);
       for (let i = 0; i <= M; i++) {
         const a = A(i);
         for (let j = 0; j <= NR; j++) {
           const t = j / NR, r = sbR(a, t), x = PX(a, r), z = PZ(a, r), y = sbY(a, t) + (j === 0 && SOFTA(a) > 0.9 ? 0.18 : 0), n = fbm((x + SP.ox) * 0.09, (z + SP.oz) * 0.09, gs + 15);
           pos.push(x, y, z);
-          cols.push(...(y < 0.05 ? mix(P.sand, P.rock[2], 0.4) : y < 0.4 ? mul(P.sand, 0.82) : mul(P.sand, 0.95 + 0.14 * n)));
+          // dark and wet at the water, a line of weed where the last high water was, and paler the higher it lies
+          const nf = fbm((x + SP.ox) * 0.3, (z + SP.oz) * 0.3, gs + 16), yn = y + 0.5 * n + 0.16 * nf, wet = smooth(0.62, 0.18, yn), wrack = smooth(0.17, 0.05, Math.abs(yn - 0.92 - 0.3 * n)) * smooth(-0.1, 0.12, nf + 0.4 * n);
+          let c = mul(mix(P.sand, SANDP, smooth(0.9, 1.7, yn) * 0.55), 0.96 + 0.16 * n);
+          c = mix(c, SANDW, wet * (y < 0.05 ? 1 : 0.86));
+          c = mix(c, WRACK, wrack * 0.62);
+          cols.push(...c);
         }
         if (i && SOFTA(a) > 0.03 && SOFTA(A(i - 1)) > 0.03)
           for (let j = 0; j < NR; j++) {
@@ -12141,7 +12180,8 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       yield 'what this part of the island is made of';
       const pr2 = rng(seed * 97 + 5);
       yield* partThings({
-        L: (SP ? S.part.things : S.things) || [], pal: SP ? k => (PALS_[k] = PALS_[k] || paletteOf(SP.big.S.parts[k].dials)) : null, SH, P, G, WG, topY, free, occupied, rg: pr2, lms: LMSL, STK, big: SP ? SP.big : { d: SH.d }, ox: SP ? SP.ox : 0, oz: SP ? SP.oz : 0, H: { col, mul, mix }, path: nearPath, lean: S.lean || 0.6, dry: S.dry === undefined ? 0.2 : S.dry,
+        L: (SP ? S.part.things : S.things) || [], pal: SP ? k => (PALS_[k] = PALS_[k] || paletteOf(SP.big.S.parts[k].dials)) : null, SH, P, G, WG, topY, free, occupied, rg: pr2, lms: LMSL, STK, big: SP ? SP.big : { d: SH.d }, ox: SP ? SP.ox : 0, oz: SP ? SP.oz : 0, H: { col, mul, mix }, path: nearPath, lean: S.lean || 0.6, soft: SOFTA, sand: (a, t) => { const r = sbR(a, t); return [PX(a, r), sbY(a, t), PZ(a, r)]; },
+        foot: SP ? (a, o) => { const r = rA(a) + 1.4 + Math.max(0, macro(a, 0)) + baseOut(a) + o; return [PX(a, r), PZ(a, r)]; } : null, cliff: SP ? a => SP.cliff(a) && SP.k(a) > 0.95 : null, edgeY, cool, dry: S.dry === undefined ? 0.2 : S.dry,
         house: (x, y, z, w, d, h, ry, wall, roof) => house(G, x, y, z, w, d, h, ry, wall, roof, P.wood, { accent: P.accent, rg: pr2 }),
         smoke: c => anim.smoke.push({ x: c[0], y: c[1], z: c[2], p: [] }),
         person: (x, y, z) => person(G, x, y, z, pr2() * TAU, [P.accent, col('#e3c25a'), col('#5b86b0'), col('#7a5a3a')][Math.floor(pr2() * 4)], pr2),

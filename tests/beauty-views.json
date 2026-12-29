@@ -1,0 +1,70 @@
+{
+"Walland": [
+  ["far-south","sea",60,440,0,0,"noon"],
+  ["village-in","sea",70,215,0.12,0,"noon"],
+  ["village-close","sea",55,165,0.15,0,"noon"],
+  ["quay","dock","Walhaven","noon"],
+  ["meadow","sea",-226.8,216.3,-1.546,0.942,"noon"],
+  ["dunes","sea",-504.9,165.3,-1.845,0.942,"noon"],
+  ["wall","sea",-264.9,-224,2.049,0.942,"noon"],
+  ["cliff-end","sea",-428.7,-137.4,1.74,0.55,"noon"],
+  ["cliff-end2","sea",-452,-135,-1.25,-0.35,"noon"],
+  ["comb","sea",16.2,-216.4,1.649,0.942,"noon"],
+  ["wood","sea",275.6,-229.4,1.346,0.942,"noon"],
+  ["cape","sea",552.3,162.8,-1.568,1.1,"noon"],
+  ["mud","sea",349,194.6,-1.351,0.942,"noon"],
+  ["village-dusk","sea",70,215,0.12,0,"dusk"],
+  ["cape-dusk","sea",552.3,162.8,-1.568,1.1,"dusk"],
+  ["village-night","sea",55,165,0.15,0,"night"],
+  ["village-grey","sea",70,215,0.12,0,"grey"],
+  ["wall-grey","sea",-264.9,-224,2.049,0.942,"grey"]
+],
+"DeBoog": [
+  ["far-east","sea",420,0,1.57,0,"noon"],
+  ["bay","sea",60,-10,1.57,0,"noon"],
+  ["harbour","sea",-120,-10,1.6,0,"noon"],
+  ["quay","dock","Binnenhaven","noon"],
+  ["terraces","sea",-132.6,98.3,0.771,0.942,"noon"],
+  ["horn","sea",202.8,-431.5,1.017,0.942,"noon"],
+  ["autumn","sea",-56.6,-481.7,1.69,0.942,"noon"],
+  ["ridge","sea",-541.1,-49.6,3.083,0.942,"noon"],
+  ["castle","sea",-201.4,443.1,-1.795,1.1,"noon"],
+  ["pasture","sea",-17.7,471.2,-1.666,0.942,"noon"],
+  ["palms","sea",203.2,412.1,-0.994,0.942,"noon"],
+  ["harbour-dusk","sea",-120,-10,1.6,0,"dusk"],
+  ["castle-dusk","sea",-201.4,443.1,-1.795,1.1,"dusk"],
+  ["harbour-night","sea",-120,-10,1.6,0,"night"],
+  ["castle-grey","sea",-201.4,443.1,-1.795,1.1,"grey"]
+],
+"Zandrug": [
+  ["far-south","sea",70,440,0,0,"noon"],
+  ["village","sea",80,230,0.1,0,"noon"],
+  ["quay","dock","Zandrugdorp","noon"],
+  ["galleon","sea",-395.8,-213.1,1.934,1.1,"noon"],
+  ["church","sea",-400,300,-0.1,0,"noon"],
+  ["pines","sea",-98,-229.2,1.579,0.942,"noon"],
+  ["heath","sea",217.5,-207.9,1.117,0.942,"noon"],
+  ["mills","sea",376.6,212,-1.571,0.942,"noon"],
+  ["beacon","sea",469.6,-225.1,1.563,0.942,"noon"],
+  ["redcliff","sea",685.1,-175.3,2.138,0.942,"noon"],
+  ["redcliff-dusk","sea",685.1,-175.3,2.138,0.942,"dusk"],
+  ["church-dusk","sea",-400,300,-0.1,0,"dusk"],
+  ["village-night","sea",80,230,0.1,0,"night"],
+  ["mills-grey","sea",376.6,212,-1.571,0.942,"grey"]
+],
+"Zoutmond": [
+  ["close","sea",24.3,135.8,-0.979,1.1,"noon"],
+  ["side","sea",121.2,38,-1.004,0.942,"noon"],
+  ["quay","dock","Zoutmond","noon"],
+  ["close-dusk","sea",24.3,135.8,-0.979,1.1,"dusk"],
+  ["close-night","sea",24.3,135.8,-0.979,1.1,"night"],
+  ["close-grey","sea",24.3,135.8,-0.979,1.1,"grey"]
+],
+"Hollewiek": [
+  ["close","sea",9.9,95.6,-1.569,1.1,"noon"],
+  ["side","sea",-77.8,-8.6,2.365,0.942,"noon"],
+  ["quay","dock","Hollewiek","noon"],
+  ["close-dusk","sea",9.9,95.6,-1.569,1.1,"dusk"],
+  ["close-night","sea",9.9,95.6,-1.569,1.1,"night"]
+]
+}
