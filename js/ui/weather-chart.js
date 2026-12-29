@@ -184,6 +184,7 @@ function drawChart() {
   // islands, rocks, buoys
   c.imageSmoothingEnabled = false;
   c.font = `${12 * cDpr}px \'IM Fell English\',Georgia,serif`;
+  const partNames = [];
   for (const e of ISL) {
     const o = e.o,
       [sx, sy] = P(o.x, o.z),
@@ -196,10 +197,23 @@ function drawChart() {
       c.arc(sx, sy, o.r * k, 0, TAU);
       c.stroke();
       c.setLineDash([]);
+    } else if (o.big) {
+      // (parts of one island: a hair larger, so that no line of paper shows between them; their names on the land)
+      c.drawImage(islThumb(e), sx - sz - 1.5, sy - sz - 1.5, sz * 2 + 3, sz * 2 + 3);
+      chartIslandMark(c, e, sx, sy, k);
+      partNames.push([o.name, sx, sy]);
+      continue;
     } else c.drawImage(islThumb(e), sx - sz, sy - sz, sz * 2, sz * 2);
     c.fillStyle = INK;
     c.fillText(o.name || '', sx, sy + (o.form && e.lab && e.lab.form ? Math.max(...e.lab.form.coast.map(p => p[1])) + 8 : o.r) * k + 11 * cDpr);
     chartIslandMark(c, e, sx, sy, k);
+  }
+  for (const [t, x, y] of partNames) {
+    c.lineWidth = 3 * cDpr;
+    c.strokeStyle = 'rgba(238,225,192,.8)';
+    c.strokeText(t, x, y);
+    c.fillStyle = INK;
+    c.fillText(t, x, y);
   }
   for (const e of ROCKS) {
     if (!FOGS.has(Math.floor(e.o.x / FOGC) + ',' + Math.floor(e.o.z / FOGC))) continue;

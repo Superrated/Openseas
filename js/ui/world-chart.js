@@ -502,6 +502,12 @@ const WC = { open: false };
   function pathOf(sh, off) {
     const p = new Path2D(),
       N = sh.pts.length;
+    if (sh.nrm) {
+      // (a coast as it really is: islands/island-shape.js)
+      sh.pts.forEach((q, i) => (i ? p.lineTo(q[0] + sh.nrm[i][0] * off, q[1] + sh.nrm[i][1] * off) : p.moveTo(q[0] + sh.nrm[i][0] * off, q[1] + sh.nrm[i][1] * off)));
+      p.closePath();
+      return p;
+    }
     for (let i = 0; i <= N; i++) {
       const a = ((i % N) / N) * TAU,
         rr = sh.R * sh.rad(a) + off;
@@ -631,6 +637,23 @@ const WC = { open: false };
     s.path = pathOf(s, 0);
     s.rings = [7, 15, 24, 34].map(o => pathOf(s, o * Math.min(1, 0.45 + s.R / 120)));
   });
+  // an island drawn with its true coast. pts: places in the game, nrm: which way the sea is there; marks: [glyph or 'tree' or 'hill', x, z, name]
+  WC.coast = o => {
+    const c = q => [q[0] / WS + W0.x, q[1] / WS + W0.y],
+      pts = o.pts.map(c),
+      xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys),
+      sh = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, R: Math.max(x1 - x0, y1 - y0) / 2, low: y1, pts, nrm: o.nrm, name: o.name, reg: o.reg, kind: 'coast', lore: o.lore || '', marks: o.marks.map(m => [m[0], ...c([m[1], m[2]]), m[3]]) };
+    sh.path = pathOf(sh, 0);
+    sh.rings = [7, 15, 24, 34].map(q => pathOf(sh, q * 0.8));
+    WC.coastOff();
+    ALL.push(sh);
+    NAMED.push(sh);
+    dirty = true;
+  };
+  WC.coastOff = () => {
+    for (const L of [ALL, NAMED]) for (let i = L.length; i--; ) if (L[i].kind === 'coast') L.splice(i, 1);
+    dirty = true;
+  };
   // which sea a point belongs to (for washes and for the world data)
   const regionAt = (x, y) => {
     if (Math.hypot(x - MAEL.x, y - MAEL.y) < MAEL.r * 1.4) return 'mael';
@@ -1558,6 +1581,17 @@ const WC = { open: false };
     const r2 = rng(77);
     for (const sh of NAMED) {
       if (sh.kind === 'sunk') continue;
+      if (sh.kind === 'coast') {
+        for (const [k, x, y] of sh.marks) {
+          if (k !== 'hill' && k !== 'tree') { glyph(k, x, y, 1.1); continue; }
+          ctx.lineWidth = k === 'hill' ? 1.3 : 0.9;
+          ctx.beginPath();
+          if (k === 'hill') { ctx.moveTo(x - 11, y + 4); ctx.lineTo(x, y - 10); ctx.lineTo(x + 11, y + 4); ctx.moveTo(x + 3, y - 6); ctx.lineTo(x + 1, y + 4); ctx.moveTo(x + 6, y - 2); ctx.lineTo(x + 5, y + 4); }
+          else { ctx.arc(x, y - 4, 3.4, 0, TAU); ctx.fillStyle = '#d7c79a'; ctx.fill(); ctx.moveTo(x, y - 0.6); ctx.lineTo(x, y + 2.5); }
+          ctx.stroke();
+        }
+        continue;
+      }
       const big = sh.R > 45;
       if (big && sh.kind !== 'volcano' && sh.kind !== 'ice') {
         const n = Math.round(sh.R / 20);
@@ -1604,7 +1638,7 @@ const WC = { open: false };
     }
     for (const sh of NAMED) {
       const gs = sh.kind === 'capital' ? 2.1 : sh.kind === 'volcano' ? (sh.R > 60 ? 2.6 : 1.5) : 1.5;
-      glyph(sh.kind, sh.x + sh.R * 0.15, sh.y + sh.R * 0.15, gs);
+      if (sh.kind !== 'coast') glyph(sh.kind, sh.x + sh.R * 0.15, sh.y + sh.R * 0.15, gs);
     }
     ctx.restore();
 
@@ -1685,9 +1719,14 @@ const WC = { open: false };
       ctx.lineWidth = 5;
       ctx.strokeStyle = 'rgba(236,222,189,.75)';
       ctx.lineJoin = 'round';
-      const ty = sh.y + sh.R * 0.82 + 12;
+      const ty = sh.low ? sh.low + 12 : sh.y + sh.R * 0.82 + 12;
       ctx.strokeText(sh.name, sh.x, ty);
       ctx.fillText(sh.name, sh.x, ty);
+      if (sh.marks && s > 0.4) {
+        ctx.font = "italic 15px 'IM Fell English', Georgia, serif";
+        ctx.lineWidth = 4;
+        for (const m of sh.marks) if (m[3]) ctx.strokeText(m[3], m[1], m[2] + 5), ctx.fillText(m[3], m[1], m[2] + 5);
+      }
       ctx.restore();
     }
 

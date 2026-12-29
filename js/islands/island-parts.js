@@ -20,10 +20,10 @@ const BIG = {},
 function* bigMake(name) {
   if (BIG_AT[name]) return BIG_AT[name];
   const S = BIG[name],
-    T = S.tau || 15,
+    T = S.tau || 20,
     C = yield* shapeCoast(S.coast, S.seed, 3),
     K = S.parts,
-    PT = K.map(p => ({ x: p.at[0], z: p.at[1], reach: p.reach === undefined ? (p.shore === 'beach' ? 30 : 0) : p.reach, soft: p.shore === 'beach' ? 1 : 0, wide: p.wide || 12, edge: p.edge === undefined ? (p.shore === 'beach' ? 1.7 : 14) : p.edge, high: p.high || 0, rise: p.rise || 60, rough: p.rough === undefined ? 1 : p.rough, kind: p.kind }));
+    PT = K.map(p => ({ x: p.at[0], z: p.at[1], reach: p.reach === undefined ? (p.shore === 'beach' ? 46 : 0) : p.reach, soft: p.shore === 'beach' ? 1 : 0, wide: p.wide || 12, edge: p.edge === undefined ? (p.shore === 'beach' ? 1.7 : 14) : p.edge, high: p.high || 0, rise: p.rise || 60, rough: p.rough === undefined ? 1 : p.rough, kind: p.kind }));
   // metres from the coast, on a grid
   const H = 4, X0 = C.x0 - 60, Z0 = C.z0 - 60, W = Math.ceil((C.x1 - C.x0 + 120) / H) + 2, V = Math.ceil((C.z1 - C.z0 + 120) / H) + 2, G = new Float32Array(W * V), near = shapeNear(C.O, C.NR);
   let t0 = performance.now();
@@ -52,6 +52,15 @@ function* bigMake(name) {
     y = (x, z) => {
       const e = d(x, z), W2 = weigh(x, z, true), n1 = fbm(x * 0.021 + 3, z * 0.021, sd + 401), n2 = fbm(x * 0.06, z * 0.06 + 5, sd + 402), n3 = fbm(x * 0.12, z * 0.12, sd + 403);
       let r = 0;
+      {
+        // (where a cliff comes down to a beach it does so in steps, not along a ruler)
+        let q = 0;
+        for (let k = 0; k < W2.length; k++) q += W2[k] * PT[k].soft;
+        if (q > 0.02 && q < 0.98) {
+          const v = q * 3 + 0.5 * n1, f = Math.floor(v), h = clamp(lerp(q, (f + smooth(0.3, 0.7, v - f) - 0.5 * n1) / 3, 0.6), 0, 1);
+          for (let k = 0; k < W2.length; k++) W2[k] *= PT[k].soft ? h / q : (1 - h) / (1 - q);
+        }
+      }
       for (let k = 0; k < W2.length; k++) {
         if (W2[k] < 0.001) continue;
         const p = PT[k], u = smooth(0, p.rise, e);

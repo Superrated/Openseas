@@ -1,0 +1,21 @@
+// sails all the way round a large island (islands/island-parts.js), into its bays, with the wind from several sides; counts what shapes-robot.js counts,
+// and how long a part stood as its far model while she was right beside it.   node big-robot.js <island> [metres off 20] [winds 0,90,180,270]   (out/robot, after prep.sh)
+(async()=>{const [name,off='20',winds='0,90,180,270']=process.argv.slice(2);const k=await require('./kit.js')('out/robot',{seed:5,dpr:1});const {pg}=k;await pg.setViewportSize({width:412,height:860});await k.go(2);await pg.evaluate(()=>menuAct('play'));await k.go(2);
+const n=await pg.evaluate(([name,off])=>{bigAdd(name);LOG.course=1;LOG.ob=99;LOG.visited={Zoutmond:1};LOG.open=8;CRS.on=false;TEST.noRender=true;encStart=function(){};gateUpdate=function(){};const _w=weatherUpdate;weatherUpdate=function(){_w.apply(this,arguments);WX.stS=0;Object.assign(WX.loc,{storm:0,rain:0,fog:0})};
+ const Q=BIG_AT[name],S=Q.S,C=Q.C,N=C.O.length;window.RB={Q,S,P:[],bumps:[],wp:null};const J=S.parts.map(p=>p.land).filter(Boolean);
+ for(let i=0;i<N;i+=9){const p=C.O[i],u=C.NR[i],nj=J.some(j=>Math.hypot(p[0]-j[0],p[1]-j[1])<62)||S.parts.some(q=>(q.things||[]).some(t=>(t.stilts||t.stakes)&&Math.hypot(p[0]-t.at[0],p[1]-t.at[1])<95)),d0=nj?52:+off+(Q.soft(p[0],p[1])>.3?8:0);let o=null;
+  for(let d=d0;d>=d0*.7;d-=1){const x=p[0]+u[0]*d,z=p[1]+u[1]*d;if(Q.d(x,z)<-d*.9&&!STACKS.some(s=>Math.hypot(s.o.x-S.x-x,s.o.z-S.z-z)<s.o.s*1.35+9)){o=[x,z];break}}if(o)RB.P.push(o)}
+ const _b=bump;bump=function(){if(B.hitCd<0&&B.speed>1.2)RB.bumps.push([(B.x-S.x)|0,(B.z-S.z)|0].join());return _b.apply(this,arguments)};
+ const _x=inX;inX=function(){const G=RB.wp;if(!G)return _x();let w=Math.atan2(-(G[0]-B.x),-(G[1]-B.z));const up=wrapA(WIND.wf),a=wrapA(w-up);if(Math.abs(a)<.72){const room=s=>{let d=4;while(d<60&&[0,-3,3].every(u=>{const h=up+s*.78,x=B.x-Math.sin(h)*d+Math.cos(h)*u,z=B.z-Math.cos(h)*d-Math.sin(h)*u;return groundH(x,z)<-.9}))d+=2;return d};
+   RB.tk=RB.tk||1;if(room(RB.tk)<20&&(RB.tt||0)<=0&&room(-RB.tk)>room(RB.tk)){RB.tk*=-1;RB.tt=20}w=up+RB.tk*.78}RB.tt=(RB.tt||0)-.3;const er=wrapA(w-B.h);return Math.abs(er)<.03?0:clamp(-er*2.2,-1,1)};return RB.P.length},[name,+off]);let bad=0;
+for(const wd of winds.split(',')){await pg.evaluate(wd=>{const R=RB,P=R.P,S=R.S;D.sail.windDir=+wd;D.sail.windWander=0;R.bumps.length=0;R.tk=1;R.tt=0;B.x=S.x+P[0][0];B.z=S.z+P[0][1];B.h=Math.atan2(-(P[1][0]-P[0][0]),-(P[1][1]-P[0][1]));B.speed=2;B.anchor=false;R.s={i:1,t:0,leg:0,skip:[],land:0,cam:0,cm:[],dock:0,far:0}},wd);
+ for(;;){const r=await pg.evaluate(async()=>{const R=RB,P=R.P,S=R.S,s=R.s,Q=R.Q;const J=ISL.filter(e=>e.o.big).flatMap(e=>(e.lms||[]).filter(q=>q.id==='jetty').map(q=>[e.o.x+q.x,e.o.z+q.z]));const t0=performance.now();
+  while(s.i<P.length&&s.t<4000&&performance.now()-t0<20000){ENC.cool=SEV.cd=1e9;WX.tod=.46;R.wp=[S.x+P[s.i][0],S.z+P[s.i][1]];TEST.step(.25,{dt:.05});s.t+=.25;s.leg+=.25;for(let q=0;q<4&&(SPG.on||CUT.on);q++)CUT.on?cutNext():spgNext();if(HBR.e||DOCK.on){DOCK.on=false;HBR.e=null}if(RACE.state!=='none')RACE.state='none';
+   if(Math.hypot(R.wp[0]-B.x,R.wp[1]-B.z)<8){s.i++;s.leg=0}else if(s.leg>80){s.skip.push(P[s.i].map(v=>v|0).join());B.x=R.wp[0];B.z=R.wp[1];s.i++;s.leg=0}
+   if(groundH(B.x,B.z)>.3)s.land++;const c=camera.position,g=groundH(c.x,c.z);if(g>-50&&c.y<g+.25){s.cam++;if(s.cm.length<5)s.cm.push([(c.x-S.x)|0,(c.z-S.z)|0,g.toFixed(1),c.y.toFixed(1)].join())}
+   if(landing&&!J.some(j=>Math.hypot(j[0]-B.x,j[1]-B.z)<100))s.dock++;
+   const e=ISL.find(e=>e.o.big&&e.o.form.i===Q.at(B.x-S.x,B.z-S.z));if(!e.lab||e.lab.lodFar)s.far+=.25;
+   if((s.t*4|0)%4===0)await new Promise(r=>setTimeout(r,0))}
+  return Object.assign({done:s.i>=P.length||s.t>=4000,of:P.length,bumps:R.bumps.slice()},s)});if(!r.done)continue;
+  if(r.land||r.cam||r.dock||r.skip.length)bad++;console.log(name,'wind',wd,': once round in',(r.t/60).toFixed(1),'min,',r.i+'/'+r.of,'points,',r.bumps.length,'bumps',r.bumps.slice(0,12).join(' '),', stuck',r.skip.length,r.skip.slice(0,6).join(' '),', on land',r.land,', camera in land',r.cam,r.cm.join(' '),', Dock far from a jetty',r.dock,', beside a part still in its far model',r.far+' s');break}}
+await k.end();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

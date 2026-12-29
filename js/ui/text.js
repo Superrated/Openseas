@@ -71,6 +71,15 @@ function triggers(x, z, dt) {
         say(o.who, o.text);
       }
       if (!inside && !o.once) fired.delete(o.id);
+    } else if (o.big && typeof BIG_AT !== 'undefined' && BIG_AT[o.big]) {
+      // (a part of a large island: the name of the stretch you are sailing along)
+      const Q = BIG_AT[o.big], X = x - Q.S.x, Z = z - Q.S.z;
+      if (triggers.part !== o.id && Q.d(X, Z) > -110 && Q.at(X, Z) === o.form.i) {
+        triggers.part = o.id;
+        placeEl.textContent = o.name;
+        placeEl.style.opacity = 1;
+        placeT = 4.5;
+      }
     } else if (o.t === 'island' && o.name) {
       const d = Math.hypot(x - o.x, z - o.z);
       if (d < o.r * 1.9 && !named.has(o.id)) {
