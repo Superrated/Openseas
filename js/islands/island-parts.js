@@ -53,11 +53,11 @@ function* bigMake(name) {
       const e = d(x, z), W2 = weigh(x, z, true), n1 = fbm(x * 0.021 + 3, z * 0.021, sd + 401), n2 = fbm(x * 0.06, z * 0.06 + 5, sd + 402), n3 = fbm(x * 0.12, z * 0.12, sd + 403);
       let r = 0;
       {
-        // (where a cliff comes down to a beach it does so in steps, not along a ruler)
+        // (where a cliff comes down to a beach it does so in steps, not along a ruler. Inland it just slopes)
         let q = 0;
         for (let k = 0; k < W2.length; k++) q += W2[k] * PT[k].soft;
         if (q > 0.02 && q < 0.98) {
-          const v = q * 3 + 0.5 * n1, f = Math.floor(v), h = clamp(lerp(q, (f + smooth(0.3, 0.7, v - f) - 0.5 * n1) / 3, 0.6), 0, 1);
+          const v = q * 3 + 0.5 * n1, f = Math.floor(v), h = clamp(lerp(q, (f + smooth(0.3, 0.7, v - f) - 0.5 * n1) / 3, 0.6 * smooth(55, 22, e)), 0, 1);
           for (let k = 0; k < W2.length; k++) W2[k] *= PT[k].soft ? h / q : (1 - h) / (1 - q);
         }
       }
