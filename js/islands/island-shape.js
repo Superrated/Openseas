@@ -57,10 +57,9 @@ const SHAPE_KINDS = {
     return { spine: [[-L + w, 0, w], [-L * 0.2, 5, w * 0.95], [L * 0.35, 2, w * 0.72], [L - w * 0.6, -6, w * 0.5]] };
   }
 };
-function* islandShape(form, seed) {
-  const F = Object.assign({}, SHAPE_KINDS[form.kind] ? SHAPE_KINDS[form.kind](form) : {}, form),
-    TA = Math.PI * 2,
-    rough = F.rough === undefined ? 1 : F.rough;
+// the coastline of a plan: points in even steps, and at each of them which way the sea is
+function* shapeCoast(F, seed, G = 2.5) {
+  const rough = F.rough === undefined ? 1 : F.rough;
   let t0 = performance.now();
   const late = () => (performance.now() - t0 > 2.5 ? ((t0 = performance.now()), false) || true : false);
   // ---- the land as a field: metres inside the coast, roughly ----
@@ -78,15 +77,16 @@ function* islandShape(form, seed) {
     field = (x, z) => {
       let f = chain(F.spine, x, z);
       if (F.bites) f = smin(f, -chain(F.bites, x, z), 7);
-      return f + rough * (5.5 * fbm(x * 0.021 + 7, z * 0.021, seed + 301) + 3 * fbm(x * 0.052, z * 0.052 + 3, seed + 302));
+      return f + (F.swell ? F.swell * (fbm(x * 0.0062 + 2, z * 0.0062, seed + 303) * 2.4 + fbm(x * 0.013, z * 0.013 + 8, seed + 304)) : 0) + rough * (5.5 * fbm(x * 0.021 + 7, z * 0.021, seed + 301) + 3 * fbm(x * 0.052, z * 0.052 + 3, seed + 302));
     };
+  const mg = 12 + 1.6 * (F.swell || 0);
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (const p of F.spine) {
-    x0 = Math.min(x0, p[0] - p[2] - 12); x1 = Math.max(x1, p[0] + p[2] + 12);
-    z0 = Math.min(z0, p[1] - p[2] - 12); z1 = Math.max(z1, p[1] + p[2] + 12);
+    x0 = Math.min(x0, p[0] - p[2] - mg); x1 = Math.max(x1, p[0] + p[2] + mg);
+    z0 = Math.min(z0, p[1] - p[2] - mg); z1 = Math.max(z1, p[1] + p[2] + mg);
   }
   // ---- its coastline: the longest loop where the field is 0 (marching squares) ----
-  const G = 2.5, nx = Math.ceil((x1 - x0) / G) + 1, nz = Math.ceil((z1 - z0) / G) + 1, V = new Float32Array(nx * nz);
+  const nx = Math.ceil((x1 - x0) / G) + 1, nz = Math.ceil((z1 - z0) / G) + 1, V = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) {
     for (let i = 0; i < nx; i++) V[j * nx + i] = field(x0 + i * G, z0 + j * G);
     if (late()) yield 0;
@@ -140,20 +140,15 @@ function* islandShape(form, seed) {
     for (let i = 0; i < N; i++) if (O[i][0] - Math.abs(O[i][1]) * 0.3 > O[b][0] - Math.abs(O[b][1]) * 0.3) b = i;
     O = O.slice(b).concat(O.slice(0, b));
   }
-  const len = even(O, N).len, R = len / TA, area = area2(O),
-    NR = O.map((_, i) => { const p = O[(i - 4 + N) % N], q = O[(i + 4) % N], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1; return [dz / l, -dx / l]; });
-  const crd = (T, a, k) => { // (between two points of a table round the coast)
-    const u = ((((a / TA) % 1) + 1) % 1) * N, i = Math.floor(u) % N, f = u - Math.floor(u), p = T[i], q = T[(i + 1) % N];
-    return p[k] + (q[k] - p[k]) * f;
-  };
-  // ---- from a place to (a, r): a grid of vectors [r cos a, r sin a] and of metres inland, read by interpolation ----
-  const D = Math.min(F.band || 9, (Math.max(...F.spine.map(p => p[2])) * 0.5)), H = 2.5, pad = 60,
-    gx = x0 - pad, gz = z0 - pad, mx = Math.ceil((x1 - x0 + 2 * pad) / H) + 1, mz = Math.ceil((z1 - z0 + 2 * pad) / H) + 1,
-    QX = new Float32Array(mx * mz), QZ = new Float32Array(mx * mz), DI = new Float32Array(mx * mz), IN = [];
-  // the nearest place on the coast: metres (inland +) and bearing
+  const NR = O.map((_, i) => { const p = O[(i - 4 + N) % N], q = O[(i + 4) % N], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1; return [dz / l, -dx / l]; });
+  return { O, NR, x0, x1, z0, z1, len: even(O, N).len, area: area2(O) };
+}
+// the nearest place on a coast: metres (inland +) and bearing round it
+function shapeNear(O, NR) {
+  const N = O.length, TA = Math.PI * 2;
   const CELL = 12, B = new Map();
   O.forEach((p, i) => { const k = Math.floor(p[0] / CELL) * 4096 + Math.floor(p[1] / CELL); (B.get(k) || B.set(k, []).get(k)).push(i); });
-  const near = (x, z) => {
+  return (x, z) => {
     let bi = -1, bd = 1e18;
     const ci = Math.floor(x / CELL), cj = Math.floor(z / CELL);
     for (let q = 0; q < 24 && (bi < 0 || (q - 1) * CELL < Math.sqrt(bd)); q++)
@@ -164,13 +159,48 @@ function* islandShape(form, seed) {
         }
     let u = bi, best = bd, sg = 0;
     for (const s of [bi - 1, bi]) {
-      const p = O[(s + N) % N], q = O[(s + 1 + N) % N], dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz), 0, 1),
+      const p = O[(s + N) % N], q = O[(s + 1 + N) % N], dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((x - p[0]) * dx + (z - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1),
         ex = x - p[0] - dx * t, ez = z - p[1] - dz * t, d = ex * ex + ez * ez;
-      if (d <= best + 1e-9) { best = d; u = s + t; sg = dx * ez - dz * ex; }
+      if (d <= best + 1e-9) {
+        // (nearest to a sharp corner: the side you are on is told by the edge you are furthest from the line of)
+        const g = (dx * ez - dz * ex) / (Math.hypot(dx, dz) || 1);
+        if (!(s === bi && Math.abs(d - best) < 1e-6 && Math.abs(sg) > Math.abs(g))) sg = g;
+        best = d;
+        u = s + t;
+      }
     }
     if (!sg) sg = -(x - O[bi][0]) * NR[bi][0] - (z - O[bi][1]) * NR[bi][1];
     return [Math.sqrt(best) * (sg > 0 ? 1 : -1), (u / N) * TA];
   };
+}
+// form: what the settings ask for. Gives everything the generator wants to know about places on that island
+function* islandShape(form, seed) {
+  let F = Object.assign({}, SHAPE_KINDS[form.kind] ? SHAPE_KINDS[form.kind](form) : {}, form),
+    C,
+    PART = null;
+  if (form.kind === 'part') {
+    // (a part of a large island: its outline is there already, part coast, part cut: island-parts.js)
+    const B2 = yield* bigMake(form.of), q = (PART = B2.parts[form.i]), w = Math.sqrt(Math.abs(q.O.reduce((a, p, i) => { const n = q.O[(i + 1) % q.O.length]; return a + p[0] * n[1] - n[0] * p[1]; }, 0) / 2) / Math.PI);
+    F = Object.assign({ spine: [[0, 0, Math.min(w, 75)]] }, form);
+    C = { O: q.O, NR: q.N, x0: Math.min(...q.O.map(p => p[0])) - 8, x1: Math.max(...q.O.map(p => p[0])) + 8, z0: Math.min(...q.O.map(p => p[1])) - 8, z1: Math.max(...q.O.map(p => p[1])) + 8, len: q.O.length * 1.25, area: w * w * Math.PI };
+    PART.big = B2;
+  } else C = yield* shapeCoast(F, seed);
+  const { O, NR, x0, x1, z0, z1, len, area } = C,
+    N = O.length,
+    TA = Math.PI * 2,
+    R = len / TA;
+  let t0 = performance.now();
+  const late = () => (performance.now() - t0 > 2.5 ? ((t0 = performance.now()), true) : false);
+  const crd = (T, a, k) => { // (between two points of a table round the coast)
+    const u = ((((a / TA) % 1) + 1) % 1) * N, i = Math.floor(u) % N, f = u - Math.floor(u), p = T[i], q = T[(i + 1) % N];
+    return p[k] + (q[k] - p[k]) * f;
+  };
+  const crd1 = (T, a) => { const u = ((((a / TA) % 1) + 1) % 1) * N, i = Math.floor(u) % N, f = u - Math.floor(u); return T[i] * (1 - f) + T[(i + 1) % N] * f; };
+  // ---- from a place to (a, r): a grid of vectors [r cos a, r sin a] and of metres inland, read by interpolation ----
+  const D = Math.min(F.band || 9, (Math.max(...F.spine.map(p => p[2])) * 0.5)), H = 2.5, pad = 60,
+    gx = x0 - pad, gz = z0 - pad, mx = Math.ceil((x1 - x0 + 2 * pad) / H) + 1, mz = Math.ceil((z1 - z0 + 2 * pad) / H) + 1,
+    QX = new Float32Array(mx * mz), QZ = new Float32Array(mx * mz), DI = new Float32Array(mx * mz), IN = [];
+  const near = shapeNear(O, NR);
   for (let j = 0; j < mz; j++)
     for (let i = 0; i < mx; i++) {
       const k = j * mx + i, [d, a] = near(gx + i * H, gz + j * H), r = R - Math.min(d, D);
@@ -251,6 +281,26 @@ function* islandShape(form, seed) {
     const e = crd(O, a, k) - crd(NR, a, k) * D; // (the two agree on the seam)
     return t + (e - t) * smooth(s - 6, s, r);
   };
+  // (a part of a large island: where its edge is a cut and no coast, and what it shares with the others)
+  let part = null;
+  if (PART) {
+    const B2 = PART.big, FL = PART.F, sd = new Float32Array(N), ox = PART.ox, oz = PART.oz, ix = a => Math.round((((a / TA) % 1) + 1) % 1 * N) % N;
+    let c = 1e4;
+    for (let i = 0; i < 2 * N; i++) c = FL[i % N] ? 0 : c + 1.25, (sd[i % N] = i < N ? c : Math.min(sd[i % N], c));
+    c = 1e4;
+    for (let i = 2 * N; i--;) c = FL[i % N] ? 0 : c + 1.25, (sd[i % N] = Math.min(sd[i % N], c));
+    const sf = O.map(p => B2.soft(p[0] + ox, p[1] + oz)), wd = O.map(p => B2.wide(p[0] + ox, p[1] + oz));
+    part = {
+      big: B2, ox, oz, i: form.i,
+      cut: a => FL[ix(a)] === 1, // (no coast here: another part begins)
+      k: a => smooth(1, 16, sd[ix(a)]), // (0 beside a cut: what the parts do on their own stops before it)
+      soft: a => crd1(sf, a), // (1: a beach, 0: a cliff)
+      wide: a => crd1(wd, a),
+      cliff: a => FL[ix(a)] !== 1 && crd1(sf, a) < 0.93,
+      y: (x, z) => B2.y(x + ox, z + oz),
+      dc: (x, z) => B2.d(x + ox, z + oz) // (metres from the real coast)
+    };
+  }
   const ext = Math.max(...O.map(p => Math.hypot(p[0], p[1])));
   // the island as a few discs, for what only knows discs: calm water, the wind shadow, the reflection
   const discs = [];
@@ -267,7 +317,7 @@ function* islandShape(form, seed) {
     }
   }
   return {
-    F, R, len, area, ext, O, N: NR, discs,
+    F, R, len, area, ext, O, part, N: NR, discs,
     RS: Math.max(...F.spine.map(p => p[2])) * 1.05, // (what the size of a hill or a terrace goes by)
     x: (a, r) => place(a, r, 0),
     z: (a, r) => place(a, r, 1),
@@ -295,7 +345,7 @@ function* islandShape(form, seed) {
       return y;
     } : null,
     // (may something stand in the water here, r metres round? Not where a bay has to stay open, not against the coast)
-    open: (x, z, r) => q3(x, z)[2] < -(r + 6) && !(F.keep || []).some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + r)
+    open: (x, z, r) => (part ? part.dc(x, z) : q3(x, z)[2]) < -(r + 6) && !(F.keep || []).some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + r)
   };
 }
 // the ground of such an island before it is built (the chart, a ship that asks for depth): its coast, worked out the first time somebody asks
@@ -309,6 +359,7 @@ function shapeGround(o) {
       S = r.value;
     }
     const d = S.d(x, z);
+    if (S.part) return d > -0.5 ? Math.min(12, S.part.y(x, z)) : S.part.cut(S.a(x, z)) || d < -5 ? -99 : -1;
     return d > 0 ? Math.min(3 + d * 0.5, o.h * 0.5) : d > -5 ? -1 : -99;
   };
 }

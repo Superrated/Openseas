@@ -1,6 +1,6 @@
 #!/bin/bash
-# the same three steps for the tryout islands of another shape (islands/shapes-tryout.js), into a file of their own: far-baked.js is not touched.
-# (run tests/prep.sh first. Triangles go by the length of the coast: 1500 for 330 m, as an ordinary island has)
+# the same three steps for the tryout islands of another shape (islands/shapes-tryout.js, big-tryout.js), into a file of their own: far-baked.js is not touched.
+# (run tests/prep.sh first. Triangles go by the length of the outline: 1500 for 330 m, as an ordinary island has)
 set -e; cd "$(dirname "$0")/../.."; T=$(mktemp -d)
 g++ -O3 -march=native -o $T/simplify tools/far-bake/simplify.cpp
 SHAPES=1 node tools/far-bake/export.js tests/out/game $T/isl

@@ -42,12 +42,15 @@ const SHAPES_TRY = [
     dials: { height: 12, arch: 'Mesa', cliff: 'Fluted', life: 'Wild', bare: true, hero: 'Whale bones', fix: true, cove: 0.35, green: 0.6, stacks: 0, falls: 'Off', character: 'Green', feature: 'None', marks: 'rowboat cairn' }
   }
 ];
+function shapesBaked() {
+  if (shapesBaked.done || typeof SHAPES_BAKED === 'undefined') return;
+  shapesBaked.done = true;
+  FAR_BAKED.push(...SHAPES_BAKED);
+  farByS = null;
+}
 function shapesAdd() {
   if (ISL.some(e => e.o.name === SHAPES_TRY[0].name)) return;
-  if (typeof SHAPES_BAKED !== 'undefined') {
-    FAR_BAKED.push(...SHAPES_BAKED);
-    farByS = null;
-  }
+  shapesBaked();
   let id = 1 + Math.max(...D.objs.map(o => o.id || 0));
   for (const q of SHAPES_TRY)
     D.objs.push(Object.assign({ id: id++, t: 'island', rough: 0.7, cliff: 0.3, trees: 0.55, pal: 'green', land: true, reg: 'king', main: false, lore: '' }, q));

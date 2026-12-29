@@ -2,7 +2,7 @@
 // node tools/far-bake/export.js <game> <dir> [name,...]
 (async()=>{const fs=require('fs'),[root,dir,only]=process.argv.slice(2);fs.mkdirSync(dir,{recursive:true});
 const k=await require('../../tests/kit.js')(root,{dpr:1}),pg=k.pg;
-const L=await pg.evaluate(sh=>{TEST.noRender=true;TEST.step(.1);if(sh)shapesAdd();return ISL.map(e=>e.o.name)},process.env.SHAPES);const meta=[];const SHN=process.env.SHAPES&&await pg.evaluate(()=>SHAPES_TRY.map(q=>q.name));
+const L=await pg.evaluate(sh=>{TEST.noRender=true;TEST.step(.1);if(sh){shapesAdd();Object.keys(BIG).forEach(bigAdd)}return ISL.map(e=>e.o.name)},process.env.SHAPES);const meta=[];const SHN=process.env.SHAPES&&await pg.evaluate(()=>ISL.filter(e=>e.o.form).map(e=>e.o.name));
 for(let i=0;i<L.length;i++){if(SHN&&!SHN.includes(L[i]))continue;if(only&&!only.split(',').includes(L[i]))continue;
 const r=await pg.evaluate(i=>{const e=ISL[i],o=e.o,B0=LAB.make(o),R=B0.root;R.updateMatrixWorld(true);const out=[],v=new THREE.Vector3(),inv=new THREE.Matrix4();const skip=new Set();
 for(const b of B0.anim.birds||[])skip.add(b.m);for(const f of B0.anim.foam||[])skip.add(f.m);for(const s of B0.anim.smoke||[])for(const p of s.p)skip.add(p.m);

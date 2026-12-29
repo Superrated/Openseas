@@ -8262,6 +8262,10 @@ const GM = (() => {
       AN = (x, z) => (SH ? SH.a(x, z) : Math.atan2(z, x)),
       RD = (x, z) => (SH ? SH.r(x, z) : Math.hypot(x, z)),
       BE = a => (SH ? SH.b(a) : a), // (which way the sea is from there)
+      SP = SH && SH.part, // (a part of a large island: island-parts.js)
+      CUT = a => !!SP && SP.cut(a),
+      SOFTA = a => (SP && !SP.cut(a) ? SP.soft(a) : 0), // (how much of a beach the shore is there)
+      
       seed = S.seed | 0,
       R = SH ? SH.R : S.size,
       RS = SH ? SH.RS : R, // (what hills and terraces are measured by)
@@ -8289,6 +8293,9 @@ const GM = (() => {
       accent: col(PP.accent),
       wood: col(PP.wood)
     };
+    if (S.tint) for (const k in S.tint) P[k] = Array.isArray(S.tint[k]) ? S.tint[k].map(col) : col(S.tint[k]);
+    const grassOf = d => ((d.tint && d.tint.grass) || PALETTES[d.palette || 'Meadow'].grass).map(col),
+      GRS = SP ? SP.big.S.parts.map(p => grassOf(p.dials)) : null; // (the grass of the neighbours: colours run into each other)
     {
       const vr = rng(seed * 233 + 64);
       SETTLE = S.settle === 'Auto' ? SETTLES[Math.floor(vr() * SETTLES.length)] : S.settle;
@@ -8328,7 +8335,7 @@ const GM = (() => {
     for (let k = 2; k <= 7; k++) HM.push([k, ((or() * 2 - 1) * 0.15) / Math.pow(k, 0.75), or() * TAU]);
     const thc0 = or() * TAU,
       thc = SH && SH.F.land ? SH.of(SH.F.land) : S.aim === undefined ? thc0 : S.aim, // (which way the landing looks)
-      wc = 0.26 + or() * 0.12,
+      wc = (0.26 + or() * 0.12) * (SP ? 95 / R : 1), // (so many radians: on a long outline fewer for the same metres)
       cove = ARCH === 'Hook harbour' ? Math.min(S.cove, 0.3) : S.cove;
     // the outline family: round, long, lobed, angular, with headlands, or bitten by a big bay; tabulated once, read by interpolation
     const OL = S.outline === 'Auto' ? weighted(OUTLINES, outlineWeight, rng(seed * 163 + 36)()) : S.outline,
@@ -8444,7 +8451,7 @@ const GM = (() => {
         f = u - i;
       return T[i] * (1 - f) + T[i + 1] * f;
     };
-    const r0 = a => R * OSC * lut(LUT, a),
+    const r0 = a => (SP ? R + R * (lut(LUT, a) - 1) * SP.k(a) : R * OSC * lut(LUT, a)),
       rShape = a => lut(LUTS, a);
     const notch = a => Math.exp(-Math.pow(wrapA(a - thc) / wc, 2));
     // (a gorge: water you can sail on inside the island. Steep walls, a flat end, at S.gorge.a from the landing)
@@ -8668,6 +8675,10 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           b = fz - j,
           m = A => (A[k] * (1 - a) + A[k + 1] * a) * (1 - b) + (A[k + LVS] * (1 - a) + A[k + LVS + 1] * a) * b,
           w = m(LVW);
+        if (SP && w > 0) {
+          const q = smooth(1, 14, SH.d(x, z)); // (not across the seam)
+          return y * (1 - w * q) + m(LVH) * q;
+        }
         return w <= 0 ? y : y * (1 - w) + m(LVH); // (LVH holds height times weight)
       },
       levelPlan = bare => {
@@ -8700,7 +8711,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         else put(HX, HZ, Math.min(15, far * 0.6), Math.min(23, far * 0.95), hh);
       };
     const relief = (x, z, a, u, y) => {
-      if (!RLF) return y;
+      if (!RLF || SP) return y;
       if (ARCH === 'Volcano') {
         const mid = smooth(0.1, 0.2, u) * smooth(0.7, 0.45, u);
         return y - Hh * 0.17 * mid * (1 - gulA(a, u)) + Hh * 0.07 * smooth(0.22, 0.13, u) * smooth(0.05, 0.12, u) * Math.sin(a * 5 + rs1);
@@ -8766,6 +8777,12 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           Hh * 0.05 * fbm(x * 0.03, z * 0.03, seed + 3) +
           0.5 * fbm(x * 0.11, z * 0.11, seed + 4) +
           (Hh * 0.11 * (x * Math.cos(td) + z * Math.sin(td))) / R;
+      if (SP) {
+        const m = smooth(3, 24, SH.d(x, z)), c = smooth(0, 16, SP.dc(x, z));
+        y = SP.y(x, z);
+        if (m * c > 0) for (const k of KN) y += m * c * k[2] * Math.exp(-((x - k[0]) ** 2 + (z - k[1]) ** 2) / (k[3] * k[3]));
+        return y;
+      }
       for (const k of KN) y += k[2] * Math.exp(-((x - k[0]) ** 2 + (z - k[1]) ** 2) / (k[3] * k[3]));
       if (MOUND) y += MOUND[2] * smooth(MOUND[4], MOUND[3], Math.hypot(x - MOUND[0], z - MOUND[1]));
       return y;
@@ -8807,11 +8824,17 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         cols = [],
         idx = [];
       const gcol = (x, z, yy) => {
-        const n1 = fbm(x * 0.028, z * 0.028, seed + 11),
-          n2 = fbm(x * 0.06 + 9, z * 0.06, seed + 12),
-          n3 = fbm(x * 0.15, z * 0.15, seed + 13);
-        let c = mix(P.grass[1], P.grass[0], smooth(-0.18, 0.06, n1));
-        c = mix(c, P.grass[2], smooth(0.22, 0.38, n2) * 0.85);
+        const bx = SP ? SP.ox : 0, bz = SP ? SP.oz : 0, gs = SP ? SP.big.S.seed : seed, // (over a seam the same patches run on)
+          n1 = fbm((x + bx) * 0.028, (z + bz) * 0.028, gs + 11),
+          n2 = fbm((x + bx) * 0.06 + 9, (z + bz) * 0.06, gs + 12),
+          n3 = fbm((x + bx) * 0.15, (z + bz) * 0.15, gs + 13),
+          patch = g => mix(mix(g[1], g[0], smooth(-0.18, 0.06, n1)), g[2], smooth(0.22, 0.38, n2) * 0.85);
+        let c;
+        if (SP) {
+          const w = SP.big.weigh(x + bx, z + bz, false);
+          c = [0, 0, 0];
+          for (let k = 0; k < w.length; k++) if (w[k] > 0.004) { const q = patch(GRS[k]); for (let j = 0; j < 3; j++) c[j] += q[j] * w[k]; }
+        } else c = patch(P.grass);
         if (ARCH === 'Volcano') {
           const e0 = Math.max(4, Hh * 0.25);
           c = mix(
@@ -8835,6 +8858,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         // where the ground is steep the turf gives way to bare earth and rock
         if (RLF && ARCH !== 'Volcano' && ARCH !== 'Sand cay') {
           const sl = Math.hypot(topY(x + 0.9, z) - topY(x - 0.9, z), topY(x, z + 0.9) - topY(x, z - 0.9)) / 1.8;
+          if (SP && yy < 1.5) c = mix(mul(P.sand, 0.8), c, smooth(0.5, 1.5, yy)); // (wet ground, the banks of a creek)
           c = mix(c, mul(P.grass[1], 0.72), smooth(0.42, 0.8, sl) * 0.7);
           c = mix(c, mul(P.rock[1], 1.0 + 0.2 * n3), smooth(0.85, 1.25, sl + 0.5 * n3));
         }
@@ -8847,10 +8871,10 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         for (let j = -Zn; j <= Zn; j++) {
           for (let i = -X; i <= X; i++) {
             let x = (i + (j & 1 ? 0.5 : 0)) * h, z = j * hz;
-            const d = SH.d(x, z) - rim;
+            const cut = SP && CUT(AN(x, z)), d = SH.d(x, z) - (cut ? -2 : rim); // (a cut: the parts lie two metres over each other)
             if (d < -h * 0.5) continue;
             if (d < h * 0.5) {
-              const a = AN(x, z), r = rA(a) * 0.985;
+              const a = AN(x, z), r = cut ? R + 2 : rA(a) * 0.985;
               x = PX(a, r);
               z = PZ(a, r);
             }
@@ -8962,7 +8986,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           f = v - Math.floor(v),
           s = clamp((Math.floor(v) + smooth(0.78, 0.98, f)) / n, 0, 1), // (shelves)
           q = 0.35 * w + 0.65 * s * smooth(0, 0.12, w);
-        return m * Math.min(1, e / 11) * (5.0 * b * q - 1.5 * (1 - b) * Math.sin(Math.PI * Math.min(1, w * 1.15)));
+        return m * (SP ? SP.k(a) * (1 - SOFTA(a)) : 1) * Math.min(1, e / 11) * (5.0 * b * q - 1.5 * (1 - b) * Math.sin(Math.PI * Math.min(1, w * 1.15)));
       };
     const W = (a, y, o) => {
       const rr = rA(a) + o + batter(a, y) + macro(a, y);
@@ -9507,7 +9531,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       fr.push(1);
       LGo = (a, k) => {
         if (k >= nL) return 0;
-        const q = (1 - stZ(a)) * (1 - smooth(0.05, 0.45, notch(a)));
+        const q = (1 - stZ(a)) * (1 - smooth(0.05, 0.45, notch(a))) * (SP ? SP.k(a) * (1 - SOFTA(a)) : 1);
         return (
           q *
             ((nL - 1 - k) * 1.5 * ph[k][2] +
@@ -9597,11 +9621,52 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         }
     }
 
+    // a part of a large island: a beach wherever its shore is one, narrower and lower where the cliff takes over
+    const sbY = (a, t) => lerp(Math.min(edgeY(a) - 0.3, 0.25 + 1.6 * SOFTA(a)), -1.3, Math.pow(t, 0.8)),
+      sbR = (a, t) => lerp(rA(a) - (SOFTA(a) > 0.9 ? 2.6 : 0.8), rA(a) + 1 + (SP ? SP.wide(a) : 0) * (0.86 + 0.14 * Math.sin(a * 5 + seed)) * SOFTA(a), t);
+    if (SP) {
+      const NR = 12, pos = [], cols = [], idx = [], gs = SP.big.S.seed;
+      for (let i = 0; i <= M; i++) {
+        const a = A(i);
+        for (let j = 0; j <= NR; j++) {
+          const t = j / NR, r = sbR(a, t), x = PX(a, r), z = PZ(a, r), y = sbY(a, t) + (j === 0 && SOFTA(a) > 0.9 ? 0.18 : 0), n = fbm((x + SP.ox) * 0.09, (z + SP.oz) * 0.09, gs + 15);
+          pos.push(x, y, z);
+          cols.push(...(y < 0.05 ? mix(P.sand, P.rock[2], 0.4) : y < 0.4 ? mul(P.sand, 0.82) : mul(P.sand, 0.95 + 0.14 * n)));
+        }
+        if (i && SOFTA(a) > 0.03 && SOFTA(A(i - 1)) > 0.03)
+          for (let j = 0; j < NR; j++) {
+            const p = (i - 1) * (NR + 1) + j, q = p + 1, u = p + NR + 1, v = u + 1;
+            idx.push(p, u, q, q, u, v);
+          }
+      }
+      if (idx.length) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        const m = new THREE.Mesh(g, MAT);
+        m.receiveShadow = true;
+        root.add(m);
+      }
+    }
     // the rock goes to a mesh of its own. Its shelves grow turf (or carry snow), its shoulders are pale
     const GR = new Geo();
+    const trim = (g, from) => {
+      // (what the coast's makers put where there is no such coast: on a cut, on a beach)
+      const p = g.p, c = g.c;
+      let w = from;
+      for (let i = from; i < p.length; i += 9) {
+        if (!SP.cliff(AN((p[i] + p[i + 3] + p[i + 6]) / 3, (p[i + 2] + p[i + 5] + p[i + 8]) / 3))) continue;
+        if (w !== i) for (let j = 0; j < 9; j++) { p[w + j] = p[i + j]; c[w + j] = c[i + j]; }
+        w += 9;
+      }
+      p.length = c.length = w;
+    };
     if (!SOFT) {
       GR.p = G.p.splice(rock0);
       GR.c = G.c.splice(rock0);
+      if (SP) trim(GR, 0);
       const p = GR.p,
         c = GR.c;
       for (let i = 0; i < p.length; i += 9) {
@@ -9656,6 +9721,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
     // ---- the grass lip: a thick turf edge hanging over the top of the walls ----
     if (!SOFT) {
       const lr = rng(seed * 19 + 4),
+        lip0 = G.p.length,
         drop = [];
       let cur = 0;
       for (let i = 0; i <= M; i++) {
@@ -9725,6 +9791,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           }
         }
       }
+      if (SP) trim(G, lip0);
     }
 
     yield 'the cove: a beach of soft sand w';
@@ -9828,6 +9895,16 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         }
         return shR(a, lo);
       }
+      if (SOFTA(a) > 0.25) {
+        let lo = 0,
+          hi = 1;
+        for (let q = 0; q < 12; q++) {
+          const t = (lo + hi) / 2;
+          if (sbY(a, t) > 0.02) lo = t;
+          else hi = t;
+        }
+        return sbR(a, lo);
+      }
       if (!(cove > 0.08) || notch(a) < 0.12) return rA(a) + 1.4 + batter(a, 0) + 0.5 + baseOut(a) + Math.max(0, macro(a, 0));
       let lo = 0,
         hi = 1;
@@ -9843,6 +9920,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
     // (wild islands get the same way up, in rough stone, unlit: an old landing left by whoever was here before. S.bare: nobody ever was)
     if (!S.bare) {
       const top = edgeY(stTopA),
+        LOW = SOFT || SOFTA(thc) > 0.5, // (a landing on a beach: no stair, no platform)
         sr = a => rA(a) + 5.8,
         sr2 = a => rA(a) + 2.2,
         y0 = 1.5,
@@ -9856,7 +9934,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             : srg() < 0.25
               ? 1
               : 0;
-      if (!SOFT)
+      if (!LOW)
         [
           [fa, fm2, y0, mid, sr],
           [fm2, stTopA, mid, top - 0.1, sr2]
@@ -9881,7 +9959,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             7
           );
         });
-      if (!SOFT) {
+      if (!LOW) {
         const lr = rA(fm2) + 4.0,
           x = PX(fm2, lr),
           z = PZ(fm2, lr),
@@ -9894,7 +9972,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             limb(G, [px, mid - 7, pz], [px, mid, pz], 0.1, 0.1, mul(P.wood, 0.8), 4);
           }
       }
-      {
+      if (!SP || !LOW) {
         const a = stTopA,
           x = PX(a, rA(a) + 0.4),
           z = PZ(a, rA(a) + 0.4);
@@ -9925,7 +10003,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         tg = ja + Math.PI / 2,
         tx = Math.cos(tg),
         tz = Math.sin(tg),
-        r0j = cove > 0.08 || SOFT ? Math.max(sr(ja0) - 0.5, waterR(ja0) - 2.5) : sr(ja0) - 0.6,
+        r0j = cove > 0.08 || LOW ? Math.max(sr(ja0) - 0.5, waterR(ja0) - 2.5) : sr(ja0) - 0.6,
         jx = SH ? PX(ja0, r0j) - cj * r0j : 0, // (the jetty is a straight line, out from wherever it starts)
         jz = SH ? PZ(ja0, r0j) - sj * r0j : 0,
         jl = 15 + srg() * 6,
@@ -10068,7 +10146,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         }
       }
       // where the jetty meets a beach, a few steps down onto the sand
-      if (cove > 0.08 || SOFT) {
+      if (cove > 0.08 || LOW) {
         const [sx, sz] = at(-0.3, 0);
         G.box(sx, 0.2, sz, 2.4, dy - 0.25, 0.9, mul(JW, 0.85), tg);
       } else {
@@ -10084,7 +10162,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       for (let i = 0; i < M; i += 2) {
         const a = A(i);
         if (notch(a) > 0.25 || br() > 0.5) continue;
-        if (stZ(a) > 0.2 || SOFT) continue;
+        if (stZ(a) > 0.2 || SOFT || (SP && !SP.cliff(a))) continue;
         const rr = rA(a) + 1.8 + br() * 2.2 + baseOut(a),
           x = PX(a, rr),
           z = PZ(a, rr),
@@ -10101,7 +10179,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       HB = (() => {
         const p0 = PPL;
         PPL = null;
-        const r = buildHero(heroName, P, tha, hr);
+        const r = heroName === 'None' ? { HG: new THREE.Group(), heroR: 0.1, smoke: [], people: [] } : buildHero(heroName, P, tha, hr);
         PPL = p0;
         return r;
       })(),
@@ -10123,7 +10201,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
     let heroR = HB.heroR * HS;
     CUR.hero = heroName;
     CUR.pal = palName;
-    LMSL.push({ x: HX, z: HZ, r: heroR, name: 'the ' + heroName.toLowerCase(), id: 'hero' });
+    if (heroName !== 'None') LMSL.push({ x: HX, z: HZ, r: heroR, name: 'the ' + heroName.toLowerCase(), id: 'hero' });
     if (DECAY) {
       anim.sails = null;
       if (anim.beam) anim.beam.visible = false;
@@ -10288,18 +10366,19 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         fp = [];
       for (let k = 0; k <= n; k++) {
         const a = tha - 0.32 + (0.64 * k) / n,
-          rr = rA(a) * 0.95 - 0.8,
+          rr = CUT(a) ? R * 0.8 : rA(a) * 0.95 - 0.8,
           x = PX(a, rr),
           z = PZ(a, rr);
         fp.push([x, topY(x, z), z]);
       }
-      fenceRun(G, fp, P, rng(seed * 109 + 27));
+      if (!SP) fenceRun(G, fp, P, rng(seed * 109 + 27));
     }
     const occupied = [
       [HX, HZ, heroR + 4],
       [cx, cz, 7]
     ];
     const inside = (x, z, m) => {
+      if (SP) return SP.dc(x, z) > 6 + m && SH.d(x, z) > 0.6 + m * 0.5;
       if (SH) return SH.d(x, z) > Math.max(6, RS * 0.17) + m;
       const rr = rA(AN(x, z)),
         d = RD(x, z);
@@ -12018,6 +12097,17 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         break;
       }
     }
+    if (SP && S.part && S.part.things) {
+      yield 'what this part of the island is made of';
+      const pr2 = rng(seed * 97 + 5);
+      yield* partThings({
+        L: S.part.things, SH, P, G, WG, topY, free, occupied, rg: pr2, lms: LMSL, STK, big: SP.big, ox: SP.ox, oz: SP.oz, H: { col, mul, mix }, path: nearPath, lean: S.lean || 0.6, dry: S.dry === undefined ? 0.2 : S.dry,
+        house: (x, y, z, w, d, h, ry, wall, roof) => house(G, x, y, z, w, d, h, ry, wall, roof, P.wood, { accent: P.accent, rg: pr2 }),
+        smoke: c => anim.smoke.push({ x: c[0], y: c[1], z: c[2], p: [] }),
+        person: (x, y, z) => person(G, x, y, z, pr2() * TAU, [P.accent, col('#e3c25a'), col('#5b86b0'), col('#7a5a3a')][Math.floor(pr2() * 4)], pr2),
+        sheep: (x, y, z) => sheep(G, x, y, z, pr2() * TAU, pr2)
+      });
+    }
     yield 'texture: rock breaking through t';
     // ---- texture: rock breaking through the turf, crowns of rock on the knolls, meadows of one flower each, tall grass in drifts ----
     {
@@ -13386,7 +13476,7 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
       if (!SOFT)
         for (let k = 0; k < Math.round(R * 0.32); k++) {
           const a = cg() * TAU;
-          if (bMask(a) < 0.9) continue;
+          if (bMask(a) < 0.9 || (SP && !SP.cliff(a))) continue;
           const s = 0.9 + cg() * 1.9,
             r = rA(a) + 1.2 + Math.max(0, macro(a, 0)) + baseOut(a) + s * (0.3 + cg());
           crag(GR, PX(a, r), -0.3, PZ(a, r), s, s * (0.7 + cg() * 1.2), cg);
@@ -13409,11 +13499,12 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
         sand: (x, z) => {
           const a = AN(x, z), r = RD(x, z), ra = rA(a);
           if (SOFT) return r > shR(a, 0) && r < shR(a, 1) ? shY(a, clamp((r - shR(a, 0)) / (shR(a, 1) - shR(a, 0)), 0, 1)) : null;
-          if (cove > 0.08 && notch(a) > 0.1 && r > ra - 0.6) return r < beachR(a) ? beachY(a, clamp((r - ra + 0.6) / (beachR(a) - ra + 0.6), 0, 1)) : null;
+          if (SOFTA(a) > 0.1) return r > sbR(a, 0) && r < sbR(a, 1) ? sbY(a, clamp((r - sbR(a, 0)) / (sbR(a, 1) - sbR(a, 0)), 0, 1)) : null;
+            if (cove > 0.08 && notch(a) > 0.1 && r > ra - 0.6) return r < beachR(a) ? beachY(a, clamp((r - ra + 0.6) / (beachR(a) - ra + 0.6), 0, 1)) : null;
           return null;
         },
         // (how far out a hole in the cliff has to stand. Not at the stair, in the cove or behind the waterfall)
-        wall: a => (SOFT || stZ(a) > 0.01 || notch(a) > 0.05 || (aw0 !== null && Math.abs(wrapA(a - aw0)) * rA(a) < 9) ? 0 : Math.max(rA(a), rA(a - 2.4 / R), rA(a + 2.4 / R)) + Math.max(0, macro(a, 0.5)) + baseOut(a) + 0.9)
+        wall: a => (SOFT || (SP && (!SP.cliff(a) || SP.k(a) < 0.9)) || stZ(a) > 0.01 || notch(a) > 0.05 || (aw0 !== null && Math.abs(wrapA(a - aw0)) * rA(a) < 9) ? 0 : Math.max(rA(a), rA(a - 2.4 / R), rA(a + 2.4 / R)) + Math.max(0, macro(a, 0.5)) + baseOut(a) + 0.9)
       });
     }
     yield 'the island in one piece';
@@ -13423,7 +13514,7 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
     yield 'foam round the shore: a steady w';
     // ---- foam round the shore: a steady white line and rings that roll out from it ----
     const foamR = a =>
-      SOFT || (notch(a) > 0.12 && cove > 0.08)
+      SOFT || SOFTA(a) > 0.25 || (notch(a) > 0.12 && cove > 0.08)
         ? waterR(a) + 0.4
         : rA(a) + 1.4 + batter(a, 0) + 0.5 + baseOut(a) + Math.max(0, macro(a, 0));
     const FN = M,
@@ -13444,7 +13535,7 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
       );
       m.renderOrder = 2;
       root.add(m);
-      anim.foam.push({ ring, m, P2, fr: Array.from({ length: FN + 1 }, (_, i) => foamR(A(i))), sh: SH ? Array.from({ length: FN + 1 }, (_, i) => [PX(A(i), R), PZ(A(i), R), Math.cos(BE(A(i))), Math.sin(BE(A(i))), R]) : null });
+      anim.foam.push({ ring, m, P2, fr: Array.from({ length: FN + 1 }, (_, i) => foamR(A(i))), sh: SH ? Array.from({ length: FN + 1 }, (_, i) => [PX(A(i), R), PZ(A(i), R), Math.cos(BE(A(i))), Math.sin(BE(A(i))), R, CUT(A(i))]) : null });
     }
 
     yield 'gulls over the hero ----';
@@ -13558,7 +13649,7 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
       const ok = (x, z, pad) => {
         const a = AN(x, z),
           r = RD(x, z);
-        if (r > rA(a) * 0.95) return false;
+        if (SP ? SP.dc(x, z) < 3.5 || SH.d(x, z) < 0 : r > rA(a) * 0.95) return false;
         if (occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] * 0.8)) return false;
         if (pathPts.length && nearPath(x, z, pad)) return false;
         if (ARCH === 'Volcano' && r < rA(a) * 0.6) return false;
@@ -13681,7 +13772,11 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
         ra = rA(a);
       if (Z_TOWN && Z_TOWN.SQY && Math.hypot(x - Z_TOWN.SQx, z - Z_TOWN.SQz) < Z_TOWN.SQR + 0.3)
         return Z_TOWN.SQY;
-      if (r <= ra * 0.985) return topY(x, z);
+      if (SP) {
+        const d = SH.d(x, z);
+        if (CUT(a)) { if (d > -0.4) return topY(x, z); if (d > -30 && !STK.length && !JET) return -99; }
+        else if (r <= ra - 1.7) return topY(x, z);
+      } else if (r <= ra * 0.985) return topY(x, z);
       for (const q of STK) if (Math.hypot(x - q[0], z - q[1]) < q[2]) return q[3];
       for (const q of HULKS) if (Math.hypot(x - q[0], z - q[1]) < 4.5) return 1.7; // (the ships at anchor: you don't sail through them)
       for (const ml of MOLES)
@@ -13704,6 +13799,11 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
         const al = (x - JET.jx) * Math.cos(JET.ja) + (z - JET.jz) * Math.sin(JET.ja),
           sd = -(x - JET.jx) * Math.sin(JET.ja) + (z - JET.jz) * Math.cos(JET.ja);
         if (al > JET.r0j - 0.5 && al < JET.r0j + JET.jl + 0.5 && Math.abs(sd) < 1.4) return JET.dy;
+      }
+      if (CUT(a)) return -99;
+      if (SOFTA(a) > 0.1) {
+        const q0 = sbR(a, 0), q1 = sbR(a, 1);
+        if (SOFTA(a) > 0.93 || r > ra + 1.6) return r < q1 ? sbY(a, clamp((r - q0) / (q1 - q0), 0, 1)) : -99;
       }
       if (SOFT) {
         const r0s = shR(a, 0),
@@ -14075,7 +14175,7 @@ return s;
       }
       const ph = f.ring === 0 ? 0 : (time * 0.18 + f.ring * 0.5) % 1,
         out = f.ring === 0 ? 0 : ph * 6,
-        w = f.ring === 0 ? 0.9 : 0.7 * (1 - ph) + 0.15;
+        wd = f.ring === 0 ? 0.9 : 0.7 * (1 - ph) + 0.15;
       f.m.material.opacity = f.ring === 0 ? 0.85 : 0.75 * (1 - ph);
       for (let i = 0; i <= anim.M; i++) {
         const a = (i / anim.M) * TAU,
@@ -14085,7 +14185,7 @@ return s;
           q = i * 6;
         if (f.sh) {
           // (a coast of another shape: square to the shore, not away from the middle)
-          const p = f.sh[Math.min(i, f.sh.length - 1)], d = r - p[4];
+          const p = f.sh[Math.min(i, f.sh.length - 1)], d = p[5] ? 0 : r - p[4], w = p[5] ? 0 : wd;
           f.P2[q] = p[0] + p[2] * d;
           f.P2[q + 1] = f.P2[q + 4] = 0.12;
           f.P2[q + 2] = p[1] + p[3] * d;
@@ -14096,9 +14196,9 @@ return s;
         f.P2[q] = c * r;
         f.P2[q + 1] = 0.12;
         f.P2[q + 2] = s * r;
-        f.P2[q + 3] = c * (r + w);
+        f.P2[q + 3] = c * (r + wd);
         f.P2[q + 4] = 0.12;
-        f.P2[q + 5] = s * (r + w);
+        f.P2[q + 5] = s * (r + wd);
       }
       f.m.geometry.attributes.position.needsUpdate = true;
     }
