@@ -4,7 +4,7 @@
 for(const name of names.split(';')){const inf=await pg.evaluate(async([name,off])=>{shapesAdd();LOG.course=1;LOG.ob=99;LOG.visited={Zoutmond:1};LOG.open=8;CRS.on=false;TEST.noRender=true;ENC.cool=SEV.cd=1e9;encStart=function(){};
  const e=TEST.teleport(name,{a:0,d:60});for(let i=0;i<900&&!(e.lab&&e.lab.root&&!e.lab.lodFar);i++){while(CUT.on)cutNext();for(let q=0;q<9&&SPG.on;q++)spgNext();TEST.teleport(name,{a:0,d:60});TEST.step(.3,{dt:.1});await new Promise(r=>setTimeout(r,3))}
  const F=e.lab.form,n=F.coast.length;window.RB={e,F,P:[],bumps:[],wp:null};
- for(let i=0;i<n;i+=5){const p=F.coast[i],q=F.coast[(i+4)%n],r=F.coast[(i-4+n)%n],l=Math.hypot(q[0]-r[0],q[1]-r[1]);let o=null;for(let d=+off;d>=off*.72;d-=1){const x=p[0]+(q[1]-r[1])/l*d,z=p[1]-(q[0]-r[0])/l*d;if(F.d(x,z)<-d*.93&&[0,1,2,3,4,5,6,7].every(k=>groundH(e.o.x+x+Math.cos(k*.785)*7,e.o.z+z+Math.sin(k*.785)*7)<-1)){o=[x,z];break}}if(o)RB.P.push(o)}
+ for(let i=0;i<n;i+=5){const p=F.coast[i],q=F.coast[(i+4)%n],r=F.coast[(i-4+n)%n],l=Math.hypot(q[0]-r[0],q[1]-r[1]);let o=null;const J=e.lms.find(q=>q.id==='jetty'),nj=J&&Math.hypot(p[0]-J.x,p[1]-J.z)<62,o0=nj?44:+off;for(let d=o0;d>=o0*.72;d-=1){const x=p[0]+(q[1]-r[1])/l*d,z=p[1]-(q[0]-r[0])/l*d;if(F.d(x,z)<-d*.93&&[0,1,2,3,4,5,6,7].every(k=>groundH(e.o.x+x+Math.cos(k*.785)*7,e.o.z+z+Math.sin(k*.785)*7)<-1)){o=[x,z];break}}if(o)RB.P.push(o)}
  if(!RB.once){RB.once=1;if(!window._rb){window._rb=1;const _b=bump;bump=function(){if(B.hitCd<0&&B.speed>1.2)RB.bumps.push([(B.x-RB.e.o.x)|0,(B.z-RB.e.o.z)|0].join());return _b.apply(this,arguments)};
   const _x=inX;inX=function(){const G=RB.wp;if(!G)return _x();let w=Math.atan2(-(G[0]-B.x),-(G[1]-B.z));
    // (too close to the wind: zigzag, on the side with the most water)

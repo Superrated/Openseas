@@ -380,7 +380,7 @@ function saveSoon() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(D));
+      localStorage.setItem(KEY, JSON.stringify(D.objs.some(o => o.form) ? Object.assign({}, D, { objs: D.objs.filter(o => !o.form) }) : D)); // (the tryout islands of another shape are never kept: islands/shapes-tryout.js)
     } catch (e) {}
   }, 400);
 }
