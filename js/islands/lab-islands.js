@@ -9073,6 +9073,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           a1 = A(i + m),
           g = P.grass[0],
           bare = SP && Math.max(fall(i), fall(i + m - 1)) > 0.62 && nearEnd(i);
+        if (bare && k === 9 && Math.max(fall(i), fall(i + m - 1)) > 1.3) continue; // (nothing hangs over there: island-parts.js sets the broken stones)
         cliffTile(G_, isleOf('cliff turf', 3, i, k), bare ? [ROCKT, ROCKU] : [mul(g, 1.12), mul(P.grass[1], 1.1)], (a, b, d) => put(lerp(a1, a0, (a + 2.5) / 5), b, d));
       }
     };

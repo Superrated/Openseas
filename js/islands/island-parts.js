@@ -510,11 +510,10 @@ function* partThings(K) {
         if (rg() < 0.16 * smooth(0.1, 0.3, m2)) {
           const e = K.edgeY(a), g = 3 + ((rg() * 4) | 0), S = clamp(e / 18, 0.7, 1.25);
           for (let k = 0; k < g; k++) {
-            const o = k < 2 ? J(-0.5, 2.5) : J(1.5, 8.5), b = a + J(-5, 5) / SH.R, s = (k ? J(0.6, 1.5) : J(1.4, 2.4)) * S;
+            const o = k < 2 ? J(-0.5, 2) : J(1, 4.2), b = a + J(-5, 5) / SH.R, s = (k ? J(0.6, 1.5) : J(1.4, 2.4)) * S;
             if (SH.part.cut(b)) continue;
             const p = K.foot(b, o), c = K.cool(mix(P.rock[(rg() * 2) | 0], P.rock[2], k < 2 ? 0.4 : 0.6), k < 2 ? 0.94 : 0.76);
             isleSet(G, isleOf('cliff fallen', 2, p[0], p[1]), [c, k < 2 ? mix(P.grass[0], c, 0.3) : mul(c, 1.06)], p[0], (k < 2 ? 0.1 : -0.35) * s, p[1], rg() * TAU, s, s * J(0.8, 1.4), s);
-            if (o + s > 6) STK.push([p[0], p[1], s * 1.2, 1]);
           }
         }
       }
@@ -539,6 +538,17 @@ function* partThings(K) {
       const a = E[i], b = E[(i + 1) % n];
       if (a > 1 || b > 1 || a < 0.355 === b < 0.355) continue;
       const dir = a < b ? 1 : -1; // (to the side of the beach)
+      // (the broken edge itself: stones one on the other as high as the land still stands there)
+      if (K.edgeY)
+        for (let u = -9; u < 12; u += 2.6) {
+          const at = ((i + (dir * u) / 1.25 + n) % n + 0.5) / n * TAU, b = SH.b(at), nx = Math.cos(b), nz = Math.sin(b), top = K.edgeY(at) - 0.3;
+          if (SH.part.cut(at)) continue;
+          for (let y = -1.5, q = 0; y < top - 1.6; q++) {
+            const h = Math.min(J(3, 4.6), top - y), w = J(3.3, 4.6), r = SH.R + J(0.3, 1.2) - 0.05 * y, t = J(-0.18, 0.18), cx = Math.cos(t), sx = Math.sin(t), X = nz * cx + nx * sx, Z = -nx * cx + nz * sx, c = K.cool(mix(P.rock[(q + 1) % 2], P.rock[y < 1 ? 2 : 1], 0.45), J(1, 1.2));
+            isleAxes(G, isleOf('cliff block', 4, u + i, q), [c, mix(P.grass[0], c, 0.4)], SH.x(at, r), y, SH.z(at, r), [(X * w) / 6, 0, (Z * w) / 6], [0, h / 4, 0], [-Z * 2.1, 0, X * 2.1]);
+            y += h - 0.1;
+          }
+        }
       for (let k = 0; k < 34; k++) {
         const u = J(-9, 17), at = ((i + dir * u / 1.25 + n) % n + 0.5) / n * TAU, big1 = k < 12, s = big1 ? J(1.9, 3.7) * (u > 11 ? 0.7 : 1) : J(0.7, 1.5), r = SH.R + (big1 ? J(-3.5, 4) : J(-3, 9)), x = SH.x(at, r), z = SH.z(at, r);
         if (SH.d(x, z) < -14) continue;

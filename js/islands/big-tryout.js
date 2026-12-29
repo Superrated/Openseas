@@ -8,7 +8,7 @@ BIG.Walland = {
   look: '1.2 km long, eight parts: dunes, a high wall, meadows, a rocky comb, a village in a bay, a dark wood, mud flats, a lighthouse cape. Two landings.',
   coast: { spine: [[-520, 30, 70], [-400, 10, 120], [-220, 0, 185], [0, -20, 165], [230, 0, 190], [430, 20, 120], [545, 50, 62]], bites: [[60, 290, 70], [50, 165, 62], [45, 118, 46]], rough: 1.6, swell: 16 },
   // (the last two: the knoll the church stands on, and the wooded back of the arm that closes the bay)
-  hills: [[-30, -100, 30, 135], [85, -85, 20, 105], [-130, -50, 13, 110], [500, 45, 8, 70], [0, 36, 5.5, 52, 0], [128, 138, 7, 44, 0], [-150, 62, 7, 75], [-300, 62, 6, 70]],
+  hills: [[-30, -100, 30, 135], [85, -85, 20, 105], [-130, -50, 13, 110], [500, 45, 8, 70], [0, 36, 5.5, 52, 0], [128, 138, 7, 44, 0], [-150, 62, 7, 75], [-300, 62, 6, 70], [-268, 122, 7, 52, 0.1], [-128, 118, 6, 48, 0.1], [-440, 96, 5, 60, 0.2]],
   // (from the jetty through the village up to the church; along the front to the houses on the arm; over the meadow to the mill)
   ways: [[[42, 88], [40, 70], [31, 60], [16, 55], [4, 48]], [[40, 70], [64, 66], [90, 72], [108, 96], [114, 124]], [[4, 48], [-40, 62], [-100, 88], [-160, 84], [-208, 102]], [[214, 172], [230, 120], [262, 70], [330, 40], [430, 46], [505, 52]]],
   parts: [
@@ -23,11 +23,13 @@ BIG.Walland = {
       things: [['heather', 55, 5, 300, 1.15, 0.85], ['tor', 1.6, 12, 300, 1.1, 0.3], ['wind', 1.6, 4, 300, 1, 0.6], ['rock', 4, 6, 300, 0.9, 0.3], ['sheep', 3, 10, 200, 1, 0.9], { homes: 1, at: [-214, -172] }]
     },
     {
-      name: 'Zuidermeed', at: [-225, 125], shore: 'beach', wide: 11, edge: 1.7, high: 9, rise: 110, rough: 1.2, hero: [-212, 108], roll: 3.4, bank: 2.6,
+      name: 'Zuidermeed', at: [-225, 125], shore: 'beach', wide: 11, edge: 1.7, high: 9, rise: 110, rough: 1.2, hero: [-212, 108], roll: 3.4, bank: 4,
       dials: { palette: 'Meadow', life: 'Inhabited', hero: 'Windmill', settle: 'Farm', green: 0.3, market: 'Off', marks: 'fold rowboat orchard' },
       things: [
         { fields: 6, at: [-262, 92], across: 3, turn: 0.12 }, { fields: 4, at: [-152, 104], across: 2, turn: -0.2 }, { homes: 3, at: [-236, 128], per: 3, gap: [9, 10] },
         { row: 'bush', along: [[-330, 118], [-290, 130], [-262, 134]], step: 2.6, size: 1.5 }, { row: 'round', along: [[-198, 128], [-168, 134], [-130, 128]], step: 9, size: 1.05 }, { row: 'bush', along: [[-120, 124], [-104, 96], [-98, 60]], step: 2.8, size: 1.5 },
+        // (at the water: a boathouse with its nets and boats, an old group of trees, a cottage by itself)
+        { set: 'mark boathouse', at: [-168, 157], y: 0.5, size: 1, cols: ['#4f7f92', '#6a4a34', '#8a6744'], r: 5 }, { set: 'mark nets', at: [-184, 152], y: 1.6, size: 1.1, cols: ['#8a6744', '#c9b48a', '#8a3a2e'], r: 3 }, { boats: [[-156, 160, 0.4], [-196, 158, 2.6]] }, { homes: 1, at: [-292, 142] }, { row: 'round', along: [[-258, 154], [-240, 156]], step: 6, size: 1.35 }, { row: 'tall', along: [[-110, 144], [-98, 142]], step: 6, size: 1.3 },
         { row: 'wall', along: [[-196, 140], [-160, 146], [-118, 138]], step: 2.3 }, { row: 'tall', along: [[-300, 40], [-250, 34], [-200, 40]], step: 8, size: 1.2 },
         ['round', 3, 12, 300, 1.1, 0.8], ['posy', 45, 8, 140, 1, 0.8], ['sheep', 6, 8, 150, 1, 0.9], ['flat', 2, 12, 300, 1, 0.6], ['hay', 1, 20, 200, 1, 0.2]
       ]
@@ -62,8 +64,8 @@ BIG.Walland = {
       name: 'Lichtkaap', at: [500, 45], shore: 'cliff', edge: 16, high: 21, rise: 40, rough: 0.8, hero: [535, 66], tiers: [[535, 66, 17, 3]],
       dials: { palette: 'Emerald', cliff: 'Green ledges', height: 16, life: 'Inhabited', hero: 'Lighthouse', green: 0.1, market: 'Off', stacks: 0, marks: 'flagpole', tint: { grass: ['#6aa850', '#549048', '#a3bd66'] } },
       things: [['posy', 60, 5, 200, 1, 0.7], ['gorse', 16, 6, 200, 1, 0.8], ['tuft', 40, 4, 200, 1, 0.4], ['wind', 2, 6, 200, 1, 0.7],
-        // (the gate: a rock the sea has bored through, off the point under the lighthouse)
-        { set: 'stone gate1', at: [622, 118], size: [1.5, 1.35, 1.7], turn: 0.5, y: -0.4, cols: ['#8f8d84', '#8b8c78'], legs: [[-11, 0, 5], [11, 0, 5]], name: 'the gate' }]
+        // (what the sea has left of the point: three stacks, each lower than the last)
+        { set: 'stone stack1', at: [652, 84], size: [1, 1.05, 1], turn: 0.5, y: -0.4, cols: ['#5c5a55', '#8f8d84', '#6aa850'], solid: 7, name: 'the three brothers' }, { set: 'stone needle1', at: [676, 96], size: [0.72, 0.72, 0.72], turn: 2, y: -0.3, cols: ['#5c5a55', '#95928a', '#6aa850'], solid: 5 }, { set: 'stone stack2', at: [696, 104], size: [0.6, 0.45, 0.6], turn: 1, y: -0.3, cols: ['#565450', '#86847c', '#7f9a58'], solid: 4.5 }]
     }
   ]
 };

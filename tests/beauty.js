@@ -2,7 +2,7 @@
 //   node beauty.js <game> <out dir> <Walland|DeBoog|Zandrug|Zoutmond|Hollewiek> [names,...|all] [noon|...: only this light]     (from tests/, after prep.sh)
 //   a view: [name, 'sea' x z heading look, light]   or   ['name','dock', place, light]: tied up there.    WRITE=1: works out views given as 'at' (x z metres-off look) and keeps them
 //   FAR=mid|far: every part at that level.  STRIP=n: n pictures a second apart, sailing on from the first view
-(async()=>{const fs=require('fs');const [root,out,name,only='all',lightOnly]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});const VF=__dirname+'/beauty-views.json',ALLV=JSON.parse(fs.readFileSync(VF));
+(async()=>{const fs=require('fs');const [root,out,name,only='all',lightOnly]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});const VF=(process.env.VIEWS||__dirname+'/beauty-views.json'),ALLV=JSON.parse(fs.readFileSync(VF));
 const LIGHT={noon:[.42],dusk:[.775],gold:[.7],night:[.95],grey:[.45,{storm:.4,rain:.12,fog:.12}]};
 let V=ALLV[name].filter(v=>(only==='all'||only.split(',').includes(v[0]))&&(!lightOnly||v[v.length-1]===lightOnly));
 const k=await require('./kit.js')(root,{seed:5,dpr:1.25});const {pg}=k;await pg.setViewportSize({width:412,height:860});await k.go(1);await pg.evaluate(()=>menuAct('play'));await k.go(1);
