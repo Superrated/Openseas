@@ -298,3 +298,17 @@ function* islandShape(form, seed) {
     open: (x, z, r) => q3(x, z)[2] < -(r + 6) && !(F.keep || []).some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + r)
   };
 }
+// the ground of such an island before it is built (the chart, a ship that asks for depth): its coast, worked out the first time somebody asks
+function shapeGround(o) {
+  let S = null;
+  return (x, z) => {
+    if (!S) {
+      const it = islandShape(o.form, o.seed | 0);
+      let r;
+      while (!(r = it.next()).done);
+      S = r.value;
+    }
+    const d = S.d(x, z);
+    return d > 0 ? Math.min(3 + d * 0.5, o.h * 0.5) : d > -5 ? -1 : -99;
+  };
+}

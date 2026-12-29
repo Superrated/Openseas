@@ -53,3 +53,18 @@ function shapesAdd() {
     D.objs.push(Object.assign({ id: id++, t: 'island', rough: 0.7, cliff: 0.3, trees: 0.55, pal: 'green', land: true, reg: 'king', main: false, lore: '' }, q));
   syncWorld();
 }
+// DEV > "Shapes (tryout)": puts you off the coast of one, looking at it
+function shapesGo(name) {
+  shapesAdd();
+  if (typeof devShut === 'function') devShut();
+  const e = ISL.find(q => q.o.name === name),
+    F = e.o.form,
+    l = F.keep && F.keep.length ? F.keep[F.keep.length - 1] : F.land || [0, 1], // (in front of the bay, if there is one)
+    a = F.kind === 'hook' ? Math.PI * 0.93 : F.kind === 'long' ? 1.45 : F.keep ? 0 : Math.atan2(l[1], l[0]);
+  let d = F.kind === 'long' ? 40 : e.o.r * 0.6;
+  const free = d => { for (let q = 0; q < 16; q++) if (groundH(e.o.x + Math.cos(a) * d + Math.cos(q * 0.393) * 45, e.o.z + Math.sin(a) * d + Math.sin(q * 0.393) * 45) > -2) return false; return true; };
+  while (!free(d) && d < 500) d += 5;
+  devTo(e.o.x + Math.cos(a) * d, e.o.z + Math.sin(a) * d);
+  B.h = Math.atan2(-(e.o.x - B.x), -(e.o.z - B.z));
+}
+DEV.sections.splice(1, 0, ['Shapes (tryout)', SHAPES_TRY.map(q => [q.name, () => shapesGo(q.name), q.look]), 'Islands that are no blobs, made by the same generator. They stand in empty water south of the Kingdoms and are only there once you tap one.']);

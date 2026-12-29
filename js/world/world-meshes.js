@@ -70,6 +70,7 @@ function syncWorld() {
         if (!e.baked) for (const ch of e.g.children) ch.scale.setScalar(kk);
         const f0 = e.f;
         e.f = (x, z) => f0(x / kk, z / kk) * kk;
+        if (o.form) e.f = shapeGround(o); // (another shape than round: islands/island-shape.js)
         if (!e.baked) e.lms = (e.lms || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
         if (!e.baked) e.stacks = (e.stacks || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
       }

@@ -1,0 +1,14 @@
+// what a picture costs beside an island (30 m off its shore, at four places round it, eight ways to look; High; the shadow pictures too): node shapes-budget.js <game> "<name;name>"
+(async()=>{const k=await require('./kit.js')(process.argv[2],{seed:5,dpr:2});const {pg}=k;await k.go(.5);
+await pg.evaluate(()=>{if(typeof shapesAdd==='function')shapesAdd();menuAct('play');SET.quality='high';setApply();LOG.course=1;LOG.ob=99;LOG.dist=9000;LOG.open=8;LOG.story.bookCut=1;CRS.on=false;LOG.story.beat=99;encStart=function(){};
+ window._cool=()=>{ENC.cool=SEV.cd=SIGHT.cd=COG.cd=SQ.cd=1e9;WISP.cd=1e9;SQ.on=false;while(CUT.on)cutNext();for(let g=0;g<9&&SPG.on;g++){SPG.q.length=0;spgNext()}};
+ const gl=__R.getContext();window.GC={c:0,t:0};const add=(m,n,i)=>{GC.c++;GC.t+=(m===4?n/3:m===5||m===6?n-2:0)*i};
+ for(const [f,g] of [['drawElements',a=>[a[1],1]],['drawArrays',a=>[a[2],1]],['drawElementsInstanced',a=>[a[1],a[4]]],['drawArraysInstanced',a=>[a[2],a[3]]]]){const o=gl[f].bind(gl);gl[f]=(...a)=>{const [n,i]=g(a);add(a[0],n,i);return o(...a)}}});
+for(const n of process.argv[3].split(';')){const r=await pg.evaluate(async n=>{TEST.noRender=true;const w=()=>new Promise(r=>setTimeout(r,1)),e=TEST.teleport(n,{a:.7,d:60});for(let q=0;q<900&&!(e.lab&&e.lab.root&&!e.lab.lodFar&&e.lab.up===0);q++){_cool();TEST.teleport(n,{a:.7,d:60});B.speed=0;TEST.step(.2);await w()}
+ const L=e.lab;let tr=0,P=[];L.root.traverse(m=>{if(m.isMesh&&!m.userData.fine&&!m.isInstancedMesh){const g=m.geometry;tr+=(g.index?g.index.count:g.attributes.position.count)/3}});const seen=new Set();for(const m of L.cells||[]){if(seen.has(m.geometry.attributes.position))continue;seen.add(m.geometry.attributes.position);tr+=m.geometry.attributes.position.count/3}
+ for(const a of [0,1.57,3.14,4.71]){let x,z;if(L.form){const C=L.form.coast,m=C.length,i=Math.round(a/6.2832*m)%m,p=C[i],q=C[(i+4)%m],r=C[(i-4+m)%m],l=Math.hypot(q[0]-r[0],q[1]-r[1]);x=p[0]+(q[1]-r[1])/l*30;z=p[1]-(q[0]-r[0])/l*30}else{let d=160;while(d>5&&e.f(Math.cos(a)*d,Math.sin(a)*d)<.4)d--;x=Math.cos(a)*(d+30);z=Math.sin(a)*(d+30)}
+  if(groundH(e.o.x+x,e.o.z+z)>-1)continue;const hold=()=>{_cool();B.x=e.o.x+x;B.z=e.o.z+z;B.speed=0;WX.tod=.45};for(let q=0;q<14;q++){hold();TEST.step(.2,{dt:.1});await w()}
+  for(let q=0;q<8;q++){__cam(q*Math.PI/4,.04);hold();TEST.step(.034);GC.c=GC.t=0;TEST.step(.034);P.push([GC.c,GC.t])}}
+ return{island:Math.round(tr),build:L.ms,calls:[Math.max(...P.map(p=>p[0])),P.reduce((a,p)=>a+p[0],0)/P.length|0],tris:[Math.round(Math.max(...P.map(p=>p[1]))/1e3),Math.round(P.reduce((a,p)=>a+p[1],0)/P.length/1e3)]}},n);
+ console.log(n.padEnd(14),'the island',r.island,'triangles, built in',r.build,'ms;  a picture: orders max',r.calls[0],'average',r.calls[1],';  thousand triangles max',r.tris[0],'average',r.tris[1])}
+await k.end();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});

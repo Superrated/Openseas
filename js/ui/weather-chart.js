@@ -198,7 +198,7 @@ function drawChart() {
       c.setLineDash([]);
     } else c.drawImage(islThumb(e), sx - sz, sy - sz, sz * 2, sz * 2);
     c.fillStyle = INK;
-    c.fillText(o.name || '', sx, sy + o.r * k + 11 * cDpr);
+    c.fillText(o.name || '', sx, sy + (o.form && e.lab && e.lab.form ? Math.max(...e.lab.form.coast.map(p => p[1])) + 8 : o.r) * k + 11 * cDpr);
     chartIslandMark(c, e, sx, sy, k);
   }
   for (const e of ROCKS) {
