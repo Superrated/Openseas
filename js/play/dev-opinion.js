@@ -17,6 +17,12 @@ function devShut() {
 }
 const OPINION = [
   [
+    'A large island: Walland (tryout)',
+    'v2.294. 1.2 km long, eight parts: a high cliff on the north side, meadows and a village on the south side, a wood, dunes, a lighthouse. It is not in the game: it exists only while you are here, nothing is saved, and "Back to the game" under Shapes (tryout) puts you back where you were. De Boog and Zandrug are there too, one line each on what to look at.\nThis puts you off the village. Sail round it once.\nYour word: is it fun to sail along something this large, and for how long? Can you tell from the water where you are? Does anything jump or stutter as you come closer? May one go into the real sea, and is Walland the one?',
+    '',
+    () => shapesGo('Walland')
+  ],
+  [
     'The harbour and the market, simpler',
     'v2.292. A pass over every screen for less to read and fewer taps. This ties you up at Zoutmond.\nTry: the market (what you sell comes first, with All beside Sell); the jobs board (one list; a job no longer casts you off, and a cargo’s clock starts when you leave); the logbook, Jobs (everything you promised, in one place).\nYour word: do you miss anything? Is leaving the harbour by yourself after taking a job right, or did you like that she went at once?',
     '',

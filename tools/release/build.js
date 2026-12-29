@@ -7,7 +7,7 @@ const fs = require('fs'),
   path = require('path');
 const root = path.join(__dirname, '../..'),
   out = path.resolve(process.argv.slice(2).find(a => a[0] !== '-') || path.join(root, 'tests/out/release'));
-const OUT = ['play/dev.js', 'editor/editor.js', 'play/event-lab.js', 'play/dev-story.js', 'play/dev-opinion.js', 'audio/listen.js', 'play/perf-rec.js'];
+const OUT = ['play/dev.js', 'editor/editor.js', 'play/event-lab.js', 'play/dev-story.js', 'play/dev-opinion.js', 'play/shapes-dev.js', 'audio/listen.js', 'play/perf-rec.js'];
 if (out === root || root.startsWith(out + path.sep)) throw new Error('not over the game itself');
 fs.rmSync(out, { recursive: true, force: true });
 for (const d of ['css', 'js', 'data', 'lib', 'index.html']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true, filter: f => !/README\.md$/.test(f) });
