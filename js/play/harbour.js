@@ -226,6 +226,11 @@ function findLanding() {
   for (const e of ISL) {
     if (e.o.land === false) continue;
     if (Math.hypot(e.o.x - B.x, e.o.z - B.z) > e.o.r * 1.6 + 90) continue;
+    if (e.o.form) {
+      // (a long coast: only near the jetty, not three hundred metres from it round a corner; and where nobody ever built one, not at all)
+      const j = (e.lab && e.lab.form && e.lms.find(q => q.id === 'jetty')) || null;
+      if (!j || Math.hypot(e.o.x + j.x - B.x, e.o.z + j.z - B.z) > 85) continue;
+    }
     for (let k = 0; k < 32; k++) {
       const a = (k / 32) * TAU,
         ca = Math.cos(a),
