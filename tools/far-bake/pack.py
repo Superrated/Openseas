@@ -2,7 +2,9 @@
 import sys,json,base64,numpy as np
 d,out=sys.argv[1:3]; meta=json.load(open(d+'/meta.json')); L=[]; tot=0
 for m in meta:
-    A=np.fromfile(f"{d}/{m['i']}.far",'<f4').reshape(-1,13); A=A[np.argsort(A[:,12],kind='stable')]   # lit windows last
+    A=np.fromfile(f"{d}/{m['i']}.far",'<f4').reshape(-1,13);
+    if m.get('net'): N=np.fromfile(f"{d}/{m['i']}.bin",'<f4').reshape(-1,13); N=N[N[:,12]>1.5].copy(); N[:,12]=0; A=np.concatenate([A,N])   # (the ground, in its own coarse net)
+    A=A[np.argsort(A[:,12],kind='stable')]   # lit windows last
     P=np.clip(np.round(A[:,:9].reshape(-1,3)*100),-32767,32767).astype('<i2'); U,ix=np.unique(P,axis=0,return_inverse=True); ix=ix.reshape(-1).astype('<u2'); assert len(U)<65536
     C=np.sqrt(np.clip(A[:,9:12],0,1))*255; q=np.round(C/6)*6; pal,ci=np.unique(q.astype(int),axis=0,return_inverse=True); ci=ci.reshape(-1)
     while len(pal)>256:   # (merge the rarest colour into its nearest)

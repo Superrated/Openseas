@@ -100,7 +100,7 @@ function again(key, full, vars) {
 }
 function linesVars(e) {
   const o = e ? e.o : {},
-    other = ISL.filter(q => q !== e && q.o.land !== false).sort(
+    other = isles().filter(q => q !== e && q.o.land !== false).sort(
       (a, b) =>
         Math.hypot(a.o.x - (o.x || 0), a.o.z - (o.z || 0)) -
         Math.hypot(b.o.x - (o.x || 0), b.o.z - (o.z || 0))

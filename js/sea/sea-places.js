@@ -28,13 +28,13 @@ function plClear(x, z) {
   if (typeof seaAt !== 'function') return false;
   for (let a = 0; a < 8; a++)
     for (const r of [0, 25, 50]) if (groundH(x + Math.cos(a) * r, z + Math.sin(a) * r) > -10) return false;
-  return !ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + 220);
+  return !ISL.some(e => islNear(e, x, z, 220));
 }
 function plBuild() {
   if (PL.built || !ISL.length) return;
   PL.built = true;
   for (const reg of SEA_ORDER) {
-    const isl = ISL.filter(e => e.o.reg === reg && e.o.land !== false).sort((a, b) =>
+    const isl = isles().filter(e => e.o.reg === reg && e.o.land !== false).sort((a, b) =>
       a.o.name < b.o.name ? -1 : 1
     );
     if (isl.length < 2) continue;
@@ -129,7 +129,7 @@ function fmPlace() {
   const day = plDay(),
     reg = typeof seaAt === 'function' ? seaAt(B.x, B.z) : 'king';
   if (LOG.fm && LOG.fm.day === day && LOG.fm.reg === reg) return;
-  const isl = ISL.filter(e => e.o.reg === reg && e.o.land !== false);
+  const isl = isles().filter(e => e.o.reg === reg && e.o.land !== false);
   if (!isl.length) return;
   const R = plRand(plStr(reg + day));
   for (let t = 0; t < 60; t++) {
@@ -360,7 +360,7 @@ function lhRows(P) {
         // a piece of the story first, then islands he has seen
         const L = LINES.sec['lighthouse.story'] || [];
         if (S.story < L.length) t = lineFrom('lighthouse.story', {}, S.story++);
-        const un = ISL.filter(
+        const un = isles().filter(
           e => e.o.reg === P.reg && e.o.land !== false && !LOG.visited[e.o.name] && !LOG.seen[e.o.name]
         ).sort((a, b) => Math.hypot(a.o.x - P.x, a.o.z - P.z) - Math.hypot(b.o.x - P.x, b.o.z - P.z))[0];
         if (un) {
@@ -501,7 +501,7 @@ function fmGet(I, price, haggled) {
   const day = plDay();
   coins(-price, 'the floating market');
   if (I.id === 'chart') {
-    const un = ISL.filter(
+    const un = isles().filter(
       e =>
         e.o.reg === (PL.cur && PL.cur.reg) &&
         e.o.land !== false &&

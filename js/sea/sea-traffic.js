@@ -13,7 +13,7 @@ const TRF = { ships: [], routes: {}, cd: 8, g: new THREE.Group() };
 scene.add(TRF.g);
 function trfRoutes(reg) {
   if (TRF.routes[reg]) return TRF.routes[reg];
-  const isl = ISL.filter(e => e.o.reg === reg && e.o.land !== false),
+  const isl = isles().filter(e => e.o.reg === reg && e.o.land !== false),
     R = [];
   for (const a of isl)
     for (const b of isl) {
@@ -55,7 +55,7 @@ function trfSpawn() {
   if (!pick.length) return;
   const k = pick[Math.floor(Math.random() * pick.length)];
   if (k === 'fleet') {
-    const isl = ISL.filter(
+    const isl = isles().filter(
       e => e.o.reg === reg && e.o.land !== false && Math.hypot(e.o.x - B.x, e.o.z - B.z) < 2500
     );
     if (!isl.length) return;

@@ -54,7 +54,9 @@ const SHAPE_KINDS = {
   },
   ridge: q => {
     const L = q.len / 2, w = q.wide / 2;
-    return { spine: [[-L + w, 0, w], [-L * 0.2, 5, w * 0.95], [L * 0.35, 2, w * 0.72], [L - w * 0.6, -6, w * 0.5]] };
+    // (bend: its tail swings aside, so that you see it from every side)
+    const b = q.bend || 0;
+    return { spine: [[-L + w, 0, w], [-L * 0.2, 5, w * 0.95], [L * 0.35, 2 - b * 0.35, w * 0.72], [L - w * 0.6, -6 - b, w * 0.5]] };
   }
 };
 // the coastline of a plan: points in even steps, and at each of them which way the sea is
@@ -294,9 +296,10 @@ function* islandShape(form, seed) {
       big: B2, ox, oz, i: form.i,
       cut: a => FL[ix(a)] === 1, // (no coast here: another part begins)
       k: a => smooth(1, 16, sd[ix(a)]), // (0 beside a cut: what the parts do on their own stops before it)
+      end: O.map((p, i) => (FL[i] ? 9 : B2.end(p[0] + ox, p[1] + oz))), // (where the cliff ends: about 0.36)
       soft: a => crd1(sf, a), // (1: a beach, 0: a cliff)
       wide: a => crd1(wd, a),
-      cliff: a => FL[ix(a)] !== 1 && crd1(sf, a) < 0.93,
+      cliff: a => FL[ix(a)] !== 1 && crd1(sf, a) < 0.3,
       y: (x, z) => B2.y(x + ox, z + oz),
       dc: (x, z) => B2.d(x + ox, z + oz) // (metres from the real coast)
     };

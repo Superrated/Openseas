@@ -467,7 +467,7 @@ function sxTick(dt) {
   let near = null,
     nd = 1e9;
   for (const e of ISL) {
-    const d = Math.hypot(e.o.x - B.x, e.o.z - B.z) - e.o.r;
+    const d = islGap(e, B.x, B.z);
     if (d < nd) {
       nd = d;
       near = e;

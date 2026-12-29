@@ -20,7 +20,7 @@ const inFrost = () => typeof seaAt === 'function' && seaAt(B.x, B.z) === 'frost'
 // ---------- the ends of the Reach ----------
 function frEnds() {
   if (FR.ends) return FR.ends;
-  const L = ISL.filter(e => e.o.reg === 'frost' && e.o.land !== false);
+  const L = isles().filter(e => e.o.reg === 'frost' && e.o.land !== false);
   if (L.length < 2) return null;
   L.sort((a, b) => a.o.x - b.o.x);
   return (FR.ends = [L[0], L[L.length - 1]]);
@@ -69,7 +69,7 @@ function bergPlace(b, ahead) {
   b.ok =
     seaAt(b.x, b.z) === 'frost' &&
     groundH(b.x, b.z) < -10 &&
-    !ISL.some(e => Math.hypot(e.o.x - b.x, e.o.z - b.z) < e.o.r + 60);
+    !ISL.some(e => islNear(e, b.x, b.z, 60));
   b.m.visible = b.ok;
   b.m.scale.set(b.r, b.r * (0.5 + Math.random() * 0.5), b.r * (0.7 + Math.random() * 0.4));
   b.m.userData.top.rotation.set(Math.random() * 0.2, Math.random() * TAU, Math.random() * 0.2);
@@ -98,7 +98,7 @@ const AURORA = (() => {
 SEA_TICKS.push(dt => {
   const fr = inFrost();
   // wind: a third more in open water, away from the islands (where the ice and the hills break it)
-  const open = fr && !ISL.some(e => Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 280);
+  const open = fr && !ISL.some(e => islNear(e, B.x, B.z, 280));
   let want = open ? 1.35 : 1;
   // williwaws: a warning, then the gust
   if (open && !(typeof HBR !== 'undefined' && HBR.e)) {
@@ -188,7 +188,7 @@ SEA_TICKS.push(dt => {
 function frRunTick(dt, fr) {
   const E = frEnds();
   if (!E) return;
-  const near = E.map(e => Math.hypot(e.o.x - B.x, e.o.z - B.z) - e.o.r);
+  const near = E.map(e => islGap(e, B.x, B.z));
   // leaving one end, out into the Reach: the run starts
   if (!FR.run && fr) {
     for (let i = 0; i < 2; i++)

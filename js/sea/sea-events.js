@@ -114,7 +114,7 @@ const SEV_KINDS = {
   // ---------- a rival trader racing you to a market ----------
   trader: {
     spawn() {
-      const mk = ISL.filter(
+      const mk = isles().filter(
         e =>
           e.o.land !== false &&
           (typeof seaOpen !== 'function' || seaOpen(e.o.reg)) &&
@@ -258,7 +258,7 @@ const SEV_KINDS = {
   // ---------- a bell buoy with a plate ----------
   buoy: {
     spawn() {
-      const unseen = ISL.filter(
+      const unseen = isles().filter(
         e =>
           e.o.land !== false &&
           !LOG.visited[e.o.name] &&
@@ -317,7 +317,7 @@ SEA_TICKS.push(dt => {
     SEV.cd -= dt;
     if (SEV.cd > 0) return;
     SEV.cd = 20;
-    if (ISL.some(e => Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 150)) return; // only out in open water
+    if (ISL.some(e => islNear(e, B.x, B.z, 150))) return; // only out in open water
     const ks = Object.keys(SEV_KINDS).filter(q => !SEV_KINDS[q].ok || SEV_KINDS[q].ok()),
       ws = ks.map(q => SEV_KINDS[q].w || 1);
     let u = Math.random() * ws.reduce((a, b) => a + b, 0),

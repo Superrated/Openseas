@@ -13,7 +13,7 @@ function navMake() {
   NAV.made = true;
   const r = rng(4421);
   // fog banks near islands of the foggy seas
-  for (const e of ISL) {
+  for (const e of isles()) {
     const f = FOGGY[e.o.reg] || 0.15;
     if (r() > 0.35 * f) continue;
     for (let t = 0; t < 10; t++) {
@@ -50,7 +50,7 @@ function navMake() {
   // reefs off some of the smaller islands
   // (a pale shoal that melts into the deep, and torn foam where the heads break the surface)
   const RS = { a: softRing(0, 9, { color: 0x8fe0cf, opacity: 0.42, torn: 0.9 }), b: softRing(1.2, 4.6, {}) };
-  for (const e of ISL) {
+  for (const e of isles()) {
     if (e.o.main || e.o.land === false || r() > 0.33) continue;
     const a0 = r() * TAU,
       span = 1.6 + r() * 1.4,
@@ -86,7 +86,7 @@ function navMake() {
 // lighthouses and beacons (rescanned now and then: a harbour's own landmarks are only known once it is built)
 function navScanLights() {
   const have = new Set(NAV.lights.map(L => L.key));
-  for (const e of ISL) {
+  for (const e of isles()) {
     if (Math.hypot(e.o.x - B.x, e.o.z - B.z) > 2600) continue;
     for (const q of [...(e.lms || []), ...(e.lms0 || [])]) {
       if (!/light|beacon|lantern/i.test((q.id || '') + ' ' + (q.name || ''))) continue;

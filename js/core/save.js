@@ -55,6 +55,7 @@ function saveLog() {
 function saveNow() {
   clearTimeout(_saveT);
   _saveT = 0;
+  if (SAVE.off) return; // (among the tryout islands: nothing that happens there is kept, play/shapes-dev.js)
   try {
     LOG._v = SAVE.v;
     LOG._t = Date.now();

@@ -65,12 +65,13 @@ function syncWorld() {
       if (e) dispose(e);
       e = o.t === 'island' ? (D.look.lab !== false && farBuild(o)) || buildIsland(o) : o.t === 'rock' ? buildRock(o) : buildBuoy(o);
       e.k = k;
+      if (o.big && e.baked) partFaces(Object.assign(e, { o }));
       if (o.t === 'island' && D.look.lab !== false) {
         const kk = (clamp(Math.round(o.r * 0.62), 40, 95) / o.r) * 1.08;
         if (!e.baked) for (const ch of e.g.children) ch.scale.setScalar(kk);
         const f0 = e.f;
         e.f = (x, z) => f0(x / kk, z / kk) * kk;
-        if (o.form) e.f = shapeGround(o); // (another shape than round: islands/island-shape.js)
+        if (o.form) e.f = o.big ? bigGround(o) : shapeGround(o); // (another shape than round: islands/island-shape.js)
         if (!e.baked) e.lms = (e.lms || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
         if (!e.baked) e.stacks = (e.stacks || []).map(q => Object.assign({}, q, { x: q.x * kk, z: q.z * kk, r: q.r * kk }));
       }
@@ -97,6 +98,12 @@ function dispose(e) {
     if (m.geometry && !m.isSprite) m.geometry.dispose();
   });
 }
+// Large islands (islands/island-parts.js) stand in ISL as a row of parts, each with its own ground. Whoever keeps a list of islands (jobs, visits, gossip,
+// treasure) asks isles(): there such an island is one. Whoever wants to know how far the land is asks islGap: metres from its edge
+// (for an ordinary island the edge of its circle, as ever; for a part of a large one the real coast)
+const isles = () => (ISL.some(e => e.o.part2) ? ISL.filter(e => !e.o.part2) : ISL);
+const islGap = (e, x, z) => (e.o.big ? bigGap(e, x, z) : Math.hypot(e.o.x - x, e.o.z - z) - e.o.r);
+const islNear = (e, x, z, m) => (e.o.big ? bigGap(e, x, z) < m : Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + m);
 // height of the land at a world point (below 0 = under water, -99 = open sea)
 function groundH(x, z) {
   let h = -99;

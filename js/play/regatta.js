@@ -33,7 +33,7 @@ function regWaterLine(a, b, clear) {
     const x = a.x + ((b.x - a.x) * k) / 12,
       z = a.z + ((b.z - a.z) * k) / 12;
     if (groundH(x, z) > -4 || (typeof blHit === 'function' && blHit(x, z, 40))) return false;
-    if (ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + clear)) return false;
+    if (ISL.some(e => islNear(e, x, z, clear))) return false;
   }
   return true;
 }

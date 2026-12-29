@@ -7,7 +7,7 @@
 // =====================================================================
 saveDefaults({ cross: null, passage: null });
 function crossStart(sea, from) {
-  const L = ISL.filter(q => q.o.reg === sea && q.o.land !== false);
+  const L = isles().filter(q => q.o.reg === sea && q.o.land !== false);
   if (!L.length) return;
   const fx = from ? from.o.x : B.x,
     fz = from ? from.o.z : B.z;

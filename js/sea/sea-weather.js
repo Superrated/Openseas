@@ -11,9 +11,9 @@ function swxMake() {
   SWX.made = true;
   const r = rng(9157);
   const seen = new Set();
-  for (const e of ISL) {
+  for (const e of isles()) {
     if (e.o.land === false) continue;
-    const nb = ISL.filter(q => q !== e)
+    const nb = isles().filter(q => q !== e)
       .map(q => ({ q, d: Math.hypot(q.o.x - e.o.x, q.o.z - e.o.z) }))
       .sort((a, b) => a.d - b.d)
       .slice(0, 2);
@@ -24,7 +24,7 @@ function swxMake() {
       if (d > 1400 || d < e.o.r + q.o.r + 120) continue;
       const mx = (e.o.x + q.o.x) / 2,
         mz = (e.o.z + q.o.z) / 2;
-      if (groundH(mx, mz) > -6 || ISL.some(s => Math.hypot(s.o.x - mx, s.o.z - mz) < s.o.r + 60)) continue;
+      if (groundH(mx, mz) > -6 || ISL.some(s => islNear(s, mx, mz, 60))) continue;
       // channels run along the line between the islands, one way or the other
       if (r() < 0.55) {
         const a = (Math.atan2(q.o.x - e.o.x, -(q.o.z - e.o.z)) * 180) / Math.PI + (r() < 0.5 ? 0 : 180);

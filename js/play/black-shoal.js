@@ -70,7 +70,7 @@ function galBellPut() {
     if (was && Math.hypot(was.x - x, was.z - z) < 60) continue;
     const room = Math.min(witchRoom(B.x, B.z, h), r) / r,
       d = [0.5, -0.5, 0.2, -0.2, 0.85, -0.85].map(q => [q, galClear(x, z, WIND.wf + q, BSH.FAR + 20) / (BSH.FAR + 20)]).sort((a, b) => b[1] - a[1] || Math.sign(a[0] * o) - Math.sign(b[0] * o))[0], // (the lee well round the other side)
-      v = 2 * room + 2 * d[1] - 0.25 * Math.abs(wrapA(h - B.h)) - slack * 0.3 - (ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + 75) ? 0.8 : 0);
+      v = 2 * room + 2 * d[1] - 0.25 * Math.abs(wrapA(h - B.h)) - slack * 0.3 - (ISL.some(e => islNear(e, x, z, 75)) ? 0.8 : 0);
     if (!best || v > best.v) best = { x, z, v, dl: d[0] };
     if (k > 24 && best.v > 3.3) break;
   }

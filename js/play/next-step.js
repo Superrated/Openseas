@@ -51,14 +51,14 @@ function nextStep() {
     need = seaNeed(s);
   if (s === 'king') {
     if (need > 0) {
-      const e = nextNear(ISL.filter(q => q.o.reg === s && !q.o.main && q.o.land !== false && !LOG.visited[q.o.name]));
+      const e = nextNear(isles().filter(q => q.o.reg === s && !q.o.main && q.o.land !== false && !LOG.visited[q.o.name]));
       return nextAt('Dock at ' + need + ' more island' + (need > 1 ? 's' : ''), 'The mapmaker wants you to know these waters first.' + (e ? ' ' + e.o.name + ' is the nearest.' : ''), e);
     }
     const mis = VANE_NEED - regMissions();
     if (!LOG.vane.won && mis > 0) {
       if (LOG.q || LOG.cargo) return { t: 'Finish the job you took', s: VANE_NEED - mis + ' of ' + VANE_NEED + ' done. Then Admiral Vane will race you.' };
       const has = q => q.lab && !q.lab.fail && q.lab.quest && !LOG.qdone.includes(q.o.name),
-        e = nextNear(ISL.filter(q => q.o.reg === s && (q.o.main || has(q))));
+        e = nextNear(isles().filter(q => q.o.reg === s && (q.o.main || has(q))));
       return nextAt('Do ' + mis + ' job' + (mis > 1 ? 's' : '') + ' for the islanders', 'Take one from the jobs board in any harbour. Admiral Vane only races proven sailors.', e);
     }
     if (!LOG.vane.won) return nextAt('Race Admiral Vane', 'Win the Royal Regatta at Zoutmond, and the way to the next sea is yours.', M);

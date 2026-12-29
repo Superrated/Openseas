@@ -784,7 +784,7 @@ function windTick(dt) {
   DREAD.pullT = 1.6; // high above them
   endHero();
   const q = ISL.find(i => i.o.name === 'Zoutmond');
-  if (Math.hypot(q.o.x - B.x, q.o.z - B.z) < q.o.r + 230 && !END.cred) {
+  if (islNear(q, B.x, B.z, 230) && !END.cred) {
     END.cred = 1;
     credits();
   }

@@ -72,16 +72,22 @@ function windAt(x, z, o, tOff) {
     const L = Math.hypot(vx, vz) || 1,
       ux = vx / L,
       uz = vz / L;
-    for (const e0 of ISL)
-     for (const e of e0.o.form ? islDiscs(e0) : [e0]) {
-      const dx = x - e.o.x,
-        dz = z - e.o.z,
-        al = dx * ux + dz * uz,
-        R = e.o.r;
-      if (al < 0 || al > R * 4.5) continue;
-      const la = Math.abs(-dx * uz + dz * ux),
-        sh = smooth(R * 1.05, R * 0.45, la) * smooth(R * 4.5, R * 1.2, al) * Math.min(1, e.o.h / 22);
-      if (sh > lee) lee = sh;
+    for (const e of ISL) {
+      if (e.o.big) {
+        // (a large island shelters by how high it stands where the wind comes from, not as one block)
+        if (!e.o.part2) lee = Math.max(lee, bigLee(e.o.big, x, z, ux, uz));
+        continue;
+      }
+      for (const q of e.o.form ? islDiscs(e) : [e]) {
+        const dx = x - q.o.x,
+          dz = z - q.o.z,
+          al = dx * ux + dz * uz,
+          R = q.o.r;
+        if (al < 0 || al > R * 4.5) continue;
+        const la = Math.abs(-dx * uz + dz * ux),
+          sh = smooth(R * 1.05, R * 0.45, la) * smooth(R * 4.5, R * 1.2, al) * Math.min(1, q.o.h / 22);
+        if (sh > lee) lee = sh;
+      }
     }
     lee *= Math.min(1, D.wx.lee);
     // (half the wind is left, not a fifth: behind a tall island twenty voyages lay still for a quarter of an hour each)

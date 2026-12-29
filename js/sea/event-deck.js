@@ -23,7 +23,7 @@ const DECK_OWN = { king: 'toll', witch: 'cauldron', drown: 'ferry', murk: 'phant
   DECK = { wait: 0, gap: 0, sea: '', t: 0, cur: null };
 // everything that could turn up here and now, and how much it is wanted
 function deckHand() {
-  const near = ISL.some(e => e.o.land !== false && Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 200),
+  const near = ISL.some(e => e.o.land !== false && islNear(e, B.x, B.z, 200)),
     L = LOG.deck.last,
     s = seaAt(B.x, B.z),
     own = DECK_OWN[s],
@@ -78,7 +78,7 @@ function deckHeld() {
   if (DIR.quiet < (own ? 28 : DIR.minGap + 4 + DECK.gap * Math.min(40, DIR.maxGap - DIR.minGap))) return 'quiet';
   if (typeof STORY !== 'undefined' && ((STORY.bottle && dist2(STORY.bottle.x, STORY.bottle.z) < 130) || STORY.ship || storyBusy())) return 'story';
   if (typeof SPG !== 'undefined' && SPG.on) return 'page';
-  if (ISL.some(e => Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 110)) return 'land'; // only out in open water
+  if (ISL.some(e => islNear(e, B.x, B.z, 110))) return 'land'; // only out in open water
   return '';
 }
 SEA_TICKS.push(dt => {

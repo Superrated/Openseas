@@ -18,6 +18,8 @@ struct Q{D a[10]={0};void plane(V n,D d,D w){D v[4]={n.x,n.y,n.z,d};int k=0;for(
  p.x=(x*(E*I-F*F)-B*(y*I-F*z)+C*(y*F-E*z))/d;p.y=(A*(y*I-z*F)-x*(B*I-F*C)+C*(B*z-y*C))/d;p.z=(A*(E*z-F*y)-B*(B*z-y*C)+x*(B*F-E*C))/d;return true;}};
 struct T{int v[3];float c[3];int k;D w;bool dead=false;};
 int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;rewind(f);vector<float>d(N*13);if(fread(d.data(),52,N,f)!=(size_t)N)return 1;fclose(f);size_t target=atoi(a[3]);
+ // (kind 2: ground that is kept as it is, tools/far-bake/pack.py puts it back: here it only hides what lies in it)
+ vector<char>gr(N,0);for(long i=0;i<N;i++)if(d[i*13+12]>1.5){gr[i]=1;d[i*13+12]=0;}
  // --- what shows: 24 bearings at sea level, 12 from higher up (a pass near by, the chart, a story picture)
  D R=0;for(long i=0;i<N;i++)for(int j=0;j<3;j++)if(d[i*13+j*3+1]>0)R=max(R,(D)hypot(d[i*13+j*3],d[i*13+j*3+2]));R=min(R,260.0);
  const int S=1100;vector<float>zb(S*S);vector<int>id(S*S);vector<D>seen(N,0);vector<V>from(N,V{0,0,0});
@@ -30,6 +32,7 @@ int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;
  vector<array<float,13>>win;{vector<pair<D,long>>L;for(long i=0;i+1<N;i++)if(d[i*13+12]>.5&&d[i*13+25]>.5){D s=0;for(int j=0;j<3;j++)for(int k=0;k<3;k++)if(fabs(d[i*13+j*3]-d[i*13+13+k*3])+fabs(d[i*13+j*3+1]-d[i*13+14+k*3])+fabs(d[i*13+j*3+2]-d[i*13+15+k*3])<1e-3)s++;if(s>=2){if(seen[i]+seen[i+1]>0)L.push_back({seen[i]+seen[i+1],i});i++;}}
   sort(L.rbegin(),L.rend());if(L.size()>90)L.resize(90);for(auto&l:L){V c{0,0,0};for(int j=0;j<6;j++){float*p=&d[(l.second+j/3)*13+(j%3)*3];c=c+V{p[0],p[1],p[2]}*(1/6.);}V o=from[l.second]+from[l.second+1];o=o*(.3/(len(o)+1e-9));for(int t=0;t<2;t++){array<float,13>r;float*p=&d[(l.second+t)*13];copy(p,p+13,r.begin());for(int j=0;j<3;j++){V v{p[j*3],p[j*3+1],p[j*3+2]};v=c+(v-c)*1.9+o;r[j*3]=v.x;r[j*3+1]=v.y;r[j*3+2]=v.z;}win.push_back(r);}}}
  for(long i=0;i<N;i++)if(d[i*13+12]>.5)seen[i]=0;
+ for(long i=0;i<N;i++)if(gr[i])seen[i]=0;
  vector<V>P;vector<T>F;unordered_map<uint64_t,int>w;auto vid=[&](V p){auto h=[](D x){return(uint64_t)(int64_t)llround((x+1000)/.12)&0x1fffff;};uint64_t k=h(p.x)<<42|h(p.y)<<21|h(p.z);auto it=w.find(k);if(it!=w.end())return it->second;int i=P.size();P.push_back(p);w[k]=i;return i;};
  for(long i=0;i<N;i++){if(seen[i]<=0)continue;float*q=&d[i*13];if(q[1]<-2.5&&q[4]<-2.5&&q[7]<-2.5)continue;T t;for(int j=0;j<3;j++){V p{q[j*3],max(q[j*3+1],-2.5f),q[j*3+2]};t.v[j]=vid(p);t.c[j]=q[9+j];}t.k=q[12]>.5;t.w=seen[i];if(t.v[0]==t.v[1]||t.v[1]==t.v[2]||t.v[0]==t.v[2])continue;F.push_back(t);}
  size_t start=F.size();vector<Q>q(P.size());vector<vector<int>>vf(P.size());

@@ -150,7 +150,7 @@ const WONDERS = [
 ];
 function collSets() {
   const F = LOG.fishing.caught,
-    isl = ISL.filter(e => e.o.land !== false);
+    isl = isles().filter(e => e.o.land !== false);
   return [
     {
       id: 'fish',

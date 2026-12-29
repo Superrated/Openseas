@@ -39,7 +39,7 @@ function blPlace() {
           y = z.o.z + Math.cos(a) * d;
         let ok = seaAt(x, y) === 'king';
         for (let q = 0; q < 8 && ok; q++) for (const r of [0, 14, 34]) if (groundH(x + Math.cos(q * 0.785) * r, y + Math.sin(q * 0.785) * r) > need) ok = false;
-        if (ok && !ISL.some(e => e !== z && Math.hypot(e.o.x - x, e.o.z - y) < e.o.r + 120)) return (LOG.light.at = { x: Math.round(x), z: Math.round(y) });
+        if (ok && !ISL.some(e => e !== z && islNear(e, x, y, 120))) return (LOG.light.at = { x: Math.round(x), z: Math.round(y) });
       }
   return null;
 }

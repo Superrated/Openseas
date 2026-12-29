@@ -71,7 +71,7 @@ function taskPlaces(s) {
         z = M.o.z + Math.sin(a) * r;
       if (seaAt(x, z) !== s || gateDepth(x, z) > -180) continue;
       if (groundH(x, z) > -6 || groundH(x + 28, z) > -4 || groundH(x - 28, z) > -4 || groundH(x, z + 28) > -4 || groundH(x, z - 28) > -4) continue;
-      if (ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + 90 * slack)) continue;
+      if (ISL.some(e => islNear(e, x, z, 90 * slack))) continue;
       if (typeof PL !== 'undefined' && PL.list.some(P => P.kind === 'lh' && Math.hypot(P.x - x, P.z - z) < 60)) continue;
       if (got.some(q => Math.hypot(q.x - x, q.z - z) < T.gap * slack)) continue;
       got.push({ x: Math.round(x), z: Math.round(z) });

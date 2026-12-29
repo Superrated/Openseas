@@ -130,7 +130,7 @@ function nightWater() {
       for (let s = 60; s <= 1200; s += 60) {
         const px = x - Math.sin(h) * s,
           pz = z - Math.cos(h) * s;
-        if (groundH(px, pz) > -8 || ISL.some(e => Math.hypot(e.o.x - px, e.o.z - pz) < e.o.r + 130) || gateDepth(px, pz) > -120) break;
+        if (groundH(px, pz) > -8 || ISL.some(e => islNear(e, px, pz, 130)) || gateDepth(px, pz) > -120) break;
         ok = s;
       }
       if (!best || ok > best.ok) best = { x, z, h, ok };

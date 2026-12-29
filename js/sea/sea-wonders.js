@@ -329,7 +329,7 @@ function wonBuild() {
   WON.built = true;
   for (const reg of SEA_ORDER) {
     const D = WON_DEF[reg],
-      isl = ISL.filter(e => e.o.reg === reg);
+      isl = isles().filter(e => e.o.reg === reg);
     if (!D || !isl.length) continue;
     let x0 = 1e9,
       x1 = -1e9,
@@ -356,7 +356,7 @@ function wonBuild() {
         const x = x0 + ((x1 - x0) * i) / 14,
           z = z0 + ((z1 - z0) * j) / 14;
         if (seaAt(x, z) !== reg) continue;
-        const near = Math.min(...ISL.map(e => Math.hypot(e.o.x - x, e.o.z - z) - e.o.r));
+        const near = Math.min(...ISL.map(e => islGap(e, x, z)));
         if (
           near < gap ||
           groundH(x, z) > -12 ||
@@ -421,7 +421,7 @@ function wonFind(W) {
   LOG.wonders[W.reg] = 1;
   coins(40, W.name);
   // from up there you can see islands: the two nearest you haven't found go on the chart
-  const un = ISL.filter(
+  const un = isles().filter(
     e => e.o.reg === W.reg && e.o.land !== false && !LOG.visited[e.o.name] && !LOG.seen[e.o.name]
   )
     .sort((a, b) => Math.hypot(a.o.x - W.x, a.o.z - W.z) - Math.hypot(b.o.x - W.x, b.o.z - W.z))

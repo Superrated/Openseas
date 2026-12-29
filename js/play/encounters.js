@@ -954,7 +954,7 @@ function encUpdate(dt) {
       return;
     }
     if (d(E.x, E.z) < 4.5) {
-      const cand = ISL.filter(
+      const cand = isles().filter(
         e => e.o.land !== false && e.lms && e.lms.length && Math.hypot(e.o.x - B.x, e.o.z - B.z) > e.o.r * 1.8
       )
         .sort((a, b) => Math.hypot(a.o.x - B.x, a.o.z - B.z) - Math.hypot(b.o.x - B.x, b.o.z - B.z))

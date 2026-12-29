@@ -8294,6 +8294,12 @@ const GM = (() => {
       wood: col(PP.wood)
     };
     if (S.tint) for (const k in S.tint) P[k] = Array.isArray(S.tint[k]) ? S.tint[k].map(col) : col(S.tint[k]);
+    const PALS_ = [],
+      paletteOf = d => {
+        const q = PALETTES[d.palette || 'Meadow'], t = d.tint || {}, r = {};
+        for (const k in q) r[k] = t[k] ? (Array.isArray(t[k]) ? t[k].map(col) : col(t[k])) : Array.isArray(q[k]) ? q[k].map(col) : col(q[k]);
+        return r;
+      };
     const grassOf = d => ((d.tint && d.tint.grass) || PALETTES[d.palette || 'Meadow'].grass).map(col),
       GRS = SP ? SP.big.S.parts.map(p => grassOf(p.dials)) : null; // (the grass of the neighbours: colours run into each other)
     {
@@ -8833,6 +8839,12 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         if (SP) {
           const w = SP.big.weigh(x + bx, z + bz, false);
           c = [0, 0, 0];
+          {
+            // (tufts and tongues of the one land in the other, not a line)
+            let t = 0;
+            for (let k = 0; k < w.length; k++) t += w[k] = w[k] < 0.004 ? 0 : Math.pow(w[k] * (1 + 0.95 * Math.sin(n2 * 11 + n3 * 9 + k * 2.4)), 1.8);
+            for (let k = 0; k < w.length; k++) w[k] /= t || 1;
+          }
           for (let k = 0; k < w.length; k++) if (w[k] > 0.004) { const q = patch(GRS[k]); for (let j = 0; j < 3; j++) c[j] += q[j] * w[k]; }
         } else c = patch(P.grass);
         if (ARCH === 'Volcano') {
@@ -8867,7 +8879,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       let tg = performance.now();
       if (SH) {
         // (a long or bent island: rings round a middle would draw its hills out into streaks. A net of equal triangles, its rim pulled onto the coast)
-        const h = 1.9, hz = h * 0.866, X = Math.ceil(SH.ext / h) + 2, Zn = Math.ceil(SH.ext / hz) + 2, W2 = 2 * X + 1, at = new Int32Array(W2 * (2 * Zn + 1)).fill(-1), rim = R * 0.015;
+        const h = window.LAB_NET || 1.9, hz = h * 0.866, X = Math.ceil(SH.ext / h) + 2, Zn = Math.ceil(SH.ext / hz) + 2, W2 = 2 * X + 1, at = new Int32Array(W2 * (2 * Zn + 1)).fill(-1), rim = R * 0.015, rimC = new Set();
         for (let j = -Zn; j <= Zn; j++) {
           for (let i = -X; i <= X; i++) {
             let x = (i + (j & 1 ? 0.5 : 0)) * h, z = j * hz;
@@ -8880,6 +8892,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             }
             const yy = topY(x, z);
             at[(j + Zn) * W2 + i + X] = pos.length / 3;
+            if (cut && d < h * 0.5) rimC.add(pos.length / 3);
             pos.push(x, yy, z);
             cols.push(...gcol(x, z, yy));
           }
@@ -8893,6 +8906,23 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             const o = (j - Zn) & 1, a = at[j * W2 + i], b = at[j * W2 + i + 1], c = at[(j + 1) * W2 + i], d = at[(j + 1) * W2 + i + 1];
             for (const [p, q, r] of o ? [[a, c, d], [a, d, b]] : [[a, c, b], [b, c, d]]) if (p >= 0 && q >= 0 && r >= 0) idx.push(p, r, q);
           }
+        if (rimC.size) {
+          // (a hem along a cut: the neighbour may be standing there in a coarser net, and nobody may look through between the two)
+          const E = new Map();
+          for (let t = 0; t < idx.length; t += 3)
+            for (let j = 0; j < 3; j++) {
+              const p = idx[t + j], q = idx[t + ((j + 1) % 3)];
+              if (!rimC.has(p) || !rimC.has(q)) continue;
+              const k = Math.min(p, q) * 1e6 + Math.max(p, q);
+              E.set(k, E.has(k) ? null : [p, q]);
+            }
+          for (const e of E.values()) {
+            if (!e) continue;
+            const n = pos.length / 3, dp = 1.2 + h * 0.55;
+            for (const p of e) pos.push(pos[p * 3], pos[p * 3 + 1] - dp, pos[p * 3 + 2]), cols.push(cols[p * 3] * 0.8, cols[p * 3 + 1] * 0.8, cols[p * 3 + 2] * 0.8);
+            idx.push(e[0], n, e[1], e[1], n, n + 1);
+          }
+        }
       }
       if (!SH) for (let k = 0; k <= K; k++) {
         for (let i = 0; i < M; i++) {
@@ -8926,6 +8956,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       const m = new THREE.Mesh(g, MAT);
       m.receiveShadow = true;
       m.castShadow = ARCH !== 'Sand cay';
+      if (SH) m.userData.net = true; // (the ground itself: tools/far-bake makes it again in a coarser net)
       root.add(m);
     }
 
@@ -12097,14 +12128,19 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         break;
       }
     }
-    if (SP && S.part && S.part.things) {
+    if (SH && (SP ? S.part.things || 1 : S.things)) {
       yield 'what this part of the island is made of';
       const pr2 = rng(seed * 97 + 5);
       yield* partThings({
-        L: S.part.things, SH, P, G, WG, topY, free, occupied, rg: pr2, lms: LMSL, STK, big: SP.big, ox: SP.ox, oz: SP.oz, H: { col, mul, mix }, path: nearPath, lean: S.lean || 0.6, dry: S.dry === undefined ? 0.2 : S.dry,
+        L: (SP ? S.part.things : S.things) || [], pal: SP ? k => (PALS_[k] = PALS_[k] || paletteOf(SP.big.S.parts[k].dials)) : null, SH, P, G, WG, topY, free, occupied, rg: pr2, lms: LMSL, STK, big: SP ? SP.big : { d: SH.d }, ox: SP ? SP.ox : 0, oz: SP ? SP.oz : 0, H: { col, mul, mix }, path: nearPath, lean: S.lean || 0.6, dry: S.dry === undefined ? 0.2 : S.dry,
         house: (x, y, z, w, d, h, ry, wall, roof) => house(G, x, y, z, w, d, h, ry, wall, roof, P.wood, { accent: P.accent, rg: pr2 }),
         smoke: c => anim.smoke.push({ x: c[0], y: c[1], z: c[2], p: [] }),
         person: (x, y, z) => person(G, x, y, z, pr2() * TAU, [P.accent, col('#e3c25a'), col('#5b86b0'), col('#7a5a3a')][Math.floor(pr2() * 4)], pr2),
+        mill: (x, y, z, t, c) => {
+          const q = [mix(P.wall, col('#f4efe4'), 0.45), P.roof, P.wood, P.accent, mix(P.rock[0], col('#e4ddd0'), 0.55)];
+          isleSet(G, 'hero mill', q, x, y, z, t, 1.4);
+          isleSet(G, 'hero sails', q, x - Math.sin(t) * 6.6, y + 17.1, z + Math.cos(t) * 6.6, t, 1.4);
+        },
         sheep: (x, y, z) => sheep(G, x, y, z, pr2() * TAU, pr2)
       });
     }

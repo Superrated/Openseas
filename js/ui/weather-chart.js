@@ -201,7 +201,7 @@ function drawChart() {
       // (parts of one island: a hair larger, so that no line of paper shows between them; their names on the land)
       c.drawImage(islThumb(e), sx - sz - 1.5, sy - sz - 1.5, sz * 2 + 3, sz * 2 + 3);
       chartIslandMark(c, e, sx, sy, k);
-      partNames.push([o.name, sx, sy]);
+      partNames.push([o.place, sx, sy]);
       continue;
     } else c.drawImage(islThumb(e), sx - sz, sy - sz, sz * 2, sz * 2);
     c.fillStyle = INK;

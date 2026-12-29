@@ -27,7 +27,7 @@ function waterAhead(x, z, d0, d1, a, spread) {
       const f = k / 8;
       if (groundH(x + (X - x) * f, z + (Z - z) * f) > -5) ok = false;
     }
-    if (ok && !ISL.some(e => Math.hypot(e.o.x - X, e.o.z - Z) < e.o.r + 80)) return { x: X, z: Z };
+    if (ok && !ISL.some(e => islNear(e, X, Z, 80))) return { x: X, z: Z };
   }
   return null;
 }
@@ -178,7 +178,7 @@ SEV_KINDS.tow = {
   w: 1,
   pin: S => (S.state === 'wait' ? { x: S.x, z: S.z, name: 'A sloop in trouble', red: 1 } : null),
   spawn() {
-    const mk = ISL.filter(
+    const mk = isles().filter(
       e =>
         e.o.land !== false &&
         (typeof seaOpen !== 'function' || seaOpen(e.o.reg)) &&
@@ -309,7 +309,7 @@ SEV_KINDS.lights = {
   pin: S => ({ x: S.x, z: S.z, name: 'Lights' }),
   ok: () => DARK > 0.45 && SPEC.sea !== 'witch',
   spawn() {
-    const C = ISL.filter(e => e.o.land !== false && !e.o.main)
+    const C = isles().filter(e => e.o.land !== false && !e.o.main)
       .map(e => ({ e, d: Math.hypot(e.o.x - B.x, e.o.z - B.z) }))
       .filter(q => q.d > 350 && q.d < 1400)
       .sort(() => Math.random() - 0.5);

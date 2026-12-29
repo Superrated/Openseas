@@ -74,7 +74,7 @@ SEA_TICKS.push(dt => {
       m.material.color.copy(scene.fog.color).lerp(_emC.set(0xffffff), 0.45);
       m.material.opacity = o;
     });
-    if (onb && Math.hypot(J.o.x - B.x, J.o.z - B.z) < J.o.r + 70 && T < 0.05) lilSay('brow');
+    if (onb && islNear(J, B.x, B.z, 70) && T < 0.05) lilSay('brow');
   }
 });
 

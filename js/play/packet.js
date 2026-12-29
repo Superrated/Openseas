@@ -7,7 +7,7 @@
 saveDefaults({ packetDay: -1 });
 const packetDay = () => (LOG.food && LOG.food.day) | 0;
 function packetTo(e) {
-  return ISL.filter(
+  return isles().filter(
     q => q.o.main && q !== e && q.o.reg !== e.o.reg && seaOpen(q.o.reg) && LOG.visited[q.o.name]
   );
 }

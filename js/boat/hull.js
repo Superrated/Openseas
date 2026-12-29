@@ -100,7 +100,7 @@ SEA_TICKS.push(dt => {
 const TOW = { t: 0, m: null, low: 0 };
 function towTo() {
   // the nearest harbour with people in it (one you know, or a big one)
-  const L = ISL.filter(e => e.o.land !== false && seaOpen(e.o.reg) && (e.o.main || LOG.lives[e.o.name] === 'Inhabited'));
+  const L = isles().filter(e => e.o.land !== false && seaOpen(e.o.reg) && (e.o.main || LOG.lives[e.o.name] === 'Inhabited'));
   return L.sort((a, b) => Math.hypot(a.o.x - B.x, a.o.z - B.z) - Math.hypot(b.o.x - B.x, b.o.z - B.z))[0];
 }
 const towFee = () => (LOG.coins < 15 ? 0 : Math.round(Math.min(150, Math.max(15, LOG.coins * 0.2))));

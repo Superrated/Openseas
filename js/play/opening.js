@@ -33,7 +33,7 @@ SEA_TICKS.push(dt => {
   OPN.retry -= dt;
   const F = FIRST[S.beat];
   if (S.beatT < F.at || OPN.retry > 0 || (typeof SPG !== 'undefined' && SPG.on)) return;
-  if (DIR.quiet < 30 || ISL.some(e => Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 150)) return;
+  if (DIR.quiet < 30 || ISL.some(e => islNear(e, B.x, B.z, 150))) return;
   OPN.retry = 6;
   let ok = false;
   try {

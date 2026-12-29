@@ -13,7 +13,7 @@ function vnPlace() {
       r = 300 + Math.random() * 120,
       x = B.x - Math.sin(a) * r,
       z = B.z - Math.cos(a) * r;
-    if (groundH(x, z) > -5 || gateDepth(x, z) > -150 || ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + 120)) continue;
+    if (groundH(x, z) > -5 || gateDepth(x, z) > -150 || ISL.some(e => islNear(e, x, z, 120))) continue;
     VN.m = storyFlagship();
     VN.fig = vaneFigure();
     VN.fig.position.set(1.25, 2.77, 3.5);

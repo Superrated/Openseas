@@ -339,7 +339,7 @@ function balloonTick(dt) {
 function strollTick(dt) {
   const e = BAY.e,
     P = e && e.lab && e.lab.root && !e.lab.lodFar && e.lab.root.userData.lab && e.lab.root.userData.lab.prom,
-    on = P && P.length > 12 && Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 190 && DARK < 0.75 && !(typeof storyAfter === 'function' && storyAfter());
+    on = P && P.length > 12 && islNear(e, B.x, B.z, 190) && DARK < 0.75 && !(typeof storyAfter === 'function' && storyAfter());
   if (on && !BAY.W.length) {
     // whole stretches only: the walk is broken where the stair comes down
     BAY.R = [];

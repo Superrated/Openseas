@@ -1,0 +1,123 @@
+// =====================================================================
+//  DEV > "Shapes (tryout)": islands of another shape and large ones made of parts, to sail round and judge. They are not in the game:
+//  - their files (SHAPES_FILES) are fetched at the first tap, not before
+//  - they exist from that tap until the page is loaded again; that is what "Back to the game" does
+//  - from the moment they are there nothing is saved any more (SAVE.off, core/save.js): the voyage goes on where it was before the tap
+//  How they are made: islands/island-shape.js, island-parts.js, island-levels.js. Tests: tests/shapes.js, big.js, big-robot.js, tryout.js
+// =====================================================================
+const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js'];
+let shapesGot = null;
+const shapesLoad = () =>
+  shapesGot ||
+  (shapesGot = SHAPES_FILES.reduce(
+    (p, f) => p.then(() => new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = 'js/' + f;
+      s.onload = ok;
+      s.onerror = () => no(new Error('could not load ' + f));
+      document.body.append(s);
+    })),
+    Promise.resolve()
+  ).then(() => {
+    FAR_BAKED.push(...SHAPES_BAKED);
+    farByS = null;
+  }, e => {
+    shapesGot = null;
+    throw e;
+  }));
+// from here on nothing is kept
+function shapesEnter() {
+  if (SAVE.off) return;
+  saveNow();
+  SAVE.off = true;
+}
+const shapeObj = q => Object.assign({ t: 'island', rough: 0.7, cliff: 0.3, trees: 0.55, pal: 'green', land: true, reg: 'king', main: false, lore: '' }, q);
+function shapesPut(L) {
+  shapesEnter();
+  let id = 1 + Math.max(...D.objs.map(o => o.id || 0));
+  for (const q of L) D.objs.push(Object.assign({ id: id++ }, shapeObj(q)));
+  fadeEnd();
+  LABQ.job = null;
+  syncWorld();
+  if (typeof TRF !== 'undefined') TRF.routes = {}; // (ships look for a clear way again)
+  if (LAND.warm !== true) {
+    // (the materials for the change from one level to another, made ready before they are needed)
+    LAND.warm = true;
+    const g = new THREE.Group(), geo = new THREE.BufferGeometry();
+    for (const n of ['position', 'normal', 'color']) geo.setAttribute(n, new THREE.BufferAttribute(new Float32Array(9), 3));
+    for (const n of ['aSh', 'aE']) geo.setAttribute(n, new THREE.BufferAttribute(new Float32Array(12), 4));
+    for (const k of ['near', 'rock', 'big']) for (const on of [0, 1]) g.add(new THREE.Mesh(geo, LAND.fade(k, on)));
+    g.add(new THREE.Mesh(geo, LAND.big()));
+    if (typeof compileSafe === 'function') compileSafe(g, camera, scene).catch(() => {});
+  }
+}
+// the six small ones, all together, south of the Kingdoms
+function shapesAdd() {
+  if (!ISL.some(e => e.o.form && !e.o.big)) shapesPut(SHAPES_TRY);
+}
+// a large one (one at a time: they lie in the same water)
+function bigAdd(name) {
+  if (ISL.some(e => e.o.big === name)) return;
+  D.objs = D.objs.filter(o => !o.big);
+  shapesPut(bigObjs(name));
+  const S = BIG[name], Q = bigQuick(name);
+  if (!Q) return;
+  // the paper chart, with its true coast
+  const g = (p, x, z, n) => [p, S.x + x, S.z + z, n], rg = rng(S.seed + 5), M = [], O = Q.O, N = O.length;
+  for (const h of S.hills || []) M.push(g('hill', h[0], h[1]));
+  for (const p of S.parts) {
+    const n = (p.things || []).filter(q => Array.isArray(q) && /pine|round|palm/.test(q[0])).reduce((s, q) => s + q[1], 0);
+    for (let k = 0; k < Math.min(9, n / 5); k++) { const x = p.at[0] + (rg() - 0.5) * 170, z = p.at[1] + (rg() - 0.5) * 120; if (Q.d(x, z) > 14) M.push(g('tree', x, z)); }
+    const h = p.dials.hero, i = (p.things || []).some(q => q.homes > 8);
+    M.push(g(i ? 'town' : h === 'Lighthouse' ? 'light' : 'none', ...(i ? p.land : p.hero || p.at), p.name));
+  }
+  WC.coast({
+    name: S.title, reg: 'king', marks: M, pts: O.map(p => [p[0] + S.x, p[1] + S.z]),
+    nrm: O.map((_, i) => { const a = O[(i + N - 1) % N], b = O[(i + 1) % N], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [dz / l, -dx / l]; })
+  });
+}
+// ---------- the buttons ----------
+const SHAPES_SAY = {
+  Walland: '1.2 km, eight parts. Look at: the high cliff on the north side against the meadows on the south side; the village in its bay; whether you can tell where you are.',
+  DeBoog: '900 m across, a half moon round a bay open to the east. Look at: the harbour at the back of the bay, the autumn wood outside, the castle, the wreck on the southern tip.',
+  Zandrug: '1.5 km, long and low. Look at: the galleon on the north beach, the drowned church off the mud, the row of mills, the red cliff. Is it worth sailing along?',
+  Langeveer: 'A small long one, 340 m, lived on, with a quay.',
+  'De Haak': 'A hook: an arm of rock round a bay you can lie in.',
+  Sikkel: 'A small crescent with sand all round.',
+  Tweeling: 'Two hills, one high and one low, joined by a neck you can look over.',
+  'De Kloof': 'A high island with a deep inlet: sail into the middle of it.',
+  'De Rug': 'A small ridge that runs out into the sea in a tail of rocks.'
+};
+function shapesGo(name) {
+  if (typeof devShut === 'function') devShut();
+  hint('fetching the island');
+  return shapesLoad().then(
+    () => {
+      if (BIG[name]) {
+        bigAdd(name);
+        const S = BIG[name], q = S.from;
+        devTo(S.x + q[0], S.z + q[1]);
+        B.h = q[2];
+      } else {
+        shapesAdd();
+        const e = ISL.find(q => q.o.name === name), F = e.o.form, l = F.land || [0, 1],
+          a = F.kind === 'hook' ? Math.PI * 0.93 : F.kind === 'long' ? 1.45 : F.keep ? 0 : Math.atan2(l[1], l[0]),
+          free = d => { for (let q = 0; q < 16; q++) if (groundH(e.o.x + Math.cos(a) * d + Math.cos(q * 0.393) * 45, e.o.z + Math.sin(a) * d + Math.sin(q * 0.393) * 45) > -2) return false; return true; };
+        let d = F.kind === 'long' ? 40 : e.o.r * 0.6;
+        while (!free(d) && d < 500) d += 5;
+        devTo(e.o.x + Math.cos(a) * d, e.o.z + Math.sin(a) * d);
+        B.h = Math.atan2(-(e.o.x - B.x), -(e.o.z - B.z));
+      }
+      hint('Tryout: from now on nothing is saved. DEV, "Back to the game" takes you back.');
+    },
+    () => hint('the island did not arrive: check the connection')
+  );
+}
+DEV.sections.splice(1, 0, [
+  'Shapes (tryout)',
+  [
+    ...Object.keys(SHAPES_SAY).map(n => [{ DeBoog: 'De Boog' }[n] || n, () => shapesGo(n), SHAPES_SAY[n]]),
+    ['Back to the game', () => location.reload(), 'Loads the page again: your voyage stands where it was before you came here.']
+  ],
+  'Islands that are not in the game, to look at. The first three are large. While you are among them nothing is saved.'
+]);

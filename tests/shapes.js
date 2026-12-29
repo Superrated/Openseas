@@ -4,7 +4,7 @@
 (async()=>{const fs=require('fs');const [root,out,names,views='top,far,near,side',tod='.42']=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
 const k=await require('./kit.js')(root,{seed:5,dpr:1.25});const {pg}=k;await pg.setViewportSize({width:412,height:860});await k.go(1);await pg.evaluate(()=>menuAct('play'));await k.go(1);
 for(const name of names.split(';')){
- const inf=await pg.evaluate(async([name,tod])=>{if(typeof shapesAdd==='function')shapesAdd();LOG.course=1;LOG.ob=99;LOG.visited={Zoutmond:1};LOG.open=8;CRS.on=false;TEST.noRender=true;ENC.cool=SEV.cd=1e9;encStart=function(){};sevStart=function(){};
+ const inf=await pg.evaluate(async([name,tod])=>{if(typeof shapesLoad==='function'){await shapesLoad();shapesAdd()}LOG.course=1;LOG.ob=99;LOG.visited={Zoutmond:1};LOG.open=8;CRS.on=false;TEST.noRender=true;ENC.cool=SEV.cd=1e9;encStart=function(){};sevStart=function(){};
   const e=TEST.teleport(name,{a:.7,d:60});window.SI=e;for(let i=0;i<900&&!(e.lab&&e.lab.root&&!e.lab.lodFar&&e.lab.up===0);i++){while(CUT.on)cutNext();for(let q=0;q<9&&SPG.on;q++)spgNext();if(LABQ.job&&LABQ.job.e!==e&&!e.lab)LABQ.job=null;TEST.step(.3,{dt:.1});B.speed=0;TEST.teleport(name,{a:.7,d:60});await new Promise(r=>setTimeout(r,4))}
   if(!window.SW){window.SW=1;gateUpdate=function(){};const _w=weatherUpdate;weatherUpdate=function(){_w.apply(this,arguments);WX.stS=0;Object.assign(WX.loc,{storm:0,rain:0,fog:0});KU.uCover.value=.15;KU.uStorm.value=0;SU.uStorm.value=0;SU.uRain.value=0};D.sail.windWander=0;D.sail.windDir=40}
   window.STOD=+tod;const F=e.lab.form;

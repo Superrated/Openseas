@@ -108,7 +108,7 @@ function mktWants(e) {
 // where you have been that is short of this (they told you when you were there)
 saveDefaults({ short: {} });
 function shortOf(g, not) {
-  const news = ISL.filter(e => LOG.visited[e.o.name] && isleShort(e).some(q => q.why === 'news' && !q.early && q.good(g))).map(e => e.o.name),
+  const news = isles().filter(e => LOG.visited[e.o.name] && isleShort(e).some(q => q.why === 'news' && !q.early && q.good(g))).map(e => e.o.name),
     L = [...new Set(news.concat(Object.keys(LOG.short).filter(n => LOG.short[n].includes(g))))].filter(n => n !== not);
   return L.length ? L.map(n => [n, ISL.find(e => e.o.name === n)]).filter(q => q[1]).sort((a, b) => dist2(a[1].o.x, a[1].o.z) - dist2(b[1].o.x, b[1].o.z)).map(q => q[0])[0] : '';
 }

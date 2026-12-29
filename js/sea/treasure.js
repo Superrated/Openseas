@@ -168,17 +168,17 @@ function troveStart() {
     L.map(e => ({ e, d: Math.hypot(e.o.x - B.x, e.o.z - B.z) }))
       .filter(q => q.d > 400 && q.d < 3200)
       .sort((a, b) => a.d - b.d);
-  let C = byD(ISL.filter(e => open(e) && troveEmpty(e)));
+  let C = byD(isles().filter(e => open(e) && troveEmpty(e)));
   // every empty island dug: a small cache on any island not yet dug
   let cache = false;
   if (!C.length) {
     cache = true;
-    C = byD(ISL.filter(open));
+    C = byD(isles().filter(open));
   }
   if (!C.length) {
     T.done = [];
     C = byD(
-      ISL.filter(e => e.o.land !== false && !e.o.main && (typeof seaOpen !== 'function' || seaOpen(e.o.reg)))
+      isles().filter(e => e.o.land !== false && !e.o.main && (typeof seaOpen !== 'function' || seaOpen(e.o.reg)))
     );
   }
   if (!C.length) {
@@ -463,7 +463,7 @@ hbAddRows(70, (e, L) => {
     been ? 'you have looked from here' : 'see the islands around and put them on your chart',
     () => {
       LOG.trove.lookout[e.o.name] = 1;
-      const seen = ISL.filter(
+      const seen = isles().filter(
         q =>
           q !== e &&
           q.o.land !== false &&

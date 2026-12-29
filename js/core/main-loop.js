@@ -337,7 +337,7 @@ function frame(now) {
       wxv = WX.loc.wx,
       wzv = WX.loc.wz;
     for (const e of ISL) {
-      const eD = Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r;
+      const eD = islGap(e, px, pz);
       if (eD > 1500 || !e.g.visible) continue;
       const farI = !!(e.lab && e.lab.root && !e.lab.fail && !e.lab.lodFar); // (the close-up island is showing: these belong to the far one)
       e.g.children.forEach(m => {
@@ -466,12 +466,13 @@ function frame(now) {
   devTick(dt, raw);
   momentUpdate(dt);
   fogTick(dt);
+  if (LEVEL.f) levelFade(raw || dt);
   // near islands move every frame; far ones (foam, birds and smoke you can barely see) every third, in turn
   LANIM.f++;
   for (let i = 0; i < ISL.length; i++) {
     const e = ISL[i];
-    if (!e.lab || !e.lab.anim) continue;
-    const d = Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r;
+    if (!e.lab || !e.lab.anim || (e.o.big && e.lvl !== 2)) continue;
+    const d = islGap(e, px, pz);
     if (d < 260) LAB.animate(e.lab.anim, dt, time, DARK);
     else if (d < 800 && (LANIM.f + i) % 3 === 0) LAB.animate(e.lab.anim, dt * 3, time, DARK);
   }

@@ -20,7 +20,7 @@ function rtBuild() {
   if (RT.built || typeof SWX === 'undefined' || !SWX.made || !ISL.length) return;
   RT.built = true;
   for (const reg of SEA_ORDER) {
-    const isl = ISL.filter(e => e.o.reg === reg && e.o.land !== false);
+    const isl = isles().filter(e => e.o.reg === reg && e.o.land !== false);
     // the stream: the longest clear run between two islands of this sea
     let best = null;
     for (const a of isl)
@@ -36,7 +36,7 @@ function rtBuild() {
           z1 = b.o.z - uz * (b.o.r + 140);
         if (seaAt((x0 + x1) / 2, (z0 + z1) / 2) !== reg || !rtClearLine(x0, z0, x1, z1)) continue;
         // never past the start, or right outside a sea's main harbour (you'd be swept off as you leave)
-        const mains = ISL.filter(m => m.o.main),
+        const mains = isles().filter(m => m.o.main),
           st = (typeof D !== 'undefined' && D.start) || { x: 0, z: 0 };
         let bad = false;
         for (let k = 0; k <= 20 && !bad; k++) {
@@ -109,7 +109,7 @@ function rtBuild() {
       if (
         seaAt(x, z) !== reg ||
         groundH(x, z) > -8 ||
-        ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + 160)
+        ISL.some(e => islNear(e, x, z, 160))
       )
         continue;
       if (
@@ -121,7 +121,7 @@ function rtBuild() {
       const st0 = (typeof D !== 'undefined' && D.start) || { x: 0, z: 0 };
       if (
         Math.hypot(x - st0.x, z - st0.z) < 800 ||
-        ISL.some(m => m.o.main && Math.hypot(m.o.x - x, m.o.z - z) < m.o.r + 450)
+        ISL.some(m => m.o.main && islNear(m, x, z, 450))
       )
         continue;
       RT.kelp.push({ x, z, r: 110, reg, m: null });

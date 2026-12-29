@@ -82,7 +82,7 @@ function spySubjects() {
     else if (it.kind === 'berg') add('berg', 'An iceberg', it.x, 4, it.z, 400);
     else if (it.kind === 'vent') add('vent', 'A glowing vent', it.x, 1, it.z, 200);
   }
-  for (const e of ISL) {
+  for (const e of isles()) {
     if (e.o.land === false || !e.o.name) continue;
     add('isl:' + e.o.name, e.o.name, e.o.x, 3, e.o.z, e.o.r + 900);
   }

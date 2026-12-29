@@ -174,10 +174,10 @@ const FAR_SIG = o => [o.seed, o.shape, o.r, o.h, o.pal, o.feat, o.reg || '', o.t
 const farWinMat = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0x2f3b46 }); // (all the windows of all far islands; lit at dusk: farTick)
 let farByS = null;
 // { g, f, lamps, stacks, vill, lms } as buildIsland gives it, or null if this island was not baked
-function farBuild(o) {
+function farBuild(o, sig) {
   if (typeof FAR_BAKED === 'undefined') return null;
   if (!farByS) farByS = new Map(FAR_BAKED.map(q => [q[0], q]));
-  const Q = farByS.get(FAR_SIG(o));
+  const Q = farByS.get(sig || FAR_SIG(o));
   if (!Q) return null;
   const [, nv, nt, nl, , lms, stacks, b64] = Q,
     bs = atob(b64),
@@ -212,7 +212,7 @@ function farBuild(o) {
     h.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
     g.add(new THREE.Mesh(h, mat));
   };
-  part(0, nt - nl, LAND.far());
+  part(0, nt - nl, o.big ? LAND.big() : LAND.far());
   part(nt - nl, nt, farWinMat);
   if (nl) g.add(winGlow(g.children[g.children.length - 1].geometry.attributes.position.array)); // (and the light round them)
   return { g, f: islandFn(o), lamps: [], stacks: stacks.map(q => ({ ...q })), vill: null, lms: lms.map(q => ({ ...q })), baked: true, topY: top / 100 };

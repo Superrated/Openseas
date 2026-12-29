@@ -7,7 +7,7 @@ function openJournal() {
   const d = document.createElement('div');
   d.innerHTML = '<h3>Finds</h3>';
   box.append(d);
-  for (const e of ISL) {
+  for (const e of isles()) {
     if (e.o.land === false) continue;
     const F = LOG.found[e.o.name];
     tot += 1;

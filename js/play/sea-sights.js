@@ -127,7 +127,7 @@ function sightsTick(dt) {
       d = 170 + Math.random() * 90,
       x = B.x + Math.sin(a) * d,
       z = B.z + Math.cos(a) * d;
-    if (groundH(x, z) > -4 || ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + 220)) return;
+    if (groundH(x, z) > -4 || ISL.some(e => islNear(e, x, z, 220))) return;
     const kind = SIGHT.kinds[Math.floor(Math.random() * SIGHT.kinds.length)];
     SIGHT.cur = { kind, x, z, t: 0, life: 75 };
     if (kind === 'shoal') {

@@ -77,7 +77,7 @@ function dirBusy() {
   );
 }
 function dirNearHarbour() {
-  return ISL.some(e => e.o.land !== false && Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 420);
+  return ISL.some(e => e.o.land !== false && islNear(e, B.x, B.z, 420));
 }
 SEA_TICKS.push(dt => {
   const busy = dirBusy();

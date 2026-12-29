@@ -50,7 +50,7 @@ SEA_TICKS.push(dt => {
       SLP.fl.rotation.set(0.03 * Math.sin(time * 0.7), time * 0.03, 0.03 * Math.sin(time * 0.9));
       SLP.rp.position.set(E.o.x + F[0], y + 4.3, E.o.z + F[2]);
       SLP.rp.scale.y = Math.max(0.1, F[3] - y - 4.3);
-      if (k > 0.55 && k < 0.7 && Math.hypot(E.o.x - B.x, E.o.z - B.z) < E.o.r + 130) lilSay('sea');
+      if (k > 0.55 && k < 0.7 && islNear(E, B.x, B.z, 130)) lilSay('sea');
     }
   }
   // the answer from below: three slow blinks, further out each time

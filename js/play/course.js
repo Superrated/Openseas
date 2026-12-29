@@ -76,7 +76,7 @@ function crsSpot(e) {
               z = L[i].z + ((L[i + 1].z - L[i].z) * k) / 6;
             for (const A of [ROCKS, STACKS]) for (const r of A) room = Math.min(room, Math.hypot(r.o.x - x, r.o.z - z) - (r.o.s || 1) - (i === 4 ? -40 : 0));
             if (i < 4) for (const p of X) room = Math.min(room, Math.hypot(p.x - x, p.z - z) - 60);
-            if (i < 4) for (const n of ISL) if (n !== e && n.o.land !== false) room = Math.min(room, Math.hypot(n.o.x - x, n.o.z - z) - n.o.r);
+            if (i < 4) for (const n of ISL) if (n !== e && n.o.land !== false) room = Math.min(room, islGap(n, x, z));
           }
         }
         if (!ok) continue;

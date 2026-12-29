@@ -26,7 +26,7 @@ const FLAGG = (() => {
 })();
 const waterOK = (x, z) => {
   if (groundH(x, z) > -5) return false;
-  for (const e of ISL) if (Math.hypot(x - e.o.x, z - e.o.z) < e.o.r * 1.25 + 25) return false;
+  for (const e of ISL) if (e.o.big ? islNear(e, x, z, 60) : Math.hypot(x - e.o.x, z - e.o.z) < e.o.r * 1.25 + 25) return false;
   for (const e of ROCKS.concat(STACKS)) if (Math.hypot(x - e.o.x, z - e.o.z) < e.o.s * 2 + 22) return false;
   return true;
 };

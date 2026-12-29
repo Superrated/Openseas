@@ -1,6 +1,6 @@
 // what a picture costs beside an island (30 m off its shore, at four places round it, eight ways to look; High; the shadow pictures too): node shapes-budget.js <game> "<name;name>"
 (async()=>{const k=await require('./kit.js')(process.argv[2],{seed:5,dpr:2});const {pg}=k;await k.go(.5);
-await pg.evaluate(()=>{if(typeof shapesAdd==='function')shapesAdd();menuAct('play');SET.quality='high';setApply();LOG.course=1;LOG.ob=99;LOG.dist=9000;LOG.open=8;LOG.story.bookCut=1;CRS.on=false;LOG.story.beat=99;encStart=function(){};
+await pg.evaluate(async()=>{if(typeof shapesLoad==='function'){await shapesLoad();shapesAdd()}menuAct('play');SET.quality='high';setApply();LOG.course=1;LOG.ob=99;LOG.dist=9000;LOG.open=8;LOG.story.bookCut=1;CRS.on=false;LOG.story.beat=99;encStart=function(){};
  window._cool=()=>{ENC.cool=SEV.cd=SIGHT.cd=COG.cd=SQ.cd=1e9;WISP.cd=1e9;SQ.on=false;while(CUT.on)cutNext();for(let g=0;g<9&&SPG.on;g++){SPG.q.length=0;spgNext()}};
  const gl=__R.getContext();window.GC={c:0,t:0};const add=(m,n,i)=>{GC.c++;GC.t+=(m===4?n/3:m===5||m===6?n-2:0)*i};
  for(const [f,g] of [['drawElements',a=>[a[1],1]],['drawArrays',a=>[a[2],1]],['drawElementsInstanced',a=>[a[1],a[4]]],['drawArraysInstanced',a=>[a[2],a[3]]]]){const o=gl[f].bind(gl);gl[f]=(...a)=>{const [n,i]=g(a);add(a[0],n,i);return o(...a)}}});

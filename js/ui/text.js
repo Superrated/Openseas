@@ -62,6 +62,11 @@ function lineTick(dt) {
 const fired = new Set(),
   named = new Set();
 let placeT = 0;
+function placeSay(t) {
+  placeEl.textContent = t;
+  placeEl.style.opacity = 1;
+  placeT = 4.5;
+}
 function triggers(x, z, dt) {
   for (const o of D.objs) {
     if (o.t === 'story') {
@@ -71,15 +76,12 @@ function triggers(x, z, dt) {
         say(o.who, o.text);
       }
       if (!inside && !o.once) fired.delete(o.id);
-    } else if (o.big && typeof BIG_AT !== 'undefined' && BIG_AT[o.big]) {
-      // (a part of a large island: the name of the stretch you are sailing along)
-      const Q = BIG_AT[o.big], X = x - Q.S.x, Z = z - Q.S.z;
-      if (triggers.part !== o.id && Q.d(X, Z) > -110 && Q.at(X, Z) === o.form.i) {
-        triggers.part = o.id;
-        placeEl.textContent = o.name;
-        placeEl.style.opacity = 1;
-        placeT = 4.5;
-      }
+    } else if (o.big) {
+      // (a part of a large island: the name of the island when you come up to it, then of each stretch you sail along)
+      const Q = bigQuick(o.big), X = x - Q.S.x, Z = z - Q.S.z, g = -Q.d(X, Z), T = triggers.big || (triggers.big = {});
+      if (g > 420) T.on = T.part = 0;
+      else if (g < 300 && !T.on) (T.on = 1), placeSay(o.name);
+      else if (g < 100 && placeT <= 0 && T.part !== o.id && Q.at(X, Z) === o.form.i) (T.part = o.id), placeSay(o.place);
     } else if (o.t === 'island' && o.name) {
       const d = Math.hypot(x - o.x, z - o.z);
       if (d < o.r * 1.9 && !named.has(o.id)) {

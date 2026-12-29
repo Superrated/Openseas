@@ -29,7 +29,7 @@ function openWater(d0, d1, a, spread, clear) {
       x = B.x + Math.sin(aa) * d,
       z = B.z + Math.cos(aa) * d;
     if (groundH(x, z) > -6) continue;
-    if (ISL.some(e => Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + clear)) continue;
+    if (ISL.some(e => islNear(e, x, z, clear))) continue;
     if (typeof gateDepth === 'function' && gateDepth(x, z) > -150) continue;
     return { x, z };
   }

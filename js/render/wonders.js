@@ -202,7 +202,7 @@ function giantTick(dt) {
     U.w = 0;
     WNDR.giaCd -= dt;
     if (WNDR.giaCd > 0) return;
-    if (LOG.open < 2 || dirBusy() || B.speed < 2 || LOG.story.end || ISL.some(e => Math.hypot(e.o.x - B.x, e.o.z - B.z) < e.o.r + 380)) return (WNDR.giaCd = 20);
+    if (LOG.open < 2 || dirBusy() || B.speed < 2 || LOG.story.end || ISL.some(e => islNear(e, B.x, B.z, 380))) return (WNDR.giaCd = 20);
     giantGo();
     return;
   }

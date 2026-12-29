@@ -171,7 +171,7 @@ function gateUpdate(dt) {
 // the next sea opens when you reach the heart of the last one (for now: the mapmaker's page waits on each main island)
 // the mapmaker only hands over the next page once you know this sea: a few of its islands visited first
 function seaNeed(cur) {
-  const isl = ISL.filter(q => q.o.reg === cur && !q.o.main),
+  const isl = isles().filter(q => q.o.reg === cur && !q.o.main),
     need = Math.min(2, Math.max(1, isl.length - 1)),
     have = isl.filter(q => LOG.visited[q.o.name]).length;
   return Math.max(0, need - have);

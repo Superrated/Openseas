@@ -46,7 +46,7 @@ function labSea(reg) {
   // open water that is really in that sea: round its landmark, else round its islands
   const W = typeof WON !== 'undefined' && WON.list.find(w => w.reg === reg);
   const C = (W ? [{ x: W.x, z: W.z, r: 0 }] : []).concat(
-    ISL.filter(q => q.o.reg === reg && q.o.land !== false).map(e => ({ x: e.o.x, z: e.o.z, r: e.o.r }))
+    isles().filter(q => q.o.reg === reg && q.o.land !== false).map(e => ({ x: e.o.x, z: e.o.z, r: e.o.r }))
   );
   for (const c of C)
     for (const d of [400, 700, 1000])
@@ -171,7 +171,7 @@ function labPlace(kind) {
   }
 }
 function labRegatta() {
-  for (const e of ISL.filter(q => q.o.reg === 'king' && !q.o.main)) LOG.visited[e.o.name] = 1;
+  for (const e of isles().filter(q => q.o.reg === 'king' && !q.o.main)) LOG.visited[e.o.name] = 1;
   const z = ISL.find(q => q.o.name === 'Zoutmond');
   if (!z) return;
   labTo(z.o.x + z.o.r + 260, z.o.z);

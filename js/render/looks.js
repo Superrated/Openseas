@@ -210,8 +210,8 @@ SEA_TICKS.push(dt => {
   LOOK.t -= dt;
   if (LOOK.t < 0) {
     LOOK.t = 0.5;
-    LOOK.near = ISL.filter(e => e.o.land !== false)
-      .map(e => ({ e, d: Math.hypot(e.o.x - B.x, e.o.z - B.z) - e.o.r }))
+    LOOK.near = isles().filter(e => e.o.land !== false)
+      .map(e => ({ e, d: islGap(e, B.x, B.z) }))
       .filter(q => q.d < 1300)
       .sort((a, b) => a.d - b.d)
       .slice(0, 3);

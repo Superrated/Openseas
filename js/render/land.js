@@ -68,12 +68,14 @@ void main() {
   // a back that nobody can see (islands/seen.js) goes no further than this: all three corners to one place off the screen
   if(eye<-0.03&&aSh.w<0.995&&mod(floor(aSh.w*255.0+0.5),2.0)>0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);`}
 }`;
-const LAND_FRAG = (far, rock) => `
+const LAND_FRAG = (far, rock, big, fade) => `
 #include <common>
 #include <fog_pars_fragment>
 uniform vec4 uSi; uniform float uPt, uMrk; varying vec3 vAlb, vPolyW;
 ${far ? '' : 'uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
+${fade ? 'uniform float uDis;' : ''}
 void main() {
+  ${fade ? 'float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); if(uDis>=0.0?dn>=uDis:dn<-uDis) discard;' : ''}
   float fd=vFogDepth;
   ${far ? 'vec3 outgoingLight=vAlb; /* uFarLand */' : `vec4 diffuseColor=vec4(vAlb,1.0); vec3 pfn=vN; bool made=vShI.y>1.5;
   if(made){ if(vPolyW.y<3.4&&vN.y<0.93){ float wl=vPolyW.y; ${POLY_WET} } } else {${rock ? POLY_ROCK : POLY_CUT} }
@@ -87,14 +89,14 @@ void main() {
   ${far ? '' : 'if(fract(vShI.y*0.5)>0.25){ float fq=distance(vPolyW.xz,uFq)-uFl.z; outgoingLight+=vec3(1.0,0.80,0.42)*(exp(-fq*fq*0.012)*0.85+0.22*exp(-max(-fq,0.0)*0.03)*step(fq,0.0))*uFl.w; }'}
   gl_FragColor=vec4(outgoingLight,1.0);
   #include <colorspace_fragment>
-  ${POLY_FOG}
+  ${big ? POLY_FOG.replace('vec3 fc=', 'ff*=1.0-0.42*smoothstep(0.15,0.75,ff); vec3 fc=') : POLY_FOG}
 }`;
-function landMake(far, rock) {
+function landMake(far, rock, big, fade) {
   const m = new THREE.ShaderMaterial({
     name: far ? 'land far' : rock ? 'land rock' : 'land',
-    uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), POLYU, LAND.u, { uCsD: SU.uTd, uCsT: SU.uT }),
+    uniforms: Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog), POLYU, LAND.u, { uCsD: SU.uTd, uCsT: SU.uT }, fade || {}),
     vertexShader: LAND_VERT(far),
-    fragmentShader: LAND_FRAG(far, rock),
+    fragmentShader: LAND_FRAG(far, rock, big, fade),
     side: THREE.DoubleSide,
     fog: true
   });
@@ -104,6 +106,16 @@ function landMake(far, rock) {
 // (cut: this is land. shade.js, merge-static.js and the far bake know it by that)
 LAND.near = rock => (rock ? LAND.r || (LAND.r = landMake(false, true)) : LAND.n || (LAND.n = landMake(false, false)));
 LAND.far = () => LAND.f || (LAND.f = landMake(true, false));
+// a large island (islands/island-levels.js): from afar the haze takes less of it, so that a wood and a cliff can be told apart;
+// and while one level of detail takes over from another each of them shows a share of the dots: together always all of them
+LAND.big = () => LAND.b || (LAND.b = landMake(true, false, true));
+LAND.fade = (kind, on) => {
+  const k = kind + on;
+  LAND.fd = LAND.fd || {};
+  return LAND.fd[k] || (LAND.fd[k] = landMake(kind === 'big', kind === 'rock', kind === 'big', { uDis: on ? LAND.uIn : LAND.uOut }));
+};
+LAND.uIn = { value: 0 }; // (0 to 1: the share of the newcomer)
+LAND.uOut = { value: -1 }; // (minus that share: the other shows the rest. -0 would count as 0, so never quite)
 // the light of this very picture (moods, golden hour, storms and scenes have all had their say by then)
 // what is left of the colours: night, a grey sky, the evening. One number for the land, the boat and all that floats (boat/captain.js uses it too)
 function moodLight() {

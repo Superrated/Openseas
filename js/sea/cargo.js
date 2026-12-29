@@ -40,7 +40,7 @@ for (const k of CARGO_KINDS) delete BASEP[k.id]; // cargo is not for sale at mar
 }
 function cargoOffer(e) {
   const r = rng(((e.o.x * 13) ^ (e.o.z * 7) ^ Math.floor(time / 240)) >>> 0); // a new offer every few minutes
-  const to = ISL.filter(
+  const to = isles().filter(
     q =>
       q !== e &&
       q.o.land !== false &&
