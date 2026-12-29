@@ -16,6 +16,6 @@ for(const wd of winds.split(',')){await pg.evaluate(wd=>{const R=RB,P=R.P,S=R.S;
    if(landing&&!J.some(j=>Math.hypot(j[0]-B.x,j[1]-B.z)<100))s.dock++;
    const e=ISL.find(e=>e.o.big&&e.o.form.i===Q.at(B.x-S.x,B.z-S.z));if(!e.lab||e.lab.lodFar)s.far+=.25;
    if((s.t*4|0)%4===0)await new Promise(r=>setTimeout(r,0))}
-  return Object.assign({done:s.i>=P.length||s.t>=4000,of:P.length,bumps:R.bumps.slice()},s)});if(!r.done)continue;
+  return Object.assign({done:s.i>=P.length||s.t>=4000,of:P.length,bumps:R.bumps.slice()},s)});if(process.env.SAY)console.log("  ",r.i+"/"+r.of,(r.t|0)+" s",r.bumps.length+" bumps",r.bumps.slice(-2).join(" "),"stuck",r.skip.slice(-3).join(" "));if(!r.done)continue;
   if(r.land||r.cam||r.dock||r.skip.length)bad++;console.log(name,'wind',wd,': once round in',(r.t/60).toFixed(1),'min,',r.i+'/'+r.of,'points,',r.bumps.length,'bumps',r.bumps.slice(0,12).join(' '),', stuck',r.skip.length,r.skip.slice(0,6).join(' '),', on land',r.land,', camera in land',r.cam,r.cm.join(' '),', Dock far from a jetty',r.dock,', beside a part still in its far model',r.far+' s');break}}
 await k.end();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

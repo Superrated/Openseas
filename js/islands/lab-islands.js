@@ -9694,7 +9694,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         let v = sbN.get(a);
         if (v === undefined) {
           const x = PX(a, R) + SP.ox, z = PZ(a, R) + SP.oz, s = SP.big.S.seed;
-          v = SP.wide(a) * clamp(0.98 + 1.7 * fbm(x * 0.013, z * 0.013 + 6, s + 420) + 0.5 * fbm(x * 0.055 + 2, z * 0.055, s + 421), 0.42, 1.75);
+          v = SP.wide(a) * clamp(0.98 + 1.7 * fbm(x * 0.013, z * 0.013 + 6, s + 420) + 0.5 * fbm(x * 0.055 + 2, z * 0.055, s + 421), 0.42, 1.24);
           if (sbN.size < 60000) sbN.set(a, v);
         }
         return v;
