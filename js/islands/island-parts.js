@@ -83,13 +83,38 @@ function* bigMake(name) {
     for (let j = 0; j < K.length; j++) {
       if (j === i || !P.length) continue;
       const a = PT[i], b = PT[j], nx = b.x - a.x, nz = b.z - a.z, c = (nx * (a.x + b.x) + nz * (a.z + b.z)) / 2, s = q => c - nx * q[0] - nz * q[1], Q = [];
+      // runs of coast on our side of the line, each from where it comes over to where it goes back
+      const runs = [];
+      let run = null, first = null;
       for (let k = 0; k < P.length; k++) {
         const u = P[k], v = P[(k + 1) % P.length], su = s(u), sv = s(v);
-        if (su >= 0) Q.push(u);
+        if (su >= 0) {
+          if (!run) run = first = []; // (it began in the middle of one)
+          run.push(u);
+        }
         if (su >= 0 !== sv >= 0) {
           const t = su / (su - sv), I = [0, 1, 2, 3].map(m => u[m] + (v[m] - u[m]) * t);
-          Q.push([...I, su >= 0 ? 1 : u[4]]); // (from here along the cut, or on along what it was)
+          if (su >= 0) {
+            run.push([...I, 1]); // (from here along the cut)
+            if (run !== first) runs.push(run);
+            run = null;
+          } else run = [[...I, u[4]]];
         }
+      }
+      if (!runs.length && first && run === first) { P = first; continue; } // (the line doesn't touch it)
+      if (first) runs.push(run && run !== first ? run.concat(first) : first);
+      else if (run) runs.push(run);
+      if (!runs.length) { P = []; continue; }
+      // the line may cross more than one arm of the land: ends that belong together are neighbours along it. Keep the piece with our heart in it
+      const al = q => -nz * q[0] + nx * q[1], ends = runs.flatMap((r, m) => [[al(r[0]), m, 0], [al(r[r.length - 1]), m, 1]]).sort((p, q) => p[0] - q[0]), mate = new Map();
+      for (let m = 0; m + 1 < ends.length; m += 2) { mate.set(ends[m][1] * 2 + ends[m][2], ends[m + 1]); mate.set(ends[m + 1][1] * 2 + ends[m + 1][2], ends[m]); }
+      const done = new Set(), has = L => { let c = false; for (let m = 0, n = L.length - 1; m < L.length; n = m++) if (L[m][1] > a.z !== L[n][1] > a.z && a.x < ((L[n][0] - L[m][0]) * (a.z - L[m][1])) / (L[n][1] - L[m][1]) + L[m][0]) c = !c; return c; },
+        size = L => (has(L) ? 1e7 : 0) + Math.abs(L.reduce((s, p, m) => { const q = L[(m + 1) % L.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+      for (let m = 0; m < runs.length; m++) {
+        if (done.has(m)) continue;
+        const L = [];
+        for (let r = m; !done.has(r); ) { done.add(r); L.push(...runs[r]); const e = mate.get(r * 2 + 1); if (!e || e[2]) break; r = e[1]; }
+        if (size(L) > size(Q)) Q.length = 0, Q.push(...L);
       }
       P = Q;
     }
@@ -113,8 +138,12 @@ function* bigMake(name) {
     let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const q of O) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
     const ox = Math.round((x0 + x1) / 2), oz = Math.round((z0 + z1) / 2), r = Math.max(...O.map(q => Math.hypot(q[0] - ox, q[1] - oz)));
-    return { O: O.map(q => [q[0] - ox, q[1] - oz]), N, F, ox, oz, r, area: 0 };
+    return { O: O.map(q => [q[0] - ox, q[1] - oz]), N, F, ox, oz, r, area: Math.abs(O.reduce((s, p, m) => { const q = O[(m + 1) % O.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2) };
   });
+  {
+    const left = C.area - parts.reduce((s, p) => s + p.area, 0);
+    if (Math.abs(left) > 40) console.warn(name + ': ' + Math.round(left) + ' m2 of its land belong to no part (a heart whose land falls apart in two: move it)');
+  }
   yield 0;
   const at = (x, z) => { let b = 0, m = 1e9; for (let k = 0; k < PT.length; k++) { const q = Math.hypot(x - PT[k].x, z - PT[k].z); if (q < m) m = q, (b = k); } return b; },
     mixAt = (x, z, f) => { const W2 = weigh(x, z, true); let s = 0; for (let k = 0; k < W2.length; k++) s += W2[k] * PT[k][f]; return s; };
@@ -154,7 +183,7 @@ function* partThings(K) {
   let t0 = performance.now();
   const late = () => performance.now() - t0 > 2 && ((t0 = performance.now()), true);
   const GROW = {
-    pine: (x, y, z, s) => set(rg() < 0.75 ? isleOf('leaf pine', 2, x, z) : 'leaf slim1', [mul(P.leaf[1], 0.86 + 0.24 * rg()), bark], x, y, z, rg() * TAU, s, s * J(0.9, 1.2), s),
+    pine: (x, y, z, s) => set(rg() < 0.93 ? isleOf('leaf pine', 2, x, z) : 'leaf slim1', [mul(P.leaf[1], 0.86 + 0.24 * rg()), bark], x, y, z, rg() * TAU, s, s * J(0.9, 1.2), s),
     round: (x, y, z, s) => set(rg() < 0.75 ? isleOf('leaf round', 3, x, z) : isleOf('leaf tall', 2, x, z), [leaf(), bark, col('#d8453a')], x, y, z, rg() * TAU, s),
     flat: (x, y, z, s) => set(isleOf('leaf flat', 2, x, z), [leaf(), bark, col(rg() < 0.5 ? '#d8453a' : '#e9a33a')], x, y, z, rg() * TAU, s),
     slim: (x, y, z, s) => set('leaf slim1', [mul(P.leaf[1], 0.9 + 0.2 * rg()), bark], x, y, z, rg() * TAU, s),
@@ -212,7 +241,7 @@ function* partThings(K) {
             const qx = x + tx * 4.6, qz = z + tz * 4.6;
             set('yard ' + ['barrel1', 'crates2', 'logs1', 'pots2', 'cart1', 'wash1'][(rg() * 6) | 0], [P.wood, P.accent, col('#c8702e')], qx, topY(qx, qz), qz, rg() * TAU, 1);
           }
-          if (rg() < 0.6) { const qx = x + s[0] * 5, qz = z + s[1] * 5; K.person(qx, topY(qx, qz), qz); }
+          if (rg() < 0.4) { const qx = x + s[0] * 5, qz = z + s[1] * 5; K.person(qx, topY(qx, qz), qz); }
           n++;
           if (late()) yield 0;
         }

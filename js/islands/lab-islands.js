@@ -8859,8 +8859,8 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         if (RLF && ARCH !== 'Volcano' && ARCH !== 'Sand cay') {
           const sl = Math.hypot(topY(x + 0.9, z) - topY(x - 0.9, z), topY(x, z + 0.9) - topY(x, z - 0.9)) / 1.8;
           if (SP && yy < 1.5) c = mix(mul(P.sand, 0.8), c, smooth(0.5, 1.5, yy)); // (wet ground, the banks of a creek)
-          c = mix(c, mul(P.grass[1], 0.72), smooth(0.42, 0.8, sl) * 0.7);
-          c = mix(c, mul(P.rock[1], 1.0 + 0.2 * n3), smooth(0.85, 1.25, sl + 0.5 * n3));
+          c = mix(c, S.part && S.part.kind === 'dunes' ? mul(P.sand, 0.95) : mul(P.grass[1], 0.72), smooth(0.42, 0.8, sl) * 0.7);
+          c = mix(c, S.part && S.part.kind === 'dunes' ? mul(P.sand, 0.86 + 0.1 * n3) : mul(P.rock[1], 1.0 + 0.2 * n3), smooth(0.85, 1.25, sl + 0.5 * n3));
         }
         return mul(c, 0.96 + 0.08 * n3);
       };

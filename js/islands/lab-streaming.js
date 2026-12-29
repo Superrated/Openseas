@@ -250,6 +250,13 @@ function labSwap(e, on, built, msUsed, frozen) {
     restack();
   }
 }
+// how far a point is from the land of a part of a large island (islands/island-parts.js)
+function partFar(e, x, z) {
+  const L = e.lab.form.coast;
+  let m = 1e9;
+  for (let i = 0; i < L.length; i += 7) m = Math.min(m, (L[i][0] + e.o.x - x) ** 2 + (L[i][1] + e.o.z - z) ** 2);
+  return Math.sqrt(m);
+}
 function labTick(px, pz) {
   if (D.look.lab === false) return;
   farTick();
@@ -277,8 +284,10 @@ function labTick(px, pz) {
       for (const m of e.lab.cells) cellFar(m, Math.hypot(m.userData.nw[0] - camera.position.x, m.userData.nw[1] - camera.position.z));
     // a built island far off is drawn as its light stand-in (the far island); close again, the real thing
     if (e.lab && !e.lab.fail && e.lab.root) {
-      const lodD = MOBILE ? 280 : 480, // (the stand-in is the island itself, simplified: far-baked.js)
-        far = e.lab.lodFar ? d0 > lodD - 40 || (e.lab.up !== 0 && d0 > 40) : d0 > lodD;
+      const big = e.o.big && e.lab.form,
+        lodD = big ? (MOBILE ? 105 : 180) : MOBILE ? 280 : 480, // (the stand-in is the island itself, simplified: far-baked.js)
+        dL = big ? partFar(e, px, pz) : d0, // (a part of a large island: from its own land, not from a circle round it. Its neighbours are close, but most of them lie behind it)
+        far = e.lab.lodFar ? dL > lodD - (big ? 20 : 40) || (e.lab.up !== 0 && dL > 40) : dL > lodD;
       if (d0 < lodD + 220) upStart(e);
       if (e.lab.lodFar !== far) {
         e.lab.lodFar = far;
@@ -295,11 +304,13 @@ function labTick(px, pz) {
     }
   }
   for (const e of order) {
-    const d = Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r;
+    // (the parts of a large island: only those near by are kept, or all of it would lie in memory)
+    const big = e.o.big && Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r < 700 && e.lab && e.lab.form,
+      d = e.o.big ? (big ? partFar(e, px, pz) + 260 : Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r + 330) : Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r;
     if (!e.lab && d < 650 && (!LABQ.job || LABQ.job.e !== e)) {
       if (labInit) labSwap(e, true);
       else if (labBegin(e)) n++;
-    } else if (e.lab && !e.lab.fail && d > 1050) labSwap(e, false);
+    } else if (e.lab && !e.lab.fail && d > (e.o.big ? 850 : 1050)) labSwap(e, false);
   }
   labInit = false;
   if (LABQ.job && Math.hypot(LABQ.job.e.o.x - px, LABQ.job.e.o.z - pz) - LABQ.job.e.o.r > 1050)
