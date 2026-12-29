@@ -18,7 +18,7 @@ function devShut() {
 const OPINION = [
   [
     'A large island: Walland (tryout)',
-    'v2.294. 1.2 km long, eight parts: a high cliff on the north side, meadows and a village on the south side, a wood, dunes, a lighthouse. It is not in the game: it exists only while you are here, nothing is saved, and "Back to the game" under Shapes (tryout) puts you back where you were. De Boog and Zandrug are there too, one line each on what to look at.\nThis puts you off the village. Sail round it once.\nYour word: is it fun to sail along something this large, and for how long? Can you tell from the water where you are? Does anything jump or stutter as you come closer? May one go into the real sea, and is Walland the one?',
+    'v2.295 (new since v2.294: all of it painted and composed anew). 1.2 km long, eight parts: a high cliff on the north side, meadows and a village on the south side, a wood, dunes, a lighthouse. It is not in the game: it exists only while you are here, nothing is saved, and "Back to the game" under Shapes (tryout) puts you back where you were. De Boog and Zandrug are there too, one line each on what to look at.\nThis puts you off the village. Sail round it once.\nYour word: is it fun to sail along something this large, and for how long? Can you tell from the water where you are? Does anything jump or stutter as you come closer? May one go into the real sea, and is Walland the one?',
     '',
     () => shapesGo('Walland')
   ],
