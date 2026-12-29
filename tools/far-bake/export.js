@@ -2,8 +2,8 @@
 // node tools/far-bake/export.js <game> <dir> [name,...]
 (async()=>{const fs=require('fs'),[root,dir,only]=process.argv.slice(2);fs.mkdirSync(dir,{recursive:true});
 const k=await require('../../tests/kit.js')(root,{dpr:1}),pg=k.pg;
-const L=await pg.evaluate(()=>{TEST.noRender=true;TEST.step(.1);return ISL.map(e=>e.o.name)});const meta=[];
-for(let i=0;i<L.length;i++){if(only&&!only.split(',').includes(L[i]))continue;
+const L=await pg.evaluate(sh=>{TEST.noRender=true;TEST.step(.1);if(sh)shapesAdd();return ISL.map(e=>e.o.name)},process.env.SHAPES);const meta=[];const SHN=process.env.SHAPES&&await pg.evaluate(()=>SHAPES_TRY.map(q=>q.name));
+for(let i=0;i<L.length;i++){if(SHN&&!SHN.includes(L[i]))continue;if(only&&!only.split(',').includes(L[i]))continue;
 const r=await pg.evaluate(i=>{const e=ISL[i],o=e.o,B0=LAB.make(o),R=B0.root;R.updateMatrixWorld(true);const out=[],v=new THREE.Vector3(),inv=new THREE.Matrix4();const skip=new Set();
 for(const b of B0.anim.birds||[])skip.add(b.m);for(const f of B0.anim.foam||[])skip.add(f.m);for(const s of B0.anim.smoke||[])for(const p of s.p)skip.add(p.m);
 const say=[];(function walk(m){if(skip.has(m)||!m.visible||m===B0.anim.beam||(m.userData&&(m.userData.near||m.userData.critter)))return;
@@ -13,6 +13,6 @@ for(const M of at)for(let t=0;t<n;t+=3){let cr=0,cg=0,cb=0;for(let j=0;j<3;j++){
 m.children.forEach(walk)})(R);
 const F=new Float32Array(out),U=new Uint8Array(F.buffer);let s='';for(let q=0;q<U.length;q+=32768)s+=String.fromCharCode.apply(null,U.subarray(q,q+32768));
 const sig=FAR_SIG(o);R.traverse(m=>m.geometry&&m.geometry.dispose());
-return {b:btoa(s),name:o.name,main:!!o.main,sig,lms:B0.lms,stacks:B0.stacks,n:F.length/13}},i);
+return {b:btoa(s),name:o.name,main:!!o.main,sig,len:B0.form?B0.form.len:0,lms:B0.lms,stacks:B0.stacks,n:F.length/13}},i);
 fs.writeFileSync(`${dir}/${i}.bin`,Buffer.from(r.b,'base64'));delete r.b;r.i=i;meta.push(r);console.log(i,r.name,r.n)}
 fs.writeFileSync(`${dir}/meta.json`,JSON.stringify(meta));process.exit()})()

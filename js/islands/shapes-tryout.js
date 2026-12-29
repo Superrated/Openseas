@@ -21,7 +21,7 @@ const SHAPES_TRY = [
     name: 'Sikkel', x: 300, z: 1150, seed: 2231, r: 88, h: 14, feat: 'none', shape: 'round',
     look: 'A small crescent: green, with sand all round and a bay on its inside.',
     form: { kind: 'crescent', reach: 56, turn: 3.0, wide: 52, land: [2, 0], hero: [-24, 0], keep: [[34, 0, 34]] },
-    dials: { height: 15, arch: 'Green dome', life: 'Wild', bare: true, hero: 'Giant tree', fix: true, cove: 0.2, green: 0.8, stacks: 1, falls: 'Off', character: 'Lush', feature: 'None', marks: 'canoe menhir pools' }
+    dials: { height: 12, arch: 'Green dome', life: 'Wild', bare: true, hero: 'Giant tree', fix: true, cove: 0.2, green: 0.8, stacks: 1, falls: 'Off', character: 'Lush', feature: 'None', marks: 'canoe menhir pools' }
   },
   {
     name: 'Tweeling', x: -1050, z: 1800, seed: 6034, r: 118, h: 30, feat: 'none', shape: 'round',
@@ -44,6 +44,10 @@ const SHAPES_TRY = [
 ];
 function shapesAdd() {
   if (ISL.some(e => e.o.name === SHAPES_TRY[0].name)) return;
+  if (typeof SHAPES_BAKED !== 'undefined') {
+    FAR_BAKED.push(...SHAPES_BAKED);
+    farByS = null;
+  }
   let id = 1 + Math.max(...D.objs.map(o => o.id || 0));
   for (const q of SHAPES_TRY)
     D.objs.push(Object.assign({ id: id++, t: 'island', rough: 0.7, cliff: 0.3, trees: 0.55, pal: 'green', land: true, reg: 'king', main: false, lore: '' }, q));

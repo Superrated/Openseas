@@ -8517,12 +8517,13 @@ const GM = (() => {
     const rTi = (T, a) => {
       let v = rShape(a);
       for (const h of T.hm) v += 0.6 * h[1] * Math.sin(h[0] * a + h[2]);
+      if (SH) v *= 1 + 0.2 * Math.cos(2 * (a - T.lie)) + 0.09 * Math.sin(3 * a + T.H * 7) + 0.06 * Math.sin(5 * a + T.R0);
       return T.R0 * v;
     };
     const mkTier = (cx, cz, R0, H) => {
       const hm = [];
       for (let k = 2; k <= 4; k++) hm.push([k, ((tr() * 2 - 1) * 0.14) / k, tr() * TAU]);
-      const T = { cx, cz, R0, H, hm };
+      const T = { cx, cz, R0, H, hm, lie: SH ? SH.lie(cx, cz) : 0 }; // (lie: the way the land runs there)
       for (let it = 0; it < 30; it++) {
         let ok = true;
         for (let q = 0; q < 48; q++) {
@@ -8715,7 +8716,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           t = (Math.floor(v) + smooth(0.4, 0.95, f)) * st + 1.7 - st * (1.5 * fbm(x * 0.035, z * 0.035, seed + 92) + 0.3 * Math.sin(a * 3 + rs1));
         return lerp(y + sp, t, (0.3 + 0.5 * smooth(-0.15, 0.25, fbm(x * 0.05, z * 0.05, seed + 93))) * e);
       }
-      return y + Math.min(4.6, Hh * 0.17) * rimN(a) * smooth(0.5, 0.86, u) * (1 - smooth(0.05, 0.4, notch(a)));
+      return y + Math.min(4.6, Hh * 0.17) * rimN(a) * (SH ? smooth(19, 4, SH.d(x, z)) : smooth(0.5, 0.86, u)) * (1 - smooth(0.05, 0.4, notch(a)));
     };
     yield 'the plateau: gently domed, softl';
     // ---- the plateau: gently domed, softly rolling ----
@@ -8840,7 +8841,36 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         return mul(c, 0.96 + 0.08 * n3);
       };
       let tg = performance.now();
-      for (let k = 0; k <= K; k++) {
+      if (SH) {
+        // (a long or bent island: rings round a middle would draw its hills out into streaks. A net of equal triangles, its rim pulled onto the coast)
+        const h = 1.9, hz = h * 0.866, X = Math.ceil(SH.ext / h) + 2, Zn = Math.ceil(SH.ext / hz) + 2, W2 = 2 * X + 1, at = new Int32Array(W2 * (2 * Zn + 1)).fill(-1), rim = R * 0.015;
+        for (let j = -Zn; j <= Zn; j++) {
+          for (let i = -X; i <= X; i++) {
+            let x = (i + (j & 1 ? 0.5 : 0)) * h, z = j * hz;
+            const d = SH.d(x, z) - rim;
+            if (d < -h * 0.5) continue;
+            if (d < h * 0.5) {
+              const a = AN(x, z), r = rA(a) * 0.985;
+              x = PX(a, r);
+              z = PZ(a, r);
+            }
+            const yy = topY(x, z);
+            at[(j + Zn) * W2 + i + X] = pos.length / 3;
+            pos.push(x, yy, z);
+            cols.push(...gcol(x, z, yy));
+          }
+          if (performance.now() - tg > 2) {
+            yield 0;
+            tg = performance.now();
+          }
+        }
+        for (let j = 0; j < 2 * Zn; j++)
+          for (let i = 0; i < W2 - 1; i++) {
+            const o = (j - Zn) & 1, a = at[j * W2 + i], b = at[j * W2 + i + 1], c = at[(j + 1) * W2 + i], d = at[(j + 1) * W2 + i + 1];
+            for (const [p, q, r] of o ? [[a, c, d], [a, d, b]] : [[a, c, b], [b, c, d]]) if (p >= 0 && q >= 0 && r >= 0) idx.push(p, r, q);
+          }
+      }
+      if (!SH) for (let k = 0; k <= K; k++) {
         for (let i = 0; i < M; i++) {
           const a = A(i),
             r = rA(a) * 0.985 * Math.pow(k / K, 0.85),
@@ -8856,7 +8886,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           tg = performance.now();
         }
       }
-      for (let k = 0; k < K; k++)
+      if (!SH) for (let k = 0; k < K; k++)
         for (let i = 0; i < M; i++) {
           const a = k * M + i,
             b = k * M + ((i + 1) % M),
@@ -13462,8 +13492,8 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
         for (let i = 0; i < n; i++) {
           const a = (i / n) * TAU + Math.random() * 0.6,
             r = 0.08 + Math.random() * 0.1,
-            bx = PX(a, r),
-            bz = PZ(a, r),
+            bx = Math.cos(a) * r,
+            bz = Math.sin(a) * r,
             hh = h * (0.6 + Math.random() * 0.6),
             lean = 0.25 + Math.random() * 0.3,
             tx = bx + Math.cos(a) * lean * hh,

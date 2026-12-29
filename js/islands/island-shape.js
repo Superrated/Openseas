@@ -275,6 +275,14 @@ function* islandShape(form, seed) {
     r: (x, z) => { const q = q3(x, z); return Math.hypot(q[0], q[1]); },
     d: (x, z) => q3(x, z)[2], // (metres from the shoreline: + inland, - at sea)
     b: a => Math.atan2(crd(NR, a, 1), crd(NR, a, 0)), // (which way the sea is, square to the coast)
+    lie: (x, z) => {
+      let b = 1e9, a = 0;
+      for (let i = 0; i < F.spine.length - 1; i++) {
+        const p = F.spine[i], q = F.spine[i + 1], d = Math.hypot((p[0] + q[0]) / 2 - x, (p[1] + q[1]) / 2 - z);
+        if (d < b) b = d, a = Math.atan2(q[1] - p[1], q[0] - p[0]);
+      }
+      return a;
+    },
     of: p => near(p[0], p[1])[1],
     // (which side of a face is its outside: the middle of the island doesn't know, the land behind it does)
     ref: (m, r) => {
