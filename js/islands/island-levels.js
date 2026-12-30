@@ -1,6 +1,6 @@
 // =====================================================================
 //  A LARGE ISLAND, NEAR AND FAR (islands/island-parts.js makes it). Each of its parts goes by the distance to its own land:
-//    near    under 90 m (50 for any but the nearest part)    the part itself, as the generator builds it. Built from 180 m on, thrown away beyond 260: only what is near by lies in memory
+//    near    under 90 m (50 for any but the nearest part, or what the island's recipe says: next)    the part itself, as the generator builds it. Built from 180 m on, thrown away beyond 260: only what is near by lies in memory
 //    middle  to 430 m      cliffs, woods, houses and landmarks as one mesh, on the same ground in a coarser net (islands/shapes-baked.js)
 //    far     beyond        its outline and its colours
 //  One level takes over from the next in half a second, in a pattern of dots: each shows a share of them, together always all (LAND.fade, render/land.js).
@@ -118,7 +118,7 @@ function partTick(e, px, pz) {
   if (built && d < L.drop) upStart(e);
   let k = e.lvl === undefined ? -1 : e.lvl, to;
   const first = !ISL.some(q => q !== e && q.o.big && q.gap < d - 1),
-    nb = (first ? L.near : L.next) + (k === 2 ? L.back : 0), fb = L.far + (k >= 1 ? L.back : 0);
+    nb = (first ? L.near : BIG[e.o.big].next || L.next) + (k === 2 ? L.back : 0), fb = L.far + (k >= 1 ? L.back : 0);
   to = built && d < nb && (e.lab.up === 0 || d < 40) ? 2 : d < fb ? 1 : 0;
   if (to === k) return;
   if (L.f) { if (k >= 0) return; fadeEnd(); } // (one at a time)

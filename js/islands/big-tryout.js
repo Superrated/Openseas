@@ -5,6 +5,7 @@
 BIG.Walland = {
   x: 0, z: -1000, seed: 733,
   title: 'Walland', from: [60, 260, 0.1],
+  next: 80, // (its capes and hills are seen across the bays: a part stays in full to 80 m, also when another is nearer)
   look: '1.2 km long, eight parts: dunes, a high wall, meadows, a rocky comb, a village in a bay, a dark wood, mud flats, a lighthouse cape. Two landings.',
   coast: { spine: [[-520, 30, 70], [-400, 10, 120], [-220, 0, 185], [0, -20, 165], [230, 0, 190], [430, 20, 120], [545, 50, 62]], bites: [[60, 290, 70], [50, 165, 62], [45, 118, 46]], rough: 1.6, swell: 16 },
   // (the last two: the knoll the church stands on, and the wooded back of the arm that closes the bay)
@@ -13,7 +14,7 @@ BIG.Walland = {
   ways: [[[42, 88], [40, 70], [31, 60], [16, 55], [4, 48]], [[40, 70], [64, 66], [90, 72], [108, 96], [114, 124]], [[4, 48], [-40, 62], [-100, 88], [-160, 84], [-208, 102]], [[214, 172], [230, 120], [262, 70], [330, 40], [430, 46], [505, 52]]],
   parts: [
     {
-      name: 'De Duinen', at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 6, rise: 45, kind: 'dunes', rough: 1.3,
+      name: 'De Duinen', pin: { canoe: [-521, 32] }, at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 6, rise: 45, kind: 'dunes', rough: 1.3,
       dials: { palette: 'Ochre & teal', tint: { grass: ['#cfca7e', '#e6d9a4', '#a9b660'], sand: '#f0dfae' }, dry: 0.9, green: 0.05, marks: 'bones pyre canoe' },
       things: [['tuft', 210, 5, 200, 1.5, 0.75], ['gorse', 12, 10, 200, 1, 0.7], ['wind', 1.6, 25, 200, 0.9, 0.6]]
     },
@@ -40,7 +41,7 @@ BIG.Walland = {
       things: [['crag', 5, 12, 400, 2.4, 0.85], ['tor', 3, 12, 400, 1.4, 0.4], ['rock', 9, 8, 400, 1.2, 0.3], ['heather', 60, 6, 400, 1.15, 0.8], ['pine', 7, 60, 400, 1.2, 0.8], ['slim', 2, 10, 60, 0.7, 0.5]]
     },
     {
-      name: 'Walhaven', at: [40, 70], shore: 'beach', wide: 7, edge: 2.1, high: 15, rise: 70, rough: 0.5, reach: 35, land: [40, 72], hero: [-2, 38], roll: 0.6, bank: 0.4,
+      name: 'Walhaven', pin: { boathouse: [53, 89] }, at: [40, 70], shore: 'beach', wide: 7, edge: 2.1, high: 15, rise: 70, rough: 0.5, reach: 35, land: [40, 72], hero: [-2, 38], roll: 0.6, bank: 0.4,
       dials: { palette: 'Meadow', life: 'Inhabited', hero: 'Chapel', settle: 'Fishing', green: 0.15, market: 'On', marks: 'boathouse nets' },
       things: [
         { homes: 17, at: [64, 74], per: 6, gap: [8.1, 9.6] }, { homes: 6, at: [17, 74], per: 3, gap: [8.4, 9.6] }, { homes: 5, at: [110, 112], per: 3, gap: [8.6, 10] },
@@ -99,7 +100,7 @@ BIG.DeBoog = {
       things: [['crag', 9, 10, 300, 3, 0.7], ['tor', 5, 10, 300, 1.5, 0.4], ['wind', 3, 8, 300, 0.9, 0.5], ['heather', 40, 5, 300, 1.1, 0.7]]
     },
     {
-      name: 'Binnenhaven', at: [-245, -30], shore: 'beach', wide: 8, edge: 2.0, high: 22, rise: 90, rough: 0.5, reach: 38, land: [-215, -20], hero: [-262, -56], roll: 0.8, bank: 0.4,
+      name: 'Binnenhaven', pin: { nets: [-157, -137] }, at: [-245, -30], shore: 'beach', wide: 8, edge: 2.0, high: 22, rise: 90, rough: 0.5, reach: 38, land: [-215, -20], hero: [-262, -56], roll: 0.8, bank: 0.4,
       dials: { palette: 'Ochre & teal', life: 'Inhabited', hero: 'Observatory', settle: 'Fishing', green: 0.2, market: 'On', marks: 'boathouse nets' },
       things: [
         { homes: 17, at: [-211, 22], per: 6, gap: [8.2, 9.6] }, { homes: 6, at: [-205, -56], per: 3, gap: [8.4, 9.6] }, { row: 'lamp', along: [[-199, -52], [-203, -20], [-202, 14], [-203, 46]], step: 14 },
@@ -181,7 +182,7 @@ BIG.Zandrug = {
       things: [['pine', 30, 12, 300, 1.45, 0.6], ['wind', 7, 6, 24, 0.95, 0.4], ['tuft', 50, 4, 60, 1.1, 0.5], ['log', 2, 14, 300, 1, 0.2]]
     },
     {
-      name: 'Zandrugdorp', at: [40, 70], shore: 'beach', wide: 7, edge: 2.2, high: 9, rise: 70, rough: 0.5, reach: 35, land: [58, 92], hero: [38, 78], roll: 0.8, bank: 0.4,
+      name: 'Zandrugdorp', pin: { boathouse: [-106, 143], nets: [-85, 151] }, at: [40, 70], shore: 'beach', wide: 7, edge: 2.2, high: 9, rise: 70, rough: 0.5, reach: 35, land: [58, 92], hero: [38, 78], roll: 0.8, bank: 0.4,
       dials: { palette: 'Meadow', life: 'Inhabited', hero: 'Chapel', settle: 'Fishing', green: 0.15, market: 'On', marks: 'boathouse nets', tint: { roof: '#4a6f8c', accent: '#d9a441' } },
       things: [
         // (the church at the head of the bay, right above the quay; the houses along both arms of it, so that you sail in between them)

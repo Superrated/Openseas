@@ -8822,9 +8822,27 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
     MAING = G;
     if (window.LAB_TRIS) LAB_TRIS.G = G; // the triangle count test
 
+    // a part of a large island: a beach wherever its shore is one, narrower and lower where the cliff takes over
+    const sbY = (a, t) => lerp(Math.min(edgeY(a) - 0.3, 0.25 + 1.6 * SOFTA(a)), -1.3, Math.pow(t, 0.8)),
+      sbN = new Map(),
+      // (how broad: bays and points, and small cusps as the waves leave them; the same number on both sides of a seam)
+      sbW = a => {
+        let v = sbN.get(a);
+        if (v === undefined) {
+          const x = PX(a, R) + SP.ox, z = PZ(a, R) + SP.oz, s = SP.big.S.seed;
+          v = SP.wide(a) * clamp(0.98 + 1.7 * fbm(x * 0.013, z * 0.013 + 6, s + 420) + 0.5 * fbm(x * 0.055 + 2, z * 0.055, s + 421), 0.42, 1.24);
+          if (sbN.size < 60000) sbN.set(a, v);
+        }
+        return v;
+      },
+      sbR = (a, t) => lerp(rA(a) - (SOFTA(a) > 0.9 ? 2.6 : 0.8), rA(a) + 1 + (SP ? sbW(a) : 0) * SOFTA(a), t);
+    // how much of the ground at a spot is sand, blown up behind a beach (a part of a large island): it is painted so there, and no grass grows on it
+    const STRAND = (x, z, yy, n2, n3) => SP.big.soft(x + SP.ox, z + SP.oz) * smooth(17, 3, SP.dc(x, z) + 26 * n2 + 9 * n3) * smooth(4.6, 2.6, yy),
+      sandy = SP ? (x, z) => { const X = x + SP.ox, Z = z + SP.oz, g = SP.big.S.seed; return STRAND(x, z, topY(x, z), fbm(X * 0.06 + 9, Z * 0.06, g + 12), fbm(X * 0.15, Z * 0.15, g + 13)) > 0.22; } : () => false;
     yield 'the grass top: one smooth surfac';
     // ---- the grass top: one smooth surface, painted in patches of the palette's greens ----
     {
+      const bank = [];
       const K = ARCH === 'Sand cay' ? 34 : 50,
         pos = [],
         cols = [],
@@ -8834,7 +8852,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       const DUNE = SP && S.part.kind === 'dunes', STRAW = col('#c9b872'), CROPS = ['#d8bc52', '#86ae4e', '#a8b85a', '#b49ac8', '#c9a84c', '#7fa04a', '#cfc468'].map(col), COOL = [0.80, 0.90, 1.10], WARM = [1.06, 1.02, 0.93],
         partGround = (c, x, z, yy, sl, n1, n2, n3) => {
           const X = x + SP.ox, Z = z + SP.oz, dc = SP.dc(x, z), so = SP.big.soft(X, Z), li = SP.big.lie(X, Z);
-          const strand = so * smooth(17, 3, dc + 26 * n2 + 9 * n3) * smooth(4.6, 2.6, yy);
+          const strand = STRAND(x, z, yy, n2, n3);
           if (!DUNE) c = mix(c, mix(P.grass[2], STRAW, 0.5), so * smooth(30, 8, dc + 30 * n1) * 0.55);
           c = mix(c, mul(P.sand, 0.98 + 0.12 * n3), strand * 0.92);
           // (terraces: each has its own crop)
@@ -8913,7 +8931,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             }
             const yy = topY(x, z);
             at[(j + Zn) * W2 + i + X] = pos.length / 3;
-            if (cut && d < h * 0.5) rimC.add(pos.length / 3);
+            if (d < h * 0.5 && (cut || (SP && SOFTA(AN(x, z)) > 0.03))) rimC.add(pos.length / 3);
             pos.push(x, yy, z);
             cols.push(...gcol(x, z, yy));
           }
@@ -8928,7 +8946,8 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             for (const [p, q, r] of o ? [[a, c, d], [a, d, b]] : [[a, c, b], [b, c, d]]) if (p >= 0 && q >= 0 && r >= 0) idx.push(p, r, q);
           }
         if (rimC.size) {
-          // (a hem along a cut: the neighbour may be standing there in a coarser net, and nobody may look through between the two)
+          // (a hem along a cut: the neighbour may be standing there in a coarser net, and nobody may look through between the two;
+          //  and behind a beach: the turf ends a hand above the sand, and from a boat you looked in under it, at the sea on the other side)
           const E = new Map();
           for (let t = 0; t < idx.length; t += 3)
             for (let j = 0; j < 3; j++) {
@@ -8940,6 +8959,20 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           for (const e of E.values()) {
             if (!e) continue;
             const n = pos.length / 3, dp = 1.2 + h * 0.55;
+            const b0 = AN(pos[e[0] * 3], pos[e[0] * 3 + 2]), b1 = AN(pos[e[1] * 3], pos[e[1] * 3 + 2]);
+            if (!CUT(b0) && !CUT(b1)) {
+              // (behind a beach it runs down as a low bank of sand, onto the beach a few steps further on. Lit as level ground)
+              for (const [p, a] of [[e[0], b0], [e[1], b1]]) {
+                const q = sbR(a, 0.3);
+                pos.push(PX(a, q), Math.min(pos[p * 3 + 1] - 0.2, sbY(a, 0.3) - 0.04), PZ(a, q));
+                cols.push(...mul(mix(P.sand, col('#fff6df'), 0.2), 0.97));
+              }
+              bank.push(e[0], e[1], n, n + 1);
+              const v = i => [pos[i * 3], pos[i * 3 + 2]], [A0, B0, C0] = [v(e[0]), v(e[1]), v(n)], up = (B0[1] - A0[1]) * (C0[0] - A0[0]) - (B0[0] - A0[0]) * (C0[1] - A0[1]) > 0;
+              if (up) idx.push(e[0], e[1], n, e[1], n + 1, n);
+              else idx.push(e[0], n, e[1], e[1], n, n + 1);
+              continue;
+            }
             for (const p of e) pos.push(pos[p * 3], pos[p * 3 + 1] - dp, pos[p * 3 + 2]), cols.push(cols[p * 3] * 0.8, cols[p * 3 + 1] * 0.8, cols[p * 3 + 2] * 0.8);
             idx.push(e[0], n, e[1], e[1], n, n + 1);
           }
@@ -8974,6 +9007,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
       g.setIndex(idx);
       g.computeVertexNormals();
+      for (const i of bank) g.attributes.normal.setXYZ(i, 0, 1, 0);
       const m = new THREE.Mesh(g, MAT);
       m.receiveShadow = true;
       m.castShadow = ARCH !== 'Sand cay';
@@ -9686,20 +9720,6 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         }
     }
 
-    // a part of a large island: a beach wherever its shore is one, narrower and lower where the cliff takes over
-    const sbY = (a, t) => lerp(Math.min(edgeY(a) - 0.3, 0.25 + 1.6 * SOFTA(a)), -1.3, Math.pow(t, 0.8)),
-      sbN = new Map(),
-      // (how broad: bays and points, and small cusps as the waves leave them; the same number on both sides of a seam)
-      sbW = a => {
-        let v = sbN.get(a);
-        if (v === undefined) {
-          const x = PX(a, R) + SP.ox, z = PZ(a, R) + SP.oz, s = SP.big.S.seed;
-          v = SP.wide(a) * clamp(0.98 + 1.7 * fbm(x * 0.013, z * 0.013 + 6, s + 420) + 0.5 * fbm(x * 0.055 + 2, z * 0.055, s + 421), 0.42, 1.24);
-          if (sbN.size < 60000) sbN.set(a, v);
-        }
-        return v;
-      },
-      sbR = (a, t) => lerp(rA(a) - (SOFTA(a) > 0.9 ? 2.6 : 0.8), rA(a) + 1 + (SP ? sbW(a) : 0) * SOFTA(a), t);
     if (SP) {
       const NR = 14, pos = [], cols = [], idx = [], gs = SP.big.S.seed, SANDP = mix(P.sand, col('#fff6df'), 0.5), SANDW = mul(mix(P.sand, P.rock[2], 0.34), 0.86), WRACK = mul(mix(P.sand, col('#5c5a34'), 0.6), 0.9);
       for (let i = 0; i <= M; i++) {
@@ -12184,7 +12204,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       yield 'what this part of the island is made of';
       const pr2 = rng(seed * 97 + 5);
       yield* partThings({
-        L: (SP ? S.part.things : S.things) || [], pal: SP ? k => (PALS_[k] = PALS_[k] || paletteOf(SP.big.S.parts[k].dials)) : null, SH, P, G, WG, topY, free, occupied, rg: pr2, lms: LMSL, STK, big: SP ? SP.big : { d: SH.d }, ox: SP ? SP.ox : 0, oz: SP ? SP.oz : 0, H: { col, mul, mix }, path: nearPath, lean: S.lean || 0.6, soft: SOFTA, sand: (a, t) => { const r = sbR(a, t); return [PX(a, r), sbY(a, t), PZ(a, r)]; },
+        L: (SP ? S.part.things : S.things) || [], pal: SP ? k => (PALS_[k] = PALS_[k] || paletteOf(SP.big.S.parts[k].dials)) : null, SH, P, G, WG, topY, free, occupied, rg: pr2, lms: LMSL, STK, big: SP ? SP.big : { d: SH.d }, ox: SP ? SP.ox : 0, oz: SP ? SP.oz : 0, H: { col, mul, mix }, path: nearPath, sandy, lean: S.lean || 0.6, soft: SOFTA, sand: (a, t) => { const r = sbR(a, t); return [PX(a, r), sbY(a, t), PZ(a, r)]; },
         foot: SP ? (a, o) => { const r = rA(a) + 1.4 + Math.max(0, macro(a, 0)) + baseOut(a) + o; return [PX(a, r), PZ(a, r)]; } : null, cliff: SP ? a => SP.cliff(a) && SP.k(a) > 0.95 : null, edgeY, cool, dry: S.dry === undefined ? 0.2 : S.dry,
         house: (x, y, z, w, d, h, ry, wall, roof) => house(G, x, y, z, w, d, h, ry, wall, roof, P.wood, { accent: P.accent, rg: pr2 }),
         smoke: c => anim.smoke.push({ x: c[0], y: c[1], z: c[2], p: [] }),
@@ -12259,7 +12279,8 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] * 0.7)
         )
           continue;
-        tallGrass(G, x, topY(x, z), z, TG[Math.floor(tx() * 3)], tx);
+        const tc = TG[Math.floor(tx() * 3)];
+        if (!sandy(x, z)) tallGrass(G, x, topY(x, z), z, tc, tx);
       }
     }
     yield 'wildlife: deer (one may be the w';
@@ -13580,7 +13601,7 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
     if (SMALL && typeof marksOn === 'function' && isleGeo('mark wreck')) {
       yield 'the small landmarks';
       yield* marksOn({
-        name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, SH, PX, PZ, AN, RD, BE, like: S.marks, gorge: GOR && gorge, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
+        name: S.isle, R, rA, topY, edgeY, seed, P, G, WG, thc, SH, PX, PZ, AN, RD, BE, like: S.marks, pin: SP && S.part.pin && Object.fromEntries(Object.entries(S.part.pin).map(([k, q]) => [k, [q[0] - SP.ox, q[1] - SP.oz]])), gorge: GOR && gorge, wrap: wrapA, LG: () => LG || (LG = new Geo()), lms: LMSL, stacks: STK, occupied,
         smoke: { push: q => anim.smoke.push({ x: q[0], y: q[1], z: q[2], p: [], big: true }) },
         all: [G, DGEO, FOLKG, GR].filter(q => q && q.p.length),
         path: nearPath,
@@ -13738,7 +13759,7 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
       const ok = (x, z, pad) => {
         const a = AN(x, z),
           r = RD(x, z);
-        if (SP ? SP.dc(x, z) < 3.5 || SH.d(x, z) < 0 : r > rA(a) * 0.95) return false;
+        if (SP ? SP.dc(x, z) < 3.5 || SH.d(x, z) < 0 || sandy(x, z) : r > rA(a) * 0.95) return false;
         if (occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2] * 0.8)) return false;
         if (pathPts.length && nearPath(x, z, pad)) return false;
         if (ARCH === 'Volcano' && r < rA(a) * 0.6) return false;

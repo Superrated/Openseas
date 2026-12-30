@@ -245,11 +245,13 @@ function bigBase(name) {
 //   { stakes: n, at, out }  a row of poles out into the water
 // K: the part while it is being built, with the generator's own helpers
 function* partThings(K) {
+  let bare = false; // (thrown for, but not planted)
   const { L, SH, P, G, topY, free, occupied, rg, WG, lms, STK, big, ox, oz, H } = K,
     col = H.col, mul = H.mul, mix = H.mix,
     bark = col('#6b4a34'),
     slope = (x, z) => Math.hypot(topY(x + 1, z) - topY(x - 1, z), topY(x, z + 1) - topY(x, z - 1)) / 2,
     set = (n, cols, x, y, z, ry, s, sy, sz) => {
+      if (bare) return;
       isleSet(G, n, cols, x, y, z, ry, s, sy, sz);
       if (BAKED[n + ' glow'] && WG) isleSet(WG, n + ' glow', cols, x, y, z, ry, s, sy, sz);
     },
@@ -325,7 +327,9 @@ function* partThings(K) {
         if (slope(x, z) > (what === 'crag' || what === 'tor' ? 2.4 : 0.75)) continue;
         const y = topY(x, z);
         if (y < 0.3 && what !== 'reed') continue;
+        bare = (what === 'tuft' || what === 'reed') && K.sandy(x, z); // (no grass on a beach: he asked. The dice are thrown all the same, so everything else stays where it was)
         GROW[what](x, y, z, size * J(0.78, 1.25));
+        bare = false;
         if (!small) occupied.push([x, z, (R0[what] || 1) * size * (what === 'crag' ? 1.4 : 1)]);
         m++;
       }
@@ -477,25 +481,15 @@ function* partThings(K) {
         }
       }
   }
-  // the shore: what grows between grass and sand and lies on it, and what has come down at the foot of a cliff. In bunches, with bare stretches between them
+  // the shore: what lies on the sand (no grass there: he asked), and what has come down at the foot of a cliff. In bunches, with bare stretches between them
   if (SH.part && K.sand) {
-    const n = SH.O.length, sd = big.S.seed, straw = mix(P.grass[2], col('#cdbb70'), 0.55);
+    const n = SH.O.length, sd = big.S.seed;
     for (let i = 0; i < n; i++) {
       if ((i & 15) === 0 && late()) yield 0;
       const a = ((i + rg()) / n) * TAU, q = SH.O[i], X = q[0] + ox, Z = q[1] + oz, so = K.soft(a);
       if (SH.part.cut(a)) continue;
-      const m1 = fbm(X * 0.028, Z * 0.028 + 3, sd + 430), m2 = fbm(X * 0.022 + 8, Z * 0.022, sd + 431);
+      const m2 = fbm(X * 0.022 + 8, Z * 0.022, sd + 431);
       if (so > 0.6) {
-        // marram: in tongues, out over the sand
-        const k = smooth(-0.12, 0.2, m1);
-        if (k > 0 && rg() < 0.75 * k) {
-          const u = rg() * rg() * (3 + 6 * k), t = u / Math.max(6, (big.wide(X, Z) + 3.6) * 1), p = t < 0.42 ? K.sand(a, Math.max(0.03, t)) : null;
-          if (p && p[1] > 0.95 && !occupied.some(o => Math.hypot(o[0] - p[0], o[1] - p[2]) < o[2] * 0.8)) set(isleOf('leaf tuft', 2, p[0], p[2]), [mix(straw, P.grass[0], rg() * 0.5)], p[0], p[1] - 0.08, p[2], rg() * TAU, J(1, 1.7), J(1, 1.9), J(1, 1.7));
-        }
-        if (k > 0.2 && rg() < 0.5) {
-          const r = SH.R - 3 - rg() * 5, x = SH.x(a, r), z = SH.z(a, r);
-          if (SH.d(x, z) > 0.4 && !K.path(x, z, 1) && !occupied.some(o => Math.hypot(o[0] - x, o[1] - z) < o[2])) set(isleOf('leaf tuft', 2, x, z), [mix(straw, P.grass[1], rg() * 0.6)], x, topY(x, z), z, rg() * TAU, J(1.1, 1.8), J(1.1, 2.1), J(1.1, 1.8));
-        }
         // stones, half in the sand, half in the water
         if (m2 > 0.17 && rg() < 0.16) {
           const g = 2 + ((rg() * 4) | 0);

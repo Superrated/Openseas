@@ -179,6 +179,12 @@ function* marksOn(K) {
       if (m.place === 'foot' ? put.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 10) || K.stacks.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 6) : !clear(x, z, m.place === 'shore' ? m.r * 0.72 : m.r)) continue;
       best = [s, x, y, z, a];
     }
+    // (a part of a large island: where its recipe wants it)
+    const pin = K.pin && K.pin[m.id];
+    if (pin) {
+      const [x, z] = pin, L = [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].map(q => sand(x + q[0], z + q[1])).filter(q => q !== null);
+      best = [0, x, L.length ? Math.min(...L) + 0.1 : topY(x, z), z, AN(x, z)];
+    }
     if (!best) continue;
     const [, x, y, z, a] = best,
       ry = BE(a) - Math.PI / 2 + (m.place === 'foot' ? 0 : (rg() - 0.5) * 0.5),
