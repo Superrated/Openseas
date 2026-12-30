@@ -245,6 +245,12 @@ function wrcWant(wf, len, now) {
 }
 // the short race is two ways: out to the turn, and home
 const wrcLeg = i => (WRC.len === 'short' && i > 2 ? 1 : 0);
+// the last fifty metres, or already past it: straight for the line
+const wrcHome = p => {
+  if (p.i <= wrcMarks().length) return false;
+  const d = Math.hypot(p.x - WRC.S.x - WRC.LINE.x, p.z - WRC.S.z - WRC.LINE.z);
+  return d < 48 || (d < 170 && wrcGate(p, -1).a < 0);
+};
 // how many seconds of good sailing are left from here (p: a boat; i: her next mark)
 function wrcLeft(p) {
   const R = WRC.F.ways[WRC.len + 'best'], x = p.x - WRC.S.x, z = p.z - WRC.S.z,
@@ -259,6 +265,7 @@ function wrcLeft(p) {
       return b < 1e8 ? (p.left0 = b) : p.left0 || 1; // (squeezed between the rocks: as it was a moment ago)
     };
   if (p.i < 1) return WRC.full;
+  if (wrcHome(p)) return Math.hypot(x - WRC.LINE.x, z - WRC.LINE.z) / 9;
   return R[1] && !wrcLeg(p.i) ? read(R[0].T) + R[1].T[wrcCell(WRC.TURN.x, WRC.TURN.z)] : read(R[wrcLeg(p.i)].T);
 }
 // ---------- the marks ----------
@@ -341,9 +348,9 @@ function wrcGate(p, way) {
 function wrcPast(p, px, pz) {
   const M = wrcMarks()[p.i - 1], S = WRC.S;
   if (!M) {
-    // the finish: over the line, westward
+    // the finish: over the line, whichever way (whoever sailed past it comes back over it)
     const a0 = wrcGate({ x: px, z: pz }, -1), a1 = wrcGate(p, -1);
-    return a0.a > 0 && a1.a <= 0 && Math.abs(a1.la) < WRC.LINE.W + 3;
+    return a0.a > 0 !== a1.a > 0 && Math.abs(a1.la) < WRC.LINE.W + 3;
   }
   const x = p.x - S.x, z = p.z - S.z, x0 = px - S.x, z0 = pz - S.z;
   if (Math.hypot(x - M.x, z - M.z) < 26) return true;
@@ -579,7 +586,10 @@ function wrcRival(r, dt) {
     if (R.N[k] < 0) for (const q of [1, -1, WRG.w, -WRG.w, 2, -2, 2 * WRG.w, -2 * WRG.w]) if (R.N[k + q] >= 0) { k += q; break; }
     for (let q = 0; q < 4 && R.N[k] >= 0; q++) k = R.N[k];
     tg = { x: S.x + WRG.x0 + (k % WRG.w) * WRG.H, z: S.z + WRG.z0 + ((k / WRG.w) | 0) * WRG.H };
-    if (Math.hypot(tg.x - r.x, tg.z - r.z) < 9) {
+    if (wrcHome(r)) {
+      const w1 = wrcGate(r, -1).a > 0 ? -18 : 18; // (a little beyond it)
+      tg = { x: S.x + WRC.LINE.x + F.line.nx * w1, z: S.z + WRC.LINE.z + F.line.nz * w1 };
+    } else if (Math.hypot(tg.x - r.x, tg.z - r.z) < 9) {
       // (at the end of it: on through the line, or round)
       const n = wrcNext(r.i);
       tg = n.line ? { x: n.x - F.line.nx * 30, z: n.z - F.line.nz * 30 } : n;

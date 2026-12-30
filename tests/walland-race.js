@@ -28,6 +28,7 @@ R.brain=()=>{R.aim=null;R.slow=0;if(R.free)return;const S=WRC.S,x=B.x-S.x,z=B.z-
  const RR=F.ways[WRC.len+R.like][wrcLeg(WRC.i)];let k=wrcCell(x,z);if(RR.N[k]<0)for(const q of [1,-1,WRG.w,-WRG.w,2,-2,2*WRG.w,-2*WRG.w])if(RR.N[k+q]>=0){k+=q;break}
  const flat=x>190&&x<500&&z>150&&z<330,n0=flat?2:R.hand==='mid'?6:4;for(let q=0;q<n0&&RR.N[k]>=0;q++)k=RR.N[k];R.aim={x:S.x+WRG.x0+k%WRG.w*WRG.H,z:S.z+WRG.z0+(k/WRG.w|0)*WRG.H};
  if(Math.hypot(R.aim.x-B.x,R.aim.z-B.z)<10){const n=wrcNext(WRC.i);R.aim=n.line?P(w<0?25:-25,0):n;if(n.line&&WRC.len==='short')R.aim=P(-25,0)}
+ if(wrcHome(WRC.me)){R.aim=P(wrcGate(B,-1).a>0?(w<0?18:-18):(w<0?-18:18),0);return}
  // the dark water, now and then
  if(!R.nopuff){if((R.pT=(R.pT||0)-.05)<0){R.pT=R.hand==='mid'?5:2;R.pf=null;const h=Math.atan2(-(R.aim.x-B.x),-(R.aim.z-B.z));for(const g of GUST)if(g.on&&g.life<g.T-6){const d=Math.hypot(g.x-B.x,g.z-B.z);if(d<100&&d>g.r*.5&&Math.abs(wrapA(Math.atan2(-(g.x-B.x),-(g.z-B.z))-h))<(R.hand==='mid'?.35:.6))R.pf=g}}
   if(R.pf&&R.pf.on&&!flat&&!(x>560&&z<140&&z>10)){const p=rcfPuffAt(R.pf,2);if(wrcFree(p.x-S.x,p.z-S.z)&&Math.hypot(p.x-B.x,p.z-B.z)>R.pf.r*.4)R.aim=p}}};
