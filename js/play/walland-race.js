@@ -27,6 +27,8 @@ const WRC = {
   BAND: [90, 0.09, 0.1], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds)
   // what stands in the water and is not in ROCKS: x, z, radius (from the parts' own lists; the test checks it)
   STONES: [[24, 104, 2], [14, 97, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
+  // where the beach runs out further than the plain coastline of the island says: x, z, metres
+  SAND: [[416, 138, 7], [332, 144, 10], [259, 180, 20], [176, 198, 15], [-5, 107, 8], [-57, 144, 10], [-139, 159, 8], [-221, 166, 9], [-300, 152, 12], [-383, 141, 16], [-467, 139, 9], [-537, 115, 16], [-592, 56, 12], [-572, -22, 12], [-502, -71, 12], [-421, -93, 15]],
   // the creek through the flats, and the shoal it runs through: middle, half its length and how far south
   CREEK: [[214, 236], [252, 226], [286, 232], [318, 222], [352, 228], [386, 211], [420, 196], [452, 172], [486, 158]],
   SHOAL: [362, 116, 178, 132],
@@ -103,6 +105,7 @@ function* wrcField(wf) {
       const k = j * w + i, x = x0 + i * H, z = z0 + j * H;
       if (first) {
         F.D[k] = -Q.d(x, z);
+        if (F.D[k] < 150) F.D[k] -= WRC.SAND.reduce((m, q) => Math.max(m, q[2] * smooth(120, 50, Math.hypot(x - q[0], z - q[1]))), 0);
         F.M[k] = wrcMud(x, z);
         F.M2[k] = wrcMud(x, z, 9); // (whoever goes round it keeps a boat's length off)
       }
@@ -189,7 +192,7 @@ function* wrcRoute(F, like, goals, wall) {
       const m = b * w + a;
       if (done[m] || !C[m]) continue;
       if (wall && wall(x0 + a * H, z0 + b * H) * wall(x0 + i * H, z0 + j * H) === 2) continue;
-      const t = T[k] + E[q] * (C[k] + C[m]) * (up[q] && (F.O[k] || F.O[m]) ? 1.9 : 1);
+      const t = T[k] + E[q] * (C[k] + C[m]) * (up[q] && (F.O[k] || F.O[m]) ? 5 : 1);
       if (t < T[m]) { T[m] = t; N[m] = k; push(m, t); }
     }
   }
@@ -216,7 +219,12 @@ function* wrcMake(wf, len) {
   const G = F.line, goals = [], turn = [[WRC.TURN.x, WRC.TURN.z]];
   for (let q = -14; q <= 14; q += 7) goals.push([L.x + G.nx * 6 - G.nz * q, L.z + G.nz * 6 + G.nx * q]);
   // (once round: the line stands as a wall from the village to far out)
-  const wall = (x, z) => (z < 60 ? 0 : (x - L.x) * G.nx + (z - L.z) * G.nz > 0 ? 1 : 2);
+  // (between its posts as it lies, beyond them straight north and south)
+  const wall = (x, z) => {
+    if (z < 60) return 0;
+    const dx = x - L.x, dz = z - L.z, la = -dx * G.nz + dz * G.nx, q = clamp(la, -L.W, L.W);
+    return (Math.abs(la) <= L.W ? dx * G.nx + dz * G.nz : dx + q * G.nz) > 0 ? 1 : 2;
+  };
   for (const l of len === 'short' ? ['short', 'lap'] : ['lap', 'short'])
     for (const [n, f] of Object.entries(WRC_LIKE)) {
       if (!F.ways[l + n]) F.ways[l + n] = l === 'lap' ? [yield* wrcRoute(F, f, goals, wall)] : [yield* wrcRoute(F, f, turn), yield* wrcRoute(F, f, goals)];
@@ -360,7 +368,7 @@ function wrcField3() {
     const at = s => [L.x - G.nx * w * s - G.nz * side, L.z - G.nz * w * s + G.nx * side];
     while (d > me.a + 4 && WRC.F.O[wrcCell(...at(d))] === 1) d -= 4;
     const [x, z] = at(d);
-    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.PACE * (WRC.len === 'short' ? 1 + 0.07 * Math.abs(Math.sin(WRC.wf)) : 1) * // (out and back along the wind: more tacks, and they lose more in them than he does)
+    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.PACE * (WRC.len === 'short' ? 1 + 0.07 * Math.abs(Math.sin(WRC.wf)) - 0.05 * Math.max(0, -Math.cos(WRC.wf)) : 1) * // (out and back along the wind: more tacks, and they lose more in them than he does; with the wind onto the village they are the better reachers)
        Math.pow(wrcLong(like) / wrcLong('best'), WRC.EVEN), done: 0, wT: 0, wf: WRC.wf, ws: WRC.WS, heel: 0, k, t: 0 });
   });
 }
@@ -372,7 +380,7 @@ function wrcLong(like) {
   for (const R of F.ways[WRC.len + like])
     for (let s = 0; s < 3000 && R.N[k] >= 0; s++) {
       const m = R.N[k], a = (m % WRG.w) - (k % WRG.w), b = ((m / WRG.w) | 0) - ((k / WRG.w) | 0);
-      T += (Math.hypot(a, b) * WRG.H * ((F.O[k] || F.O[m]) && Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < D.sail.nogo + 0.13 ? 1.6 : 1)) / (D.sail.speed * WRC.WS * 0.5 * (F.W[k] + F.W[m]) * (1 - WRC.K.mud * 0.5 * (F.M[k] + F.M[m])) * wrcPolar(Math.abs(wrapA(Math.atan2(-a, -b) - F.wf))));
+      T += (Math.hypot(a, b) * WRG.H * ((F.O[k] || F.O[m]) && Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < D.sail.nogo + 0.13 ? 2 : 1)) / (D.sail.speed * WRC.WS * 0.5 * (F.W[k] + F.W[m]) * (1 - WRC.K.mud * 0.5 * (F.M[k] + F.M[m])) * wrcPolar(Math.abs(wrapA(Math.atan2(-a, -b) - F.wf))));
       k = m;
     }
   return (F[key] = Math.max(1, T));
