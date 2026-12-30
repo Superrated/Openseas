@@ -5,7 +5,7 @@
 //  - from the moment they are there nothing is saved any more (SAVE.off, core/save.js): the voyage goes on where it was before the tap
 //  How they are made: islands/island-shape.js, island-parts.js, island-levels.js. Tests: tests/shapes.js, big.js, big-robot.js, tryout.js
 // =====================================================================
-const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js'];
+const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js', 'play/walland-race.js'];
 let shapesGot = null;
 const shapesLoad = () =>
   shapesGot ||

@@ -523,8 +523,10 @@ function frame(now) {
       '<b>' +
       (B.speed * 1.25).toFixed(1) +
       '</b> kn' +
-      (t2 && RACE.state !== 'on' && RACE.state !== 'count' && !(REG.on && REG.st === 'count') ? '<br>' + t2 : '') + // (in a race of gates the place and the count stand here)
-      (REG.on && REG.st === 'count'
+      (t2 && !(typeof WRC !== 'undefined' && wrcOn()) && RACE.state !== 'on' && RACE.state !== 'count' && !(REG.on && REG.st === 'count') ? '<br>' + t2 : '') + // (in a race of gates the place and the count stand here)
+      (typeof WRC !== 'undefined' && wrcOn()
+          ? wrcHud()
+          : REG.on && REG.st === 'count'
           ? '<br><b class="rcd">' + Math.max(1, Math.ceil(REG.cd)) + '</b>'
         : RACE.state === 'count'
           ? '<br><b class="rcd">' + Math.max(1, Math.ceil(RACE.cd)) + '</b>'

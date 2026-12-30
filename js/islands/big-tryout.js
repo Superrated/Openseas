@@ -36,7 +36,8 @@ BIG.Walland = {
       ]
     },
     {
-      name: 'De Kam', at: [15, -120], shore: 'cliff', edge: 22, high: 26, rise: 50, rough: 1.3,
+      // (its second sea stack leans against the cliff: free of it, twenty metres out, it was a trap for whoever sails close under the land)
+      name: 'De Kam', stackAt: { 1: [61, -172] }, at: [15, -120], shore: 'cliff', edge: 22, high: 26, rise: 50, rough: 1.3,
       dials: { palette: 'Highland', cliff: 'Basalt columns', height: 22, green: 0, stacks: 2, marks: 'cairn', tint: { grass: ['#8fa256', '#6f8a4c', '#b0a066'] } },
       things: [['crag', 5, 12, 400, 2.4, 0.85], ['tor', 3, 12, 400, 1.4, 0.4], ['rock', 9, 8, 400, 1.2, 0.3], ['heather', 60, 6, 400, 1.15, 0.8], ['pine', 7, 60, 400, 1.2, 0.8], ['slim', 2, 10, 60, 0.7, 0.5]]
     },
@@ -65,8 +66,8 @@ BIG.Walland = {
       name: 'Lichtkaap', at: [500, 45], shore: 'cliff', edge: 16, high: 21, rise: 40, rough: 0.8, hero: [535, 66], tiers: [[535, 66, 17, 3]],
       dials: { palette: 'Emerald', cliff: 'Green ledges', height: 16, life: 'Inhabited', hero: 'Lighthouse', green: 0.1, market: 'Off', stacks: 0, marks: 'flagpole', tint: { grass: ['#6aa850', '#549048', '#a3bd66'] } },
       things: [['posy', 60, 5, 200, 1, 0.7], ['gorse', 16, 6, 200, 1, 0.8], ['tuft', 40, 4, 200, 1, 0.4], ['wind', 2, 6, 200, 1, 0.7],
-        // (what the sea has left of the point: three stacks, each lower than the last)
-        { set: 'stone stack1', at: [652, 84], size: [1, 1.05, 1], turn: 0.5, y: -0.4, cols: ['#5c5a55', '#8f8d84', '#6aa850'], solid: 7, name: 'the three brothers' }, { set: 'stone needle1', at: [676, 96], size: [0.72, 0.72, 0.72], turn: 2, y: -0.3, cols: ['#5c5a55', '#95928a', '#6aa850'], solid: 5 }, { set: 'stone stack2', at: [696, 104], size: [0.6, 0.45, 0.6], turn: 1, y: -0.3, cols: ['#565450', '#86847c', '#7f9a58'], solid: 4.5 }]
+        // (what the sea has left of the point: three stacks, each lower than the last. Between the first and the point there is room to sail through)
+        { set: 'stone stack1', at: [664, 88], size: [1, 1.05, 1], turn: 0.5, y: -0.4, cols: ['#5c5a55', '#8f8d84', '#6aa850'], solid: 7, name: 'the three brothers' }, { set: 'stone needle1', at: [688, 100], size: [0.72, 0.72, 0.72], turn: 2, y: -0.3, cols: ['#5c5a55', '#95928a', '#6aa850'], solid: 5 }, { set: 'stone stack2', at: [708, 108], size: [0.6, 0.45, 0.6], turn: 1, y: -0.3, cols: ['#565450', '#86847c', '#7f9a58'], solid: 4.5 }]
     }
   ]
 };

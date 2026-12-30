@@ -30,7 +30,8 @@ const RCF = {
   t: 0,
   fav: 1,
   leg: -1,
-  line: null
+  line: null,
+  own: null // a race that lives elsewhere (play/walland-race.js): { on, sail, fleet, leg, mark, wind }
 };
 {
   // the count, under the speed: a little bigger than the rest of that slip
@@ -38,12 +39,14 @@ const RCF = {
   st.textContent = '#spd .rcd{display:inline-block;font-size:34px;line-height:36px;color:#ffdc94}';
   document.head.append(st);
 }
-const rcfOn = () => (REG.on && REG.st !== 'off' && REG.st !== 'toLine') || RACE.state === 'on' || RACE.state === 'count';
+const rcfOn = () => (REG.on && REG.st !== 'off' && REG.st !== 'toLine') || RACE.state === 'on' || RACE.state === 'count' || rcfOwn();
+const rcfOwn = () => !!RCF.own && RCF.own.on();
 // ---------- 1: the wind shadow ----------
 // the sails that are racing, each with how much of its own wind is taken (sh)
 function rcfFleet() {
   const L = [];
   if (REG.on && REG.v) L.push(REG.v);
+  if (rcfOwn()) L.push(...RCF.own.fleet());
   for (const r of RACE.rivals) if (!r.done && !r.quit) L.push(r);
   return L;
 }
@@ -61,6 +64,7 @@ function rcfLee(x, z, o) {
   const _rw = raceWind;
   raceWind = function () {
     _rw.apply(this, arguments);
+    if (RCF.own) RCF.own.wind();
     RCF.w.wf = WIND.wf;
     RCF.w.ws = WIND.ws;
     if (RCF.me < 0.01) return;
@@ -83,12 +87,12 @@ const rcfPuff = (x, z) => {
 };
 // where a puff will be in t seconds
 const rcfPuffAt = (g, t) => ({ x: g.x + Math.sin(RCF.w.wf) * (g.v || 7.5) * t, z: g.z + Math.cos(RCF.w.wf) * (g.v || 7.5) * t });
-const rcfMark = () => (REG.on ? (REG.st === 'race' ? REG.legs[REG.i] : REG.legs[0]) : RACE.gates[RACE.i]);
+const rcfMark = () => (rcfOwn() ? RCF.own.mark() : REG.on ? (REG.st === 'race' ? REG.legs[REG.i] : REG.legs[0]) : RACE.gates[RACE.i]);
 function rcfPuffs(dt) {
   gustT = Math.max(gustT, 4); // (the ones that come by themselves wait until the race is over)
   const T = rcfMark(),
-    leg = REG.on ? REG.i : 10 + RACE.i;
-  if (!T || (REG.on ? REG.st !== 'race' : RACE.state === 'count')) return; // (none during the count: a sudden puff would throw him over the line)
+    leg = rcfOwn() ? RCF.own.leg() : REG.on ? REG.i : 10 + RACE.i;
+  if (!T || (rcfOwn() ? !RCF.own.sail() : REG.on ? REG.st !== 'race' : RACE.state === 'count')) return; // (none during the count: a sudden puff would throw him over the line)
   if (leg !== RCF.leg) {
     RCF.leg = leg;
     RCF.fav = Math.random() < 0.5 ? -1 : 1;
@@ -283,7 +287,7 @@ SEA_TICKS.push(dt => {
     if (!B.anchor && CAP.t <= 0) for (const o of rcfFleet()) k = Math.max(k, rcfLee(B.x, B.z, o));
     RCF.me += (k - RCF.me) * Math.min(1, dt * 2.5);
     RCF.leeT = RCF.me > 0.35 ? (RCF.leeT || 0) + dt : 0;
-    if (RCF.leeT > 1.2 && !LOG.craft.lee && (REG.on ? REG.gone && REG.t - REG.t0 > 6 : RACE.i && RACE.t > 12)) rcfTell('lee');
+    if (RCF.leeT > 1.2 && !LOG.craft.lee && (rcfOwn() ? RCF.own.sail() : REG.on ? REG.gone && REG.t - REG.t0 > 6 : RACE.i && RACE.t > 12)) rcfTell('lee');
     if (!LOG.craft.puff && (REG.on ? REG.st === 'race' && REG.t - REG.t0 > 14 : RACE.state === 'on' && RACE.t > 14))
       for (const g of GUST) {
         const d = Math.hypot(g.x - B.x, g.z - B.z);
