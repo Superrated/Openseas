@@ -28,7 +28,7 @@ const WRC = {
   // what stands in the water and is not in ROCKS: x, z, radius (from the parts' own lists; the test checks it)
   STONES: [[24, 104, 2], [14, 97, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
   // where the beach runs out further than the plain coastline of the island says: x, z, metres
-  SAND: [[416, 138, 7], [332, 144, 10], [259, 180, 20], [176, 198, 15], [-5, 107, 8], [-57, 144, 10], [-139, 159, 8], [-221, 166, 9], [-300, 152, 12], [-383, 141, 16], [-467, 139, 9], [-537, 115, 16], [-592, 56, 12], [-572, -22, 12], [-502, -71, 12], [-421, -93, 15]],
+  SAND: [[416, 138, 7], [332, 144, 10], [259, 180, 20], [176, 198, 15], [-5, 107, 8], [-57, 144, 10], [-139, 159, 8], [-221, 166, 9], [-300, 152, 12], [-383, 141, 16], [-467, 139, 9], [-537, 115, 16], [-578, 112, 17], [-606, 54, 17], [-592, 56, 14], [-572, -22, 12], [-502, -71, 12], [-421, -93, 15]],
   // the creek through the flats, and the shoal it runs through: middle, half its length and how far south
   CREEK: [[214, 236], [252, 226], [286, 232], [318, 222], [352, 228], [386, 211], [420, 196], [452, 172], [486, 158]],
   SHOAL: [362, 116, 178, 132],
@@ -112,7 +112,7 @@ function* wrcField(wf) {
       const d = F.D[k];
       if (d > -9 && d < 330) F.W[k] = wrcWindAt(Q, x, z, ux, uz);
       // (no room to zigzag: the creek, the gap between the point and the first of the three brothers)
-      F.O[k] = (z > 190 && z < 330 && wrcCreek(x, z) < 14 && wrcMud(x, z + 14) + wrcMud(x, z - 14) > 0.3) || (Math.abs(x - 632) < 24 && z > 40 && z < 120) ? 2 : 0;
+      F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 14 && wrcMud(x, z + 14) + wrcMud(x, z - 14) > 0.3) || (Math.abs(x - 632) < 24 && z > 40 && z < 120) ? 2 : 0;
       if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + 8)) F.O[k] = 1;
     }
     if (j % 4 === 3) yield 0;
@@ -149,7 +149,7 @@ const wrcPolar = (() => {
 function* wrcRoute(F, like, goals, wall) {
   const { x0, z0, H, w, h } = WRG, n = w * h, T = new Float32Array(n).fill(1e9), N = new Int32Array(n).fill(-1), C = new Float32Array(n),
     E = WRD.map(([a, b]) => (Math.hypot(a, b) * H) / (D.sail.speed * wrcPolar(Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)))) / 2),
-    up = WRD.map(([a, b]) => Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < D.sail.nogo + 0.13),
+    up = WRD.map(([a, b]) => Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < (Math.abs(Math.sin(F.wf)) > 0.7 ? 1.2 : 1)), // (against the wind: each leg of the zigzag counts)
     hk = [], hv = [];
   for (let k = 0; k < n; k++) C[k] = F.O[k] === 1 ? 0 : (like(F.D[k]) / (WRC.WS * F.W[k])) / (1 - WRC.K.mud * F.M2[k]);
   const push = (k, v) => {
@@ -375,7 +375,7 @@ function wrcField3() {
     const at = s => [L.x - G.nx * w * s - G.nz * side, L.z - G.nz * w * s + G.nx * side];
     while (d > me.a + 4 && WRC.F.O[wrcCell(...at(d))] === 1) d -= 4;
     const [x, z] = at(d);
-    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.PACE * (WRC.len === 'short' ? 1 + 0.07 * Math.abs(Math.sin(WRC.wf)) - 0.05 * Math.max(0, -Math.cos(WRC.wf)) : 1) * // (out and back along the wind: more tacks, and they lose more in them than he does; with the wind onto the village they are the better reachers)
+    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.PACE * (WRC.len === 'short' ? 1 + 0.07 * Math.abs(Math.sin(WRC.wf)) - 0.05 * Math.max(0, -Math.cos(WRC.wf)) : 1 + 0.09 * Math.max(0, Math.sin(WRC.wf))) * // (out and back along the wind: more tacks, and they lose more in them than he does; with the wind onto the village they are the better reachers)
        Math.pow(wrcLong(like) / wrcLong('best'), WRC.EVEN), done: 0, wT: 0, wf: WRC.wf, ws: WRC.WS, heel: 0, k, t: 0 });
   });
 }
