@@ -22,7 +22,7 @@ const WRC = {
   get TURN() { return this.WAY.lap[3]; },
   WS: 0.72, // the wind of the race, before the land touches it
   K: { lee: 0.6, land: 0.55, squeeze: 0.3, wall: 0.3, shore: 0.2, mud: 0.7 }, // how much each can take or give
-  PACE: 1.52, // how fast the others are: 1 is bare sailing without a good trim, a gust, a groove
+  PACE: 1.46, // how fast the others are: 1 is bare sailing without a good trim, a gust, a groove
   EVEN: 0.7, // the longer her way takes in this wind, the faster her boat (1: they would all three be in at the same moment). So each of them is somewhere near
   BAND: [90, 0.09, 0.1], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds)
   // what stands in the water and is not in ROCKS: x, z, radius (from the parts' own lists; the test checks it)
@@ -40,6 +40,7 @@ const WRC = {
 };
 scene.add(WRC.g);
 const wrcOn = () => WRC.st === 'count' || WRC.st === 'race';
+const wrcBusy = () => wrcOn() || WRC.st === 'done'; // (and while the card is up: nothing else begins)
 const wrcKey = () => WRC.len + Math.round((-WRC.wf * 180) / Math.PI + 720) % 360;
 // ---------- 1 and 2: the wind and the flats, on a grid ----------
 const WRG = { x0: -904, z0: -472, H: 8, w: 236, h: 126 };
@@ -137,7 +138,7 @@ const wrcPolar = (() => {
   return a => {
     if (NG !== D.sail.nogo) {
       NG = D.sail.nogo;
-      v = polar(NG + 0.13, NG) * Math.cos(NG + 0.13) * 0.94;
+      v = polar(NG + 0.13, NG) * Math.cos(NG + 0.13) * 0.87; // (and what each tack costs)
     }
     return a < NG + 0.13 ? v / Math.cos(a) : polar(a, NG);
   };
@@ -359,7 +360,8 @@ function wrcField3() {
     const at = s => [L.x - G.nx * w * s - G.nz * side, L.z - G.nz * w * s + G.nx * side];
     while (d > me.a + 4 && WRC.F.O[wrcCell(...at(d))] === 1) d -= 4;
     const [x, z] = at(d);
-    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.PACE * Math.pow(wrcLong(like) / wrcLong('best'), WRC.EVEN), done: 0, wT: 0, wf: WRC.wf, ws: WRC.WS, heel: 0, k, t: 0 });
+    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.PACE * (WRC.len === 'short' ? 1 + 0.07 * Math.abs(Math.sin(WRC.wf)) : 1) * // (out and back along the wind: more tacks, and they lose more in them than he does)
+       Math.pow(wrcLong(like) / wrcLong('best'), WRC.EVEN), done: 0, wT: 0, wf: WRC.wf, ws: WRC.WS, heel: 0, k, t: 0 });
   });
 }
 // how long that way takes, bare, from the line to the line
@@ -423,6 +425,8 @@ function wrcGo(len, deg) {
   B.h = wrcGate(B, w).h;
   B.hv = 0;
   B.speed = 5.5;
+  WK.pts.length = 0;
+  GRUN.m = GRUN.n = 0; // (every try begins alike)
   B.sheet = B.sOpt = smooth(D.sail.nogo, 2.7, Math.abs(wrapA(B.h - WRC.wf)));
   cam.yo = 0;
   GUST.forEach(g => (g.on = 0));
@@ -497,7 +501,7 @@ function wrcPlace() {
 for (const n of ['say', 'hint']) {
   const f = n === 'say' ? say : hint,
     w = function (a, b) {
-      return wrcOn() && !/sail|canvas|upright|over she|knocked/i.test(n === 'say' ? b : a) ? undefined : f.apply(this, arguments);
+      return wrcBusy() && !/sail|canvas|upright|over she|knocked/i.test(n === 'say' ? b : a) ? undefined : f.apply(this, arguments);
     };
   if (n === 'say') say = w;
   else hint = w;
@@ -510,10 +514,10 @@ for (const n of ['say', 'hint']) {
   };
   const _p = seaPill, _e = evShow;
   seaPill = function (h) {
-    return h && wrcOn() ? undefined : _p.apply(this, arguments);
+    return h && wrcBusy() ? undefined : _p.apply(this, arguments);
   };
   evShow = function (cls) {
-    return wrcOn() && !/danger/.test(cls || '') ? undefined : _e.apply(this, arguments);
+    return wrcBusy() && !/danger/.test(cls || '') ? undefined : _e.apply(this, arguments);
   };
 }
 // ---------- the ghost ----------
@@ -605,6 +609,14 @@ function wrcRival(r, dt) {
       const gx = wrcRead(F.D, X + 4, Z) - wrcRead(F.D, X - 4, Z), gz = wrcRead(F.D, X, Z + 4) - wrcRead(F.D, X, Z - 4), l = Math.hypot(gx, gz) || 1;
       r.x += (gx / l) * (9 - d) * Math.min(1, dt * 3);
       r.z += (gz / l) * (9 - d) * Math.min(1, dt * 3);
+    }
+    // (and never through another boat: she gives way sideways)
+    for (const o of [B, ...WRC.rivals]) {
+      if (o === r) continue;
+      const dx = r.x - o.x, dz = r.z - o.z, e = Math.hypot(dx, dz) || 1, near = 6.5 - e;
+      if (near <= 0) continue;
+      const sx = Math.cos(r.h), sz = -Math.sin(r.h), k = (dx * sx + dz * sz >= 0 ? 1 : -1) * near * Math.min(1, dt * 2.2);
+      if (wrcRead(F.D, X + sx * k * 3, Z + sz * k * 3) > 9) (r.x += sx * k), (r.z += sz * k);
     }
     for (const q of WRC.STONES) {
       const dx = X - q[0], dz = Z - q[1], e = Math.hypot(dx, dz) || 1, o = q[2] + 5 - e;
@@ -816,7 +828,7 @@ WRC.tick = dt => {
   WRC.pz = B.z;
   if (WRC.st === 'done') {
     WRC.doneT += dt;
-    if (WRC.doneT > 1 && far > 330) {
+    if ((WRC.doneT > 1 && far > 330) || WRC.doneT > 30) {
       wrcCard(null);
       wrcOff();
     }

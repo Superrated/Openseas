@@ -17,6 +17,12 @@ function devShut() {
 }
 const OPINION = [
   [
+    'The race round Walland (tryout)',
+    'v2.298. The first of the things a large island can be for. To the lighthouse, round the buoy behind it, and back: about three minutes, against three others. The buoy with the light is the next one; how you get there is yours.\nThe green boat hugs the shore, the red one stays out at sea, the blue one weighs it up. Behind land the water lies pale and flat: no wind there. Dark water is wind. The light brown shallows halfway hold you; between the poles there is a way through.\nAgain is one tap; from the second time your own best round sails along as a pale boat. Each time you start from here the wind blows from another side. The whole lap has a button under Shapes (tryout).\nYour word: is sailing round one island fun? Did you choose a line, or just follow? Did you see where the wind was? Are the others too fast or too slow?',
+    '',
+    () => wallandRace('short')
+  ],
+  [
     'A large island: Walland (tryout)',
     'v2.295 (new since v2.294: all of it painted and composed anew). 1.2 km long, eight parts: a high cliff on the north side, meadows and a village on the south side, a wood, dunes, a lighthouse. It is not in the game: it exists only while you are here, nothing is saved, and "Back to the game" under Shapes (tryout) puts you back where you were. De Boog and Zandrug are there too, one line each on what to look at.\nThis puts you off the village. Sail round it once.\nYour word: is it fun to sail along something this large, and for how long? Can you tell from the water where you are? Does anything jump or stutter as you come closer? May one go into the real sea, and is Walland the one?',
     '',
