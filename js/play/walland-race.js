@@ -14,16 +14,16 @@ const WRC = {
   S: BIG.Walland,
   LINE: { x: -5, z: 226, W: 20 }, // the start and the finish (metres from the middle of the island)
   // where next: the buoy, and the point on the land it belongs to. Between that point and far out, anywhere
-  TURN: { x: 632, z: -62 },
-  LAP: [
-    { x: -660, z: 22, in: [-500, 25] },
-    { x: -372, z: -188, in: [-330, -60] },
-    { x: 318, z: -222, in: [300, -60] },
-    { x: 632, z: -62, in: [470, 20] }
-  ],
+  // (the point: off the three brothers, passed on the way out and on the way back, on either side of them)
+  WAY: (T => ({
+    lap: [{ x: -648, z: 78, in: [-500, 20] }, { x: -372, z: -188, in: [-330, -60] }, { x: 318, z: -222, in: [300, -60] }, T[0], T[1]],
+    short: [T[1], { x: T[0].x, z: T[0].z, round: true }, T[1]]
+  }))([{ x: 632, z: -62, in: [470, 20] }, { x: 654, z: 152, in: [540, 40] }]),
+  get TURN() { return this.WAY.lap[3]; },
   WS: 0.72, // the wind of the race, before the land touches it
   K: { lee: 0.6, land: 0.55, squeeze: 0.3, wall: 0.3, shore: 0.2, mud: 0.7 }, // how much each can take or give
-  SKILL: [1.0, 1.0, 1.0], // the shore, the sea, the one who weighs
+  PACE: 1.52, // how fast the others are: 1 is bare sailing without a good trim, a gust, a groove
+  EVEN: 0.7, // the longer her way takes in this wind, the faster her boat (1: they would all three be in at the same moment). So each of them is somewhere near
   BAND: [90, 0.09, 0.1], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds)
   // what stands in the water and is not in ROCKS: x, z, radius (from the parts' own lists; the test checks it)
   STONES: [[24, 104, 2], [14, 97, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
@@ -54,10 +54,10 @@ const wrcCreek = (x, z) => {
   return m;
 };
 // how much mud there is under her here (0 to 1)
-function wrcMud(x, z) {
+function wrcMud(x, z, more) {
   const [cx, rx, z0, rz] = WRC.SHOAL, u = (x - cx) / rx;
-  if (Math.abs(u) >= 1 || z > z0 + rz + 4 || z < 120) return 0;
-  const edge = z0 + rz * Math.sqrt(1 - u * u) + 5 * Math.sin(x * 0.07) - z;
+  if (Math.abs(u) >= 1 || z > z0 + rz + 14 || z < 120) return 0;
+  const edge = z0 + rz * Math.sqrt(1 - u * u) + 5 * Math.sin(x * 0.07) - z + (more || 0);
   return edge <= 0 ? 0 : smooth(0, 9, edge) * smooth(8.5, 13, wrcCreek(x, z)) * smooth(1, 0.93, Math.abs(u));
 }
 // how much of the wind there is at a place: ux, uz is the way it blows
@@ -95,7 +95,7 @@ function* wrcField(wf) {
   const key = wf.toFixed(3);
   if (WRF[key]) return WRF[key];
   const Q = bigQuick('Walland'), { x0, z0, H, w, h } = WRG, n = w * h, ux = Math.sin(wf), uz = Math.cos(wf),
-    F = { wf, W: new Float32Array(n).fill(1), D: WRF.D || new Float32Array(n), M: WRF.M || new Float32Array(n), O: new Uint8Array(n), ways: {} };
+    F = { wf, W: new Float32Array(n).fill(1), D: WRF.D || new Float32Array(n), M: WRF.M || new Float32Array(n), M2: WRF.M2 || new Float32Array(n), O: new Uint8Array(n), ways: {} };
   const first = !WRF.D, rocks = [...WRC.STONES, ...ROCKS.map(e => [e.o.x - WRC.S.x, e.o.z - WRC.S.z, e.o.s * 1.35])].filter(q => Math.abs(q[0]) < 980 && Math.abs(q[1]) < 560);
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
@@ -103,15 +103,19 @@ function* wrcField(wf) {
       if (first) {
         F.D[k] = -Q.d(x, z);
         F.M[k] = wrcMud(x, z);
+        F.M2[k] = wrcMud(x, z, 9); // (whoever goes round it keeps a boat's length off)
       }
       const d = F.D[k];
       if (d > -9 && d < 330) F.W[k] = wrcWindAt(Q, x, z, ux, uz);
+      // (no room to zigzag: the creek, the gap between the point and the first of the three brothers)
+      F.O[k] = (z > 190 && z < 330 && wrcCreek(x, z) < 14 && wrcMud(x, z + 14) + wrcMud(x, z - 14) > 0.3) || (Math.abs(x - 632) < 24 && z > 40 && z < 120) ? 2 : 0;
       if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + 8)) F.O[k] = 1;
     }
     if (j % 4 === 3) yield 0;
   }
   WRF.D = F.D;
   WRF.M = F.M;
+  WRF.M2 = F.M2;
   return (WRF[key] = F);
 }
 const wrcRead = (A, x, z) => {
@@ -141,8 +145,9 @@ const wrcPolar = (() => {
 function* wrcRoute(F, like, goals, wall) {
   const { x0, z0, H, w, h } = WRG, n = w * h, T = new Float32Array(n).fill(1e9), N = new Int32Array(n).fill(-1), C = new Float32Array(n),
     E = WRD.map(([a, b]) => (Math.hypot(a, b) * H) / (D.sail.speed * wrcPolar(Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)))) / 2),
+    up = WRD.map(([a, b]) => Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < D.sail.nogo + 0.13),
     hk = [], hv = [];
-  for (let k = 0; k < n; k++) C[k] = F.O[k] ? 0 : (like(F.D[k]) / (WRC.WS * F.W[k])) / (1 - WRC.K.mud * F.M[k]);
+  for (let k = 0; k < n; k++) C[k] = F.O[k] === 1 ? 0 : (like(F.D[k]) / (WRC.WS * F.W[k])) / (1 - WRC.K.mud * F.M2[k]);
   const push = (k, v) => {
       let i = hk.length;
       hk.push(k), hv.push(v);
@@ -183,7 +188,7 @@ function* wrcRoute(F, like, goals, wall) {
       const m = b * w + a;
       if (done[m] || !C[m]) continue;
       if (wall && wall(x0 + a * H, z0 + b * H) * wall(x0 + i * H, z0 + j * H) === 2) continue;
-      const t = T[k] + E[q] * (C[k] + C[m]);
+      const t = T[k] + E[q] * (C[k] + C[m]) * (up[q] && (F.O[k] || F.O[m]) ? 1.9 : 1);
       if (t < T[m]) { T[m] = t; N[m] = k; push(m, t); }
     }
   }
@@ -191,7 +196,7 @@ function* wrcRoute(F, like, goals, wall) {
 }
 // which way the line lies: square to the course if the wind lets her cross it that way, and with room before and behind it
 function wrcLay(F, wf) {
-  const L = WRC.LINE, free = (x, z) => wrcRead(F.D, x, z) > 20 && !F.O[wrcCell(x, z)];
+  const L = WRC.LINE, free = (x, z) => wrcRead(F.D, x, z) > 20 && F.O[wrcCell(x, z)] !== 1;
   let b = null;
   for (let a = -1.4; a <= 1.4; a += 0.1) {
     const h = -Math.PI / 2 + a, r = Math.abs(wrapA(h - wf)), nx = -Math.sin(h), nz = -Math.cos(h);
@@ -229,6 +234,8 @@ function wrcWant(wf, len, now) {
   while (WRJ.it && (now ? !(F() && F()[len]) : performance.now() - t0 < 3)) if (WRJ.it.next().done) WRJ.it = null;
   return F() && F()[len] ? F() : null;
 }
+// the short race is two ways: out to the turn, and home
+const wrcLeg = i => (WRC.len === 'short' && i > 2 ? 1 : 0);
 // how many seconds of good sailing are left from here (p: a boat; i: her next mark)
 function wrcLeft(p) {
   const R = WRC.F.ways[WRC.len + 'best'], x = p.x - WRC.S.x, z = p.z - WRC.S.z,
@@ -237,12 +244,13 @@ function wrcLeft(p) {
       const k = wrcCell(x, z);
       for (const q of [0, 1, -1, WRG.w, -WRG.w]) {
         const m = clamp(k + q, 0, T.length - 1), X = WRG.x0 + (m % WRG.w) * WRG.H, Z = WRG.z0 + ((m / WRG.w) | 0) * WRG.H;
+        if (WRC.len === 'lap' && p.i < 2 && T[m] < WRC.full * 0.5) continue; // (just over the line: not what lies behind it)
         b = Math.min(b, T[m] + Math.hypot(X - x, Z - z) / 9);
       }
-      return b;
+      return b < 1e8 ? (p.left0 = b) : p.left0 || 1; // (squeezed between the rocks: as it was a moment ago)
     };
-  if (WRC.len === 'lap') return p.i < 1 ? WRC.full : read(R[0].T);
-  return p.i < 1 ? WRC.full : p.i === 1 ? read(R[0].T) + R[1].T[wrcCell(WRC.TURN.x, WRC.TURN.z)] : read(R[1].T);
+  if (p.i < 1) return WRC.full;
+  return R[1] && !wrcLeg(p.i) ? read(R[0].T) + R[1].T[wrcCell(WRC.TURN.x, WRC.TURN.z)] : read(R[wrcLeg(p.i)].T);
 }
 // ---------- the marks ----------
 const WRB = {};
@@ -256,6 +264,7 @@ function wrcBuild() {
     WRC.g.add(g);
     return g;
   };
+  wrcBuoys(mk);
   WRB.line = [-1, 1].map(() => {
     const m = postMake(), f = new THREE.Mesh(FLAGG, new THREE.MeshBasicMaterial({ color: 0xff8a2b, side: THREE.DoubleSide }));
     m.add(f);
@@ -263,8 +272,19 @@ function wrcBuild() {
     WRC.g.add(m);
     return m;
   });
-  WRB.lap = WRC.LAP.map(mk);
-  WRB.turn = WRB.lap[3];
+}
+// the reefs and currents of the open sea that happen to lie here make way
+function wrcClean() {
+  const n = NAV.reefs.length * 1e4 + SWX.cur.length * 100 + SWX.calm.length;
+  if (n === WRB.n0) return;
+  const near = (x, z) => Math.abs(x - WRC.S.x) < 950 && Math.abs(z - WRC.S.z) < 480;
+  NAV.reefs = NAV.reefs.filter(R => !R.heads.some(h => near(h.x, h.z)) || void (R.g.parent && R.g.parent.remove(R.g)));
+  SWX.cur = SWX.cur.filter(c => !near(c.x, c.z));
+  SWX.calm = SWX.calm.filter(c => !near(c.x, c.z) || void (c.m && c.m.parent && c.m.parent.remove(c.m)));
+  WRB.n0 = NAV.reefs.length * 1e4 + SWX.cur.length * 100 + SWX.calm.length;
+}
+function wrcBuoys(mk) {
+  WRB.lap = WRC.WAY.lap.map(mk);
   WRB.ring = softRing(6.6, 9.3, { color: 0xffe08a, opacity: 0.6, torn: 0.25 });
   WRB.glow = gdGlow(0xffd68a, 9);
   WRC.g.add(WRB.ring, WRB.glow);
@@ -282,9 +302,9 @@ function wrcBuild() {
   if (geo) {
     const m = new THREE.InstancedMesh(geo, BLIGHT.mat(), P.length), o = new THREE.Object3D();
     P.forEach(([x, z], i) => {
-      o.position.set(x + WRC.S.x, 0.6, z + WRC.S.z);
+      o.position.set(x + WRC.S.x, 1.7, z + WRC.S.z);
       o.rotation.set(0.1 * Math.sin(i * 7), i, 0.1 * Math.cos(i * 5));
-      o.scale.set(0.8, 1.5, 0.8);
+      o.scale.set(0.75, 3, 0.75);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
     });
@@ -297,7 +317,7 @@ function wrcLine() {
   const L = WRC.LINE, G = WRC.F.line;
   WRB.line.forEach((m, i) => m.position.set(WRC.S.x + L.x - G.nz * L.W * (i ? 1 : -1), 0, WRC.S.z + L.z + G.nx * L.W * (i ? 1 : -1)));
 }
-const wrcMarks = () => (WRC.len === 'lap' ? WRC.LAP : [WRC.TURN]);
+const wrcMarks = () => WRC.WAY[WRC.len];
 // the next thing to sail for (world): a mark, or the line
 function wrcNext(i) {
   const M = wrcMarks()[i - 1], q = i < 1 || !M ? WRC.LINE : M;
@@ -318,7 +338,7 @@ function wrcPast(p, px, pz) {
   }
   const x = p.x - S.x, z = p.z - S.z, x0 = px - S.x, z0 = pz - S.z;
   if (Math.hypot(x - M.x, z - M.z) < 26) return true;
-  if (WRC.len === 'short') {
+  if (M.round) {
     // (round it: past the buoy on its far side counts too)
     const s = q => (q[0] - M.x) * 0.2 + (q[1] - M.z) * -0.98;
     return s([x0, z0]) < 0 !== s([x, z]) < 0 && Math.hypot(x - M.x, z - M.z) < 90;
@@ -337,10 +357,23 @@ function wrcField3() {
     late += Math.random() * 0.9;
     let d = Math.max(me.a + 10 + 4 * k, 8 * (WRC.cd + late));
     const at = s => [L.x - G.nx * w * s - G.nz * side, L.z - G.nz * w * s + G.nx * side];
-    while (d > me.a + 4 && WRC.F.O[wrcCell(...at(d))]) d -= 4;
+    while (d > me.a + 4 && WRC.F.O[wrcCell(...at(d))] === 1) d -= 4;
     const [x, z] = at(d);
-    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.SKILL[k], done: 0, wT: 0, wf: WRC.wf, ws: WRC.WS, heel: 0, k, t: 0 });
+    return Object.assign(r, { like, x: x + WRC.S.x, z: z + WRC.S.z, h: me.h, sp: Math.min(10, d / (WRC.cd + late)), late, side, i: 0, tack: k % 2 ? 1 : -1, tackT: 0, skill: WRC.PACE * Math.pow(wrcLong(like) / wrcLong('best'), WRC.EVEN), done: 0, wT: 0, wf: WRC.wf, ws: WRC.WS, heel: 0, k, t: 0 });
   });
+}
+// how long that way takes, bare, from the line to the line
+function wrcLong(like) {
+  const F = WRC.F, key = WRC.len + like + 'T', G = F.line, w = wrcWay(), L = WRC.LINE;
+  if (F[key]) return F[key];
+  let k = wrcCell(L.x + G.nx * w * 14, L.z + G.nz * w * 14), T = 0;
+  for (const R of F.ways[WRC.len + like])
+    for (let s = 0; s < 3000 && R.N[k] >= 0; s++) {
+      const m = R.N[k], a = (m % WRG.w) - (k % WRG.w), b = ((m / WRG.w) | 0) - ((k / WRG.w) | 0);
+      T += (Math.hypot(a, b) * WRG.H * ((F.O[k] || F.O[m]) && Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < D.sail.nogo + 0.13 ? 1.6 : 1)) / (D.sail.speed * WRC.WS * 0.5 * (F.W[k] + F.W[m]) * (1 - WRC.K.mud * 0.5 * (F.M[k] + F.M[m])) * wrcPolar(Math.abs(wrapA(Math.atan2(-a, -b) - F.wf))));
+      k = m;
+    }
+  return (F[key] = Math.max(1, T));
 }
 function wrcClear() {
   for (const r of WRC.rivals) scene.remove(r.g);
@@ -349,10 +382,14 @@ function wrcClear() {
 function wrcCount(cd) {
   if (typeof seaClear === 'function') seaClear();
   WRC.st = 'count';
+  WRC.want = undefined;
   WRC.cd = cd;
   WRC.i = WRC.over = WRC.t = WRC.place = WRC.lost = 0;
   WRC.rec = [];
   WRC.full = wrcFull();
+  LQ.length = 0;
+  lineEl.style.opacity = 0;
+  $('hint').style.opacity = 0;
   B.i = undefined;
   wrcCard(null);
   wrcField3();
@@ -456,6 +493,29 @@ function wrcPlace() {
   const m = wrcLeft(WRC.me);
   return 1 + WRC.rivals.filter(r => r.done || wrcLeft(r) < m).length;
 }
+// (nobody else says a word while it lasts, unless it is about her sail or her keel)
+for (const n of ['say', 'hint']) {
+  const f = n === 'say' ? say : hint,
+    w = function (a, b) {
+      return wrcOn() && !/sail|canvas|upright|over she|knocked/i.test(n === 'say' ? b : a) ? undefined : f.apply(this, arguments);
+    };
+  if (n === 'say') say = w;
+  else hint = w;
+}
+{
+  const _f = findLanding;
+  findLanding = function () {
+    _f.apply(this, arguments);
+    if (wrcOn()) landing = null; // (no Dock button over the water he looks at)
+  };
+  const _p = seaPill, _e = evShow;
+  seaPill = function (h) {
+    return h && wrcOn() ? undefined : _p.apply(this, arguments);
+  };
+  evShow = function (cls) {
+    return wrcOn() && !/danger/.test(cls || '') ? undefined : _e.apply(this, arguments);
+  };
+}
 // ---------- the ghost ----------
 function wrcGhostShow(on) {
   let g = WRB.ghost;
@@ -485,7 +545,7 @@ function wrcGhostTick() {
   g.visible = WRB.gm.opacity > 0.01;
 }
 // ---------- the others ----------
-const wrcFree = (x, z) => !WRC.F.O[wrcCell(x, z)];
+const wrcFree = (x, z) => WRC.F.O[wrcCell(x, z)] !== 1;
 function wrcRival(r, dt) {
   const S = WRC.S, F = WRC.F, NG = D.sail.nogo, w = wrcWay(), x = r.x - S.x, z = r.z - S.z, start = !r.i && !r.quit;
   rcfShade(r, dt);
@@ -502,7 +562,7 @@ function wrcRival(r, dt) {
     tg = { x: tx + S.x, z: tz + S.z };
   } else {
     // some way ahead on her own way from here
-    const R = F.ways[WRC.len + r.like][WRC.len === 'lap' ? 0 : r.i - 1];
+    const R = F.ways[WRC.len + r.like][wrcLeg(r.i)];
     let k = wrcCell(x, z);
     if (R.N[k] < 0) for (const q of [1, -1, WRG.w, -WRG.w, 2, -2, 2 * WRG.w, -2 * WRG.w]) if (R.N[k + q] >= 0) { k += q; break; }
     for (let q = 0; q < 4 && R.N[k] >= 0; q++) k = R.N[k];
@@ -546,6 +606,10 @@ function wrcRival(r, dt) {
       r.x += (gx / l) * (9 - d) * Math.min(1, dt * 3);
       r.z += (gz / l) * (9 - d) * Math.min(1, dt * 3);
     }
+    for (const q of WRC.STONES) {
+      const dx = X - q[0], dz = Z - q[1], e = Math.hypot(dx, dz) || 1, o = q[2] + 5 - e;
+      if (o > 0) (r.x += (dx / e) * o * Math.min(1, dt * 4)), (r.z += (dz / e) * o * Math.min(1, dt * 4));
+    }
   }
   if (start ? WRC.st === 'race' && wrcGate(r, w).a < 0 : !r.done && !r.quit && wrcPast(r, ox, oz)) {
     r.i++;
@@ -581,7 +645,7 @@ RCF.own = {
 }
 // some way ahead on a middling way round, for the compass (it does not say which line is the quick one)
 function wrcAhead() {
-  const i = Math.max(1, WRC.i), n = wrcNext(i), S = WRC.S, R = WRC.F.ways[WRC.len + 'wide'][WRC.len === 'lap' ? 0 : i - 1];
+  const i = Math.max(1, WRC.i), n = wrcNext(i), S = WRC.S, R = WRC.F.ways[WRC.len + 'wide'][wrcLeg(i)];
   if (!WRC.i || WRC.over) return wrcNext(0);
   const d = Math.hypot(n.x - B.x, n.z - B.z);
   let sea = true;
@@ -646,6 +710,7 @@ WRC.tick = dt => {
   const F = WRC.F;
   if (!F) return;
   wrcPaint();
+  wrcClean();
   SU.uWmK.value.set(WRC.k, 1);
   if (RACE.state === 'ready' || RACE.state === 'done') clearCourse(); // (one set of buoys at a time)
   if (RACE.state === 'none') RACE.cool = Math.max(RACE.cool, 9);
@@ -666,8 +731,8 @@ WRC.tick = dt => {
   });
   const nx = wrcOn() ? wrcNext(WRC.st === 'race' && !WRC.over ? Math.max(1, WRC.i) : 0) : null;
   WRB.lap.forEach((g, i) => {
-    const M = WRC.LAP[i], x = S.x + M.x, z = S.z + M.z, cur = nx && nx.x === x && nx.z === z;
-    g.visible = wrcOn() && (WRC.len === 'lap' ? i + 1 === WRC.i || i === WRC.i || i + 2 === WRC.i : i === 3);
+    const M = WRC.WAY.lap[i], x = S.x + M.x, z = S.z + M.z, cur = nx && nx.x === x && nx.z === z;
+    g.visible = wrcOn() && wrcMarks().some((q, j) => q.x === M.x && Math.abs(j + 1 - WRC.i) < 2); // (this one, the last and the next)
     if (!g.visible) return;
     g.position.set(x, seaY(x, z) - 0.2, z);
     g.rotation.z = 0.06 * Math.sin(time * 1.4 + x);
@@ -679,9 +744,9 @@ WRC.tick = dt => {
     WRB.ring.position.set(nx.x, y + 0.1, nx.z);
     WRB.ring.scale.setScalar(nx.line ? 2.4 : 2.2);
     WRB.ring.material.opacity = 0.35 + 0.25 * Math.sin(time * 3);
-    WRB.glow.position.set(nx.x, y + (nx.line ? 7 : 5.6 * 1.5 * flagTall(d)), nx.z);
+    WRB.glow.position.set(nx.x, y + (nx.line ? 6.4 : 5.6 * 1.5) * flagTall(d), nx.z);
     WRB.glow.scale.setScalar(5 + d * 0.028);
-    WRB.glow.visible = !nx.line;
+    WRB.glow.visible = !nx.line || WRC.i > 0;
   }
   // he lines up for it, from either side
   if (WRC.nope > 0) WRC.nope -= dt;
@@ -705,6 +770,10 @@ WRC.tick = dt => {
   }
   if (far < 170 && WRC.st === 'ready') rcfLine(WRB.line[0].position, WRB.line[1].position, 0.6, false);
   if (wrcOn()) {
+    FEEL.told.lift = 1;
+    placeT = 0;
+    placeEl.style.opacity = 0;
+    WSH.checkT = -1; // (this wind holds: no word about shifts)
     const w = wrcWay(), G = wrcGate(B, w), px = WRC.px === undefined ? B.x : WRC.px, pz = WRC.pz === undefined ? B.z : WRC.pz;
     if (WRC.st === 'count') {
       rcfLine(WRB.line[0].position, WRB.line[1].position, 1, false);
