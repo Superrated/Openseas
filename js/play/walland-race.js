@@ -21,7 +21,7 @@ const WRC = {
   }))([{ x: 632, z: -62, in: [470, 20] }, { x: 654, z: 152, in: [540, 40] }]),
   get TURN() { return this.WAY.lap[3]; },
   WS: 0.72, // the wind of the race, before the land touches it
-  K: { lee: 0.6, land: 0.65, squeeze: 0.3, run: 0.22, wall: 0.3, shore: 0.2, mud: 0.7 }, // how much each can take or give
+  K: { lee: 0.6, land: 0.57, squeeze: 0.3, run: 0.22, wall: 0.3, shore: 0.2, mud: 0.7 }, // how much each can take or give
   PACE: 1.46, // how fast the others are: 1 is bare sailing without a good trim, a gust, a groove
   EVEN: 0.7, // the longer her way takes in this wind, the faster her boat (1: they would all three be in at the same moment). So each of them is somewhere near
   BAND: [90, 0.09, 0.1], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds)
@@ -118,7 +118,7 @@ function* wrcField(wf) {
       const d = F.D[k];
       if (d > -9 && d < 330) F.W[k] = wrcWindAt(Q, x, z, ux, uz);
       // (no room to zigzag: the creek, the gap between the point and the first of the three brothers)
-      F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 14 && wrcMud(x, z + 14) + wrcMud(x, z - 14) > 0.3) || (Math.abs(x - 632) < 24 && z > 40 && z < 120) ? 2 : 0;
+      F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 14 && wrcMud(x, z + 14) + wrcMud(x, z - 14) > 0.3) ? 2 : Math.abs(x - 632) < 24 && z > 40 && z < 120 ? 3 : 0;
       if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + (q[2] > 4 ? 11 : 8))) F.O[k] = 1;
     }
     if (j % 4 === 3) yield 0;
@@ -198,7 +198,7 @@ function* wrcRoute(F, like, goals, wall) {
       const m = b * w + a;
       if (done[m] || !C[m]) continue;
       if (wall && wall(x0 + a * H, z0 + b * H) * wall(x0 + i * H, z0 + j * H) === 2) continue;
-      const t = T[k] + E[q] * (C[k] + C[m]) * (up[q] && (F.O[k] || F.O[m]) ? 5 : 1);
+      const t = T[k] + E[q] * (C[k] + C[m]) * (up[q] && (F.O[k] || F.O[m]) ? (F.O[k] === 3 || F.O[m] === 3 ? 14 : 5) : 1);
       if (t < T[m]) { T[m] = t; N[m] = k; push(m, t); }
     }
   }
@@ -603,7 +603,13 @@ function wrcRival(r, dt) {
     want = Math.atan2(-(tg.x - r.x), -(tg.z - r.z));
     const clear = h => [16, 30, 46].every(s => wrcFree(x - Math.sin(h) * s, z - Math.cos(h) * s));
     const rel = wrapA(want - r.wf);
-    if (Math.abs(rel) < NG + 0.1) {
+    // (twelve seconds and no nearer: for a moment the wind lets her straight through, wherever it was that held her)
+    const l = wrcLeft(r) + (r.i < 2 && WRC.len === 'lap' ? 1e4 : 0);
+    if (r.free > 0) r.free -= dt;
+    else if (r.least === undefined || l < r.least - 1) (r.least = l), (r.leastT = 0);
+    else if ((r.leastT += dt) > 12) (r.free = 7), (r.least = undefined), (r.slips = (r.slips || 0) + 1);
+    if (r.free > 0) r.tack = Math.sign(rel || 1);
+    else if (Math.abs(rel) < NG + 0.1) {
       // against the wind: a zigzag round her way, as far as the water goes
       if ((Math.sign(rel || 1) !== r.tack && Math.abs(rel) > 0.3 && r.tackT > 6) || (!clear(r.wf + r.tack * (NG + 0.13)) && r.tackT > 2.5) || (r.lee && r.tackT > 6)) {
         if (clear(r.wf - r.tack * (NG + 0.13)) || r.tackT > 14) (r.tack = -r.tack), (r.tackT = 0);
@@ -622,6 +628,7 @@ function wrcRival(r, dt) {
   r.mud = wrcMud(x, z);
   let sp = r.done ? 3 : D.sail.speed * Math.min(1.25, rcfWs(r, r.ws)) * polar(ar, NG) * r.skill * band * shipSpeedK() * (1 - WRC.K.mud * r.mud);
   if (start && WRC.st === 'count') sp = Math.min(10, Math.max(1, wrcGate(r, w).a) / Math.max(0.5, WRC.cd + r.late));
+  if (r.free > 0) sp = Math.max(sp, 4.5);
   r.sp += (sp - r.sp) * Math.min(1, dt * 0.7);
   const ox = r.x, oz = r.z;
   r.x -= Math.sin(r.h) * r.sp * dt;
