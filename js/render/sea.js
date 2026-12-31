@@ -45,6 +45,10 @@ const SU = {
   uWa: { value: [...Array(NW)].map(() => new THREE.Vector2(0, 0)) },
   uGu: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 1, 0)) },
   uLee: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 1)) }, // the flat water in the lee of a racing sail: x, z, how strong, how long (play/race-craft.js)
+  // the wind over a large island during its race, and the mud of its flats: a picture lying over it (r: wind, half is as it blows, g: mud), where it lies, how strongly each shows (play/walland-race.js)
+  uWm: { value: null },
+  uWmB: { value: new THREE.Vector4(0, 0, 1, 1) },
+  uWmK: { value: new THREE.Vector2(0, 0) },
   uIsl: { value: [...Array(8)].map(() => new THREE.Vector4(0, 0, 0, 0)) },
   uCu: { value: [...Array(4)].map(() => new THREE.Vector4(0, 0, 0, 0)) },
   uCuD: { value: [...Array(4)].map(() => new THREE.Vector2(0, 1)) },
@@ -150,7 +154,7 @@ const seaMat = new THREE.ShaderMaterial({
       vRef=0.0; vec2 cu=p0-uCamP.xz; float cl=length(cu); cu/=max(cl,1.0); float up=uCamP.y/max(cl,8.0);
       for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.w>0.0){ vec2 q=I.xy-p0; float t=dot(q,cu), la=abs(q.x*cu.y-q.y*cu.x)/(I.z*0.86); if(t>0.0&&la<1.0){ float s=max(0.0,t-I.z*0.86*sqrt(1.0-la*la)); vRef=max(vRef,smoothstep(1.0,0.2,s*up/(I.w*(1.0-la*la*0.8)))*smoothstep(1.0,0.45,la)); } } } }`,
   fragmentShader: `${GLW} uniform float uPoly; uniform float uAmp; uniform float uStorm; uniform float uWs; uniform float uLines; uniform float uFogD; uniform float uStyle; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform vec3 uP4; uniform vec3 uFogC; uniform vec2 uWd; uniform vec3 uSun; uniform float uSunA;
-    uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec3 uSnd; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; uniform vec4 uTwn; uniform vec4 uTwC; uniform float uCsK; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
+    uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform sampler2D uWm; uniform vec4 uWmB; uniform vec2 uWmK; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec3 uSnd; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; uniform vec4 uTwn; uniform vec4 uTwC; uniform float uCsK; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
     void main(){ vec2 p=vW.xz; float d=length(p-uCamP.xz);
       // the shape of the water here: the long swells handed on from the corners, the flat facet itself, and the wind's chop from a
       // texture (two looks, small and large: far cheaper than sums of sines, and it never flickers far away)
@@ -241,6 +245,11 @@ const seaMat = new THREE.ShaderMaterial({
       if(uSeaK.w>0.01){ vec2 rq=p-uMz.xy; float sw=sin(atan(rq.y,rq.x)*3.0+length(rq)*0.025-uT*0.6); c=mix(c,uP4,uSeaK.w*0.4*smoothstep(0.9,0.98,sw)*(1.0-sl)); }
       // a squall: a dark band of rough water marching down the wind
       if(uSq.w>0.01){ float q=dot(p-uSq.xy,uSqD); float band=smoothstep(uSq.z,uSq.z*0.55,abs(q)); float edge=1.0-smoothstep(0.0,25.0,abs(q-uSq.z*0.75)); c=mix(c,c*vec3(0.6,0.66,0.7),band*uSq.w*0.65); c=mix(c,uP4,edge*uSq.w*0.35*smoothstep(0.3,0.9,sin(dot(p,vec2(-uSqD.y,uSqD.x))*0.3+uT*3.0)*0.5+0.5)); }
+      // round a large island: where the land takes the wind the water lies flat and pale, where it squeezes it the water is dark and ruffled; and the mud under the flats
+      if(uWmK.y>0.0){ vec2 mq=(p+vec2(7.0*nz+4.0*fz,7.0*fz-4.0*nz)-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec4 M=texture2D(uWm,mq); float mw=M.r*1.992, mf=0.03+0.0002*d;
+        float ma=(1.0-smoothstep(0.80-mf,0.80+mf,mw))*uWmK.x, mb=(1.0-smoothstep(0.60-mf,0.60+mf,mw))*uWmK.x, mc=smoothstep(1.10-mf,1.10+mf,mw)*uWmK.x;
+        c=mix(c,mix(uP3,uFogC,0.55),ma*0.36+mb*0.34); c=mix(c,uP1*vec3(0.75,0.90,1.0),mc*0.60*smoothstep(0.04,0.40,sl)); c=mix(c,c*vec3(0.50,0.62,0.75),mc*0.88);
+        if(mc>0.01){ float mg=T1.b+0.55*(T2.b-0.5)+0.5*(T1.a-0.5), me=fwidth(mg)+0.01; c=mix(c,mix(uP3,uP4,0.6),smoothstep(0.84-me,0.84+me,mg)*mc*0.5*smoothstep(8.0,24.0,d)*(1.0-smoothstep(170.0,320.0,d))); } } }
       // gusts: a dark ruffled patch coming down the wind, with a ragged edge and a darker heart; now and then a short pale ripple
       if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
         gl+=0.10*sin(p.x*0.13+uT*0.5+sin(p.y*0.09)*2.2)+0.07*sin(p.y*0.21-uT*0.7+sin(p.x*0.12)*1.8)+0.03*fz;
@@ -248,6 +257,8 @@ const seaMat = new THREE.ShaderMaterial({
         c=mix(c,c*vec3(0.42,0.54,0.68),ga*0.85); c=mix(c,c*vec3(0.70,0.79,0.87),gb*0.75);
         if(gr>0.01){ c=mix(c,c*vec3(0.66,0.72,0.80),ga*gr*0.8); float gc2=T1.b+0.55*(T2.b-0.5)+0.5*(T1.a-0.5), gf2=fwidth(gc2)+0.01; c=mix(c,mix(uP3,uP4,0.6),smoothstep(0.84-gf2,0.84+gf2,gc2)*ga*gr*0.5*smoothstep(8.0,24.0,d)*(1.0-smoothstep(170.0,320.0,d))); }
         float gq=wa.x*0.11-uT*0.4+0.34*sin(wa.y*0.15+wa.x*0.021)+0.10*sin(wa.y*0.41); float gm=sin(wa.y*0.23+sin(wa.x*0.05-uT*0.2)*2.6)*sin(wa.x*0.07+wa.y*0.09-uT*0.25); float gw=0.013*smoothstep(0.25,0.7,gm); float gx=abs(fract(gq)-0.5), gf=fwidth(gq)+0.002; c=mix(c,uP3,(1.0-smoothstep(gw-gf,gw+gf,gx))*step(0.25,gm)*ga*0.6*smoothstep(10.0,34.0,d)*(1.0-smoothstep(60.0,150.0,d))*(1.0-sl)); } } }
+      if(uWmK.y>0.0){ vec2 mq=(p+vec2(7.0*nz+4.0*fz,7.0*fz-4.0*nz)-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec4 M=texture2D(uWm,mq);
+        if(M.g>0.01){ float lum=dot(uP4,vec3(0.3,0.59,0.11)), mr=texture2D(uWv,p*0.045).b, mm=smoothstep(0.30,0.36,M.g+0.20*(T2.b-0.5)), mn=smoothstep(0.60,0.66,M.g+0.30*(mr-0.5)); vec3 mud=mix(uP4,vec3(lum),0.2)*uSnd*(0.88+0.30*mr); c=mix(c,mix(uShal,mud,0.45),mm*0.75); c=mix(c,mud*(0.95+0.10*fz),mn*0.80*(1.0-0.5*fres)); } } }
       // in the lee of a racing sail: no ripples, the water lies flat and holds the sky (the same as a flat calm, a few metres wide)
       if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 L=uLee[i]; if(L.z>0.01){ vec2 q=p-L.xy; float al=dot(q,uWd); if(al>0.0&&al<L.w){ float ac=abs(dot(q,vec2(-uWd.y,uWd.x)))+0.9*nz+0.5*fz, w=1.8+0.13*al; c=mix(c,mix(uP3,uFogC,0.5),(1.0-smoothstep(w*0.75,w,ac))*smoothstep(1.5,6.0,al)*(1.0-smoothstep(L.w*0.35,L.w,al))*L.z*0.42); } } }
       // at night the water glows where it is stirred: foam, surf, around the boat; and jellyfish pulse below

@@ -46,6 +46,7 @@ function storyMoment() {
     (typeof END !== 'undefined' && END.ph) ||
     (typeof CUT !== 'undefined' && CUT.on) ||
     (typeof REG !== 'undefined' && REG.on) ||
+    (typeof WRC !== 'undefined' && wrcBusy()) || // (the race round Walland, a tryout: play/walland-race.js)
     (typeof CRS !== 'undefined' && CRS.on) ||
     (typeof EMB !== 'undefined' && EMB.armed) ||
     (typeof rpeBusy === 'function' && rpeBusy()) // (in the middle of a swing: play/rope.js)

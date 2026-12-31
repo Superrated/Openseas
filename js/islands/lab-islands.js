@@ -13371,12 +13371,13 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
       for (let s = 0; s < (ARCH === 'Island cluster' ? 0 : S.stacks); s++) {
         const a = thc + Math.PI + (sr3() - 0.5) * 2.6,
           d = rA(a) + 10 + sr3() * 26,
-          cx2 = PX(a, d),
-          cz2 = PZ(a, d),
+          at2 = SP && S.part.stackAt && S.part.stackAt[s], // (a part of a large island may say where one stands: [x, z] from the middle of the island)
+          cx2 = at2 ? at2[0] - SP.ox : PX(a, d),
+          cz2 = at2 ? at2[1] - SP.oz : PZ(a, d),
           rr = 3 + sr3() * 5,
           hh = Hh * (SOFT ? 0.15 + sr3() * 0.2 : 0.35 + sr3() * 0.5),
           n = 10 + Math.round(rr * 2);
-        if (SH && !SH.open(cx2, cz2, rr)) continue;
+        if (SH && !at2 && !SH.open(cx2, cz2, rr)) continue;
         STK.push([cx2, cz2, rr * 1.1, hh]);
         seaStack(
           G,

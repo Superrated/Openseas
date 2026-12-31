@@ -5,7 +5,7 @@
 //  - from the moment they are there nothing is saved any more (SAVE.off, core/save.js): the voyage goes on where it was before the tap
 //  How they are made: islands/island-shape.js, island-parts.js, island-levels.js. Tests: tests/shapes.js, big.js, big-robot.js, tryout.js
 // =====================================================================
-const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js'];
+const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js', 'play/walland-race.js'];
 let shapesGot = null;
 const shapesLoad = () =>
   shapesGot ||
@@ -113,10 +113,27 @@ function shapesGo(name) {
     () => hint('the island did not arrive: check the connection')
   );
 }
+// the race round Walland (play/walland-race.js): straight to its start line. Each time from here the wind comes from another side (deg: from where)
+const RACE_WINDS = [180, 0, 90, 270];
+let raceWindN = 0;
+function wallandRace(len, deg) {
+  if (typeof devShut === 'function') devShut();
+  return shapesLoad().then(
+    () => {
+      bigAdd('Walland');
+      // (the clock of the day is kept where you can see the water: the race is about reading it)
+      if (WX.tod < 0.3 || WX.tod > 0.72) WX.tod = 0.42;
+      wrcGo(len, deg === undefined ? RACE_WINDS[raceWindN++ % 4] : deg);
+    },
+    () => hint('the island did not arrive: check the connection')
+  );
+}
 DEV.sections.splice(1, 0, [
   'Shapes (tryout)',
   [
     ...Object.keys(SHAPES_SAY).map(n => [{ DeBoog: 'De Boog' }[n] || n, () => shapesGo(n), SHAPES_SAY[n]]),
+    ['Race: the lighthouse and back', () => wallandRace('short'), 'About three minutes, three others. Only the buoys with the light count, and they count from the shore to far out: the line is yours. Pale flat water has no wind, dark water has. Each time you tap here the wind blows from another side; Again keeps it. From the second time in the same wind your own best round sails with you, as a pale boat.'],
+    ['Race: once round Walland', () => wallandRace('lap'), 'The whole island, five to six minutes. The same line is there without this button too: off the village, over it to the east is the short race, to the west the lap.'],
     ['Back to the game', () => location.reload(), 'Loads the page again: your voyage stands where it was before you came here.']
   ],
   'Islands that are not in the game, to look at. The first three are large. While you are among them nothing is saved.'
