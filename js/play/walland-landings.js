@@ -235,7 +235,7 @@ const LNJ = { it: null, wf: 9 };
 function lndWind() {
   if (wrcBusy()) return;
   const wf = wrapA(Math.round(WX.loc.wf / (Math.PI / 8)) * (Math.PI / 8));
-  if (LNJ.wf !== wf && (!LND.F || Math.abs(wrapA(WX.loc.wf - LND.F.wf)) > 0.28)) (LNJ.wf = wf), (LNJ.it = wrcField(wf));
+  if ((LNJ.wf !== wf && (!LND.F || Math.abs(wrapA(WX.loc.wf - LND.F.wf)) > 0.28)) || (LND.F && !LNJ.it && LND.F.c !== wtdClass() && Math.abs(WTD.RACE[LND.F.c] - WTD.v) > 0.6)) (LNJ.wf = wf), (LNJ.it = wrcField(wf));
   const t0 = performance.now();
   while (LNJ.it && performance.now() - t0 < 2) {
     const r = LNJ.it.next();

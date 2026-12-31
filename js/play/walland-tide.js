@@ -276,7 +276,7 @@ function wtdTick(dt) {
   if (!WTD.Y || !WTD.done) {
     if (!WTD.it) WTD.it = wtdMake();
     const t0 = performance.now();
-    while (performance.now() - t0 < 2.5) if (WTD.it.next().done) { WTD.done = true; break; }
+    while (performance.now() - t0 < 2.5 && !WTD.done) if (WTD.it.next().done) { WTD.done = true; break; }
   }
   // it runs, unless somebody holds it
   const race = typeof wrcBusy === 'function' && wrcBusy();
@@ -305,6 +305,12 @@ function wtdTick(dt) {
   }
   if (WTD.Y) wtdKeel(dt, typeof LND !== 'undefined' && LND.s.fat > 0 && !race);
 }
-// the height a race is sailed at: the nearest of the three
-const wtdRace = () => WTD.RACE.reduce((b, q) => (Math.abs(q - WTD.v) < Math.abs(b - WTD.v) ? q : b));
+// the height a race is sailed at: the one its ways were worked out for (the nearest of the three: 0 high, 1 half, 2 low)
+const wtdClass = () => WTD.RACE.reduce((b, q, i) => (Math.abs(q - WTD.v) < Math.abs(WTD.RACE[b] - WTD.v) ? i : b), 0);
+const wtdRace = () => WTD.RACE[WRC.F ? WRC.F.c : wtdClass()];
+// (for whoever cannot do without the bottom: the ways of the race)
+function* wtdReady() {
+  if (!WTD.it) WTD.it = wtdMake();
+  while (!WTD.done) { if (WTD.it.next().done) WTD.done = true; yield 0; }
+}
 SEA_TICKS.push(wtdTick);

@@ -4,7 +4,8 @@
 //  The island is the mark: a buoy only says where next, and it counts from the shore to far out. The way between is yours.
 //   1. the wind of the race   steady, but the land bends it (wrcField): behind high land it is taken, along the foot of a cliff that it blows past it is
 //                             squeezed and stronger, right in front of a high wall it stands still. You see it: flat and pale, or dark and ruffled (uWm, render/sea.js)
-//   2. the flats              a shoal off De Slikken with a creek through it, between withies. Beside the creek the mud holds her: seconds, never the race
+//   2. the flats              a shoal off De Slikken with a creek through it, between withies. High water: straight over. Half: the mud holds her, seconds, never the race.
+//                             Low: dry land, with only the creek through it. The tide stands still for a race, at one of these three (play/walland-tide.js)
 //   3. ways                   for each wind the quickest way from everywhere to the finish (wrcRoute): three others sail by it, one in love with the shore, one
 //                             afraid of it, one who weighs it up. The same sum says who is ahead
 //   4. the ghost              your own best round in this wind, from the second try on. As long as the visit lasts (WRC.best: small whole numbers, ready to be saved)
@@ -26,7 +27,7 @@ const WRC = {
   EVEN: 0.7, // the longer her way takes in this wind, the faster her boat (1: they would all three be in at the same moment). So each of them is somewhere near
   BAND: [150, 0.03, 0.04], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds). Kept light: he asked
   // what stands in the water and is not in ROCKS: x, z, radius (from the parts' own lists; the test checks it)
-  STONES: [[24, 104, 2], [14, 97, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [320.4, 236.5, 3.4], [326.2, 239.2, 2.2], [314.8, 238, 1.8], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
+  STONES: [[404, 283, 6], [24, 106, 2], [12, 99, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [320.4, 236.5, 3.4], [326.2, 239.2, 2.2], [314.8, 238, 1.8], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
   // where the beach runs out further than the plain coastline of the island says: x, z, metres
   SAND: [[416, 138, 7], [332, 144, 10], [259, 180, 20], [176, 198, 15], [-5, 107, 8], [-57, 144, 10], [-139, 159, 8], [-221, 166, 9], [-300, 152, 12], [-383, 141, 16], [-467, 139, 9], [-537, 115, 16], [-578, 112, 17], [-606, 54, 17], [-592, 56, 14], [-572, -22, 12], [-502, -71, 12], [-421, -93, 15]],
   // the creek through the flats, and the shoal it runs through: middle, half its length and how far south
@@ -43,7 +44,7 @@ const WRC = {
 scene.add(WRC.g);
 const wrcOn = () => WRC.st === 'count' || WRC.st === 'race';
 const wrcBusy = () => wrcOn() || WRC.st === 'done'; // (and while the card is up: nothing else begins)
-const wrcKey = () => WRC.len + Math.round((-WRC.wf * 180) / Math.PI + 720) % 360;
+const wrcKey = () => WRC.len + (WRC.F ? 'hml'[WRC.F.c] : '') + Math.round((-WRC.wf * 180) / Math.PI + 720) % 360;
 // ---------- 1 and 2: the wind and the flats, on a grid ----------
 const WRG = { x0: -904, z0: -472, H: 8, w: 236, h: 126 };
 const wrcCreek = (x, z) => {
@@ -56,13 +57,8 @@ const wrcCreek = (x, z) => {
   }
   return m;
 };
-// how much mud there is under her here (0 to 1)
-function wrcMud(x, z, more) {
-  const [cx, rx, z0, rz] = WRC.SHOAL, u = (x - cx) / rx;
-  if (Math.abs(u) >= 1 || z > z0 + rz + 14 || z < 120) return 0;
-  const edge = z0 + rz * Math.sqrt(1 - u * u) + 5 * Math.sin(x * 0.07) - z + (more || 0);
-  return edge <= 0 ? 0 : smooth(0, 9, edge) * smooth(8.5, 13, wrcCreek(x, z)) * smooth(1, 0.93, Math.abs(u));
-}
+// how firmly the mud holds her here, with the water as it stands (0 to 1; the bottom and the tide: play/walland-tide.js)
+const wrcMud = (x, z) => wtdHold(x, z);
 // how much of the wind there is at a place: ux, uz is the way it blows
 function wrcWindAt(Q, x, z, ux, uz) {
   let lee = 0, sq = 0, wall = 0, s0 = 0, land = 0;
@@ -99,33 +95,38 @@ function wrcWindAt(Q, x, z, ux, uz) {
   }
   return by * (1 - WRC.K.lee * lee) * (1 - WRC.K.wall * wall) * (1 + Math.max(WRC.K.squeeze * sq, WRC.K.run * run) * (1 - lee) * (1 - wall));
 }
-const WRF = {}; // for each wind: { W, D, M, ways }
-function* wrcField(wf) {
-  const key = wf.toFixed(3);
+const WRF = {}; // for each wind and each of the three heights of the water (WTD.RACE): { W, D, M, ways, c }
+const wrcFKey = (wf, c) => wf.toFixed(3) + '_' + c;
+function* wrcField(wf, c = wtdClass()) {
+  const key = wrcFKey(wf, c), T = WTD.RACE[c];
   if (WRF[key]) return WRF[key];
+  yield* wtdReady();
+  const G = WRF['at' + c] || {};
   const Q = bigQuick('Walland'), { x0, z0, H, w, h } = WRG, n = w * h, ux = Math.sin(wf), uz = Math.cos(wf),
-    F = { wf, W: new Float32Array(n).fill(1), D: WRF.D || new Float32Array(n), M: WRF.M || new Float32Array(n), M2: WRF.M2 || new Float32Array(n), O: new Uint8Array(n), ways: {} };
-  const first = !WRF.D, rocks = [...WRC.STONES, ...ROCKS.map(e => [e.o.x - WRC.S.x, e.o.z - WRC.S.z, e.o.s * 1.35])].filter(q => Math.abs(q[0]) < 980 && Math.abs(q[1]) < 560);
+    F = { wf, c, W: new Float32Array(n).fill(1), D: G.D || new Float32Array(n), M: G.M || new Float32Array(n), M2: G.M2 || new Float32Array(n), O: new Uint8Array(n), ways: {} };
+  const first = !G.D, hold = (x, z) => wtdHold(x, z, T), rocks = [...WRC.STONES, ...ROCKS.map(e => [e.o.x - WRC.S.x, e.o.z - WRC.S.z, e.o.s * 1.35])].filter(q => Math.abs(q[0]) < 980 && Math.abs(q[1]) < 560);
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       const k = j * w + i, x = x0 + i * H, z = z0 + j * H;
       if (first) {
         F.D[k] = -Q.d(x, z);
         if (F.D[k] < 150) F.D[k] -= WRC.SAND.reduce((m, q) => Math.max(m, q[2] * smooth(120, 50, Math.hypot(x - q[0], z - q[1]))), 0);
-        F.M[k] = wrcMud(x, z);
-        F.M2[k] = wrcMud(x, z, 9); // (whoever goes round it keeps a boat's length off)
+        // (as the water falls the beach runs further out)
+        const b = wtdBed(x, z);
+        if (b > -5 && wtdMud(x, z) < 0.05 && F.D[k] < 90) F.D[k] = Math.min(F.D[k], 9 - (b + T + 1) * 12);
+        F.M[k] = hold(x, z);
+        F.M2[k] = Math.max(F.M[k], hold(x + 8, z), hold(x - 8, z), hold(x, z + 8), hold(x, z - 8)); // (whoever goes round it keeps a boat's length off)
       }
       const d = F.D[k];
       if (d > -9 && d < 330) F.W[k] = wrcWindAt(Q, x, z, ux, uz);
       // (no room to zigzag: the creek, the gap between the point and the first of the three brothers)
-      F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 14 && wrcMud(x, z + 14) + wrcMud(x, z - 14) > 0.3) ? 2 : Math.abs(x - 632) < 24 && z > 40 && z < 120 ? 3 : 0;
-      if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + (q[2] > 4 ? 11 : 8))) F.O[k] = 1;
+      F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 14 && hold(x, z + 14) + hold(x, z - 14) > 0.3) ? 2 : Math.abs(x - 632) < 24 && z > 40 && z < 120 ? 3 : 0;
+      if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + (q[2] > 4 ? 11 : 8)) || (wtdMud(x, z) > 0.1 && wtdBed(x, z) + T > -0.4)) F.O[k] = 1; // (the last one: mud that lies dry)
     }
     if (j % 4 === 3) yield 0;
   }
+  WRF['at' + c] = { D: F.D, M: F.M, M2: F.M2 };
   WRF.D = F.D;
-  WRF.M = F.M;
-  WRF.M2 = F.M2;
   return (WRF[key] = F);
 }
 const wrcRead = (A, x, z) => {
@@ -220,8 +221,8 @@ function wrcLay(F, wf) {
   return b; // (nx, nz: eastward over the line)
 }
 // everything a wind needs, a little at a time: first what is asked for
-function* wrcMake(wf, len) {
-  const F = yield* wrcField(wf), L = WRC.LINE;
+function* wrcMake(wf, len, c) {
+  const F = yield* wrcField(wf, c), L = WRC.LINE;
   if (!F.line) F.line = wrcLay(F, wf);
   const G = F.line, goals = [], turn = [[WRC.TURN.x, WRC.TURN.z]];
   for (let q = -14; q <= 14; q += 7) goals.push([L.x + G.nx * 6 - G.nz * q, L.z + G.nz * 6 + G.nx * q]);
@@ -240,13 +241,14 @@ function* wrcMake(wf, len) {
   return F;
 }
 const WRJ = { it: null, key: '' };
-function wrcWant(wf, len, now) {
-  const key = wf.toFixed(3) + len;
+function wrcWant(wf, len, now, c = WRJ.c === undefined || now ? wtdClass() : WRJ.c) {
+  const key = wrcFKey(wf, c) + len;
   if (WRJ.key !== key) {
     WRJ.key = key;
-    WRJ.it = wrcMake(wf, len);
+    WRJ.c = c;
+    WRJ.it = wrcMake(wf, len, c);
   }
-  const t0 = performance.now(), F = () => WRF[wf.toFixed(3)];
+  const t0 = performance.now(), F = () => WRF[wrcFKey(wf, c)];
   while (WRJ.it && (now ? !(F() && F()[len]) : performance.now() - t0 < 3)) if (WRJ.it.next().done) WRJ.it = null;
   return F() && F()[len] ? F() : null;
 }
@@ -317,7 +319,7 @@ function wrcBuoys(mk) {
     const dx = C[i][0] - C[i - 1][0], dz = C[i][1] - C[i - 1][1], l = Math.hypot(dx, dz);
     for (; r < l; r += 15) for (const s of [-1, 1]) {
       const x = C[i - 1][0] + (dx * r) / l - (dz / l) * 10.5 * s, z = C[i - 1][1] + (dz * r) / l + (dx / l) * 10.5 * s;
-      if (wrcMud(x - (dz / l) * 3 * s, z + (dx / l) * 3 * s) > 0.4) P.push([x, z]);
+      if (wtdMud(x - (dz / l) * 4 * s, z + (dx / l) * 4 * s) > 0.3) P.push([x, z]);
     }
     r -= l;
   }
@@ -747,7 +749,7 @@ WRC.tick = dt => {
   if (WRC.st === 'off' || (WRC.st === 'ready' && !WRC.F) || (WRC.st === 'ready' && far > 260 && WRC.k <= 0)) {
     const wf = wrapA(Math.round(WX.loc.wf / (Math.PI / 8)) * (Math.PI / 8));
     WRC.st = 'ready';
-    if (!WRC.F || Math.abs(wrapA(WX.loc.wf - WRC.F.wf)) > 0.3) WRC.want = wf;
+    if (!WRC.F || Math.abs(wrapA(WX.loc.wf - WRC.F.wf)) > 0.3 || (WRC.F.c !== wtdClass() && Math.abs(WTD.RACE[WRC.F.c] - WTD.v) > 0.65)) (WRC.want = wf), (WRJ.c = wtdClass());
   }
   if (WRC.want !== undefined && far < 1500) {
     const F = wrcWant(WRC.want, 'short');
