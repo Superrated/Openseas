@@ -145,7 +145,7 @@ WTD.mat = () => {
 };
 function* wtdMesh(B2, fine) {
   // (fine: the mud once more in facets half as wide, for close by)
-  const Y = WTD.Y, q0 = WTD.T, n = fine ? 2 : 1, { x0, z0 } = q0, h = q0.h / n, w = (q0.w - 1) * n + 1, d = (q0.d - 1) * n + 1, CELL = 12 * n, yAt = fine ? k => wtdBed(x0 + (k % w) * h, z0 + ((k / w) | 0) * h) : k => Y[k], die = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); }, col = c => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t),
+  const Y = WTD.Y, q0 = WTD.T, n = fine ? 2 : 1, { x0, z0 } = q0, h = q0.h / n, w = (q0.w - 1) * n + 1, d = (q0.d - 1) * n + 1, CELL = 12 * n, WIDE = 2 * CELL, isFlat = (I, J, C) => Math.abs(x0 + (I + C / 2) * h - WRC.SHOAL[0]) < WRC.SHOAL[1] + C * h * 0.5 + 4 && z0 + (J + C) * h > 150 && z0 + J * h < 325, yAt = fine ? k => wtdBed(x0 + (k % w) * h, z0 + ((k / w) | 0) * h) : k => Y[k], die = (i, j, k) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); }, col = c => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t),
     SAND = col('#cdb98c'), WET = col('#a8946c'), MUD = [col('#85806f'), col('#948d78'), col('#716f62')], ROCK = [col('#4d5254'), col('#5f625f'), col('#454c4a')], WEED = [col('#4f5f2e'), col('#5f6a34'), col('#3d5230')];
   let t0 = performance.now();
   // (each corner a little off its place, so that no row of them shows)
@@ -153,51 +153,59 @@ function* wtdMesh(B2, fine) {
     const k = j * w + i, x = x0 + (i + 0.62 * (die(i, j, 1) - 0.5)) * h, z = z0 + (j + 0.62 * (die(i, j, 2) - 0.5)) * h;
     return [x, yAt(k) < -8 ? -4.4 : wtdBed(x, z) + (die(i, j, 3) - 0.5) * (fine ? 0.2 : 0.12), z];
   };
-  for (let J = 0; J < d - 1; J += CELL)
-    for (let I = 0; I < w - 1; I += CELL) {
-      const P = [], Cc = [], Nn = [];
-      if (fine && !(Math.abs(x0 + (I + CELL / 2) * h - WRC.SHOAL[0]) < WRC.SHOAL[1] + 24 && z0 + (J + CELL) * h > 150 && z0 + J * h < 325)) continue;
-      for (let j = J; j < Math.min(d - 1, J + CELL); j++)
-        for (let i = I; i < Math.min(w - 1, I + CELL); i++) {
-          if ((i & 7) === 0 && performance.now() - t0 > 2) { yield 0; t0 = performance.now(); }
-          const k = j * w + i;
-          if (Math.max(yAt(k), yAt(k + 1), yAt(k + w), yAt(k + w + 1)) < -2.75) continue;
-          const gx = x0 + (i + 0.5) * h, gz = z0 + (j + 0.5) * h;
-          if (B2.d(gx, gz) > 7) continue; // (under the land itself)
-          const q = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)], T = (i + j) & 1 ? [[0, 2, 1], [1, 2, 3]] : [[0, 2, 3], [0, 3, 1]];
-          T.forEach((t, m) => {
-            const [a, b, c] = t.map(v => q[v]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-            let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-            const l = Math.hypot(nx, ny, nz) || 1, y = (a[1] + b[1] + c[1]) / 3;
-            if (y < -2.85) return;
-            const x = (a[0] + b[0] + c[0]) / 3, z = (a[2] + b[2] + c[2]) / 3, r = wtdRead(WTD.R, x, z, 0), mu = wtdMud(x, z), n1 = fbm(x * 0.06, z * 0.06, 501), e = die(i, j, 4 + m);
-            // (sand that gets darker and greyer the lower it lies, mud with a green bloom on its backs, rock under weed)
-            let C1 = mix(SAND, WET, smooth(-0.5, -1.7, y + 0.5 * n1));
-            const G1 = mix(MUD[clamp(Math.floor(1.5 + 5 * n1 + (e - 0.5)), 0, 2)], WEED[1], 0.42 * smooth(0.02, 0.2, n1) * smooth(-1.5, -1, y)), G2 = mix(ROCK[(e * 3) | 0], WEED[(e * 7) % 3 | 0], 0.75 * smooth(-0.12, 0.08, n1 + 0.25 * (e - 0.5)));
-            C1 = mix(mix(C1, G1, smooth(0.15, 0.6, mu)), G2, smooth(0.3, 0.7, r));
-            const f = 1.0 + (fine ? 0.07 : 0.11) * (die(i, j, 7 + m) - 0.5);
-            for (const p of [a, b, c]) P.push(p[0], p[1], p[2]), Cc.push(C1[0] * f, C1[1] * f, C1[2] * f), Nn.push(nx / l, ny / l, nz / l);
-          });
-        }
-      if (!P.length) continue;
-      const g = new THREE.BufferGeometry(), n = P.length / 3, sh = new Float32Array(n * 4);
-      for (let i = 0; i < n; i++) sh[i * 4 + 3] = 1;
-      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-      g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
-      g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
-      g.setAttribute('aSh', new THREE.BufferAttribute(sh, 4));
-      g.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
-      g.computeBoundingSphere();
-      const m = new THREE.Mesh(g, WTD.mat());
-      m.userData.top = Math.max(...P.filter((_, i) => i % 3 === 1));
-      m.castShadow = false;
-      m.receiveShadow = false;
-      WTD.g.add(m);
-      m.userData.at = [x0 + (I + CELL / 2) * h, z0 + (J + CELL / 2) * h];
-      if (fine) { const o = WTD.tiles.find(q => q.userData.at[0] === m.userData.at[0] && q.userData.at[1] === m.userData.at[1]); if (o) (o.userData.fine = m), (m.visible = false); }
-      else (WTD.tiles = WTD.tiles || []).push(m);
-      yield 0;
-    }
+  // (tiles of 48 m on the flats, where the fine ones take their place close by; of 96 m along the rest of the coast)
+  const TL = [];
+  for (let J = 0; J < d - 1; J += WIDE)
+    for (let I = 0; I < w - 1; I += WIDE)
+      if (!isFlat(I, J, WIDE)) fine || TL.push([I, J, WIDE]);
+      else for (const [a, b] of [[0, 0], [CELL, 0], [0, CELL], [CELL, CELL]]) if (I + a < w - 1 && J + b < d - 1 && (!fine || isFlat(I + a, J + b, CELL))) TL.push([I + a, J + b, CELL]);
+  for (const [I, J, C] of TL) {
+    let top = -9;
+    const P = [], Cc = [], Nn = [];
+    for (let j = J; j < Math.min(d - 1, J + C); j++)
+      for (let i = I; i < Math.min(w - 1, I + C); i++) {
+        if ((i & 7) === 0 && performance.now() - t0 > 2) { yield 0; t0 = performance.now(); }
+        const k = j * w + i;
+        if (Math.max(yAt(k), yAt(k + 1), yAt(k + w), yAt(k + w + 1)) < -2.75) continue;
+        const gx = x0 + (i + 0.5) * h, gz = z0 + (j + 0.5) * h;
+        if (B2.d(gx, gz) > 7) continue; // (under the land itself)
+        const q = [at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)], T = (i + j) & 1 ? [[0, 2, 1], [1, 2, 3]] : [[0, 2, 3], [0, 3, 1]];
+        T.forEach((t, m) => {
+          const [a, b, c] = t.map(v => q[v]), ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+          let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+          const l = Math.hypot(nx, ny, nz) || 1, y = (a[1] + b[1] + c[1]) / 3;
+          if (y < -2.85) return;
+          const x = (a[0] + b[0] + c[0]) / 3, z = (a[2] + b[2] + c[2]) / 3;
+          if (B2.d(x, z) < -0.5) top = Math.max(top, a[1], b[1], c[1]);
+          const r = wtdRead(WTD.R, x, z, 0), mu = wtdMud(x, z), n1 = fbm(x * 0.06, z * 0.06, 501), e = die(i, j, 4 + m);
+          // (sand that gets darker and greyer the lower it lies, mud with a green bloom on its backs, rock under weed)
+          let C1 = mix(SAND, WET, smooth(-0.5, -1.7, y + 0.5 * n1));
+          const G1 = mix(MUD[clamp(Math.floor(1.5 + 5 * n1 + (e - 0.5)), 0, 2)], WEED[1], 0.42 * smooth(0.02, 0.2, n1) * smooth(-1.5, -1, y)), G2 = mix(ROCK[(e * 3) | 0], WEED[(e * 7) % 3 | 0], 0.75 * smooth(-0.12, 0.08, n1 + 0.25 * (e - 0.5)));
+          C1 = mix(mix(C1, G1, smooth(0.15, 0.6, mu)), G2, smooth(0.3, 0.7, r));
+          const f = 1.0 + (fine ? 0.07 : 0.11) * (die(i, j, 7 + m) - 0.5);
+          for (const p of [a, b, c]) P.push(p[0], p[1], p[2]), Cc.push(C1[0] * f, C1[1] * f, C1[2] * f), Nn.push(nx / l, ny / l, nz / l);
+        });
+      }
+    if (!P.length) continue;
+    const g = new THREE.BufferGeometry(), n = P.length / 3, sh = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) sh[i * 4 + 3] = 1;
+    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3));
+    g.setAttribute('aSh', new THREE.BufferAttribute(sh, 4));
+    g.setAttribute('aE', new THREE.BufferAttribute(new Float32Array(n * 4), 4));
+    g.computeBoundingSphere();
+    const m = new THREE.Mesh(g, WTD.mat());
+    m.userData.top = top;
+    m.castShadow = false;
+    m.receiveShadow = false;
+    WTD.g.add(m);
+    m.userData.at = [x0 + (I + C / 2) * h, z0 + (J + C / 2) * h];
+    m.userData.far = C === CELL ? 760 : 380; // (from where on nobody can make it out)
+    if (fine) { const o = WTD.tiles.find(q => q.userData.at[0] === m.userData.at[0] && q.userData.at[1] === m.userData.at[1]); if (o) (o.userData.fine = m), (m.visible = false); }
+    else (WTD.tiles = WTD.tiles || []).push(m);
+    yield 0;
+  }
 }
 // ---------- aground on the mud ----------
 const WKL = { k: 0, t: 0, go: null, side: 1 };
@@ -313,7 +321,7 @@ function wtdTick(dt) {
   const X = B.x - WTD.S.x, Z = B.z - WTD.S.z;
   WTD.g.visible = !!WTD.tiles && Math.hypot(Math.max(0, Math.abs(X) - 600), Math.max(0, Math.abs(Z) - 230)) < 700;
   if (WTD.g.visible) for (const m of WTD.tiles) {
-    const u = m.userData, on = u.top + WTD.vis > -0.5, near = !!u.fine && Math.hypot(u.at[0] - X, u.at[1] - Z) < 85;
+    const u = m.userData, on = u.top + WTD.vis > -0.35 && Math.hypot(u.at[0] - X, u.at[1] - Z) < u.far, near = !!u.fine && Math.hypot(u.at[0] - X, u.at[1] - Z) < 85;
     m.visible = on && !near;
     if (u.fine) u.fine.visible = on && near;
   }
