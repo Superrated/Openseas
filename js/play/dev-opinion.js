@@ -18,7 +18,7 @@ function devShut() {
 const OPINION = [
   [
     'The lamp of Walland (tryout)',
-    'v2.299. Two new landings on the large island, each with one person: Ymke at the lighthouse, Krijn on the mud. You start tied up in the village; take the glass that stands there and see where it leads (three to five minutes).\nAfterwards: look out with Ymke, and get to what she shows you before it sinks. Or have Krijn grease your keel, and sail over the mud.\nYour word: did you see from the water where you could lie at the cape? Do you want to go back to either of them? What was the dullest half minute?',
+    'v2.300. Two new landings on the large island, each with one person: Ymke at the lighthouse, Krijn on the mud. You start tied up in the village; take the glass that stands there and see where it leads (three to five minutes).\nAfterwards: look out with Ymke, and get to what she shows you before it sinks. Or have Krijn grease your keel, and sail over the mud.\nYour word: did you see from the water where you could lie at the cape? Do you want to go back to either of them? What was the dullest half minute?',
     '',
     () => wallandLand('job')
   ],

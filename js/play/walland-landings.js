@@ -44,7 +44,7 @@ const LND_SAY = {
   noOil: 'No oil yet? He is home. He is always home.',
   oil: 'It stinks. It will burn.',
   lit: 'There. Nobody else on those rocks.',
-  hello: ['Come up and look.', 'You again. Good.', 'Quiet night. I counted.'],
+  hello: ['Come up and look.', 'You again. Good.', 'One boat less than yesterday.'],
   // Krijn, in the hut
   slow: 'Slow! You will have my house down.',
   fat: 'Eel fat. Now mud is water.',
@@ -547,7 +547,7 @@ function lndNext() {
   };
 }
 // ---------- the village: the glass on its quay, and what it has heard ----------
-hbAddRows(4, e => {
+hbAddRows(10, e => {
   if (e.o.big !== 'Walland' || LND.s.j !== 0) return null;
   return hbRow('&#10148;', 'Take the glass', 'to the lighthouse', () => {
     LND.s.j = 1;
@@ -691,13 +691,13 @@ function lndView(dt, k) {
   const _r = renderer.render;
   renderer.render = function (sc, c) {
     if (LNV.k > 0.004 && c === camera && !CUT.on && LND.k) {
-      const p = LND.at[LND.k], who = LNB[LND.k].userData.who, f = (-Math.sin(B.h) * -p.nz + -Math.cos(B.h) * p.nx) > 0 ? 1 : -1, tx = p.nz * f, tz = -p.nx * f, e = smooth(0, 1, LNV.k);
+      const p = LND.at[LND.k], who = LNB[LND.k].userData.who, f = (-Math.sin(B.h) * -p.nz + -Math.cos(B.h) * p.nx) > 0 ? 1 : -1, tx = p.nz * f, tz = -p.nx * f, e = smooth(0, 1, LNV.k), w = LND.k === 'hut' ? 2.7 : 3.5;
       who.getWorldPosition(LNV.l);
       LNV.p.set(LNV.l.x + tx * 9.4 + p.nx * 6, LNV.l.y + 2.5, LNV.l.z + tz * 9.4 + p.nz * 6);
       LNV.q.copy(camera.quaternion);
       camera.position.lerp(LNV.p, e);
       LNV.p.copy(camera.position);
-      camera.lookAt(LNV.l.x + p.nx * 2.7, LNV.l.y + 0.3, LNV.l.z + p.nz * 2.7);
+      camera.lookAt(LNV.l.x + p.nx * w, LNV.l.y + 0.3, LNV.l.z + p.nz * w);
       camera.quaternion.slerp(LNV.q, 1 - e);
       who.rotation.y = 0.75 * e * wrapA(Math.atan2(camera.position.x - LNV.l.x, camera.position.z - LNV.l.z) - Math.atan2(p.nx, p.nz)); // (and turns to him)
       SU.uCamP.value.copy(camera.position);
