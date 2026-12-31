@@ -327,7 +327,7 @@ function wtcTick(dt) {
     WTB.wreck.visible = d < 620;
     if (V < 0.5) WTC.took = 0;
     WTB.chest.visible = !WTC.took;
-    if (!WTC.took && V > 1.3 && d < 19 && B.speed < 5.5 && LND.st === 'sail' && !lndBusy()) {
+    if (!WTC.took && V > 1.3 && d < 20 && B.speed < 7.5 && LND.st === 'sail' && !lndBusy()) {
       WTC.took = 1;
       coins(15, 'from the wreck');
       lndCheer();

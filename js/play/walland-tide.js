@@ -46,7 +46,7 @@ const wtdFlat = (x, z) => {
   const edge = z0 + rz * Math.sqrt(1 - u * u) + 7 * Math.sin(x * 0.07) + 5 * Math.sin(x * 0.19 + 1) - z;
   if (edge <= -6) return null;
   const sd = 77, c = wrcCreek(x, z), n1 = fbm(x * 0.017, z * 0.017 + 4, sd), n2 = fbm(x * 0.05 + 2, z * 0.05, sd + 1), n3 = fbm(x * 0.021 + 7, z * 0.026, sd + 2), pool = fbm(x * 0.036 + 11, z * 0.036, sd + 3);
-  let h = -0.98 + 0.55 * n1 + 0.4 * n2;
+  let h = -1.18 + 0.6 * n1 + 0.4 * n2;
   h -= 1.15 * smooth(0.055, 0.012, Math.abs(n3)) * smooth(60, 14, c); // (gullies that run to the creek)
   h -= 1.7 * smooth(0.16, 0.26, pool); // (and pools)
   const k = smooth(-6, 17, edge) * smooth(1, 0.86, u) * smooth(6.5, 16, c);
@@ -132,12 +132,12 @@ WTD.mat = () => {
     .replace('void main() {', 'uniform vec3 uFogW, uSkW, uSuW, uScW; uniform float uSaW; uniform sampler2D uWv;\nvoid main() {')
     // (wet ground holds the sky: a film of water in the hollows, a glint towards the sun, dark ripples between)
     .replace('gl_FragColor=vec4(outgoingLight,1.0);', `{ float hb=vPolyW.y+max(vTi,0.0); vec3 V=normalize(cameraPosition-(vPolyW+uOrg)); float r1=texture2D(uWv,vPolyW.xz*0.052).b, r2=texture2D(uWv,vPolyW.zx*vec2(0.19,0.11)+0.3).b, r3=texture2D(uWv,vPolyW.xz*0.0117+0.6).b;
-    float r4=texture2D(uWv,vPolyW.zx*vec2(0.41,0.23)+0.1).b, nk=smoothstep(95.0,20.0,vFogDepth), wet=smoothstep(1.7,0.1,hb), flat1=smoothstep(0.80,0.95,vN.y), pf=r1+0.40*(r3-0.42)+0.10*(r2-0.4)+0.10*wet, film=smoothstep(0.560,0.580,pf)*flat1*smoothstep(0.02,0.35,wet), fr=pow(1.0-clamp(V.y,0.0,1.0),3.0);
+    float r4=texture2D(uWv,vPolyW.zx*vec2(0.41,0.23)+0.1).b, nk=smoothstep(95.0,20.0,vFogDepth), wet=smoothstep(1.7,0.1,hb), flat1=smoothstep(0.80,0.95,vN.y), pf=r1+0.40*(r3-0.42)+0.10*(r2-0.4)+0.10*wet, film=smoothstep(0.600,0.620,pf)*flat1*smoothstep(0.02,0.35,wet), fr=pow(1.0-clamp(V.y,0.0,1.0),3.0);
     float g=dot(outgoingLight,vec3(0.3,0.59,0.11)); outgoingLight=mix(outgoingLight,vec3(g)*vec3(1.03,1.0,0.93),0.30*flat1);
     // (the ripples the ebb leaves, casts and shells; a dark rim round every puddle)
-    outgoingLight*=1.0+nk*(0.20*smoothstep(0.40,0.52,r2)-0.20*smoothstep(0.34,0.26,r2)-0.16*smoothstep(0.33,0.27,r4)+0.12*smoothstep(0.62,0.66,r4)); outgoingLight*=1.0-0.20*smoothstep(0.50,0.555,pf)*flat1*wet-0.10*wet;
+    outgoingLight*=1.0+nk*(0.20*smoothstep(0.40,0.52,r2)-0.20*smoothstep(0.34,0.26,r2)-0.16*smoothstep(0.33,0.27,r4)+0.12*smoothstep(0.62,0.66,r4)); outgoingLight*=1.0-0.20*smoothstep(0.53,0.595,pf)*flat1*wet-0.10*wet;
     vec3 sk=mix(uFogW,uSkW,0.60-0.40*fr); outgoingLight=mix(outgoingLight,mix(outgoingLight*0.75,sk,0.40+0.42*fr)*(0.94+0.12*step(0.42,r4)),film*0.95); outgoingLight=mix(outgoingLight,sk,wet*flat1*fr*0.20);
-    vec3 sn=normalize(vec3((r2-0.4)*0.10,1.0,(r4-0.4)*0.10)); float sp=dot(reflect(-V,sn),uSuW); outgoingLight+=uScW*uSaW*(0.55*smoothstep(0.965,0.99,sp)*film+0.10*smoothstep(0.90,0.99,sp)*wet*flat1); }
+    vec3 sn=normalize(vec3((r2-0.4)*0.10,1.0,(r4-0.4)*0.10)); float sp=dot(reflect(-V,sn),uSuW); outgoingLight+=uScW*uSaW*(0.22*smoothstep(0.970,0.995,sp)*film+0.06*smoothstep(0.90,0.99,sp)*wet*flat1); }
   gl_FragColor=vec4(outgoingLight,1.0);`)
     .replace('uniform vec3 uFogW,', 'uniform vec3 uOrg, uFogW,');
   m.uniforms.uOrg = { value: new THREE.Vector3(WTD.S.x, 0, WTD.S.z) };
@@ -218,6 +218,20 @@ function wtdKeel(dt, fat) {
   if (over < 0.05 && K.k < 0.02) K.side = B.heel < 0 ? -1 : 1;
   K.k += (over - K.k) * Math.min(1, dt * 1.6);
   if (K.k > 0.01) B.heel += (0.3 * K.side * K.k - B.heel * K.k) * Math.min(1, dt * 7);
+  // (on a beach or a ledge that slopes this gently nothing pushes her back, she would lie with her nose in it: the swell takes her off, and her bow comes round)
+  if (!B.anchor && LND.st === 'sail' && !DOCK.on && !DOCK.out && !HBR.e) {
+    const fx = -Math.sin(B.h), fz = -Math.cos(B.h);
+    let q = null;
+    for (const s of [2.4, 0, -2.4]) { const X = x + fx * s, Z = z + fz * s, g = wtdMud(X, Z) > 0.03 ? -9 : wtdBed(X, Z) + WTD.v; if (g > -1.02 && (!q || g > q.g)) q = { X, Z, g }; }
+    if (q) {
+      const gx = wtdBed(q.X - 3, q.Z) - wtdBed(q.X + 3, q.Z), gz = wtdBed(q.X, q.Z - 3) - wtdBed(q.X, q.Z + 3), l = Math.hypot(gx, gz);
+      if (l > 0.02) {
+        const k = 1.2 + 2.6 * smooth(-1.02, -0.7, q.g), turn = wrapA(Math.atan2(-gx, -gz) - B.h);
+        if (pushBoat((gx / l) * k * dt, (gz / l) * k * dt) === false) (B.x += (gx / l) * k * dt), (B.z += (gz / l) * k * dt);
+        if (Math.abs(turn) > 1.2) B.h += Math.sign(turn) * 0.55 * dt;
+      }
+    }
+  }
   if (B.anchor || fat || (typeof LND !== 'undefined' && LND.st !== 'sail')) { K.t = 0; K.go = null; return; }
   if (K.go) {
     // off again: she slides down to the water, and her bow goes with her

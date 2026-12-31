@@ -120,7 +120,7 @@ function wallandRace(len, deg) {
   if (typeof devShut === 'function') devShut();
   return shapesLoad().then(
     () => {
-      bigAdd('Walland');
+      if (!ISL.some(e => e.o.big === 'Walland')) bigAdd('Walland'), wtdSet(0.5, true); // (the first one at half water, as the race was made; after that as the tide stands. It stands still while you race)
       // (the clock of the day is kept where you can see the water: the race is about reading it)
       if (WX.tod < 0.3 || WX.tod > 0.72) WX.tod = 0.42;
       wrcGo(len, deg === undefined ? RACE_WINDS[raceWindN++ % 4] : deg);
@@ -169,16 +169,46 @@ function wallandLand(what) {
     () => hint('the island did not arrive: check the connection')
   );
 }
+// the tide of Walland (play/walland-tide.js, walland-cove.js). what: 'ebb' off the flats, the water falling; 'high', 'low' where he is (or off the flats); 'cove' in front of the high cliff
+function wallandTide(what) {
+  if (typeof devShut === 'function') devShut();
+  hint('fetching the island');
+  return shapesLoad().then(
+    () => {
+      const S = BIG.Walland, near = ISL.some(e => e.o.big === 'Walland') && Math.hypot(B.x - S.x, B.z - S.z) < 900 && !(WTC.in > 0) && !wrcBusy();
+      bigAdd('Walland');
+      if (wrcBusy()) wrcOff();
+      wrcCard(null);
+      if (LND.st !== 'sail') lndBar(null), (LND.st = 'sail'), document.body.classList.remove('docking');
+      if (WX.tod < 0.3 || WX.tod > 0.72) WX.tod = 0.42;
+      WTC.in = 0;
+      WKL.go = null;
+      wtdSet({ ebb: 0.24, high: 0, low: 0.97, cove: 0.6 }[what], true);
+      if (near && /high|low/.test(what)) return;
+      if (B.anchor) toggleAnchor();
+      if (what === 'ebb') (D.sail.windDir = 225), (D.sail.windWander = 0);
+      const at = what === 'cove' ? [-176, -268, 3.1] : [222, 312, -0.75];
+      devTo(S.x + at[0], S.z + at[1]);
+      B.h = at[2];
+      B.speed = 4;
+      WRC.nope = 20;
+    },
+    () => hint('the island did not arrive: check the connection')
+  );
+}
 DEV.sections.splice(1, 0, [
   'Shapes (tryout)',
   [
     ...Object.keys(SHAPES_SAY).map(n => [{ DeBoog: 'De Boog' }[n] || n, () => shapesGo(n), SHAPES_SAY[n]]),
-    ['Race: the lighthouse and back', () => wallandRace('short'), 'About three minutes, three others. Only the buoys with the light count, and they count from the shore to far out: the line is yours. Pale flat water has no wind, dark water has. Each time you tap here the wind blows from another side; Again keeps it. From the second time in the same wind your own best round sails with you, as a pale boat.'],
+    ['Race: the lighthouse and back', () => wallandRace('short'), 'About three minutes, three others. Only the buoys with the light count, and they count from the shore to far out: the line is yours. Pale flat water has no wind, dark water has. Each time you tap here the wind blows from another side; Again keeps it. At high water you can cut across the flats, at low water they are dry land. From the second time in the same wind your own best round sails with you, as a pale boat.'],
     ['Race: once round Walland', () => wallandRace('lap'), 'The whole island, five to six minutes. The same line is there without this button too: off the village, over it to the east is the short race, to the west the lap.'],
     ['The lamp: a job from landing to landing', () => wallandLand('job'), 'Three to five minutes. The lighthouse is dark. Take the glass from the quay of the village; the rest you will hear. You can lie at the cape only on the side the wind does not reach: the flag stands there, and the water is pale. Each time from here the wind blows from another side.'],
     ['The lighthouse', () => wallandLand('cape'), 'Off the cape. Tie up under the flag, then Look out: what Ymke shows you is really out there, and not for long.'],
     ['The hut on the mud', () => wallandLand('hut'), 'In by the creek between the poles, slowly, or Krijn shuts his door. Grease the keel, and sail straight over the mud.'],
     ['The lamp burns (night)', () => wallandLand('night'), 'How it looks afterwards, from the south.'],
+    ['The tide: high water', () => wallandTide('high'), 'Right where you are, if you are at Walland: straight over the flats, up to the hut from any side. It takes seven minutes to fall and seven to rise, by itself.'],
+    ['The tide: low water', () => wallandTide('low'), 'Right where you are. Only the creek is left; a wreck stands on the edge of the mud. Run aground and she slides off by herself.'],
+    ['A secret of the tide (gives it away)', () => wallandTide('cove'), 'Try to find it yourself first: somewhere round the island, near low water. This puts you in front of it, with the water low enough.'],
     ['Back to the game', () => location.reload(), 'Loads the page again: your voyage stands where it was before you came here.']
   ],
   'Islands that are not in the game, to look at. The first three are large. While you are among them nothing is saved.'
