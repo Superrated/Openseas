@@ -24,7 +24,7 @@ const WRC = {
   K: { lee: 0.6, land: 0.57, squeeze: 0.3, run: 0.22, wall: 0.3, shore: 0.2, mud: 0.7 }, // how much each can take or give
   PACE: 1.46, // how fast the others are: 1 is bare sailing without a good trim, a gust, a groove
   EVEN: 0.7, // the longer her way takes in this wind, the faster her boat (1: they would all three be in at the same moment). So each of them is somewhere near
-  BAND: [90, 0.09, 0.1], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds)
+  BAND: [150, 0.03, 0.04], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds). Kept light: he asked
   // what stands in the water and is not in ROCKS: x, z, radius (from the parts' own lists; the test checks it)
   STONES: [[24, 104, 2], [14, 97, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
   // where the beach runs out further than the plain coastline of the island says: x, z, metres

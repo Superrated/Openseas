@@ -48,7 +48,7 @@ const OPINION = [
   ],
   [
     'Racing 2: a small race with Kaat',
-    'The same three things in the races that appear by themselves. This puts you in front of a start gate. Sail straight at it: the count starts only when you line up for it (in the lane, bow on, three to nine seconds away). Turn away and nothing is said. At sea the gates lie about, two orange-flagged buoys; the compass points to one when you have no other mark.\nYour word: does the count ever get in your way when you are only passing? The two others now chase you harder when you are far ahead: closer, or annoying?',
+    'The same three things in the races that appear by themselves. This puts you in front of a start gate. Sail straight at it: the count starts only when you line up for it (in the lane, bow on, three to nine seconds away). Turn away and nothing is said. At sea the gates lie about, two orange-flagged buoys; the compass points to one when you have no other mark.\nYour word: does the count ever get in your way when you are only passing? Are the two others too slow for you?',
     '',
     () => {
       $('pnl').style.display = 'none';
