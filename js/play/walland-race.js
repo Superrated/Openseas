@@ -26,7 +26,7 @@ const WRC = {
   EVEN: 0.7, // the longer her way takes in this wind, the faster her boat (1: they would all three be in at the same moment). So each of them is somewhere near
   BAND: [150, 0.03, 0.04], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds). Kept light: he asked
   // what stands in the water and is not in ROCKS: x, z, radius (from the parts' own lists; the test checks it)
-  STONES: [[24, 104, 2], [14, 97, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
+  STONES: [[24, 104, 2], [14, 97, 2], [-56, -203, 6], [61, -172, 5.8], [298, 178, 5], [289, 190, 5], [268, 190, 5], [259, 197, 5], [244, 194, 5], [244, 208, 4], [330, 186, 3], [338, 174, 3], [353, 173, 3], [353, 180, 3], [353.5, 188, 3], [354, 196, 3], [354.8, 204, 3], [292, 200, 3], [320.4, 236.5, 3.4], [326.2, 239.2, 2.2], [314.8, 238, 1.8], [664, 88, 7], [688, 100, 5], [708, 108, 4.5], [49, 259, 11]],
   // where the beach runs out further than the plain coastline of the island says: x, z, metres
   SAND: [[416, 138, 7], [332, 144, 10], [259, 180, 20], [176, 198, 15], [-5, 107, 8], [-57, 144, 10], [-139, 159, 8], [-221, 166, 9], [-300, 152, 12], [-383, 141, 16], [-467, 139, 9], [-537, 115, 16], [-578, 112, 17], [-606, 54, 17], [-592, 56, 14], [-572, -22, 12], [-502, -71, 12], [-421, -93, 15]],
   // the creek through the flats, and the shoal it runs through: middle, half its length and how far south
@@ -534,7 +534,11 @@ for (const n of ['say', 'hint']) {
     _f.apply(this, arguments);
     if (wrcOn()) landing = null; // (no Dock button over the water he looks at)
   };
-  const _p = seaPill, _e = evShow;
+  const _p = seaPill, _e = evShow, _s = seaPop;
+  // (nor the words of praise: "She sings!" lay over the water he was reading)
+  seaPop = function () {
+    return wrcBusy() ? undefined : _s.apply(this, arguments);
+  };
   seaPill = function (h) {
     return h && wrcBusy() ? undefined : _p.apply(this, arguments);
   };
@@ -678,7 +682,7 @@ RCF.own = {
   leg: () => 100 + WRC.i,
   mark: () => WRC.ahead,
   wind: () => {
-    if (WRC.k < 0.005 || !WRC.F) return;
+    if (WRC.k < 0.005 || !WRC.F) return typeof LND !== 'undefined' && LND.F ? lndBlow() : undefined; // (sailing about: the same land bends the wind that happens to blow)
     WIND.wf += wrapA(WRC.wf - WIND.wf) * WRC.k;
     WIND.ws += (WRC.WS * wrcRead(WRC.F.W, B.x - WRC.S.x, B.z - WRC.S.z) - WIND.ws) * WRC.k;
   }
@@ -700,8 +704,7 @@ function wrcAhead() {
   return { x: S.x + WRG.x0 + (k % WRG.w) * WRG.H, z: S.z + WRG.z0 + ((k / WRG.w) | 0) * WRG.H };
 }
 // ---------- what you see of it: the wind and the mud on the water (one picture over the island; render/sea.js) ----------
-function wrcPaint() {
-  const F = WRC.F;
+function wrcPaint(F) {
   if (WRB.painted === F) return;
   WRB.painted = F;
   const { x0, z0, H, w, h } = WRG, U = new Uint8Array(w * h * 4);
@@ -753,14 +756,14 @@ WRC.tick = dt => {
   } else if (WRJ.it) wrcWant(WRC.wf, WRC.len);
   const F = WRC.F;
   if (!F) return;
-  wrcPaint();
+  wrcPaint(WRC.k > 0.01 || typeof LND === 'undefined' || !LND.F ? F : LND.F); // (outside the race: the wind as it blows now, walland-landings.js)
   wrcClean();
   SU.uWmK.value.set(WRC.k, 1);
   if (RACE.state === 'ready' || RACE.state === 'done') clearCourse(); // (one set of buoys at a time)
   if (RACE.state === 'none') RACE.cool = Math.max(RACE.cool, 9);
   // the mud holds her
   WRC.mud = wrcMud(B.x - S.x, B.z - S.z);
-  if (WRC.mud > 0.05 && !B.anchor) {
+  if (WRC.mud > 0.05 && !B.anchor && !(typeof LND !== 'undefined' && LND.s.fat > 0 && !wrcBusy())) { // (with eel fat on the keel mud is water; not in the race)
     B.speed += (Math.min(B.speed, 11 * (1 - WRC.K.mud)) - B.speed) * Math.min(1, dt * 1.6 * WRC.mud);
     if (Math.random() < dt * 7 * WRC.mud) splash(B.x + (Math.random() - 0.5) * 2.4, B.z + (Math.random() - 0.5) * 2.4, 0.16);
     if ((WRC.mudT = (WRC.mudT || 0) - dt) < 0) (WRC.mudT = 0.9), thud(0.16 * WRC.mud), buzz(14);

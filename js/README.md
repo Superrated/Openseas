@@ -76,6 +76,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `core/input.js`, `audio/*` | touch and keys; sound and the soundtrack |
 | `ui/text.js` | lines on screen: `say()` waits its turn, `sayNow()` is for danger |
 | `boat/sailing.js`, `boat/capsize.js` | how she sails, collisions, capsizing |
+| `play/walland-landings.js` | **the landings of Walland** (a tryout, fetched with the large islands): the lighthouse with a calm side and a rough one, the hut on the mud, what each of the two does for you, the job of the lamp. State in `LND.s`, places in `LND.at`, every line in `LND_SAY` |
 | `play/walland-race.js` | **the race round Walland** (a tryout, only fetched with the large islands): the wind as the land bends it, the flats, the quickest ways and the three who sail them, the ghost, the card. Every number in `WRC` |
 | `play/race-craft.js` | **what both kinds of race have in common**: the wind shadow of a sail, puffs laid on the course, the timed start, and what the others make of it (`rcfHelm`). Every number in `RCF`; acts only while a race is on |
 | `play/buoy-runs.js`, `play/races.js` | buoy runs and races (rival boats); when the count at a start gate begins: `raceLineUp` |

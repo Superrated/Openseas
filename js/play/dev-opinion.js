@@ -17,6 +17,12 @@ function devShut() {
 }
 const OPINION = [
   [
+    'The lamp of Walland (tryout)',
+    'v2.300. Two new landings on the large island, each with one person: Ymke at the lighthouse, Krijn on the mud. You start tied up in the village; take the glass that stands there and see where it leads (three to five minutes).\nAfterwards: look out with Ymke, and get to what she shows you before it sinks. Or have Krijn grease your keel, and sail over the mud.\nYour word: did you see from the water where you could lie at the cape? Do you want to go back to either of them? What was the dullest half minute?',
+    '',
+    () => wallandLand('job')
+  ],
+  [
     'The race round Walland (tryout)',
     'v2.298. The first of the things a large island can be for. To the lighthouse, round the buoy behind it, and back: about three minutes, against three others. The buoy with the light is the next one; how you get there is yours.\nThe green boat hugs the shore, the red one stays out at sea, the blue one weighs it up. Behind land the water lies pale and flat: no wind there. Dark water is wind: a strip of it runs beside the land when the wind blows along the coast. The light brown shallows halfway hold you; between the poles there is a way through.\nAgain is one tap; from the second time your own best round sails along as a pale boat. Each time you start from here the wind blows from another side. The whole lap has a button under Shapes (tryout).\nYour word: is sailing round one island fun? Did you choose a line, or just follow? Did you see where the wind was? Are the others too fast or too slow?',
     '',

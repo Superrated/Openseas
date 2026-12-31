@@ -23,7 +23,7 @@ function seaFace(el, who) {
 {
   const st = document.createElement('style');
   st.textContent =
-    'html body #line.faced{min-height:58px;padding-left:76px!important}#line .sf{position:absolute;left:9px;top:9px;width:56px;height:56px;border:1.5px solid var(--ink);border-radius:5px}';
+    'html body #line.faced{min-height:74px;box-sizing:border-box;padding-left:76px!important}#line .sf{position:absolute;left:9px;top:9px;width:56px;height:56px;border:1.5px solid var(--ink);border-radius:5px}';
   document.head.append(st);
 }
 // ---------- Kaat ----------
