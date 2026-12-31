@@ -63,8 +63,16 @@ const lndHere = () => ISL.some(e => e.o.big === 'Walland');
 const lndBusy = () => wrcBusy() || RACE.state === 'on' || RACE.state === 'count' || REG.on || GD.on || CUT.on || DOCK.on || !!DOCK.out || !!HBR.e || !!ENC.cur || (MENU.title || MENU.paused);
 // near the island its own people and jobs have the word: no pins, tips, sights or cards of the ordinary game (he asked for that quiet at the lit lamp)
 const lndQuiet = () => lndHere() && LND.g.visible && LND.far < 900 && !HBR.e && !CUT.on;
+{
+  // (the deck of events of the open sea is not dealt here: sea/event-deck.js)
+  const _h = deckHeld;
+  deckHeld = function () {
+    return lndHere() && LND.far < 900 ? 'isle' : _h.apply(this, arguments);
+  };
+}
 function lndHush() {
   if (LOG.mark && LND.far < 900) LOG.mark = null; // (nothing is kept here: his own mark stands where it stood when the page is loaded again)
+  for (const S of TRF.ships) if (S.k === 'convoy') S.tried = 1; // (sails by, and nobody chases her here)
   for (const q of [SEV, SIGHT, COG]) q.cd = Math.max(q.cd, 15);
   ENC.cool = Math.max(ENC.cool, 15);
   if (!LND.hushed) (LND.hushed = true), !HBR.e && seaClear(), (LQ.length = 0), (lineEl.style.opacity = 0), (LOG.seaIntro.king = 1), (EVUI.t = Math.min(EVUI.t || 0, 0.01));

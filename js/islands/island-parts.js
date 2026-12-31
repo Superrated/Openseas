@@ -523,7 +523,8 @@ function* partThings(K) {
             const o = k < 2 ? J(-0.5, 2) : J(1, 4.2), b = a + J(-5, 5) / SH.R, s = (k ? J(0.6, 1.5) : J(1.4, 2.4)) * S;
             if (SH.part.cut(b)) continue;
             const p = K.foot(b, o), c = K.cool(mix(P.rock[(rg() * 2) | 0], P.rock[2], k < 2 ? 0.4 : 0.6), k < 2 ? 0.94 : 0.76);
-            isleSet(G, isleOf('cliff fallen', 2, p[0], p[1]), [c, k < 2 ? mix(P.grass[0], c, 0.3) : mul(c, 1.06)], p[0], (k < 2 ? 0.1 : -0.35) * s, p[1], rg() * TAU, s, s * J(0.8, 1.4), s);
+            // (none where the way goes in: the dice are thrown all the same)
+            isleSet(big.S.nook && big.S.deep.some(q => Math.hypot(q[0] - p[0] - ox, q[1] - p[1] - oz) < q[2] + 3.5) ? new Geo() : G, isleOf('cliff fallen', 2, p[0], p[1]), [c, k < 2 ? mix(P.grass[0], c, 0.3) : mul(c, 1.06)], p[0], (k < 2 ? 0.1 : -0.35) * s, p[1], rg() * TAU, s, s * J(0.8, 1.4), s);
           }
         }
       }

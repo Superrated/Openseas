@@ -23,7 +23,7 @@ const WTC = {
   wreck: { x: 404, z: 283, a: 1.25, s: 1.55 },
   BOATS: [[-156, 160, 0.4, 0], [70, 104, 0.5, 1], [24, 106, 2.2, 2], [12, 99, 1.9, 0], [330, 186, 0.6, 1], [292, 202, 1.4, 2], [262, 208, 2.6, 0], [84, 121, 1, 1]]
 };
-Object.assign(LND.at, { cove: { x: -148.1, z: -152.4, nx: 0.33, nz: -0.944, gx: -150.4, gz: -146.2, out: [[-152.5, -167], [-159, -178]] } });
+Object.assign(LND.at, { cove: { x: -146.6, z: -156.8, nx: 0.33, nz: -0.944, gx: -148.8, gz: -150.6, out: [[-152.5, -167], [-159, -178]] } });
 Object.assign(LND_SAY, {
   bowls: 'Two bowls. One is still warm.',
   // whoever sees the dark sail, once each
@@ -141,7 +141,7 @@ function* wtcMake() {
   {
     const p = LND.at.cove, g = lndGroup(p), Y = 1.5, w = LND_WOOD, L = [];
     // (a shelf of rock under the wall, and on it what two people need)
-    for (const [x, z, a, s, h] of [[-3.4, -0.6, 0.3, 2.1, 1.1], [-0.3, -1.2, 1.9, 2.3, 1.15], [3, -0.7, 0.1, 2.1, 1.05], [5.4, -1.6, 2.4, 1.9, 1.2], [-5.8, -1.4, 1.1, 1.9, 1.2]]) L.push(['stone strata' + (s > 2 ? 1 : 2), ['#53575a', '#63675f'], x, Y - 1.3 * h, z, a, [s, h, s * 0.85]]);
+    for (const [x, z, a, s, h] of [[-3.4, -0.6, 0.3, 2.1, 1.1], [-0.3, -1.2, 1.9, 2.3, 1.15], [3, -0.7, 0.1, 2.1, 1.05], [5.4, -1.6, 2.4, 1.9, 1.2], [-5.8, -1.4, 1.1, 1.9, 1.2]]) L.push(['stone strata' + (s > 2 ? 1 : 2), ['#53575a', '#63675f'], x, Y - 1.3 * h, z, a, [s, h, s * 0.85]], ['stone boulder' + (1 + ((x + 6) | 0) % 3), ['#4b4f51', '#4c5a34'], x * 1.05, Y - 3.4 * h, z - 0.3, a + 1, [s * 0.95, h * 1.9, s * 0.8]]);
     L.push(['yard bay2', [w[0]], -1.2, Y + 0.12, 1.2, 0.03, [1.25, 1, 0.8]], ['yard pile2', [w[2]], -1.3, Y, 2.2], ['yard pile2', [w[2]], 1.7, Y, 2.2], ['mark mooring', ['#5a5d5c', '#5a5d5c', '#6b4830'], 3.4, Y - 0.6, 1.5, 0.6, 0.62]);
     L.push(['yard barrel1', ['#5f5348'], -3.7, Y + 0.1, -0.4, 0.4, 0.95], ['yard barrel2', ['#6b5a48'], -4.6, Y + 0.1, -0.9, 1.4, 0.9], ['yard crates1', ['#8a7352'], 4.6, Y + 0.25, -1.1, 0.5, 0.85], ['keep rope', null, 2.6, Y + 0.1, -0.2, 0.4, 0.7]);
     // (straw to sleep on, two of them; two bowls by the fire)
@@ -157,8 +157,13 @@ function* wtcMake() {
     const ring = lndMesh([0, 1, 2, 3, 4, 5].map(q => ['stone boulder1', ['#4b4a48', '#4b4a48'], 0.6 + Math.cos(q * 1.05) * 0.55, Y + 0.12, -0.7 + Math.sin(q * 1.05) * 0.5, q, 0.17]));
     const glow = gdGlow(0xff9a4a, 5);
     glow.position.set(0.6, Y + 0.7, -0.5);
-    // the dark sail, rolled up on the shelf
-    const sail = lndMesh([['small log1', ['#2b2226', '#2b2226', '#3a2f34'], 3.1, Y + 0.45, -1.2, 0.12, [1.5, 1.9, 1.7]], ['small log1', ['#352a2f', '#2b2226', '#2b2226'], 2.9, Y + 0.85, -1.35, 0.2, [1.2, 1.3, 1.2]]]);
+    // the dark sail, hung up to dry on a spar against the wall
+    const sail = new THREE.Group(), cloth = new THREE.Mesh(rivalGeo(5), rivalCloth(0x3a2c33, 0x54434c, -1));
+    sailSet(cloth.geometry, 5, [0, 1.0, 0.1], [0, 5.0, 0.05], [0, 0.75, 2.9], 0.34, 0, 0);
+    cloth.frustumCulled = false;
+    sail.add(cloth, lndMesh([['yard pole1', [w[2]], 0, 4.6, 0, 0, [1.5, 0.75, 1.5]]]));
+    sail.position.set(-0.7, Y - 0.1, -1.25);
+    sail.rotation.set(0, -1.5, 0.06);
     // (what the camera looks at when he lies there: LND's own view asks for somebody)
     const who = new THREE.Object3D();
     who.position.set(0.4, Y + 0.2, 0);
@@ -230,6 +235,38 @@ WTD.keep.push(() => (WTC.in > 0.45 ? WTC.OPEN + 0.12 : null));
     }
     return _a.apply(this, arguments);
   };
+  // the camera keeps to the middle of the water: somewhere on the way behind her, or over the pool; never in the rock
+  const _v = insideView, C = { x: 0, z: 0, t: 0, on: false, to: null, L: null, out: [0, 0, 1] };
+  insideView = function (dt, yaw, dist) {
+    if (!(WTC.in > 0)) return (C.on = false), _v.apply(this, arguments);
+    const S = WTC.S, x = B.x - S.x, z = B.z - S.z, want = Math.min(dist, 9.5);
+    if (!C.L) {
+      C.L = [];
+      const W = [[-171.5, -236], ...WTC.way];
+      for (let i = 0; i + 1 < W.length; i++) for (let k = 0; k < 6; k++) C.L.push([lerp(W[i][0], W[i + 1][0], k / 6), lerp(W[i][1], W[i + 1][1], k / 6), i]);
+      for (const r of [4, 8, 10.5]) for (let q = 0; q < 20; q++) C.L.push([WTC.pool[0] + Math.cos(q * 0.314) * r, WTC.pool[1] + Math.sin(q * 0.314) * r, 9]);
+    }
+    if ((C.t -= dt) < 0) {
+      C.t = 0.12;
+      let b = null;
+      const free = (X, Z) => WTC.way.some((p, i) => i && wtcSeg(X, Z, WTC.way[i - 1], p)[0] < 4.6) || Math.hypot(X - WTC.pool[0], Z - WTC.pool[1]) < 13 || Z < -204;
+      for (const p of C.L) {
+        const dx = p[0] - x, dz = p[1] - z, d = Math.hypot(dx, dz);
+        if (d < 5 || d > 14) continue;
+        const s = Math.abs(wrapA(Math.atan2(dx, dz) - yaw)) * 1.3 + Math.abs(d - want) * 0.16 + (free(x + dx * 0.5, z + dz * 0.5) ? 0 : 3) + (C.to ? Math.hypot(p[0] - C.to[0], p[1] - C.to[1]) * 0.035 : 0);
+        if (!b || s < b.s) b = { s, p };
+      }
+      if (b) C.to = b.p;
+    }
+    const px = Math.sin(yaw) * dist + x, pz = Math.cos(yaw) * dist + z;
+    if (!C.on) (C.x = px), (C.z = pz), (C.on = true);
+    if (C.to) { const k = Math.min(1, dt * 1.7); C.x += (C.to[0] - C.x) * k; C.z += (C.to[1] - C.z) * k; }
+    const k = smooth(0.05, 0.6, WTC.in), X = lerp(px, C.x, k) - x, Z = lerp(pz, C.z, k) - z;
+    C.out[0] = Math.atan2(X, Z);
+    C.out[1] = Math.hypot(X, Z);
+    C.out[2] = 1 - 0.24 * k + 0.35 * k * smooth(7, 4, C.out[1]);
+    return C.out;
+  };
   const _w = insideWind;
   insideWind = function (dt) {
     _w(dt);
@@ -241,7 +278,7 @@ WTD.keep.push(() => (WTC.in > 0.45 ? WTC.OPEN + 0.12 : null));
     WTC.wf = to;
     WIND.wf += wrapA(to - WIND.wf) * smooth(0, 0.3, WTC.in);
     WIND.ws += (0.5 - WIND.ws) * smooth(0.4, 0.9, WTC.in);
-    if (B.speed > WTC.PACE) B.speed -= (B.speed - WTC.PACE) * Math.min(1, dt * 1.4) * smooth(0.3, 0.9, WTC.in);
+    if (B.speed > WTC.PACE) B.speed -= (B.speed - WTC.PACE) * Math.min(1, dt * 2.2) * smooth(0.15, 0.7, WTC.in);
   };
   const _r = renderer.render;
   renderer.render = function (sc) {

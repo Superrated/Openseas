@@ -527,7 +527,7 @@ function wrcPlace() {
 for (const n of ['say', 'hint']) {
   const f = n === 'say' ? say : hint,
     w = function (a, b) {
-      return (wrcBusy() || (typeof lndQuiet === 'function' && lndQuiet())) && !/sail|canvas|upright|over she|knocked/i.test(n === 'say' ? b : a) ? undefined : f.apply(this, arguments);
+      return (typeof lndQuiet === 'function' && lndQuiet() ? !/canvas|upright|over she|knocked/i.test(n === 'say' ? b : a) : wrcBusy() && !/sail|canvas|upright|over she|knocked/i.test(n === 'say' ? b : a)) ? undefined : f.apply(this, arguments);
     };
   if (n === 'say') say = w;
   else hint = w;
