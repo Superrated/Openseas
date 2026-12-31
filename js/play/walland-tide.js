@@ -321,7 +321,8 @@ function wtdTick(dt) {
   const X = B.x - WTD.S.x, Z = B.z - WTD.S.z;
   WTD.g.visible = !!WTD.tiles && Math.hypot(Math.max(0, Math.abs(X) - 600), Math.max(0, Math.abs(Z) - 230)) < 700;
   if (WTD.g.visible) for (const m of WTD.tiles) {
-    const u = m.userData, on = u.top + WTD.vis > -0.35 && Math.hypot(u.at[0] - X, u.at[1] - Z) < u.far, near = !!u.fine && Math.hypot(u.at[0] - X, u.at[1] - Z) < 85;
+    const u = m.userData, on = u.top + WTD.vis > -0.35 && Math.hypot(u.at[0] - X, u.at[1] - Z) < u.far && !(Math.abs(X) < 520 && (Z < -90 ? u.at[1] > 20 : Z > 90 && u.at[1] < -20)), // (nor across the whole island)
+      near = !!u.fine && Math.hypot(u.at[0] - X, u.at[1] - Z) < 85;
     m.visible = on && !near;
     if (u.fine) u.fine.visible = on && near;
   }

@@ -309,7 +309,7 @@ function wtcTick(dt) {
   // the boats: afloat, or on their side
   for (const b of WTB.boats) {
     const d = Math.hypot(b.x - X, b.z - Z);
-    b.m.visible = d < 330;
+    b.m.visible = d < 300 && Z > -60;
     if (!b.m.visible) continue;
     const w = seaY(S.x + b.x, S.z + b.z), g = wtdBed(b.x, b.z) + V + 0.1, dry = g > w - 0.12;
     b.k += ((g > w - 0.02 ? 1 : 0) - b.k) * Math.min(1, dt * 0.5);
@@ -324,7 +324,7 @@ function wtcTick(dt) {
   // the wreck, and what is in her
   {
     const W = WTC.wreck, d = Math.hypot(W.x - X, W.z - Z);
-    WTB.wreck.visible = d < 620;
+    WTB.wreck.visible = d < 620 && Z > -60;
     if (V < 0.5) WTC.took = 0;
     WTB.chest.visible = !WTC.took;
     if (!WTC.took && V > 1.3 && d < 20 && B.speed < 7.5 && LND.st === 'sail' && !lndBusy()) {
@@ -367,7 +367,7 @@ function wtcTick(dt) {
   WTB.fire.intensity = WTC.near ? 130 * fl : 0;
   WTB.lamp.glow.material.opacity = 0.75 + 0.1 * fl;
   WTB.lamp.glow.scale.setScalar(5 + 0.012 * dA);
-  WTB.smoke.on = Math.hypot(X + 150, Z + 150) < 520 && DARK < 0.7;
+  WTB.smoke.on = Math.hypot(X + 150, Z + 150) < 380 && Z < 0 && DARK < 0.7;
   lndSmokeTick(WTB.smoke);
   WTB.smoke.L.forEach(m => (m.material.opacity *= 0.62));
   // the sea in its mouth: it breaks there as long as the water stands high

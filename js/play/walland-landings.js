@@ -625,7 +625,9 @@ function lndTick(dt) {
   LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;
   H.glow.material.color.setScalar(DARK > 0.3 && LND.home ? 1 : 0.16);
-  LNB.hut.visible = dh < 900;
+  const over = Math.abs(X) < 480 && Z < -90; // (north of the high land: nothing on the south side can be seen from there)
+  LNB.hut.visible = dh < 900 && !over;
+  LNB.smoke[0].on = !over;
   for (const s of LNB.smoke) lndSmokeTick(s);
   lndSurf(dt);
   lndLampTick(dt);
