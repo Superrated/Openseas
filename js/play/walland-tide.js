@@ -19,7 +19,7 @@ const WTD = {
   t: 0, // where in that it is (0: high)
   v: 0,
   vis: 0, // (what is on the screen: it glides after v if somebody moved the clock)
-  RACE: [0.1, 1.1, 2.1], // the heights a race may be sailed at: high, half, low
+  RACE: [0.1, 0.85, 2.1], // the heights a race may be sailed at: high, half, low
   hold: -1, // kept at this height for now (-1: it runs)
   g: new THREE.Group(),
   // water that never falls dry: x, z, radius (the berth in the village, the two landings of the cape, the hut's)
@@ -49,7 +49,7 @@ const wtdFlat = (x, z) => {
   let h = -1.18 + 0.6 * n1 + 0.4 * n2;
   h -= 1.15 * smooth(0.055, 0.012, Math.abs(n3)) * smooth(60, 14, c); // (gullies that run to the creek)
   h -= 1.7 * smooth(0.16, 0.26, pool); // (and pools)
-  const k = smooth(-6, 17, edge) * smooth(1, 0.86, u) * smooth(6.5, 16, c);
+  const k = smooth(-6, 17, edge) * smooth(1, 0.86, u) * smooth(9, 21, c);
   return { k: smooth(0.02, 0.3, k), h: Math.min(-0.72, lerp(-4.2, h, Math.pow(k, 0.7))) };
 };
 function* wtdMake() {
@@ -270,7 +270,7 @@ function wtdKeel(dt, fat) {
   }
   // no way on her any more: a breath, and off
   if (B.speed < 1.3 || dry > 0.8) K.t += dt;
-  if (K.t > 1.7) {
+  if (K.t > (wrcBusy() ? 0.7 : 1.7)) {
     const w = wtdWater(x, z);
     K.t = 0;
     if (w) (K.go = Object.assign(w, { t: 0, d: Math.hypot(w.x - x, w.z - z) })), whoosh(0.2, true);
