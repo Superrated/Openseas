@@ -310,6 +310,16 @@ function lndGo() {
     if (!b || s < b.s) b = { s, a };
   }
   LND.h1 = b.a;
+  LND.h0 = B.h;
+  DOCK.px = B.x;
+  DOCK.pz = B.z;
+  if (p.out) {
+    // (out of the pool, bow to the mouth)
+    const [q, r] = p.out.map(o => [o[0] + LND.S.x, o[1] + LND.S.z]), l = Math.hypot(r[0] - q[0], r[1] - q[1]), ux = (r[0] - q[0]) / l, uz = (r[1] - q[1]) / l;
+    LND.h1 = Math.atan2(-ux, -uz);
+    LND.P = dockEven(dockPath([[B.x, B.z, p.nx * 8, p.nz * 8], [q[0], q[1], ux * 10, uz * 10]]));
+    return;
+  }
   const fx = -Math.sin(b.a), fz = -Math.cos(b.a);
   LND.P = dockEven(dockPath([[B.x, B.z, p.nx * 10, p.nz * 10], [B.x + p.nx * 6 + fx * 14, B.z + p.nz * 6 + fz * 14, fx * 16, fz * 16]]));
   LND.h0 = B.h;
@@ -354,6 +364,8 @@ const lndLeave = ['Cast off', () => lndGo()];
 function lndMeet() {
   const S = LND.s;
   let bar;
+  if (LND.k === 'cove') return lndBar(wtcMeet());
+  const dark = wtcSeen(LND.k === 'hut' ? 'Krijn' : 'Ymke'); // (he comes with the dark sail: play/walland-cove.js)
   if (LND.k === 'hut') {
     if (S.j === 2) {
       S.j = 3;
@@ -362,7 +374,8 @@ function lndMeet() {
       sayNow('Krijn', LND_SAY.give);
       bar = [['Cast off', () => lndGo(), 1]];
     } else {
-      if (S.j === 4 && lndOnce('k')) sayNow('Krijn', LND_SAY.dark);
+      if (dark) sayNow('Krijn', dark);
+      else if (S.j === 4 && lndOnce('k')) sayNow('Krijn', LND_SAY.dark);
       bar = [['Grease the keel', () => {
         S.fat = LND.FAT;
         lndCheer();
@@ -376,7 +389,7 @@ function lndMeet() {
       lndCheer(LNB.glass);
       sayNow('Ymke', LND_SAY.glass);
     } else if (S.j === 3) return lndLight();
-    else sayNow('Ymke', S.j === 0 ? LND_SAY.noGlass : S.j === 2 ? LND_SAY.noOil : LND_SAY.hello[S.look % 3]);
+    else sayNow('Ymke', dark ? dark : S.j === 0 ? LND_SAY.noGlass : S.j === 2 ? LND_SAY.noOil : LND_SAY.hello[S.look % 3]);
     bar = [['Look out', lndLook, 1], lndLeave];
   }
   lndBar(bar);
@@ -432,7 +445,7 @@ function lndLook() {
   document.body.classList.add('lndLie');
   // from the gallery: out over the point and her stones, and round to where it lies; then through her glass
   const X = LND.S.x + L[0], Z = LND.S.z + L[2], a1 = Math.atan2(F.z - Z, F.x - X), a0 = a1 + (LND.k === 'south' ? -0.95 : 0.95), far = Math.hypot(F.x - X, F.z - Z),
-    at = (a, r, y) => [X + Math.cos(a) * r, y, Z + Math.sin(a) * r], y = L[1] - 1.2;
+    at = (a, r, y) => [X + Math.cos(a) * r, y, Z + Math.sin(a) * r], y = L[1] - 1.2 + landUp();
   cutPlay([
     { cut: 'fade', lens: [52, 46], shake: 0.12, hush: 0.2, min: 4.4, from: at(a0, 6.4, y), to: at(a1, 6.4, y), look: k => at(a0 + (a1 - a0) * smooth(0.1, 0.95, k), far, 4 * (1 - k)), lines: [''] },
     { cut: 'none', lens: [40, 8], shake: 0.12, hush: 0.4, min: 4.2, from: at(a1, 6.4, y), look: () => [F.x, 0.8, F.z], lines: ['<b>Ymke</b> “' + W.say + '”'] }
@@ -477,7 +490,7 @@ function lndFindTick(dt) {
 }
 // ---------- the lamp ----------
 function lndLight() {
-  const S = LND.s, D1 = $('lndDark'), X = LND.S.x + LND.LAMP[0], Y = LND.LAMP[1], Z = LND.S.z + LND.LAMP[2], p = LND.at[LND.k];
+  const S = LND.s, D1 = $('lndDark'), X = LND.S.x + LND.LAMP[0], Y = LND.LAMP[1] + landUp(), Z = LND.S.z + LND.LAMP[2], p = LND.at[LND.k];
   LNB.oil.userData.up = 0.001;
   lndBar([]);
   sayNow('Ymke', LND_SAY.oil);
@@ -654,6 +667,7 @@ function lndTick(dt) {
     const c = LND.at[LND.side], dc = Math.hypot(X - c.x, Z - c.z);
     if (dc < 48) LND.near = LND.side;
     else if (dh < 34 && LND.home) LND.near = 'hut';
+    else if (WTC.made && WTC.in > 0.95 && Math.hypot(X - LND.at.cove.x, Z - LND.at.cove.z) < 24) LND.near = 'cove';
   }
   if (LND.off > 0) LND.off -= dt;
   if (LND.st === 'sail' && LNV.k > 0) LNV.k = LNV.k < 0.01 ? 0 : LNV.k * (1 - Math.min(1, dt * 2.6));
@@ -701,13 +715,15 @@ function lndView(dt, k) {
   const _r = renderer.render;
   renderer.render = function (sc, c) {
     if (LNV.k > 0.004 && c === camera && !CUT.on && LND.k) {
-      const p = LND.at[LND.k], who = LNB[LND.k].userData.who, f = (-Math.sin(B.h) * -p.nz + -Math.cos(B.h) * p.nx) > 0 ? 1 : -1, tx = p.nz * f, tz = -p.nx * f, e = smooth(0, 1, LNV.k), w = 2.6;
+      // (from the water, over her side: his boat across the picture, whoever stands there above it. So both are always whole, however low the water is)
+      const p = LND.at[LND.k], who = LNB[LND.k].userData.who, f = (-Math.sin(B.h) * -p.nz + -Math.cos(B.h) * p.nx) > 0 ? 1 : -1, tx = p.nz * f, tz = -p.nx * f, e = smooth(0, 1, LNV.k), W = LND.S, bx = W.x + p.x, bz = W.z + p.z;
       who.getWorldPosition(LNV.l);
-      LNV.p.set(LNV.l.x + tx * 9.4 + p.nx * 6, LNV.l.y + 2.5, LNV.l.z + tz * 9.4 + p.nz * 6);
+      const top = LNV.l.y + 1.7, D1 = p.back || 10.8;
+      LNV.p.set(bx + p.nx * D1 + tx * 3.4, 2.6 + 0.42 * top, bz + p.nz * D1 + tz * 3.4);
       LNV.q.copy(camera.quaternion);
       camera.position.lerp(LNV.p, e);
       LNV.p.copy(camera.position);
-      camera.lookAt(LNV.l.x + p.nx * w, LNV.l.y + 0.3, LNV.l.z + p.nz * w);
+      camera.lookAt(lerp(bx, LNV.l.x, 0.45), 0.35 + 0.52 * top, lerp(bz, LNV.l.z, 0.45));
       camera.quaternion.slerp(LNV.q, 1 - e);
       who.rotation.y = 0.75 * e * wrapA(Math.atan2(camera.position.x - LNV.l.x, camera.position.z - LNV.l.z) - Math.atan2(p.nx, p.nz)); // (and turns to him)
       SU.uCamP.value.copy(camera.position);
