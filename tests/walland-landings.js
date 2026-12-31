@@ -16,8 +16,9 @@ const now=()=>on?vt:pn();window.setTimeout=(f,ms,...a)=>{Q.push({id:++id,t:now()
 window.clearTimeout=window.clearInterval=i=>{const k=Q.findIndex(q=>q.id===i);if(k>=0)Q.splice(k,1)};(function own(){if(!on){vt=pn();VT.run(0);RT(own,8)}})()});
 await pg.goto('http://localhost:'+srv.address().port+'/?test&seed='+(process.env.SEED||5));await pg.waitForFunction(()=>window.__g&&window.__R,null,{timeout:120000});
 await pg.exposeFunction('SHOT0',async n=>{await pg.waitForTimeout(350);await pg.screenshot({path:n+'.png',timeout:150000})});
+await pg.evaluate(t=>{if(t)window.TIDE0=+t},process.env.TIDE||'');
 await pg.evaluate(async()=>{VT.start();menuAct('play');LOG.course=1;LOG.ob=99;LOG.dist=9000;CRS.on=false;LOG.story.beat=99;LOG.story.bookCut=1;LOG.light.told=1;LOG.light.wrote=9;LOG.story.lead={};LOG.lcSeen=1;LOG.open=8;LOG.visited={Zoutmond:1};LOG.craft={lee:1,puff:1,start:1,early:1,good:0};LOG.run.told=1;SET.quality='high';setApply();
- encStart=function(){};gateUpdate=function(){};const _w=weatherUpdate;window.R={bumps:[],said:[],wx:1};weatherUpdate=function(){_w.apply(this,arguments);if(!R.wx)return;WX.stS=0;Object.assign(WX.loc,{storm:0,rain:0,fog:0});KU.uCover.value=.15;KU.uStorm.value=0;SU.uStorm.value=0;SU.uRain.value=0};await shapesLoad();bigAdd('Walland')});
+ encStart=function(){};gateUpdate=function(){};const _w=weatherUpdate;window.R={bumps:[],said:[],wx:1};weatherUpdate=function(){_w.apply(this,arguments);if(!R.wx)return;WX.stS=0;Object.assign(WX.loc,{storm:0,rain:0,fog:0});KU.uCover.value=.15;KU.uStorm.value=0;SU.uStorm.value=0;SU.uRain.value=0};await shapesLoad();bigAdd('Walland');if(window.TIDE0!==undefined)wtdSet(TIDE0)});
 await pg.addScriptTag({content:`
 for(const n of ['say','sayNow','hint','seaPop']){const f=eval(n);const w=function(){R.said.push((n==='say'||n==='sayNow'?(arguments[0]||'')+': '+arguments[1]:n+': '+arguments[0]));return f.apply(this,arguments)};eval(n+'=w')}
 {const _b=bump;bump=function(){if(B.hitCd<0&&B.speed>1.2)R.bumps.push([(B.x-BIG.Walland.x)|0,(B.z-BIG.Walland.z)|0].join());return _b.apply(this,arguments)}}

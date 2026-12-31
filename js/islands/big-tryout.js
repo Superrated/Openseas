@@ -8,6 +8,10 @@ BIG.Walland = {
   next: 80, // (its capes and hills are seen across the bays: a part stays in full to 80 m, also when another is nearer)
   look: '1.2 km long, eight parts: dunes, a high wall, meadows, a rocky comb, a village in a bay, a dark wood, mud flats, a lighthouse cape. Two landings.',
   coast: { spine: [[-520, 30, 70], [-400, 10, 120], [-220, 0, 185], [0, -20, 165], [230, 0, 190], [430, 20, 120], [545, 50, 62]], bites: [[60, 290, 70], [50, 165, 62], [45, 118, 46]], rough: 1.6, swell: 16 },
+  // (it has a tide: play/walland-tide.js. And a nook in the high cliff, open to the sea at low water: play/walland-cove.js)
+  tide: 1,
+  nook: [[-178.5, -204.6], [-178, -198], [-174.5, -188], [-168.5, -178], [-163.5, -169], [-163.5, -160], [-160, -150], [-152, -144], [-143, -143.5], [-134, -147], [-128.5, -155], [-128.5, -165], [-133, -173.5], [-141, -178], [-149, -181], [-155, -187], [-159.5, -195], [-161, -204.4]],
+  deep: [[-169.5, -208, 7, 3], [-169, -198, 6, 3], [-164.5, -186, 6, 3], [-157, -175, 7, 3], [-146, -161, 13.5, 3], [45, 113, 12], [47, 126, 12]],
   // (the last two: the knoll the church stands on, and the wooded back of the arm that closes the bay)
   hills: [[-30, -100, 30, 135], [85, -85, 20, 105], [-130, -50, 13, 110], [500, 45, 8, 70], [0, 36, 5.5, 52, 0], [128, 138, 7, 44, 0], [-150, 62, 7, 75], [-300, 62, 6, 70], [-268, 122, 7, 52, 0.1], [-128, 118, 6, 48, 0.1], [-440, 96, 5, 60, 0.2]],
   // (from the jetty through the village up to the church; along the front to the houses on the arm; over the meadow to the mill)
@@ -20,8 +24,26 @@ BIG.Walland = {
     },
     {
       name: 'De Hoge Wand', at: [-240, -130], shore: 'cliff', edge: 27, high: 31, rise: 60, rough: 1.1,
-      dials: { palette: 'Highland', cliff: 'Cut stone', height: 27, green: 0.1, stacks: 3, marks: 'cairn cave' },
-      things: [['heather', 55, 5, 300, 1.15, 0.85], ['tor', 1.6, 12, 300, 1.1, 0.3], ['wind', 1.6, 4, 300, 1, 0.6], ['rock', 4, 6, 300, 0.9, 0.3], ['sheep', 3, 10, 200, 1, 0.9], { homes: 1, at: [-214, -172] }]
+      dials: { palette: 'Highland', cliff: 'Cut stone', height: 27, green: 0.1, stacks: 3, marks: 'cairn' },
+      things: [['heather', 55, 5, 300, 1.15, 0.85], ['tor', 1.6, 12, 300, 1.1, 0.3], ['wind', 1.6, 4, 300, 1, 0.6], ['rock', 4, 6, 300, 0.9, 0.3], ['sheep', 3, 10, 200, 1, 0.9], { homes: 1, at: [-214, -172] },
+        // (the mouth of the nook: an arch too low for a mast at high water, and the cliff closed over it. Its back is the same wall seen from inside)
+        { set: 'stone gate1', at: [-169.3, -199.5], y: 0, turn: -3.19, size: [1.55, 1.2, 1.35], cols: ['#4c4f55', '#7d8088', '#6f8a4c'], r: 0 },
+        { set: 'cliff block1', at: [-159.8, -202.3], y: 10.3, turn: -3.25, size: [0.99, 1.01, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-165.4, -202.3], y: 10.6, turn: -3.14, size: [1.01, 1.11, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-171.0, -202.2], y: 10.2, turn: -3.26, size: [1.01, 1.03, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-176.6, -202.4], y: 10.6, turn: -3.14, size: [1.00, 1.10, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block1', at: [-162.6, -202.3], y: 14.5, turn: -3.13, size: [1.09, 1.08, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-168.2, -201.8], y: 14.5, turn: -3.19, size: [1.00, 1.07, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-173.8, -202.0], y: 14.7, turn: -3.12, size: [1.05, 1.01, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-179.4, -201.5], y: 14.4, turn: -3.12, size: [1.08, 1.11, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block1', at: [-159.8, -202.7], y: 18.5, turn: -3.20, size: [1.00, 1.05, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-165.4, -202.2], y: 18.1, turn: -3.27, size: [1.06, 1.10, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-171.0, -201.9], y: 18.4, turn: -3.22, size: [1.10, 1.06, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-176.6, -201.5], y: 18.2, turn: -3.17, size: [1.01, 1.05, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block1', at: [-162.6, -202.4], y: 22.3, turn: -3.18, size: [1.09, 1.09, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-168.2, -201.8], y: 22.2, turn: -3.14, size: [1.05, 1.01, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-173.8, -201.7], y: 22.2, turn: -3.20, size: [0.99, 1.04, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-179.4, -201.9], y: 22.7, turn: -3.15, size: [1.10, 1.11, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block1', at: [-159.6, -197.2], y: 10.7, turn: 0.00, size: [1.03, 1.03, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-165.1, -195.9], y: 10.6, turn: -0.09, size: [1.00, 1.07, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-170.7, -196.2], y: 10.3, turn: 0.03, size: [1.02, 1.02, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-176.4, -196.4], y: 10.2, turn: 0.00, size: [1.02, 1.01, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block1', at: [-162.4, -196.8], y: 14.7, turn: -0.06, size: [1.00, 1.01, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-168.0, -196.8], y: 14.2, turn: -0.02, size: [1.00, 1.01, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-173.6, -196.5], y: 14.2, turn: 0.04, size: [0.99, 1.06, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-179.1, -195.7], y: 14.3, turn: 0.04, size: [1.04, 1.09, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block1', at: [-159.6, -197.0], y: 18.1, turn: -0.06, size: [1.01, 1.05, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-165.1, -195.9], y: 18.4, turn: -0.13, size: [1.01, 1.10, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-170.8, -196.4], y: 18.2, turn: 0.02, size: [1.00, 1.02, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-176.4, -196.4], y: 18.4, turn: 0.04, size: [1.03, 1.11, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block1', at: [-162.3, -196.1], y: 22.6, turn: -0.00, size: [1.04, 1.08, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block2', at: [-168.0, -196.7], y: 22.6, turn: 0.02, size: [1.09, 1.03, 1.7], cols: ['rock', 'grass'], r: 0 },
+        { set: 'cliff block3', at: [-173.5, -196.2], y: 22.6, turn: -0.02, size: [1.08, 1.08, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-179.1, -195.7], y: 22.5, turn: -0.09, size: [1.09, 1.08, 1.7], cols: ['rock', 'grass'], r: 0 }]
     },
     {
       name: 'Zuidermeed', at: [-225, 125], shore: 'beach', wide: 11, edge: 1.7, high: 9, rise: 110, rough: 1.2, hero: [-212, 108], roll: 3.4, bank: 4,

@@ -18,12 +18,27 @@
 // =====================================================================
 const BIG = {},
   BIG_AT = {};
+// a narrow inlet let into a coast that is there already, so that everything else stays where it was, to the last bit. nook: its outline, from where it leaves the coast to where it comes back
+function bigNook(C, nook) {
+  if (!nook) return C;
+  const O = C.O, near = p => { let b = 0, m = 1e18; O.forEach((q, i) => { const d = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (d < m) (m = d), (b = i); }); return b; },
+    P = [], Q = [O[near(nook[0])], ...nook.slice(1, -1), O[near(nook[nook.length - 1])]];
+  let i0 = near(nook[0]), i1 = near(nook[nook.length - 1]);
+  for (let i = 0; i + 1 < Q.length; i++) { const [ax, az] = Q[i], [bx, bz] = Q[i + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 1.25)); for (let k = 0; k < n; k++) P.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]); }
+  // (its corners rounded, its two ends as they are)
+  const R = P.map((p, i) => { const w = Math.min(4, i, P.length - 1 - i); let a = 0, b = 0; for (let k = -w; k <= w; k++) (a += P[i + k][0]), (b += P[i + k][1]); return [a / (2 * w + 1), b / (2 * w + 1)]; });
+  const N1 = [...O.slice(0, i0), ...R, ...O.slice(i1)], N = N1.length, len = N1.reduce((s, p, i) => s + Math.hypot(N1[(i + 1) % N][0] - p[0], N1[(i + 1) % N][1] - p[1]), 0);
+  return Object.assign({}, C, {
+    O: N1, len, area: N1.reduce((s, p, i) => { const q = N1[(i + 1) % N]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2,
+    NR: N1.map((_, i) => { const p = N1[(i - 4 + N) % N], q = N1[(i + 4) % N], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1; return [dz / l, -dx / l]; })
+  });
+}
 // the whole: its coast, its height, who owns what. Made once
 function* bigMake(name) {
   if (BIG_AT[name]) return BIG_AT[name];
   const S = BIG[name],
     T = S.tau || 20,
-    C = yield* shapeCoast(S.coast, S.seed, 3),
+    C = bigNook(yield* shapeCoast(S.coast, S.seed, 3), S.nook),
     K = S.parts,
     PT = K.map(p => ({ x: p.at[0], z: p.at[1], reach: p.reach === undefined ? (p.shore === 'beach' ? 46 : 0) : p.reach, soft: p.shore === 'beach' ? 1 : 0, wide: p.wide || 12, edge: p.edge === undefined ? (p.shore === 'beach' ? 1.7 : 14) : p.edge, high: p.high || 0, rise: p.rise || 60, rough: p.rough === undefined ? 1 : p.rough, kind: p.kind,
       steps: p.steps || 0, roll: p.roll === undefined ? 2.6 : p.roll, bank: p.bank === undefined ? 2 : p.bank }));
@@ -385,7 +400,8 @@ function* partThings(K) {
       // boats of the people who live here: { boats: [[x, z, turn] ...] } afloat or pulled up, whichever the place is
       for (const [bx, bz, bt] of T.boats) {
         const x = bx - ox, z = bz - oz, e = big.d(bx, bz), a = SH.a(x, z), t = e > -7 && e < 0 ? clamp(-e / 9, 0.1, 0.4) : 0, y = e > -5 ? Math.max(0, K.sand(a, 0.3)[1] - 0.1) : -0.15;
-        isleSet(G, isleOf('yard skiff', 3, x, z), [mix(P.wood, col('#c9b48a'), rg() * 0.5), [P.accent, col('#3f6f8a'), col('#e3c25a'), col('#b5412f')][(rg() * 4) | 0]], x, y, z, bt, 1.15 + 0 * t);
+        // (where there is a tide what floats is not part of the land: play/walland-cove.js has those boats. The dice are thrown all the same)
+        isleSet(big.S && big.S.tide && y <= 0 ? new Geo() : G, isleOf('yard skiff', 3, x, z), [mix(P.wood, col('#c9b48a'), rg() * 0.5), [P.accent, col('#3f6f8a'), col('#e3c25a'), col('#b5412f')][(rg() * 4) | 0]], x, y, z, bt, 1.15 + 0 * t);
         if (y > 0) occupied.push([x, z, 2.4]);
         else STK.push([x, z, 2, 1]);
       }
@@ -401,7 +417,7 @@ function* partThings(K) {
         const n = Math.max(2, Math.round((r - SH.R) / 2.4)), at = t => [SH.x(a, SH.R - 1 + (r - SH.R - 2) * t), 1.3, SH.z(a, SH.R - 1 + (r - SH.R - 2) * t)];
         for (let q = 0; q < n; q++) isleSpan(G, isleOf('yard bay', 3, x, q), [P.wood], at(q / n), at((q + 1) / n), 1, 0.6, 2.4), isleSet(G, 'yard pile2', [P.wood], ...at(q / n), b, 0.8);
         STK.push([SH.x(a, SH.R + (r - SH.R) * 0.55), SH.z(a, SH.R + (r - SH.R) * 0.55), 3, 1.3]);
-        if (k % 2) isleSet(G, isleOf('yard skiff', 3, x, z), [P.wood, P.accent], SH.x(a + 5 / SH.R, r), -0.15, SH.z(a + 5 / SH.R, r), b, 1);
+        if (k % 2 && !(big.S && big.S.tide)) isleSet(G, isleOf('yard skiff', 3, x, z), [P.wood, P.accent], SH.x(a + 5 / SH.R, r), -0.15, SH.z(a + 5 / SH.R, r), b, 1);
       }
     } else if (T.stakes) {
       const s = seaward(x0, z0), a = Math.atan2(s[1], s[0]) + (T.turn || 0);

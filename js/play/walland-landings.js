@@ -61,6 +61,14 @@ const lndW = p => ({ x: p.x + LND.S.x, z: p.z + LND.S.z });
 const lndHere = () => ISL.some(e => e.o.big === 'Walland');
 // something else has the word: the race, a fight, a picture, a harbour
 const lndBusy = () => wrcBusy() || RACE.state === 'on' || RACE.state === 'count' || REG.on || GD.on || CUT.on || DOCK.on || !!DOCK.out || !!HBR.e || !!ENC.cur || (MENU.title || MENU.paused);
+// near the island its own people and jobs have the word: no pins, tips, sights or cards of the ordinary game (he asked for that quiet at the lit lamp)
+const lndQuiet = () => lndHere() && LND.g.visible && LND.far < 900 && !HBR.e && !CUT.on;
+function lndHush() {
+  if (LOG.mark && LND.far < 900) LOG.mark = null; // (nothing is kept here: his own mark stands where it stood when the page is loaded again)
+  for (const q of [SEV, SIGHT, COG]) q.cd = Math.max(q.cd, 15);
+  ENC.cool = Math.max(ENC.cool, 15);
+  if (!LND.hushed) (LND.hushed = true), !HBR.e && seaClear(), (LQ.length = 0), (lineEl.style.opacity = 0), (LOG.seaIntro.king = 1), (EVUI.t = Math.min(EVUI.t || 0, 0.01));
+}
 // ---------- what stands there: parts from Blender, in one mesh each ----------
 const LND_WOOD = ['#7d5a3c', '#99663b', '#6b4830'], LND_RED = '#b8402c';
 function lndMesh(list) {
@@ -455,7 +463,7 @@ function lndFindTick(dt) {
   if (d < 6.5 && F.g && !CUT.on) {
     if (F.k === 'chest') coins(18, 'the chest off the cape');
     else {
-      say('', 'A coat over the seat, still dry.');
+      sayNow('', 'A coat over the seat, still dry.');
       coins(12, 'in the pocket of a coat');
     }
     splash(F.x, F.z, 0.8);
@@ -532,12 +540,17 @@ function lndNext() {
   return null;
 }
 {
+  const _q = goalHud;
+  goalHud = function () {
+    if (lndQuiet()) $('qhud').style.opacity = 0;
+    else _q();
+  };
   // (the arrow on the compass and the pin on the screen both ask here what comes next: next-step.js)
   const _n = nextTarget;
   nextTarget = function () {
     if (!lndHere()) return _n();
     if (wrcBusy() || LND.st === 'lie' || HBR.e) return null;
-    return (LOG.cargo && !LND.find && _n()) || lndNext() || _n(); // (a cargo has a clock: that first)
+    return lndNext() || (LND.far < 900 ? null : _n()); // (near the island nothing points away from it)
   };
   // (the old jetty at the flats is no second harbour: who lands there lands at Krijn's)
   const _f = findLanding;
@@ -586,7 +599,7 @@ function lndTick(dt) {
       const f = (time * 0.32 + i * 0.37) % 1;
       m.scale.setScalar(0.7 + 0.8 * f);
       m.material.opacity = 0.95 * smooth(0, 0.15, f) * (1 - f * f);
-      m.position.y = seaY(LNB[k].position.x + m.position.x, LNB[k].position.z + m.position.z) + 0.12;
+      m.position.y = seaY(LNB[k].position.x + m.position.x, LNB[k].position.z + m.position.z) + 0.12 - landUp();
     });
     U.lamp.visible = on && DARK > 0.3;
     LNB[k].visible = Math.hypot(X - LND.at[k].x, Z - LND.at[k].z) < 700;
@@ -625,13 +638,10 @@ function lndTick(dt) {
   }
   // (nobody starts a race under his nose while he has something aboard)
   if (!race && (S.j === 1 || S.j === 3 || LND.st !== 'sail')) WRC.nope = Math.max(WRC.nope || 0, 2);
-  // (and the sea leaves him to it: no convoy in trouble, no trader, no pirates while he is at it)
-  if ((S.j > 0 && S.j < 4) || LND.find || LND.st !== 'sail') {
-    SEV.cd = Math.max(SEV.cd, 15);
-    ENC.cool = Math.max(ENC.cool, 15);
-    COG.cd = Math.max(COG.cd, 15);
-    if (!LND.find || LND.find.k !== 'gulls') SIGHT.cd = Math.max(SIGHT.cd, 15);
-  }
+  // (and the sea leaves him to it: no convoy in trouble, no trader, no pirates, no dolphins to look at)
+  LND.far = far;
+  if (far < 900) lndHush();
+  else LND.hushed = false;
   lndFindTick(dt);
   if (LND.wait > 0 && !CUT.on && (LND.wait -= dt) <= 0) {
     const f = LND.then;

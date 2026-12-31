@@ -523,7 +523,7 @@ function wrcPlace() {
 for (const n of ['say', 'hint']) {
   const f = n === 'say' ? say : hint,
     w = function (a, b) {
-      return wrcBusy() && !/sail|canvas|upright|over she|knocked/i.test(n === 'say' ? b : a) ? undefined : f.apply(this, arguments);
+      return (wrcBusy() || (typeof lndQuiet === 'function' && lndQuiet())) && !/sail|canvas|upright|over she|knocked/i.test(n === 'say' ? b : a) ? undefined : f.apply(this, arguments);
     };
   if (n === 'say') say = w;
   else hint = w;
@@ -536,14 +536,15 @@ for (const n of ['say', 'hint']) {
   };
   const _p = seaPill, _e = evShow, _s = seaPop;
   // (nor the words of praise: "She sings!" lay over the water he was reading)
+  const hush = () => wrcBusy() || (typeof lndQuiet === 'function' && lndQuiet()); // (round Walland the ordinary game keeps its words to itself: walland-landings.js)
   seaPop = function () {
-    return wrcBusy() ? undefined : _s.apply(this, arguments);
+    return hush() ? undefined : _s.apply(this, arguments);
   };
   seaPill = function (h) {
-    return h && wrcBusy() ? undefined : _p.apply(this, arguments);
+    return h && hush() ? undefined : _p.apply(this, arguments);
   };
   evShow = function (cls) {
-    return wrcBusy() && !/danger/.test(cls || '') ? undefined : _e.apply(this, arguments);
+    return hush() && !/danger/.test(cls || '') ? undefined : _e.apply(this, arguments);
   };
 }
 // ---------- the ghost ----------
@@ -707,18 +708,22 @@ function wrcAhead() {
 function wrcPaint(F) {
   if (WRB.painted === F) return;
   WRB.painted = F;
-  const { x0, z0, H, w, h } = WRG, U = new Uint8Array(w * h * 4);
-  for (let k = 0; k < w * h; k++) {
-    U[4 * k] = clamp(F.W[k] * 128, 0, 255);
-    U[4 * k + 1] = clamp(F.M[k] * 255, 0, 255);
-    U[4 * k + 3] = 255;
-  }
+  // (twice as fine as the field: r wind, g mud, b how high the bottom lies, a light)
+  const { x0, z0, H } = WRG, w = WRG.w * 2, h = WRG.h * 2, U = new Uint8Array(w * h * 4), G = H / 2;
+  for (let j = 0, k = 0; j < h; j++)
+    for (let i = 0; i < w; i++, k++) {
+      const x = x0 + i * G, z = z0 + j * G;
+      U[4 * k] = clamp(wrcRead(F.W, x, z) * 128, 0, 255);
+      U[4 * k + 1] = clamp(wtdMud(x, z) * 255, 0, 255);
+      U[4 * k + 2] = clamp(((wtdBed(x, z) + 5) / 5.5) * 255, 0, 255);
+      U[4 * k + 3] = 255 * (WTD.shade ? WTD.shade(x, z) : 1);
+    }
   const t = new THREE.DataTexture(U, w, h);
   t.magFilter = t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   if (WRB.tex) WRB.tex.dispose();
   WRB.tex = SU.uWm.value = t;
-  SU.uWmB.value.set(WRC.S.x + x0 - H / 2, WRC.S.z + z0 - H / 2, 1 / (w * H), 1 / (h * H));
+  SU.uWmB.value.set(WRC.S.x + x0 - G / 2, WRC.S.z + z0 - G / 2, 1 / (w * G), 1 / (h * G));
 }
 // ---------- every frame ----------
 WRC.me = { x: 0, z: 0, i: 0 };
@@ -761,13 +766,7 @@ WRC.tick = dt => {
   SU.uWmK.value.set(WRC.k, 1);
   if (RACE.state === 'ready' || RACE.state === 'done') clearCourse(); // (one set of buoys at a time)
   if (RACE.state === 'none') RACE.cool = Math.max(RACE.cool, 9);
-  // the mud holds her
-  WRC.mud = wrcMud(B.x - S.x, B.z - S.z);
-  if (WRC.mud > 0.05 && !B.anchor && !(typeof LND !== 'undefined' && LND.s.fat > 0 && !wrcBusy())) { // (with eel fat on the keel mud is water; not in the race)
-    B.speed += (Math.min(B.speed, 11 * (1 - WRC.K.mud)) - B.speed) * Math.min(1, dt * 1.6 * WRC.mud);
-    if (Math.random() < dt * 7 * WRC.mud) splash(B.x + (Math.random() - 0.5) * 2.4, B.z + (Math.random() - 0.5) * 2.4, 0.16);
-    if ((WRC.mudT = (WRC.mudT || 0) - dt) < 0) (WRC.mudT = 0.9), thud(0.16 * WRC.mud), buzz(14);
-  } else WRC.mudT = 0;
+  // (the mud, and whether it holds her at this height of the water: play/walland-tide.js, wtdKeel)
   // (aground, with the wind holding her there: two seconds, and the next wave lifts her off and turns her bow out to sea)
   if (WRC.st === 'race' && !B.anchor) {
     const x = B.x - S.x, z = B.z - S.z, d = wrcRead(F.D, x, z), o = WRC.stood;

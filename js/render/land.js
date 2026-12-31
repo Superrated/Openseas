@@ -33,7 +33,7 @@ const LAND_VERT = (far, big) => `
 #include <fog_pars_vertex>
 attribute vec3 color;
 uniform vec4 uMood; uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD, uCaS, uCaK; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
-varying vec3 vAlb, vPolyW;
+varying vec3 vAlb, vPolyW; varying float vTi; uniform vec4 uTi; ${POLY_TI}
 ${far ? '' : 'attribute vec4 aSh, aE; uniform vec4 uShW, uFl; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
 // five clean steps of light (POLY.gm in lowpoly.js: 62 108 150 196 240 255)
 float steps(float d){ float q=(d*0.5+0.5)*6.0; return (62.0+46.0*step(1.0,q)+42.0*step(2.0,q)+46.0*step(3.0,q)+44.0*step(4.0,q)+15.0*step(5.0,q))/255.0; }
@@ -46,9 +46,9 @@ void main() {
   #ifdef USE_INSTANCING
   mat4 mI=modelMatrix*instanceMatrix; n0=mat3(instanceMatrix)*n0; vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(position,1.0)).xyz;
   #else
-  mat4 mI=modelMatrix; vPolyW=mat3(modelMatrix)*position; if(modelMatrix[3].y>3.0) vPolyW.y+=modelMatrix[3].y; // (what turns high up, a mill's sails, is not in the surf)
+  mat4 mI=modelMatrix; vPolyW=mat3(modelMatrix)*position; { float h0=modelMatrix[3].y-max(tiAt(modelMatrix[3].xz),0.0); if(h0>3.0) vPolyW.y+=h0; } // (what turns high up, a mill's sails, is not in the surf)
   #endif
-  vec3 W=(mI*vec4(position,1.0)).xyz, n=normalize(mat3(modelMatrix)*n0); float eye=dot(n,cameraPosition-W); if(eye<0.0) n=-n;
+  vec3 W=(mI*vec4(position,1.0)).xyz; vTi=tiAt(W.xz); vec3 n=normalize(mat3(modelMatrix)*n0); float eye=dot(n,cameraPosition-W); if(eye<0.0) n=-n;
   #include <project_vertex>
   #include <fog_vertex>
   float ph=fract(sin(dot(floor(n*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453);
@@ -71,14 +71,16 @@ void main() {
 const LAND_FRAG = (far, rock, big, fade) => `
 #include <common>
 #include <fog_pars_fragment>
-uniform vec4 uSi; uniform float uPt, uMrk; varying vec3 vAlb, vPolyW;
+uniform vec4 uSi; uniform float uPt, uMrk; varying vec3 vAlb, vPolyW; varying float vTi;
 ${far ? '' : 'uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
 ${fade ? 'uniform float uDis;' : ''}
 void main() {
   ${fade ? 'float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); if(uDis>=0.0?dn>=uDis:dn<-uDis) discard;' : ''}
   float fd=vFogDepth;
-  ${far ? 'vec3 outgoingLight=vAlb; /* uFarLand */' : `vec4 diffuseColor=vec4(vAlb,1.0); vec3 pfn=vN; bool made=vShI.y>1.5;
-  if(made){ if(vPolyW.y<3.4&&vN.y<0.93){ float wl=vPolyW.y; ${POLY_WET} } } else {${rock ? POLY_ROCK : POLY_CUT} }
+  ${far ? `vec3 outgoingLight=vAlb; /* uFarLand */
+  // (what the sea has left bare, from afar: dark, with a green belt under it)
+  if(vTi>0.02&&vPolyW.y<1.3){ float hb=vPolyW.y+0.25*sin(vPolyW.x*0.31+vPolyW.z*0.23), wk=min(1.0,vTi*1.4); outgoingLight*=mix(vec3(1.0),vec3(0.46,0.50,0.52),(1.0-smoothstep(0.35,0.85,hb))*wk); outgoingLight=mix(outgoingLight,outgoingLight*vec3(0.62,0.95,0.42),(1.0-smoothstep(-0.55,-0.25,hb))*wk); }` : `vec4 diffuseColor=vec4(vAlb,1.0); vec3 pfn=vN; bool made=vShI.y>1.5;
+  if(made){ if(vPolyW.y+max(vTi,0.0)<3.4&&vN.y<0.93){ float wl=vPolyW.y; ${POLY_WET} } } else {${rock ? POLY_ROCK : POLY_CUT} }
   vec3 outgoingLight=diffuseColor.rgb*vLit;
   // the edges catch the light, as at sea (islands/geo-kit.js, edgesOf): a thin strip, soft, and gone before it is thinner than a dot on the screen
   if(vE.x+vE.y+vE.z>0.5&&fd<170.0){ float ed=min(vE.x,min(vE.y,vE.z)), px=max(fwidth(ed),0.02); float ln=(1.0-smoothstep(1.0-0.6*px,1.0+0.6*px,ed))*clamp(1.5/px,0.0,1.0)*smoothstep(170.0,110.0,fd); outgoingLight+=(outgoingLight*0.26+vec3(0.013,0.0125,0.0145))*ln; } float fine=uFine>0.5?smoothstep(300.0,180.0,fd):0.0;
