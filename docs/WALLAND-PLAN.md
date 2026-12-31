@@ -1,5 +1,7 @@
 # Walland: what a large island is for
 
+**31 December: he was offered a smaller Walland (stages 1 and 2 only) to finish the game sooner, and said "Nah, let's continue building Walland". So: all five stages, in this order, without waiting for a word between them; what he says in the meantime goes first.**
+
 Talked through with him on 30 December 2026. All of it on Walland, under DEV > "Shapes (tryout)" until he says it may go into the real sea.
 The idea: a small island is one stop, a large one is a place with several doors. Where you land decides who you meet, and **the sailing between the landings is the game**.
 
