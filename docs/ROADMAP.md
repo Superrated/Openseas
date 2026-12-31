@@ -1,7 +1,7 @@
 # Open Seas: the road to a finished game
 
 Written 31 December 2026 at v2.297. He said: "I want a finished game in 2 months. I can work in the background on this. We should limit scope."
-**Proposed; the cuts wait for his ok.** The older roadmap (v2.272) is `ROADMAP-OLD.md`.
+**Not taken as it stands: he read the proposal, with its cuts on Walland, and said "Nah, let's continue building Walland" (31 December).** So Walland comes first and whole, all five stages of `WALLAND-PLAN.md`, one after the other. The rest below (dates, rules, the other cuts) is a proposal he has not agreed to: don't cut or close anything because of it. The two months were his wish. The older roadmap (v2.272) is `ROADMAP-OLD.md`.
 
 **Finished means:** somebody who has never seen it opens a link on a phone, plays from the first buoy to the end without help, is not annoyed, and it runs smoothly. Out on **Friday 26 February 2027**.
 
@@ -24,8 +24,8 @@ The story can already be sailed to its end (by robots). So this road is about ch
 | Smooth on his A56, a shorter wait at the start (29 MB now) | to measure, then do |
 | A version for strangers, with a way to say what is wrong | exists, old |
 
-## Out: after 1.0
-Tides, smuggling at night, the chase, the feast day, the island that changes, the hidden cove. De Boog and Zandrug; a layout of its own for each sea; large islands elsewhere. The other five memories. Rope puzzles and Pip's six things. A harder fight for the Dream of Pip and the Wren (they work as they are). More looks: the full graphics pass. The three proposals of the simplification pass, unless a stranger trips over one of them.
+## Out: after 1.0 (proposed)
+~~Tides, smuggling at night, the chase, the feast day, the island that changes, the hidden cove.~~ (They stay in: his word, 31 December.) De Boog and Zandrug; a layout of its own for each sea; large islands elsewhere. The other five memories. Rope puzzles and Pip's six things. A harder fight for the Dream of Pip and the Wren (they work as they are). More looks: the full graphics pass. The three proposals of the simplification pass, unless a stranger trips over one of them.
 
 ## The road
 | when | what I do | what he does | done when |
@@ -45,6 +45,7 @@ Tides, smuggling at night, the chase, the feast day, the island that changes, th
 - **His phone has not been measured** since the large islands and the new fights. Too heavy means Walland goes lighter, or out.
 
 ## Decisions
-- [ ] The "Out" list, above all that Walland gets the race and two landings and not all he chose on 30 December.
+- [x] Walland gets all he chose on 30 December, not only the race and two landings.
+- [ ] The rest of the "Out" list.
 - [ ] Where it comes out: a page of its own, a game site such as itch.io, or an app store (an app store is weeks more work).
 - [ ] Free, or not.
