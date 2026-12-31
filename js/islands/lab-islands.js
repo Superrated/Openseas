@@ -13386,7 +13386,8 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
           rr,
           hh,
           P,
-          k => (k === 0 ? mul(P.rock[2], 0.5) : k === 1 ? P.rock[1] : P.rock[0]),
+          // (a stack that stands close to its cliff has the colours of the cliff: with a wet foot as dark as elsewhere it was a pale lump on a black post)
+          SP && S.part.stackAt ? k => (k === 0 ? mul(P.rock[1], 0.8) : mix(P.rock[1], P.rock[2], 0.4)) : k => (k === 0 ? mul(P.rock[2], 0.5) : k === 1 ? P.rock[1] : P.rock[0]),
           sr3,
           (() => {
             const v = s === 0 && S.stacks > 1 && sr3() < 0.45 ? 2 : sr3() < 0.35 ? 1 : 0;

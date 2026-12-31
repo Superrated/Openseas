@@ -258,8 +258,10 @@ function lndSurf(dt) {
     B.x += p.nx * f;
     B.z += p.nz * f;
   }
-  if (d < 62 && LND.st === 'sail' && !lndBusy() && !LND.told) (LND.told = 1), sayNow('Ymke', LND_SAY.round);
-  if (d > 170) LND.told = 0;
+  // (only to somebody who makes for it, not to whoever sails by)
+  LND.aim = d < 60 && B.speed < 8 && Math.abs(wrapA(Math.atan2(-(w.x - B.x), -(w.z - B.z)) - B.h)) < 0.6 && LND.st === 'sail' && !lndBusy() ? (LND.aim || 0) + dt : 0;
+  if (LND.aim > 1.2 && !LND.told) (LND.told = 1), sayNow('Ymke', LND_SAY.round);
+  if (d > 320) LND.told = 0;
 }
 // ---------- coming alongside, lying there, leaving ----------
 function lndCome(k) {
@@ -387,7 +389,7 @@ function lndPlace() {
   let b = null;
   for (let q = 0; q < 60; q++) {
     // (from the north side north or east, from the south side south or east: never behind the hill)
-    const a = (LND.k === 'south' ? 1 : -1) * (0.15 + 1.25 * Math.random()), d = 260 + 150 * Math.random(), x = L[0] + Math.cos(a) * d, z = L[2] + Math.sin(a) * d;
+    const a = (LND.k === 'south' ? 1 : -1) * (0.15 + 1.25 * Math.random()), d = 300 + 170 * Math.random(), x = L[0] + Math.cos(a) * d, z = L[2] + Math.sin(a) * d;
     if (wrcRead(WRF.D, x, z) < 70 || wrcMud(x, z) > 0 || [...WRC.STONES, ...ROCKS.map(e => [e.o.x - S.x, e.o.z - S.z, e.o.s])].some(r => Math.hypot(r[0] - x, r[1] - z) < r[2] + 30)) continue;
     // (not dead against the wind, if there is another)
     const w = Math.abs(wrapA(Math.atan2(-(x + S.x - B.x), -(z + S.z - B.z)) - WIND.wf)), s = w < D.sail.nogo + 0.2 ? 1 : 0;
@@ -398,7 +400,7 @@ function lndPlace() {
 }
 function lndFind(k, x, z) {
   lndLose();
-  const F = (LND.find = { k, x, z, t: 0, T: 100 + dist2(x, z) / 3.2, pin: LND_FINDS.find(q => q.k === k).pin });
+  const F = (LND.find = { k, x, z, t: 0, T: (30 + dist2(x, z) / 5) * (Math.abs(wrapA(Math.atan2(-(x - B.x), -(z - B.z)) - WIND.wf)) < D.sail.nogo + 0.25 ? 1.7 : 1), pin: LND_FINDS.find(q => q.k === k).pin });
   if (k === 'gulls') {
     if (SIGHT.cur) SIGHT.cur.t = 1e9;
     if (!SHOAL.g) SHOAL.g = shoalMake();
@@ -415,7 +417,7 @@ function lndLose() {
   LND.find = null;
 }
 function lndLook() {
-  const S = LND.s, q = LND_FINDS[S.look % LND_FINDS.length], have = LND.find && LND.find.t < LND.find.T - 40, p = have ? LND.find : lndPlace(), L = LND.LAMP;
+  const S = LND.s, q = LND_FINDS[S.look % LND_FINDS.length], have = LND.find && !LND.find.met && LND.find.t < LND.find.T - 40, p = have ? LND.find : lndPlace(), L = LND.LAMP;
   if (!p) return;
   const F = have ? LND.find : (S.look++, lndFind(q.k, p.x, p.z)), W = LND_FINDS.find(o => o.k === F.k);
   lndBar(null);
@@ -446,7 +448,8 @@ function lndFindTick(dt) {
       SIGHT.cur = { kind: 'shoal', x: F.x, z: F.z, t: 0, life: 9999 };
       SHOAL.g.visible = true;
     }
-    if (left < 0) SIGHT.cur.life = 0;
+    if (left < 0 && !F.met) SIGHT.cur.life = 0;
+    if (F.met) F.T = F.t + 60; // (whoever fishes there has them as long as he likes)
   }
   if (d < 26 && F.k === 'gulls') F.met = 1;
   if (d < 6.5 && F.g && !CUT.on) {
@@ -591,7 +594,7 @@ function lndTick(dt) {
   const hut = LND.at.hut, dh = Math.hypot(X - hut.x, Z - hut.z), H = LNB.hut.userData;
   if (dh < 75 && LND.st === 'sail' && !race) {
     LND.calm = B.speed < LND.SLOW ? (LND.calm || 0) + dt : 0;
-    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !lndBusy()) (LND.shout = 1), sayNow('Krijn', LND_SAY.slow);
+    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
   } else if (dh > 110) (LND.calm = 1), (LND.shout = 0);
   LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;

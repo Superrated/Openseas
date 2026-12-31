@@ -1,0 +1,52 @@
+// the robot of walland-landings.js: sails the whole of it with a middling hand
+//   node walland-landings.js job  [winds] [hours]    the job from the quay to the burning lamp: seconds for each leg, bumps, everything said (PICS=1: a picture at every step, out/job_*)
+//   node walland-landings.js odd                     the wrong order, breaking off, sailing away, a full hold, no coins, the race in between, without Walland, an old save
+//   node walland-landings.js finds [winds]           what she shows from her gallery: is it reached in time?
+module.exports=async(pg,what,args)=>{
+await pg.addScriptTag({content:`
+R.brain=()=>{};R.go=null;
+{const _x=inX,_y=inY;R.hx=0;
+R.route=(gx,gz,fat)=>{const F=Object.assign({},LND.F);if(fat){F.M2=new Float32Array(F.M2.length);F.O=F.O.map(o=>o===2?0:o)}const g=wrcRoute(F,()=>1,[[gx,gz]]);let q;do q=g.next();while(!q.done);return{N:q.value.N,F,x:gx,z:gz}};
+R.aim=()=>{const G=R.go;if(!G)return null;const S=LND.S,x=B.x-S.x,z=B.z-S.z;if(Math.hypot(G.x-x,G.z-z)<26)return{x:G.x+S.x,z:G.z+S.z};let k=wrcCell(x,z);if(G.N[k]<0)for(const q of [1,-1,WRG.w,-WRG.w,2,-2,2*WRG.w,-2*WRG.w,3,-3,3*WRG.w,-3*WRG.w])if(G.N[k+q]>=0){k+=q;break}
+ const flat=x>190&&x<500&&z>150&&z<330&&!(LND.s.fat>0);for(let q=0;q<(flat?2:4)&&G.N[k]>=0;q++)k=G.N[k];return{x:S.x+WRG.x0+k%WRG.w*WRG.H,z:S.z+WRG.z0+(k/WRG.w|0)*WRG.H}};
+const free=(x,z)=>LND.F.O[wrcCell(x,z)]!==1;
+inX=()=>{const A=R.aim();if(!A)return 0;const S=LND.S;let h=Math.atan2(-(A.x-B.x),-(A.z-B.z));const NG=D.sail.nogo+.12,r=wrapA(h-WIND.wf),clear=(q,L)=>L.every(s=>{const x=B.x-S.x-Math.sin(q)*s,z=B.z-S.z-Math.cos(q)*s;return wrcRead(LND.F.D,x,z)>9&&free(x,z)});
+ if(Math.abs(r)<NG-.03){R.tack=R.tack||Math.sign(wrapA(B.h-WIND.wf))||1;if(time>(R.tackT||0)&&((Math.sign(r)!==R.tack&&Math.abs(r)>.3)||!clear(WIND.wf+R.tack*NG,[18,34,50]))&&(clear(WIND.wf-R.tack*NG,[18,34])||time>(R.tackT||0)+8)){R.tack=-R.tack;R.tackT=time+8}R.sl=B.speed<2?(R.sl||0)+.05:0;if(R.sl>4){R.sl=-6;R.tack=-R.tack;R.tackT=time+9}h=WIND.wf+R.tack*NG}else R.tack=Math.sign(r);
+ if(!clear(h,[12,24]))for(const a of [.3,-.3,.6,-.6,.9,-.9,1.3,-1.3,1.7,-1.7])if(Math.abs(wrapA(h+a-WIND.wf))>NG-.05&&clear(h+a,[12,24])){h+=a;break}
+ if(time>(R.look||0)){R.look=time+6+12*Math.random();R.away=time+.5+1.2*Math.random();R.offH=(Math.random()-.5)*.24}if(time<R.away)return 0;h+=R.offH;
+ const w=clamp(-wrapA(h-B.h)*2.2,-1,1);R.hx+=(w-R.hx)*.12;return Math.abs(R.hx)<.05?0:R.hx};
+inY=()=>0}
+R.brain=()=>{B.reef=WIND.ws>1.05;if(R.slow)B.sheet+=(Math.min(2.6,B.sOpt+1.4)-B.sheet)*.06;else B.sheet+=(B.sOpt-B.sheet)*.03;R.lie=(R.lie||0)+(LND.st==='sail'?.05:0)};
+R.leg=async(k,max=420)=>{const t0=time,p=k==='cape'?LND.at[LND.side]:LND.at.hut,fat=LND.s.fat>0;let side=LND.side;R.go=k==='cape'?R.route(p.x+p.nx*20,p.z+p.nz*20,fat):R.route(318,221,fat);
+ while(time-t0<max){if(k==='cape'&&LND.side!==side){side=LND.side;const q=LND.at[side];R.go=R.route(q.x+q.nx*20,q.z+q.nz*20,fat)}
+  R.slow=k==='hut'&&dist2(LND.S.x+318,LND.S.z+226)<(R.fast?0:75)&&B.speed>3.6;const b=$('bLand').classList.contains('on');if(b&&(k==='hut')===(LND.near==='hut')){$('bLand').click();R.slow=0;R.go=null;break}
+  for(let i=0;i<20;i++)tick();await new Promise(r=>RealTimeout(r,0))}
+ if(LND.st!=='in')return 'NOT THERE '+[k,B.x-LND.S.x|0,B.z-LND.S.z|0,'ws '+WIND.ws.toFixed(2),'v '+B.speed.toFixed(1)];const t1=time;await run(14,()=>LND.st==='lie');return LND.st==='lie'?[+(t1-t0).toFixed(0),+(time-t1).toFixed(0)]:'NOT ALONGSIDE'};
+R.off=async()=>{const t0=time;const b=[...document.querySelectorAll('#lndBar button')].find(q=>/Cast/.test(q.textContent));if(!b)return 'no way to cast off';b.click();await run(6,()=>LND.st==='sail');return LND.st==='sail'};
+R.quay=async()=>{const V=ISL.find(e=>e.o.big&&e.o.form.i===4);R.go=null;HBR.visit=null;await put(66,136,.6,40);R.pin=[B.x,B.z,.6,0];await run(90,()=>V.lvl===2);R.pin=null;B.speed=2;openHarbour(V);for(let i=0;i<9&&HBT.on;i++){document.querySelector('#pnlB .hmOn').click();await run(.2)}const b=[...document.querySelectorAll('#pnlB .hb')].find(q=>/Take the glass/.test(q.textContent));if(!b)return 'no row';b.click();await run(.3);for(let i=0;i<9&&HBT.on;i++){document.querySelector('#pnlB .hmOn').click();await run(.2)}castOff();await run(9,()=>!DOCK.out);return LND.s.j===1};
+R.fresh=()=>{LND.s=LND_NEW();lndLose();LND.shout=LND.told=0;R.bumps.length=R.said.length=0;LOG.hold={};LOG.coins=0};
+`});
+const J=(f,a)=>pg.evaluate(f,a),errs=()=>J(()=>TEST.errors.splice(0,4));
+await J(()=>{SET.praise=false;WRC.nope=1e9});
+const pics=process.env.PICS;
+if(what==='job')for(const w of (args[0]||'0,90,180,270').split(','))for(const h of (args[1]||'44').split(',')){
+ const o=await J(async([w,h,pics])=>{windFrom(w);R.tod=h/100;R.fresh();const pic=async n=>{if(pics)await SHOT('out/job_'+w+'_'+n)};const o={};await run(25,()=>LND.F&&Math.abs(wrapA(LND.F.wf-WX.loc.wf))<.3);o.quay=await R.quay();await pic('away');o.side=LND.side;const t0=time;
+  o.toCape=await R.leg('cape');await run(1.2);await pic('glass');o.off1=await R.off();o.toHut=await R.leg('hut');await run(1.2);await pic('oil');o.off2=await R.off();o.back=await R.leg('cape');R.tod=0;const t1=time;await run(12,()=>LND.s.j===4&&!CUT.on);await run(2);await pic('lit');o.all=+(time-t0).toFixed(0);o.j=LND.s.j;o.coins=LOG.coins;o.off3=await R.off();o.bumps=R.bumps.slice(0,9).join(' ');o.said=R.said.filter(t=>!/^hint|horizon|^seaPop/.test(t)).join(' / ');return o},[+w,+h,pics]);
+ console.log('wind',w,'hour',h,JSON.stringify(o),await errs())}
+if(what==='finds')for(const w of (args[0]||'0,90,180,270').split(',')){const o=await J(async w=>{windFrom(w);R.tod=.44;R.fresh();await run(25,()=>LND.F&&Math.abs(wrapA(LND.F.wf-WX.loc.wf))<.3);const o=[];await put(600,170,1,30);LND.s.j=4;LND.s.said='khq';for(let i=0;i<4;i++){const a=await R.leg('cape');const c=LOG.coins;lndLook();await run(3,()=>LND.st==='sail');await run(6,()=>LND.st==='sail');const F=LND.find;if(!F){o.push('nothing '+a);continue}R.go=R.route(F.x-LND.S.x,F.z-LND.S.z,1);const t0=time,d=dist2(F.x,F.z)|0;await run(260,()=>LND.find!==F||F.met);R.go=null;o.push([F.k,d+' m',(time-t0|0)+' s of '+(F.T|0),F.met||LOG.coins>c?'reached':'LOST','+'+(LOG.coins-c)].join(' '))}return o.join(' | ')+' said '+R.said.filter(t=>/Ymke|coat/.test(t)).join(' / ')},+w);console.log('wind',w,o,await errs())}
+if(what==='odd'){const T=async(n,f,a)=>console.log(n,JSON.stringify(await J(f,a)),await errs());
+ const base=async()=>{windFrom(180);R.tod=.44;R.fresh();await run(25,()=>LND.F&&Math.abs(wrapA(LND.F.wf-WX.loc.wf))<.3)};
+ await J(async f=>{window.BASE=eval('('+f+')');window.LS0=JSON.stringify(Object.entries(localStorage));await BASE();window.LAST=()=>R.said.filter(t=>/Ymke|Krijn/.test(t)).splice(-1)[0]},base.toString());
+ await T('huts first, no job:',async()=>{await put(262,226,-1.5,40);const a=await R.leg('hut');const bar=lndEl.innerText;lndEl.querySelector('.go').click();await run(.5);const l=LAST(),f=LND.s.fat;return[a,bar,l,f,await R.off(),LND.s.j]});
+ await T('keeper without the glass:',async()=>{const a=await R.leg('cape');const b=LAST();return[a,b,await R.off(),LND.s.j]});
+ await T('then the quay, and the keeper; again to her without oil:',async()=>{const q=await R.quay();const a=await R.leg('cape'),l=LAST();await R.off();R.go=null;await run(12);await put(600,-70,2.2,20);const b=await R.leg('cape'),l2=LAST();return[q,a,l,await R.off(),b,l2,LND.s.j]});
+ await T('oil; then far away and back, by night, the wind gone round:',async()=>{await put(262,226,-1.5,40);const a=await R.leg('hut');await R.off();R.go=null;await put(2600,900,1,30);const v=LND.g.visible,p=nextTarget();windFrom(0);R.tod=.95;await put(640,190,1,30);await run(25,()=>LND.F&&Math.abs(wrapA(LND.F.wf-WX.loc.wf))<.3);const b=await R.leg('cape');R.tod=0;await run(12,()=>LND.s.j===4&&!CUT.on);await run(1);return[a,'seen from afar '+v,p&&p.name,b,LND.k,LND.s.j,await R.off(),'pin '+JSON.stringify(nextTarget()&&nextTarget().name)]});
+ await T('the village has heard, once:',async()=>{const V=ISL.find(e=>e.o.big&&e.o.form.i===4);R.go=null;const h=[];for(let q=0;q<2;q++){HBR.visit=null;HBT.e=null;await put(66,136,.6,20);R.pin=[B.x,B.z,.6,0];await run(60,()=>V.lvl===2);R.pin=null;openHarbour(V);h.push(HM.said&&HM.said.t,!!document.querySelector('#pnlB .hbTalk'));HBT.on=false;HM.intro=false;castOff();await run(9,()=>!DOCK.out)}return h});
+ await T('a race with the glass aboard:',async()=>{R.fresh();LND.s.j=1;LND.s.fat=300;WRC.nope=0;wrcGo('short',180);R.said.length=0;let seen=0,mid=[];for(let i=0;i<900;i++){tick();if(i===60){B.x=LND.S.x+318;B.z=LND.S.z+250;tick();mid=[WRC.st,'near '+LND.near,'pin '+(nextTarget()&&nextTarget().name),'fat '+LND.s.fat,'mud holds '+(WRC.mud>0)]}if($('bLand').classList.contains('on'))seen++;if(i%30===0)await new Promise(r=>RealTimeout(r,0))}const st=WRC.st,n=nextTarget();B.x=LND.S.x+561;B.z=LND.S.z-30;for(let i=0;i<20;i++)tick();const near=LND.near,f=LND.s.fat;wrcOff();return[mid,'race '+st,'button '+seen,'pin '+n,'near '+near,'fat '+f,'said '+R.said.filter(t=>/Ymke|Krijn/.test(t)),LND.s.j]});
+ await T('after it: full hold, no coins:',async()=>{wrcClear();WRC.st='ready';WRC.nope=1e9;LOG.hold={wool:99};LOG.coins=0;await put(610,-60,2,20);const a=await R.leg('cape');return[a,LND.s.j,LOG.coins,await R.off()]});
+ await T('the wind turns while she lies there, and while she comes in:',async()=>{await put(610,-60,2,20);const a=await R.leg('cape');windFrom(0);await run(20);const v=LNB[LND.k].userData.on.visible;const o=await R.off();R.go=null;await run(8);const k=LND.side;await put(560,175,0,10);await run(3);const c=[LND.near,LND.side];return[a,'she is still there '+v,o,k,c]});
+ await T('the anchor, steering off with a thumb, a pause:',async()=>{windFrom(180);await put(900,-300,2,60);await run(25,()=>LND.F&&Math.abs(wrapA(LND.F.wf-WX.loc.wf))<.3);await run(2);await put(590,-55,2,10);const a=LND.near;toggleAnchor();await run(1);const b=LND.near;toggleAnchor();await run(1);$('bLand').click();await run(14,()=>LND.st==='lie');toggleAnchor();await run(6,()=>LND.st==='sail');return[a,'anchored '+b,LND.st,document.body.className]});
+ await T('no trace in the save:',async()=>[SAVE.off,LS0===JSON.stringify(Object.entries(localStorage)),LOG.wall===undefined]);
+ await T('without Walland:',async()=>{D.objs=D.objs.filter(o=>!o.big);syncWorld();await run(5);const p=nextTarget();return[LND.g.visible,$('bLand').className,lndHere(),p&&p.name,TEST.errors.length]});
+ await T('and back:',async()=>{bigAdd('Walland');await put(262,226,-1.5,60);await run(4);return[LND.g.visible,LND.near,LND.s.j]})}
+};
