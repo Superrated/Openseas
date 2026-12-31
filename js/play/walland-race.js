@@ -21,7 +21,7 @@ const WRC = {
   }))([{ x: 632, z: -62, in: [470, 20] }, { x: 654, z: 152, in: [540, 40] }]),
   get TURN() { return this.WAY.lap[3]; },
   WS: 0.72, // the wind of the race, before the land touches it
-  K: { lee: 0.6, land: 0.55, squeeze: 0.3, wall: 0.3, shore: 0.2, mud: 0.7 }, // how much each can take or give
+  K: { lee: 0.6, land: 0.65, squeeze: 0.3, run: 0.22, wall: 0.3, shore: 0.2, mud: 0.7 }, // how much each can take or give
   PACE: 1.46, // how fast the others are: 1 is bare sailing without a good trim, a gust, a groove
   EVEN: 0.7, // the longer her way takes in this wind, the faster her boat (1: they would all three be in at the same moment). So each of them is somewhere near
   BAND: [90, 0.09, 0.1], // seconds behind or ahead / this, at most so much slower or faster (nothing within three seconds)
@@ -90,8 +90,14 @@ function wrcWindAt(Q, x, z, ux, uz) {
   // (and wind that comes over land, however low, comes tired: it takes the open water to find its strength again)
   if (s0) lee = Math.max(lee, WRC.K.land * smooth(150, 25, s0) * smooth(10, 70, land));
   // (and right under the shore there is always less of it: the first boat's length or three)
-  const by = 1 - WRC.K.shore * smooth(34, 14, -Q.d(x, z));
-  return by * (1 - WRC.K.lee * lee) * (1 - WRC.K.wall * wall) * (1 + WRC.K.squeeze * sq * (1 - lee) * (1 - wall));
+  const off = -Q.d(x, z), by = 1 - WRC.K.shore * smooth(34, 14, off);
+  // (and a wind that blows along a coast, however low, gathers there: a strip of dark water beside the land, where there is none for whoever stays out)
+  let run = 0;
+  if (off > 12 && off < 100) {
+    const gx = Q.d(x + 24, z) - Q.d(x - 24, z), gz = Q.d(x, z + 24) - Q.d(x, z - 24), l = Math.hypot(gx, gz) || 1;
+    run = smooth(0.7, 0.93, Math.abs(ux * gz - uz * gx) / l) * smooth(14, 32, off) * smooth(98, 66, off);
+  }
+  return by * (1 - WRC.K.lee * lee) * (1 - WRC.K.wall * wall) * (1 + Math.max(WRC.K.squeeze * sq, WRC.K.run * run) * (1 - lee) * (1 - wall));
 }
 const WRF = {}; // for each wind: { W, D, M, ways }
 function* wrcField(wf) {
@@ -113,7 +119,7 @@ function* wrcField(wf) {
       if (d > -9 && d < 330) F.W[k] = wrcWindAt(Q, x, z, ux, uz);
       // (no room to zigzag: the creek, the gap between the point and the first of the three brothers)
       F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 14 && wrcMud(x, z + 14) + wrcMud(x, z - 14) > 0.3) || (Math.abs(x - 632) < 24 && z > 40 && z < 120) ? 2 : 0;
-      if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + 8)) F.O[k] = 1;
+      if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + (q[2] > 4 ? 11 : 8))) F.O[k] = 1;
     }
     if (j % 4 === 3) yield 0;
   }
