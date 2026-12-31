@@ -18,7 +18,7 @@ function devShut() {
 const OPINION = [
   [
     'The tide round Walland (tryout)',
-    'vVER. The water round the island falls and rises, seven minutes each way. You start off the mud flats with the water high and falling: sail straight over them now, look at the hut, the beaches and the boats, go round the island, and come back in five minutes.\nAt low water something stands dry on the edge of the flats. And somewhere round the island there is a thing nobody will tell you about.\nYour word: did you see, without being told, that the water had fallen? Is running aground harmless enough? Did you find what nobody mentions, and was it worth finding?',
+    'v2.301. The water round the island falls and rises, seven minutes each way. You start off the mud flats with the water high and falling: sail straight over them now, look at the hut, the beaches and the boats, go round the island, and come back in five minutes.\nAt low water something stands dry on the edge of the flats. And somewhere round the island there is a thing nobody will tell you about.\nYour word: did you see, without being told, that the water had fallen? Is running aground harmless enough? Did you find what nobody mentions, and was it worth finding?',
     '',
     () => wallandTide('ebb')
   ],
