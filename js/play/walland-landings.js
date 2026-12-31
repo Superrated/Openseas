@@ -405,7 +405,7 @@ function lndFind(k, x, z) {
     if (SIGHT.cur) SIGHT.cur.t = 1e9;
     if (!SHOAL.g) SHOAL.g = shoalMake();
   } else {
-    F.g = k === 'chest' ? lndMesh([['crate strong', null, 0, 0, 0, 0, 1.15]]) : lndMesh([['yard skiff1', ['#8a4a34', '#d8cbb4'], 0, 0, 0, 0, 1.15], ['yard sacks1', ['#7d8a86'], -0.9, 0.35, 0, 0.6, 0.8]]);
+    F.g = k === 'chest' ? lndMesh([['crate strong', null, 0, 0, 0, 0, 1.7]]) : lndMesh([['yard skiff1', ['#8a4a34', '#d8cbb4'], 0, 0, 0, 0, 1.15], ['yard sacks1', ['#7d8a86'], -0.9, 0.35, 0, 0.6, 0.8]]);
     F.a = Math.random() * TAU;
     scene.add(F.g);
   }
@@ -438,7 +438,7 @@ function lndFindTick(dt) {
   if (F.g) {
     // (she floats lower and lower: that is the clock)
     const s = smooth(0.35, 1, F.t / F.T);
-    F.g.position.set(F.x, y - (F.k === 'chest' ? 0.35 + 1.0 * s : 0.1 + 0.75 * s), F.z);
+    F.g.position.set(F.x, y - (F.k === 'chest' ? 0.3 + 1.5 * s : 0.1 + 0.75 * s), F.z);
     F.g.rotation.set(0.09 * Math.sin(time * 1.1) + 0.2 * s, F.a + time * 0.02, 0.1 * Math.sin(time * 0.9 + 1) + 0.22 * s, 'YXZ');
   } else {
     // (the game's own shoal: whoever fishes there gets bite after bite, sea-sights.js)
@@ -691,7 +691,7 @@ function lndView(dt, k) {
   const _r = renderer.render;
   renderer.render = function (sc, c) {
     if (LNV.k > 0.004 && c === camera && !CUT.on && LND.k) {
-      const p = LND.at[LND.k], who = LNB[LND.k].userData.who, f = (-Math.sin(B.h) * -p.nz + -Math.cos(B.h) * p.nx) > 0 ? 1 : -1, tx = p.nz * f, tz = -p.nx * f, e = smooth(0, 1, LNV.k), w = LND.k === 'hut' ? 2.7 : 3.5;
+      const p = LND.at[LND.k], who = LNB[LND.k].userData.who, f = (-Math.sin(B.h) * -p.nz + -Math.cos(B.h) * p.nx) > 0 ? 1 : -1, tx = p.nz * f, tz = -p.nx * f, e = smooth(0, 1, LNV.k), w = 2.6;
       who.getWorldPosition(LNV.l);
       LNV.p.set(LNV.l.x + tx * 9.4 + p.nx * 6, LNV.l.y + 2.5, LNV.l.z + tz * 9.4 + p.nz * 6);
       LNV.q.copy(camera.quaternion);
