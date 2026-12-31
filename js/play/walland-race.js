@@ -120,7 +120,7 @@ function* wrcField(wf, c = wtdClass()) {
       const d = F.D[k];
       if (d > -9 && d < 330) F.W[k] = wrcWindAt(Q, x, z, ux, uz);
       // (no room to zigzag: the creek, the gap between the point and the first of the three brothers)
-      F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 14 && hold(x, z + 14) + hold(x, z - 14) > 0.3) ? 2 : Math.abs(x - 632) < 24 && z > 40 && z < 120 ? 3 : 0;
+      F.O[k] = (z > 150 && z < 330 && wrcCreek(x, z) < 17 && hold(x, z + 20) + hold(x, z - 20) > 0.3) ? 2 : Math.abs(x - 632) < 24 && z > 40 && z < 120 ? 3 : 0;
       if (d < 12 || rocks.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] + (q[2] > 4 ? 11 : 8)) || (wtdMud(x, z) > 0.1 && wtdBed(x, z) + T > -0.4)) F.O[k] = 1; // (the last one: mud that lies dry)
     }
     if (j % 4 === 3) yield 0;
@@ -158,6 +158,8 @@ function* wrcRoute(F, like, goals, wall) {
     E = WRD.map(([a, b]) => (Math.hypot(a, b) * H) / (D.sail.speed * wrcPolar(Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)))) / 2),
     up = WRD.map(([a, b]) => Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < (Math.abs(Math.sin(F.wf)) > 0.7 ? 1.2 : 1)), // (against the wind: each leg of the zigzag counts)
     gap = WRD.map(([a, b]) => Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < 1.3), // (through the gap at the cape: with the wind, or not at all)
+    // (at low water nobody beats up the creek between two dry banks: with the wind along it, only downwind)
+    beat = WRD.map(([a, b]) => F.c === 2 && ((a * 0.96 - b * 0.27) / Math.hypot(a, b)) * (Math.sin(F.wf) * 0.96 - Math.cos(F.wf) * 0.27) < -0.3),
     hk = [], hv = [];
   for (let k = 0; k < n; k++) C[k] = F.O[k] === 1 ? 0 : (like(F.D[k]) / (WRC.WS * F.W[k])) / (1 - WRC.K.mud * F.M2[k]);
   const push = (k, v) => {
@@ -200,7 +202,7 @@ function* wrcRoute(F, like, goals, wall) {
       const m = b * w + a;
       if (done[m] || !C[m]) continue;
       if (wall && wall(x0 + a * H, z0 + b * H) * wall(x0 + i * H, z0 + j * H) === 2) continue;
-      const t = T[k] + E[q] * (C[k] + C[m]) * (gap[q] && (F.O[k] === 3 || F.O[m] === 3) ? 14 : up[q] && (F.O[k] || F.O[m]) ? 5 : 1);
+      const t = T[k] + E[q] * (C[k] + C[m]) * (gap[q] && (F.O[k] === 3 || F.O[m] === 3) ? 14 : up[q] && (F.O[k] || F.O[m]) ? 5 : 1) * (beat[q] && F.O[k] === 2 ? 9 : 1);
       if (t < T[m]) { T[m] = t; N[m] = k; push(m, t); }
     }
   }

@@ -87,6 +87,14 @@ function* wtdMake() {
         const k = j * w + i, e = Math.hypot(x0 + i * h - x, z0 + j * h - z);
         Y[k] = Math.min(Y[k], lerp(-3.9, Y[k] < -8 ? -3.9 : Y[k], smooth(r, r + (r2 || 6), e)));
       }
+  // (and the creek runs out through the beach at both its ends)
+  for (let j = 0; j < d; j++)
+    for (let i = 0; i < w; i++) {
+      const k = j * w + i, x = x0 + i * h, z = z0 + j * h;
+      if (Y[k] < -4 || x < 190 || x > 510 || z < 130 || z > 260) continue;
+      const c = wrcCreek(x, z);
+      if (c < 18) Y[k] = Math.min(Y[k], lerp(-4.1, Y[k], smooth(8, 18, c)));
+    }
   WTD.Y = Y;
   WTD.M = M;
   WTD.R = R;
@@ -211,12 +219,13 @@ function* wtdMesh(B2, fine) {
 const WKL = { k: 0, t: 0, go: null, side: 1 };
 // the nearest water she floats in from here
 function wtdWater(x, z) {
-  for (let r = 6; r < 130; r += 5)
+  let b = null;
+  for (let r = 6; r < 130 && (!b || r * 0.5 < b.s); r += 5)
     for (let q = 0; q < 24; q++) {
-      const a = B.h + Math.PI + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * 0.262, X = x - Math.sin(a) * r, Z = z - Math.cos(a) * r;
-      if (wtdBed(X, Z) + WTD.v < -1.15 && wtdBed(X - Math.sin(a) * 7, Z - Math.cos(a) * 7) + WTD.v < -1.1 && groundH(X + WTD.S.x, Z + WTD.S.z) < -1) return { x: X, z: Z };
+      const a = B.h + Math.PI + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * 0.262, X = x - Math.sin(a) * r, Z = z - Math.cos(a) * r, s = r * (wrcCreek(X, Z) < 10 ? 0.5 : 1); // (rather into the creek: from there she can go on)
+      if ((!b || s < b.s) && wtdBed(X, Z) + WTD.v < -1.15 && wtdBed(X - Math.sin(a) * 7, Z - Math.cos(a) * 7) + WTD.v < -1.1 && groundH(X + WTD.S.x, Z + WTD.S.z) < -1) b = { x: X, z: Z, s };
     }
-  return null;
+  return b;
 }
 function wtdKeel(dt, fat) {
   const S = WTD.S, x = B.x - S.x, z = B.z - S.z, K = WKL, hold = wtdHold(x, z), h = wtdMud(x, z) > 0.1 ? wtdBed(x, z) + WTD.v : -9, dry = smooth(-0.35, 0.05, h);
