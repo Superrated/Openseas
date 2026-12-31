@@ -1,5 +1,7 @@
 # Walland: what a large island is for
 
+**For the finished game (31 December, `ROADMAP.md`, waits for his ok): stages 1 and 2 only. Stages 3 to 5 come after 1.0.**
+
 Talked through with him on 30 December 2026. All of it on Walland, under DEV > "Shapes (tryout)" until he says it may go into the real sea.
 The idea: a small island is one stop, a large one is a place with several doors. Where you land decides who you meet, and **the sailing between the landings is the game**.
 
