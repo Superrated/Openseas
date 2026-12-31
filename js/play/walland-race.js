@@ -765,6 +765,24 @@ WRC.tick = dt => {
     if (Math.random() < dt * 7 * WRC.mud) splash(B.x + (Math.random() - 0.5) * 2.4, B.z + (Math.random() - 0.5) * 2.4, 0.16);
     if ((WRC.mudT = (WRC.mudT || 0) - dt) < 0) (WRC.mudT = 0.9), thud(0.16 * WRC.mud), buzz(14);
   } else WRC.mudT = 0;
+  // (aground, with the wind holding her there: two seconds, and the next wave lifts her off and turns her bow out to sea)
+  if (WRC.st === 'race' && !B.anchor) {
+    const x = B.x - S.x, z = B.z - S.z, d = wrcRead(F.D, x, z), o = WRC.stood;
+    if (!o || Math.hypot(o[0] - x, o[1] - z) > 5) (WRC.stood = [x, z]), (WRC.held = 0);
+    else if (d < 16) WRC.held += dt;
+    if (WRC.held > 2.2 && !(WRC.lift > 0)) WRC.lift = 1;
+    if (d > 26 || !(WRC.lift > 0)) WRC.lift = 0;
+    else {
+      const Q = bigQuick('Walland'), gx = Q.d(x - 20, z) - Q.d(x + 20, z), gz = Q.d(x, z - 20) - Q.d(x, z + 20), l = Math.hypot(gx, gz) || 1;
+      let h = Math.atan2(-gx, -gz);
+      const m = D.sail.nogo + 0.3, up = wrapA(h - WIND.wf);
+      if (Math.abs(up) < m) h = WIND.wf + ((Math.abs(up) > 0.2 ? up : wrapA(B.h - WIND.wf)) < 0 ? -m : m);
+      B.x += (gx / l) * 3.5 * dt;
+      B.z += (gz / l) * 3.5 * dt;
+      B.h += clamp(wrapA(h - B.h), -1, 1) * 1.4 * dt;
+      WRC.lift -= dt / 9; // (at most nine seconds)
+    }
+  } else WRC.lift = 0;
   Object.assign(WRC.me, { x: B.x, z: B.z, i: WRC.i || 0 });
   // the line, the buoys
   WRB.line.forEach((m, q) => {
