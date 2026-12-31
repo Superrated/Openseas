@@ -1,5 +1,5 @@
 // the pictures of walland-race.js: a robot races until something is worth a picture (phone size, all buttons on)
-//   moments: count, away, s45 (45 s into the race), turn (buoy near), past, finish, card, again (tapped), at@x_z (within 45 m of that place), strip12 (twelve pictures, two seconds apart)
+//   moments: count, away, s45 (45 s into the race), turn (buoy near), past, finish, card, again (tapped), at@x_z (within 45 m of that place), look@x_z_h (put down there), strip12 (twelve pictures, two seconds apart)
 module.exports=async(pg,{len,wind,hand,out,moments})=>{
  await pg.evaluate(()=>{const k=+(new URLSearchParams(location.search).get('q')||0);SET.quality='high';setApply()});
  const shot=async n=>{await pg.evaluate(()=>{TEST.noRender=false;TEST.now+=33;frame(TEST.now);if(typeof hudStack==='function')hudStack()});await pg.waitForTimeout(500);await pg.evaluate(()=>{TEST.noRender=false;TEST.now+=33;frame(TEST.now)});await pg.screenshot({path:`${out}_${n.replace(/\W/g,'')}.png`,timeout:150000});
@@ -12,6 +12,8 @@ module.exports=async(pg,{len,wind,hand,out,moments})=>{
   else if(m==='finish')c='WRC.i>wrcMarks().length&&Math.hypot(B.x-WRC.S.x-WRC.LINE.x,B.z-WRC.S.z-WRC.LINE.z)<85';else if(m==='card')c='WRC.st==="done"&&WRC.doneT>1.6';else if(q=m.match(/^at@(-?\d+)_(-?\d+)/))c=`Math.hypot(B.x-WRC.S.x-(${q[1]}),B.z-WRC.S.z-(${q[2]}))<45`;
   if(m==='again'){await pg.evaluate(()=>{WRE.querySelector('button').click()});await until('false',.5);await until('WRC.cd<5');await shot(m);continue}
   if(/^strip/.test(m)){for(let i=0;i<+m.slice(5);i++){await until('false',2);await shot(m+'_'+String(i).padStart(2,'0'))}continue}
+  // look@x_z_h: put down there, bow at h (hundredths of a radian), nobody steering
+  if(q=m.match(/^look@(-?\d+)_(-?\d+)_(-?\d+)/)){await pg.evaluate(async([x,z,h])=>{R.free=1;WRC.st='race';WRC.i=Math.max(1,WRC.i);WRC.over=0;WRC.k=1;for(let i=0;i<70;i++){B.x=WRC.S.x+x;B.z=WRC.S.z+z;B.h=h/100;B.speed=4;WRC.lost=0;WRC.least=1e9;tick();await new Promise(r=>RealTimeout(r,4))}},q.slice(1).map(Number));await shot(m);continue}
   const t=await until(c,m==='past'?4:400);if(t==='never'&&m!=='past'){console.log('never',m);continue}await shot(m)}
  console.log(await pg.evaluate(()=>TEST.errors.slice(0,5)));
 };
