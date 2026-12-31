@@ -9,7 +9,7 @@ const RACE = {
   place: 0,
   cd: 0, // the countdown at the start gate
   over: 0, // over the line before the gun: back behind it first
-  BAND: [240, -0.14, 0.5], // the others wait for him and chase him: (metres / this) faster or slower, and at most how much of each
+  BAND: [400, -0.05, 0.1], // the others wait for him and chase him, lightly (he asked: "not too much rubber banding"): (metres / this) faster or slower, and at most how much of each
   nope: 0, // seconds without a countdown, after he turned away from one
   lined: 0,
   g: new THREE.Group(),
@@ -506,7 +506,7 @@ function raceUpdate(dt) {
     r.h += clamp(wrapA(want - r.h) * 2, -1, 1) * 0.9 * dt;
     const ar = Math.abs(wrapA(r.h - r.wf)),
       band = 1 + clamp(((r.ld || 0) - Math.sign(r.ld || 0) * 30) / RACE.BAND[0], RACE.BAND[1], RACE.BAND[2]) * (Math.abs(r.ld || 0) > 30);
-    let sp = r.done ? 2 : D.sail.speed * Math.min(1.25, rcfWs(r, r.ws)) * polar(ar, NG) * r.skill * band * 1.06;
+    let sp = r.done ? 2 : D.sail.speed * Math.min(1.25, rcfWs(r, r.ws)) * polar(ar, NG) * r.skill * band * 1.18;
     if (start && RACE.state === 'count') sp = Math.min(10, Math.max(1, -((r.x - tg.x) * G0N[0] + (r.z - tg.z) * G0N[1])) / Math.max(0.5, RACE.cd + r.late));
     r.sp += (sp - r.sp) * Math.min(1, dt * 0.7);
     r.x += -Math.sin(r.h) * r.sp * dt;
