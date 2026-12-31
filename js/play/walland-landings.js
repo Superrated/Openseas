@@ -400,7 +400,7 @@ function lndPlace() {
 }
 function lndFind(k, x, z) {
   lndLose();
-  const F = (LND.find = { k, x, z, t: 0, T: (30 + dist2(x, z) / 5) * (Math.abs(wrapA(Math.atan2(-(x - B.x), -(z - B.z)) - WIND.wf)) < D.sail.nogo + 0.25 ? 1.7 : 1), pin: LND_FINDS.find(q => q.k === k).pin });
+  const F = (LND.find = { k, x, z, t: 0, T: 35 + dist2(x, z) / 5, pin: LND_FINDS.find(q => q.k === k).pin });
   if (k === 'gulls') {
     if (SIGHT.cur) SIGHT.cur.t = 1e9;
     if (!SHOAL.g) SHOAL.g = shoalMake();
@@ -547,7 +547,7 @@ function lndNext() {
   };
 }
 // ---------- the village: the glass on its quay, and what it has heard ----------
-hbAddRows(11, e => {
+hbAddRows(4, e => {
   if (e.o.big !== 'Walland' || LND.s.j !== 0) return null;
   return hbRow('&#10148;', 'Take the glass', 'to the lighthouse', () => {
     LND.s.j = 1;
@@ -625,6 +625,13 @@ function lndTick(dt) {
   }
   // (nobody starts a race under his nose while he has something aboard)
   if (!race && (S.j === 1 || S.j === 3 || LND.st !== 'sail')) WRC.nope = Math.max(WRC.nope || 0, 2);
+  // (and the sea leaves him to it: no convoy in trouble, no trader, no pirates while he is at it)
+  if ((S.j > 0 && S.j < 4) || LND.find || LND.st !== 'sail') {
+    SEV.cd = Math.max(SEV.cd, 15);
+    ENC.cool = Math.max(ENC.cool, 15);
+    COG.cd = Math.max(COG.cd, 15);
+    if (!LND.find || LND.find.k !== 'gulls') SIGHT.cd = Math.max(SIGHT.cd, 15);
+  }
   lndFindTick(dt);
   if (LND.wait > 0 && !CUT.on && (LND.wait -= dt) <= 0) {
     const f = LND.then;

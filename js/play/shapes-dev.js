@@ -128,12 +128,57 @@ function wallandRace(len, deg) {
     () => hint('the island did not arrive: check the connection')
   );
 }
+// the landings of Walland (play/walland-landings.js). what: 'job' tied up at the village, the glass still on its quay; 'cape', 'hut': just off them; 'night': the lamp burns
+const LAMP_WINDS = [225, 0, 135];
+let lampWindN = 0;
+function wallandLand(what) {
+  if (typeof devShut === 'function') devShut();
+  hint('fetching the island');
+  return shapesLoad().then(
+    () => {
+      bigAdd('Walland');
+      if (wrcBusy()) wrcOff();
+      wrcCard(null);
+      if (LND.st !== 'sail') lndBar(null), (LND.st = 'sail'), document.body.classList.remove('docking');
+      if (B.anchor) toggleAnchor();
+      lndLose();
+      LND.s = LND_NEW();
+      LND.wait = 0;
+      LND.dark = 0;
+      D.sail.windWander = 0;
+      if (what === 'job' || Math.abs(wrapA(WX.loc.wf)) > 9) D.sail.windDir = LAMP_WINDS[lampWindN++ % LAMP_WINDS.length];
+      WX.tod = what === 'night' ? 0.92 : what === 'job' ? 0.6 : 0.42;
+      const S = LND.S, at = { job: [52, 118, 0.6], cape: LND.side === 'north' ? [640, -80, 1.2] : [610, 170, 0.8], hut: [240, 226, -1.5], night: [330, 330, -0.9] }[what];
+      if (what === 'night') LND.s.j = 4;
+      devTo(S.x + at[0], S.z + at[1]);
+      B.h = at[2];
+      B.speed = what === 'job' ? 0 : 4;
+      if (what !== 'job') return;
+      // (tied up: the harbourmaster speaks first, then the glass is the first row)
+      const V = ISL.find(e => e.o.big === 'Walland' && e.o.form.i === 4), t0 = performance.now(),
+        go = () => {
+          if (V.lvl !== 2 && performance.now() - t0 < 9000) return setTimeout(go, 200);
+          const J = V.lvl === 2 && dockBerth(V);
+          if (J) Object.assign(B, { x: J.x, z: J.z, lx: J.x, lz: J.z, h: Math.atan2(-J.ix, -J.iz) }), (DOCK.tied = J);
+          HBR.visit = null;
+          openHarbour(V);
+        };
+      B.anchor || toggleAnchor();
+      setTimeout(go, 300);
+    },
+    () => hint('the island did not arrive: check the connection')
+  );
+}
 DEV.sections.splice(1, 0, [
   'Shapes (tryout)',
   [
     ...Object.keys(SHAPES_SAY).map(n => [{ DeBoog: 'De Boog' }[n] || n, () => shapesGo(n), SHAPES_SAY[n]]),
     ['Race: the lighthouse and back', () => wallandRace('short'), 'About three minutes, three others. Only the buoys with the light count, and they count from the shore to far out: the line is yours. Pale flat water has no wind, dark water has. Each time you tap here the wind blows from another side; Again keeps it. From the second time in the same wind your own best round sails with you, as a pale boat.'],
     ['Race: once round Walland', () => wallandRace('lap'), 'The whole island, five to six minutes. The same line is there without this button too: off the village, over it to the east is the short race, to the west the lap.'],
+    ['The lamp: a job from landing to landing', () => wallandLand('job'), 'Three to five minutes. The lighthouse is dark. Take the glass from the quay of the village; the rest you will hear. You can lie at the cape only on the side the wind does not reach: the flag stands there, and the water is pale. Each time from here the wind blows from another side.'],
+    ['The lighthouse', () => wallandLand('cape'), 'Off the cape. Tie up under the flag, then Look out: what Ymke shows you is really out there, and not for long.'],
+    ['The hut on the mud', () => wallandLand('hut'), 'In by the creek between the poles, slowly, or Krijn shuts his door. Grease the keel, and sail straight over the mud.'],
+    ['The lamp burns (night)', () => wallandLand('night'), 'How it looks afterwards, from the south.'],
     ['Back to the game', () => location.reload(), 'Loads the page again: your voyage stands where it was before you came here.']
   ],
   'Islands that are not in the game, to look at. The first three are large. While you are among them nothing is saved.'
