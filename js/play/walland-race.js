@@ -156,6 +156,7 @@ function* wrcRoute(F, like, goals, wall) {
   const { x0, z0, H, w, h } = WRG, n = w * h, T = new Float32Array(n).fill(1e9), N = new Int32Array(n).fill(-1), C = new Float32Array(n),
     E = WRD.map(([a, b]) => (Math.hypot(a, b) * H) / (D.sail.speed * wrcPolar(Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)))) / 2),
     up = WRD.map(([a, b]) => Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < (Math.abs(Math.sin(F.wf)) > 0.7 ? 1.2 : 1)), // (against the wind: each leg of the zigzag counts)
+    gap = WRD.map(([a, b]) => Math.abs(wrapA(Math.atan2(-a, -b) - F.wf)) < 1.3), // (through the gap at the cape: with the wind, or not at all)
     hk = [], hv = [];
   for (let k = 0; k < n; k++) C[k] = F.O[k] === 1 ? 0 : (like(F.D[k]) / (WRC.WS * F.W[k])) / (1 - WRC.K.mud * F.M2[k]);
   const push = (k, v) => {
@@ -198,7 +199,7 @@ function* wrcRoute(F, like, goals, wall) {
       const m = b * w + a;
       if (done[m] || !C[m]) continue;
       if (wall && wall(x0 + a * H, z0 + b * H) * wall(x0 + i * H, z0 + j * H) === 2) continue;
-      const t = T[k] + E[q] * (C[k] + C[m]) * (up[q] && (F.O[k] || F.O[m]) ? (F.O[k] === 3 || F.O[m] === 3 ? 14 : 5) : 1);
+      const t = T[k] + E[q] * (C[k] + C[m]) * (gap[q] && (F.O[k] === 3 || F.O[m] === 3) ? 14 : up[q] && (F.O[k] || F.O[m]) ? 5 : 1);
       if (t < T[m]) { T[m] = t; N[m] = k; push(m, t); }
     }
   }
