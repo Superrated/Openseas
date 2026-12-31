@@ -27,6 +27,7 @@ const LND = {
     north: { x: 561.9, z: -19, nx: 0.42, nz: -0.908, gx: 559, gz: -12.8 },
     hut: { x: 319.6, z: 227.6, nx: -0.1, nz: -0.995, gx: 320.4, gz: 236.2 }
   },
+  deck: 0.95,
   LAMP: [535, 60.5, 66], // the lamp of the lighthouse
   st: 'sail', // in (coming alongside), lie, out
   side: '', // where one can lie at the cape: 'north' or 'south'
@@ -189,7 +190,17 @@ function lndBuild() {
   LNB.north = lndCape(LND.at.north);
   LNB.hut = lndHut(LND.at.hut);
   LNB.hard = [[320.4, 236.5, 3.2], [326.2, 239.2, 2.2], [314.8, 238, 1.6]].map(([x, z, r]) => ({ x: LND.S.x + x, z: LND.S.z + z, s: r / 1.35 }));
-  LNB.smoke = [lndSmoke(320, 6, 237, 0x4a4540, 0.8), lndSmoke(535, 63.5, 66, 0x35322e, 1.5)];
+  // the panes with the light behind them: at every distance, by day a glint of brass
+  {
+    const q = bakedGeo('hero light lamp');
+    q.computeBoundingBox();
+    const b = q.boundingBox, w = 4.68 / (b.max.x - b.min.x), m = new THREE.Mesh(q, WITCH_LIT);
+    m.scale.setScalar(w);
+    m.position.set(LND.S.x + LND.LAMP[0] - (w * (b.max.x + b.min.x)) / 2, 61.15 - (w * (b.max.y + b.min.y)) / 2, LND.S.z + LND.LAMP[2] - (w * (b.max.z + b.min.z)) / 2);
+    LND.g.add((LNB.pane = m));
+  }
+  LNB.up = new THREE.Vector3(0, 1, 0);
+  LNB.smoke = [lndSmoke(320, 6, 237, 0x4a4540, 0.8), lndSmoke(535, 63.5, 66, 0x35322e, 2.3)];
   // the beam: long, slow, and a little green of the eel oil. Two arms, as every lighthouse here has them
   navLight((LNB.nav = { x: LND.S.x + LND.LAMP[0], z: LND.S.z + LND.LAMP[2], q: { name: '', id: 'light' }, e: { o: { name: '' } } }));
   const g = LNB.nav.g;
@@ -203,10 +214,10 @@ function lndBuild() {
   LNB.quay = lndMesh([['yard crates1', ['#d0b184'], 0, 0, 0, 0.4, 1.15]]);
   LNB.quay.position.set(LND.S.x + 45.6, 1.62, LND.S.z + 107.4);
   LND.g.add(LNB.quay);
-  LNB.glass = lndMesh([['crate a', null, 0, 0, 0, 0.1, 0.7]]);
-  LNB.oil = lndMesh([['yard barrel1', ['#5f5348'], 0, 0, 0, 0, 0.95]]);
+  LNB.glass = lndMesh([['yard crates1', ['#d8bb8c'], -0.24, 0, 0, 0.1, 0.62]]);
+  LNB.oil = lndMesh([['yard barrel1', ['#5f5348'], 0, 0, 0, 0, 0.8]]);
   for (const m of [LNB.glass, LNB.oil]) {
-    m.position.set(0, 0.62, -1.75);
+    m.position.set(-0.5, LND.deck, 0.3);
     m.visible = false;
     boat.add(m);
   }
@@ -232,7 +243,7 @@ const lndAir = k => { const p = LND.at[k], W = (x, z) => wrcRead(LND.F.W, x, z),
 // the calmer side is where you lie. It does not change under his nose: only when he is not near, or when the wind has really gone round
 function lndSide() {
   const n = lndAir('north'), s = lndAir('south'), to = n < s ? 'north' : 'south', near = Math.hypot(B.x - LND.S.x - 550, B.z - LND.S.z - 50) < 190;
-  if (!LND.side || (to !== LND.side && LND.st === 'sail' && Math.abs(n - s) > (near ? 0.4 : 0.08))) LND.side = to;
+  if (!LND.side || (to !== LND.side && LND.st === 'sail' && Math.abs(n - s) > (near ? 0.25 : 0.08))) LND.side = to;
 }
 // surf over the landing where the wind stands: seen from far, and it pushes her off
 function lndSurf(dt) {
@@ -414,7 +425,7 @@ function lndLook() {
     at = (a, r, y) => [X + Math.cos(a) * r, y, Z + Math.sin(a) * r], y = L[1] - 1.2;
   cutPlay([
     { cut: 'fade', lens: [52, 46], shake: 0.12, hush: 0.2, min: 4.4, from: at(a0, 6.4, y), to: at(a1, 6.4, y), look: k => at(a0 + (a1 - a0) * smooth(0.1, 0.95, k), far, 4 * (1 - k)), lines: [''] },
-    { cut: 'none', lens: [40, 11], shake: 0.12, hush: 0.4, min: 4.2, from: at(a1, 6.4, y), look: () => [F.x, 0.8, F.z], lines: ['<b>Ymke</b> “' + W.say + '”'] }
+    { cut: 'none', lens: [40, 8], shake: 0.12, hush: 0.4, min: 4.2, from: at(a1, 6.4, y), look: () => [F.x, 0.8, F.z], lines: ['<b>Ymke</b> “' + W.say + '”'] }
   ], () => { if (LND.st === 'lie') lndGo(); });
 }
 function lndFindTick(dt) {
@@ -457,6 +468,7 @@ function lndFindTick(dt) {
 function lndLight() {
   const S = LND.s, D1 = $('lndDark'), X = LND.S.x + LND.LAMP[0], Y = LND.LAMP[1], Z = LND.S.z + LND.LAMP[2], p = LND.at[LND.k];
   LNB.oil.userData.up = 0.001;
+  lndBar([]);
   sayNow('Ymke', LND_SAY.oil);
   LND.wait = 3.4;
   LND.then = () => {
@@ -470,8 +482,8 @@ function lndLight() {
       LND.dark = 1;
       const out = Math.atan2(p.nx, p.nz), f = (r, y, a) => [X + Math.sin(out + a) * r, y, Z + Math.cos(out + a) * r];
       cutPlay([
-        { cut: 'none', lens: [44, 38], shake: 0.1, hush: 0.7, min: 6.5, from: f(118, 5, 0.42), to: f(108, 7, 0.36), look: [X, Y - 12, Z], lines: [''], on: () => D1.classList.remove('on'), at: [[0.42, () => { LND.dark = 0; chime([60, 67, 72, 79], 0.22, 0.12); musicLift(1); }]] },
-        { cut: 'none', lens: [40, 34], shake: 0.1, hush: 0.5, min: 5.5, from: f(330, 13, -0.55), to: f(330, 16, -0.42), look: [X, Y - 22, Z], lines: ['<b>Ymke</b> “' + LND_SAY.lit + '”'] }
+        { cut: 'none', lens: [24, 20], shake: 0.1, hush: 0.7, min: 6.5, from: f(250, 9, 0.3), to: f(236, 10, 0.24), look: [X, Y - 9, Z], lines: [''], on: () => D1.classList.remove('on'), at: [[0.42, () => { LND.dark = 0; chime([60, 67, 72, 79], 0.22, 0.12); musicLift(1); }]] },
+        { cut: 'none', lens: [46, 42], shake: 0.1, hush: 0.5, min: 5.5, from: f(-30, Y + 6, 0.5), to: f(-34, Y + 7, 0.2), look: [X, Y - 3, Z], lines: ['<b>Ymke</b> “' + LND_SAY.lit + '”'] }
       ], () => {
         coins(40, 'the light burns');
         if (LND.st === 'lie') lndBar([['Look out', lndLook, 1], lndLeave]);
@@ -489,7 +501,7 @@ function lndLampTick(dt) {
       LNB.room = [];
       e.lab.root.traverse(m => { if (m.isMesh && m.material === WITCH_LIT) LNB.room.push(m); });
     }
-    for (const m of LNB.room) m.visible = lit;
+    for (const m of LNB.room) m.visible = false;
     if (e.lab.anim && e.lab.anim.beam) e.lab.anim.beam.scale.setScalar(1e-4);
   }
   const k = LND.lamp * smooth(0.4, 0.8, DARK), d = dist2(N.position.x, N.position.z);
@@ -498,10 +510,14 @@ function lndLampTick(dt) {
     N.rotation.y = time * 0.42;
     LNB.cone.opacity = 0.3 * k;
     const dx = camera.position.x - N.position.x, dz = camera.position.z - N.position.z, l = Math.hypot(dx, dz) || 1, th = N.rotation.y, al = Math.abs((dx * Math.cos(th) - dz * Math.sin(th)) / l), f = Math.pow(al, 60) * smooth(2600, 500, d);
-    LNB.nav.fl.material.color.setHex(0xf6eaa0);
-    LNB.nav.fl.material.opacity = k * Math.min(1, 0.6 + 0.6 * f);
+    if (CUT.on) LNB.nav.fl.position.set(0, 0, 0);
+    else LNB.nav.fl.position.set(dx, camera.position.y - N.position.y, dz).normalize().multiplyScalar(5).applyAxisAngle(LNB.up, -th); // (in front of the panes, wherever you look from)
+    LNB.nav.fl.material.depthTest = !CUT.on;
+    LNB.nav.fl.material.color.setHex(0xf3efa0);
+    LNB.nav.fl.material.opacity = k * Math.min(1, 0.8 + 0.4 * f);
     LNB.nav.fl.scale.setScalar((11 + 0.014 * d) * (1 + 3 * f));
   }
+  LNB.pane.visible = lit;
   LNB.smoke[1].on = lit; // (by day you see it too: eel oil smokes)
 }
 // ---------- where to go next: while there is a job, or something she showed him ----------
@@ -513,8 +529,13 @@ function lndNext() {
   return null;
 }
 {
-  const _m = markTgt;
-  markTgt = () => LOG.mark || (lndHere() && !wrcBusy() ? (LND.st === 'lie' ? null : lndNext()) : null) || _m();
+  // (the arrow on the compass and the pin on the screen both ask here what comes next: next-step.js)
+  const _n = nextTarget;
+  nextTarget = function () {
+    if (!lndHere()) return _n();
+    if (wrcBusy() || LND.st === 'lie' || HBR.e) return null;
+    return (LOG.cargo && !LND.find && _n()) || lndNext() || _n(); // (a cargo has a clock: that first)
+  };
   // (the old jetty at the flats is no second harbour: who lands there lands at Krijn's)
   const _f = findLanding;
   findLanding = function () {
@@ -570,16 +591,17 @@ function lndTick(dt) {
   const hut = LND.at.hut, dh = Math.hypot(X - hut.x, Z - hut.z), H = LNB.hut.userData;
   if (dh < 75 && LND.st === 'sail' && !race) {
     LND.calm = B.speed < LND.SLOW ? (LND.calm || 0) + dt : 0;
-    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !lndBusy()) (LND.shout = 1), sayNow('Krijn', LND_SAY.slow);
+    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !lndBusy()) (LND.shout = 1), sayNow('Krijn', LND_SAY.slow);
   } else if (dh > 110) (LND.calm = 1), (LND.shout = 0);
-  LND.home = LND.calm > 0.7 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
+  LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;
   H.glow.material.color.setScalar(DARK > 0.3 && LND.home ? 1 : 0.16);
   LNB.hut.visible = dh < 900;
   for (const s of LNB.smoke) lndSmokeTick(s);
   lndSurf(dt);
   lndLampTick(dt);
-  LNB.quay.visible = S.j === 0;
+  const V = ISL.find(e => e.o.big === 'Walland' && e.o.form.i === 4);
+  LNB.quay.visible = S.j === 0 && !!V && V.lvl === 2; // (it stands on the jetty, and that is only drawn close by)
   // what he has aboard; handed over it goes up and away
   for (const [m, on] of [[LNB.glass, S.j === 1], [LNB.oil, S.j === 3]]) {
     const u = m.userData;
@@ -588,7 +610,7 @@ function lndTick(dt) {
       if (u.up >= 1) (u.up = 0);
     }
     m.visible = on || (u.up > 0 && m === LNB.glass) || (u.up > 0 && m === LNB.oil && S.j !== 2);
-    m.position.y = 0.62 + (u.up > 0 && !on ? 3 * u.up * u.up : 0);
+    m.position.y = LND.deck + (u.up > 0 && !on ? 3 * u.up * u.up : 0);
   }
   // the fat on the keel wears off with sailing
   if (S.fat > 0 && B.speed > 1 && !race && LND.st === 'sail') {
@@ -665,8 +687,9 @@ function lndView(dt, k) {
       LNV.q.copy(camera.quaternion);
       camera.position.lerp(LNV.p, e);
       LNV.p.copy(camera.position);
-      camera.lookAt(LNV.l.x + p.nx * 2.1, LNV.l.y + 0.3, LNV.l.z + p.nz * 2.1);
+      camera.lookAt(LNV.l.x + p.nx * 2.7, LNV.l.y + 0.3, LNV.l.z + p.nz * 2.7);
       camera.quaternion.slerp(LNV.q, 1 - e);
+      who.rotation.y = 0.75 * e * wrapA(Math.atan2(camera.position.x - LNV.l.x, camera.position.z - LNV.l.z) - Math.atan2(p.nx, p.nz)); // (and turns to him)
       SU.uCamP.value.copy(camera.position);
       sea.position.set(camera.position.x, 0, camera.position.z);
       sky.position.copy(camera.position);

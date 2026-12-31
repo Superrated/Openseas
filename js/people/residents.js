@@ -19,6 +19,8 @@ const RESIDENTS = {
   Veerhaven: { hm: 'Bram', market: 'Nele*', quest: 'Tuur', folk: ['Lieve*, the gravedigger', 'Joris, the carpenter', 'Mieke*, the netmender'] },
   Drieschouw: { hm: 'Wout', quest: 'Betje*', folk: ['Fons', 'Lien*'] },
   Lantaarnduin: { hm: 'Maarten', quest: 'Pier', folk: ['Saar*', 'Ties'] },
+  // (a large island, a tryout: the village, and in `out` who lives by himself at a landing of his own, play/walland-landings.js)
+  Walland: { hm: 'Sybren', market: 'Jitske*', folk: ['Auke, the miller', 'Tetje*, the netmender'], out: ['Ymke*, the lighthouse keeper', 'Krijn, the eel fisher'] },
   // the Witch Waters
   'Lantern Bight': { market: 'Silas', quest: 'Mabel*', folk: ['Old Bet*, the midwife', 'Jem, the carpenter', 'Morwen*, the schoolteacher'] },
   "Old Mag's Kettle": { hm: 'Corvin', folk: ['Tansy*', 'Ned'] },
@@ -69,7 +71,8 @@ function whoOn(e) {
     hm: M ? { n: M[0], she: M[2] === 'she', job: '' } : R.hm ? whoRead(R.hm) : null,
     market: R.market ? whoRead(R.market) : null,
     quest: R.quest ? whoRead(R.quest) : null,
-    folk: (R.folk || []).map(whoRead)
+    folk: (R.folk || []).map(whoRead),
+    out: (R.out || []).map(whoRead)
   });
 }
 // a woman? (whoever has no line above: the people you meet at sea, and names in an older save)
@@ -79,7 +82,7 @@ function whoShe(name) {
     WHO_SHE.on = 1;
     for (const k in RESIDENTS) {
       const w = whoOn(k);
-      for (const p of [w.hm, w.market, w.quest, ...w.folk]) if (p) WHO_SHE[p.n] = p.she;
+      for (const p of [w.hm, w.market, w.quest, ...w.folk, ...w.out]) if (p) WHO_SHE[p.n] = p.she;
     }
   }
   const n = (name || '').replace(/^Harbourmaster /, '').split(',')[0];
