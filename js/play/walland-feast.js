@@ -152,6 +152,11 @@ function* fstMake() {
     fstLine(P, 'hut', [r[0], 6.2, r[1]], [a[0], 4.8, a[1]], 0.7, 1.5, 1, 1);
     fstLine(P, 'hut', [r[0], 6.2, r[1]], [b[0], 4.8, b[1]], 0.7, 1.5, 1, 1);
     fstLine(P, 'hut', [a[0], 4.8, a[1]], [c[0], 4.8, c[1]], 0.7, 1.5, 1, 1);
+    // (and round the back, to the open sea)
+    const e = turn(hut, 4.6, -6.6), f = turn(hut, -7.4, -6);
+    for (const q of [e, f]) fstPole(P, q[0], 0.2, q[1], 4.8);
+    for (const q of [e, f]) fstLine(P, 'hut', [r[0], 6.2, r[1]], [q[0], 4.8, q[1]], 0.7, 1.5, 1, 1);
+    fstLine(P, 'hut', [e[0], 4.8, e[1]], [f[0], 4.8, f[1]], 0.9, 1.5, 1, 1);
     place('hut', P);
     yield 0;
   }
