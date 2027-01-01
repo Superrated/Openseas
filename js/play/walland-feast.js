@@ -60,6 +60,7 @@ FST.G = {
 const FSB = {}; // what is built
 const fstOn = () => !!FST.st;
 const fstDown = k => FST.st !== '' && FST.G[k].s > 0; // (he or she is not at home)
+const fstHere = () => lndHere() && Math.hypot(B.x - FST.S.x, B.z - FST.S.z) < 1400; // (within sight of the island)
 const fstAboard = () => Object.values(FST.G).filter(g => g.s === 1);
 // not in the picture, or too far off to see it come
 const _fsV = new THREE.Vector3();
@@ -430,6 +431,7 @@ function fstMarkTick(dt, X, Z) {
 const FST_PLACES = { village: [40, 90], cape: [535, 66], south: [548, 124], north: [562, -18], hut: [320, 234], mill: [-200, 178], raft: [34, 133] };
 function fstDress(now) {
   FST.st = 'up';
+  FST.over = 0;
   FST.up = {};
   if (now) for (const k in FST_PLACES) FST.up[k] = 1;
   FST.tod = 0;
@@ -442,6 +444,7 @@ function fstDress(now) {
 }
 function fstUndress() {
   FST.st = '';
+  FST.over = 0;
   FST.up = {};
   FST.rest = 2400;
   for (const k in FST.G) FST.G[k].s = 0;
@@ -449,7 +452,16 @@ function fstUndress() {
 // now and then, by day, when he is under way and has nothing in hand
 function fstWant(dt) {
   const S = LND.s;
-  if (FST.st === 'up' && (DARK > 0.6 || wrcBusy())) return fstUndress(), (FST.rest = 300);
+  if (wrcBusy() && (FST.st === 'up' || FST.st === 'end')) return fstUndress(), (FST.rest = 300);
+  // (not taken up before dark: then it is over, and the flags come down where he is not looking)
+  if (FST.st === 'up' && DARK > 0.6) FST.over = 1;
+  // (the night of it ends when he has sailed about in it for a while, or is gone)
+  if (FST.st === 'end' && LND.st === 'sail' && ((FST.t += dt) > 240 || LND.far > 700)) FST.over = 1;
+  if (FST.over) {
+    for (const k in FST_PLACES) if (FST.up[k] && fstUnseen(...FST_PLACES[k], 260)) FST.up[k] = 0;
+    if (!Object.values(FST.up).some(v => v)) fstUndress(), (FST.rest = LND.s.f ? 2400 : 900);
+    return;
+  }
   if (FST.st) return;
   if (FST.rest > 0) FST.rest -= dt;
   const free = fstCount() >= 2 && S.j === 4 && LND.st === 'sail' && !lndBusy() && !wntRun() && !(FST.rest > 0) && WX.tod > 0.28 && WX.tod < 0.66 && (WX.stS || 0) < 0.3;
@@ -518,7 +530,7 @@ function fstMeet() {
       if (G.ymke.s === 0) setTimeout(() => { if (G.krijn.s === 1) fstSay('ymke2'); fstHop('ymke', 1); }, 900);
       const p = LND.at[K];
       for (const b of FST.boats) if (b.k === 'cape') (b.go = true), (b.x = p.x + p.nx * 5 + 9 * (b.i % 2 ? 1 : -1)), (b.z = p.z + p.nz * 5);
-    } else if (G.ymke.s === 0) fstSay('noTetje');
+    } else if (G.ymke.s === 0) sayNow('Ymke', LND_SAY.noTetje);
   }
   return off;
 }
@@ -527,7 +539,7 @@ function fstEnd() {
   const dk = $('lndDark'), S = FST.S, R = FST.RAFT, G = FST.G;
   lndBar([]);
   FST.st = 'end';
-  for (const k of ['ymke', 'krijn', 'auke']) if (G[k].s === 1) void 0;
+  FST.t = 0;
   LND.wait = 3.2;
   LND.then = () => {
     dk.classList.add('on');
@@ -870,6 +882,26 @@ const FST_TUNE = [
 ];
 const FST_CH = [[50, 57, 66], [55, 59, 67], [57, 61, 64], [50, 57, 66], [50, 57, 62], [55, 59, 67], [50, 57, 66], [57, 61, 64]]; // (one a bar; the second half leans on the fifth)
 const FST_BEAT = 0.44; // seconds, three notes each
+// a short breath of the squeezebox: the reed tone of music-tones.js, quicker than padPlay can (and silent from the very first sample, or it ticks)
+function fstReed(midi, t, len, vel) {
+  let z = 0;
+  for (let i = 1; i < 4; i++) if (Math.abs(midi - PADZ[i]) < Math.abs(midi - PADZ[z])) z = i;
+  const B1 = TONE.pads['reed' + z];
+  if (!B1) return;
+  const C = AU.C, s = C.createBufferSource(), g = C.createGain();
+  s.buffer = B1;
+  s.loop = true;
+  s.playbackRate.value = Math.pow(2, (midi - PADZ[z]) / 12);
+  g.gain.value = 0;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vel, t + 0.045);
+  g.gain.setValueAtTime(vel, t + len);
+  g.gain.linearRampToValueAtTime(0, t + len + 0.1);
+  s.connect(g);
+  g.connect(FSB.out);
+  s.start(t, Math.random() * 5);
+  s.stop(t + len + 0.15);
+}
 function fstTune(dt, X, Z) {
   const d = Math.hypot(FST.RAFT[0] - X, FST.RAFT[1] - Z), at = FST.up.raft && FST.st ? smooth(230, 25, d) : 0, G = FST.G, go = FST.st === 'go' || FST.st === 'end', on = go || at > 0.02, ab = k => (go && G[k].s === 1 ? 1 : 0);
   FST.live = lerp(FST.live, LND.st === 'sail' ? 0.25 + 0.75 * smooth(3, 8.5, B.speed) : 0.7, Math.min(1, dt));
@@ -890,13 +922,13 @@ function fstTune(dt, X, Z) {
   const v = { pluck: Math.max(ab('tetje'), 0.8 * at), flute: Math.max(ab('ymke'), FST.st === 'end' || G.ymke.s === 2 ? at : 0), box: Math.max(ab('krijn'), G.krijn.s === 2 ? at : 0), drum: Math.max(ab('auke'), 0.7 * at) }, lone = !v.pluck && !v.flute;
   while (FST.next < now + 0.5) {
     const t = FST.next, s = FST.step++, bar = Math.floor(s / 12) % 16, i = s % 12, b = bar % 8, n = FST_TUNE[b][i], L = FST.live, low = bar > 7 && v.flute;
-    if (n && v.pluck) onePlay('kalimba', n - 12, t, 0.34 * v.pluck * (i % 3 ? 0.7 : 1), FSB.out, -0.2);
-    if (n && v.flute && (i % 3 === 0 || bar % 4 > 1)) mNote('flute', low ? n : n - 12 + 12, t, FST_BEAT * (i % 3 ? 0.33 : 0.62), 0.032 * v.flute, FSB.out);
-    if (n && lone && v.box) mNote('harp', n - 12, t, 0.4, 0.05 * v.box, FSB.out);
+    if (n && v.pluck) onePlay('kalimba', n - 12, t, 0.25 * v.pluck * (i % 3 ? 0.7 : 1), FSB.out, -0.2);
+    if (n && v.flute && (i % 3 === 0 || bar % 4 > 1)) mNote('flute', low ? n : n - 12 + 12, t, FST_BEAT * (i % 3 ? 0.33 : 0.62), 0.14 * v.flute, FSB.out);
+    if (n && lone && v.box) mNote('harp', n - 12, t, 0.4, 0.12 * v.box, FSB.out);
     if (v.box && i % 3 === 0) {
       const c = FST_CH[b], up = i % 6 === 3;
-      if (up) for (const m of c.slice(1)) padPlay('reed', m, t, FST_BEAT * 0.5, 0.05 * v.box, FSB.out, 0.05, 0.12);
-      else mNote('harp', c[0] - (i ? 5 : 0), t, 0.5, 0.06 * v.box, FSB.out);
+      if (up) for (const m of c.slice(1)) fstReed(m, t, FST_BEAT * 0.5, 0.11 * v.box);
+      else mNote('harp', c[0] - (i ? 5 : 0), t, 0.5, 0.1 * v.box, FSB.out);
     }
     if (v.drum) {
       if (i % 6 === 0) onePlay('frame', 0, t, 0.3 * v.drum, FSB.out, 0.1);
@@ -911,7 +943,7 @@ function fstTune(dt, X, Z) {
   const _m = musicTick;
   musicTick = function () {
     const r = _m.apply(this, arguments);
-    if (MU.nodes && AU.C && fstOn() && (FST.st === 'go' || FST.st === 'end') && lndHere()) MU.nodes.out.gain.setTargetAtTime(MU.vol * 0.16, AU.C.currentTime, 1.2);
+    if (MU.nodes && AU.C && fstOn() && (FST.st === 'go' || FST.st === 'end') && fstHere()) MU.nodes.out.gain.setTargetAtTime(MU.vol * 0.16, AU.C.currentTime, 1.2);
     return r;
   };
 }
@@ -920,22 +952,22 @@ function fstTune(dt, X, Z) {
   const _w = weatherUpdate;
   weatherUpdate = function () {
     _w.apply(this, arguments);
-    if (!lndHere() || (FST.st !== 'go' && FST.st !== 'end')) return;
+    if (!fstHere() || (FST.st !== 'go' && FST.st !== 'end')) return;
     const L = WX.loc, w = clamp(L.ws, 0.55, 0.85), f = w / (L.ws || 1);
     Object.assign(L, { storm: 0, rain: 0, fog: 0, ws: w, wx: L.wx * f, wz: L.wz * f });
     WX.stS *= 0.97;
     KU.uCover.value = Math.min(KU.uCover.value, 0.3);
     if (FST.st === 'go') WX.tod = FST.tod;
-    else if (WX.tod < 0.5 ? WX.tod > 0.24 : false) void 0;
-    else if (WX.tod > 0.93) WX.tod = 0.93; // (the night of it lasts until he stays, or goes)
+    else if (!FST.over && (WX.tod > 0.93 || WX.tod < 0.5)) WX.tod = 0.93; // (the night of it lasts until he stays, or goes)
   };
 }
 // (as long as he has guests nothing else begins: no small race, no tale, no remark. The whole game asks here: sea/director.js)
 {
   const _l = storyMoment;
-  storyMoment = function () { return ((FST.st === 'go' || FST.st === 'end') && lndHere() && LND.far < 900) || _l.apply(this, arguments); };
+  storyMoment = function () { return ((FST.st === 'go' || FST.st === 'end') && fstHere()) || _l.apply(this, arguments); };
 }
 function fstTick(dt) {
+  if (FST.st === 'end' && !fstHere()) fstUndress();
   if (!lndHere() || !LNB.hut || !WTD.done || !WTC.made || !LND.g.visible) {
     if (FSB.made && FSB.was) {
       FSB.was = false;
@@ -956,7 +988,7 @@ function fstTick(dt) {
   fstMarks();
   if (!CUT.on) fstWant(dt);
   fstMarkTick(dt, X, Z);
-  if (fstOn()) for (const k in FST_PLACES) if (!FST.up[k] && fstUnseen(...FST_PLACES[k], 380)) FST.up[k] = 1;
+  if (fstOn() && !FST.over) for (const k in FST_PLACES) if (!FST.up[k] && fstUnseen(...FST_PLACES[k], 380)) FST.up[k] = 1;
   if (FST.st === 'go') {
     FST.t += dt;
     WRC.nope = Math.max(WRC.nope || 0, 2);
