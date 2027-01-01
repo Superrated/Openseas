@@ -21,9 +21,9 @@ BIG.Walland = {
   ways: [[[42, 88], [40, 70], [31, 60], [16, 55], [4, 48]], [[40, 70], [64, 66], [90, 72], [108, 96], [114, 124]], [[4, 48], [-40, 62], [-100, 88], [-160, 84], [-208, 102]], [[214, 172], [230, 120], [262, 70], [330, 40], [430, 46], [505, 52]]],
   parts: [
     {
-      name: 'De Duinen', pin: { canoe: [-521, 32] }, at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 4.6, rise: 45, kind: 'dunes', rough: 1.3, crest: 9.5, net: 4.6,
+      name: 'De Duinen', pin: { canoe: [-521, 32] }, at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 4.6, rise: 45, kind: 'dunes', rough: 1.3, crest: 13.5, net: 4.6,
       dials: { palette: 'Ochre & teal', tint: { grass: ['#cfca7e', '#e6d9a4', '#a9b660'], sand: '#f0dfae' }, dry: 0.9, green: 0.05, marks: 'bones pyre canoe' },
-      things: [['tuft', 210, 5, 200, 1.5, 0.75], ['gorse', 12, 10, 200, 1, 0.7], ['wind', 1.6, 25, 200, 0.9, 0.6]]
+      things: [['tuft', 110, 5, 200, 1.5, 0.9], ['gorse', 12, 10, 200, 1, 0.7], ['wind', 1.6, 25, 200, 0.9, 0.6]]
     },
     {
       name: 'De Hoge Wand', at: [-240, -130], shore: 'cliff', edge: 27, high: 31, rise: 60, rough: 1.1,

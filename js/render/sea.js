@@ -48,6 +48,8 @@ const SU = {
   // the wind over a large island during its race, and what lies under the water round it: a picture lying over it (r: wind, half is as it blows, g: mud, b: how high the bottom lies, -5 to 0.5 m, a: light, 0 under
   // a cliff), where it lies, how strongly each shows (play/walland-race.js), how far the tide has gone down (play/walland-tide.js)
   uWm: { value: null },
+  uWn: { value: null }, // (weed, banks, cliffs and foam round a large island: play/walland-coast.js)
+  uWnK: { value: 0 },
   uWmB: { value: new THREE.Vector4(0, 0, 1, 1) },
   uWmK: { value: new THREE.Vector3(0, 0, 0) },
   uIsl: { value: [...Array(8)].map(() => new THREE.Vector4(0, 0, 0, 0)) },
@@ -155,7 +157,7 @@ const seaMat = new THREE.ShaderMaterial({
       vRef=0.0; vec2 cu=p0-uCamP.xz; float cl=length(cu); cu/=max(cl,1.0); float up=uCamP.y/max(cl,8.0);
       for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.w>0.0){ vec2 q=I.xy-p0; float t=dot(q,cu), la=abs(q.x*cu.y-q.y*cu.x)/(I.z*0.86); if(t>0.0&&la<1.0){ float s=max(0.0,t-I.z*0.86*sqrt(1.0-la*la)); vRef=max(vRef,smoothstep(1.0,0.2,s*up/(I.w*(1.0-la*la*0.8)))*smoothstep(1.0,0.45,la)); } } } }`,
   fragmentShader: `${GLW} uniform float uPoly; uniform float uAmp; uniform float uStorm; uniform float uWs; uniform float uLines; uniform float uFogD; uniform float uStyle; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform vec3 uP4; uniform vec3 uFogC; uniform vec2 uWd; uniform vec3 uSun; uniform float uSunA;
-    uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform sampler2D uWm; uniform vec4 uWmB; uniform vec3 uWmK; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec3 uSnd; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; uniform vec4 uTwn; uniform vec4 uTwC; uniform float uCsK; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
+    uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform sampler2D uWm, uWn; uniform float uWnK; uniform vec4 uWmB; uniform vec3 uWmK; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec3 uSnd; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; uniform vec4 uTwn; uniform vec4 uTwC; uniform float uCsK; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
     void main(){ vec2 p=vW.xz; float d=length(p-uCamP.xz);
       // the shape of the water here: the long swells handed on from the corners, the flat facet itself, and the wind's chop from a
       // texture (two looks, small and large: far cheaper than sums of sines, and it never flickers far away)
@@ -249,8 +251,19 @@ const seaMat = new THREE.ShaderMaterial({
       // round a large island: where the land takes the wind the water lies flat and pale, where it squeezes it the water is dark and ruffled; and the mud under the flats
       if(uWmK.y>0.0){ vec2 mq=(p+vec2(7.0*nz+4.0*fz,7.0*fz-4.0*nz)-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec4 M=texture2D(uWm,mq); float mw=M.r*1.992, mf=0.03+0.0002*d;
         float ma=(1.0-smoothstep(0.80-mf,0.80+mf,mw))*uWmK.x, mb=(1.0-smoothstep(0.60-mf,0.60+mf,mw))*uWmK.x, mc=smoothstep(1.10-mf,1.10+mf,mw)*uWmK.x;
-        c=mix(c,mix(uP3,uFogC,0.55),ma*0.36+mb*0.34); c=mix(c,uP1*vec3(0.75,0.90,1.0),mc*0.60*smoothstep(0.04,0.40,sl)); c=mix(c,c*vec3(0.50,0.62,0.75),mc*0.88);
+        float wk=uWnK*(1.0-0.55*clamp(uWmK.x*0.0,0.0,1.0)); vec4 W1=vec4(0.0); if(wk>0.0) W1=texture2D(uWn,mq);
+        c=mix(c,mix(uP3,uFogC,mix(0.55,0.25,wk)),(ma*0.36+mb*0.34)*(1.0-wk*(0.45+0.45*W1.b))); c=mix(c,uP1*vec3(0.75,0.90,1.0),mc*0.60*smoothstep(0.04,0.40,sl)); c=mix(c,c*vec3(0.50,0.62,0.75),mc*0.88);
         if(mc>0.01){ float mg=T1.b+0.55*(T2.b-0.5)+0.5*(T1.a-0.5), me=fwidth(mg)+0.01; c=mix(c,mix(uP3,uP4,0.6),smoothstep(0.84-me,0.84+me,mg)*mc*0.5*smoothstep(8.0,24.0,d)*(1.0-smoothstep(170.0,320.0,d))); } } }
+      // and round such an island the water is no empty sheet: weed and rock below, banks of sand, the cliff standing in the calm, long lines of foam
+      if(uWnK>0.0){ vec2 mq=(p-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec2 wb=vec2(T1.b-0.5,T2.b-0.5), lp=p+vd.xz/max(-vd.y,0.25)*2.5; vec4 N0=texture2D(uWn,(lp+4.0*wb-uWmB.xy)*uWmB.zw); float q1=texture2D(uWv,lp*0.021).b, q2=texture2D(uWv,lp*vec2(0.061,0.067)+0.4).b, lum=dot(uP4,vec3(0.3,0.59,0.11)), nf=(1.0-smoothstep(230.0,420.0,d))*uWnK, see=(1.0-0.55*fres)*(1.0-0.75*uStorm)*nf;
+        // sand: a pale green bank with a lighter back
+        float gs=N0.g+0.34*(q1-0.5)+0.20*(q2-0.5)+0.10*(T2.b-0.5), ge=fwidth(gs)*0.7+0.008; c=mix(c,mix(uShal,uP4*vec3(0.50,0.80,0.74),0.35)*(0.35+0.65*lum),smoothstep(0.30-ge,0.30+ge,gs)*0.55*see); c=mix(c,mix(uP4,vec3(lum),0.25)*mix(uSnd,vec3(0.72,0.86,0.72),0.35)*(0.84+0.25*q2),smoothstep(0.62-ge,0.62+ge,gs)*0.50*see);
+        // weed: dark meadows with a frayed edge, brown and green
+        float ws=N0.r+0.55*(q1-0.5)+0.30*(q2-0.5), we=fwidth(ws)*0.7+0.008, wa1=smoothstep(0.42-we,0.42+we,ws), wb1=smoothstep(0.66-we,0.66+we,ws); c=mix(c,c*vec3(0.52,0.72,0.66),wa1*0.75*see); c=mix(c,mix(uP1*vec3(0.5,0.9,0.62),uShal*vec3(0.34,0.36,0.14)*(0.3+0.7*lum),0.5),wb1*0.62*see);
+        // the cliff in the calm: dark, pulled long, torn by strokes of sky
+        float rr=N0.b*(0.9+0.5*(T1.b-0.5)+0.35*(T2.b-0.5)), re=0.05+0.0006*d; c=mix(c,c*vec3(0.46,0.53,0.56),smoothstep(0.34-re,0.34+re,rr)*0.72*nf*smoothstep(4.0,20.0,d)); c=mix(c,uP1*vec3(0.62,0.72,0.66),smoothstep(0.66-re,0.66+re,rr)*0.42*nf*smoothstep(4.0,20.0,d)); float ss=texture2D(uWv,vec2(p.x*0.018+p.y*0.004,p.y*0.075)).b+0.2*(T2.b-0.5), sf=fwidth(ss)+0.012; c=mix(c,mix(uP3,uFogC,0.35),smoothstep(0.66-sf,0.66+sf,ss)*N0.b*0.38*nf*smoothstep(8.0,30.0,d));
+        // foam, in torn lines
+        float fo=N0.a+0.75*(T1.b-0.5)+0.5*(T2.b-0.5), fe2=fwidth(fo)+0.02; c=mix(c,mix(uP4,uP3,0.15),smoothstep(0.66-fe2,0.66+fe2,fo)*0.62*smoothstep(7.0,22.0,d)*nf); } }
       // gusts: a dark ruffled patch coming down the wind, with a ragged edge and a darker heart; now and then a short pale ripple
       if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
         gl+=0.10*sin(p.x*0.13+uT*0.5+sin(p.y*0.09)*2.2)+0.07*sin(p.y*0.21-uT*0.7+sin(p.x*0.12)*1.8)+0.03*fz;

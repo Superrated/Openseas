@@ -85,8 +85,8 @@ function* bigMake(name) {
     sd = S.seed,
     // dunes with a crest: [where on the wave (0 to 0.7 the long windward side, from there to 1 the steep lee), how high (0 to 1)]. The west wind made them, some were blown open
     dune = (x, z) => {
-      const a = fbm(x * 0.011 + 5, z * 0.011, sd + 415), b = fbm(x * 0.03, z * 0.03 + 8, sd + 416), f = (x * 0.9 + z * 0.34) / 49 + 2.1 * a + 0.5 * b + 40, u = f - Math.floor(f),
-        k = clamp(0.62 + 1.9 * fbm(Math.floor(f) * 3.7 + x * 0.006, z * 0.02 + 3, sd + 417), 0.16, 1);
+      const a = fbm(x * 0.011 + 5, z * 0.011, sd + 415), b = fbm(x * 0.03, z * 0.03 + 8, sd + 416), f = (x * 0.9 + z * 0.3) / 62 + 2.1 * a + 0.5 * b + 40, u = f - Math.floor(f),
+        k = clamp(0.6 + 2.4 * fbm(Math.floor(f) * 3.7 + x * 0.006, z * 0.02 + 3, sd + 417), 0.16, 1);
       return [u, k * (u < 0.7 ? Math.pow(u / 0.7, 1.35) : Math.pow((1 - u) / 0.3, 1.15))];
     },
     endOf = q => smooth(0.3, 0.44, q), // (how much of the shore is a beach: 0 where the cliff still stands, 1 where it is gone)

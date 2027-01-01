@@ -8865,9 +8865,9 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
             c = mix(mul(P.sand, 0.9 + 0.14 * n2), mul(mix(P.grass[1], P.grass[0], 0.3 + n3), 0.94), smooth(0.1, 0.8, gr) * 0.1);
             c = mix(c, [P.sand[0] * 0.9, P.sand[1] * 0.78, P.sand[2] * 0.66], smooth(0.34, 0.1, u) * 0.5 * up);
             c = mix(c, [0.37, 0.4, 0.15], gr * 0.72);
-            c = mix(c, mul(P.sand, 1.1), le * (1 - gr) * 0.8);
-            const h = 0.97 + 0.07 * n3, w2 = SP.big.way(X, Z);
-            void w2;
+            c = mix(c, [P.sand[0] * 0.66, P.sand[1] * 0.64, P.sand[2] * 0.78], le * smooth(1.02, 0.9, u) * 0.85 * up);
+            c = mix(c, mul(P.sand, 1.16), smooth(0.56, 0.66, u) * smooth(0.72, 0.68, u) * (1 - gr) * up * 0.8);
+            const h = 0.97 + 0.07 * n3;
             return mul(c, h * (1 + clamp(li * 0.3, -0.14, 0.14)));
           }
           const st = sl + 0.5 * n3;
