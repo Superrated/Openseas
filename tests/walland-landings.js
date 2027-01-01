@@ -2,6 +2,7 @@
 //   node walland-landings.js look  x_z_h[_hour],..  [windFrom] [out/x]     phone pictures from a place (metres from the middle, bow in hundredths of a radian, hour of the day in hundredths)
 //   node walland-landings.js js    <file>                                  runs a file in the page (async function body), prints what it returns; it may call SHOT(name)
 //   TIDE=0 high water, 1 low (falling from there); mud, cove, shut, anchor, quay, wreck: walland-tide.js
+//   feast, feastodd, feastlook, feastcam: walland-feast.js
 //   ZOOM=n brings the camera that much closer (scale)      W=1 H=1 other sizes
 const {chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
 const fs=require('fs'),path=require('path'),http=require('http');

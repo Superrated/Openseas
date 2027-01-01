@@ -51,7 +51,7 @@ if(what==='feastodd'){const o=await pg.evaluate(async()=>{const L=[],S=BIG.Walla
 if(what==='feastlook'){const [list,w='225',out='out/fe']=args;await pg.evaluate(async w=>{await R.feast('changed',+w)},w);let k=0;
  for(const p of list.split(',')){const r=await pg.evaluate(async([p,n,z0])=>{const [x,z,h,t='45',o='u']=p.split('_');if(z0)cam.z=cam.zw=z0;
   if(/n/.test(o)){LND.s=LND_NEW();FST.mark={}}else{LND.s=Object.assign(LND_NEW(),{j:4,n:3,r:3,w:1,said:'qhkKYQ123b'})}
-  fstUndress();WNT.DAY.t=1e9;if(!/[mn]/.test(o))fstDress(true);R.tod=+t/100;if(/[ga]/.test(o))FST.st='go';if(/a/.test(o)){FST.G.tetje.s=2;for(const k of ['ymke','krijn','auke'])FST.G[k].s=1;for(const q of FSB.sea)q.on=q.k=1}FST.tod=+t/100;
+  FSB.s=LND.s;fstUndress();WNT.DAY.t=1e9;if(!/[mn]/.test(o))fstDress(true);R.tod=+t/100;if(/[ga]/.test(o))FST.st='go';if(/a/.test(o)){FST.G.tetje.s=2;for(const k of ['ymke','krijn','auke'])FST.G[k].s=1;for(const q of FSB.sea)q.on=q.k=1}FST.tod=+t/100;
   if(/a/.test(o)){FST.trail.length=0;const a=h/100;for(let i=0;i<60;i++)FST.trail.push([+x+Math.sin(a)*2*i,+z+Math.cos(a)*2*i]);for(const b of FST.boats)if(b.k!=='raft')Object.assign(b,{go:true,x:+x+Math.sin(a)*(20+10*(b.i-4)),z:+z+Math.cos(a)*(20+10*(b.i-4)),h:a})}
   R.pin=[BIG.Walland.x+ +x,BIG.Walland.z+ +z,h/100,4];cam.yo=0;for(let i=0;i<110;i++){tick();await new Promise(r=>RealTimeout(r,4))}R.pin[3]=0;await SHOT(n);R.pin=null;return p+' DARK '+DARK.toFixed(2)+' marks '+JSON.stringify(FST.mark)+' '+__R.info.render.calls+' orders '+(__R.info.render.triangles/1e3|0)+'k '+R.said.splice(0).filter(t=>!/hint/.test(t)).join(' / ')},[p,out+'_'+String(k++).padStart(2,'0'),+(process.env.ZOOM||0)]);console.log(r,await pg.evaluate(()=>TEST.errors.splice(0,3).join()))}}
 };

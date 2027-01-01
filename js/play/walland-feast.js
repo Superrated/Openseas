@@ -7,7 +7,7 @@
 //  THE FEAST: once two of these are there, now and then (fstWant). Flags, lanterns, a raft to dance on in the bay. FST.st: '' none, 'up' dressed, 'go' he is fetching them, 'end' the night of it
 //    who goes where    FST.G. Tetje from the raft to the lighthouse: she minds the lamp, and only then Ymke comes down. Krijn from the mud, Auke from the mill: any order. The wind (which side
 //                      of the cape), the tide (straight over the flats, or by the creek) and the way round decide it. Where the tall flag flies somebody waits
-//    the lamps         twelve of them float round the island, dark. Whoever sits with him lights each one he passes close by. They ask for nothing
+//    the lamps         seventeen of them float round the island, dark. Whoever sits with him lights each one he passes close by. They ask for nothing
 //    the boats         of each landing he has been at come after him, in his own track (FST.trail)
 //    the tune          each guest brings a part of it (fstTune); the harder she sails the livelier
 //    the light         falls with what he has done, not with the clock: he cannot be too late
@@ -28,7 +28,7 @@ const FST = {
   // the raft in the bay, and the jetty at the mill
   RAFT: [34, 133],
   // the lamps on the water, round the south side and the cape (x, z)
-  LAMPS: [[-26, 178], [-84, 196], [-146, 214], [92, 214], [150, 248], [224, 250], [286, 300], [392, 300], [452, 232], [512, 178], [624, 140], [672, 26], [606, -70]],
+  LAMPS: [[-30, 188], [-84, 200], [-146, 214], [92, 216], [152, 260], [224, 262], [286, 306], [388, 328], [452, 232], [512, 178], [624, 140], [672, 26], [606, -70], [-12, 268], [176, 338], [478, 330], [572, 240]],
   // small boats: where they lie. The first four stay in the bay
   BOATS: [['raft', 16, 126], ['raft', 52, 142], ['raft', 20, 145], ['raft', 56, 124], ['mill', -182, 186], ['mill', -176, 193], ['mill', -212, 190], ['hut', 312, 222], ['hut', 331, 224], ['cape', 0, 0], ['cape', 0, 0]]
 };
@@ -452,9 +452,9 @@ function fstUndress() {
 // now and then, by day, when he is under way and has nothing in hand
 function fstWant(dt) {
   const S = LND.s;
-  if (wrcBusy() && (FST.st === 'up' || FST.st === 'end')) return fstUndress(), (FST.rest = 300);
+  if (wrcBusy() && FST.st) return fstUndress(), (FST.rest = 300);
   // (not taken up before dark: then it is over, and the flags come down where he is not looking)
-  if (FST.st === 'up' && DARK > 0.6) FST.over = 1;
+  if (FST.st === 'up' && DARK > 0.6 && (WX.tod > 0.8 || WX.tod < 0.2)) FST.over = 1;
   // (the night of it ends when he has sailed about in it for a while, or is gone)
   if (FST.st === 'end' && LND.st === 'sail' && ((FST.t += dt) > 240 || LND.far > 700)) FST.over = 1;
   if (FST.over) {
@@ -470,7 +470,7 @@ function fstWant(dt) {
 }
 function fstBegin() {
   FST.st = 'go';
-  FST.t = 0;
+  FST.t = FST.over = 0;
   FST.tod = clamp(WX.tod, 0.6, 0.7);
   if (!LND.s.f) LND.s.f = 0;
 }
@@ -617,7 +617,7 @@ function fstLampsOnWater(dt, X, Z) {
     if (FST.st === 'go' && !q.on && d < 13 && who.length && LND.st === 'sail') {
       q.on = 1;
       FST.lit++;
-      chime([62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 90].slice(0, 13).map(m => m).slice(FST.lit - 1, FST.lit), 0.1, 0.12);
+      chime([[62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86, 88, 90][Math.min(12, FST.lit - 1)]], 0.1, 0.12); // (each a step higher)
       if (SX.C) marimba(mtof(50 + [0, 7, 4, 9][FST.lit % 4]), 0.08);
       buzz(12);
       FST.spark = { q, t: 0, from: _fsV.copy(who[0].m.position).clone() };
@@ -629,7 +629,7 @@ function fstLampsOnWater(dt, X, Z) {
     q.y = Math.max(g, seaY(x, z));
   }
 }
-const fstFree = (x, z) => wrcRead(WRF.D, x, z) > 9 && wtdBed(x, z) + WTD.v < -0.9 && !WRC.STONES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 4) && !ROCKS.some(e => Math.hypot(e.o.x - FST.S.x - x, e.o.z - FST.S.z - z) < e.o.s * 1.35 + 4) && Math.hypot(x - FST.RAFT[0], z - FST.RAFT[1]) > 13;
+const fstFree = (x, z) => !!WRF.D && wrcRead(WRF.D, x, z) > 9 && wtdBed(x, z) + WTD.v < -0.9 && !WRC.STONES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 4) && !ROCKS.some(e => Math.hypot(e.o.x - FST.S.x - x, e.o.z - FST.S.z - z) < e.o.s * 1.35 + 4) && Math.hypot(x - FST.RAFT[0], z - FST.RAFT[1]) > 13;
 function fstFleet(dt) {
   const S = FST.S, T = FST.trail, X = B.x - S.x, Z = B.z - S.z;
   if (FST.st === 'go' && LND.st !== 'lie') {
@@ -984,6 +984,8 @@ function fstTick(dt) {
     return;
   }
   FSB.was = true;
+  // (another DEV button has begun the island anew: what was going on is over)
+  if (FSB.s !== LND.s) { if (FSB.s && FST.st) fstUndress(); FSB.s = LND.s; }
   const X = B.x - FST.S.x, Z = B.z - FST.S.z;
   fstMarks();
   if (!CUT.on) fstWant(dt);

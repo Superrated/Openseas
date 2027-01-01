@@ -258,8 +258,10 @@ function wallandFeast(what) {
       LND.wait = LND.dark = WTC.in = 0;
       WKL.go = null;
       WRC.nope = 20;
+      FSB.s = LND.s;
       FST.mark = { mill: 1, wash: 1, mast: 1 };
       fstUndress();
+      FST.rest = FST.since = 0;
       D.sail.windWander = 0;
       D.sail.windDir = what === 'changed' ? 225 : FEAST_WINDS[feastWindN++ % 4];
       const S = LND.S, at = { changed: [-120, 262, 0.7], raft: [52, 160, 0.6], last: [66, 300, 0.1] }[what];
