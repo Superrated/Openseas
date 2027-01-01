@@ -12,7 +12,7 @@ const ISLE = {};
 const ISLE_GEO = {};
 // (each part once: its places, and its colours with the island's own colour still left out)
 // rock and ice planed in Blender, where some edges were left sharp: those get the line from the light, as wide as the planed ones. (Not turf, not buildings)
-const ISLE_ROCK = /^stone|^cliff (block|column|layer|face|fallen|back)|^great (pillow|jotun|ice(?!.*glow)|thera$|young$|smallone$|cailleach|hag|cairn$|holm|gate$)/;
+const ISLE_ROCK = /^stone (stack|needle|gate)|^cliff (block|column|layer|face|fallen|back)|^great (pillow|jotun|ice(?!.*glow)|thera$|young$|smallone$|cailleach|hag|cairn$|holm|gate$)/;
 function isleGeo(name) {
   let q = ISLE_GEO[name];
   if (q !== undefined) return q;
@@ -27,7 +27,7 @@ function isleGeo(name) {
   let r = 0;
   for (let i = 0; i < P.length; i += 3) r = Math.max(r, Math.abs(P[i]), Math.abs(P[i + 1]), Math.abs(P[i + 2]));
   const leaf = /^leaf (?!tuft|posy)|tree|bloom|cypress|mangrove|thorn|toad/.test(name),
-    E = ISLE_ROCK.test(name) ? edgesOf(P, 0.08, /^stone/.test(name) ? 0.42 : 0.56, 0.2) : / glow$|^stone|^great|^cliff (?!flute)|tuft|posy/.test(name) ? null : edgesOf(P, Math.max(0.012, Math.min(leaf ? 0.026 : 0.042, r * (leaf ? 0.008 : 0.012))), leaf ? 0.5 : 0.56);
+    E = ISLE_ROCK.test(name) ? edgesOf(P, 0.08, /^stone/.test(name) ? 0.42 : 0.56, /^stone/.test(name) ? 0 : /^great/.test(name) ? 0.35 : 0.2) : / glow$|^stone|^great|^cliff (?!flute)|tuft|posy/.test(name) ? null : edgesOf(P, Math.max(0.012, Math.min(leaf ? 0.026 : 0.042, r * (leaf ? 0.008 : 0.012))), leaf ? 0.5 : 0.56);
   return (ISLE_GEO[name] = { P, C: g.attributes.color.array, K, E });
 }
 // a few rocks by themselves, in the light and with the lines of the rock of the island they lie at. list: [model, [colour, ..] or null, x, y, z, turn, size, over x, over z]
