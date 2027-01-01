@@ -14,7 +14,9 @@ const LND_NEW = () => ({
   j: 0, // 0 the glass is on the quay   1 aboard   2 up in the tower, no oil yet   3 the oil is aboard   4 it burns
   said: '', // which lines have been said for good
   look: 0, // how often he looked out from the gallery
-  fat: 0 // seconds of eel fat left on the keel
+  fat: 0, // seconds of eel fat left on the keel
+  n: 0, // the cradle: 0 at Krijn's   1 aboard   2 afloat   3 where it belongs (play/walland-night.js)
+  cloth: 0 // Ymke has hung a cloth in her lamp
 });
 const LND = {
   s: LND_NEW(),
@@ -60,7 +62,7 @@ const lndOnce = k => (LND.s.said.includes(k) ? false : ((LND.s.said += k), true)
 const lndW = p => ({ x: p.x + LND.S.x, z: p.z + LND.S.z });
 const lndHere = () => ISL.some(e => e.o.big === 'Walland');
 // something else has the word: the race, a fight, a picture, a harbour
-const lndBusy = () => wrcBusy() || RACE.state === 'on' || RACE.state === 'count' || REG.on || GD.on || CUT.on || DOCK.on || !!DOCK.out || !!HBR.e || !!ENC.cur || (MENU.title || MENU.paused);
+const lndBusy = () => wrcBusy() || WNT.halt > 0 || RACE.state === 'on' || RACE.state === 'count' || REG.on || GD.on || CUT.on || DOCK.on || !!DOCK.out || !!HBR.e || !!ENC.cur || (MENU.title || MENU.paused);
 // near the island its own people and jobs have the word: no pins, tips, sights or cards of the ordinary game (he asked for that quiet at the lit lamp)
 const lndQuiet = () => lndHere() && LND.g.visible && LND.far < 900 && !HBR.e && !CUT.on;
 {
@@ -217,7 +219,7 @@ function lndBuild() {
   }
   LNB.up = new THREE.Vector3(0, 1, 0);
   LNB.smoke = [lndSmoke(320, 6, 237, 0x4a4540, 0.8), lndSmoke(535, 63.5, 66, 0x35322e, 2.3)];
-  // the beam: long, slow, and a little green of the eel oil. Two arms, as every lighthouse here has them
+  // the beam: long, slow, and a little green of the eel oil. Once round in fifteen seconds
   navLight((LNB.nav = { x: LND.S.x + LND.LAMP[0], z: LND.S.z + LND.LAMP[2], q: { name: '', id: 'light' }, e: { o: { name: '' } } }));
   const g = LNB.nav.g;
   LND.g.add(g);
@@ -226,6 +228,7 @@ function lndBuild() {
   LNB.cone = new THREE.MeshBasicMaterial({ color: 0xf2f0ae, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   if (typeof beamSoft === 'function') beamSoft(LNB.cone, 'y');
   g.traverse(m => { if (m.isMesh && m.material === NAVL.cm) (m.material = LNB.cone), m.scale.set(1, 2.6, 1); });
+  g.children.filter(c => c.children.length)[1].visible = false; // (both arms of navLight point the same way: one is enough, twice as strong)
   // the glass on the quay, and what he has aboard
   LNB.quay = lndMesh([['yard crates1', ['#d0b184'], 0, 0, 0, 0.4, 1.15]]);
   LNB.quay.position.set(LND.S.x + 45.6, 1.62, LND.S.z + 107.4);
@@ -372,7 +375,10 @@ const lndLeave = ['Cast off', () => lndGo()];
 function lndMeet() {
   const S = LND.s;
   let bar;
-  if (LND.k === 'cove') return lndBar(wtcMeet());
+  if (LND.k === 'cove') return lndBar(wntCove() || wtcMeet());
+  // (the cradle, play/walland-night.js: who has something to say about it says that)
+  const night = LND.k === 'hut' ? !S.not && wntHut() : wntCape();
+  if (night) return lndBar(night);
   const dark = wtcSeen(LND.k === 'hut' ? 'Krijn' : 'Ymke'); // (he comes with the dark sail: play/walland-cove.js)
   if (LND.k === 'hut') {
     if (S.j === 2) {
@@ -540,8 +546,8 @@ function lndLampTick(dt) {
   N.visible = k > 0.01;
   if (N.visible) {
     N.rotation.y = time * 0.42;
-    LNB.cone.opacity = 0.3 * k;
-    const dx = camera.position.x - N.position.x, dz = camera.position.z - N.position.z, l = Math.hypot(dx, dz) || 1, th = N.rotation.y, al = Math.abs((dx * Math.cos(th) - dz * Math.sin(th)) / l), f = Math.pow(al, 60) * smooth(2600, 500, d);
+    LNB.cone.opacity = 0.6 * k;
+    const dx = camera.position.x - N.position.x, dz = camera.position.z - N.position.z, l = Math.hypot(dx, dz) || 1, th = N.rotation.y, al = Math.max(0, (dx * Math.cos(th) - dz * Math.sin(th)) / l), f = Math.pow(al, 60) * smooth(2600, 500, d);
     if (CUT.on) LNB.nav.fl.position.set(0, 0, 0);
     else LNB.nav.fl.position.set(dx, camera.position.y - N.position.y, dz).normalize().multiplyScalar(5).applyAxisAngle(LNB.up, -th); // (in front of the panes, wherever you look from)
     LNB.nav.fl.material.depthTest = !CUT.on;
@@ -550,7 +556,8 @@ function lndLampTick(dt) {
     LNB.nav.fl.scale.setScalar((11 + 0.014 * d) * (1 + 3 * f));
   }
   LNB.pane.visible = lit;
-  LNB.smoke[1].on = lit; // (by day you see it too: eel oil smokes)
+  LNB.smoke[1].on = lit && DARK < 0.75; // (nobody sees smoke in the dark, and six puffs are six orders)
+  // (by day you see it too: eel oil smokes)
 }
 // ---------- where to go next: while there is a job, or something she showed him ----------
 function lndNext() {
@@ -558,6 +565,8 @@ function lndNext() {
   if (F && F.t < F.T && !F.met) return { x: F.x, z: F.z, name: F.pin, r: 8 };
   if (j === 1 || j === 3) return LND.side ? Object.assign(lndW(LND.at[LND.side]), { name: 'The lighthouse', r: 20 }) : null;
   if (j === 2) return Object.assign(lndW(LND.at.hut), { name: 'Krijn', r: 20 });
+  if (LND.s.n === 2 && WNT.cr && WNT.cr.wet) return { x: WNT.cr.x, z: WNT.cr.z, name: 'The cradle', r: 8 };
+  if (typeof wntCask === 'function' && wntCask()) return wntCask();
   return null;
 }
 {
@@ -615,8 +624,8 @@ function lndTick(dt) {
   for (const k of ['north', 'south']) {
     const U = LNB[k].userData, on = LND.side === k;
     U.on.visible = on;
-    U.off.visible = !on;
-    if (!on) U.off.children.forEach((m, i) => {
+    U.off.visible = !on && Math.hypot(X - LND.at[k].x, Z - LND.at[k].z) < 330; // (nine orders; from further off it is less than a dot)
+    if (U.off.visible) U.off.children.forEach((m, i) => {
       const f = (time * 0.32 + i * 0.37) % 1;
       m.scale.setScalar(0.7 + 0.8 * f);
       m.material.opacity = 0.95 * smooth(0, 0.15, f) * (1 - f * f);
@@ -628,14 +637,14 @@ function lndTick(dt) {
   const hut = LND.at.hut, dh = Math.hypot(X - hut.x, Z - hut.z), H = LNB.hut.userData;
   if (dh < 75 && LND.st === 'sail' && !race) {
     LND.calm = B.speed < LND.SLOW ? (LND.calm || 0) + dt : 0;
-    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
+    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
   } else if (dh > 110) (LND.calm = 1), (LND.shout = 0);
   LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;
   H.glow.material.color.setScalar(DARK > 0.3 && LND.home ? 1 : 0.16);
   const over = Math.abs(X) < 480 && Z < -90; // (north of the high land: nothing on the south side can be seen from there)
   LNB.hut.visible = dh < 900 && !over;
-  LNB.smoke[0].on = !over;
+  LNB.smoke[0].on = !over && (DARK < 0.75 || dh < 320);
   for (const s of LNB.smoke) lndSmokeTick(s);
   lndSurf(dt);
   lndLampTick(dt);

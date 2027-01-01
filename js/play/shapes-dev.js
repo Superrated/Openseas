@@ -5,7 +5,7 @@
 //  - from the moment they are there nothing is saved any more (SAVE.off, core/save.js): the voyage goes on where it was before the tap
 //  How they are made: islands/island-shape.js, island-parts.js, island-levels.js. Tests: tests/shapes.js, big.js, big-robot.js, tryout.js
 // =====================================================================
-const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js', 'play/walland-race.js', 'play/walland-tide.js', 'play/walland-landings.js', 'play/walland-cove.js', 'play/walland-coast.js'];
+const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js', 'play/walland-race.js', 'play/walland-tide.js', 'play/walland-landings.js', 'play/walland-cove.js', 'play/walland-coast.js', 'play/walland-night.js'];
 let shapesGot = null;
 const shapesLoad = () =>
   shapesGot ||
@@ -196,6 +196,48 @@ function wallandTide(what) {
     () => hint('the island did not arrive: check the connection')
   );
 }
+// the night run (play/walland-night.js). what: 'hut' coming alongside at Krijn's at nightfall; 'cape' the cradle aboard, just before the lighthouse; 'patrol' her lantern coming towards him;
+// 'cove' in front of the high cliff with it; 'after' the night after; 'pirate' by day, a black sail behind the cape
+function wallandNight(what) {
+  if (typeof devShut === 'function') devShut();
+  hint('fetching the island');
+  return shapesLoad().then(
+    () => {
+      bigAdd('Walland');
+      if (wrcBusy()) wrcOff();
+      wrcCard(null);
+      if (LND.st !== 'sail') lndBar(null), (LND.st = 'sail'), document.body.classList.remove('docking');
+      if (B.anchor) toggleAnchor();
+      lndLose();
+      if (WNH.on) wntGone();
+      LND.s = LND_NEW();
+      LND.s.j = 4;
+      LND.s.said = 'qhk';
+      LND.wait = LND.dark = WTC.in = 0;
+      WNT.cr = null;
+      WNT.t = WNT.seen = WNT.caught = WNT.halt = 0;
+      WKL.go = null;
+      WRC.nope = 20;
+      D.sail.windWander = 0;
+      D.sail.windDir = { hut: 225, pirate: 225 }[what] === undefined ? 200 : 225;
+      const day = what === 'pirate', S = LND.S, at = { hut: [296, 214, -1.9], cape: [470, 190, -1.2], patrol: [330, -190, 1.5], cove: [-60, -240, 1.35], after: [-60, -240, 1.35], pirate: [215, 335, 1.35] }[what];
+      WX.tod = day ? 0.45 : what === 'hut' ? 0.84 : 0.91;
+      wtdSet(what === 'cove' || what === 'after' ? 0.7 : 0.1, true);
+      LND.s.n = what === 'hut' || day ? 0 : what === 'after' ? 3 : 1;
+      if (what === 'after') LND.s.cloth = 1;
+      devTo(S.x + at[0], S.z + at[1]);
+      B.h = at[2];
+      B.speed = 4;
+      const t0 = performance.now(), ready = f => { if (LND.F && WTC.made && WNG.P && LND.g.visible) return f(); if (performance.now() - t0 < 15000) setTimeout(() => ready(f), 120); };
+      ready(() => {
+        if (what === 'hut') lndCome('hut');
+        if (what === 'patrol') wntPut('patrol', 13, -1);
+        if (what === 'pirate') WNT.DAY.t = 1e9, wntPut('pirate', 0, 1);
+      });
+    },
+    () => hint('the island did not arrive: check the connection')
+  );
+}
 DEV.sections.splice(1, 0, [
   'Shapes (tryout)',
   [
@@ -209,6 +251,11 @@ DEV.sections.splice(1, 0, [
     ['The tide: high water', () => wallandTide('high'), 'Right where you are, if you are at Walland: straight over the flats, up to the hut from any side. It takes seven minutes to fall and seven to rise, by itself.'],
     ['The tide: low water', () => wallandTide('low'), 'Right where you are. Only the creek is left; a wreck stands on the edge of the mud. Run aground and she slides off by herself.'],
     ['A secret of the tide (gives it away)', () => wallandTide('cove'), 'Try to find it yourself first: somewhere round the island, near low water. This puts you in front of it, with the water low enough.'],
+    ['By night: a thing for Krijn', () => wallandNight('hut'), 'At the hut, at nightfall. Take what he gives you and bring it where he says. Your lantern is out. The lamp you lit yourself sweeps over the water, and a patrol boat goes round with a lantern: what it shines on, they see. Behind a rock, close under a cliff or lying still they see you less. Seen is not lost: big boats cannot go where you can.'],
+    ['By night: the lighthouse, with it aboard', () => wallandNight('cape'), 'The cape, full in the beam. There is more than one way past it.'],
+    ['By night: the patrol comes towards you', () => wallandNight('patrol'), 'On the north side. To try how near she may come.'],
+    ['By night: afterwards (gives it away)', () => wallandNight('after'), 'The night after it has gone well.'],
+    ['By day: a black sail behind the cape', () => wallandNight('pirate'), 'Otherwise only now and then, never in a job or a race. Lose her behind rocks or over the flats, or outsail her. What she throws over to go faster is yours.'],
     ['Back to the game', () => location.reload(), 'Loads the page again: your voyage stands where it was before you came here.']
   ],
   'Islands that are not in the game, to look at. The first three are large. While you are among them nothing is saved.'

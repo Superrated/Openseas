@@ -81,6 +81,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `play/walland-tide.js` | **the tide round Walland** (a tryout, fetched with the large islands): how far the water is down, the bottom round the island and what is drawn of it, mud that holds a keel. The sea stays at 0, the land is lifted |
 | `play/walland-coast.js` | what one sees along that coast (a tryout): falls, the basalt steps, a tower, a crane, dune grass, boats and buoys, birds, and the paint of the water (`uWn`) |
 | `play/walland-cove.js` | what that tide shows (a tryout): the nook in the high cliff, the dark sail, the wreck, boats on their side, gulls on the mud |
+| `play/walland-night.js` | **the night run round Walland and the chase** (a tryout): the cradle, what the beam of the lighthouse lights (the same table draws it and decides it), the patrol with her lantern, what she can see, how she hunts and gives up, the signal in the cliff, and by day now and then a black sail behind a cape |
 | `play/race-craft.js` | **what both kinds of race have in common**: the wind shadow of a sail, puffs laid on the course, the timed start, and what the others make of it (`rcfHelm`). Every number in `RCF`; acts only while a race is on |
 | `play/buoy-runs.js`, `play/races.js` | buoy runs and races (rival boats); when the count at a start gate begins: `raceLineUp` |
 | `life/sea-beasts.js` | the dolphin and whale models, and how they swim |

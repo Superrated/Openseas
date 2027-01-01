@@ -16,6 +16,13 @@
 // =====================================================================
 const LAND = {
   u: {
+    // (two lights that turn and search: NIGHT_GLSL in render/sea.js)
+    uBmA: { value: new THREE.Vector4(0, 0, 60, 0) },
+    uBmD: { value: new THREE.Vector4(1, 0, 1, 1) },
+    uBmT: { value: null },
+    uLaA: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uLaD: { value: new THREE.Vector3(1, 0, 0.3) },
+    uLaR: { value: new THREE.Vector3(1, 1, 1) },
     uSunC: { value: new THREE.Color() },
     uSunP: { value: new THREE.Vector3(0, 1, 0) },
     uAmbC: { value: new THREE.Color() },
@@ -33,7 +40,7 @@ const LAND = {
 const LAND_VERT = (far, big) => `
 #include <common>
 #include <fog_pars_vertex>
-attribute vec3 color;
+${NIGHT_GLSL(false)}attribute vec3 color;
 uniform vec4 uMood; uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD, uCaS, uCaK; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
 varying vec3 vAlb, vPolyW; varying float vTi; uniform vec4 uTi; ${POLY_TI}
 ${far ? (big ? 'attribute vec4 aE; varying vec3 vE;' : '') : 'attribute vec4 aSh, aE; uniform vec4 uShW, uFl; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
@@ -64,6 +71,8 @@ void main() {
   vec3 L=uAmbC+uSunC*(soft?slope(dot(n,uSunP)):steps(dot(n,uSunP)));
   if(made){ float lit=smoothstep(-0.05,0.72,dot(n,uCaS))*uCaK.x; vAlb=capTone(vAlb,lit); L=(capShade(n)+vec3(1.18,1.04,0.82)*1.08*lit)*uSunC*uCaK.z*(PI/2.2); }
   if(uLmp.w>0.0){ vec3 q=uLmp.xyz-W; float d=length(q), f=clamp(1.0-pow(d/uLmp.w,4.0),0.0,1.0); if(d<uLmp.w) L+=uLmC*steps(dot(n,q/d))*f*f/max(d*d,0.01); }
+  // (the two lights that turn, for the whole of a facet at once)
+  if(uBmA.w+uLaA.w>0.0){ vec2 nk=nightLit(W); if(nk.x+nk.y>0.002) L+=${NIGHT_C[0]}*1.5*nk.x*max(dot(n,normalize(vec3(uBmA.x,uBmA.z,uBmA.y)-W)),0.0)+${NIGHT_C[1]}*2.6*nk.y*(0.12+0.88*max(dot(n,normalize(uLaA.xyz-W)),0.0)); }
   L*=RECIPROCAL_PI;
   // the shadows of the clouds, and the warm and the cool side of things
   { vec2 cq=(W.xz-uCsD*uCsT*6.0)*0.0068; float cs=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); L*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,cs)*uCsV); }
