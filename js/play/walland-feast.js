@@ -43,10 +43,10 @@ Object.assign(LND_SAY, {
   noTetje: 'And who minds my lamp? Send me Tetje.',
   krijn: 'Eel, for the table. Nobody need talk to me.',
   krijn2: 'So she came down. Then I sit forward.',
-  ymke2: 'Him? Then I sit forward.',
+  ymke2: 'Him? Then I sit aft.',
+  auke: 'Bread, still warm. Hold her level.',
   // at the first lamp they light
-  ymke: 'Light them all. I knew them all.',
-  auke: 'That one still owes me for flour.'
+  ymke: 'Light them all. I knew them all.'
 });
 SEA_FACES.Tetje = { seed: 31, she: true };
 SEA_FACES.Auke = { seed: 58, she: false };
@@ -59,6 +59,7 @@ FST.G = {
 };
 const FSB = {}; // what is built
 const fstOn = () => !!FST.st;
+const fstDown = k => FST.st !== '' && FST.G[k].s > 0; // (he or she is not at home)
 const fstAboard = () => Object.values(FST.G).filter(g => g.s === 1);
 // not in the picture, or too far off to see it come
 const _fsV = new THREE.Vector3();
@@ -93,7 +94,7 @@ const FST_COL = ['#c0432f', '#efe7da', '#f0bd45', '#2f7a78', '#d9853f', '#33608a
 // many of one thing in one order. What is added to L is drawn: { x, y, z, ry, s, c } in metres from the middle of the island; up: goes up and down with the land
 function fstCrowd(geo, mat, n, o) {
   const m = new THREE.InstancedMesh(geo, mat, n);
-  m.setColorAt(0, new THREE.Color(1, 1, 1));
+  for (let i = 0, c = new THREE.Color(1, 1, 1); i < n; i++) m.setColorAt(i, c);
   m.frustumCulled = false;
   m.castShadow = false;
   m.visible = false;
@@ -273,7 +274,7 @@ function* fstMake() {
   // ---- the four he fetches ----
   for (const k in FST.G) {
     const q = FST.G[k], m = (q.m = lndWho(q.who));
-    fstOwn(m);
+    fstOwn(m, 1);
     m.visible = false;
     scene.add(m);
     q.s = 0;
@@ -315,6 +316,8 @@ function* fstMake() {
     const hull = lndMesh([['yard skiff1', ['#d9cdb4', '#a8452f'], 0, 0, 0, 0, 1.15], ['yard pole2', ['#6b4830'], 2.1, 1.3, 0, 0, [0.9, 1.5, 0.9]]]).geometry, join = n => { const A = hull.attributes[n].array, C = who.attributes[n].array, O = new Float32Array(A.length + C.length); O.set(A); O.set(C, A.length); return new THREE.BufferAttribute(O, 3); }, g = new THREE.BufferGeometry();
     for (const n of ['position', 'normal', 'color']) g.setAttribute(n, join(n));
     FSB.fleet = fstCrowd(g, BLIGHT.mat(false, false, false, true), FST.BOATS.length);
+    // (those that go with him have a sail: the dinghies of the game, in two colours)
+    FSB.dink = ['#c0432f', '#e2a23a'].map(c => fstCrowd(bakedDye('dinghy', [c]), BLIGHT.mat(false, false, false, true), 4));
     FSB.wash2 = fstCrowd(BAY_WG, BAY_WASH, FST.BOATS.length, { renderOrder: 3 });
   }
   yield 0;
@@ -343,9 +346,9 @@ function* fstMake() {
   FSB.made = true;
 }
 // its own copy of a material, to be lit by the lanterns near it
-function fstOwn(m) {
+function fstOwn(m, each) {
   const o = m.material, q = (fstOwn.M = fstOwn.M || new Map());
-  if (!q.has(o)) { const c = o.clone(); c.onBeforeCompile = o.onBeforeCompile; c.customProgramCacheKey = () => o.uuid; c.userData = o.userData; q.set(o, c); FSB.warm.push(c); }
+  if (each || !q.has(o)) { const c = o.clone(); c.onBeforeCompile = o.onBeforeCompile; c.customProgramCacheKey = () => o.uuid; c.userData = o.userData; if (each) return (m.material = c); q.set(o, c); FSB.warm.push(c); }
   m.material = q.get(o);
 }
 FST.YAW = -0.42; // (the way the mill looks: south, a little to the west)
@@ -353,7 +356,7 @@ FST.YAW = -0.42; // (the way the mill looks: south, a little to the west)
 function fstDark(her) {
   const g = new THREE.Group(), cloth = new THREE.Mesh(rivalGeo(5), rivalCloth(0x3a2c33, 0x54434c, -1));
   g.add(lndMesh([['yard skiff1', ['#3f352e', '#4a3b3a'], 0, 0, 0, Math.PI / 2, 1.35], ['yard pole1', ['#4a3a2c'], 0, 5.4, -1.1, 0, [0.9, 0.78, 0.9]]]));
-  sailSet(cloth.geometry, 5, [0, 1.5, -1.05], [0, 6.1, -1.1], [her ? -1.5 : 0, 1.4, her ? 1.5 : 2.2], 0.3, 0, 0);
+  sailSet(cloth.geometry, 5, [0, 1.5, -1.05], [0, 6.1, -1.1], [0, 1.4, her ? 1.1 : 2.2], 0.3, 0, 0);
   cloth.frustumCulled = false;
   g.add(cloth);
   g.visible = false;
@@ -362,8 +365,15 @@ function fstDark(her) {
     for (const [n, hk] of [['legs s', 0], ['top shawl', 0], ['arm carry', 0], ['arm carry', 2], ['job baby', 0], ['head b', 1], ['hat scarf', 1]]) folkPart(K, n, cols, hk === 1 ? 1.6 : 1.06, 1, 0, hk === 2, 1, hk === 1 ? y => (FOLK_Y(1.13) - 0.012 + (y - 1.13) * 1.45) * 1.1 : y => FOLK_Y(y) * 1.1);
     for (let i = 0; i < K.p.length; i += 3) F.p.push(K.p[i], K.p[i + 1], K.p[i + 2]), F.c.push(K.c[i], K.c[i + 1], K.c[i + 2]), F.l.push(0, 0, 0, 10);
     const m = folkMesh(F);
-    m.position.set(0, 0.45, 0.9);
+    m.position.set(0, 0.5, 2);
+    fstOwn(m, 1);
+    m.material.color.setRGB(2.1, 1.5, 1.05);
     g.add(m);
+    // (a lamp under a cloth, at her feet)
+    const l = gdGlow(0xff9a48, 2.2);
+    l.position.set(0.15, 0.75, 1.3);
+    l.material.opacity = 0.5;
+    g.add(l);
     g.userData.her = m;
   }
   scene.add(g);
@@ -495,7 +505,7 @@ function fstMeet() {
     return n || ['ymke', 'krijn', 'auke'].some(k => G[k].s === 2) ? [lndLeave, ['Stay here', fstEnd]] : off;
   }
   if (K === 'mill') {
-    if (G.auke.s === 0) fstHop('auke', 1);
+    if (G.auke.s === 0) fstSay('auke'), fstHop('auke', 1);
     join('mill');
   }
   if (K === 'hut') {
@@ -529,7 +539,8 @@ function fstEnd() {
       if (her) {
         if (!FSB.her) FSB.her = fstDark(1);
         FSB.her.position.set(S.x + FST.HER[0], 0, S.z + FST.HER[1]);
-        FSB.her.rotation.y = Math.atan2(-(R[0] - FST.HER[0]), -(R[1] - FST.HER[1])) + 0.3;
+        FSB.her.rotation.y = -Math.PI / 2 + 0.25; // (across the picture, her bow to the right)
+        FSB.her.userData.her.rotation.y = 2.85; // (and her face to the lights)
       }
       FST.her = her ? 1 : 0;
       cutPlay([
@@ -537,7 +548,7 @@ function fstEnd() {
         { cut: 'none', lens: [46, 40], shake: 0.1, hush: 0.6, min: 6.5, from: w(R[0] + 7, 3.4, R[1] + 17), to: w(R[0] - 5, 3, R[1] + 15.5), look: w(R[0], 2.9, R[1]), lines: [''], on: () => dk.classList.remove('on') },
         // and back, and up, until the whole bay is in it
         { cut: 'none', lens: [44, 50], shake: 0.05, hush: 0.6, min: 8.5, from: w(R[0] + 4, 5, R[1] + 26), to: w(R[0] + 16, 17, R[1] + 74), look: k => w(R[0] - 2 * k, 5 + 6 * k, R[1] - 20 * k), lines: [''], on: () => musicLift(1.2) },
-        her && { cut: 'fade', lens: [40, 34], shake: 0.08, hush: 0.85, min: 8, from: w(FST.HER[0] + 3.2, 2.7, FST.HER[1] + 9.5), to: w(FST.HER[0] + 2.3, 2.5, FST.HER[1] + 8), look: w(R[0] + 4, 4.4, R[1]), lines: [''], on: () => setTimeout(() => SX.C && voxSay('baby', 0.35, -0.1), 3600) }
+        her && { cut: 'fade', lens: [40, 35], shake: 0.08, hush: 0.85, min: 8.5, from: w(FST.HER[0] + 1.6, 2.5, FST.HER[1] + 10), to: w(FST.HER[0] + 0.9, 2.3, FST.HER[1] + 8.4), look: w(R[0] + 1, 7.5, R[1]), lines: [''], on: () => setTimeout(() => SX.C && voxSay('baby', 0.35, -0.1), 3600) }
       ].filter(Boolean), () => {
         LND.s.f = (LND.s.f || 0) + 1;
         if (LND.st === 'lie') lndBar([['Stay till morning', fstMorning, 1], lndLeave]);
@@ -577,7 +588,7 @@ function fstNext() {
   if (all || G.ymke.s === 1 || G.krijn.s === 1 || G.auke.s === 1 || G.tetje.s === 0) L.push(['The feast', LND.at.raft, 'r']);
   let b = null;
   for (const [name, p, k] of L) {
-    const s = Math.abs(wrapA(Math.atan2(-(p.x - X), -(p.z - Z)) - B.h)) + Math.hypot(p.x - X, p.z - Z) / 900 - (FST.pin === k ? 0.45 : 0);
+    const s = (k === 'r' && !all ? 0.7 : 0) + Math.abs(wrapA(Math.atan2(-(p.x - X), -(p.z - Z)) - B.h)) + Math.hypot(p.x - X, p.z - Z) / 900 - (FST.pin === k ? 0.45 : 0);
     if (!b || s < b.s) b = { s, name, p, k };
   }
   if (!b) return null;
@@ -596,7 +607,7 @@ function fstLampsOnWater(dt, X, Z) {
       if (SX.C) marimba(mtof(50 + [0, 7, 4, 9][FST.lit % 4]), 0.08);
       buzz(12);
       FST.spark = { q, t: 0, from: _fsV.copy(who[0].m.position).clone() };
-      for (const k of ['ymke', 'auke']) if (FST.G[k].s === 1 && !FST.said[k]) { FST.said[k] = 1; fstSay(k); break; }
+      if (FST.G.ymke.s === 1 && !FST.said.ymke) (FST.said.ymke = 1), fstSay('ymke');
     }
     q.k += ((q.on ? 1 : 0) - q.k) * Math.min(1, dt * 2.5);
     q.seen = on || (FST.st === 'up' && FST.up.raft);
@@ -604,13 +615,14 @@ function fstLampsOnWater(dt, X, Z) {
     q.y = Math.max(g, seaY(x, z));
   }
 }
+const fstFree = (x, z) => wrcRead(WRF.D, x, z) > 9 && wtdBed(x, z) + WTD.v < -0.9 && !WRC.STONES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2] + 4) && !ROCKS.some(e => Math.hypot(e.o.x - FST.S.x - x, e.o.z - FST.S.z - z) < e.o.s * 1.35 + 4) && Math.hypot(x - FST.RAFT[0], z - FST.RAFT[1]) > 13;
 function fstFleet(dt) {
   const S = FST.S, T = FST.trail, X = B.x - S.x, Z = B.z - S.z;
   if (FST.st === 'go' && LND.st !== 'lie') {
     const l = T[0];
     if (!l || Math.hypot(l[0] - X, l[1] - Z) > 2) T.unshift([X, Z]), T.length > 130 && T.pop();
   }
-  let n = 0;
+  let n = 0, m = 0;
   for (const b of FST.boats) {
     b.vis = b.k === 'raft' ? !!FST.up.raft : b.k === 'cape' ? b.go : !!FST.up[b.k] && (b.k !== 'mill' || FST.mark.mill);
     if (!b.vis) continue;
@@ -624,16 +636,29 @@ function fstFleet(dt) {
       want = clamp(Math.hypot(tx - b.x, tz - b.z) * 0.3, 0, 2);
     } else if (b.go && b.k !== 'raft' && FST.st === 'go') {
       // in his track, each behind the one before
-      const k = Math.min(T.length - 1, 8 + n * 5), p = T[k];
-      n++;
+      // but where there is room they spread out to both sides of him and a little ahead, in the picture; never in his way
+      const k = Math.min(T.length - 1, 8 + n * 5), q = m++, sd = q % 2 ? -1 : 1, lat = sd * (15 + 6 * (q >> 1) + 2 * Math.sin(time * 0.13 + q * 2)), fw = 15 + 9 * (q >> 1) + 5 * Math.sin(time * 0.17 + q), fx = -Math.sin(B.h), fz = -Math.cos(B.h), ax = X + fx * fw - fz * lat, az = Z + fz * fw + fx * lat,
+        room = LND.st === 'sail' && B.speed > 2 && [[0, 0], [14, 0], [0, 6]].every(([f, l]) => fstFree(ax + fx * f - fz * l, az + fz * f + fx * l)) && wntClear(X, Z, ax, az);
+      b.room = clamp((b.room || 0) + (room ? dt : -2 * dt), 0, 2);
+      const p = b.room > 1 ? [ax, az] : T[k];
+      if (b.room <= 1) n++;
       if (p) {
         const side = Math.sin(time * 0.3 + b.i * 2) * 1.6;
         tx = p[0] + side;
         tz = p[1] - side;
         const d = Math.hypot(tx - b.x, tz - b.z);
-        want = clamp(d * 0.55, 0, Math.max(5, B.speed * 1.5 + 1.5));
+        want = clamp(d * 0.5 + (b.room > 1 ? B.speed * 0.85 : 0), 0, Math.max(5, B.speed * 1.45 + 2));
         if (d > 160 && Math.hypot(b.x - X, b.z - Z) > 150) (b.x = tx), (b.z = tz); // (nobody is left behind: who cannot be seen is simply there)
       }
+    }
+    if (b.room > 1 && Math.hypot(tx - b.x, tz - b.z) < 9) {
+      // (close to where she wants to be she sails as he sails)
+      const e = Math.min(1, dt * 1.1);
+      b.x += (tx - b.x) * e * 0.5;
+      b.z += (tz - b.z) * e * 0.5;
+      tx = b.x - Math.sin(B.h) * 20;
+      tz = b.z - Math.cos(B.h) * 20;
+      want = B.speed;
     }
     const d = Math.hypot(tx - b.x, tz - b.z);
     b.sp += (want - b.sp) * Math.min(1, dt * 1.2);
@@ -776,14 +801,17 @@ function fstDraw(dt, X, Z) {
   }
   // the small boats
   let nb = 0, nw = 0;
+  const nd = [0, 0];
   for (const b of FST.boats) {
     if (!b.vis || Math.hypot(b.x - X, b.z - Z) > 380) continue;
-    o.position.set(S.x + b.x, b.y, S.z + b.z);
-    o.rotation.set(0.05 * Math.sin(time * 1.1 + b.i), b.h + Math.PI / 2, 0.04 * Math.sin(time * 1.5 + b.i * 2));
-    o.scale.setScalar(1.05);
+    const dink = b.k !== 'raft';
+    o.position.set(S.x + b.x, b.y + (dink ? 0.25 : 0), S.z + b.z);
+    if (dink) o.rotation.set(0.03 * Math.sin(time * 1.5 + b.i), b.h, 0.05 * Math.sin(time * 1.1 + b.i) + (b.sp > 2 ? 0.1 * Math.sign(Math.sin(wf - b.h)) : 0));
+    else o.rotation.set(0.05 * Math.sin(time * 1.1 + b.i), b.h + Math.PI / 2, 0.04 * Math.sin(time * 1.5 + b.i * 2));
+    o.scale.setScalar(dink ? 1.55 : 1.05);
     o.updateMatrix();
-    FSB.fleet.setMatrixAt(nb, o.matrix);
-    FSB.fleet.setColorAt(nb++, FST_TINT[b.i % FST_TINT.length]);
+    if (dink) FSB.dink[b.i % 2].setMatrixAt(nd[b.i % 2]++, o.matrix);
+    else FSB.fleet.setMatrixAt(nb, o.matrix), FSB.fleet.setColorAt(nb++, FST_TINT[b.i % FST_TINT.length]);
     if (b.sp > 1) {
       o.position.set(S.x + b.x, 0.14 + Math.max(0, seaY(S.x + b.x, S.z + b.z)), S.z + b.z);
       o.rotation.set(0, b.h, 0);
@@ -792,16 +820,19 @@ function fstDraw(dt, X, Z) {
       FSB.wash2.setMatrixAt(nw, o.matrix);
       FSB.wash2.setColorAt(nw++, FST.WHITE);
     }
-    const fx = -Math.sin(b.h), fz = -Math.cos(b.h), x = b.x + fx * 2.3, z = b.z + fz * 2.3, k = dk;
-    lamp(x, b.y + 3.1, z, 1, FST_COL[(b.i * 3) % 6], k, b.i);
-    if (k > 0.03) glow(x, b.y + 2.9, z, 3.4, 1, 0.64, 0.3, 0.8 * k), pool(x, z, 1.5, 0.65 * k);
+    const fx = -Math.sin(b.h), fz = -Math.cos(b.h), f = dink ? -0.2 : 2.3, x = b.x + fx * f, z = b.z + fz * f, k = dk, Y = dink ? 2 : 0;
+    lamp(x, b.y + 3.1 + Y, z, 1, FST_COL[(b.i * 3) % 6], k, b.i);
+    if (k > 0.03) glow(x, b.y + 2.9 + Y, z, 3.4, 1, 0.64, 0.3, 0.8 * k), pool(x, z, 1.5, 0.65 * k);
   }
-  for (const [m, n] of [[FSB.flags, nf], [FSB.lamps, nl], [FSB.rafts, nr], [FSB.fleet, nb], [FSB.wash2, nw], [FSB.pool, np]]) {
+  for (const [m, n] of [[FSB.flags, nf], [FSB.lamps, nl], [FSB.rafts, nr], [FSB.fleet, nb], [FSB.dink[0], nd[0]], [FSB.dink[1], nd[1]], [FSB.wash2, nw], [FSB.pool, np]]) {
     m.visible = n > 0;
     m.count = n;
     if (n) (m.instanceMatrix.needsUpdate = true), m.instanceColor && (m.instanceColor.needsUpdate = true);
   }
-  for (const m of FSB.warm) m.color.setRGB(1 + 2.7 * dk, 1 + 1.7 * dk, 1 + 0.6 * dk);
+  // (and those he has aboard have only his own lantern)
+  const warm = (m, k) => m.color.setRGB(1 + 2.7 * k, 1 + 1.7 * k, 1 + 0.6 * k), dn = smooth(0.45, 0.95, DARK);
+  for (const m of FSB.warm) warm(m, dn);
+  for (const k in FST.G) warm(FST.G[k].m.material, (FST.G[k].s === 2 && FST.G[k].to === 'raft' ? 1 : 0.3) * dn);
   FSB.glow.visible = ng > 0;
   FSB.glow.geometry.setDrawRange(0, ng);
   if (ng) P.position.needsUpdate = P.color.needsUpdate = P.aS.needsUpdate = true;
@@ -901,7 +932,7 @@ function fstTick(dt) {
     if (FSB.made && FSB.was) {
       FSB.was = false;
       for (const k of ['flags', 'lamps', 'rafts', 'fleet', 'wash2', 'pool', 'glow', 'raft', 'ship', 'dark', 'cask']) FSB[k].visible = false;
-      for (const m of [...FSB.kids, ...Object.values(FSB.tall), ...Object.values(FST.G).map(g => g.m), ...(FSB.her ? [FSB.her] : [])]) m.visible = false;
+      for (const m of [...FSB.kids, ...FSB.dink, ...Object.values(FSB.tall), ...Object.values(FST.G).map(g => g.m), ...(FSB.her ? [FSB.her] : [])]) m.visible = false;
       if (FSB.out && SX.C) FSB.out.gain.setTargetAtTime(0, SX.C.currentTime, 0.5);
     }
     return;
@@ -925,6 +956,9 @@ function fstTick(dt) {
     const to = fstHour(), d = to - FST.tod;
     if (d > 0) FST.tod += Math.min(d, dt * (d > 0.02 ? 0.0011 : 0.0004)); // (never so fast that one sees it move)
   }
+  // (on the raft nothing hangs before those who dance)
+  if (FST.st === 'end' && LND.st === 'lie') (B.jib.visible = false), (FSB.jib = 1);
+  else if (FSB.jib) (B.jib.visible = true), (FSB.jib = 0);
   if (FST.st === 'end') WRC.nope = Math.max(WRC.nope || 0, 2);
   fstPeople(dt);
   fstLampsOnWater(dt, X, Z);

@@ -282,7 +282,7 @@ function lndSurf(dt) {
   }
   // (only to somebody who makes for it, not to whoever sails by)
   LND.aim = d < 60 && B.speed < 8 && Math.abs(wrapA(Math.atan2(-(w.x - B.x), -(w.z - B.z)) - B.h)) < 0.6 && LND.st === 'sail' && !lndBusy() ? (LND.aim || 0) + dt : 0;
-  if (LND.aim > 1.2 && !LND.told) (LND.told = 1), sayNow('Ymke', LND_SAY.round);
+  if (LND.aim > 1.2 && !LND.told && !fstDown('ymke')) (LND.told = 1), sayNow('Ymke', LND_SAY.round);
   if (d > 320) LND.told = 0;
 }
 // ---------- coming alongside, lying there, leaving ----------
@@ -643,7 +643,7 @@ function lndTick(dt) {
   const hut = LND.at.hut, dh = Math.hypot(X - hut.x, Z - hut.z), H = LNB.hut.userData;
   if (dh < 75 && LND.st === 'sail' && !race) {
     LND.calm = B.speed < LND.SLOW ? (LND.calm || 0) + dt : 0;
-    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
+    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !fstDown('krijn') && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
   } else if (dh > 110) (LND.calm = 1), (LND.shout = 0);
   LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;
