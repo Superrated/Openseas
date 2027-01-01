@@ -21,9 +21,9 @@ const WNT = {
   SEE: { far: 104, near: 30, half: 0.23 }, // in her lantern; in the dark; half the angle of the lantern
   K: { dark: 0.62, still: 0.6, cliff: 0.72 }, // what makes him harder to see
   ROUND: 4.3, // m/s on her round
-  CHASE: [5.2, 1.22, 9.6], // in a chase: at least (her oars), what she makes of the wind, at most
+  CHASE: [5.4, 1.2, 10], // in a chase: at least (her oars), what she makes of the wind, at most
   // her round: outside the flats and the rocks
-  LOOP: [[40, 250], [150, 290], [260, 345], [400, 352], [500, 262], [590, 215], [700, 182], [775, 80], [745, -30], [650, -118], [545, -208], [440, -218], [340, -228], [240, -285], [140, -262], [30, -262], [-70, -262], [-170, -282], [-290, -262], [-410, -305], [-520, -205], [-640, -95], [-735, 20], [-725, 160], [-600, 222], [-450, 222], [-300, 232], [-150, 236], [-60, 236]],
+  LOOP: [[10, 305], [150, 290], [260, 345], [400, 352], [500, 262], [590, 215], [700, 182], [752, 90], [722, -25], [638, -100], [548, -205], [440, -218], [340, -228], [240, -285], [140, -262], [30, -262], [-70, -262], [-170, -282], [-290, -262], [-410, -305], [-520, -205], [-640, -95], [-735, 20], [-725, 160], [-600, 222], [-450, 222], [-300, 232], [-150, 236], [-80, 270]],
   DAY: { every: 540, chance: 0.5, last: 1 },
   t: 0, // seconds since he cast off with it
   seen: 0,
@@ -246,18 +246,18 @@ function wntHunt(dt) {
   if (H.blind > 0) H.blind -= dt;
   // ---- what she sees ----
   const inL = clear && off < G.half && d < G.far * v, inN = clear && d < G.near * v, beam = !pir && clear && d < 320 && WNB.lit > 0.4 && !B.anchor, day = pir && clear && d < 190;
-  const sees = prey && (inL || inN || day);
+  const sees = prey && H.mode !== 'halt' && H.mode !== 'away' && (inL || inN || day);
   if (H.mode === 'chase') {
-    const keep = clear && (pir ? d < 260 : d < (G.far + 46) * (WTC.sail ? 0.8 : 1) * (B.speed < 1.3 ? 0.6 : 1) || beam);
+    const keep = clear && (pir ? d < 260 : d < (G.far + 18) * (WTC.sail ? 0.8 : 1) * (B.speed < 1.3 ? 0.6 : 1) || beam);
     H.lostT = keep ? 0 : H.lostT + dt;
     if (keep) H.last = [X, Z];
     else if (H.lostT < 1.2) H.last = [X, Z]; // (she saw which way he went)
   } else {
     H.see = clamp(H.see + (sees ? dt / (inN || day ? 0.9 : 0.45 + 0.75 * (d / (G.far * v))) : -dt / 2.2), 0, 1);
-    if (prey && beam && H.mode === 'round' && !(H.glim > 0)) (H.glim = 9), wntSpot([X, Z], 1);
-    else if (sees && H.see > 0.3 && H.mode === 'round') wntSpot([X, Z]);
+    if (prey && beam && WNT.t > 24 && H.mode === 'round' && !(H.glim > 0)) (H.glim = 9), wntSpot([X, Z], 1);
+    else if (sees && H.see > 0.3 && H.mode === 'round' && !(H.glim > 0)) (H.glim = 12), wntSpot([X, Z]);
     if (sees && H.last) H.last = [X, Z];
-    if (H.see >= 1 && prey) wntStart();
+    if (H.see >= 1 && sees && wntFloat(X, Z, 30)) wntStart(); // (on the flats he may be seen, and that is all)
   }
   if (H.glim > 0) H.glim -= dt;
   // ---- what she does ----
@@ -282,6 +282,9 @@ function wntHunt(dt) {
     sweep = H.lostT > 0.5 ? clamp(wrapA(Math.atan2(-(H.last[0] - H.x), -(H.last[1] - H.z)) - H.h), -2.6, 2.6) + 0.5 * Math.sin(H.t * 2.4) : clamp(wrapA(to - H.h), -2.9, 2.9);
     k = 4;
     if (pir) wntThrow();
+    // (he lies where she cannot come: she stands off a moment, and turns away)
+    H.stall = H.sp < 2.4 && d > 11 && !wntPass(X, Z) ? (H.stall || 0) + dt : 0;
+    if (H.stall > 4.5) return (H.stall = 0), (H.blind = 16), wntLost();
     if (H.lostT > (pir ? 4.5 : 3.6) || (pir && H.t > 75)) wntLost();
     else if (d < 9.5 && clear) { if ((H.held += dt) > 0.5) wntCatch(); } else H.held = Math.max(0, H.held - dt);
   } else if (H.mode === 'halt') {
@@ -462,18 +465,18 @@ function wntKeep(dt) {
   if (H.on && H.kind !== 'patrol') return;
   if (!H.on) {
     if (LND.s.n !== 1 || LND.st !== 'sail' || DARK < 0.4) return;
-    return wntPut('patrol', 1, 1); // (off the village, coming this way: he sees her lantern from the hut)
+    return wntPut('patrol', 0, 1); // (off the village, coming this way: he sees her lantern from the hut)
   }
   const away = H.mode === 'round' && (H.d > 330 || !H.clear) && H.d > 210;
   H.far = away ? H.far + dt : 0;
-  if (H.far < 26 || LND.s.n !== 1) return;
+  if (H.far < 15 || LND.s.n !== 1) return;
   // which way he goes round
   let b = 0, e = 1e9;
   L.forEach((p, i) => { const q = Math.hypot(p[0] - X, p[1] - Z); if (q < e) (e = q), (b = i); });
   const p = wntLoopAt(b - 1), q = wntLoopAt(b + 1), way = -Math.sin(B.h) * (q[0] - p[0]) - Math.cos(B.h) * (q[1] - p[1]) > 0 ? 1 : -1;
   for (let k = 2; k < 8; k++) {
     const r = wntLoopAt(b + way * k), d = Math.hypot(r[0] - X, r[1] - Z);
-    if (d < 290 || d > 520 || (d < 400 && wntClear(r[0], r[1], X, Z))) continue;
+    if (d < 250 || d > 460 || (d < 400 && wntClear(r[0], r[1], X, Z))) continue;
     wntPut('patrol', b + way * k, -way);
     WNT.meets = (WNT.meets || 0) + 1;
     return;
@@ -541,7 +544,7 @@ function wntLights(dt) {
   const R = U.uLaR.value, q = Math.min(1, dt * 12);
   R.set(lerp(R.x, WNB.R[0], q), lerp(R.y, WNB.R[1], q), lerp(R.z, WNB.R[2], q));
   WNB.lan.rotation.y = H.la;
-  WNB.cm.opacity = 0.17 * H.lk * hot;
+  WNB.cm.opacity = 0.42 * H.lk * hot;
   const dc = Math.hypot(H.x + WNT.S.x - camera.position.x, H.z + WNT.S.z - camera.position.z), face = Math.max(0, Math.cos(wrapA(Math.atan2(-(camera.position.x - WNT.S.x - x), -(camera.position.z - WNT.S.z - z)) - a)));
   WNB.glow.scale.setScalar((3.4 + 0.016 * dc) * (1 + 1.5 * Math.pow(face, 14)));
   WNB.glow.material.opacity = H.lk * (0.55 + 0.45 * Math.pow(face, 6));
@@ -652,7 +655,7 @@ HB_ARRIVE.push(e => {
 }
 const wntHere = () => lndHere() && LND.g.visible && LND.far < 900;
 // (as long as he has it aboard the water does not shut the cove again, once it has let go of it)
-WTD.keep.push(() => (LND.s.n === 1 && WTD.v > WTC.OPEN + 0.18 ? WTC.OPEN + 0.18 : null));
+WTD.keep.push(() => (wntRun() && WTD.v > WTC.OPEN + 0.18 ? WTC.OPEN + 0.18 : null));
 function wntTick(dt) {
   if (!lndHere() || !LNB.nav || !LND.F || !WTD.done || !WTC.made) {
     if (WNH.on) wntGone();

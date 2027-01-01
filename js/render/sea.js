@@ -352,7 +352,7 @@ const seaMat = new THREE.ShaderMaterial({
       if(uLmpK>0.02&&d<60.0){ float lq=length(vW-uLmpP); vec3 lv=(uLmpP-vW)/max(lq,0.1); float gl=pow(max(dot(reflect(vd,n),lv),0.0),5.0); c+=vec3(1.0,0.56,0.22)*uLmpK*(0.03+0.30*max(dot(n,lv),0.0)+1.0*gl)*exp(-lq*0.16)/(1.0+0.05*lq*lq); }
       // the beam of a lighthouse, the lantern of a boat that looks for somebody (render/land.js, NIGHT_GLSL): a strip of lit water, broken by the chop, with the crests in it bright
       if(uBmA.w+uLaA.w>0.0){ vec2 nk=nightLit(vW); if(nk.x+nk.y>0.002){ float cr=smoothstep(0.42,0.62,T1.b), ck=0.55+0.45*smoothstep(0.30,0.55,T2.b); vec3 wl=0.35*c+vec3(0.030,0.075,0.070);
-        c+=${NIGHT_C[0]}*nk.x*ck*(wl*1.9+0.16*cr)+${NIGHT_C[1]}*nk.y*ck*(wl*3.2+0.30*cr); } }
+        c+=${NIGHT_C[0]}*nk.x*ck*(wl*1.9+0.16*cr)+${NIGHT_C[1]}*nk.y*ck*(wl*vec3(2.3,1.7,1.0)+vec3(0.055,0.028,0.006)+0.24*cr); } }
       // far water pales into the air
       // (and towards the sun that air is warm)
       float tw=max(vTo,0.0); vec3 fg=uFogC+vec3(0.16,0.11,0.03)*tw*tw*tw*uSunA; c=mix(c,mix(uP3,fg,0.55),0.42*smoothstep(70.0,uFogD*0.65,d));
