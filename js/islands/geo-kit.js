@@ -256,25 +256,27 @@ function edgesOf(P, wide, turn, gap = 0) {
 }
 // SOFT GROUND: turf, sand, snow and ash are one smooth surface, near and far; rock, ice and everything made keeps its facets. (The player, 1 January 2027: "Sometimes the land is flat
 // polygons, sometimes not.") By what it is: the ground of an island is a net of its own (landLoose in shade.js, the count of ground in farBuild), and what stands steeper in it than
-// turf can is rock. I: three corners to each triangle; P: places; n: triangles. Gives back which triangles are soft, and for each corner of the net the normal and, if there
+// turf can is rock. I: three corners to each triangle; P: places; n: triangles. Gives back which triangles are soft (1 level, 2 steep: its corners are counted from nv on), and for each corner of the net the normal and, if there
 // are colours for each triangle (C, three each), the colour of the soft ones that meet there
-const SOFT_NY = 0.6; // (53 degrees: where the paint of the ground has turned to rock. lab-islands.js, gcol)
-function groundSoft(P, I, n, nv, C) {
-  const S = new Uint8Array(n), N = new Float32Array(nv * 3), K = C && new Float32Array(nv * 4);
+const SOFT_NY = o => (o && o.big ? 0.6 : 0.35); // (how level it must lie. A large island: to 53 degrees, where its paint has turned to rock. An ordinary one is a fine net all over, whose steep earth never showed a facet: to 70)
+function groundSoft(P, I, n, nv, ny, C) {
+  const S = new Uint8Array(n), N = new Float32Array(nv * 6), K = C && new Float32Array(nv * 8);
   for (let t = 0; t < n; t++) {
     const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3,
       ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
     let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
     const l = Math.sqrt(x * x + y * y + z * z);
-    if (l < 1e-9 || Math.abs(y) < l * SOFT_NY) continue;
-    S[t] = 1;
+    if (l < 1e-9 || Math.abs(y) < l * ny) continue;
+    const g = Math.abs(y) < l * 0.6 ? nv : 0; // (turf and the bare earth of a bank are each smooth, but the one does not run into the other)
+    S[t] = g ? 2 : 1;
     if (y < 0) (x = -x), (y = -y), (z = -z);
-    for (const v of [a, b, c]) {
+    for (let v of [a, b, c]) {
+      v += g * 3;
       N[v] += x; N[v + 1] += y; N[v + 2] += z;
       if (K) { const k = (v / 3) * 4; K[k] += C[t * 3] * l; K[k + 1] += C[t * 3 + 1] * l; K[k + 2] += C[t * 3 + 2] * l; K[k + 3] += l; }
     }
   }
-  for (let v = 0; v < nv * 3; v += 3) { const l = Math.sqrt(N[v] * N[v] + N[v + 1] * N[v + 1] + N[v + 2] * N[v + 2]) || 1; N[v] /= l; N[v + 1] /= l; N[v + 2] /= l; }
-  if (K) for (let k = 0; k < nv * 4; k += 4) { const w = K[k + 3] || 1; K[k] /= w; K[k + 1] /= w; K[k + 2] /= w; }
+  for (let v = 0; v < nv * 6; v += 3) { const l = Math.sqrt(N[v] * N[v] + N[v + 1] * N[v + 1] + N[v + 2] * N[v + 2]) || 1; N[v] /= l; N[v + 1] /= l; N[v + 2] /= l; }
+  if (K) for (let k = 0; k < nv * 8; k += 4) { const w = K[k + 3] || 1; K[k] /= w; K[k + 1] /= w; K[k + 2] /= w; }
   return { S, N, K };
 }

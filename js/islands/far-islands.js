@@ -196,7 +196,7 @@ function farBuild(o, sig) {
   if (g1 > g0) {
     const c = new Float32Array((g1 - g0) * 3);
     for (let t = g0; t < g1; t++) for (let k = 0, q = pal + U[ci + t] * 3; k < 3; k++) c[(t - g0) * 3 + k] = (U[q + k] * U[q + k]) / 255;
-    SG = groundSoft(V, I.subarray(g0 * 3, g1 * 3), g1 - g0, nv, c);
+    SG = groundSoft(V, I.subarray(g0 * 3, g1 * 3), g1 - g0, nv, SOFT_NY(o), c);
   }
   const part = (t0, t1, mat) => {
     const n = t1 - t0;
@@ -206,7 +206,7 @@ function farBuild(o, sig) {
       const p = t * 9;
       for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) P[p + j * 3 + k] = V[I[(t0 + t) * 3 + j] * 3 + k] / 100;
       if (SG && t0 + t >= g0 && t0 + t < g1 && SG.S[t0 + t - g0]) {
-        for (let j = 0; j < 3; j++) { const v = I[(t0 + t) * 3 + j]; for (let k = 0; k < 3; k++) { N[p + j * 3 + k] = SG.N[v * 3 + k] * 90; C[p + j * 3 + k] = Math.round(SG.K[v * 4 + k]); } }
+        for (let j = 0; j < 3; j++) { const v = I[(t0 + t) * 3 + j] + (SG.S[t0 + t - g0] - 1) * nv; for (let k = 0; k < 3; k++) { N[p + j * 3 + k] = SG.N[v * 3 + k] * 90; C[p + j * 3 + k] = Math.round(SG.K[v * 4 + k]); } }
         continue;
       }
       const ax = P[p + 3] - P[p], ay = P[p + 4] - P[p + 1], az = P[p + 5] - P[p + 2], bx = P[p + 6] - P[p], by = P[p + 7] - P[p + 1], bz = P[p + 8] - P[p + 2];

@@ -151,7 +151,7 @@ function* islandShade(root, L, o) {
     }
     g.setAttribute('aSh', new THREE.BufferAttribute(S, 4, true));
     if (!g.attributes.aE) g.setAttribute('aE', new THREE.BufferAttribute(new Uint8Array(n * 4), 4)); // (no edges)
-    if (g.index) yield* landLoose(m); // (the ground is a net with shared corners)
+    if (g.index) yield* landLoose(m, SOFT_NY(o)); // (the ground is a net with shared corners)
   }
   yield* landSeen(root, L, list, o);
   // the grass and flowers that stand about: a little darker where it is dark
@@ -171,7 +171,7 @@ function* islandShade(root, L, o) {
   });
 }
 // every triangle its own three corners, with the triangle's own normal (rock) or that of its corners (soft ground): the land shader works per corner (render/land.js)
-function* landLoose(m) {
+function* landLoose(m, ny) {
   const g = m.geometry,
     I = g.index.array,
     n = I.length,
@@ -195,10 +195,10 @@ function* landLoose(m) {
   // (every net is ground. What is soft in it is lit over its shared corners, with a normal half as long: render/land.js)
   const p = h.attributes.position.array,
     N = new Float32Array(p.length),
-    Q = groundSoft(g.attributes.position.array, I, n / 3, g.attributes.position.count);
+    Q = groundSoft(g.attributes.position.array, I, n / 3, g.attributes.position.count, ny);
   for (let i = 0; i < p.length; i += 9) {
     if (Q.S[i / 9]) {
-      for (let j = 0; j < 3; j++) { const v = I[i / 3 + j] * 3; for (let k = 0; k < 3; k++) N[i + j * 3 + k] = Q.N[v + k] * 0.5; }
+      for (let j = 0; j < 3; j++) { const v = (I[i / 3 + j] + (Q.S[i / 9] - 1) * g.attributes.position.count) * 3; for (let k = 0; k < 3; k++) N[i + j * 3 + k] = Q.N[v + k] * 0.5; }
       continue;
     }
     const ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2],
