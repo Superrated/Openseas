@@ -162,7 +162,7 @@ function* cstMake() {
     })));
     m.castShadow = false;
     m.position.set(CST.S.x + F.x, 0, CST.S.z + F.z);
-    m.userData = { F, cut: F.man ? 420 : 300 };
+    m.userData = { F, cut: F.man ? 320 : 230 };
     CST.w.add(m);
     CST.float.push(m);
     yield 0;
@@ -385,8 +385,8 @@ function cstTick(dt) {
   const race = wrcBusy(), far = (x, z) => Math.hypot(x - X, z - Z);
   if ((CST.t = (CST.t || 0) - dt) < 0) {
     CST.t = 0.3;
-    for (const m of CST.sets) { const c = m.geometry.boundingSphere; m.visible = far(c.center.x, c.center.z) < m.userData.cut + Math.min(60, c.radius); }
-    for (const m of CST.float) m.visible = !race && far(m.userData.F.x, m.userData.F.z) < m.userData.cut;
+    for (const m of CST.sets) { const c = m.geometry.boundingSphere; m.visible = far(c.center.x, c.center.z) < m.userData.cut + Math.min(60, c.radius) && !(m.userData.cut < 600 && Math.abs(X) < 560 && Z * c.center.z < 0 && Math.abs(Z) > 90 && Math.abs(c.center.z) > 70); } // (nor what stands behind the whole island)
+    for (const m of CST.float) m.visible = !race && far(m.userData.F.x, m.userData.F.z) < m.userData.cut && Z * m.userData.F.z > 0;
     const wet = smooth(0.12, 0.45, SU.uRain.value);
     CST_W.uK.value = 0.75 * wet;
     for (const m of CST.falls.concat(CST.rain)) {
