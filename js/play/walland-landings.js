@@ -264,7 +264,7 @@ function lndBlow() {
 const lndAir = k => { const p = LND.at[k], W = (x, z) => wrcRead(LND.F.W, x, z), q = p.nx ? [-p.nz, p.nx] : [1, 0]; return (W(p.x + p.nx * 6, p.z + p.nz * 6) * 2 + W(p.x + q[0] * 20, p.z + q[1] * 20) + W(p.x - q[0] * 20, p.z - q[1] * 20)) / 4; };
 // the calmer side is where you lie. It does not change under his nose: only when he is not near, or when the wind has really gone round
 function lndSide() {
-  const n = lndAir('north'), s = lndAir('south'), to = n < s ? 'north' : 'south', near = Math.hypot(B.x - LND.S.x - 550, B.z - LND.S.z - 50) < 190;
+  const n = lndAir('north'), s = lndAir('south'), to = n < s ? 'north' : 'south', near = Math.hypot(B.x - LND.S.x - 550, B.z - LND.S.z - 50) < 190 || FST.st === 'go'; // (with guests aboard she does not change sides for a breath of wind either)
   if (!LND.side || (to !== LND.side && LND.st === 'sail' && Math.abs(n - s) > (near ? 0.25 : 0.08))) LND.side = to;
 }
 // surf over the landing where the wind stands: seen from far, and it pushes her off

@@ -768,7 +768,9 @@ function fstDraw(dt, X, Z) {
     FSB.pool.setMatrixAt(np, o.matrix);
     FSB.pool.setColorAt(np++, q.setRGB(k, k * 0.9, k * 0.8));
   };
+  // (from further off a lantern is a dot of light, and that the glow draws)
   const lamp = (x, y, z, s, c, k, ph) => {
+    if (Math.hypot(x - X, z - Z) > (s > 1.6 ? 430 : 260) && !CUT.on) return;
     o.position.set(S.x + x, y - 0.5 * s, S.z + z);
     o.rotation.set(0.1 * Math.sin(time * 1.9 + ph), ph, 0.14 * Math.sin(time * 1.6 + ph * 2));
     o.scale.setScalar(s);
@@ -852,7 +854,7 @@ function fstDraw(dt, X, Z) {
   FSB.glow.geometry.setDrawRange(0, ng);
   if (ng) P.position.needsUpdate = P.color.needsUpdate = P.aS.needsUpdate = true;
   // the raft and its dance
-  FSB.raft.visible = near('raft', 600) && !over;
+  FSB.raft.visible = near('raft', 440) && !over;
   if (FSB.raft.visible) {
     const y = seaY(FSB.raft.position.x, FSB.raft.position.z), b = FST.beat || 0;
     FSB.raft.position.y += (0.6 * y - FSB.raft.position.y) * Math.min(1, dt * 2);
@@ -989,6 +991,13 @@ function fstTick(dt) {
   const X = B.x - FST.S.x, Z = B.z - FST.S.z;
   fstMarks();
   if (!CUT.on) fstWant(dt);
+  // (the lobster men and the boats on the beaches are at the feast: theirs are the small boats one sees there. It also pays for them)
+  if (FST.st === 'go' || FST.st === 'end') {
+    for (const m of CST.float) if (m.userData.F.man || m.userData.F.n) m.visible = false;
+    for (const b of WTB.boats) b.m.visible = false;
+    for (const s of LNB.smoke) if (Math.hypot(s.x - B.x, s.z - B.z) > 420) for (const m of s.L) m.visible = false;
+    for (const k of ['south', 'north']) LNB[k].userData.off.visible = LNB[k].userData.off.visible && Math.hypot(X - LND.at[k].x, Z - LND.at[k].z) < 120;
+  }
   fstMarkTick(dt, X, Z);
   if (fstOn() && !FST.over) for (const k in FST_PLACES) if (!FST.up[k] && fstUnseen(...FST_PLACES[k], 380)) FST.up[k] = 1;
   if (FST.st === 'go') {
