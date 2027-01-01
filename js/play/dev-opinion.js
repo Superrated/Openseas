@@ -17,6 +17,29 @@ function devShut() {
 }
 const OPINION = [
   [
+    'The towed boat',
+    'v2.306. A sloop with a broken mast turns up ahead. Come alongside slowly, take her on the line, and bring her to the harbour: she stays on the line until you dock, and still lies there when you leave.\nYour word: does she look right now?',
+    '',
+    () => {
+      devShut();
+      if (SEV.cur) sevClear();
+      for (let i = 0; i < 12 && !(SEV.cur && SEV.cur.k === 'tow'); i++) sevForce('tow');
+      if (!SEV.cur) hint('not here: sail out to open water first');
+    }
+  ],
+  [
+    'The dock, four choices',
+    'v2.306. Every harbour now has the same four rows: the market, jobs, your boat, and “Around the harbour” with the rest. The market has a page to sell and a page to buy, and Sell sells all of one thing.\nYour word: is this simple enough? Is there anything under “Around the harbour” that may go altogether?',
+    '',
+    () => {
+      devShut();
+      $('pnl').style.display = 'none';
+      HBR.e = null;
+      devToIsland('Zoutmond');
+      setTimeout(() => openHarbour(ISL.find(q => q.o.name === 'Zoutmond')), 900);
+    }
+  ],
+  [
     'The tide round Walland (tryout)',
     'v2.301. The water round the island falls and rises, seven minutes each way. You start off the mud flats with the water high and falling: sail straight over them now, look at the hut, the beaches and the boats, go round the island, and come back in five minutes.\nAt low water something stands dry on the edge of the flats. And somewhere round the island there is a thing nobody will tell you about.\nYour word: did you see, without being told, that the water had fallen? Is running aground harmless enough? Did you find what nobody mentions, and was it worth finding?',
     '',
@@ -38,18 +61,6 @@ const OPINION = [
     'Walland again: still bland? (tryout)',
     'v2.303. You said: "Some areas look bland", with the basalt wall in the rain and the dunes. What is new, on the north side: the wall has peaks and a notch with a waterfall, steps of broken columns, a crane, a tower and birds; off the coast stand more rocks, one with a pine, and a great wreck lies off the west point; the dunes have crests, grass, bent pines and boats; the water has weed, banks and the dark of the cliff in it. And the thin lines along the edges of rock are now the same near and far, on every island in every sea (v2.304), and hills of grass and sand are smooth from afar as well as close by.\nThis puts you off the village. Sail round it once, wherever you like.\nYour word: where is it still bland? Is there anywhere too much?',
     () => shapesGo('Walland')
-  ],
-  [
-    'The harbour and the market, simpler',
-    'v2.292. A pass over every screen for less to read and fewer taps. This ties you up at Zoutmond.\nTry: the market (what you sell comes first, with All beside Sell); the jobs board (one list; a job no longer casts you off, and a cargo’s clock starts when you leave); the logbook, Jobs (everything you promised, in one place).\nYour word: do you miss anything? Is leaving the harbour by yourself after taking a job right, or did you like that she went at once?',
-    '',
-    () => {
-      devShut();
-      $('pnl').style.display = 'none';
-      HBR.e = null;
-      devToIsland('Zoutmond');
-      setTimeout(() => openHarbour(ISL.find(q => q.o.name === 'Zoutmond')), 900);
-    }
   ],
   [
     'Racing 1: the regatta against Vane',
