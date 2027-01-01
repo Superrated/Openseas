@@ -18,7 +18,7 @@ const CST = {
   falls: [],
   float: [],
   // x, z, radius
-  HARD: [[30, -181, 8.5], [43, -183, 4], [236, -221, 6.4], [251, -229, 3.2], [418, -152, 5.5], [429, -158, 3.4], [409, -158, 2.6]]
+  HARD: [[30, -181, 8.5], [43, -183, 4], [236, -221, 6.4], [251, -229, 3.2], [418, -152, 5.5], [429, -158, 3.4], [409, -158, 2.6], [-648, 122, 9], [-425, -246, 7], [-409, -254, 4], [507, -166, 5.5], [520, -172, 3]]
 };
 WTD.g.add(CST.g);
 scene.add(CST.w);
@@ -92,9 +92,14 @@ CST.SETS = [
   ['the hulk', 420, K => { const [x, z] = K.off(331, -146, 8); return [['hulk grey', null, x, -0.2, z, 0.9, 1.9, 0.12, 0.34]]; }],
   ['wood edge', 480, K => [[228, -172, 1.5], [236, -169, 1.9], [284, -164, 1.7], [291, -159, 1.35], [306, -158, 1.6], [352, -112, 1.5], [372, -108, 1.8], [380, -104, 1.35], [405, -98, 1.5]].map(([x, z, s]) => ['leaf pine' + (1 + (x & 1)), [K.pick(['#3f6b40', '#35603c', '#4a7a48']), '#5f4634'], x, cstY(x, z) - 0.2, z, K.J(0, TAU), [s, s * 1.15, s]])],
   // off the wood: what is left of a head the sea took, a needle and its stump, white with birds
-  ['the needle', 560, K => [['stone needle1', ['#5c5f5c', '#8d8f88', '#c9c8bd'], 236, -0.5, -221, 1.2, [0.92, 1.05, 0.92]], ['stone stack3', ['#565955', '#83857c', '#7f9a58'], 251, -2, -229, 0.4, [0.42, 0.36, 0.42]], ...[[236.5, 19.6, -221], [251, 3.9, -229], [250, 3.9, -230.2], [252.4, 3.9, -228]].map(([x, y, z], i) => ['gull sit', null, x, y, z, i * 1.9, 2])], 1],
+  ['the needle', 560, K => [['stone needle1', ['#5c5f5c', '#8d8f88', '#c9c8bd'], 236, -0.5, -221, 1.2, [0.92, 1.05, 0.92]], ['stone stack3', ['#565955', '#83857c', '#7f9a58'], 251, -2, -229, 0.4, [0.42, 0.36, 0.42]], ...[[236, K.top('stone needle1', -0.5, 1.05) + 0.2, -221], ...[[251, -229], [250, -230.2], [252.4, -228]].map(q => [q[0], K.top('stone stack3', -2, 0.36) + 0.2, q[1]])].map(([x, y, z], i) => ['gull sit', null, x, y, z, i * 1.9, 2])], 1],
   // further east an islet with one pine, and rocks round it that the sea breaks on
-  ['pine islet', 560, K => [['islet', null, 418, -0.3, -152, 2.2, [1.15, 1.5, 1.15]], ['leaf wind1', ['#4c6b38', '#6b4a34'], 420.5, 4.4, -151.5, -0.2, 1.25], ['reef 0', null, 429, -1.2, -158, 0.4, 1.15], ['reef 2', null, 409, -1.7, -158, 1.8, 0.95], ['reef 1', null, 432, -2, -154.5, 2.6, 0.8]], 1],
+  ['pine islet', 560, K => [['islet', null, 418, -0.3, -152, 2.2, [1.15, 1.5, 1.15]], ['leaf wind1', ['#4c6b38', '#6b4a34'], 420.5, K.top('islet', -0.3, 1.5) - 2.4, -151.5, -0.2, 1.25], ['reef 0', null, 429, -1.2, -158, 0.4, 1.15], ['reef 2', null, 409, -1.7, -158, 1.8, 0.95], ['reef 1', null, 432, -2, -154.5, 2.6, 0.8]], 1],
+  // off the west point, on the bank: what a storm has left of a great ship
+  ['the great wreck', 620, K => [['won wreck', null, -648, -0.9, 122, 0.9, 0.44, 0, 0, [3.0, 2.7, 2.3]]]],
+  // and off the north side two more heads the sea took: one with a pine, one with birds
+  ['the twins', 620, K => [['stone stack2', ['#5b5d58', '#8b8880', '#7f9a58'], -425, -0.5, -246, 0.7, [1, 0.95, 1]], ['leaf wind1', ['#55753c', '#6b4a34'], -425, K.top('stone stack2', -0.5, 0.95), -246, -0.1, 1.5], ['stone needle2', ['#55585a', '#85847c', '#cfcdbf'], -409, -1, -254, 2, [0.62, 0.62, 0.62]], ['reef 1', null, -416, -1.6, -240, 1, 1.2], ['gull sit', null, -409, K.top('stone needle2', -1, 0.62) + 0.2, -254, 1, 2]], 1],
+  ['the sentinel', 620, K => [['stone stack1', ['#5a5d5a', '#8d8a80', '#7f9a58'], 507, -0.5, -166, 2.2, [0.85, 1, 0.85]], ['leaf gorse1', ['#4f6a32', '#4f6a32', '#efb92e'], 506.5, K.top('stone stack1', -0.5, 1), -165.5, 1, 1.5], ['leaf wind1', ['#55753c', '#6b4a34'], 508.5, K.top('stone stack1', -0.5, 1) - 0.1, -167, -0.2, 1.15], ['reef 2', null, 520, -1.3, -172, 0.4, 1.3], ['reef 0', null, 514, -2, -175, 2, 1]], 1],
   // the east end, north side
   ['north rocks', 420, K => {
     const L = [];
@@ -120,11 +125,14 @@ CST.RAIN = [[-250, -170], [-214, -188], [-118, -190], [-84, -180], [-62, -184], 
 CST.FLOATS = [
   // (flags on a stick: [x, z] of three or four together)
   { x: -430, z: -150, n: 3 }, { x: -250, z: -232, n: 3 }, { x: -78, z: -228, n: 3 }, { x: 128, z: -262, n: 3 }, { x: 240, z: -232, n: 2 }, { x: 400, z: -168, n: 3 }, { x: 500, z: -140, n: 2 }, { x: -240, z: 222, n: 3 }, { x: -430, z: 196, n: 3 }, { x: -60, z: 196, n: 2 },
+  { bell: 1, x: -236, z: -290 }, { bell: 1, x: 158, z: -292 }, { bell: 1, x: 585, z: -138 }, { bell: 1, x: -655, z: -40 },
   { man: 1, x: -505, z: -128, a: 2.2 }, { man: 1, x: 82, z: -246, a: 0.7 }, { man: 1, x: 330, z: -205, a: 4 }, { man: 1, x: -345, z: 205, a: 1.2 }
 ];
 function* cstMake() {
   const rg = rng(4417), J = (a, b) => a + (b - a) * rg(), K = {
     rg, J, pick: L => L[(rg() * L.length) | 0],
+    // how high the top of a model comes that stands at y, s times its height
+    top(n, y, s) { const g = bakedGeo(n); if (!g.boundingBox) g.computeBoundingBox(); return y + g.boundingBox.max.y * s - 0.25; },
     // a spot straight out of the coast, m metres
     off(x, z, m) { const B2 = BIG_AT.Walland; for (let k = 0; k < 60; k++) { const e = -B2.d(x, z) - m, o = cstOut(x, z); if (Math.abs(e) < 0.3) break; (x -= o[0] * e * 0.7), (z -= o[1] * e * 0.7); } return [x, z]; },
     // posts that lean, and what is left of the rail between them
@@ -156,23 +164,23 @@ function* cstMake() {
   }
   // ---- what floats ----
   for (const F of CST.FLOATS) {
-    const m = lndMesh(F.man ? [['fisher', null, 0, 0, 0, 0, 1.15]] : [].concat(...Array.from({ length: F.n }, (_, i) => {
+    const m = lndMesh(F.man ? [['fisher', null, 0, 0, 0, 0, 1.15]] : F.bell ? [['bell buoy', null, 0, 0, 0, 0, 1.15]] : [].concat(...Array.from({ length: F.n }, (_, i) => {
       const a = i * 2.3 + F.x, r = i ? 5 + 3 * (i % 2) : 0, x = Math.cos(a) * r, z = Math.sin(a) * r, c = ['#d8452e', '#e9a52e', '#f0e6d0'][(i + (F.x & 1)) % 3];
       return [['yard barrel2', [c], x, -0.15, z, a, [1.05, 1.05, 1.05]], ['yard pole2', ['#8a6a4a'], x, 0.3, z, a, [1, 1.7, 1], 0.06, 0.05], ['old flag', null, x + 0.1, 2.35, z, 0.6, 0.42]];
     })));
     m.castShadow = false;
     m.position.set(CST.S.x + F.x, 0, CST.S.z + F.z);
-    m.userData = { F, cut: F.man ? 320 : 230 };
+    m.userData = { F, cut: F.man ? 320 : F.bell ? 420 : 230 };
     CST.w.add(m);
     CST.float.push(m);
     yield 0;
   }
   // ---- birds over the white places, all in one order ----
   {
-    const n = 22, m = (CST.birds = new THREE.InstancedMesh(bakedGeo('bird'), BLIGHT.mat(false, false, false, true), n));
+    const n = 26, m = (CST.birds = new THREE.InstancedMesh(bakedGeo('bird'), BLIGHT.mat(false, false, false, true), n));
     m.frustumCulled = false;
     m.castShadow = false;
-    CST.bl = Array.from({ length: n }, (_, i) => { const [x, z] = [[-48, -196], [-232, -196], [-98, -184]][i % 3]; return { x, z, r: J(8, 30), y: J(9, 34), v: J(0.16, 0.34) * (i % 5 ? 1 : -1), a: J(0, TAU), s: J(1, 1.5) }; });
+    CST.bl = Array.from({ length: n }, (_, i) => { const [x, z] = [[-48, -196], [-232, -196], [-98, -184], [-418, -249]][i % 4]; return { x, z, r: J(8, 30), y: J(9, 34), v: J(0.16, 0.34) * (i % 5 ? 1 : -1), a: J(0, TAU), s: J(1, 1.5) }; });
     CST.go = new THREE.Object3D();
     CST.g.add(m);
   }
@@ -346,7 +354,7 @@ function cstPaint() {
         const e = Math.max(0, d), n1 = fbm(x * 0.011, z * 0.011 + 3, sd), n2 = fbm(x * 0.03 + 5, z * 0.03, sd + 1), n3 = fbm(x * 0.08, z * 0.08 + 7, sd + 2);
         // (how much cliff stands here, and how high: looked up straight inland)
         const gx = Q.d(x + 8, z) - Q.d(x - 8, z), gz = Q.d(x, z + 8) - Q.d(x, z - 8), l = Math.hypot(gx, gz) || 1, X = x + (gx / l) * (e + 7), Z = z + (gz / l) * (e + 7), hi = Q.y(X, Z), so = B2.soft(X, Z), cl = (1 - so) * smooth(5, 16, hi);
-        const weed = smooth(0.0, 0.36, 0.17 + 1.15 * n2 + 0.5 * n1 + 0.3 * n3) * smooth(225, 130, e + 90 * n1) * smooth(2, 9, e) * (0.45 + 0.55 * Math.max(cl, smooth(0.02, 0.2, n1)));
+        const weed = smooth(0.0, 0.36, 0.12 + 1.2 * n2 + 0.45 * n1 + 0.75 * n3) * smooth(225, 130, e + 90 * n1) * smooth(2, 9, e) * (0.45 + 0.55 * Math.max(cl, smooth(0.02, 0.2, n1)));
         // (banks lie along a beach, one behind the other, broken here and there)
         const bar = Math.max(smooth(11, 2, Math.abs(e - 34 - 34 * n1)), smooth(13, 3, Math.abs(e - 78 - 50 * n2 - 20 * n1)) * 0.9, smooth(16, 4, Math.abs(e - 128 - 60 * n1)) * 0.6) * smooth(-0.2, 0.06, n2 + 0.6 * n1) * (so * 0.9 + 0.1 * smooth(0.1, 0.25, n1)) * (wtdMud(x, z) > 0.02 ? 0 : 1);
         U[4 * k] = 255 * clamp(weed * (1 - 0.8 * bar), 0, 1);
@@ -415,7 +423,7 @@ function cstTick(dt) {
     q.y = y;
     m.rotation.set((seaY(q.x, q.z + 2) - y) * 0.28, (F.a || 0) + 0.12 * Math.sin(time * 0.3 + F.x), (y - seaY(q.x + 2, q.z)) * 0.28);
   }
-  const m = CST.birds, near = Math.min(far(-48, -196), far(-232, -196));
+  const m = CST.birds, near = Math.min(far(-48, -196), far(-232, -196), far(-418, -249));
   m.visible = near < 420;
   if (m.visible) {
     CST.bl.forEach((b, i) => {
