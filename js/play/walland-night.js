@@ -19,9 +19,9 @@ const WNT = {
   S: BIG.Walland,
   BEAM: 330, // how far Ymke's lamp lights the water, metres
   SEE: { far: 104, near: 30, half: 0.23 }, // in her lantern; in the dark; half the angle of the lantern
-  K: { dark: 0.62, still: 0.6, cliff: 0.72 }, // what makes him harder to see
+  K: { dark: 0.62, still: 0.6, cliff: 0.72 }, // what makes him harder to see. (And how fast he goes: at night her wake shines)
   ROUND: 4.3, // m/s on her round
-  CHASE: [5.4, 1.2, 10], // in a chase: at least (her oars), what she makes of the wind, at most
+  CHASE: [4.8, 1.25, 10], // in a chase: at least (her oars), what she makes of the wind, at most
   // her round: outside the flats and the rocks
   LOOP: [[10, 305], [150, 290], [260, 345], [400, 352], [500, 262], [590, 215], [700, 182], [752, 90], [722, -25], [638, -100], [548, -205], [440, -218], [340, -228], [240, -285], [140, -262], [30, -262], [-70, -262], [-170, -282], [-290, -262], [-410, -305], [-520, -205], [-640, -95], [-735, 20], [-725, 160], [-600, 222], [-450, 222], [-300, 232], [-150, 236], [-80, 270]],
   DAY: { every: 540, chance: 0.5, last: 1 },
@@ -234,7 +234,7 @@ function wntSail(tx, tz, want, dt, turn) {
 // how far he can be seen from, as a part of what there is to see (1: a white sail under way in open water)
 function wntShow() {
   const X = B.x - WNT.S.x, Z = B.z - WNT.S.z, d = wntD(X, Z);
-  return (WTC.sail ? WNT.K.dark : 1) * (B.speed < 1.3 ? WNT.K.still : 1) * (d < 30 && wtdRead(WTD.R, X, Z, 0) > 0.45 ? WNT.K.cliff : 1);
+  return (WTC.sail ? WNT.K.dark : 1) * (B.speed < 1.3 ? WNT.K.still : lerp(0.72, 1.2, smooth(2, 11, B.speed))) * (d < 30 && wtdRead(WTD.R, X, Z, 0) > 0.45 ? WNT.K.cliff : 1);
 }
 const wntMode = m => { WNH.mode = m; WNH.t = 0; };
 function wntHunt(dt) {
@@ -324,6 +324,8 @@ function wntLost() {
   const H = WNH;
   wntMode('search');
   H.see = 0;
+  H.lost = 1;
+  WNT.rest = 45;
   WNT.shook = (WNT.shook || 0) + 1;
   wntBreath(1);
 }
@@ -339,13 +341,18 @@ function wntBack() {
   WNT.LOOP.forEach((p, i) => { const q = Math.hypot(p[0] - H.x, p[1] - H.z); if (q < e) (e = q), (b = i); });
   H.i = b + H.dir;
   H.see = 0;
-  wntMode(H.kind === 'pirate' ? 'away' : 'round');
+  H.glim = 30; // (she has looked there: for a while nothing white draws her back)
+  // (whoever shook her off has earned it: she goes, and for a while nobody comes)
+  H.blind = Math.max(H.blind, H.lost ? 16 : 5);
+  wntMode(H.kind === 'pirate' || H.lost ? 'away' : 'round');
+  H.lost = 0;
 }
 // caught: alongside, a few words, the cradle over the side. Three and a half seconds, and she goes
 function wntCatch() {
   const H = WNH;
   wntMode('halt');
   WNT.caught++;
+  WNT.rest = 50;
   WNT.halt = 3.6;
   WNT.tossed = false;
   thud(0.35);
@@ -383,8 +390,16 @@ function wntCradle() {
 const _wnV = new THREE.Vector3();
 function wntCradleTick(dt) {
   const n = LND.s.n, m = wntCradle(), up = WNT.up || 0;
-  m.visible = (n === 1 && !WNT.fade) || n === 2 || up > 0;
+  const wait = n === 0 && LND.s.j === 4 && LND.s.said.includes('k') && LND.home && LNB.hut.visible && dist2(LNB.hut.position.x, LNB.hut.position.z) < 120;
+  m.visible = n === 1 || n === 2 || up > 0 || wait;
   if (!m.visible) return;
+  if (wait) {
+    // (on the planks at Krijn's feet)
+    m.position.copy(LNB.hut.localToWorld(_wnV.set(0.85, 1.62, 4.35)));
+    m.rotation.set(0.05 * Math.sin(time * 1.3), LNB.hut.rotation.y + 0.35, 0);
+    m.scale.setScalar(1);
+    return;
+  }
   if (n === 2) {
     const C = WNT.cr;
     C.k = Math.min(1, C.k + dt / 0.85);
@@ -469,7 +484,8 @@ function wntKeep(dt) {
   }
   const away = H.mode === 'round' && (H.d > 330 || !H.clear) && H.d > 210;
   H.far = away ? H.far + dt : 0;
-  if (H.far < 15 || LND.s.n !== 1) return;
+  if (WNT.rest > 0) return (WNT.rest -= dt), undefined;
+  if (H.far < 15 + 4 * (WNT.meets || 0) || LND.s.n !== 1) return;
   // which way he goes round
   let b = 0, e = 1e9;
   L.forEach((p, i) => { const q = Math.hypot(p[0] - X, p[1] - Z); if (q < e) (e = q), (b = i); });
@@ -555,8 +571,8 @@ function wntLamps() {
   if (!WNB.sign) {
     WNB.sign = gdGlow(0xffb45a, 5);
     WNB.home = gdGlow(0xff9c48, 3);
-    WNB.sign.position.set(-163.4, 3.4, -206.2);
-    WNB.home.position.set(-152.6, 12.5, -205.8);
+    WNB.sign.position.set(-163.6, 3.6, -210);
+    WNB.home.position.set(-152.6, 12.5, -209);
     WTD.g.add(WNB.sign, WNB.home);
   }
   const f = (time % 3.4) / 3.4, k = smooth(0, 0.08, f) * smooth(0.62, 0.5, f);
@@ -582,7 +598,7 @@ function wntTake() {
   const S = LND.s, dk = $('lndDark'), set = () => {
     wtdSet(0.1, true);
     WX.tod = 0.9;
-    Object.assign(WNT, { t: 0, seen: 0, caught: 0, close: 0, spots: 0, shook: 0, lits: 0, meets: 0, cr: null, fade: 0 });
+    Object.assign(WNT, { t: 0, seen: 0, caught: 0, close: 0, spots: 0, shook: 0, rest: 0, lits: 0, meets: 0, cr: null });
     S.n = 1;
     S.cloth = 0;
     wntGone();
@@ -646,7 +662,7 @@ HB_ARRIVE.push(e => {
   weatherUpdate = function () {
     _w.apply(this, arguments);
     if (!wntHere() || !wntRun()) return;
-    const L = WX.loc, w = clamp(L.ws, 0.62, 0.86), f = w / (L.ws || 1);
+    const L = WX.loc, w = clamp(L.ws, 0.5, 0.62), f = w / (L.ws || 1);
     Object.assign(L, { storm: 0, rain: 0, fog: 0, ws: w, wx: L.wx * f, wz: L.wz * f });
     WX.stS *= 0.97;
     KU.uCover.value = Math.min(KU.uCover.value, 0.2);
