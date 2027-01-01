@@ -270,7 +270,7 @@ const seaMat = new THREE.ShaderMaterial({
         // sand: a pale green bank with a lighter back
         float gs=N0.g+0.34*(q1-0.5)+0.20*(q2-0.5)+0.10*(T2.b-0.5), ge=fwidth(gs)*0.7+0.008; c=mix(c,mix(uShal,uP4*vec3(0.50,0.80,0.74),0.35)*(0.35+0.65*lum),smoothstep(0.30-ge,0.30+ge,gs)*0.55*see); c=mix(c,mix(uP4,vec3(lum),0.25)*mix(uSnd,vec3(0.72,0.86,0.72),0.35)*(0.84+0.25*q2),smoothstep(0.62-ge,0.62+ge,gs)*0.50*see);
         // weed: dark meadows with a frayed edge, brown and green
-        float ws=N0.r+0.55*(q1-0.5)+0.30*(q2-0.5), we=fwidth(ws)*0.7+0.008, wa1=smoothstep(0.42-we,0.42+we,ws), wb1=smoothstep(0.66-we,0.66+we,ws); c=mix(c,c*vec3(0.52,0.72,0.66),wa1*0.75*see); c=mix(c,mix(uP1*vec3(0.5,0.9,0.62),uShal*vec3(0.34,0.36,0.14)*(0.3+0.7*lum),0.5),wb1*0.62*see);
+        float ws=N0.r+0.80*(q1-0.5)+0.45*(q2-0.5), we=fwidth(ws)*0.7+0.008, wa1=smoothstep(0.42-we,0.42+we,ws), wb1=smoothstep(0.66-we,0.66+we,ws); c=mix(c,c*vec3(0.52,0.72,0.66),wa1*0.75*see); c=mix(c,mix(uP1*vec3(0.5,0.9,0.62),uShal*vec3(0.34,0.36,0.14)*(0.3+0.7*lum),0.5),wb1*0.62*see);
         // the cliff in the calm: dark, pulled long, torn by strokes of sky
         float rr=N0.b*(0.9+0.5*(T1.b-0.5)+0.35*(T2.b-0.5)), re=0.05+0.0006*d; c=mix(c,c*vec3(0.46,0.53,0.56),smoothstep(0.34-re,0.34+re,rr)*0.72*nf*smoothstep(4.0,20.0,d)); c=mix(c,uP1*vec3(0.62,0.72,0.66),smoothstep(0.66-re,0.66+re,rr)*0.42*nf*smoothstep(4.0,20.0,d)); float ss=texture2D(uWv,vec2(p.x*0.018+p.y*0.004,p.y*0.075)).b+0.2*(T2.b-0.5), sf=fwidth(ss)+0.012; c=mix(c,mix(uP3,uFogC,0.35),smoothstep(0.66-sf,0.66+sf,ss)*N0.b*0.38*nf*smoothstep(8.0,30.0,d));
         // foam, in torn lines

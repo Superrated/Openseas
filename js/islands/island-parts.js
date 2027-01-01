@@ -239,27 +239,29 @@ function* bigMake(name) {
 // what rain, rust, moss and birds have done to a cliff: the colour of its stone, by place. (S.stains: [x, z, half as wide, 'white' | 'rust' | 'moss' | 'wet', from how far under the edge (m), to how far]; and in wide bands
 // along the whole coast a warmer and a cooler stone, darker to the foot.) G: a Geo of the part, ox, oz its place. It costs no triangle and is the same at every distance
 function* bigStain(big, G, ox, oz, edge) {
-  const S = big.S, P = G.p, C = G.c, L = S.stains || [], sd = S.seed, TO = { white: [1.5, 1.52, 1.5, 0.66], rust: [0.66, 0.36, 0.2, 0.62], moss: [0.28, 0.42, 0.13, 0.6], wet: [0.1, 0.12, 0.16, 0.62] };
+  const S = big.S, P = G.p, C = G.c, L = S.stains || [], sd = S.seed, TO = { lichen: [0.95, 0.66, 0.3, 0.6], white: [1.5, 1.52, 1.5, 0.66], rust: [0.66, 0.36, 0.2, 0.62], moss: [0.28, 0.42, 0.13, 0.6], wet: [0.1, 0.12, 0.16, 0.62] };
   let t0 = performance.now();
   for (let i = 0; i < P.length; i += 9) {
     if ((i & 2303) === 0 && performance.now() - t0 > 2) { yield 0; t0 = performance.now(); }
     const mid = k => (Math.min(P[i + k], P[i + k + 3], P[i + k + 6]) + Math.max(P[i + k], P[i + k + 3], P[i + k + 6])) / 2, x = mid(0) + ox, y = mid(1), z = mid(2) + oz; // (the middle of its box: the two halves of one face get one colour)
     if (y < 0.4) continue;
     const d = big.d(x, z);
-    if (d > 2.6 || d < -4.5 || big.end(x, z) > 0.3) continue;
-    const top = big.yq(x + 0, z + 0), u = top - y;
+    if (d > 2.6 || d < -17 || big.end(x, z) > 0.3) continue;
+    const off = d < -4.5; // (a stack before the cliff)
+    const top = off ? 17 : big.yq(x, z), u = off ? 9 : top - y;
     if (u < 1.1) continue;
     // (is it stone? what is greener than it is red is turf that hangs over)
     const r0 = C[i] % GEO_MADE, g0 = C[i + 1] % 8;
     if (g0 > r0 * 1.16 && g0 > C[i + 2] * 1.25) continue;
     const n1 = fbm(x * 0.021 + 2, z * 0.021, sd + 451), n2 = fbm(x * 0.09 + 4, z * 0.09 + y * 0.02, sd + 452), n3 = fbm(x * 0.35, z * 0.35 + y * 0.05, sd + 453),
       w = clamp(n1 * 3.4, -1, 1), low = smooth(0.55, 0.06, y / Math.max(4, top));
-    let m = [1 + 0.17 * w + 0.16 * n3, 1 + 0.05 * w + 0.16 * n3, 1 - 0.13 * w + 0.16 * n3];
+    let m = [1 + 0.3 * w + 0.2 * n3, 1 + 0.08 * w + 0.2 * n3, 1 - 0.26 * w + 0.2 * n3];
     m = m.map((v, k) => v * (1.1 - [0.34, 0.27, 0.22][k] * low));
     let to = null, k = 0;
     // (moss where water seeps, in tongues from the edge down)
-    const se = smooth(0.1, 0.3, n2) * smooth(16 + 20 * n3, 3, u);
-    if (se > 0.02) (to = TO.moss), (k = se * 0.55);
+    const se = smooth(0.02, 0.2, n2) * smooth(20 + 24 * n3, 3, u), li = smooth(0.06, 0.22, -n2 + 0.3 * n3) * 0.5;
+    if (se > 0.02) (to = TO.moss), (k = se * 0.8);
+    else if (li > 0.02) (to = TO.lichen), (k = li); // (and orange lichen where it is dry)
     for (const q of L) {
       const e = Math.hypot(x - q[0], z - q[1]) / q[2];
       if (e > 1.2) continue;
