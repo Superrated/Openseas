@@ -798,12 +798,12 @@ function fstDraw(dt, X, Z) {
   let nr = 0;
   for (const l of FSB.sea) {
     if (!l.seen || Math.hypot(l.x - X, l.z - Z) > 620 || over) continue;
+    const rf = Math.hypot(l.x - X, l.z - Z) < 300;
     o.position.set(S.x + l.x, l.y + 0.1, S.z + l.z);
     o.rotation.set(0.08 * Math.sin(time * 1.1 + l.i), l.i, 0.08 * Math.sin(time * 1.3 + l.i * 2));
     o.scale.setScalar(1.9);
     o.updateMatrix();
-    FSB.rafts.setMatrixAt(nr, o.matrix);
-    FSB.rafts.setColorAt(nr++, FST.WHITE);
+    if (rf) FSB.rafts.setMatrixAt(nr, o.matrix), FSB.rafts.setColorAt(nr++, FST.WHITE);
     const k = l.k * (0.85 + 0.15 * Math.sin(time * 7 + l.i) * Math.sin(time * 4.3));
     lamp(l.x, l.y + 1.32, l.z, 2.1, FST.CREAM, k, l.i);
     if (l.k > 0.02) glow(l.x, l.y + 1, l.z, 6 + 5 * smooth(1, 0, Math.abs(l.k - 0.5) * 2) + 2 * dk, 1, 0.66, 0.3, (0.45 + 0.45 * dk) * k), pool(l.x, l.z, 1.7, (0.25 + 0.6 * dk) * k);
@@ -822,6 +822,7 @@ function fstDraw(dt, X, Z) {
   for (const b of FST.boats) {
     if (!b.vis || Math.hypot(b.x - X, b.z - Z) > 380) continue;
     const dink = b.k !== 'raft';
+    if (dink && Z < 0 && nd[0] + nd[1] > 2) continue; // (round the north of the cape the island itself takes all there is: three of them there)
     o.position.set(S.x + b.x, b.y + (dink ? 0.25 : 0), S.z + b.z);
     if (dink) o.rotation.set(0.03 * Math.sin(time * 1.5 + b.i), b.h, 0.05 * Math.sin(time * 1.1 + b.i) + (b.sp > 2 ? 0.1 * Math.sign(Math.sin(wf - b.h)) : 0));
     else o.rotation.set(0.05 * Math.sin(time * 1.1 + b.i), b.h + Math.PI / 2, 0.04 * Math.sin(time * 1.5 + b.i * 2));
