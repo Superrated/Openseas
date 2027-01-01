@@ -104,6 +104,8 @@ function dispose(e) {
 const isles = () => (ISL.some(e => e.o.part2) ? ISL.filter(e => !e.o.part2) : ISL);
 const islGap = (e, x, z) => (e.o.big ? bigGap(e, x, z) : Math.hypot(e.o.x - x, e.o.z - z) - e.o.r);
 const islNear = (e, x, z, m) => (e.o.big ? bigGap(e, x, z) < m : Math.hypot(e.o.x - x, e.o.z - z) < e.o.r + m);
+// how far the sea has gone down round a large island: its land stands that much higher (play/walland-tide.js, a tryout; everywhere else there is no such tide)
+let landUp = () => 0;
 // height of the land at a world point (below 0 = under water, -99 = open sea)
 function groundH(x, z) {
   let h = -99;
@@ -111,7 +113,7 @@ function groundH(x, z) {
     const dx = x - e.o.x,
       dz = z - e.o.z;
     if (dx * dx + dz * dz < e.o.r * e.o.r * 2.6) {
-      const y = e.f(dx, dz);
+      const y = e.o.big ? e.f(dx, dz) + landUp(e) : e.f(dx, dz);
       if (y > h) h = y;
     }
   }

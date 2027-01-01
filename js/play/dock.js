@@ -199,7 +199,7 @@ function dockLines(J, k) {
     const u = clamp(k * 1.35 - i * 0.35, 0, 1),
       side = Math.sign((p[0] - B.x) * Math.cos(B.h) - (p[1] - B.z) * Math.sin(B.h)) || 1;
     _dl.set(side * (i ? 0.8 : 0.5), 1.0, i ? 1.9 : -2.3).applyMatrix4(boat.matrixWorld);
-    const y1 = 1.55,
+    const y1 = 1.55 + (DOCK.e && DOCK.e.o.big ? landUp(DOCK.e) : 0),
       ex = _dl.x + (p[0] - _dl.x) * u,
       ez = _dl.z + (p[1] - _dl.z) * u,
       ey = _dl.y + (y1 - _dl.y) * u + 1.5 * Math.sin(Math.PI * u) * (u < 1 ? 1 : 0),

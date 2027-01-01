@@ -1,6 +1,7 @@
 // the landings of Walland (js/play/walland-landings.js, a tryout). From tests/, after prep.sh; out/robot
 //   node walland-landings.js look  x_z_h[_hour],..  [windFrom] [out/x]     phone pictures from a place (metres from the middle, bow in hundredths of a radian, hour of the day in hundredths)
 //   node walland-landings.js js    <file>                                  runs a file in the page (async function body), prints what it returns; it may call SHOT(name)
+//   TIDE=0 high water, 1 low (falling from there); mud, cove, shut, anchor, quay, wreck: walland-tide.js
 //   ZOOM=n brings the camera that much closer (scale)      W=1 H=1 other sizes
 const {chromium}=require(require('child_process').execSync('npm root -g').toString().trim()+'/playwright');
 const fs=require('fs'),path=require('path'),http=require('http');
@@ -16,8 +17,9 @@ const now=()=>on?vt:pn();window.setTimeout=(f,ms,...a)=>{Q.push({id:++id,t:now()
 window.clearTimeout=window.clearInterval=i=>{const k=Q.findIndex(q=>q.id===i);if(k>=0)Q.splice(k,1)};(function own(){if(!on){vt=pn();VT.run(0);RT(own,8)}})()});
 await pg.goto('http://localhost:'+srv.address().port+'/?test&seed='+(process.env.SEED||5));await pg.waitForFunction(()=>window.__g&&window.__R,null,{timeout:120000});
 await pg.exposeFunction('SHOT0',async n=>{await pg.waitForTimeout(350);await pg.screenshot({path:n+'.png',timeout:150000})});
+await pg.evaluate(t=>{if(t)window.TIDE0=+t},process.env.TIDE||'');
 await pg.evaluate(async()=>{VT.start();menuAct('play');LOG.course=1;LOG.ob=99;LOG.dist=9000;CRS.on=false;LOG.story.beat=99;LOG.story.bookCut=1;LOG.light.told=1;LOG.light.wrote=9;LOG.story.lead={};LOG.lcSeen=1;LOG.open=8;LOG.visited={Zoutmond:1};LOG.craft={lee:1,puff:1,start:1,early:1,good:0};LOG.run.told=1;SET.quality='high';setApply();
- encStart=function(){};gateUpdate=function(){};const _w=weatherUpdate;window.R={bumps:[],said:[],wx:1};weatherUpdate=function(){_w.apply(this,arguments);if(!R.wx)return;WX.stS=0;Object.assign(WX.loc,{storm:0,rain:0,fog:0});KU.uCover.value=.15;KU.uStorm.value=0;SU.uStorm.value=0;SU.uRain.value=0};await shapesLoad();bigAdd('Walland')});
+ encStart=function(){};gateUpdate=function(){};const _w=weatherUpdate;window.R={bumps:[],said:[],wx:1};weatherUpdate=function(){_w.apply(this,arguments);if(!R.wx)return;WX.stS=0;Object.assign(WX.loc,{storm:0,rain:0,fog:0});KU.uCover.value=.15;KU.uStorm.value=0;SU.uStorm.value=0;SU.uRain.value=0};await shapesLoad();bigAdd('Walland');if(window.TIDE0!==undefined)wtdSet(TIDE0)});
 await pg.addScriptTag({content:`
 for(const n of ['say','sayNow','hint','seaPop']){const f=eval(n);const w=function(){R.said.push((n==='say'||n==='sayNow'?(arguments[0]||'')+': '+arguments[1]:n+': '+arguments[0]));return f.apply(this,arguments)};eval(n+'=w')}
 {const _b=bump;bump=function(){if(B.hitCd<0&&B.speed>1.2)R.bumps.push([(B.x-BIG.Walland.x)|0,(B.z-BIG.Walland.z)|0].join());return _b.apply(this,arguments)}}
@@ -30,5 +32,6 @@ window.put=async(x,z,h,n=70)=>{R.pin=[BIG.Walland.x+x,BIG.Walland.z+z,h,3];cam.y
 await pg.evaluate(async()=>{for(let i=0;i<40;i++)tick();R.said.length=0});
 if(what==='look'){let k=0;for(const p of a1.split(',')){const [x,z,h,t]=p.split('_').map(Number);await pg.evaluate(async([x,z,h,t,w,zz,n])=>{windFrom(w);R.tod=(t||44)/100;if(zz)cam.z=cam.zw=zz;await put(x,z,h/100);R.pin=[B.x,B.z,B.h,0];await SHOT(n);R.pin=null},[x,z,h,t,+a2||0,+(process.env.ZOOM||0),(a3||'out/wl')+'_'+k++]);console.log(p,await pg.evaluate(()=>['DARK '+DARK.toFixed(2),'ws '+WIND.ws.toFixed(2),R.said.splice(0).join(' / ')].join(' ')))}}
 if(what==='js'){const o=await pg.evaluate(async s=>{const A=Object.getPrototypeOf(async()=>{}).constructor;return new A(s)()},fs.readFileSync(a1,'utf8'));console.log(typeof o==='string'?o:JSON.stringify(o,null,1))}
-if(require.main===module&&fs.existsSync(path.join(__dirname,'walland-landings-robot.js'))&&!/^(look|js)$/.test(what))await require('./walland-landings-robot.js')(pg,what,process.argv.slice(3));
+if(/^(mud|cove|shut|anchor|quay|wreck)$/.test(what))await require('./walland-tide.js')(pg,what,process.argv.slice(3));
+else if(require.main===module&&fs.existsSync(path.join(__dirname,'walland-landings-robot.js'))&&!/^(look|js)$/.test(what))await require('./walland-landings-robot.js')(pg,what,process.argv.slice(3));
 console.log('page errors',er.slice(0,5),await pg.evaluate(()=>TEST.errors.slice(0,5)));await b.close();srv.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});
