@@ -695,7 +695,8 @@ function fstFleet(dt) {
     }
     // (out of his way, if he comes back through them)
     const q = Math.hypot(b.x - X, b.z - Z);
-    if (q < 7 && q > 0.1) (b.x += ((b.x - X) / q) * (7 - q) * Math.min(1, dt * 3)), (b.z += ((b.z - Z) / q) * (7 - q) * Math.min(1, dt * 3));
+    const keep = b.k === 'raft' ? 7 : 11;
+    if (q < keep && q > 0.1 && LND.st === 'sail') (b.x += ((b.x - X) / q) * (keep - q) * Math.min(1, dt * 3)), (b.z += ((b.z - Z) / q) * (keep - q) * Math.min(1, dt * 3));
     b.y = Math.max(wtdBed(b.x, b.z) + WTD.vis + 0.05, seaY(S.x + b.x, S.z + b.z) - 0.15);
   }
 }
