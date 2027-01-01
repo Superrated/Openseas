@@ -48,8 +48,8 @@ Object.assign(LND_SAY, {
   // at the first lamp they light
   ymke: 'Light them all. I knew them all.'
 });
-SEA_FACES.Tetje = { seed: 31, she: true };
-SEA_FACES.Auke = { seed: 58, she: false };
+// (one person, one face: the same dice as in the harbour of the village, harbour-talk.js)
+for (const [n, she] of [['Tetje', true], ['Auke', false]]) SEA_FACES[n] = { seed: [...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7), she };
 // who sits where in her (x, y, z in the boat; y: how deep), and which way they look
 FST.G = {
   tetje: { who: 'Tetje', home: 'raft', to: 'cape', seat: [-0.5, 0.52, 0.15, 0.5] },
