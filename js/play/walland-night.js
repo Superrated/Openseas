@@ -707,6 +707,23 @@ HB_ARRIVE.push(e => {
     if (WX.tod > 0.985 || WX.tod < 0.3) WX.tod = 0.985;
   };
 }
+// (and a good moon: without his lantern his eyes get used to the dark. Rock, shore and boat come out of it a good deal clearer, the water and the sky stay as they are)
+{
+  const _r = renderer.render;
+  renderer.render = function (sc) {
+    const on = sc === scene && wntRun() && wntHere() && !CUT.on, k = (WNT.moon = clamp((WNT.moon || 0) + (on ? 0.012 : sc === scene ? -0.02 : 0), 0, 1)) * smooth(0.5, 0.9, DARK);
+    if (sc !== scene || k < 0.01) return _r.apply(this, arguments);
+    const a = sunL.intensity, b = ambL.intensity, d = CAPT.u.uDim.value;
+    sunL.intensity = a * (1 + 0.75 * k);
+    ambL.intensity = b * (1 + 0.55 * k);
+    CAPT.u.uDim.value = d * (1 - 0.12 * k);
+    const o = _r.apply(this, arguments);
+    sunL.intensity = a;
+    ambL.intensity = b;
+    CAPT.u.uDim.value = d;
+    return o;
+  };
+}
 const wntHere = () => lndHere() && LND.g.visible && LND.far < 900;
 // (as long as he has it aboard the water does not shut the cove again, once it has let go of it)
 WTD.keep.push(() => (wntRun() && WTD.v > WTC.OPEN + 0.18 ? WTC.OPEN + 0.18 : null));
