@@ -25,6 +25,7 @@ const SU = {
   uPoly: { value: 1 },
   uT: { value: 0 },
   uAmp: { value: 1 },
+  uCho: { value: new THREE.Vector2(0, 0) },
   uChop: { value: 0 },
   uStorm: { value: 0 },
   uWs: { value: 0.6 },
@@ -90,6 +91,8 @@ function setSeaState(st, scale) {
   setWaveDirs();
   WV.state = st;
   WV.sf = sf;
+  WV.cho = 0.7 * smooth(1, 0.5, st); // (so much the short waves grow near land: in a fresh wind they are only as high as outside, in a storm the land shelters you as before)
+  SU.uCho.value.set(WV.cho, sf);
   const A = [
     (2.8 * smooth(0.6, 1.55, st) + 1.2 * smooth(1.5, 1.95, st)) * (1 - 0.25 * sf),
     0.34 + 2.9 * smooth(0.3, 1.35, st) + 0.8 * smooth(1.4, 1.95, st),
@@ -142,13 +145,13 @@ Object.assign(SU, {
 });
 const seaMat = new THREE.ShaderMaterial({
   uniforms: SU,
-  vertexShader: `${GLW} uniform vec4 uIsl[8]; uniform vec2 uWd; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform vec3 uL; uniform vec2 uTd; uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform vec4 uCu[4];
+  vertexShader: `${GLW} uniform vec4 uIsl[8]; uniform vec2 uWd; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform vec3 uL; uniform vec2 uTd; uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform vec4 uCu[4]; uniform vec2 uCho;
     void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p0=w.xz; float sl=0.0, dI=9.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0){ float q=length(p0-I.xy)/I.z; dI=min(dI,q); sl=max(sl,smoothstep(1.55,0.98,q)); } }
       vec2 cq=(p0-uTd*uT*6.0)*0.0068;   // (cloud shadows: the same patches as on the land and on the boat, see lowpoly.js and CLSH in wonders.js)
       vSl=vec2(dI,sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5));
       // is there a gust or a current about here? (then the pixels look; most of the time they needn't)
       vFx=vec2(0.0); for(int i=0;i<3;i++) if(uGu[i].w>0.001&&length(p0-uGu[i].xy)<uGu[i].z*1.4+30.0||uLee[i].z>0.01&&length(p0-uLee[i].xy-uWd*uLee[i].w*0.5)<uLee[i].w*0.5+30.0) vFx.x=1.0; for(int i=0;i<4;i++) if(uCu[i].z>0.0&&length(p0-uCu[i].xy)<uCu[i].z+30.0) vFx.y=1.0;
-      float cal=1.0-0.66*sl, cho=(1.0+1.2*sl)*(1.0-0.80*smoothstep(1.00,0.86,dI))/cal, dist=length(p0-uCamP.xz);   // (cho: the swell dies near land, the short waves stand up there, and only the last of the way in is calm: see calmAt)
+      float cal=1.0-0.66*sl, cho=mix((1.0+uCho.x*sl)*(1.0-0.80*smoothstep(1.10,0.94,dI))/cal,1.0,uCho.y), dist=length(p0-uCamP.xz);   // (cho: the swell dies near land, the short waves stand up there, and only the last of the way in is calm: see calmAt)
       vec3 o=vec3(0.0); vWv=vec4(0.0);
       for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float fq=dist*K.z/6.2832; if(fq>=10.0) continue; float f=(1.0-smoothstep(5.0,10.0,fq))*(i>2?cho:1.0); float ph=K.z*dot(K.xy,p0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph); o.xz-=K.xy*(A.y*g*s*f); float c0=cos(ph); o.y+=A.x*g*c0*f;
         // (the four long swells are smooth enough to hand on from corner to corner: only the two short ones are worked out per pixel)
@@ -433,7 +436,8 @@ const calmAt = (x, z) => {
     if (q < dI) dI = q;
   }
   const c = 1 - 0.66 * sl;
-  calmAt.c = ((1 + 1.2 * sl) * (1 - 0.8 * smooth(1, 0.86, dI))) / c;
+  const q = ((1 + WV.cho * sl) * (1 - 0.8 * smooth(1.1, 0.94, dI))) / c;
+  calmAt.c = q + (1 - q) * WV.sf;
   return c;
 };
 calmAt.c = 1;
