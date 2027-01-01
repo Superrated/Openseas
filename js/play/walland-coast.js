@@ -18,7 +18,7 @@ const CST = {
   falls: [],
   float: [],
   // x, z, radius
-  HARD: [[30, -181, 8.5], [43, -183, 4]]
+  HARD: [[30, -181, 8.5], [43, -183, 4], [236, -221, 6.4], [251, -229, 3.2], [418, -152, 5.5], [429, -158, 3.4], [409, -158, 2.6]]
 };
 WTD.g.add(CST.g);
 scene.add(CST.w);
@@ -91,6 +91,10 @@ CST.SETS = [
   ['crow tree', 520, K => [['mark crowtree', ['#5a4a3e', '#2c2a2e'], 262, cstY(262, -174) - 0.4, -174, 0.4, 2.1]]],
   ['the hulk', 420, K => { const [x, z] = K.off(331, -146, 8); return [['hulk grey', null, x, -0.2, z, 0.9, 1.9, 0.12, 0.34]]; }],
   ['wood edge', 480, K => [[228, -172, 1.5], [236, -169, 1.9], [284, -164, 1.7], [291, -159, 1.35], [306, -158, 1.6], [352, -112, 1.5], [372, -108, 1.8], [380, -104, 1.35], [405, -98, 1.5]].map(([x, z, s]) => ['leaf pine' + (1 + (x & 1)), [K.pick(['#3f6b40', '#35603c', '#4a7a48']), '#5f4634'], x, cstY(x, z) - 0.2, z, K.J(0, TAU), [s, s * 1.15, s]])],
+  // off the wood: what is left of a head the sea took, a needle and its stump, white with birds
+  ['the needle', 560, K => [['stone needle1', ['#5c5f5c', '#8d8f88', '#c9c8bd'], 236, -0.5, -221, 1.2, [0.92, 1.05, 0.92]], ['stone stack3', ['#565955', '#83857c', '#7f9a58'], 251, -2, -229, 0.4, [0.42, 0.36, 0.42]], ...[[236.5, 19.6, -221], [251, 3.9, -229], [250, 3.9, -230.2], [252.4, 3.9, -228]].map(([x, y, z], i) => ['gull sit', null, x, y, z, i * 1.9, 2])], 1],
+  // further east an islet with one pine, and rocks round it that the sea breaks on
+  ['pine islet', 560, K => [['islet', null, 418, -0.3, -152, 2.2, [1.15, 1.5, 1.15]], ['leaf wind1', ['#4c6b38', '#6b4a34'], 420.5, 4.4, -151.5, -0.2, 1.25], ['reef 0', null, 429, -1.2, -158, 0.4, 1.15], ['reef 2', null, 409, -1.7, -158, 1.8, 0.95], ['reef 1', null, 432, -2, -154.5, 2.6, 0.8]], 1],
   // the east end, north side
   ['north rocks', 420, K => {
     const L = [];
@@ -176,17 +180,17 @@ function* cstMake() {
   yield 0;
   // ---- and those that sit in them ----
   {
-    const L = [], B2 = BIG_AT.Walland;
-    for (let k = 0; k < 34; k++) {
-      const [x0, z0] = k % 2 ? [-48, -183] : [-232, -181], x = x0 + J(-14, 14), q = cstHit(x, z0, J(6, 20), null);
-      if (q) L.push(['gull sit', null, q[0], q[1], q[2], J(0, TAU), 1.9]);
-      if (k % 6 === 0) yield 0;
+    const L = [];
+    for (const [x0, z0] of [[-48, -183], [-232, -181]]) {
+      const o = cstOut(x0, z0), face = yield* cstStrip(x0, z0, 13, cstRock(x0, z0, 1));
+      for (let k = 0; k < 17; k++) { const u = J(-12, 12), y = J(5, 19), d = face(y, [u]); if (d > -4) L.push(['gull sit', null, x0 - o[1] * u + o[0] * (d + 0.2), y, z0 + o[0] * u + o[1] * (d + 0.2), J(0, TAU), 1.9]); }
+      yield 0;
     }
-    void B2;
     if (L.length) { const m = lndMesh(L); m.castShadow = false; m.visible = false; m.geometry.computeBoundingSphere(); m.userData = { cut: 210, name: 'gulls' }; CST.g.add(m); CST.sets.push(m); }
   }
-  for (const F of CST.FALLS) { CST.falls.push(cstFall(F)); yield 0; }
-  CST.rain = CST.RAIN.map(([x, z], i) => cstFall({ x, z, w: 0.55 + 0.35 * (i % 3), run: 0, rain: 1 }));
+  for (const F of CST.FALLS) { const m = cstFall(F); yield* cstFit(m); CST.falls.push(m); }
+  CST.rain = [];
+  for (let i = 0; i < CST.RAIN.length; i++) { const m = cstFall({ x: CST.RAIN[i][0], z: CST.RAIN[i][1], w: 0.55 + 0.35 * (i % 3), run: 0, rain: 1 }); yield* cstFit(m); CST.rain.push(m); }
   CST.made = true;
 }
 function cstJoin(A) {
@@ -201,31 +205,47 @@ function cstJoin(A) {
   return new THREE.Mesh(g, A[0].material);
 }
 // ---------- falling water ----------
-// where the rock stands at a height y, seen from the sea towards (x, z): [x, y, z] or null. e: the near level of that part, or the middle one
-const _cR = new THREE.Raycaster(), _cA = new THREE.Vector3(), _cD = new THREE.Vector3();
-function cstRock(x, z) {
-  const e = ISL.find(q => q.o.big === 'Walland' && q.o.form.i === BIG_AT.Walland.at(x, z));
-  return e && { e, g: e.lvl === 2 && e.lab && e.lab.root ? e.lab.root : e.g.userData.mid, near: e.lvl === 2 };
+// the rock of the part at (x, z): the near level if that is what one sees, or the middle one
+function cstRock(x, z, mid) {
+  const e = ISL.find(q => q.o.big === 'Walland' && q.o.form.i === BIG_AT.Walland.at(x, z)), near = !mid && e && e.lvl === 2 && e.lab && e.lab.root;
+  return e && { e, g: near || e.g.userData.mid, near: !!near };
 }
-function cstHit(x, z, y, R) {
-  R = R || cstRock(x, z);
-  if (!R || !R.g) return null;
-  const [nx, nz] = R.n || cstOut(x, z);
+// the strip of it that is w wide to either side, as a function: how far out the stone stands at a height y (-9: nowhere). The near level has a hundred thousand triangles: a few at a time
+function* cstStrip(x, z, w, R) {
+  const [nx, nz] = cstOut(x, z), L = [], v = new THREE.Vector3(), M = new THREE.Matrix4(), list = [];
+  R.g.traverse(m => m.isMesh && !m.isInstancedMesh && m.geometry.attributes.position && m.geometry.attributes.position.count > 90 && list.push(m));
   R.e.g.updateMatrixWorld(true);
-  _cA.set(CST.S.x + x + nx * 24, y + WTD.vis, CST.S.z + z + nz * 24);
-  _cD.set(-nx, 0, -nz);
-  _cR.set(_cA, _cD);
-  _cR.far = 40;
-  let d = 1e9;
-  R.g.traverse(m => {
-    if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.position || m.geometry.attributes.position.count < 90) return;
-    const v = m.visible;
-    m.visible = true;
-    for (const h of _cR.intersectObject(m, false)) if (h.distance < d) d = h.distance;
-    m.visible = v;
-  });
-  if (d > 39) return null;
-  return [x + nx * (24 - d), y, z + nz * (24 - d)];
+  const up = R.e.g.position.y;
+  let t0 = performance.now();
+  for (const m of list) {
+    M.copy(m.matrixWorld);
+    const P = m.geometry.attributes.position, I = m.geometry.index, n = I ? I.count : P.count, q = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < n; i += 3) {
+      if (i % 1200 === 0 && performance.now() - t0 > 1.5) { yield 0; t0 = performance.now(); }
+      let in0 = true;
+      for (let k = 0; k < 3; k++) {
+        v.fromBufferAttribute(P, I ? I.getX(i + k) : i + k).applyMatrix4(M);
+        const X = v.x - CST.S.x - x, Z = v.z - CST.S.z - z;
+        if (!k && (Math.hypot(X, Z) > 14 + w * 0.7)) { in0 = false; break; }
+        q[k * 3] = X * -nz + Z * nx;
+        q[k * 3 + 1] = v.y - up;
+        q[k * 3 + 2] = X * nx + Z * nz;
+      }
+      if (!in0 || Math.min(q[0], q[3], q[6]) > w || Math.max(q[0], q[3], q[6]) < -w || Math.max(q[2], q[5], q[8]) < -4) continue;
+      L.push(q.slice());
+    }
+  }
+  return (y, us) => {
+    let m = -9;
+    for (const u of us)
+      for (const q of L) {
+        const d = (q[3] - q[0]) * (q[7] - q[1]) - (q[6] - q[0]) * (q[4] - q[1]);
+        if (Math.abs(d) < 1e-6) continue;
+        const b = ((u - q[0]) * (q[7] - q[1]) - (q[6] - q[0]) * (y - q[1])) / d, c = ((q[3] - q[0]) * (y - q[1]) - (u - q[0]) * (q[4] - q[1])) / d;
+        if (b >= 0 && c >= 0 && b + c <= 1) m = Math.max(m, q[2] + b * (q[5] - q[2]) + c * (q[8] - q[2]));
+      }
+    return m;
+  };
 }
 const CST_W = { uT: { value: 0 }, uDk: { value: 0 }, uK: { value: 1 } };
 function cstWater(rain) {
@@ -265,7 +285,6 @@ function cstFall(F) {
   m.visible = false;
   if (F.rain) m.renderOrder = 1;
   CST.g.add(m);
-  cstFit(m);
   // white water where it comes down
   if (!F.rain) {
     F.ring = [];
@@ -279,11 +298,11 @@ function cstFall(F) {
   return m;
 }
 // lay it on the rock as it stands now
-function cstFit(m) {
+function* cstFit(m) {
   const F = m.userData.F, B2 = BIG_AT.Walland, R = cstRock(F.x, F.z);
   if (!R || !R.g) return;
   m.userData.near = R.near;
-  const n = (R.n = cstOut(F.x, F.z)), t = [-n[1], n[0]], P = [];
+  const face = yield* cstStrip(F.x, F.z, F.w * 0.5, R), n = cstOut(F.x, F.z), t = [-n[1], n[0]], P = [];
   // (the lip: as high as the land stands two metres back)
   let lip = B2.y(F.x - n[0] * 3, F.z - n[1] * 3);
   for (let s = F.run; s > 2; s -= 2) { const x = F.x - n[0] * s + t[0] * Math.sin(s * 0.35) * 0.7, z = F.z - n[1] * s + t[1] * Math.sin(s * 0.35) * 0.7; P.push([x, B2.y(x, z) + 0.25, z, 0, F.w * (0.45 + 0.45 * (1 - s / F.run))]); }
@@ -291,8 +310,7 @@ function cstFit(m) {
   let out = -3;
   const top = F.rain ? lip - 1.5 : lip;
   for (let y = top; y > -2.6; y -= 1.3) {
-    let q = -9;
-    if (y > 0.2) for (const u of [-0.45, 0, 0.45]) { const h = cstHit(F.x + t[0] * u * F.w, F.z + t[1] * u * F.w, y, R); if (h) q = Math.max(q, (h[0] - F.x) * n[0] + (h[2] - F.z) * n[1]); }
+    const q = y > 0.2 ? face(y, [-0.45 * F.w, 0, 0.45 * F.w]) : -9;
     out = Math.max(out + (F.rain ? 0 : 0.02), Math.min(q + (F.rain ? 0.12 : 0.3), 9));
     P.push([F.x + n[0] * out, y + (y === top && !F.rain ? 0.25 : 0), F.z + n[1] * out, 1, F.w * (1 + (F.rain ? 0 : 0.5 * (1 - y / lip)))]);
   }
@@ -361,6 +379,7 @@ function cstTick(dt) {
   }
   cstPaint();
   if (CST.pj && CST.pj.next().done) CST.pj = null;
+  if (CST.fj && CST.fj.next().done) CST.fj = null;
   SU.uWnK.value = CST.pk ? 1 : 0;
   CST.w.visible = WTD.g.visible;
   const race = wrcBusy(), far = (x, z) => Math.hypot(x - X, z - Z);
@@ -374,9 +393,8 @@ function cstTick(dt) {
       const F = m.userData.F;
       m.visible = far(F.x, F.z) < (F.rain ? 280 : 620) && (!F.rain || wet > 0.02);
       const R = m.visible && cstRock(F.x, F.z);
-      if (R && R.near !== m.userData.near && !LEVEL.f && !CST.fit) { cstFit(m); CST.fit = 1; }
+      if (R && R.near !== m.userData.near && !LEVEL.f && !CST.fj) CST.fj = cstFit(m);
     }
-    CST.fit = 0;
   }
   CST_W.uT.value = time;
   CST_W.uDk.value = smooth(0.2, 0.9, DARK);

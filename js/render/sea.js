@@ -251,8 +251,10 @@ const seaMat = new THREE.ShaderMaterial({
       // round a large island: where the land takes the wind the water lies flat and pale, where it squeezes it the water is dark and ruffled; and the mud under the flats
       if(uWmK.y>0.0){ vec2 mq=(p+vec2(7.0*nz+4.0*fz,7.0*fz-4.0*nz)-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec4 M=texture2D(uWm,mq); float mw=M.r*1.992, mf=0.03+0.0002*d;
         float ma=(1.0-smoothstep(0.80-mf,0.80+mf,mw))*uWmK.x, mb=(1.0-smoothstep(0.60-mf,0.60+mf,mw))*uWmK.x, mc=smoothstep(1.10-mf,1.10+mf,mw)*uWmK.x;
-        float wk=uWnK*(1.0-0.55*clamp(uWmK.x*0.0,0.0,1.0)); vec4 W1=vec4(0.0); if(wk>0.0) W1=texture2D(uWn,mq);
-        c=mix(c,mix(uP3,uFogC,mix(0.55,0.25,wk)),(ma*0.36+mb*0.34)*(1.0-wk*(0.45+0.45*W1.b))); c=mix(c,uP1*vec3(0.75,0.90,1.0),mc*0.60*smoothstep(0.04,0.40,sl)); c=mix(c,c*vec3(0.50,0.62,0.75),mc*0.88);
+        float wk=uWnK; vec4 W1=vec4(0.0); if(wk>0.0) W1=texture2D(uWn,mq);
+        c=mix(c,mix(uP3,uFogC,mix(0.55,0.25,wk)),(ma*0.36+mb*0.34)*(1.0-wk*(0.45+0.45*W1.b)));
+        // (and where it lies calm, patches that a breath of wind has touched wander over it, darker and bluer)
+        if(wk>0.0&&ma>0.01){ float cp=texture2D(uWv,p*vec2(0.0062,0.0085)+vec2(uT*0.0016,-uT*0.0011)).b+0.16*(T1.b-0.5)+0.07*(T2.b-0.5), ce=fwidth(cp)*0.7+0.004; c=mix(c,mix(uP1,uP2,0.45)*vec3(0.92,1.0,1.0),smoothstep(0.50-ce,0.50+ce,cp)*0.50*ma*wk); c=mix(c,mix(uP2,uShal,0.35),(1.0-smoothstep(0.40-ce,0.40+ce,cp))*0.30*ma*wk); } c=mix(c,uP1*vec3(0.75,0.90,1.0),mc*0.60*smoothstep(0.04,0.40,sl)); c=mix(c,c*vec3(0.50,0.62,0.75),mc*0.88);
         if(mc>0.01){ float mg=T1.b+0.55*(T2.b-0.5)+0.5*(T1.a-0.5), me=fwidth(mg)+0.01; c=mix(c,mix(uP3,uP4,0.6),smoothstep(0.84-me,0.84+me,mg)*mc*0.5*smoothstep(8.0,24.0,d)*(1.0-smoothstep(170.0,320.0,d))); } } }
       // and round such an island the water is no empty sheet: weed and rock below, banks of sand, the cliff standing in the calm, long lines of foam
       if(uWnK>0.0){ vec2 mq=(p-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec2 wb=vec2(T1.b-0.5,T2.b-0.5), lp=p+vd.xz/max(-vd.y,0.25)*2.5; vec4 N0=texture2D(uWn,(lp+4.0*wb-uWmB.xy)*uWmB.zw); float q1=texture2D(uWv,lp*0.021).b, q2=texture2D(uWv,lp*vec2(0.061,0.067)+0.4).b, lum=dot(uP4,vec3(0.3,0.59,0.11)), nf=(1.0-smoothstep(230.0,420.0,d))*uWnK, see=(1.0-0.55*fres)*(1.0-0.75*uStorm)*nf;
