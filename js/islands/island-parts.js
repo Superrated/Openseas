@@ -243,7 +243,7 @@ function* bigStain(big, G, ox, oz, edge) {
   let t0 = performance.now();
   for (let i = 0; i < P.length; i += 9) {
     if ((i & 2303) === 0 && performance.now() - t0 > 2) { yield 0; t0 = performance.now(); }
-    const x = (P[i] + P[i + 3] + P[i + 6]) / 3 + ox, y = (P[i + 1] + P[i + 4] + P[i + 7]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3 + oz;
+    const mid = k => (Math.min(P[i + k], P[i + k + 3], P[i + k + 6]) + Math.max(P[i + k], P[i + k + 3], P[i + k + 6])) / 2, x = mid(0) + ox, y = mid(1), z = mid(2) + oz; // (the middle of its box: the two halves of one face get one colour)
     if (y < 0.4) continue;
     const d = big.d(x, z);
     if (d > 2.6 || d < -4.5 || big.end(x, z) > 0.3) continue;

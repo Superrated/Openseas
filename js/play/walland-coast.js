@@ -144,9 +144,8 @@ function* cstMake() {
     yield 0;
     // (in bits of a few, so that no frame waits for a whole set)
     const A = [], n = 24;
-    for (let i = 0; i < L.length; i += n) { A.push(lndMesh(L.slice(i, i + n))); yield 0; }
+    for (let i = 0; i < L.length; i += n) { A.push(stone ? rockMesh(L.slice(i, i + n)) : lndMesh(L.slice(i, i + n))); yield 0; }
     const m = A.length === 1 ? A[0] : cstJoin(A);
-    if (stone) m.material = BLIGHT.mat(false, true);
     m.castShadow = false;
     m.geometry.computeBoundingSphere();
     m.visible = false;
@@ -195,11 +194,11 @@ function* cstMake() {
 }
 function cstJoin(A) {
   const g = new THREE.BufferGeometry();
-  for (const k of ['position', 'normal', 'color']) {
-    const n = A.reduce((s, m) => s + m.geometry.attributes[k].array.length, 0), F = new Float32Array(n);
+  for (const k in A[0].geometry.attributes) {
+    const a0 = A[0].geometry.attributes[k], n = A.reduce((s, m) => s + m.geometry.attributes[k].array.length, 0), F = new a0.array.constructor(n);
     let o = 0;
     for (const m of A) F.set(m.geometry.attributes[k].array, o), (o += m.geometry.attributes[k].array.length);
-    g.setAttribute(k, new THREE.BufferAttribute(F, 3));
+    g.setAttribute(k, new THREE.BufferAttribute(F, a0.itemSize, a0.normalized));
   }
   for (const m of A) m.geometry.dispose();
   return new THREE.Mesh(g, A[0].material);
@@ -307,11 +306,12 @@ function* cstFit(m) {
   let lip = B2.y(F.x - n[0] * 3, F.z - n[1] * 3);
   for (let s = F.run; s > 2; s -= 2) { const x = F.x - n[0] * s + t[0] * Math.sin(s * 0.35) * 0.7, z = F.z - n[1] * s + t[1] * Math.sin(s * 0.35) * 0.7; P.push([x, B2.y(x, z) + 0.25, z, 0, F.w * (0.45 + 0.45 * (1 - s / F.run))]); }
   // (it may only come forward on its way down, and it keeps a hand's breadth off the stone)
-  let out = -3;
+  let out = -3, lim = 9;
   const top = F.rain ? lip - 1.5 : lip;
   for (let y = top; y > -2.6; y -= 1.3) {
     const q = y > 0.2 ? face(y, [-0.45 * F.w, 0, 0.45 * F.w]) : -9;
-    out = Math.max(out + (F.rain ? 0 : 0.02), Math.min(q + (F.rain ? 0.12 : 0.3), 9));
+    out = Math.max(out + (F.rain ? 0 : 0.02), Math.min(q + (F.rain ? 0.12 : 0.3), lim));
+    if (y === top) lim = Math.max(out, 0) + (F.rain ? 9 : 2.2); // (what lies at the foot it falls behind)
     P.push([F.x + n[0] * out, y + (y === top && !F.rain ? 0.25 : 0), F.z + n[1] * out, 1, F.w * (1 + (F.rain ? 0 : 0.5 * (1 - y / lip)))]);
   }
   F.at = P[P.length - 1];

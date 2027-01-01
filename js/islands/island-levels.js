@@ -115,6 +115,7 @@ function partTick(e, px, pz) {
   const d = partFar(e, px, pz), L = LEVEL, U = e.g.userData, built = e.lab && !e.lab.fail && e.lab.root;
   e.gap = d;
   if (!U.mid) return;
+  if (!U.edged && d < 300 && Math.abs(time - (partTick.at || -9)) > 0.15) (U.edged = true), (partTick.at = time), farEdges(U.mid); // (one part at a time)
   if (built && d < L.drop) upStart(e);
   let k = e.lvl === undefined ? -1 : e.lvl, to;
   const first = !ISL.some(q => q !== e && q.o.big && q.gap < d - 1),

@@ -7,6 +7,7 @@ BIG.Walland = {
   title: 'Walland', from: [60, 260, 0.1],
   next: 80, // (its capes and hills are seen across the bays: a part stays in full to 80 m, also when another is nearer)
   look: '1.2 km long, eight parts: dunes, a high wall, meadows, a rocky comb, a village in a bay, a dark wood, mud flats, a lighthouse cape. Two landings.',
+  edges: 1, // (the same thin line along the edges of every rock, near and far: LAND.edge, render/land.js)
   coast: { spine: [[-520, 30, 70], [-400, 10, 120], [-220, 0, 185], [0, -20, 165], [230, 0, 190], [430, 20, 120], [545, 50, 62]], bites: [[60, 290, 70], [50, 165, 62], [45, 118, 46]], rough: 1.6, swell: 16 },
   // (it has a tide: play/walland-tide.js. And a nook in the high cliff, open to the sea at low water: play/walland-cove.js)
   tide: 1,
@@ -100,6 +101,7 @@ BIG.DeBoog = {
   x: -700, z: -1100, seed: 2419,
   title: 'De Boog', from: [120, 0, 1.57],
   look: '900 m across, nine parts round a bay that is open to the east. Look at: the harbour at the back of the bay, the autumn wood, the castle, the wreck on the southern tip.',
+  edges: 1, // (the same thin line along the edges of every rock, near and far: LAND.edge, render/land.js)
   coast: { spine: [[215, -335, 34], [120, -350, 62], [-30, -335, 92], [-190, -270, 112], [-310, -140, 128], [-350, 10, 135], [-310, 160, 126], [-190, 280, 104], [-40, 335, 78], [110, 345, 56], [240, 305, 34]], rough: 1.8, swell: 13 },
   // (the last three: the knoll of the observatory, the castle's own height, the stones on the pasture)
   hills: [[-400, -20, 36, 125], [-395, -130, 26, 110], [-385, 95, 22, 110], [-262, -56, 7, 44, 0], [-196, 322, 4, 60, 0], [-22, 356, 7, 62, 0.2]],
@@ -170,6 +172,7 @@ BIG.Zandrug = {
   x: 0, z: -1100, seed: 5108,
   title: 'Zandrug', from: [70, 300, 0.1],
   look: '1.5 km, long and low, nine parts; there is something to steer for on every stretch. Look at: the galleon on the north beach, the drowned church off the mud, the row of mills, the red cliff.',
+  edges: 1, // (the same thin line along the edges of every rock, near and far: LAND.edge, render/land.js)
   coast: { spine: [[-725, 40, 45], [-590, 10, 92], [-370, -20, 140], [-90, 0, 160], [180, 10, 168], [420, -10, 148], [610, -40, 108], [745, -65, 58]], bites: [[80, 290, 80], [70, 190, 62], [60, 140, 40]], rough: 1.6, swell: 19 },
   hills: [[650, -45, 14, 110], [-110, -60, 19, 125], [-395, -40, 13, 120], [200, -55, 13, 120], [450, -55, 14, 110], [345, 122, 3.5, 80, 0], [196, -78, 5, 50, 0]],
   ways: [[[60, 108], [58, 92], [52, 84]], [[58, 92], [96, 88], [124, 112], [180, 124], [262, 116], [345, 118], [440, 112]], [[58, 92], [20, 96], [2, 118]], [[345, 118], [420, 40], [520, 0], [640, -34]]],
