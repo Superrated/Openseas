@@ -556,7 +556,8 @@ function lndLampTick(dt) {
     LNB.nav.fl.scale.setScalar((11 + 0.014 * d) * (1 + 3 * f));
   }
   LNB.pane.visible = lit;
-  LNB.smoke[1].on = lit; // (by day you see it too: eel oil smokes)
+  LNB.smoke[1].on = lit && DARK < 0.75; // (nobody sees smoke in the dark, and six puffs are six orders)
+  // (by day you see it too: eel oil smokes)
 }
 // ---------- where to go next: while there is a job, or something she showed him ----------
 function lndNext() {
@@ -623,8 +624,8 @@ function lndTick(dt) {
   for (const k of ['north', 'south']) {
     const U = LNB[k].userData, on = LND.side === k;
     U.on.visible = on;
-    U.off.visible = !on;
-    if (!on) U.off.children.forEach((m, i) => {
+    U.off.visible = !on && Math.hypot(X - LND.at[k].x, Z - LND.at[k].z) < 330; // (nine orders; from further off it is less than a dot)
+    if (U.off.visible) U.off.children.forEach((m, i) => {
       const f = (time * 0.32 + i * 0.37) % 1;
       m.scale.setScalar(0.7 + 0.8 * f);
       m.material.opacity = 0.95 * smooth(0, 0.15, f) * (1 - f * f);
@@ -643,7 +644,7 @@ function lndTick(dt) {
   H.glow.material.color.setScalar(DARK > 0.3 && LND.home ? 1 : 0.16);
   const over = Math.abs(X) < 480 && Z < -90; // (north of the high land: nothing on the south side can be seen from there)
   LNB.hut.visible = dh < 900 && !over;
-  LNB.smoke[0].on = !over;
+  LNB.smoke[0].on = !over && (DARK < 0.75 || dh < 320);
   for (const s of LNB.smoke) lndSmokeTick(s);
   lndSurf(dt);
   lndLampTick(dt);

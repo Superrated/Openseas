@@ -509,7 +509,7 @@ function wntKeep(dt) {
   H.far = 20;
 }
 // ---------- by day: somebody waits behind the cape ----------
-const WNT_CAPES = [6, 9, 13, 19, 22, 25]; // (points of her round with land or rocks between them and whoever comes)
+const WNT_CAPES = [0, 13, 19, 22, 25]; // (points of her round with land or rocks between them and whoever comes. Not the cape of the lighthouse: what is drawn there is all there may be)
 function wntDay(dt) {
   const Y = WNT.DAY, H = WNH;
   if (H.on) {

@@ -220,7 +220,7 @@ function wallandNight(what) {
       WRC.nope = 20;
       D.sail.windWander = 0;
       D.sail.windDir = { hut: 225, pirate: 225 }[what] === undefined ? 200 : 225;
-      const day = what === 'pirate', S = LND.S, at = { hut: [296, 214, -1.9], cape: [470, 190, -1.2], patrol: [330, -190, 1.5], cove: [-60, -240, 1.35], after: [-60, -240, 1.35], pirate: [420, 220, -1.3] }[what];
+      const day = what === 'pirate', S = LND.S, at = { hut: [296, 214, -1.9], cape: [470, 190, -1.2], patrol: [330, -190, 1.5], cove: [-60, -240, 1.35], after: [-60, -240, 1.35], pirate: [215, 335, 1.35] }[what];
       WX.tod = day ? 0.45 : what === 'hut' ? 0.84 : 0.91;
       wtdSet(what === 'cove' || what === 'after' ? 0.7 : 0.1, true);
       LND.s.n = what === 'hut' || day ? 0 : what === 'after' ? 3 : 1;
@@ -232,7 +232,7 @@ function wallandNight(what) {
       ready(() => {
         if (what === 'hut') lndCome('hut');
         if (what === 'patrol') wntPut('patrol', 13, -1);
-        if (what === 'pirate') WNT.DAY.t = 1e9, wntPut('pirate', 6, 1);
+        if (what === 'pirate') WNT.DAY.t = 1e9, wntPut('pirate', 0, 1);
       });
     },
     () => hint('the island did not arrive: check the connection')
