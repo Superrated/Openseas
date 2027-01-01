@@ -195,6 +195,7 @@ const wntLoopAt = i => WNT.LOOP[((i % WNT.LOOP.length) + WNT.LOOP.length) % WNT.
 function wntPut(kind, i, dir) {
   const p = wntLoopAt(i), q = wntLoopAt(i + dir);
   if (WNH.on && WNH.g) WNH.g.visible = false;
+  if (SEV.cur) sevClear(); // (a boat on his line would give him away. It is kept, and comes back when this is over: sea-events2.js)
   Object.assign(WNH, { on: true, kind, g: wntShip(kind), x: p[0], z: p[1], h: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])), sp: WNT.ROUND, mode: 'round', i: i + dir, dir, t: 0, d: 0, clear: false, near: 0, lost: 0, done: 0, glim: 0, stall: 0, la: 0, lk: 1, see: 0, blind: 0, lostT: 0, far: 0, min: 1e9, last: null, held: 0, throws: 0, heel: 0 });
   WNH.g.visible = true;
   WNH.at = time;
