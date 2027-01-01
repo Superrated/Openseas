@@ -48,7 +48,7 @@ for (const n of ['say', 'sayNow']) {
 }
 function heroCompany(dt) {
   HB.talk -= dt;
-  if (typeof LND !== 'undefined' && LND.st === 'lie' && LND.at && LND.at[LND.k]) return lndW(LND.at[LND.k]);
+  if (typeof LND !== 'undefined' && LND.st === 'lie' && LND.at && LND.at[LND.k]) { const p = LND.at[LND.k]; return lndW({ x: p.gx, z: p.gz }); } // (gx, gz: where that one stands; x, z is where she herself lies)
   return HB.talk > 0 || !!HBR.e;
 }
 function heroBoatTick(dt) {

@@ -5,7 +5,7 @@
 //  - from the moment they are there nothing is saved any more (SAVE.off, core/save.js): the voyage goes on where it was before the tap
 //  How they are made: islands/island-shape.js, island-parts.js, island-levels.js. Tests: tests/shapes.js, big.js, big-robot.js, tryout.js
 // =====================================================================
-const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js', 'play/walland-race.js', 'play/walland-tide.js', 'play/walland-landings.js', 'play/walland-cove.js', 'play/walland-coast.js', 'play/walland-night.js'];
+const SHAPES_FILES = ['islands/shapes-tryout.js', 'islands/big-tryout.js', 'islands/big-baked.js', 'islands/shapes-baked.js', 'play/walland-race.js', 'play/walland-tide.js', 'play/walland-landings.js', 'play/walland-cove.js', 'play/walland-coast.js', 'play/walland-night.js', 'play/walland-feast.js'];
 let shapesGot = null;
 const shapesLoad = () =>
   shapesGot ||
@@ -238,6 +238,55 @@ function wallandNight(what) {
     () => hint('the island did not arrive: check the connection')
   );
 }
+// what has changed on Walland because of him, and the feast (play/walland-feast.js). what: 'changed' off the meadows, everything he can have done is done; 'raft' tied up in the bay, the feast begins;
+// 'last' all of them aboard, the light going, off the bay
+const FEAST_WINDS = [225, 20, 110, 290];
+let feastWindN = 0;
+function wallandFeast(what) {
+  if (typeof devShut === 'function') devShut();
+  hint('fetching the island');
+  return shapesLoad().then(
+    () => {
+      bigAdd('Walland');
+      if (wrcBusy()) wrcOff();
+      wrcCard(null);
+      if (LND.st !== 'sail') lndBar(null), (LND.st = 'sail'), document.body.classList.remove('docking');
+      if (B.anchor) toggleAnchor();
+      lndLose();
+      if (WNH.on) wntGone();
+      LND.s = Object.assign(LND_NEW(), { j: 4, n: 3, r: 3, w: 1, said: 'qhkKYQ123b' });
+      LND.wait = LND.dark = WTC.in = 0;
+      WKL.go = null;
+      WRC.nope = 20;
+      FSB.s = LND.s;
+      FST.mark = { mill: 1, wash: 1, mast: 1 };
+      fstUndress();
+      FST.rest = FST.since = 0;
+      D.sail.windWander = 0;
+      D.sail.windDir = what === 'changed' ? 225 : FEAST_WINDS[feastWindN++ % 4];
+      const S = LND.S, at = { changed: [-120, 262, 0.7], raft: [52, 160, 0.6], last: [66, 300, 0.1] }[what];
+      WX.tod = { changed: 0.45, raft: 0.66, last: 0.76 }[what];
+      wtdSet(what === 'last' ? 0.85 : 0.1, true);
+      devTo(S.x + at[0], S.z + at[1]);
+      B.h = at[2];
+      B.speed = 4;
+      if (what === 'changed') return;
+      const t0 = performance.now(), ready = f => { if (LND.F && WTC.made && FSB.made && LND.g.visible) return f(); if (performance.now() - t0 < 15000) setTimeout(() => ready(f), 120); };
+      ready(() => {
+        fstDress(true);
+        if (what === 'raft') return lndCome('raft');
+        fstBegin();
+        FST.tod = 0.775;
+        FST.G.tetje.s = 2;
+        for (const k of ['ymke', 'krijn', 'auke']) FST.G[k].s = 1;
+        for (const b of FST.boats) if (b.k !== 'raft') Object.assign(b, { go: true, x: 66 + 5 * (b.i % 3), z: 318 + 7 * b.i });
+        for (let i = 0; i < 40; i++) FST.trail.push([66, 300 + 2 * i]);
+        for (const q of FSB.sea) if (q.i % 3) q.on = 1;
+      });
+    },
+    () => hint('the island did not arrive: check the connection')
+  );
+}
 DEV.sections.splice(1, 0, [
   'Shapes (tryout)',
   [
@@ -256,6 +305,9 @@ DEV.sections.splice(1, 0, [
     ['By night: the patrol comes towards you', () => wallandNight('patrol'), 'On the north side. To try how near she may come.'],
     ['By night: afterwards (gives it away)', () => wallandNight('after'), 'The night after it has gone well.'],
     ['By day: a black sail behind the cape', () => wallandNight('pirate'), 'Otherwise only now and then, never in a job or a race. Lose her behind rocks or over the flats, or outsail her. What she throws over to go faster is yours.'],
+    ['Walland, changed by you', () => wallandFeast('changed'), 'By day, off the meadows, with everything done that leaves a mark: the lamp, the thing for Krijn, a few races. Sail east past the bay to the hut. Otherwise each comes by itself, a while after what it follows from.'],
+    ['The feast', () => wallandFeast('raft'), 'You tie up at the raft in the bay and somebody comes aboard. Fetch who is waiting: where a tall flag flies. Each time from here the wind blows from another side. By itself it comes now and then, once two things on the island have changed.'],
+    ['The feast: everyone aboard', () => wallandFeast('last'), 'The last stretch, into the bay at dusk.'],
     ['Back to the game', () => location.reload(), 'Loads the page again: your voyage stands where it was before you came here.']
   ],
   'Islands that are not in the game, to look at. The first three are large. While you are among them nothing is saved.'

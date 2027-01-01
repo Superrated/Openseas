@@ -16,7 +16,10 @@ const LND_NEW = () => ({
   look: 0, // how often he looked out from the gallery
   fat: 0, // seconds of eel fat left on the keel
   n: 0, // the cradle: 0 at Krijn's   1 aboard   2 afloat   3 where it belongs (play/walland-night.js)
-  cloth: 0 // Ymke has hung a cloth in her lamp
+  cloth: 0, // Ymke has hung a cloth in her lamp
+  r: 0, // races he finished here, and how many of them he won
+  w: 0,
+  f: 0 // feasts (play/walland-feast.js)
 });
 const LND = {
   s: LND_NEW(),
@@ -191,14 +194,16 @@ function lndSmoke(x, y, z, col, k) {
   return { L, x: LND.S.x + x, y, z: LND.S.z + z, k, on: true };
 }
 function lndSmokeTick(s) {
+  // (after sunset no smoke: against a lit cloud it stood there as hard dark balls)
+  const dim = 1 - smooth(0.12, 0.5, DARK);
   for (const m of s.L) {
-    m.visible = s.on;
-    if (!s.on) continue;
+    m.visible = s.on && dim > 0.02;
+    if (!m.visible) continue;
     const f = (time * 0.1 + m.userData.k) % 1;
     m.position.set(s.x + Math.sin(WIND.wf) * f * 9 * s.k, s.y + f * 8 * s.k, s.z + Math.cos(WIND.wf) * f * 9 * s.k);
     m.scale.setScalar((0.35 + f * 1.7) * s.k);
     m.rotation.set(f * 2, m.userData.k * 9, 0);
-    m.material.opacity = 0.75 * smooth(0, 0.1, f) * (1 - f);
+    m.material.opacity = 0.75 * smooth(0, 0.1, f) * (1 - f) * dim;
   }
 }
 const LNB = {};
@@ -261,7 +266,7 @@ function lndBlow() {
 const lndAir = k => { const p = LND.at[k], W = (x, z) => wrcRead(LND.F.W, x, z), q = p.nx ? [-p.nz, p.nx] : [1, 0]; return (W(p.x + p.nx * 6, p.z + p.nz * 6) * 2 + W(p.x + q[0] * 20, p.z + q[1] * 20) + W(p.x - q[0] * 20, p.z - q[1] * 20)) / 4; };
 // the calmer side is where you lie. It does not change under his nose: only when he is not near, or when the wind has really gone round
 function lndSide() {
-  const n = lndAir('north'), s = lndAir('south'), to = n < s ? 'north' : 'south', near = Math.hypot(B.x - LND.S.x - 550, B.z - LND.S.z - 50) < 190;
+  const n = lndAir('north'), s = lndAir('south'), to = n < s ? 'north' : 'south', near = Math.hypot(B.x - LND.S.x - 550, B.z - LND.S.z - 50) < 190 || FST.st === 'go'; // (with guests aboard she does not change sides for a breath of wind either)
   if (!LND.side || (to !== LND.side && LND.st === 'sail' && Math.abs(n - s) > (near ? 0.25 : 0.08))) LND.side = to;
 }
 // surf over the landing where the wind stands: seen from far, and it pushes her off
@@ -279,7 +284,7 @@ function lndSurf(dt) {
   }
   // (only to somebody who makes for it, not to whoever sails by)
   LND.aim = d < 60 && B.speed < 8 && Math.abs(wrapA(Math.atan2(-(w.x - B.x), -(w.z - B.z)) - B.h)) < 0.6 && LND.st === 'sail' && !lndBusy() ? (LND.aim || 0) + dt : 0;
-  if (LND.aim > 1.2 && !LND.told) (LND.told = 1), sayNow('Ymke', LND_SAY.round);
+  if (LND.aim > 1.2 && !LND.told && !fstDown('ymke')) (LND.told = 1), sayNow('Ymke', LND_SAY.round);
   if (d > 320) LND.told = 0;
 }
 // ---------- coming alongside, lying there, leaving ----------
@@ -376,6 +381,8 @@ function lndMeet() {
   const S = LND.s;
   let bar;
   if (LND.k === 'cove') return lndBar(wntCove() || wtcMeet());
+  const feast = fstMeet(); // (play/walland-feast.js)
+  if (feast) return lndBar(feast);
   // (the cradle, play/walland-night.js: who has something to say about it says that)
   const night = LND.k === 'hut' ? !S.not && wntHut() : wntCape();
   if (night) return lndBar(night);
@@ -561,6 +568,7 @@ function lndLampTick(dt) {
 }
 // ---------- where to go next: while there is a job, or something she showed him ----------
 function lndNext() {
+  if (FST.st === 'go') return fstNext();
   const j = LND.s.j, F = LND.find;
   if (F && F.t < F.T && !F.met) return { x: F.x, z: F.z, name: F.pin, r: 8 };
   if (j === 1 || j === 3) return LND.side ? Object.assign(lndW(LND.at[LND.side]), { name: 'The lighthouse', r: 20 }) : null;
@@ -586,7 +594,7 @@ function lndNext() {
   const _f = findLanding;
   findLanding = function () {
     _f.apply(this, arguments);
-    if (landing && lndHere() && (landing.x - LND.S.x > 150 || LND.st !== 'sail')) landing = null;
+    if (landing && lndHere() && (landing.x - LND.S.x > 150 || LND.st !== 'sail' || FST.st === 'go' || FST.st === 'end' || LND.near === 'raft')) landing = null;
   };
 }
 // ---------- the village: the glass on its quay, and what it has heard ----------
@@ -637,9 +645,9 @@ function lndTick(dt) {
   const hut = LND.at.hut, dh = Math.hypot(X - hut.x, Z - hut.z), H = LNB.hut.userData;
   if (dh < 75 && LND.st === 'sail' && !race) {
     LND.calm = B.speed < LND.SLOW ? (LND.calm || 0) + dt : 0;
-    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
+    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !fstOn() && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
   } else if (dh > 110) (LND.calm = 1), (LND.shout = 0);
-  LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
+  LND.home = LND.calm > 0.7 || FST.st === 'go' || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;
   H.glow.material.color.setScalar(DARK > 0.3 && LND.home ? 1 : 0.16);
   const over = Math.abs(X) < 480 && Z < -90; // (north of the high land: nothing on the south side can be seen from there)
@@ -686,6 +694,8 @@ function lndTick(dt) {
     const c = LND.at[LND.side], dc = Math.hypot(X - c.x, Z - c.z);
     if (dc < 48) LND.near = LND.side;
     else if (dh < 34 && LND.home) LND.near = 'hut';
+    else if (fstOn() && FST.up.raft && Math.hypot(X - LND.at.raft.x, Z - LND.at.raft.z) < 30 && Z > 136) LND.near = 'raft';
+    else if (fstOn() && FST.up.mill && FST.mark.mill && Math.hypot(X - LND.at.mill.x, Z - LND.at.mill.z) < 34) LND.near = 'mill';
     else if (WTC.made && WTC.in > 0.95 && Math.hypot(X - LND.at.cove.x, Z - LND.at.cove.z) < 24) LND.near = 'cove';
   }
   if (LND.off > 0) LND.off -= dt;
