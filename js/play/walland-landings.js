@@ -62,7 +62,7 @@ const lndOnce = k => (LND.s.said.includes(k) ? false : ((LND.s.said += k), true)
 const lndW = p => ({ x: p.x + LND.S.x, z: p.z + LND.S.z });
 const lndHere = () => ISL.some(e => e.o.big === 'Walland');
 // something else has the word: the race, a fight, a picture, a harbour
-const lndBusy = () => wrcBusy() || RACE.state === 'on' || RACE.state === 'count' || REG.on || GD.on || CUT.on || DOCK.on || !!DOCK.out || !!HBR.e || !!ENC.cur || (MENU.title || MENU.paused);
+const lndBusy = () => wrcBusy() || WNT.halt > 0 || RACE.state === 'on' || RACE.state === 'count' || REG.on || GD.on || CUT.on || DOCK.on || !!DOCK.out || !!HBR.e || !!ENC.cur || (MENU.title || MENU.paused);
 // near the island its own people and jobs have the word: no pins, tips, sights or cards of the ordinary game (he asked for that quiet at the lit lamp)
 const lndQuiet = () => lndHere() && LND.g.visible && LND.far < 900 && !HBR.e && !CUT.on;
 {
@@ -565,6 +565,7 @@ function lndNext() {
   if (j === 1 || j === 3) return LND.side ? Object.assign(lndW(LND.at[LND.side]), { name: 'The lighthouse', r: 20 }) : null;
   if (j === 2) return Object.assign(lndW(LND.at.hut), { name: 'Krijn', r: 20 });
   if (LND.s.n === 2 && WNT.cr && WNT.cr.wet) return { x: WNT.cr.x, z: WNT.cr.z, name: 'The cradle', r: 8 };
+  if (typeof wntCask === 'function' && wntCask()) return wntCask();
   return null;
 }
 {
@@ -635,7 +636,7 @@ function lndTick(dt) {
   const hut = LND.at.hut, dh = Math.hypot(X - hut.x, Z - hut.z), H = LNB.hut.userData;
   if (dh < 75 && LND.st === 'sail' && !race) {
     LND.calm = B.speed < LND.SLOW ? (LND.calm || 0) + dt : 0;
-    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && S.n !== 1 && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
+    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
   } else if (dh > 110) (LND.calm = 1), (LND.shout = 0);
   LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;

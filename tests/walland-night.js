@@ -1,17 +1,7 @@
 // the night run round Walland (js/play/walland-night.js, a tryout). Called by walland-landings.js, from tests/, after prep.sh; out/robot
 //   node walland-landings.js dark  <list> [windFrom] [out/x]      phone pictures: x_z_h[_what]  what: b the beam on him, b-2 two seconds before, pNN the patrol NN m ahead (pNNs: her lantern on him), c cradle aboard
 //   node walland-landings.js night [winds] [habits] [seeds] [tides]  robots carry the cradle: careful bold clumsy still west quits; tides hf mf lo mr (as he takes it: none)
-module.exports=async(pg,what,args)=>{
-await pg.evaluate(()=>{R.ready=async()=>{for(let i=0;i<900&&!(WNG.P&&WNB.T&&WTC.made);i++){tick();await new Promise(r=>RealTimeout(r,1))}};
- R.night=async(k,w)=>{wallandNight(k);for(let i=0;i<30;i++){tick();await new Promise(r=>RealTimeout(r,2))}windFrom(w);R.tod=.92;await R.ready()};});
-if(what==='dark'){const [list,w='200',out='out/nt']=args;await pg.evaluate(async w=>{await R.night('cape',+w)},w);let k=0;
- for(const p of list.split(',')){const [x,z,h,o='']=p.split('_');const r=await pg.evaluate(async([x,z,h,o,n])=>{
-  LND.s.n=/c/.test(o)?1:0;LND.s.cloth=/y/.test(o)?1:0;WNH.on&&wntGone();TER.lamp=LND.s.n?0:1;const S=LND.S;await put(x,z,h/100,60);R.pin=[B.x,B.z,B.h,/s0/.test(o)?0:4];
-  const P=o.match(/p(\d+)(s?)(m?)/);if(P){const a=B.h+(P[3]?.25:-.12),d=+P[1];LND.s.n=1;wntPut('patrol',1,1);WNH.x=x-Math.sin(a)*d;WNH.z=z-Math.cos(a)*d;WNH.h=a+Math.PI+(P[2]?0:.5);if(P[2])WNH.mode='chase',WNH.last=[x,z],WNH.lk=1;for(let i=0;i<14;i++)tick();}
-  const b=o.match(/b(-?[\d.]*)/);if(b){const dx=x-LND.LAMP[0],dz=z-LND.LAMP[2],a=Math.atan2(dz,dx)-(+(b[1]||0))*-.42*-1;let g=0;while(Math.abs(wrapA(WNB.ba-a))>.03&&g++<900)tick(1/50)}
-  await SHOT(n);R.pin=null;return [x,z,o,'lit '+(WNB.lit||0).toFixed(2),'table '+(wntBeamIn(x,z)===null?'dark':'open'),WNH.on?'patrol '+WNH.mode+' '+(WNH.d|0)+' clear '+WNH.clear:'',R.said.splice(0).filter(t=>!/hint/.test(t)).join('/')].join(' ')},[+x,+z,+h,o,out+'_'+k++]);console.log(r)}}
-if(what==='night'){const [winds='200',habits='careful,bold,clumsy,still,west,quits',seeds='1',tides='']=args;
-await pg.evaluate(()=>{R.brain=()=>{};const free=(x,z)=>LND.F.O[wrcCell(x,z)]!==1&&wrcRead(LND.F.D,x,z)>9;
+const PLAN=pg=>pg.evaluate(()=>{R.brain=()=>{};const free=(x,z)=>LND.F.O[wrcCell(x,z)]!==1&&wrcRead(LND.F.D,x,z)>9;
  R.way=(gx,gz,wall)=>{const F=LND.F,g=wrcRoute(F,()=>1,[[gx,gz]],wall);let q;do q=g.next();while(!q.done);return q.value.T};
  const tt=(T,x,z)=>{const k=wrcCell(x,z);let b=1e9;for(const q of [0,1,-1,WRG.w,-WRG.w])if(T[k+q]!==undefined)b=Math.min(b,T[k+q]+(q?1.2:0));return b>1e8?400:b};
  R.plan=()=>{const S=LND.S,X=B.x-S.x,Z=B.z-S.z,H=WNH,M=R.hab,ch=H.on&&(H.mode==='chase'),see=H.on&&H.clear&&H.d<330,NG=D.sail.nogo+.1;let b=null;const G=R.T;
@@ -25,8 +15,19 @@ await pg.evaluate(()=>{R.brain=()=>{};const free=(x,z)=>LND.F.O[wrcCell(x,z)]!==
    if(!b||c<b.c)b={c,h}}
   return b?b.h:WIND.wf+NG*(wrapA(B.h-WIND.wf)>0?1:-1)};
  inX=()=>{if(!R.T||LND.st!=='sail')return 0;const M=R.hab;if(time>(R.pt||0)){R.pt=time+(M.slow||.5);R.ph=R.plan();if(M.wob)R.ph+=(Math.random()-.5)*M.wob}if(M.away&&time>(R.look||0)){R.look=time+6+9*Math.random();R.aw=time+1+1.5*Math.random()}if(M.away&&time<R.aw)return 0;
-  const w=clamp(-wrapA(R.ph-B.h)*2.2,-1,1);R.hx=(R.hx||0)+(w-(R.hx||0))*.2;return Math.abs(R.hx)<.05?0:R.hx};inY=()=>0;
- R.habs={careful:{care:1,flee:1},bold:{flee:1,margin:1},clumsy:{care:1,flee:1,slow:1.6,wob:.5,away:1},still:{care:0,flee:1,stop:1},west:{care:1,flee:1,west:1},quits:{care:1,flee:1,quit:90},none:{}};
+  const w=clamp(-wrapA(R.ph-B.h)*2.2,-1,1);R.hx=(R.hx||0)+(w-(R.hx||0))*.2;return Math.abs(R.hx)<.05?0:R.hx};inY=()=>0;});
+module.exports=async(pg,what,args)=>{
+await pg.evaluate(()=>{R.ready=async()=>{for(let i=0;i<900&&!(WNG.P&&WNB.T&&WTC.made);i++){tick();await new Promise(r=>RealTimeout(r,1))}};
+ R.night=async(k,w,tod)=>{R.tod=tod||.92;for(let i=0;tod&&i<400&&DARK>.2;i++)tick();wallandNight(k);for(let i=0;i<30;i++){tick();await new Promise(r=>RealTimeout(r,2))}windFrom(w);R.tod=tod||.92;await R.ready();for(let i=0;i<5;i++){tick();await new Promise(r=>RealTimeout(r,130))}};});
+if(what==='dark'){const [list,w='200',out='out/nt']=args;await pg.evaluate(async w=>{await R.night('cape',+w)},w);let k=0;
+ for(const p of list.split(',')){const [x,z,h,o='']=p.split('_');const r=await pg.evaluate(async([x,z,h,o,n])=>{
+  LND.s.n=/c/.test(o)?1:0;LND.s.cloth=/y/.test(o)?1:0;WNH.on&&wntGone();TER.lamp=LND.s.n?0:1;const S=LND.S;await put(x,z,h/100,60);R.pin=[B.x,B.z,B.h,/s0/.test(o)?0:4];
+  const P=o.match(/p(\d+)(s?)(m?)/);if(P){const a=B.h+(P[3]?.25:-.12),d=+P[1];LND.s.n=1;wntPut('patrol',1,1);WNH.x=x-Math.sin(a)*d;WNH.z=z-Math.cos(a)*d;WNH.h=a+Math.PI+(P[2]?0:.5);if(P[2])WNH.mode='chase',WNH.last=[x,z],WNH.lk=1;for(let i=0;i<14;i++)tick();}
+  const b=o.match(/b(-?[\d.]*)/);if(b){const dx=x-LND.LAMP[0],dz=z-LND.LAMP[2],a=Math.atan2(dz,dx)-(+(b[1]||0))*-.42*-1;let g=0;while(Math.abs(wrapA(WNB.ba-a))>.03&&g++<900)tick(1/50)}
+  await SHOT(n);R.pin=null;return [x,z,o,'lit '+(WNB.lit||0).toFixed(2),'table '+(wntBeamIn(x,z)===null?'dark':'open'),WNH.on?'patrol '+WNH.mode+' '+(WNH.d|0)+' clear '+WNH.clear:'',R.said.splice(0).filter(t=>!/hint/.test(t)).join('/')].join(' ')},[+x,+z,+h,o,out+'_'+k++]);console.log(r)}}
+if(what==='night'||what==='film')await PLAN(pg);
+if(what==='night'){const [winds='200',habits='careful,bold,clumsy,still,west,quits',seeds='1',tides='']=args;
+await pg.evaluate(()=>{ R.habs={careful:{care:1,flee:1},bold:{flee:1,margin:1},clumsy:{care:1,flee:1,slow:1.6,wob:.5,away:1},still:{care:0,flee:1,stop:1},west:{care:1,flee:1,west:1},quits:{care:1,flee:1,quit:90},none:{}};
  R.go1=async(hab,w,tide,seed)=>{R.hab=R.habs[hab];R.T=null;R.tod=0;await R.night('hut',w);R.tod=0;windFrom(w);{let s=seed*7919+13;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}}
   LND.st!=='sail'&&0;await run(14,()=>LND.st==='lie');if(LND.st!=='lie')return 'not alongside '+LND.st;await run(.5);const btn=t=>[...document.querySelectorAll('#lndBar button')].find(q=>q.textContent.includes(t));
   const pic=async n=>{if(R.pics)await SHOT(R.pics+'_'+String(R.pn=(R.pn||0)+1).padStart(2,'0')+'_'+n)};await pic('offer');if(!btn('cradle'))return 'no offer '+lndEl.innerText+R.said.slice(-3);btn('cradle').click();await run(4,()=>btn('Cast off'));if(tide)wtdSet(tide[0],tide[1]);const V0=WTD.v;await run(.3);await run(1.5);await pic('take');btn('Cast off').click();await run(6,()=>LND.st==='sail');
@@ -47,4 +48,16 @@ await pg.evaluate(()=>{R.brain=()=>{};const free=(x,z)=>LND.F.O[wrcCell(x,z)]!==
   return [hab,'wind '+w,'tide '+V0.toFixed(1)+'>'+WTD.v.toFixed(1),o.end||'NOT THERE '+[B.x-LND.S.x|0,B.z-LND.S.z|0],o.t+' s','lit '+WNT.lits,'spots '+WNT.spots,'chases '+WNT.seen,'shook '+WNT.shook,'caught '+WNT.caught,'close '+WNT.close,'meets '+WNT.meets,'dull '+o.gap,'wait '+(o.wait||0),'bumps '+(R.bumps.length-o.bump0)+' '+[...new Set(R.bumps.slice(o.bump0).map(q=>q.split(',').map(v=>Math.round(v/40)*40).join()))].slice(0,3).join(';'),'v '+(R.cv/(R.cn||1)).toFixed(1)+'/'+(R.ch/(R.cn||1)).toFixed(1),ser.slice(0,24).join(' ')].join(' | ')}});
 await pg.evaluate(p=>{R.pics=p},process.env.PICS||'');const TD={hf:[.1,true],mf:[.5,true],lo:[.97,true],mr:[.5,false]};
 for(const s of seeds.split(','))for(const w of winds.split(','))for(const t of (tides||'-').split(','))for(const h of habits.split(',')){const r=await pg.evaluate(([h,w,t,s])=>R.go1(h,w,t,s),[h,+w,TD[t]||null,+s]);console.log(r,(await pg.evaluate(()=>TEST.errors.splice(0,3))).join())}}
+if(what==='film'){const o=await pg.evaluate(async out=>{const L=[];const hold=async(x,z,h,sp,n)=>{for(let i=0;i<n;i++){R.pin=[LND.S.x+x,LND.S.z+z,h,sp];tick();if(i%10===0)await new Promise(r=>RealTimeout(r,2))}R.pin=null};const say=()=>R.said.splice(0).filter(t=>!/hint|Pop/.test(t)).join(' / ');
+ await R.night('cape',200);await put(300,-250,1.2,60);wntPut('patrol',12,1);WNH.x=262;WNH.z=-268;WNH.h=-1.2;WNH.blind=0;WNH.last=[300,-250];WNH.mode='chase';WNT.halt=0;
+ for(let i=0;i<300&&!(WNT.halt>0);i++){B.speed=3;tick()}await run(.9);await SHOT(out+'_1halt');L.push('halt '+WNT.caught+say());await run(1.5);await SHOT(out+'_2toss');await run(3);await SHOT(out+'_3afloat');L.push('n '+LND.s.n+' pin '+JSON.stringify(nextTarget()&&nextTarget().name)+' d '+(WNT.cr&&dist2(WNT.cr.x,WNT.cr.z)|0));
+ if(WNT.cr){B.h=Math.atan2(-(WNT.cr.x-B.x),-(WNT.cr.z-B.z));for(let i=0;i<300&&LND.s.n===2;i++){B.h=Math.atan2(-(WNT.cr.x-B.x),-(WNT.cr.z-B.z));B.speed=Math.max(B.speed,4);tick()}L.push('fished up n '+LND.s.n)}
+ wntGone();WNT.rest=1e9;WTD.keep.push(()=>null);wtdSet(.7,true);
+ for(const [x,z,h,n] of [[120,-262,1.45,'4sign250'],[-60,-236,1.25,'5sign100'],[-178,-262,3.1,'6sign60']]){await hold(x,z,h,2,60);for(let g=0;g<200&&WNB.sign.material.opacity<.8;g++){R.pin=[LND.S.x+x,LND.S.z+z,h,0];tick()}await SHOT(out+'_'+n);R.pin=null}
+ LND.s.n=3;LND.s.cloth=1;await hold(-60,-236,1.25,2,40);await SHOT(out+'_7after');
+ if(1){await R.night('pirate',225,.45);L.push('pirate '+WNH.on+' '+WNH.mode+' '+(WNH.d|0));R.hab={care:0,flee:1};R.goal=[300,260];R.T=null;let n=0,m='',t0=time;B.h=Math.atan2(-(WNH.x-420),-(WNH.z-220));
+  for(let i=0;i<2600&&WNH.on;i++){if(WNH.mode!==m){m=WNH.mode;L.push((time-t0|0)+' '+m+' '+(WNH.d|0)+' thrown '+WNH.throws);await SHOT(out+'_8p'+(n++)+m)}
+   if(m==='round')B.h+=clamp(wrapA(Math.atan2(-(WNH.x+LND.S.x-B.x),-(WNH.z+LND.S.z-B.z))-B.h),-.04,.04);else if(!R.T){R.T=R.way(300,230)}
+   if(m==='chase'&&i%200===0)await SHOT(out+'_8q'+(n++));tick();if(i%10===0)await new Promise(r=>RealTimeout(r,1))}L.push((time-t0|0)+' end on '+WNH.on+' '+WNH.mode+' loot '+LOOT.list.length+say());R.T=null}
+ return L},args[0]||'out/fc');console.log(o.join('\n'))}
 };

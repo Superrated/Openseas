@@ -44,9 +44,10 @@ Object.assign(LND_SAY, {
   // the patrol; the pirate
   halt: 'No lantern? And a cradle. So where is she?',
   halt2: 'You again. Over the side with it.',
+  astern: 'A black sail, astern.',
   rob: 'Nothing aboard? Then we take your coffee.'
 });
-SEA_FACES['The patrol'] = { seed: 23, she: false };
+// (the patrol has no face: a voice behind a lantern)
 VOX.baby = { f: [[0, 430], [0.2, 560], [0.75, 510], [1, 380]], len: 0.7, mouth: [[950, 2.2, 1], [2100, 4, 0.55], [3300, 5, 0.25]], rasp: [0, 0], shake: [6, 0.03], air: 0.08, n: 3, gap: 0.24, up: 0.97, v: 0.1, at: 0.16 };
 const WNH = { on: false }; // whoever hunts here: the patrol, or a pirate by day
 const WNB = {};
@@ -194,7 +195,7 @@ const wntLoopAt = i => WNT.LOOP[((i % WNT.LOOP.length) + WNT.LOOP.length) % WNT.
 function wntPut(kind, i, dir) {
   const p = wntLoopAt(i), q = wntLoopAt(i + dir);
   if (WNH.on && WNH.g) WNH.g.visible = false;
-  Object.assign(WNH, { on: true, kind, g: wntShip(kind), x: p[0], z: p[1], h: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])), sp: WNT.ROUND, mode: 'round', i: i + dir, dir, t: 0, la: 0, lk: 1, see: 0, blind: 0, lostT: 0, far: 0, min: 1e9, last: null, held: 0, throws: 0, heel: 0 });
+  Object.assign(WNH, { on: true, kind, g: wntShip(kind), x: p[0], z: p[1], h: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])), sp: WNT.ROUND, mode: 'round', i: i + dir, dir, t: 0, d: 0, clear: false, near: 0, lost: 0, glim: 0, stall: 0, la: 0, lk: 1, see: 0, blind: 0, lostT: 0, far: 0, min: 1e9, last: null, held: 0, throws: 0, heel: 0 });
   WNH.g.visible = true;
   WNH.at = time;
 }
@@ -286,9 +287,14 @@ function wntHunt(dt) {
     H.stall = H.sp < 2.4 && d > 11 && !wntPass(X, Z) ? (H.stall || 0) + dt : 0;
     if (H.stall > 4.5) return (H.stall = 0), (H.blind = 16), wntLost();
     if (H.lostT > (pir ? 4.5 : 3.6) || (pir && H.t > 75)) wntLost();
-    else if (d < 9.5 && clear) { if ((H.held += dt) > 0.5) wntCatch(); } else H.held = Math.max(0, H.held - dt);
+    else if (d < 11.5 && clear) { if ((H.held += dt) > 0.5) wntCatch(); } else H.held = Math.max(0, H.held - dt);
   } else if (H.mode === 'halt') {
+    // (she lays herself alongside, on the side where she is, and a little ahead)
+    const sx = Math.cos(B.h), sz = -Math.sin(B.h), sd = H.side || (H.side = (H.x - X) * sx + (H.z - Z) * sz > 0 ? 1 : -1), e = Math.min(1, dt * 2.6);
     H.sp *= 1 - Math.min(1, dt * 2);
+    H.x += (X + sx * sd * 8.5 - Math.sin(B.h) * 5 - H.x) * e;
+    H.z += (Z + sz * sd * 8.5 - Math.cos(B.h) * 5 - H.z) * e;
+    H.h += wrapA(B.h - H.h) * e;
     sweep = clamp(wrapA(to - H.h), -2.9, 2.9);
     k = 4;
   } else if (H.mode === 'away') {
@@ -317,6 +323,7 @@ function wntStart() {
   wntMode('chase');
   Object.assign(H, { lostT: 0, held: 0, see: 0, min: 1e9, last: [B.x - WNT.S.x, B.z - WNT.S.z] });
   WNT.seen++;
+  if (H.kind === 'pirate') sayNow('', LND_SAY.astern);
   wntBell(3, 1);
   buzz(30);
 }
@@ -326,6 +333,7 @@ function wntLost() {
   H.see = 0;
   H.lost = 1;
   WNT.rest = 45;
+  if (H.kind === 'pirate') WNT.caskT = 90;
   WNT.shook = (WNT.shook || 0) + 1;
   wntBreath(1);
 }
@@ -351,6 +359,7 @@ function wntBack() {
 function wntCatch() {
   const H = WNH;
   wntMode('halt');
+  H.side = 0;
   WNT.caught++;
   WNT.rest = 50;
   WNT.halt = 3.6;
@@ -529,8 +538,17 @@ function wntThrow() {
   const g = new THREE.Group(), x = H.x + WNT.S.x + Math.sin(H.h) * 6, z = H.z + WNT.S.z + Math.cos(H.h) * 6;
   g.add(propBarrel(1));
   scene.add(g);
-  LOOT.list.push({ g, x, z, t: 0, ph: Math.random() * 6 });
+  const q = { g, x, z, t: 0, ph: Math.random() * 6 };
+  LOOT.list.push(q);
+  (WNT.casks = (WNT.casks || []).filter(c => LOOT.list.includes(c))).push(q);
   splash(x, z, 1.1);
+}
+// (shaken off: where they float. Nearest first, for a minute and a half)
+function wntCask() {
+  if (!(WNT.caskT > 0) || WNH.mode === 'chase') return null;
+  let b = null;
+  for (const q of WNT.casks || []) if (LOOT.list.includes(q)) { const d = dist2(q.x, q.z); if (!b || d < b.d) b = { d, x: q.x, z: q.z, name: 'Her casks', r: 6 }; }
+  return b;
 }
 // ---------- the lights ----------
 function wntLights(dt) {
@@ -560,9 +578,9 @@ function wntLights(dt) {
   const R = U.uLaR.value, q = Math.min(1, dt * 12);
   R.set(lerp(R.x, WNB.R[0], q), lerp(R.y, WNB.R[1], q), lerp(R.z, WNB.R[2], q));
   WNB.lan.rotation.y = H.la;
-  WNB.cm.opacity = 0.42 * H.lk * hot;
+  WNB.cm.opacity = 0.42 * H.lk * hot * smooth(14, 55, Math.hypot(H.x + WNT.S.x - camera.position.x, H.z + WNT.S.z - camera.position.z)); // (not when one sits in it)
   const dc = Math.hypot(H.x + WNT.S.x - camera.position.x, H.z + WNT.S.z - camera.position.z), face = Math.max(0, Math.cos(wrapA(Math.atan2(-(camera.position.x - WNT.S.x - x), -(camera.position.z - WNT.S.z - z)) - a)));
-  WNB.glow.scale.setScalar((3.4 + 0.016 * dc) * (1 + 1.5 * Math.pow(face, 14)));
+  WNB.glow.scale.setScalar((4 + 0.022 * dc) * (1 + 1.5 * Math.pow(face, 14)));
   WNB.glow.material.opacity = H.lk * (0.55 + 0.45 * Math.pow(face, 6));
 }
 // the lamp somebody uncovers and covers again in the mouth of the cove; afterwards, one more light in the rock
@@ -648,7 +666,6 @@ function wntMorning() {
   LND.wait = 1.3;
   LND.then = () => {
     WX.tod = 0.262;
-    WNT.dawn = 70;
     LND.wait = 0.5;
     LND.then = () => { dk.classList.remove('on'); musicLift(1.2); if (LND.st === 'lie') lndGo(); };
   };
@@ -702,6 +719,6 @@ function wntTick(dt) {
   wntLights(dt);
   wntLamps();
   wntSounds(dt);
-  if (WNT.dawn > 0) WNT.dawn -= dt;
+  if (WNT.caskT > 0) WNT.caskT -= dt;
 }
 SEA_TICKS.push(wntTick);
