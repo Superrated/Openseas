@@ -78,8 +78,8 @@ CST.SETS = [
   }, 1],
   // columns bent in a fan, high in the wall beside the notch
   ['the fan', 420, K => {
-    const L = [], [nx, nz] = cstOut(-22, -168), tx = -nz, tz = nx;
-    for (let k = -7; k <= 7; k++) { const t = k * 0.155; L.push(['cliff column' + (1 + ((k + 9) % 3)), [K.pick(['#6e6862', '#7b6a58', '#5d5f62']), '#8f8a76'], -25 + nx * 1.9 + tx * k * 0.55, 3.2, -169.5 + nz * 1.9 + tz * k * 0.55, Math.atan2(nx, nz), [0.95, 3.9 - 0.11 * Math.abs(k), 0.8], 0, Math.PI + t]); }
+    const L = [], [nx, nz] = cstOut(-22, -168), tx = -nz, tz = nx, at = [-25, -169.5];
+    for (let k = -8; k <= 8; k++) { const t = k * 0.125 + K.J(-0.02, 0.02), o = 0.75 + K.J(-0.25, 0.35); L.push(['cliff column' + (1 + ((k + 9) % 3)), [K.pick(CST_BASALT.concat('#77685a')), '#85837c'], at[0] + nx * o + tx * k * 0.95, -3.2, at[1] + nz * o + tz * k * 0.95, Math.atan2(nx, nz), [0.95, 5.9 - 0.16 * Math.abs(k) + K.J(-0.5, 0.4), 0.9], 0, Math.PI + t]); }
     return L;
   }, 1],
   // on its third peak the crane of the basalt cutters, with a load on the rope, and their hut
@@ -130,7 +130,7 @@ function* cstMake() {
         for (let k = 0; k < n; k++) {
           const t = k / n, x = ax + (bx - ax) * t + J(-0.25, 0.25), z = az + (bz - az) * t + J(-0.25, 0.25), y = cstY(x, z);
           if (rg() < 0.1) continue;
-          L.push((k % 9) < 4 ? ['yard picket1', ['#8d7a5f'], x, y - 0.25, z, ry + J(-0.1, 0.1), [1.9, 1.2, 1.4], J(-0.12, 0.12), J(-0.1, 0.1)] : ['yard post1', ['#6f5d49'], x, y - 0.3, z, ry, [1.2, 1.05, 1.2], J(-0.2, 0.2), J(-0.2, 0.2)]);
+          L.push((k % 9) < 4 ? ['yard picket1', ['#64543f'], x, y - 0.25, z, ry + J(-0.1, 0.1), [1.9, 1.2, 1.4], J(-0.12, 0.12), J(-0.1, 0.1)] : ['yard post1', ['#57493a'], x, y - 0.3, z, ry, [1.2, 1.05, 1.2], J(-0.2, 0.2), J(-0.2, 0.2)]);
         }
       }
     }

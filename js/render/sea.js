@@ -263,7 +263,7 @@ const seaMat = new THREE.ShaderMaterial({
         // the cliff in the calm: dark, pulled long, torn by strokes of sky
         float rr=N0.b*(0.9+0.5*(T1.b-0.5)+0.35*(T2.b-0.5)), re=0.05+0.0006*d; c=mix(c,c*vec3(0.46,0.53,0.56),smoothstep(0.34-re,0.34+re,rr)*0.72*nf*smoothstep(4.0,20.0,d)); c=mix(c,uP1*vec3(0.62,0.72,0.66),smoothstep(0.66-re,0.66+re,rr)*0.42*nf*smoothstep(4.0,20.0,d)); float ss=texture2D(uWv,vec2(p.x*0.018+p.y*0.004,p.y*0.075)).b+0.2*(T2.b-0.5), sf=fwidth(ss)+0.012; c=mix(c,mix(uP3,uFogC,0.35),smoothstep(0.66-sf,0.66+sf,ss)*N0.b*0.38*nf*smoothstep(8.0,30.0,d));
         // foam, in torn lines
-        float fo=N0.a+0.75*(T1.b-0.5)+0.5*(T2.b-0.5), fe2=fwidth(fo)+0.02; c=mix(c,mix(uP4,uP3,0.15),smoothstep(0.66-fe2,0.66+fe2,fo)*0.62*smoothstep(7.0,22.0,d)*nf); } }
+        float fo=N0.a*0.62+0.85*(texture2D(uWv,wa.yx*vec2(0.045,0.13)).b-0.5)+0.75*(texture2D(uWv,wa.yx*vec2(0.16,0.37)+0.3).b-0.5)+0.3*(T1.b-0.5), fe2=fwidth(fo)*0.7+0.008; c=mix(c,mix(uP4,uP3,0.15),smoothstep(0.66-fe2,0.66+fe2,fo)*0.62*smoothstep(7.0,22.0,d)*nf); } }
       // gusts: a dark ruffled patch coming down the wind, with a ragged edge and a darker heart; now and then a short pale ripple
       if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
         gl+=0.10*sin(p.x*0.13+uT*0.5+sin(p.y*0.09)*2.2)+0.07*sin(p.y*0.21-uT*0.7+sin(p.x*0.12)*1.8)+0.03*fz;
