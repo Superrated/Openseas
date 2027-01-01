@@ -14,7 +14,9 @@ const LND_NEW = () => ({
   j: 0, // 0 the glass is on the quay   1 aboard   2 up in the tower, no oil yet   3 the oil is aboard   4 it burns
   said: '', // which lines have been said for good
   look: 0, // how often he looked out from the gallery
-  fat: 0 // seconds of eel fat left on the keel
+  fat: 0, // seconds of eel fat left on the keel
+  n: 0, // the cradle: 0 at Krijn's   1 aboard   2 afloat   3 where it belongs (play/walland-night.js)
+  cloth: 0 // Ymke has hung a cloth in her lamp
 });
 const LND = {
   s: LND_NEW(),
@@ -217,7 +219,7 @@ function lndBuild() {
   }
   LNB.up = new THREE.Vector3(0, 1, 0);
   LNB.smoke = [lndSmoke(320, 6, 237, 0x4a4540, 0.8), lndSmoke(535, 63.5, 66, 0x35322e, 2.3)];
-  // the beam: long, slow, and a little green of the eel oil. Two arms, as every lighthouse here has them
+  // the beam: long, slow, and a little green of the eel oil. Once round in fifteen seconds
   navLight((LNB.nav = { x: LND.S.x + LND.LAMP[0], z: LND.S.z + LND.LAMP[2], q: { name: '', id: 'light' }, e: { o: { name: '' } } }));
   const g = LNB.nav.g;
   LND.g.add(g);
@@ -226,6 +228,7 @@ function lndBuild() {
   LNB.cone = new THREE.MeshBasicMaterial({ color: 0xf2f0ae, vertexColors: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   if (typeof beamSoft === 'function') beamSoft(LNB.cone, 'y');
   g.traverse(m => { if (m.isMesh && m.material === NAVL.cm) (m.material = LNB.cone), m.scale.set(1, 2.6, 1); });
+  g.children.filter(c => c.children.length)[1].visible = false; // (both arms of navLight point the same way: one is enough, twice as strong)
   // the glass on the quay, and what he has aboard
   LNB.quay = lndMesh([['yard crates1', ['#d0b184'], 0, 0, 0, 0.4, 1.15]]);
   LNB.quay.position.set(LND.S.x + 45.6, 1.62, LND.S.z + 107.4);
@@ -372,7 +375,10 @@ const lndLeave = ['Cast off', () => lndGo()];
 function lndMeet() {
   const S = LND.s;
   let bar;
-  if (LND.k === 'cove') return lndBar(wtcMeet());
+  if (LND.k === 'cove') return lndBar(wntCove() || wtcMeet());
+  // (the cradle, play/walland-night.js: who has something to say about it says that)
+  const night = LND.k === 'hut' ? !S.not && wntHut() : wntCape();
+  if (night) return lndBar(night);
   const dark = wtcSeen(LND.k === 'hut' ? 'Krijn' : 'Ymke'); // (he comes with the dark sail: play/walland-cove.js)
   if (LND.k === 'hut') {
     if (S.j === 2) {
@@ -540,8 +546,8 @@ function lndLampTick(dt) {
   N.visible = k > 0.01;
   if (N.visible) {
     N.rotation.y = time * 0.42;
-    LNB.cone.opacity = 0.3 * k;
-    const dx = camera.position.x - N.position.x, dz = camera.position.z - N.position.z, l = Math.hypot(dx, dz) || 1, th = N.rotation.y, al = Math.abs((dx * Math.cos(th) - dz * Math.sin(th)) / l), f = Math.pow(al, 60) * smooth(2600, 500, d);
+    LNB.cone.opacity = 0.6 * k;
+    const dx = camera.position.x - N.position.x, dz = camera.position.z - N.position.z, l = Math.hypot(dx, dz) || 1, th = N.rotation.y, al = Math.max(0, (dx * Math.cos(th) - dz * Math.sin(th)) / l), f = Math.pow(al, 60) * smooth(2600, 500, d);
     if (CUT.on) LNB.nav.fl.position.set(0, 0, 0);
     else LNB.nav.fl.position.set(dx, camera.position.y - N.position.y, dz).normalize().multiplyScalar(5).applyAxisAngle(LNB.up, -th); // (in front of the panes, wherever you look from)
     LNB.nav.fl.material.depthTest = !CUT.on;
@@ -558,6 +564,7 @@ function lndNext() {
   if (F && F.t < F.T && !F.met) return { x: F.x, z: F.z, name: F.pin, r: 8 };
   if (j === 1 || j === 3) return LND.side ? Object.assign(lndW(LND.at[LND.side]), { name: 'The lighthouse', r: 20 }) : null;
   if (j === 2) return Object.assign(lndW(LND.at.hut), { name: 'Krijn', r: 20 });
+  if (LND.s.n === 2 && WNT.cr && WNT.cr.wet) return { x: WNT.cr.x, z: WNT.cr.z, name: 'The cradle', r: 8 };
   return null;
 }
 {

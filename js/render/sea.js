@@ -115,6 +115,21 @@ function setSeaState(st, scale) {
   WV.big = WV.a[0] + WV.a[1];
   SU.uAmp.value = sum;
 }
+// TWO LIGHTS THAT TURN AND SEARCH: the beam of a lighthouse and the lantern of a boat (play/walland-night.js is the only one that lights them; 0: not there, and nothing is worked out).
+//  One sum for the water, the boats and the land, so that what one sees lit is lit. x: the beam, y: the lantern, 0 to 1
+//   uBmA  x, z of the lighthouse, how high the lamp, how far it reaches     uBmD  which way one arm points, how strong that arm and the other one are
+//   uBmT  for every direction where the light first touches the water, and from where to where a rock keeps it off (metres; beamTable in play/walland-night.js)
+//   uLaA  where the lantern hangs, how strong                               uLaD  which way it looks, how wide (the sine of half the angle)     uLaR  how far, on its left side, in the middle, on its right
+// (wat: for what is on the water. The land knows its own shadow side, and looks nothing up)
+const NIGHT_GLSL = wat => `uniform vec4 uBmA, uBmD, uLaA; uniform vec3 uLaD, uLaR; ${wat ? 'uniform sampler2D uBmT;' : ''}
+vec2 nightLit(vec3 w){ vec2 o=vec2(0.0);
+  if(uBmA.w>0.0){ vec2 q=w.xz-uBmA.xy; float r=length(q)+0.01; if(r<uBmA.w){ vec2 e=q/r; float k=smoothstep(0.075,0.032,abs(e.x*uBmD.y-e.y*uBmD.x))*(dot(e,uBmD.xy)>0.0?uBmD.z:uBmD.w)*smoothstep(uBmA.w,uBmA.w*0.66,r);
+    ${wat ? `if(k>0.002){ vec4 t=texture2D(uBmT,vec2(atan(e.y,e.x)*0.15915494+0.5,0.5)); k*=smoothstep(t.x-3.0,t.x+2.0,r)*(1.0-smoothstep(t.y-1.0,t.y+1.0,r)*(1.0-smoothstep(t.z-1.0,t.z+1.0,r))); }` : ''} o.x=k; } }
+  if(uLaA.w>0.0){ vec2 q=w.xz-uLaA.xz; float r=length(q)+0.01; if(r<140.0){ vec2 e=q/r; float s=(e.x*uLaD.y-e.y*uLaD.x)/uLaD.z, R=s<0.0?mix(uLaR.y,uLaR.x,min(1.0,-s)):mix(uLaR.y,uLaR.z,min(1.0,s));
+    o.y=uLaA.w*(smoothstep(1.0,0.72,abs(s))*step(0.0,dot(e,uLaD.xy))*smoothstep(R+1.0,R*0.55,r)*(0.35+0.65*smoothstep(2.0,12.0,r))+0.30*exp(-r*0.16)); } }
+  return o; }
+`;
+const NIGHT_C = ['vec3(1.0,0.96,0.66)', 'vec3(1.0,0.66,0.30)']; // (the one green with eel oil and far, the other warm and close)
 const GLW = `uniform vec4 uWk[6]; uniform vec2 uWa[6]; uniform float uT; uniform vec3 uCamP; uniform vec4 uRog; uniform vec4 uRogD; uniform float uSet;
   float setMod(int i,float ph){ return (i==1||i==2)?1.0+uSet*sin(ph*0.1428+1.3):1.0; }
   // the great wave: one ridge travelling along uRogD.xy; steep in front, long behind, a trough running ahead of it
@@ -335,6 +350,9 @@ const seaMat = new THREE.ShaderMaterial({
         float wv=texture2D(uWv,vec2(dot(p,vec2(e.y,-e.x))*0.045,dot(p,e)*0.16-uT*0.035)).b, br=smoothstep(0.30+0.030*hb,0.66+0.030*hb,wv)*smoothstep(7.5,1.5,hb)*smoothstep(3.0,9.0,D-al); c=mix(c,c*vec3(0.50,0.36,0.27)+vec3(0.05,0.02,0.0)*uSunA,hu*0.72*uRfl.w); c=mix(c,mix(c,uRfC,0.15),sl2*br*uRfl.w*(1.0-hu)); } }   // (v2.225: a soft breath of her sail near the hull. It lay there in pale slabs)
       // the lantern's pool of light on the water
       if(uLmpK>0.02&&d<60.0){ float lq=length(vW-uLmpP); vec3 lv=(uLmpP-vW)/max(lq,0.1); float gl=pow(max(dot(reflect(vd,n),lv),0.0),5.0); c+=vec3(1.0,0.56,0.22)*uLmpK*(0.03+0.30*max(dot(n,lv),0.0)+1.0*gl)*exp(-lq*0.16)/(1.0+0.05*lq*lq); }
+      // the beam of a lighthouse, the lantern of a boat that looks for somebody (render/land.js, NIGHT_GLSL): a strip of lit water, broken by the chop, with the crests in it bright
+      if(uBmA.w+uLaA.w>0.0){ vec2 nk=nightLit(vW); if(nk.x+nk.y>0.002){ float cr=smoothstep(0.42,0.62,T1.b), ck=0.55+0.45*smoothstep(0.30,0.55,T2.b); vec3 wl=0.35*c+vec3(0.030,0.075,0.070);
+        c+=${NIGHT_C[0]}*nk.x*ck*(wl*1.9+0.16*cr)+${NIGHT_C[1]}*nk.y*ck*(wl*3.2+0.30*cr); } }
       // far water pales into the air
       // (and towards the sun that air is warm)
       float tw=max(vTo,0.0); vec3 fg=uFogC+vec3(0.16,0.11,0.03)*tw*tw*tw*uSunA; c=mix(c,mix(uP3,fg,0.55),0.42*smoothstep(70.0,uFogD*0.65,d));

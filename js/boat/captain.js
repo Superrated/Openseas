@@ -25,6 +25,7 @@ const CAPT = {
     uBgK: { value: 0 },
     uLmpP: { value: new THREE.Vector3() }, // the lantern at the stern: where it is, how strong
     uLmpK: { value: 0 },
+    uBmA: LAND.u.uBmA, uBmD: LAND.u.uBmD, uBmT: LAND.u.uBmT, uLaA: LAND.u.uLaA, uLaD: LAND.u.uLaD, uLaR: LAND.u.uLaR, // (a lighthouse and a lantern that turn: render/sea.js)
     uMood: LAND.u.uMood, // what the hour and the weather leave of the colours (moodLight in render/land.js)
     uDim: { value: 1 } // how much daylight is left (a great storm takes it: weather/terror.js)
   },
@@ -37,7 +38,7 @@ float bigShadow(vec3 w){ if(uBgK<0.5) return 1.0; vec3 s=(uBgM*vec4(w,1.0)).xyz*
   return shEdge(uBgT,s,1024.0); }
 uniform vec3 uLmpP; uniform float uLmpK; uniform float uDim; uniform vec4 uMood;
 vec3 moodOf(vec3 a){ return mix(a,dot(a,vec3(0.3,0.59,0.11))*uMood.rgb,uMood.w); }
-vec3 capLamp(vec3 w,vec3 N){ vec3 q=uLmpP-w; float d=length(q); return vec3(1.0,0.6,0.27)*uLmpK*(0.3+0.7*max(dot(N,q/max(d,0.01)),0.0))/(1.0+0.45*d*d)*1.9; }   // warm, and it does not reach far
+${NIGHT_GLSL(true)}vec3 capLamp(vec3 w,vec3 N){ vec3 q=uLmpP-w; float d=length(q); vec3 nl=vec3(0.0); if(uBmA.w+uLaA.w>0.0){ vec2 nk=nightLit(w); nl=${NIGHT_C[0]}*1.15*nk.x*(0.45+0.55*max(dot(N,normalize(vec3(uBmA.x,uBmA.z,uBmA.y)-w)),0.0))+${NIGHT_C[1]}*1.5*nk.y*(0.25+0.75*max(dot(N,normalize(uLaA.xyz-w)),0.0)); } return nl+vec3(1.0,0.6,0.27)*uLmpK*(0.3+0.7*max(dot(N,q/max(d,0.01)),0.0))/(1.0+0.45*d*d)*1.9; }   // warm, and it does not reach far
 vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y;                  // the open sky fills from above, the sea a little from below
   float back=max(dot(N,normalize(vec3(-uSunW.x,0.25,-uSunW.z))),0.0);   // light thrown back off the water, on the side away from the sun
   return (mix(vec3(0.13,0.14,0.20),vec3(0.31,0.34,0.45),sky)+vec3(0.21,0.18,0.13)*back)*mix(1.5,1.0,uHard)*mix(1.45,1.0,uSunK); }
