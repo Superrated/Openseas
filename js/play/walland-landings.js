@@ -643,9 +643,9 @@ function lndTick(dt) {
   const hut = LND.at.hut, dh = Math.hypot(X - hut.x, Z - hut.z), H = LNB.hut.userData;
   if (dh < 75 && LND.st === 'sail' && !race) {
     LND.calm = B.speed < LND.SLOW ? (LND.calm || 0) + dt : 0;
-    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !fstDown('krijn') && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
+    if (B.speed > LND.SLOW + 1.5 && dh < 55 && !LND.shout && !(S.fat > 0) && !fstOn() && S.n !== 1 && !WNH.on && !lndBusy()) time - (LND.shoutT || -999) > 100 && ((LND.shoutT = time), (LND.shout = 1), sayNow('Krijn', LND_SAY.slow));
   } else if (dh > 110) (LND.calm = 1), (LND.shout = 0);
-  LND.home = LND.calm > 0.7 || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
+  LND.home = LND.calm > 0.7 || FST.st === 'go' || S.fat > 0 || LND.st !== 'sail'; // (outside on his planks; or in, and the door shut)
   H.who.visible = LND.home;
   H.glow.material.color.setScalar(DARK > 0.3 && LND.home ? 1 : 0.16);
   const over = Math.abs(X) < 480 && Z < -90; // (north of the high land: nothing on the south side can be seen from there)

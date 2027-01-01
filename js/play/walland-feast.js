@@ -365,14 +365,14 @@ function fstDark(her) {
     for (const [n, hk] of [['legs s', 0], ['top shawl', 0], ['arm carry', 0], ['arm carry', 2], ['job baby', 0], ['head b', 1], ['hat scarf', 1]]) folkPart(K, n, cols, hk === 1 ? 1.6 : 1.06, 1, 0, hk === 2, 1, hk === 1 ? y => (FOLK_Y(1.13) - 0.012 + (y - 1.13) * 1.45) * 1.1 : y => FOLK_Y(y) * 1.1);
     for (let i = 0; i < K.p.length; i += 3) F.p.push(K.p[i], K.p[i + 1], K.p[i + 2]), F.c.push(K.c[i], K.c[i + 1], K.c[i + 2]), F.l.push(0, 0, 0, 10);
     const m = folkMesh(F);
-    m.position.set(0, 0.5, 2);
+    m.position.set(0, 0.72, 1.7);
     fstOwn(m, 1);
-    m.material.color.setRGB(2.1, 1.5, 1.05);
+    m.material.color.setRGB(3, 2, 1.3);
     g.add(m);
     // (a lamp under a cloth, at her feet)
     const l = gdGlow(0xff9a48, 2.2);
-    l.position.set(0.15, 0.75, 1.3);
-    l.material.opacity = 0.5;
+    l.position.set(0.2, 0.95, 0.9);
+    l.material.opacity = 0.75;
     g.add(l);
     g.userData.her = m;
   }
@@ -540,7 +540,7 @@ function fstEnd() {
         if (!FSB.her) FSB.her = fstDark(1);
         FSB.her.position.set(S.x + FST.HER[0], 0, S.z + FST.HER[1]);
         FSB.her.rotation.y = -Math.PI / 2 + 0.25; // (across the picture, her bow to the right)
-        FSB.her.userData.her.rotation.y = 2.85; // (and her face to the lights)
+        FSB.her.userData.her.rotation.y = 3.25; // (and her face to the lights)
       }
       FST.her = her ? 1 : 0;
       cutPlay([
@@ -548,7 +548,7 @@ function fstEnd() {
         { cut: 'none', lens: [46, 40], shake: 0.1, hush: 0.6, min: 6.5, from: w(R[0] + 7, 3.4, R[1] + 17), to: w(R[0] - 5, 3, R[1] + 15.5), look: w(R[0], 2.9, R[1]), lines: [''], on: () => dk.classList.remove('on') },
         // and back, and up, until the whole bay is in it
         { cut: 'none', lens: [44, 50], shake: 0.05, hush: 0.6, min: 8.5, from: w(R[0] + 4, 5, R[1] + 26), to: w(R[0] + 16, 17, R[1] + 74), look: k => w(R[0] - 2 * k, 5 + 6 * k, R[1] - 20 * k), lines: [''], on: () => musicLift(1.2) },
-        her && { cut: 'fade', lens: [40, 35], shake: 0.08, hush: 0.85, min: 8.5, from: w(FST.HER[0] + 1.6, 2.5, FST.HER[1] + 10), to: w(FST.HER[0] + 0.9, 2.3, FST.HER[1] + 8.4), look: w(R[0] + 1, 7.5, R[1]), lines: [''], on: () => setTimeout(() => SX.C && voxSay('baby', 0.35, -0.1), 3600) }
+        her && { cut: 'fade', lens: [40, 35], shake: 0.08, hush: 0.85, min: 8.5, from: w(FST.HER[0] + 0.8, 2.6, FST.HER[1] + 9.6), to: w(FST.HER[0] - 0.2, 2.4, FST.HER[1] + 7.6), look: w(R[0] + 1, 7.5, R[1]), lines: [''], on: () => setTimeout(() => SX.C && voxSay('baby', 0.35, -0.1), 3600) }
       ].filter(Boolean), () => {
         LND.s.f = (LND.s.f || 0) + 1;
         if (LND.st === 'lie') lndBar([['Stay till morning', fstMorning, 1], lndLeave]);
