@@ -930,10 +930,10 @@ function fstTune(dt, X, Z) {
     else if (WX.tod > 0.93) WX.tod = 0.93; // (the night of it lasts until he stays, or goes)
   };
 }
-// (no start of a small race in the middle of it, with four people aboard: play/races.js asks here)
+// (as long as he has guests nothing else begins: no small race, no tale, no remark. The whole game asks here: sea/director.js)
 {
-  const _l = lessonAhead;
-  lessonAhead = function () { return ((FST.st === 'go' || FST.st === 'end') && lndHere() && LND.far < 900) || _l.apply(this, arguments); };
+  const _l = storyMoment;
+  storyMoment = function () { return ((FST.st === 'go' || FST.st === 'end') && lndHere() && LND.far < 900) || _l.apply(this, arguments); };
 }
 function fstTick(dt) {
   if (!lndHere() || !LNB.hut || !WTD.done || !WTC.made || !LND.g.visible) {
