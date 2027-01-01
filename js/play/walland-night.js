@@ -292,8 +292,8 @@ function wntHunt(dt) {
     // (she lays herself alongside, on the side where she is, and a little ahead)
     const sx = Math.cos(B.h), sz = -Math.sin(B.h), sd = H.side || (H.side = (H.x - X) * sx + (H.z - Z) * sz > 0 ? 1 : -1), e = Math.min(1, dt * 2.6);
     H.sp *= 1 - Math.min(1, dt * 2);
-    H.x += (X + sx * sd * 8.5 - Math.sin(B.h) * 5 - H.x) * e;
-    H.z += (Z + sz * sd * 8.5 - Math.cos(B.h) * 5 - H.z) * e;
+    H.x += (X + sx * sd * 7.4 - Math.sin(B.h) * 9 - H.x) * e;
+    H.z += (Z + sz * sd * 7.4 - Math.cos(B.h) * 9 - H.z) * e;
     H.h += wrapA(B.h - H.h) * e;
     sweep = clamp(wrapA(to - H.h), -2.9, 2.9);
     k = 4;
@@ -641,6 +641,7 @@ function wntTake() {
     S.n = 1;
     S.cloth = 0;
     wntGone();
+    wntShip('patrol'); // (unpacked now, while he lies still, and not when she comes round the corner)
   };
   lndBar([]);
   // (it is night already: no need to make him blink)
