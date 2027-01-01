@@ -457,6 +457,7 @@ function frame(now) {
   progTick(dt);
   gunTick(dt);
   spyTick(dt);
+  glassTick(dt); // (how near things count as, seen through it: render/renderer.js)
   menuTick(dt);
   specialsTick(dt);
   sightsTick(dt);

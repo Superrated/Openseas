@@ -141,7 +141,7 @@ hbAddRows(20, (e, L) =>
         'The market',
         mktSays(e),
         () => {
-          openTrade(e);
+          openTrade(e, 'new');
           HBR.mk = (HBR.mk | 0) + 1;
           const m = whoOn(e).market,
             t = HBR.mk % 2 ? lineFrom('market.hello', Object.assign(linesVars(e), { she: m && m.she })) : null; // (every other visit)

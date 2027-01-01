@@ -608,9 +608,11 @@ function bountyHandIn(q) {
   ping(880);
   saveLog();
 }
+// (two a day is enough to choose from: three, with an island's job and two cargoes, made a page of seven)
+const bountyPick = e => bountyBoard(e).slice(0, 2);
 function bountyPanel(e, box, redo) {
   if (e.lab && e.lab.name && e.lab.name.life === 'Abandoned') return;
-  const jobs = bountyBoard(e),
+  const jobs = bountyPick(e),
     mine = LOG.bounty.list;
   const row = (txt, pay, btn, fn, dis) => {
     const r = document.createElement('div');
@@ -637,14 +639,14 @@ function bountyPanel(e, box, redo) {
   for (const q of jobs) {
     if (mine.some(x => x.id === q.id) || (LOG.bounty.taken || {})[q.id]) continue;
     row(
-      '<b>' + bountyWho(q).name + '</b><br>' + bountyText(q) + '<br><span class="sub">' + bountyWho(q).why + '</span>',
+      '<b>' + bountyWho(q).name + '</b><br>' + bountyText(q),
       bountyPays(q),
       'Take',
       () => {
         LOG.bounty.list.push(Object.assign({}, q));
         (LOG.bounty.taken = LOG.bounty.taken || {})[q.id] = 1;
         saveLog();
-        hint(bountyWho(q).name + ' is counting on you · it’s in the logbook');
+        say(bountyWho(q).name.split(',')[0], bountyWho(q).why.replace(/^“|”$/g, '')); // (why: when he says yes, not on the board)
       },
       mine.length >= 3
     );

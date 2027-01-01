@@ -38,7 +38,7 @@ async function collect(){
    HBT.i=HBT.L.length;HBT.on=false;HM.intro=false;HBT.type=null;openHarbour(e);
    const nx=box.querySelector('.hbNext');R.next=T(nx);R.nextStep=(S=>S&&{t:S.t,s:S.s,at:S.at,x:S.x,z:S.z})(nextStep());
    const mark=nextTarget&&(()=>{const h=HBR.e;HBR.e=null;try{return nextTarget()}finally{HBR.e=h}})();R.pin=mark&&{x:mark.x,z:mark.z,name:mark.name};
-   R.rows=[...box.querySelectorAll('button.hb')].map(b=>({t:T(b),more:!!b.closest('.hbRest'),gold:b.classList.contains('gold'),dis:b.disabled}));
+   const rowsOf=more=>[...box.querySelectorAll('button.hb:not(.hbMore)')].map(b=>({t:T(b),more,gold:!!b.closest('.hbNext'),dis:b.disabled}));R.rows=rowsOf(false);{const m=box.querySelector('.hbMore');if(m){m.click();R.rows=R.rows.concat(rowsOf(true));openHarbour(e)}}
    R.done=T(box.querySelector('.hbDone'));
    // the harbourmaster, asked again and again
    const nm=hmLives(e.lab)?hmName(e):'';R.hm=nm.replace('Harbourmaster ','');R.hmFace=nm?face(faceHM(e)):'';
@@ -47,9 +47,9 @@ async function collect(){
    // the market
    if(e.lab.market){const L=priceList(e);R.sells=L.sells;R.buys=L.buys;R.need=(L.need||[]).map(q=>q.what);R.withheld=(L.all||[]).map(q=>q.what);
     HM.need=null;HBR.mk=0;for(let q=0;q<10;q++){const m=whoOn(e).market,t=lineFrom('market.hello',Object.assign(linesVars(e),{she:m&&m.she}));if(t)R.say.push([marketWho(e),t,'','','market'])}
-    openTrade(e);R.mk=[...box.querySelectorAll('.th,p.sub,.tr')].map(d=>T(d));R.mkHead=[...box.querySelectorAll('.th')].map(T).find(t=>/want/i.test(t))||'';
-    R.fetch={};for(const g of Object.keys(BASEP))R.fetch[g]=sellPrice(e,g);R.mkFor=[...box.querySelectorAll('p.sub')].map(T)}
-   if(e.lab.market||e.lab.quest){try{R.jobsAll=e.lab.market?bountyBoard(e).map(q=>({...q,shown:bountyPays(q),who:bountyWho(q).name,why:bountyWho(q).why})):[];R.cargo=e.lab.market?[cargoOffer(e),cargoOffer(e,true)].filter(Boolean).map(c=>({to:c.to,kind:c.kind,n:c.n,pay:cargoPays(c),does:c.does,line:c.line})):[];
+    R.mk=[];R.mkFor=[];R.mkHead='';for(const q of ['sell','buy']){openTrade(e,q);R.mk.push(...[...box.querySelectorAll('.th,p.sub,.tr')].map(d=>T(d)));const P=[...box.querySelectorAll('p.sub')].map(T);R.mkFor.push(...P);R.mkHead=R.mkHead||P.find(t=>/want/i.test(t))||''}
+    R.fetch={};for(const g of Object.keys(BASEP))R.fetch[g]=sellPrice(e,g)}
+   if(e.lab.market||e.lab.quest){try{R.jobsAll=e.lab.market?bountyPick(e).map(q=>({...q,shown:bountyPays(q),who:bountyWho(q).name,why:bountyWho(q).why})):[];R.cargo=e.lab.market?[cargoToday(e)].filter(Boolean).map(c=>({to:c.to,kind:c.kind,n:c.n,pay:cargoPays(c),does:c.does,line:c.line})):[];
      R.jobsN=hbNews(e).jobs;openJobs(e);R.jobs=[...box.querySelectorAll('.th,.tr')].map(d=>T(d))}catch(x){R.err=String(x)}}
    if(e.lab.quest){R.quest={pay:questPay(e),good:questGood(e),title:e.lab.quest.title,giver:e.lab.quest.giver,text:e.lab.quest.text,reward:e.lab.quest.reward};R.questSteps=questSteps(e).map(q=>({...q,x:undefined,z:undefined}));openQuest(e);R.questTxt=T(box)}
    if(newsLives(e)){R.asks=newsAsks(e).map(q=>({id:q.A.id,what:q.Q.what,early:q.s.st<q.Q.from}));openNews(e);R.board=[...box.querySelectorAll('.nws')].map(d=>T(d))}
@@ -158,7 +158,7 @@ function rules(world,out){
    if(R.act===0&&inSec(/^(harbour\.after|talk\.\w+\.again|slip\.deep)/,q)&&!['ember','sleep','frost'].includes(sea)&&!/again/.test(R.state))bad(R,'said before the Arch',t,'act 0');
    if(R.state==='after the end'&&inSec(/^(slip|harbour\.story|talk\.\w+\.again)/,q))bad(R,'said after the end',t,'the loop is over');
    if(/Admiral Vane races every captain/.test(t)&&world.open.indexOf(sea)===0&&['guardian beaten','after the Arch','the Wren found','after the end'].includes(R.state))bad(R,'still said after it is over',t,'she is beaten');
-   if((m=t.match(/short of (.+?) here|It's (.+?) we want/))){const w=m[1]||m[2],n=+(t.match(/(\d+) (more|would)/)||[])[1];if(R.market&&!(R.need||[]).includes(w))bad(R,'the harbourmaster and the market',t,'short of: '+R.need);if(!R.rows.some(r=>r.t.includes(n+' '+w)&&!r.more))bad(R,'the harbourmaster and the row',t,R.rows.map(r=>r.t).slice(0,3).join(' / '));if(!(R.board||[]).some(b=>b.includes(n+' '+w+' wanted at '+R.isl)))bad(R,'the harbourmaster and the notice board',t,(R.board||[]).join(' / ').slice(0,200))}}
+   if((m=t.match(/short of (.+?) here|It's (.+?) we want/))){const w=m[1]||m[2],n=+(t.match(/(\d+) (more|would)/)||[])[1];if(R.market&&!(R.need||[]).includes(w))bad(R,'the harbourmaster and the market',t,'short of: '+R.need);if(!R.rows.some(r=>!r.more&&(r.t.includes(n+' '+w)||/market/i.test(r.t)&&r.t.includes(w))))bad(R,'the harbourmaster and the row',t,R.rows.map(r=>r.t).slice(0,3).join(' / '));if(!(R.board||[]).some(b=>b.includes(n+' '+w+' wanted at '+R.isl)))bad(R,'the harbourmaster and the notice board',t,(R.board||[]).join(' / ').slice(0,200))}}
   // ---- what to do next
   const g=R.rows.find(r=>r.gold&&!r.more&&!/old light|Repair the hull/i.test(r.t));if(g&&R.nextStep&&R.nextStep.at!==R.isl)bad(R,'what to do next','gold row: '+g.t,R.nextStep.t+' at '+R.nextStep.at);
   if(R.nextStep&&(R.nextStep.x===undefined||R.nextStep.x===null)&&/\d (k?m)\b/.test(R.next))bad(R,'what to do next',R.next,'it has no place');

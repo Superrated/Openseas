@@ -174,6 +174,50 @@ FISH_CAST.push(() => {
   };
 }
 // ---------- a tow ----------
+//  She stays on your line until you tie up: no clock, nothing that turns up at sea and no reload takes her away (LOG.sev2.tow). In the harbour she is made
+//  fast a little way off and is still there when you leave. Another harbour than she asked for will have her too, for half the money.
+const TOWED = { L: [], t: 0 };
+// what is left of her rig, got aboard: the spar lengthwise over the deck, the sail rolled round it and hanging a little to the inside
+function towGear() {
+  return prop(27, (K, C) => {
+    const A = [1.12, 1.3, 2.1], Z = [0.12, 2.05, -4.35], at = (k, dx, dy) => [A[0] + (Z[0] - A[0]) * k + (dx || 0), A[1] + (Z[1] - A[1]) * k + (dy || 0), A[2] + (Z[2] - A[2]) * k];
+    K.beam([at(-0.06), at(0.5), at(1)], u => 0.1 - 0.035 * u, 7, C.wood);
+    for (const a of [0, 1, 2]) K.beam([at(-0.05, 0.04 * (a - 1), 0.03 * a), at(-0.13, 0.09 * (a - 1), 0.05 * a - 0.03)], u => 0.05 * (1 - u) + 0.008, 4, C.woodL);
+    const B = [0.1, 0.17, 0.26, 0.35, 0.44, 0.53, 0.62, 0.7, 0.77].map((k, i) => at(k, -0.05 + 0.03 * Math.sin(i * 2.1), -0.1 - 0.03 * (i % 2)));
+    K.beam(B, u => 0.09 + 0.19 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.08 + 0.86 * u)), 0.6) * (1 + 0.12 * Math.sin(u * 23)), 8, (i, k) => ((i + k) % 3 ? C.sail : C.sailD));
+    for (const k of [0.2, 0.36, 0.52, 0.67]) K.beam([at(k - 0.006, -0.05, -0.1), at(k + 0.006, -0.05, -0.1)], 0.3, 8, C.wood);
+  });
+}
+function towBoat() {
+  const m = bakedMesh('tow') || prop(27, (K, C) => {
+    pHull(K, { L: 6.4, b: 1.12, d: 0.55, free: 0.74, sheer: 0.55, hull: '#5d7a5a', bottom: '#8a3f2e', stripe: C.cream, deck: 0.42 });
+    // the stump of her mast, splintered
+    K.beam([[0, 0.4, 0.6], [0.03, 1.7, 0.6]], [0.13, 0.12], 7, C.wood);
+    pSailor(K, -0.35, 0.72, -0.7, { coat: C.ochre, hat: 'cap', hatC: C.navy, beard: '#7a5a3a', arm: s => [s * 0.5, 1.35, -0.05] }); // (waving both arms)
+    pSailor(K, 0.1, 0.72, 2.2, { coat: '#6a7a86', hat: 'scarf', hatC: C.red });
+  });
+  m.rotation.order = 'YXZ';
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), toon(0xc0392b, { side: THREE.DoubleSide }));
+  flag.position.set(0.48, 2.35, 0.6);
+  const rope = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0x3b2c1e }));
+  rope.visible = rope.frustumCulled = false;
+  m.add(towGear(), flag);
+  SEV.g.add(m, rope);
+  return { m, flag, rope };
+}
+const towPay = S => Math.round(35 + S.d0 / 9);
+function towSave(S) {
+  LOG.sev2.tow = { to: S.T.o.name, d0: Math.round(S.d0), bonus: S.bonus | 0 };
+  saveLog();
+}
+// on the line (from the start, or back again after a reload or a race)
+function towOn(S) {
+  S.state = 'tow';
+  S.busy = 1;
+  S.rope.visible = true;
+  markSet(S.T.o.x, S.T.o.z, 'Tow to ' + S.T.o.name);
+  towSave(S);
+}
 SEV_KINDS.tow = {
   w: 1,
   pin: S => (S.state === 'wait' ? { x: S.x, z: S.z, name: 'A sloop in trouble', red: 1 } : null),
@@ -191,47 +235,13 @@ SEV_KINDS.tow = {
     const T = mk[Math.floor(Math.random() * Math.min(3, mk.length))].e,
       p = openWater(150, 240, fwdA(), 1.8, 120);
     if (!p) return null;
-    const m = bakedMesh('tow') || prop(27, (K, C) => {
-      pHull(K, { L: 6.4, b: 1.12, d: 0.55, free: 0.74, sheer: 0.55, hull: '#5d7a5a', bottom: '#8a3f2e', stripe: C.cream, deck: 0.42 });
-      // the stump of her mast, splintered; the rest lies over the side in its own sail
-      K.beam([[0, 0.4, 0.6], [0.03, 1.7, 0.6]], [0.13, 0.12], 7, C.wood);
-      for (const a of [0, 1, 2, 3]) K.beam([[-0.09 + a * 0.06, 1.6, 0.6], [-0.16 + a * 0.1, 2.0 + 0.16 * (a % 2), 0.6]], u => 0.05 * (1 - u) + 0.006, 4, C.woodL);
-      K.beam([[0.25, 1.05, 1.6], [1.1, 0.85, -0.6], [2.4, 0.1, -3.4]], u => 0.12 - 0.04 * u, 7, C.wood);
-      shipSail(K, [0.45, 1.12, 1.1], [1.9, 0.6, -2.2], [3.0, -0.12, -1.4], [1.9, -0.1, 1.5], 4, 4, [0, 0.3, 0], i => (i % 2 ? C.sail : C.sailD));
-      pSailor(K, -0.35, 0.72, -0.7, { coat: C.ochre, hat: 'cap', hatC: C.navy, beard: '#7a5a3a', arm: s => [s * 0.5, 1.35, -0.05] }); // (waving both arms)
-      pSailor(K, 0.1, 0.72, 2.2, { coat: '#6a7a86', hat: 'scarf', hatC: C.red });
-      pBarrel(K, -0.5, 0.9, 1.5, 0.66, { lie: 1, ry: 1 });
-    });
-    const flag = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.9, 0.6),
-      toon(0xc0392b, { side: THREE.DoubleSide })
-    );
-    flag.position.set(0.48, 2.35, 0.6);
-    m.add(flag);
-    const rope = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
-      new THREE.LineBasicMaterial({ color: 0x3b2c1e })
-    );
-    rope.visible = false;
-    SEV.g.add(m, rope);
     say(
       '',
       'A sloop wallows ahead with her mast snapped off and a red flag flying. Her skipper waves both arms: can you tow them to ' +
         T.o.name +
         '?'
     );
-    return {
-      m,
-      rope,
-      flag,
-      x: p.x,
-      z: p.z,
-      h: Math.random() * TAU,
-      T,
-      d0: Math.hypot(T.o.x - p.x, T.o.z - p.z),
-      state: 'wait',
-      life: 240
-    };
+    return Object.assign(towBoat(), { x: p.x, z: p.z, h: Math.random() * TAU, T, d0: Math.hypot(T.o.x - p.x, T.o.z - p.z), state: 'wait', life: 240 });
   },
   tick(S, dt) {
     const T = S.T,
@@ -242,65 +252,111 @@ SEV_KINDS.tow = {
       S.m.rotation.set(0.08 * Math.sin(time * 0.9), S.h, 0.12 * Math.sin(time * 0.7));
       seaPill('&#9875; <b>A sloop in trouble</b> · come alongside slowly · ' + Math.round(d) + ' m');
       if (d < 14 && B.speed < 3.5) {
-        S.state = 'tow';
-        S.life = S.t + 900;
-        S.busy = 1;
-        if (typeof markSet === 'function') markSet(T.o.x, T.o.z, 'Tow to ' + T.o.name);
-        S.rope.visible = true;
+        towOn(S);
         thud(0.3);
-        say(
-          '',
-          'A line goes across and is made fast. She is heavy: pick your wind, and do not capsize. To ' +
-            T.o.name +
-            '.'
-        );
+        say('', 'A line goes across and is made fast. She is heavy: pick your wind, and do not capsize. To ' + T.o.name + '.');
       }
       return S.t > S.life || d > 500;
     }
     // towing: she follows on the line, and drags
     const fx = -Math.sin(B.h),
       fz = -Math.cos(B.h),
-      tx = B.x - fx * 16,
-      tz = B.z - fz * 16;
-    const k = Math.min(1, dt * 1.6);
-    S.x += (tx - S.x) * k;
-    S.z += (tz - S.z) * k;
-    S.h = Math.atan2(-(B.x - S.x), -(B.z - S.z));
+      dx = B.x - fx * 3 - S.x,
+      dz = B.z - fz * 3 - S.z,
+      L = Math.hypot(dx, dz) || 1,
+      free = (x, z) => groundH(x, z) < -0.5;
+    if (L > 90) {
+      S.x = B.x - fx * 16;
+      S.z = B.z - fz * 16;
+      S.h = B.h;
+    } else if (L > 13) {
+      const x = S.x + (dx / L) * (L - 13),
+        z = S.z + (dz / L) * (L - 13);
+      if (free(x, z) || !free(S.x, S.z) || L > 40) (S.x = x), (S.z = z);
+      S.h += wrapA(Math.atan2(-dx, -dz) - S.h) * Math.min(1, dt * 1.6);
+    }
     S.m.position.set(S.x, seaY(S.x, S.z) - 0.2, S.z);
     S.m.rotation.set(0.06 * Math.sin(time), S.h, 0.08 * Math.sin(time * 0.8));
     const P = S.rope.geometry.attributes.position;
     P.setXYZ(0, B.x - fx * 3, seaY(B.x, B.z) + 1.1, B.z - fz * 3);
-    P.setXYZ(1, S.x + fx * 2.6, seaY(S.x, S.z) + 0.7, S.z + fz * 2.6);
+    P.setXYZ(1, S.x - Math.sin(S.h) * 3.1, seaY(S.x, S.z) + 1.5, S.z - Math.cos(S.h) * 3.1);
     P.needsUpdate = true;
-    S.rope.geometry.computeBoundingSphere();
     B.speed -= B.speed * dt * 0.5;
     B.hv *= Math.max(0, 1 - dt * 1.2);
     const dT = Math.hypot(T.o.x - B.x, T.o.z - B.z);
-    seaPill('&#9875; <b>Towing</b> to ' + T.o.name + ' · ' + fmtM(dT) + ' ' + dirWord(T.o.x, T.o.z));
+    seaPill('&#9875; <b>Towing</b> ' + (landing && islandAt(landing.x, landing.z) === T ? 'her in · tap Dock' : 'to ' + T.o.name + ' · ' + fmtM(dT) + ' ' + dirWord(T.o.x, T.o.z)));
     if (CAP.t > 0) {
-      say(
-        '',
-        'The tow line parts with a bang as she goes over. The sloop drifts off; they will have to wait for someone else.'
-      );
+      say('', 'The tow line parts with a bang as you go over. The sloop drifts off; they will have to wait for someone else.');
+      towLeave(S, true);
       towEnd(S);
       return true;
     }
-    if (dT < T.o.r + 90) {
-      const pay = Math.round(35 + S.d0 / 9);
-      coins(pay, 'a tow to ' + T.o.name);
-      LOG.sev2.tows++;
-      saveLog();
-      if (typeof progMet === 'function') progMet('tow');
-      say('', 'The harbour boats take her off your hands. Her skipper pays every coin he has: ' + pay + '.');
-      musicLift(1);
-      towEnd(S);
-      return true;
-    }
-    return S.t > S.life;
+    return false;
+  },
+  // tied up: the harbour takes her over
+  dock(S, e) {
+    if (S.state !== 'tow' || (e !== S.T && !(e.o.main || troveLife(e) === 'Inhabited'))) return false;
+    const full = e === S.T,
+      c0 = LOG.coins;
+    coins(Math.round(towPay(S) * (full ? 1 : 0.5)), 'a tow to ' + e.o.name);
+    LOG.sev2.tows++;
+    if (typeof progMet === 'function') progMet('tow');
+    jobDone({
+      title: 'The sloop is safe',
+      isl: '',
+      say: full ? 'Her skipper pays every coin he has.' : 'It is not ' + S.T.o.name + ', but it is a harbour. Her skipper pays half.',
+      plain: 1,
+      pay: LOG.coins - c0
+    });
+    musicLift(1);
+    towLeave(S, false, e);
+    towEnd(S);
+    return true;
   }
 };
+// let go of her: she stays where she is for as long as you are near, moored off the harbour or adrift
+function towLeave(S, adrift, e) {
+  SEV.g.remove(S.m);
+  scene.add(S.m);
+  if (!adrift) {
+    // (a little way off along the shore, in deep water, clear of the way out)
+    let best = null;
+    for (let k = 0; k < 24; k++)
+      for (const r of [22, 30, 40]) {
+        const a = (k / 24) * TAU, x = B.x + Math.cos(a) * r, z = B.z + Math.sin(a) * r;
+        if (![[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].every(q => groundH(x + q[0], z + q[1]) < -0.7)) continue;
+        const s = Math.abs(Math.hypot(x - e.o.x, z - e.o.z) - Math.hypot(B.x - e.o.x, B.z - e.o.z)) + r * 0.3;
+        if (!best || s < best.s) best = { s, x, z };
+      }
+    if (best) (S.x = best.x), (S.z = best.z);
+    S.flag.visible = false;
+  }
+  TOWED.L.push({ m: S.m, x: S.x, z: S.z, h: S.h, v: adrift ? 0.35 : 0 });
+}
+SEA_TICKS.push(dt => {
+  for (let i = TOWED.L.length - 1; i >= 0; i--) {
+    const q = TOWED.L[i];
+    q.x += Math.sin(WIND.wf || 0) * q.v * dt;
+    q.z += Math.cos(WIND.wf || 0) * q.v * dt;
+    q.m.position.set(q.x, seaY(q.x, q.z) - 0.2, q.z);
+    q.m.rotation.set(0.05 * Math.sin(time * 0.9), q.h, 0.07 * Math.sin(time * 0.7));
+    if (dist2(q.x, q.z) > 320) scene.remove(q.m), TOWED.L.splice(i, 1);
+  }
+  // back on the line after a reload, or when a race that swept the sea clean is over
+  if ((TOWED.t -= dt) > 0) return;
+  TOWED.t = 1;
+  const W = LOG.sev2.tow;
+  if (!W || SEV.cur || HBR.e || DOCK.on || REG.on || GD.on || END.ph || LOG.cross || MENU.title || RACE.state === 'on' || RACE.state === 'count' || (typeof wrcBusy === 'function' && wrcBusy()) || dirBusy()) return;
+  const T = ISL.find(e => e.o.name === W.to);
+  if (!T) return void delete LOG.sev2.tow;
+  const S = Object.assign(towBoat(), { k: 'tow', t: 0, x: B.x + Math.sin(B.h) * 16, z: B.z + Math.cos(B.h) * 16, h: B.h, T, d0: W.d0, bonus: W.bonus });
+  SEV.cur = S;
+  towOn(S);
+});
 function towEnd(S) {
   if (LOG.mark && /^Tow to/.test(LOG.mark.name || '')) markClear();
+  delete LOG.sev2.tow;
+  saveLog();
   S.busy = 0;
 }
 // ---------- night lights ----------

@@ -146,62 +146,70 @@ const mktWant = L => [...new Set(L.need.map(Q => Q.what).concat(Object.keys(L.bu
 function mktSays(e) {
   try {
     const w = mktWant(priceList(e)).slice(0, 3);
-    return (w.length ? 'they want ' + andList(w) : 'buy and sell') + (e.o.main && shipwrightOpen() ? ' · shipwright' : '');
+    return (w.length ? 'they want ' + andList(w) : 'buy and sell');
   } catch (err) {
     return '';
   }
 }
-function openTrade(e) {
-  const L = priceList(e),
-    box = $('pnlB');
-  if (ISL.includes(e)) LOG.short[e.o.name] = Object.keys(L.buys); // (not the trading cog)
+// what he promised somebody: that stays aboard when he sells the rest
+function keptFor(g) {
+  const st = LOG.q && LOG.q.steps[LOG.q.i];
+  let n = st && st.kind === 'deliver' && st.good === g ? st.n : 0;
+  for (const q of LOG.bounty.list) if (q.good === g || q.g === g) n += q.n;
+  return n;
+}
+// THE MARKET: two short pages, Sell and Buy. One button for each thing: Sell sells all of it, but what you promised somebody stays aboard.
+// page 'yard' (openYard, the row "Your boat" in the harbour): the hull, the shipwright, ships and sails
+const TRD = { isl: '', page: '' };
+const tradeRow = (box, label, price, word, fn, dis) => {
+  const r = document.createElement('div');
+  r.className = 'tr';
+  r.innerHTML = '<span>' + label + '</span><i>' + price + '</i>';
+  const b = document.createElement('button');
+  b.textContent = word;
+  b.disabled = !!dis;
+  b.onclick = fn;
+  r.append(b);
+  box.append(r);
+};
+const tradeHead = (box, title) => {
   box.innerHTML = '';
   const h = document.createElement('div');
-  h.innerHTML =
-    '<h3>' +
-    (e.lab.name.life === 'Abandoned' ? '' : 'The market on ') +
-    e.o.name +
-    '</h3><p class="sub">Purse <b>' +
-    LOG.coins +
-    '</b> coins · hold ' +
-    holdN() +
-    '/' +
-    HOLD_MAX +
-    '</p>';
+  h.innerHTML = '<h3>' + title + '</h3><p class="sub">Purse <b>' + LOG.coins + '</b> coins · hold ' + holdN() + '/' + HOLD_MAX + '</p>';
   box.append(h);
-  // a row: what, what it costs, and one button or two: [word, what it does, grey]
-  const row = (label, price, ...btns) => {
-    const r = document.createElement('div');
-    r.className = 'tr';
-    r.innerHTML = '<span>' + label + '</span><i>' + price + 'c</i>';
-    for (const [word, fn, dis] of btns) {
-      const b = document.createElement('button');
-      b.textContent = word;
-      b.disabled = !!dis;
-      b.onclick = () => {
+};
+function openTrade(e, page) {
+  const L = priceList(e),
+    box = $('pnlB'),
+    goods = Object.keys(LOG.hold).filter(g => BASEP[g]),
+    wants = mktWant(L);
+  if (ISL.includes(e)) LOG.short[e.o.name] = Object.keys(L.buys); // (not the trading cog)
+  // (with something aboard you come to sell, with an empty hold to buy)
+  if (page || TRD.isl !== e.o.name) Object.assign(TRD, { isl: e.o.name, page: page && page !== 'new' ? page : goods.length ? 'sell' : 'buy' });
+  tradeHead(box, (e.lab.name.life === 'Abandoned' ? '' : 'The market on ') + e.o.name);
+  const t = document.createElement('div');
+  t.className = 'tabs';
+  for (const [k, n] of [['sell', 'Sell'], ['buy', 'Buy']]) {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.className = k === TRD.page ? 'on' : '';
+    b.onclick = () => openTrade(e, k);
+    t.append(b);
+  }
+  box.append(t);
+  const row = (label, price, word, fn, dis) =>
+      tradeRow(box, label, price + 'c', word, () => {
         fn();
         ping(700);
         openTrade(e);
-      };
-      r.append(b);
-    }
-    box.append(r);
-  };
-  const head = t => {
-      const d = document.createElement('div');
-      d.className = 'th';
-      d.textContent = t;
-      box.append(d);
-    },
+      }, dis),
     note = t => {
       const p = document.createElement('p');
       p.className = 'sub';
       p.textContent = t;
       box.append(p);
     };
-  const goods = Object.keys(LOG.hold).filter(g => BASEP[g]),
-    wants = mktWant(L);
-  // sells n of a thing, or all of it (each next one fetches a little less, as it always did)
+  // sells n of a thing (each next one fetches a little less, as it always did)
   const sell = (g, n) => {
     while (n-- > 0 && LOG.hold[g]) {
       coins(sellPrice(e, g));
@@ -209,46 +217,39 @@ function openTrade(e) {
       mktNote(e, g, 's');
       questCheckSale(g);
     }
-  };
-  // what he came with first, then what he can take away
-  const selling = () => {
-    head('Sell' + (wants.length ? ' · they want ' + andList(wants) : ''));
-    if (!goods.length) return note('Your hold is empty.');
-    // the whole catch in one go
-    const fish = goods.filter(isFish),
-      nf = fish.reduce((a, g) => a + LOG.hold[g], 0);
-    if (fish.length > 1) {
-      let sum = 0;
-      for (const g of fish) sum += sellPrice(e, g) * LOG.hold[g];
-      row('<b>All your fish</b> ×' + nf, 'about ' + sum, ['Sell all', () => fish.forEach(g => sell(g, 99))]);
+    if (Math.random() < 0.35) {
+      const t = lineFrom(isFish(g) ? 'market.fish' : 'market.sell');
+      if (t) say('', t);
     }
+  };
+  if (TRD.page === 'sell') {
+    if (wants.length) note('They want ' + andList(wants) + '.');
+    if (!goods.length && !Object.keys(LOG.trove.relics).some(s => !LOG.trove.fitted[s])) note('Your hold is empty.');
+    // the whole catch in one go
+    const spare = g => LOG.hold[g] - Math.min(LOG.hold[g], keptFor(g)),
+      fish = goods.filter(g => isFish(g) && spare(g)),
+      nf = fish.reduce((a, g) => a + spare(g), 0);
+    if (fish.length > 1) row('<b>All your fish</b> ×' + nf, 'about ' + fish.reduce((a, g) => a + sellPrice(e, g) * spare(g), 0), 'Sell', () => fish.forEach(g => sell(g, spare(g))));
     for (const g of goods) {
-      const n = LOG.hold[g];
+      const n = spare(g),
+        kept = LOG.hold[g] - n;
       row(
-        g +
-          ' ×' +
-          n +
-          (L.buys[g] || (isFish(g) && L.buys.fish) || L.wants(g) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : ''),
-        sellPrice(e, g),
-        [
-          'Sell',
-          () => {
-            sell(g, 1);
-            if (Math.random() < 0.35) {
-              const t = lineFrom(isFish(g) ? 'market.fish' : 'market.sell');
-              if (t) say('', t);
-            }
-          }
-        ],
-        ...(n > 1 ? [['All', () => sell(g, 99)]] : [])
+        g + ' ×' + (n || LOG.hold[g]) +
+          (!n ? '<em class="tag g">promised</em>' : L.buys[g] || (isFish(g) && L.buys.fish) || L.wants(g) ? '<em class="tag g">wanted</em>' : mktSellK(e, g) < 0.9 ? '<em class="tag b">they have plenty</em>' : '') +
+          (n && kept ? '<br><span class="sub">' + kept + ' more for your job</span>' : ''),
+        n > 1 ? 'about ' + sellPrice(e, g) * n : sellPrice(e, g),
+        'Sell',
+        () => sell(g, n || 1)
       );
     }
-  };
-  const buying = () => {
-    head('Buy');
+    relicSell(box, () => openTrade(e));
+    catchPanel(e, box, () => openTrade(e));
+  } else {
     for (const [g, p] of L.sells) {
       const far = shortOf(g, e.o.name);
-      row(g + priceTag(p / (BASEP[g] || 8)) + (far ? '<em class="tag g">short in ' + far + '</em>' : ''), p, [
+      row(
+        g + priceTag(p / (BASEP[g] || 8)) + (far ? '<em class="tag g">short in ' + far + '</em>' : ''),
+        p,
         'Buy',
         () => {
           coins(-p);
@@ -260,50 +261,30 @@ function openTrade(e) {
           }
         },
         LOG.coins < p || holdN() >= HOLD_MAX
-      ]);
+      );
     }
     // (they are short of it themselves: it is not for sale here, and it is the first thing they want)
     if (L.all.length) note('No ' + L.all.map(Q => Q.what).join(' or ') + ' for sale: they ' + (L.need.length ? 'are short of it themselves.' : 'are keeping what they have.'));
     // (why every button is grey)
     if (holdN() >= HOLD_MAX) note('Your hold is full.');
-  };
-  // (with an empty hold there is nothing to sell: then what is for sale comes first)
-  if (goods.length) selling(), catchPanel(e, box, () => openTrade(e)), buying();
-  else buying(), selling();
-  econPanel(e, box, () => openTrade(e));
-  trdPages(e, box);
+  }
+  $('pnl').style.display = 'flex';
+}
+// ---------- your boat ----------
+// (the shipwright from the second sea on; before that the yards of the Kingdoms have copper, and every harbour of the Frozen Reach has ice sheathing: boat/hull.js)
+const yardHere = e => !!(e.lab && e.lab.market && ((e.o.main && (shipwrightOpen() || e.o.reg === 'king')) || e.o.reg === 'frost'));
+function openYard(e) {
+  const box = $('pnlB');
+  tradeHead(box, 'Your boat');
+  if (LOG.hull < 99.5) {
+    const R = repairOffer();
+    tradeRow(box, '<b>Repair the hull</b><br><span class="sub">' + R.say + '</span>', R.cost ? R.cost + 'c' : '', 'Repair', () => {
+      repairDo();
+      openYard(e);
+    }, !R.can);
+  }
+  econPanel(e, box, () => openYard(e));
   $('pnl').style.display = 'flex';
 }
 // is it cheap here, or dear?
 const priceTag = k => (k < 0.88 ? '<em class="tag g">cheap here</em>' : k > 1.3 ? '<em class="tag b">dear here</em>' : '');
-// goods, the shipwright, ships and sails: everything after its heading goes on its own page
-const TRD = { isl: '', page: 'goods' };
-function trdPages(e, box) {
-  if (TRD.isl !== e.o.name) Object.assign(TRD, { isl: e.o.name, page: 'goods' });
-  const P = { goods: [], yard: [], ships: [] };
-  let at = null;
-  for (const c of [...box.children]) {
-    if (c.classList.contains('th')) at = /^(Ships|Sails)/.test(c.textContent) ? 'ships' : /shipwright|refit|yard|relic|fitting/i.test(c.textContent) ? 'yard' : 'goods';
-    if (at) P[at].push(c);
-  }
-  const N = [['goods', 'Goods'], ['yard', 'Shipwright'], ['ships', 'Ships & sails']].filter(q => P[q[0]].length);
-  if (!P[TRD.page].length) TRD.page = 'goods';
-  if (N.length < 2) return;
-  const t = document.createElement('div');
-  t.className = 'tabs';
-  const show = () => {
-    for (const k in P) for (const c of P[k]) c.style.display = k === TRD.page ? '' : 'none';
-    [...t.children].forEach((b, i) => (b.className = N[i][0] === TRD.page ? 'on' : ''));
-  };
-  for (const [k, n] of N) {
-    const b = document.createElement('button');
-    b.textContent = n;
-    b.onclick = () => {
-      TRD.page = k;
-      show();
-    };
-    t.append(b);
-  }
-  P.goods[0].before(t);
-  show();
-}

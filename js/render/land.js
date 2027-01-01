@@ -21,6 +21,7 @@ const LAND = {
     uAmbC: { value: new THREE.Color() },
     uLmp: { value: new THREE.Vector4(0, 0, 0, 0) }, // a lamp or a fire standing on the land: where it is, how far it reaches
     uLmC: { value: new THREE.Color() },
+    uZm: GLASS.u, // through the spyglass everything counts as so much nearer (islands/lab-streaming.js: GLASS)
     uMood: { value: new THREE.Vector4(1, 1, 1, 0) }, // how much colour the weather and the hour leave: what grey becomes (rgb), how much of it
     // (the numbers of her own light, for what was made in Blender)
     uCaS: { value: new THREE.Vector3(0, 1, 0) },
@@ -81,12 +82,12 @@ const LAND_EDGE = `if(vE.x+vE.y+vE.z>0.5&&fd<240.0){ float ed=min(vE.x,min(vE.y,
 const LAND_FRAG = (far, rock, big, fade) => `
 #include <common>
 #include <fog_pars_fragment>
-uniform vec4 uSi; uniform float uPt, uMrk; varying vec3 vAlb, vPolyW; varying float vTi;
+uniform vec4 uSi; uniform float uPt, uMrk, uZm; varying vec3 vAlb, vPolyW; varying float vTi;
 ${far ? (big ? 'varying vec3 vE;' : '') : 'uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
 ${fade ? 'uniform float uDis;' : ''}
 void main() {
   ${fade ? 'float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); if(uDis>=0.0?dn>=uDis:dn<-uDis) discard;' : ''}
-  float fd=vFogDepth;
+  float fd=vFogDepth*uZm;
   ${far ? `vec3 outgoingLight=vAlb; /* uFarLand */
   // (what the sea has left bare, from afar: dark, with a green belt under it)
   if(vTi>0.02&&vPolyW.y<1.3){ float hb=vPolyW.y+0.25*sin(vPolyW.x*0.31+vPolyW.z*0.23), wk=min(1.0,vTi*1.4); outgoingLight*=mix(vec3(1.0),vec3(0.46,0.50,0.52),(1.0-smoothstep(0.35,0.85,hb))*wk); outgoingLight=mix(outgoingLight,outgoingLight*vec3(0.62,0.95,0.42),(1.0-smoothstep(-0.55,-0.25,hb))*wk); }

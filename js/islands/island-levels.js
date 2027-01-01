@@ -112,15 +112,16 @@ function levelFade(dt) {
 }
 // a few times a second (labTick)
 function partTick(e, px, pz) {
-  const d = partFar(e, px, pz), L = LEVEL, U = e.g.userData, built = e.lab && !e.lab.fail && e.lab.root;
+  const raw = partFar(e, px, pz), d = raw * e.zk, L = LEVEL, U = e.g.userData, built = e.lab && !e.lab.fail && e.lab.root;
   e.gap = d;
+  e.raw = raw;
   if (!U.mid) return;
   if (!U.edged && d < 300 && Math.abs(time - (partTick.at || -9)) > 0.15) (U.edged = true), (partTick.at = time), farEdges(U.mid); // (one part at a time)
   if (built && d < L.drop) upStart(e);
   let k = e.lvl === undefined ? -1 : e.lvl, to;
   const first = !ISL.some(q => q !== e && q.o.big && q.gap < d - 1),
     nb = (first ? L.near : BIG[e.o.big].next || L.next) + (k === 2 ? L.back : 0), fb = L.far + (k >= 1 ? L.back : 0);
-  to = built && d < nb && (e.lab.up === 0 || d < 40) ? 2 : d < fb ? 1 : 0;
+  to = built && d < nb && (e.lab.up === 0 || d / e.zk < 40) ? 2 : (d < fb && (e.zk === 1 || raw < fb || !ISL.some(q => q.o.big === e.o.big && q.raw < raw - 150))) ? 1 : 0; // (through the glass not the far side of the island: one would look at the backs of its rocks, and those were never made)
   if (to === k) return;
   if (L.f) { if (k >= 0) return; fadeEnd(); } // (one at a time)
   const a = k < 0 ? null : partFace(e, k), b = partFace(e, to);
