@@ -25,6 +25,7 @@ const SU = {
   uPoly: { value: 1 },
   uT: { value: 0 },
   uAmp: { value: 1 },
+  uCho: { value: new THREE.Vector2(0, 0) },
   uChop: { value: 0 },
   uStorm: { value: 0 },
   uWs: { value: 0.6 },
@@ -48,6 +49,8 @@ const SU = {
   // the wind over a large island during its race, and what lies under the water round it: a picture lying over it (r: wind, half is as it blows, g: mud, b: how high the bottom lies, -5 to 0.5 m, a: light, 0 under
   // a cliff), where it lies, how strongly each shows (play/walland-race.js), how far the tide has gone down (play/walland-tide.js)
   uWm: { value: null },
+  uWn: { value: null }, // (weed, banks, cliffs and foam round a large island: play/walland-coast.js)
+  uWnK: { value: 0 },
   uWmB: { value: new THREE.Vector4(0, 0, 1, 1) },
   uWmK: { value: new THREE.Vector3(0, 0, 0) },
   uIsl: { value: [...Array(8)].map(() => new THREE.Vector4(0, 0, 0, 0)) },
@@ -88,6 +91,8 @@ function setSeaState(st, scale) {
   setWaveDirs();
   WV.state = st;
   WV.sf = sf;
+  WV.cho = 0.7 * smooth(1, 0.5, st); // (so much the short waves grow near land: in a fresh wind they are only as high as outside, in a storm the land shelters you as before)
+  SU.uCho.value.set(WV.cho, sf);
   const A = [
     (2.8 * smooth(0.6, 1.55, st) + 1.2 * smooth(1.5, 1.95, st)) * (1 - 0.25 * sf),
     0.34 + 2.9 * smooth(0.3, 1.35, st) + 0.8 * smooth(1.4, 1.95, st),
@@ -140,14 +145,15 @@ Object.assign(SU, {
 });
 const seaMat = new THREE.ShaderMaterial({
   uniforms: SU,
-  vertexShader: `${GLW} uniform vec4 uIsl[8]; uniform vec2 uWd; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform vec3 uL; uniform vec2 uTd; uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform vec4 uCu[4];
+  vertexShader: `${GLW} uniform vec4 uIsl[8]; uniform vec2 uWd; varying vec3 vW; varying vec3 vR; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform vec3 uL; uniform vec2 uTd; uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform vec4 uCu[4]; uniform vec2 uCho;
     void main(){ vec4 w=modelMatrix*vec4(position,1.0); vec2 p0=w.xz; float sl=0.0, dI=9.0; for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.z>0.0){ float q=length(p0-I.xy)/I.z; dI=min(dI,q); sl=max(sl,smoothstep(1.55,0.98,q)); } }
       vec2 cq=(p0-uTd*uT*6.0)*0.0068;   // (cloud shadows: the same patches as on the land and on the boat, see lowpoly.js and CLSH in wonders.js)
       vSl=vec2(dI,sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5));
       // is there a gust or a current about here? (then the pixels look; most of the time they needn't)
       vFx=vec2(0.0); for(int i=0;i<3;i++) if(uGu[i].w>0.001&&length(p0-uGu[i].xy)<uGu[i].z*1.4+30.0||uLee[i].z>0.01&&length(p0-uLee[i].xy-uWd*uLee[i].w*0.5)<uLee[i].w*0.5+30.0) vFx.x=1.0; for(int i=0;i<4;i++) if(uCu[i].z>0.0&&length(p0-uCu[i].xy)<uCu[i].z+30.0) vFx.y=1.0;
-      float cal=1.0-0.66*sl, dist=length(p0-uCamP.xz); vec3 o=vec3(0.0); vWv=vec4(0.0);
-      for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float fq=dist*K.z/6.2832; if(fq>=10.0) continue; float f=1.0-smoothstep(5.0,10.0,fq); float ph=K.z*dot(K.xy,p0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph); o.xz-=K.xy*(A.y*g*s*f); float c0=cos(ph); o.y+=A.x*g*c0*f;
+      float cal=1.0-0.66*sl, cho=mix((1.0+uCho.x*sl)*(1.0-0.80*smoothstep(1.10,0.94,dI))/cal,1.0,uCho.y), dist=length(p0-uCamP.xz);   // (cho: the swell dies near land, the short waves stand up there, and only the last of the way in is calm: see calmAt)
+      vec3 o=vec3(0.0); vWv=vec4(0.0);
+      for(int i=0;i<6;i++){ vec4 K=uWk[i]; vec2 A=uWa[i]; float fq=dist*K.z/6.2832; if(fq>=10.0) continue; float f=(1.0-smoothstep(5.0,10.0,fq))*(i>2?cho:1.0); float ph=K.z*dot(K.xy,p0)-K.w*uT; float g=setMod(i,ph); float s=sin(ph); o.xz-=K.xy*(A.y*g*s*f); float c0=cos(ph); o.y+=A.x*g*c0*f;
         // (the four long swells are smooth enough to hand on from corner to corner: only the two short ones are worked out per pixel)
         if(i<4){ vWv.xy+=K.xy*(K.z*A.x*g*s*f); vWv.z+=K.z*A.y*g*c0*f; vWv.w+=A.x*g*c0*f; } }
       o+=rogOff(p0); w.xyz+=o*cal; vW=w.xyz; vP0=p0; vCal=cal; vR=w.xyz-uCamP; vTo=dot(normalize(vR.xz+1e-4),normalize(uL.xz+1e-4)); vec4 mv=viewMatrix*w; mv.xyz-=viewMatrix[1].xyz*dot(mv.xyz,mv.xyz)*${CURVE.toExponential(4)}; gl_Position=projectionMatrix*mv;
@@ -155,7 +161,7 @@ const seaMat = new THREE.ShaderMaterial({
       vRef=0.0; vec2 cu=p0-uCamP.xz; float cl=length(cu); cu/=max(cl,1.0); float up=uCamP.y/max(cl,8.0);
       for(int i=0;i<8;i++){ vec4 I=uIsl[i]; if(I.w>0.0){ vec2 q=I.xy-p0; float t=dot(q,cu), la=abs(q.x*cu.y-q.y*cu.x)/(I.z*0.86); if(t>0.0&&la<1.0){ float s=max(0.0,t-I.z*0.86*sqrt(1.0-la*la)); vRef=max(vRef,smoothstep(1.0,0.2,s*up/(I.w*(1.0-la*la*0.8)))*smoothstep(1.0,0.45,la)); } } } }`,
   fragmentShader: `${GLW} uniform float uPoly; uniform float uAmp; uniform float uStorm; uniform float uWs; uniform float uLines; uniform float uFogD; uniform float uStyle; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform vec3 uP4; uniform vec3 uFogC; uniform vec2 uWd; uniform vec3 uSun; uniform float uSunA;
-    uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform sampler2D uWm; uniform vec4 uWmB; uniform vec3 uWmK; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec3 uSnd; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; uniform vec4 uTwn; uniform vec4 uTwC; uniform float uCsK; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
+    uniform vec4 uGu[3]; uniform vec4 uLee[3]; uniform sampler2D uWm, uWn; uniform float uWnK; uniform vec4 uWmB; uniform vec3 uWmK; uniform vec4 uIsl[8]; uniform vec4 uCu[4]; uniform vec2 uCuD[4]; uniform float uRain; uniform vec3 uShal; uniform vec3 uSnd; uniform vec4 uSeaK; uniform vec3 uMz; uniform vec4 uSq; uniform vec2 uSqD; uniform float uGlow; uniform vec3 uBoat; uniform sampler2D uWv; uniform vec3 uSkT; uniform vec3 uSunC; varying vec3 vR; varying vec3 vW; varying vec2 vP0; varying float vCal; varying vec2 vSl; varying vec4 vWv; varying vec2 vFx; varying float vTo; varying float vRef; uniform sampler2D uFm; uniform vec4 uRing[2]; uniform vec4 uGia; uniform vec4 uKr; uniform float uMir; uniform float uFine; uniform vec4 uRfl; uniform vec3 uRfC; uniform vec4 uTwn; uniform vec4 uTwC; uniform float uCsK; float shs(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } uniform vec3 uL; uniform vec3 uGlass; uniform vec3 uDeep; uniform vec2 uTd;
     void main(){ vec2 p=vW.xz; float d=length(p-uCamP.xz);
       // the shape of the water here: the long swells handed on from the corners, the flat facet itself, and the wind's chop from a
       // texture (two looks, small and large: far cheaper than sums of sines, and it never flickers far away)
@@ -163,9 +169,9 @@ const seaMat = new THREE.ShaderMaterial({
       vec4 T1=texture2D(uWv,vec2(wa.y*0.036,wa.x*0.050-uT*0.060)), T2=texture2D(uWv,vec2(wa.y*0.0083+wa.x*0.0021+0.37,wa.x*0.0117-uT*0.0165));
       vec2 s2=vWv.xy; float pin=vWv.z, hh=vWv.w;
       vec3 RG=vec3(0.0); float rgx=0.0, rgz=0.0; if(uRog.w>0.01){ RG=rogInfo(vP0); rgx=(rogInfo(vP0+vec2(1.5,0.0)).z-rogInfo(vP0-vec2(1.5,0.0)).z)/3.0; rgz=(rogInfo(vP0+vec2(0.0,1.5)).z-rogInfo(vP0-vec2(0.0,1.5)).z)/3.0; s2-=vec2(rgx,rgz); }
-      s2*=vCal; pin*=vCal; hh*=vCal; float sl=(1.0-vCal)/0.66;
+      s2*=vCal; pin*=vCal; hh*=vCal; float sl=(1.0-vCal)/0.66, opn=1.0-smoothstep(1.00,0.86,vSl.x);   // (opn: not right under the land)
       float wK=0.35+0.65*max(smoothstep(0.08,0.75,uWs),uStorm), nz=T2.b*2.2-1.0, fz=T1.b*2.2-1.0;
-      vec2 rs=((T1.rg-0.5)*0.07+(T2.rg-0.5)*0.24)*wK*(1.0-0.45*sl), rp=uTd*rs.y+vec2(-uTd.y,uTd.x)*rs.x;   // the chop's slope, in the world
+      vec2 rs=((T1.rg-0.5)*0.07+(T2.rg-0.5)*0.24)*wK*(1.0-0.45*sl+0.60*sl*opn), rp=uTd*rs.y+vec2(-uTd.y,uTd.x)*rs.x;   // the chop's slope, in the world
       vec3 n=vec3(s2.x,1.0-pin,s2.y); if(uPoly>0.5&&d<400.0){ vec3 fn=normalize(cross(dFdx(vR),dFdy(vR))); if(fn.y<0.0) fn=-fn; n=mix(n,fn,0.8*(1.0-smoothstep(120.0,400.0,d))*mix(0.3,1.0,smoothstep(4.0,18.0,d))*(1.0-smoothstep(14.0,34.0,uCamP.y))); }
       float h=hh/max(uAmp,0.01); vec3 nr0=normalize(n-vec3(rp.x,0.0,rp.y));
       vec3 vd=normalize(vW-uCamP); float fr=1.0-max(dot(nr0,-vd),0.0), fres=fr*fr*fr*fr;
@@ -211,6 +217,11 @@ const seaMat = new THREE.ShaderMaterial({
       // and on top of it the skin of the water: short crisp strokes of sky and of shade where the ripples tilt
       if(sl>0.04&&d<220.0){ float r1=T1.b+0.35*(T2.b-0.5), rf=fwidth(r1)+0.006, rk2=smoothstep(0.04,0.35,sl)*(1.0-smoothstep(120.0,220.0,d))*(1.0-uStorm)*(0.25+0.75*smoothstep(12.0,46.0,d));   // (quiet right under the lens)
         c=mix(c,mix(uP3,uP4,0.45),smoothstep(0.700-rf,0.700+rf,r1)*0.30*rk2); c=mix(c,c*vec3(0.72,0.86,0.90),(1.0-smoothstep(0.270-rf,0.270+rf,r1))*0.45*rk2); }
+      // chop along the coast: short steep waves, a lit back and a shaded face, in broken rows that run in with the wind (he asked: "more chop near the coasts")
+      if(sl>0.03&&d<260.0){ float ck=smoothstep(0.03,0.35,sl)*opn*(0.45+0.55*smoothstep(0.10,0.65,uWs))*(1.0-0.7*uStorm)*smoothstep(1.5,7.0,d)*(1.0-smoothstep(150.0,260.0,d));
+        if(uWnK>0.0){ vec2 mq=(p-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec4 M=texture2D(uWm,mq); ck*=mix(0.22,1.0,smoothstep(0.55,0.90,M.r*1.992))*(1.0-0.85*M.g); } }   // (round a large island: under the lee of a cliff there is a quarter of it, over the mud hardly any)
+        float cw=texture2D(uWv,wa.yx*vec2(0.021,0.026)+0.21).b+0.25*(T1.b-0.5), cb=texture2D(uWv,wa.yx*vec2(0.060,0.030)+vec2(0.0,-uT*0.020)).b+0.18*(T1.b-0.5), cq2=wa.x*0.88-uT*1.9+8.0*(cw-0.5), cs2=sin(cq2), cf=fwidth(cq2)*0.6+0.02, cg=smoothstep(0.44,0.56,cb), cr=sin(cq2-1.05), cth=0.985-0.22*cg;   // (cth: a crest is thin at its ends and fuller in the middle)
+        ck*=1.0-smoothstep(0.9,2.2,cf); c=mix(c,c*vec3(0.62,0.78,0.88),smoothstep(0.20-cf,0.50+cf,cs2)*cg*ck*0.60); c=mix(c,mix(uP3,uP4,0.45),smoothstep(cth-cf*0.5,cth+cf*0.5,cr)*smoothstep(0.40,0.46,cb)*ck*0.75); c=mix(c,uP4,smoothstep(cth+0.07-cf*0.4,cth+0.07+cf*0.4,cr)*smoothstep(0.56,0.62,cb)*ck*smoothstep(0.30,0.60,uWs)*0.9); }
       // surf: rings of foam rolling in toward every shore
       if(sl>0.55&&sl<0.99){ float rb=fract(sl*5.0-uT*0.3+0.2*sin(p.x*0.07+p.y*0.05)); float brk=smoothstep(-0.2,0.4,sin(p.x*0.21+sin(p.y*0.17)*2.0)*sin(p.y*0.19+uT*0.2)); float w1=texture2D(uWv,vP0*0.060+0.5).b, w2=texture2D(uWv,vP0.yx*0.155).b, sg=0.6*w1+0.4*w2, sb=(1.0-smoothstep(0.0,0.26,abs(rb-0.5)))*(0.55+0.45*brk), se=fwidth(sg)+0.012, st=0.88-0.60*sb; c=mix(c,uP4,smoothstep(st-se,st+se,sg)*smoothstep(0.03,0.2,sb)*smoothstep(0.55,0.8,sl)*smoothstep(0.995,0.95,sl)*brk*0.85*(1.0-0.6*smoothstep(90.0,260.0,d))); }
       // cloud shadows drifting across the water with the wind
@@ -223,10 +234,10 @@ const seaMat = new THREE.ShaderMaterial({
       float foam=0.0, lace=0.0;
       if(d<450.0){ float farF=1.0-smoothstep(300.0,450.0,d), tear=T1.a-0.5, fe=uStyle>0.5&&uStyle<1.5?0.09:0.016;
         float jj=(1.0-pin)-0.11*nz-0.05*fz-0.24*tear;
-        float ft=0.53+0.16*uStorm-0.12*smoothstep(0.4,1.0,uStorm)+0.07*smoothstep(0.55,1.15,uWs)-0.09*(1.0-smoothstep(0.12,0.4,uWs))-0.05*(1.0-uStorm); foam=(1.0-smoothstep(ft-fe,ft+fe,jj))*(1.0-sl)*farF;
+        float ft=0.53+0.16*uStorm-0.12*smoothstep(0.4,1.0,uStorm)+0.07*smoothstep(0.55,1.15,uWs)-0.09*(1.0-smoothstep(0.12,0.4,uWs))-0.05*(1.0-uStorm); foam=(1.0-smoothstep(ft-fe,ft+fe,jj))*(1.0-sl+0.75*sl*opn)*farF;
         // the wind's own little caps, on top of the chop: more of them the harder it blows
-        float cap=T2.b+0.6*(T1.b-0.5)+0.75*tear, ct=mix(1.20,0.95,smoothstep(0.35,1.15,uWs)); foam=max(foam,smoothstep(ct-0.012,ct+0.012+0.0006*d,cap)*(1.0-sl)*farF);
-        lace=max((1.0-smoothstep(ft+0.10-fe,ft+0.10+fe*2.0,jj-0.30*tear))*smoothstep(-0.2,0.5,h),smoothstep(ct-0.13,ct-0.10,cap)*smoothstep(0.52,0.62,T1.a))*(1.0-sl)*0.32*farF; }
+        float cap=T2.b+0.6*(T1.b-0.5)+0.75*tear, ct=mix(1.20,0.95,smoothstep(0.35,1.15,uWs)); foam=max(foam,smoothstep(ct-0.012,ct+0.012+0.0006*d,cap)*(1.0-sl+0.75*sl*opn)*farF);
+        lace=max((1.0-smoothstep(ft+0.10-fe,ft+0.10+fe*2.0,jj-0.30*tear))*smoothstep(-0.2,0.5,h),smoothstep(ct-0.13,ct-0.10,cap)*smoothstep(0.52,0.62,T1.a))*(1.0-sl+0.75*sl*opn)*0.32*farF; }
       // close by, foam comes apart into flakes with clean edges (it used to be a flat grey blob when it came under the lens)
       if(uFine>0.5&&d<80.0&&max(foam,lace)>0.02){ float nk=1.0-smoothstep(26.0,80.0,d), w1=texture2D(uWv,wa.yx*vec2(0.085,0.21)).b, w2=texture2D(uWv,wa.yx*vec2(0.21,0.47)+0.3).b, gg=0.6*w1+0.4*w2, ge=fwidth(gg)+0.012;   // (torn strokes, the same hand as her wake)
         foam*=mix(1.0,smoothstep(0.47-ge,0.47+ge,gg+0.10*uStorm),nk); lace=mix(lace,smoothstep(0.03,0.12,lace)*0.10*smoothstep(0.60-ge,0.60+ge,gg),nk); }
@@ -249,8 +260,21 @@ const seaMat = new THREE.ShaderMaterial({
       // round a large island: where the land takes the wind the water lies flat and pale, where it squeezes it the water is dark and ruffled; and the mud under the flats
       if(uWmK.y>0.0){ vec2 mq=(p+vec2(7.0*nz+4.0*fz,7.0*fz-4.0*nz)-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec4 M=texture2D(uWm,mq); float mw=M.r*1.992, mf=0.03+0.0002*d;
         float ma=(1.0-smoothstep(0.80-mf,0.80+mf,mw))*uWmK.x, mb=(1.0-smoothstep(0.60-mf,0.60+mf,mw))*uWmK.x, mc=smoothstep(1.10-mf,1.10+mf,mw)*uWmK.x;
-        c=mix(c,mix(uP3,uFogC,0.55),ma*0.36+mb*0.34); c=mix(c,uP1*vec3(0.75,0.90,1.0),mc*0.60*smoothstep(0.04,0.40,sl)); c=mix(c,c*vec3(0.50,0.62,0.75),mc*0.88);
+        float wk=uWnK; vec4 W1=vec4(0.0); if(wk>0.0) W1=texture2D(uWn,mq);
+        c=mix(c,mix(uP3,uFogC,mix(0.55,0.25,wk)),(ma*0.36+mb*0.34)*(1.0-wk*(0.45+0.45*W1.b)));
+        // (and where it lies calm, patches that a breath of wind has touched wander over it, darker and bluer)
+        if(wk>0.0&&ma>0.01){ float cp=texture2D(uWv,p*vec2(0.0062,0.0085)+vec2(uT*0.0016,-uT*0.0011)).b+0.16*(T1.b-0.5)+0.07*(T2.b-0.5), ce=fwidth(cp)*0.7+0.004; c=mix(c,mix(uP1,uP2,0.45)*vec3(0.92,1.0,1.0),smoothstep(0.50-ce,0.50+ce,cp)*0.50*ma*wk); c=mix(c,mix(uP2,uShal,0.35),(1.0-smoothstep(0.40-ce,0.40+ce,cp))*0.30*ma*wk); } c=mix(c,uP1*vec3(0.75,0.90,1.0),mc*0.60*smoothstep(0.04,0.40,sl)); c=mix(c,c*vec3(0.50,0.62,0.75),mc*0.88);
         if(mc>0.01){ float mg=T1.b+0.55*(T2.b-0.5)+0.5*(T1.a-0.5), me=fwidth(mg)+0.01; c=mix(c,mix(uP3,uP4,0.6),smoothstep(0.84-me,0.84+me,mg)*mc*0.5*smoothstep(8.0,24.0,d)*(1.0-smoothstep(170.0,320.0,d))); } } }
+      // and round such an island the water is no empty sheet: weed and rock below, banks of sand, the cliff standing in the calm, long lines of foam
+      if(uWnK>0.0){ vec2 mq=(p-uWmB.xy)*uWmB.zw; if(mq.x>0.0&&mq.x<1.0&&mq.y>0.0&&mq.y<1.0){ vec2 wb=vec2(T1.b-0.5,T2.b-0.5), lp=p+vd.xz/max(-vd.y,0.25)*2.5; vec4 N0=texture2D(uWn,(lp+4.0*wb-uWmB.xy)*uWmB.zw); float q1=texture2D(uWv,lp*0.021).b, q2=texture2D(uWv,lp*vec2(0.061,0.067)+0.4).b, lum=dot(uP4,vec3(0.3,0.59,0.11)), nf=(1.0-smoothstep(230.0,420.0,d))*uWnK, see=(1.0-0.55*fres)*(1.0-0.75*uStorm)*nf;
+        // sand: a pale green bank with a lighter back
+        float gs=N0.g+0.34*(q1-0.5)+0.20*(q2-0.5)+0.10*(T2.b-0.5), ge=fwidth(gs)*0.7+0.008; c=mix(c,mix(uShal,uP4*vec3(0.50,0.80,0.74),0.35)*(0.35+0.65*lum),smoothstep(0.30-ge,0.30+ge,gs)*0.55*see); c=mix(c,mix(uP4,vec3(lum),0.25)*mix(uSnd,vec3(0.72,0.86,0.72),0.35)*(0.84+0.25*q2),smoothstep(0.62-ge,0.62+ge,gs)*0.50*see);
+        // weed: dark meadows with a frayed edge, brown and green
+        float ws=N0.r+0.55*(q1-0.5)+0.30*(q2-0.5), we=fwidth(ws)*0.7+0.008, wa1=smoothstep(0.42-we,0.42+we,ws), wb1=smoothstep(0.66-we,0.66+we,ws); c=mix(c,c*vec3(0.52,0.72,0.66),wa1*0.75*see); c=mix(c,mix(uP1*vec3(0.5,0.9,0.62),uShal*vec3(0.34,0.36,0.14)*(0.3+0.7*lum),0.5),wb1*0.62*see);
+        // the cliff in the calm: dark, pulled long, torn by strokes of sky
+        float rr=N0.b*(0.9+0.5*(T1.b-0.5)+0.35*(T2.b-0.5)), re=0.05+0.0006*d; c=mix(c,c*vec3(0.46,0.53,0.56),smoothstep(0.34-re,0.34+re,rr)*0.72*nf*smoothstep(4.0,20.0,d)); c=mix(c,uP1*vec3(0.62,0.72,0.66),smoothstep(0.66-re,0.66+re,rr)*0.42*nf*smoothstep(4.0,20.0,d)); float ss=texture2D(uWv,vec2(p.x*0.018+p.y*0.004,p.y*0.075)).b+0.2*(T2.b-0.5), sf=fwidth(ss)+0.012; c=mix(c,mix(uP3,uFogC,0.35),smoothstep(0.66-sf,0.66+sf,ss)*N0.b*0.38*nf*smoothstep(8.0,30.0,d));
+        // foam, in torn lines
+        float fo=N0.a*0.62+0.85*(texture2D(uWv,wa.yx*vec2(0.045,0.13)).b-0.5)+0.75*(texture2D(uWv,wa.yx*vec2(0.16,0.37)+0.3).b-0.5)+0.3*(T1.b-0.5), fe2=fwidth(fo)*0.7+0.008; c=mix(c,mix(uP4,uP3,0.15),smoothstep(0.66-fe2,0.66+fe2,fo)*0.62*smoothstep(7.0,22.0,d)*nf); } }
       // gusts: a dark ruffled patch coming down the wind, with a ragged edge and a darker heart; now and then a short pale ripple
       if(vFx.x>0.0) for(int i=0;i<3;i++){ vec4 G=uGu[i]; if(G.w>0.001){ float gl=length(p-G.xy)/G.z; if(gl<1.25){
         gl+=0.10*sin(p.x*0.13+uT*0.5+sin(p.y*0.09)*2.2)+0.07*sin(p.y*0.21-uT*0.7+sin(p.x*0.12)*1.8)+0.03*fz;
@@ -374,17 +398,18 @@ function rogSync() {
   SU.uRog.value.set(ROG.ox, ROG.oz, ROG.s, ROG.on ? ROG.h : 0);
   SU.uRogD.value.set(ROG.ux, ROG.uz, ROG.w, ROG.lw);
 }
-function waveAt(x0, z0, o) {
+function waveAt(x0, z0, o, ch = 1) {
   let ox = 0,
     oy = 0,
     oz = 0;
   for (let i = 0; i < NW; i++) {
     const ph = WV.k[i] * (WV.dx[i] * x0 + WV.dz[i] * z0) - WV.w[i] * seaT,
       g = i === 1 || i === 2 ? 1 + (WV.set || 0) * Math.sin(ph * 0.1428 + 1.3) : 1,
-      s = Math.sin(ph);
-    ox -= WV.dx[i] * WV.d[i] * g * s;
-    oz -= WV.dz[i] * WV.d[i] * g * s;
-    oy += WV.a[i] * g * Math.cos(ph);
+      s = Math.sin(ph),
+      h = i > 2 ? ch : 1;
+    ox -= WV.dx[i] * WV.d[i] * g * s * h;
+    oz -= WV.dz[i] * WV.d[i] * g * s * h;
+    oy += WV.a[i] * g * Math.cos(ph) * h;
   }
   if (ROG.on && ROG.h > 0.01) {
     const R = rogInfo(x0, z0),
@@ -398,45 +423,56 @@ function waveAt(x0, z0, o) {
   o[2] = oz;
   return o;
 }
+// (near land the long swell dies, and the short waves, the last three of the six, stand up instead; only right under the shore is it calm: calmAt.c says how much of them)
 const calmAt = (x, z) => {
-  let sl = 0;
+  let sl = 0,
+    dI = 9;
   for (let i = 0; i < NEAR.length; i++) {
     const o = NEAR[i].o,
       dx = x - o.x,
       dz = z - o.z;
-    const k = smooth(1.55, 0.98, Math.sqrt(dx * dx + dz * dz) / o.r);
+    const q = Math.sqrt(dx * dx + dz * dz) / o.r,
+      k = smooth(1.55, 0.98, q);
     if (k > sl) sl = k;
+    if (q < dI) dI = q;
   }
-  return 1 - 0.66 * sl;
+  const c = 1 - 0.66 * sl;
+  const q = ((1 + WV.cho * sl) * (1 - 0.8 * smooth(1.1, 0.94, dI))) / c;
+  calmAt.c = q + (1 - q) * WV.sf;
+  return c;
 };
+calmAt.c = 1;
 // the height of the sea surface at a point (it undoes the sideways push first, so things float exactly on the drawn water)
 function seaY(x, z) {
-  const c = calmAt(x, z);
+  const c = calmAt(x, z),
+    ch = calmAt.c;
   let px = x,
     pz = z;
-  waveAt(px, pz, _wo);
+  waveAt(px, pz, _wo, ch);
   px = x - _wo[0] * c;
   pz = z - _wo[2] * c;
-  waveAt(px, pz, _wo);
+  waveAt(px, pz, _wo, ch);
   px = x - _wo[0] * c;
   pz = z - _wo[2] * c;
-  return waveAt(px, pz, _wo)[1] * c;
+  return waveAt(px, pz, _wo, ch)[1] * c;
 }
 // the same, one correction step fewer (two wave sums, not three): close enough for things that only
 // decorate the water (the wake, floating bits, splashes), and a third cheaper
 function seaYq(x, z) {
-  const c = calmAt(x, z);
-  waveAt(x, z, _wo);
-  return waveAt(x - _wo[0] * c, z - _wo[2] * c, _wo)[1] * c;
+  const c = calmAt(x, z),
+    ch = calmAt.c;
+  waveAt(x, z, _wo, ch);
+  return waveAt(x - _wo[0] * c, z - _wo[2] * c, _wo, ch)[1] * c;
 }
 // how fast the water itself is moving here (forward on the crests, back in the troughs)
 function seaFlow(x, z, o) {
-  const c = calmAt(x, z);
+  const c = calmAt(x, z),
+    ch = calmAt.c;
   let fx = 0,
     fz = 0;
   for (let i = 0; i < NW; i++) {
     const ph = WV.k[i] * (WV.dx[i] * x + WV.dz[i] * z) - WV.w[i] * seaT,
-      q = WV.d[i] * WV.w[i] * Math.cos(ph);
+      q = WV.d[i] * WV.w[i] * Math.cos(ph) * (i > 2 ? ch : 1);
     fx += WV.dx[i] * q;
     fz += WV.dz[i] * q;
   }

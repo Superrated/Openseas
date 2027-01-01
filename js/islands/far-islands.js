@@ -211,12 +211,39 @@ function farBuild(o, sig) {
     h.setAttribute('position', new THREE.BufferAttribute(P, 3));
     h.setAttribute('normal', new THREE.BufferAttribute(N, 3, true));
     h.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
-    g.add(new THREE.Mesh(h, mat));
+    const m = new THREE.Mesh(h, mat);
+    if (m0 < t1 && LAND.edge(o)) m.userData.edge = m0 - t0; // (its rock gets its lines when it comes near: farEdges)
+    g.add(m);
   };
   part(0, nt - nl, o.big ? LAND.big() : LAND.far());
   part(nt - nl, nt, farWinMat);
   if (nl) g.add(winGlow(g.children[g.children.length - 1].geometry.attributes.position.array)); // (and the light round them)
   return { g, f: islandFn(o), lamps: [], stacks: stacks.map(q => ({ ...q })), vill: null, lms: lms.map(q => ({ ...q })), baked: true, topY: top / 100 };
+}
+// the lines along the edges of the rock in a far model, as the near one has them (render/land.js). Only what was made in Blender and is not green. ~10 ms for a part with a long cliff
+function farEdges(g) {
+  for (const m of g.children) {
+    const t0 = m.userData.edge;
+    if (t0 === undefined) continue;
+    delete m.userData.edge;
+    const P = m.geometry.attributes.position.array, C = m.geometry.attributes.color.array, n = P.length / 9, L = [], X = [];
+    for (let t = Math.max(0, t0); t < n; t++) {
+      const c = t * 9, r = C[c], q = C[c + 1], b = C[c + 2];
+      if (q > r * 1.16 && q > b * 1.25) continue;
+      L.push(t);
+      for (let j = 0; j < 9; j++) X.push(P[c + j]);
+    }
+    const E = edgesOf(X, 0.1, 0.42), A = new Uint8Array(n * 12);
+    for (let i = 0; i < L.length; i++)
+      for (let j = 0; j < 3; j++) {
+        const v = L[i] * 12, k = E[i * 3 + j];
+        if (k) A[v + j * 4 + j] = k;
+        else A[v + j] = A[v + 4 + j] = A[v + 8 + j] = 255;
+      }
+    // (three times 255 is no edge at all: then nothing, so that the shader passes it by)
+    for (let t = 0; t < n; t++) { const v = t * 12; if (A[v] === 255 && A[v + 1] === 255 && A[v + 2] === 255) A[v] = A[v + 1] = A[v + 2] = A[v + 4] = A[v + 5] = A[v + 6] = A[v + 8] = A[v + 9] = A[v + 10] = 0; A[v + 3] = A[v + 7] = A[v + 11] = 255; }
+    m.geometry.setAttribute('aE', new THREE.BufferAttribute(A, 4));
+  }
 }
 function farTick() {
   const k = smooth(0.25, 0.75, DARK);

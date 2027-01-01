@@ -7,6 +7,7 @@ BIG.Walland = {
   title: 'Walland', from: [60, 260, 0.1],
   next: 80, // (its capes and hills are seen across the bays: a part stays in full to 80 m, also when another is nearer)
   look: '1.2 km long, eight parts: dunes, a high wall, meadows, a rocky comb, a village in a bay, a dark wood, mud flats, a lighthouse cape. Two landings.',
+  edges: 1, // (the same thin line along the edges of every rock, near and far: LAND.edge, render/land.js)
   coast: { spine: [[-520, 30, 70], [-400, 10, 120], [-220, 0, 185], [0, -20, 165], [230, 0, 190], [430, 20, 120], [545, 50, 62]], bites: [[60, 290, 70], [50, 165, 62], [45, 118, 46]], rough: 1.6, swell: 16 },
   // (it has a tide: play/walland-tide.js. And a nook in the high cliff, open to the sea at low water: play/walland-cove.js)
   tide: 1,
@@ -14,13 +15,16 @@ BIG.Walland = {
   deep: [[-169.5, -208, 7, 3], [-169, -198, 6, 3], [-164.5, -186, 6, 3], [-157, -176, 8, 3], [-146, -161, 13.5, 3], [-149.5, -147.5, 6, 3], [45, 113, 12], [47, 126, 12]],
   // (the last two: the knoll the church stands on, and the wooded back of the arm that closes the bay)
   hills: [[-30, -100, 30, 135], [85, -85, 20, 105], [-130, -50, 13, 110], [500, 45, 8, 70], [0, 36, 5.5, 52, 0], [128, 138, 7, 44, 0], [-150, 62, 7, 75], [-300, 62, 6, 70], [-268, 122, 7, 52, 0.1], [-128, 118, 6, 48, 0.1], [-440, 96, 5, 60, 0.2]],
+  // (the long basalt wall is broken: two peaks with a notch between them where a stream comes down, a third peak at its east end; and the low cliff of the wood has a head of its own)
+  rims: [[-34, -184, 46, 10], [6, -160, 24, -13, 0.3], [50, -172, 34, 7], [102, -192, 40, 11], [134, -202, 22, -6], [262, -184, 50, 8], [330, -136, 34, -4]],
+  stains: [[-48, -183, 15, 'white', 2, 17], [84, -178, 11, 'white', 2, 14], [-22, -168, 7, 'rust', 3, 22], [34, -169, 9, 'rust', 1, 16], [112, -192, 12, 'rust', 4, 24], [6, -160, 9, 'wet', 0, 40], [60, -171, 10, 'moss', 1, 14], [140, -203, 14, 'moss', 1, 15], [180, -209, 12, 'rust', 1, 12], [-100, -181, 14, 'white', 2, 15], [-76, -182, 7, 'rust', 2, 20], [-232, -181, 17, 'white', 2, 19], [-272, -158, 10, 'wet', 0, 40], [-300, -139, 12, 'rust', 1, 16], [-340, -119, 12, 'moss', 1, 14], [262, -182, 12, 'white', 2, 10], [300, -168, 12, 'rust', 1, 12], [400, -112, 12, 'moss', 1, 12], [352, -122, 7, 'wet', 0, 40]],
   // (from the jetty through the village up to the church; along the front to the houses on the arm; over the meadow to the mill)
   ways: [[[42, 88], [40, 70], [31, 60], [16, 55], [4, 48]], [[40, 70], [64, 66], [90, 72], [108, 96], [114, 124]], [[4, 48], [-40, 62], [-100, 88], [-160, 84], [-208, 102]], [[214, 172], [230, 120], [262, 70], [330, 40], [430, 46], [505, 52]]],
   parts: [
     {
-      name: 'De Duinen', pin: { canoe: [-521, 32] }, at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 6, rise: 45, kind: 'dunes', rough: 1.3,
+      name: 'De Duinen', pin: { canoe: [-521, 32] }, at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 4.6, rise: 45, kind: 'dunes', rough: 1.3, crest: 13.5, net: 4.6,
       dials: { palette: 'Ochre & teal', tint: { grass: ['#cfca7e', '#e6d9a4', '#a9b660'], sand: '#f0dfae' }, dry: 0.9, green: 0.05, marks: 'bones pyre canoe' },
-      things: [['tuft', 210, 5, 200, 1.5, 0.75], ['gorse', 12, 10, 200, 1, 0.7], ['wind', 1.6, 25, 200, 0.9, 0.6]]
+      things: [['tuft', 110, 5, 200, 1.5, 0.9], ['gorse', 12, 10, 200, 1, 0.7], ['wind', 1.6, 25, 200, 0.9, 0.6]]
     },
     {
       name: 'De Hoge Wand', at: [-240, -130], shore: 'cliff', edge: 27, high: 31, rise: 60, rough: 1.1,
@@ -97,6 +101,7 @@ BIG.DeBoog = {
   x: -700, z: -1100, seed: 2419,
   title: 'De Boog', from: [120, 0, 1.57],
   look: '900 m across, nine parts round a bay that is open to the east. Look at: the harbour at the back of the bay, the autumn wood, the castle, the wreck on the southern tip.',
+  edges: 1, // (the same thin line along the edges of every rock, near and far: LAND.edge, render/land.js)
   coast: { spine: [[215, -335, 34], [120, -350, 62], [-30, -335, 92], [-190, -270, 112], [-310, -140, 128], [-350, 10, 135], [-310, 160, 126], [-190, 280, 104], [-40, 335, 78], [110, 345, 56], [240, 305, 34]], rough: 1.8, swell: 13 },
   // (the last three: the knoll of the observatory, the castle's own height, the stones on the pasture)
   hills: [[-400, -20, 36, 125], [-395, -130, 26, 110], [-385, 95, 22, 110], [-262, -56, 7, 44, 0], [-196, 322, 4, 60, 0], [-22, 356, 7, 62, 0.2]],
@@ -167,6 +172,7 @@ BIG.Zandrug = {
   x: 0, z: -1100, seed: 5108,
   title: 'Zandrug', from: [70, 300, 0.1],
   look: '1.5 km, long and low, nine parts; there is something to steer for on every stretch. Look at: the galleon on the north beach, the drowned church off the mud, the row of mills, the red cliff.',
+  edges: 1, // (the same thin line along the edges of every rock, near and far: LAND.edge, render/land.js)
   coast: { spine: [[-725, 40, 45], [-590, 10, 92], [-370, -20, 140], [-90, 0, 160], [180, 10, 168], [420, -10, 148], [610, -40, 108], [745, -65, 58]], bites: [[80, 290, 80], [70, 190, 62], [60, 140, 40]], rough: 1.6, swell: 19 },
   hills: [[650, -45, 14, 110], [-110, -60, 19, 125], [-395, -40, 13, 120], [200, -55, 13, 120], [450, -55, 14, 110], [345, 122, 3.5, 80, 0], [196, -78, 5, 50, 0]],
   ways: [[[60, 108], [58, 92], [52, 84]], [[58, 92], [96, 88], [124, 112], [180, 124], [262, 116], [345, 118], [440, 112]], [[58, 92], [20, 96], [2, 118]], [[345, 118], [420, 40], [520, 0], [640, -34]]],

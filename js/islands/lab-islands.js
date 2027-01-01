@@ -8819,6 +8819,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       A = i => (i / M) * TAU;
     const G = new Geo(),
       G0 = G;
+    if (SP && SP.big.S.edges) G.edges = true; // (isleEdges, isle-parts.js)
     MAING = G;
     if (window.LAB_TRIS) LAB_TRIS.G = G; // the triangle count test
 
@@ -8859,6 +8860,17 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
           if (S.part.steps && SP.big.weigh(X, Z, false)[SP.i] > 0.75) { const q = (yy - 1.4) / S.part.steps; if (q > 0.8) c = mix(c, CROPS[(Math.floor(q + 0.2) * 3 + Math.floor(3 + 3 * fbm(X * 0.012, Z * 0.012, SP.big.S.seed + 440))) % CROPS.length], 0.62); }
           // (what lies high and open is drier, what lies low and wet is greener)
           if (!DUNE) c = li > 0 ? mix(c, mix(P.grass[2], STRAW, 0.35), Math.min(0.55, li * 1.5)) : mix(c, mul(P.grass[1], 0.8), Math.min(0.6, -li * 1.6));
+          // (dunes with a crest: marram on the backs and the tops, clean pale sand where they fall away to the lee, warm sand in the hollows)
+          if (DUNE && S.part.crest) {
+            const [u, k] = SP.big.dune(X, Z), up = smooth(3.2, 5, yy) * smooth(12, 22, dc + 14 * n2), gr = smooth(0.26, 0.5, u + 0.5 * n2) * smooth(0.8, 0.7, u + 0.08 * n3) * smooth(-0.16, 0.1, n1 + 0.5 * n3) * up, le = smooth(0.69, 0.75, u) * smooth(0.3, 0.55, k + 0.3);
+            c = mix(mul(P.sand, 0.9 + 0.14 * n2), mul(mix(P.grass[1], P.grass[0], 0.3 + n3), 0.94), smooth(0.1, 0.8, gr) * 0.1);
+            c = mix(c, [P.sand[0] * 0.9, P.sand[1] * 0.78, P.sand[2] * 0.66], smooth(0.34, 0.1, u) * 0.5 * up);
+            c = mix(c, [0.37, 0.4, 0.15], gr * 0.72);
+            c = mix(c, [P.sand[0] * 0.66, P.sand[1] * 0.64, P.sand[2] * 0.78], le * smooth(1.02, 0.9, u) * 0.85 * up);
+            c = mix(c, mul(P.sand, 1.16), smooth(0.56, 0.66, u) * smooth(0.72, 0.68, u) * (1 - gr) * up * 0.8);
+            const h = 0.97 + 0.07 * n3;
+            return mul(c, h * (1 + clamp(li * 0.3, -0.14, 0.14)));
+          }
           const st = sl + 0.5 * n3;
           c = mix(c, DUNE ? mul(P.sand, 0.95) : mul(mix(P.grass[1], P.grass[2], 0.35), 0.82), smooth(0.6, 1.05, sl) * 0.6);
           c = mix(c, DUNE ? mul(P.sand, 0.92 + 0.1 * n3) : mul(mix(P.rock[1], P.rock[0], 0.45), 1.02 + 0.3 * n3), smooth(1.05, 1.5, st));
@@ -13621,6 +13633,7 @@ bench(G, px, topY(px, pz), pz, a - Math.PI / 2 + Math.PI, P);
     }
     yield 'the island in one piece';
     root.add(yield* G.meshGen());
+    if (SP && SP.big.S.stains) { yield* bigStain(SP.big, GR, SP.ox, SP.oz); yield* bigStain(SP.big, G, SP.ox, SP.oz); }
     if (GR.p.length) root.add(yield* GR.meshGen(MATR));
 
     yield 'foam round the shore: a steady w';
@@ -14246,6 +14259,7 @@ return s;
     const root = build(),
       L = Object.assign({ root }, root.userData.lab);
     for (const _ of islandShade(root, L, o));
+    edgeRule(root, o);
     return L;
   }
   function* makeGen(o) {
@@ -14253,6 +14267,7 @@ return s;
     const root = yield* buildGen(),
       L = Object.assign({ root }, root.userData.lab);
     yield* islandShade(root, L, o);
+    edgeRule(root, o);
     return L;
   }
   function animate(anim, dt, time, dark) {

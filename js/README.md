@@ -79,6 +79,7 @@ A file can use anything defined by files before it at load time, and anything at
 | `play/walland-landings.js` | **the landings of Walland** (a tryout, fetched with the large islands): the lighthouse with a calm side and a rough one, the hut on the mud, what each of the two does for you, the job of the lamp. State in `LND.s`, places in `LND.at`, every line in `LND_SAY` |
 | `play/walland-race.js` | **the race round Walland** (a tryout, only fetched with the large islands): the wind as the land bends it, the flats, the quickest ways and the three who sail them, the ghost, the card. Every number in `WRC` |
 | `play/walland-tide.js` | **the tide round Walland** (a tryout, fetched with the large islands): how far the water is down, the bottom round the island and what is drawn of it, mud that holds a keel. The sea stays at 0, the land is lifted |
+| `play/walland-coast.js` | what one sees along that coast (a tryout): falls, the basalt steps, a tower, a crane, dune grass, boats and buoys, birds, and the paint of the water (`uWn`) |
 | `play/walland-cove.js` | what that tide shows (a tryout): the nook in the high cliff, the dark sail, the wreck, boats on their side, gulls on the mud |
 | `play/race-craft.js` | **what both kinds of race have in common**: the wind shadow of a sail, puffs laid on the course, the timed start, and what the others make of it (`rcfHelm`). Every number in `RCF`; acts only while a race is on |
 | `play/buoy-runs.js`, `play/races.js` | buoy runs and races (rival boats); when the count at a start gate begins: `raceLineUp` |

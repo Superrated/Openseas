@@ -34,7 +34,7 @@ const LAND_VERT = (far, big) => `
 attribute vec3 color;
 uniform vec4 uMood; uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD, uCaS, uCaK; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
 varying vec3 vAlb, vPolyW; varying float vTi; uniform vec4 uTi; ${POLY_TI}
-${far ? '' : 'attribute vec4 aSh, aE; uniform vec4 uShW, uFl; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
+${far ? (big ? 'attribute vec4 aE; varying vec3 vE; varying float vEf;' : '') : 'attribute vec4 aSh, aE; uniform vec4 uShW, uFl; varying vec3 vLit, vN, vE; varying vec2 vShI; varying float vEf;'}
 // five clean steps of light (POLY.gm in lowpoly.js: 62 108 150 196 240 255)
 float steps(float d){ float q=(d*0.5+0.5)*6.0; return (62.0+46.0*step(1.0,q)+42.0*step(2.0,q)+46.0*step(3.0,q)+44.0*step(4.0,q)+15.0*step(5.0,q))/255.0; }
 // the light on the things at sea (CAPT.head in boat/captain.js, BLIGHT in boat/boat-build.js), worked out per corner. Change it there, change it here
@@ -64,26 +64,33 @@ void main() {
   // the shadows of the clouds, and the warm and the cool side of things
   { vec2 cq=(W.xz-uCsD*uCsT*6.0)*0.0068; float cs=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); L*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,cs)*uCsV); }
   if(uDa>0.01&&!made){ float gl=smoothstep(-0.15,0.55,dot(n,uSuD)); L*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }
-  ${far ? `vAlb*=L; ${big ? 'if(!made) ' : ''}${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vE=aE.xyz; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0); if(made) vShI.y+=2.0;
+  ${far && !big ? '' : 'vE=aE.xyz; vEf=aE.w>0.5?1.0:0.0;'}
+  ${far ? `vAlb*=L; ${big ? 'if(!made) ' : ''}${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0); if(made) vShI.y+=2.0;
   // a back that nobody can see (islands/seen.js) goes no further than this: all three corners to one place off the screen
   if(eye<-0.03&&aSh.w<0.995&&mod(floor(aSh.w*255.0+0.5),2.0)>0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);`}
 }`;
+// THE LINE ALONG AN EDGE, one rule for every rock: thin and soft, by distance alone, gone before it is thinner than a dot on the screen. aE says where (islands/geo-kit.js, edgesOf):
+//   w 0     the islands as they were: gone from 110 to 170 m from the camera, and nothing at all in their far models
+//   w 255   the new rule (LAND.edge): also in the model one sees from 90 m on (farEdges, islands/far-islands.js, worked out when it comes near: nothing to bake), gone from 140 to 240 m,
+//           and also on the sea stacks and needles, which have no planed edges of their own (isleEdges, islands/isle-parts.js)
+const LAND_EDGE = `if(vE.x+vE.y+vE.z>0.5&&fd<(vEf>0.5?240.0:170.0)){ float ed=min(vE.x,min(vE.y,vE.z)), px=max(fwidth(ed),0.02); float ln=(1.0-smoothstep(1.0-0.6*px,1.0+0.6*px,ed))*clamp((vEf>0.5?2.0:1.5)/px,0.0,1.0)*(vEf>0.5?smoothstep(240.0,140.0,fd):smoothstep(170.0,110.0,fd)); outgoingLight+=(outgoingLight*0.26+vec3(0.013,0.0125,0.0145))*ln; }`;
 const LAND_FRAG = (far, rock, big, fade) => `
 #include <common>
 #include <fog_pars_fragment>
 uniform vec4 uSi; uniform float uPt, uMrk; varying vec3 vAlb, vPolyW; varying float vTi;
-${far ? '' : 'uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
+${far ? (big ? 'varying vec3 vE; varying float vEf;' : '') : 'varying float vEf; uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
 ${fade ? 'uniform float uDis;' : ''}
 void main() {
   ${fade ? 'float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); if(uDis>=0.0?dn>=uDis:dn<-uDis) discard;' : ''}
   float fd=vFogDepth;
   ${far ? `vec3 outgoingLight=vAlb; /* uFarLand */
   // (what the sea has left bare, from afar: dark, with a green belt under it)
-  if(vTi>0.02&&vPolyW.y<1.3){ float hb=vPolyW.y+0.25*sin(vPolyW.x*0.31+vPolyW.z*0.23), wk=min(1.0,vTi*1.4); outgoingLight*=mix(vec3(1.0),vec3(0.46,0.50,0.52),(1.0-smoothstep(0.35,0.85,hb))*wk); outgoingLight=mix(outgoingLight,outgoingLight*vec3(0.62,0.95,0.42),(1.0-smoothstep(-0.55,-0.25,hb))*wk); }` : `vec4 diffuseColor=vec4(vAlb,1.0); vec3 pfn=vN; bool made=vShI.y>1.5;
+  if(vTi>0.02&&vPolyW.y<1.3){ float hb=vPolyW.y+0.25*sin(vPolyW.x*0.31+vPolyW.z*0.23), wk=min(1.0,vTi*1.4); outgoingLight*=mix(vec3(1.0),vec3(0.46,0.50,0.52),(1.0-smoothstep(0.35,0.85,hb))*wk); outgoingLight=mix(outgoingLight,outgoingLight*vec3(0.62,0.95,0.42),(1.0-smoothstep(-0.55,-0.25,hb))*wk); }
+  ${big ? LAND_EDGE : ''}` : `vec4 diffuseColor=vec4(vAlb,1.0); vec3 pfn=vN; bool made=vShI.y>1.5;
   if(made){ if(vPolyW.y+max(vTi,0.0)<3.4&&vN.y<0.93){ float wl=vPolyW.y; ${POLY_WET} } } else {${rock ? POLY_ROCK : POLY_CUT} }
   vec3 outgoingLight=diffuseColor.rgb*vLit;
   // the edges catch the light, as at sea (islands/geo-kit.js, edgesOf): a thin strip, soft, and gone before it is thinner than a dot on the screen
-  if(vE.x+vE.y+vE.z>0.5&&fd<170.0){ float ed=min(vE.x,min(vE.y,vE.z)), px=max(fwidth(ed),0.02); float ln=(1.0-smoothstep(1.0-0.6*px,1.0+0.6*px,ed))*clamp(1.5/px,0.0,1.0)*smoothstep(170.0,110.0,fd); outgoingLight+=(outgoingLight*0.26+vec3(0.013,0.0125,0.0145))*ln; } float fine=uFine>0.5?smoothstep(300.0,180.0,fd):0.0;
+  ${LAND_EDGE} float fine=uFine>0.5?smoothstep(300.0,180.0,fd):0.0;
   if(vShI.x>0.12) outgoingLight*=mix(vec3(1.0),vec3(0.44,0.50,0.74),smoothstep(0.12,0.72,vShI.x)*uShK);
   if(!made) ${POLY_KNEE}
   ${POLY_ALIVE}`}
@@ -93,6 +100,8 @@ void main() {
   #include <colorspace_fragment>
   ${big ? POLY_FOG.replace('vec3 fc=', 'ff*=1.0-0.42*smoothstep(0.15,0.75,ff); vec3 fc=') : POLY_FOG}
 }`;
+// which islands follow the new rule for edges. All of them: return true
+LAND.edge = o => !!(o.big && BIG[o.big] && BIG[o.big].edges);
 function landMake(far, rock, big, fade) {
   const m = new THREE.ShaderMaterial({
     name: far ? 'land far' : rock ? 'land rock' : 'land',

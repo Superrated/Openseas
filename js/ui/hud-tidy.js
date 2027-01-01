@@ -267,7 +267,21 @@ function pinOffTrim(P, X, Y) {
   }
   const [R, t, b, l] = PINT.r,
     h = (P._w || 120) / 2 + 4;
-  return Y > t && Y < b && l < innerWidth / 2 && X - h < R ? R + h : X;
+  return pinOffButtons(Y > t && Y < b && l < innerWidth / 2 && X - h < R ? R + h : X, Y, h);
+}
+// nor does it slide under a round button: it stops short of it (he saw half a ship's name under the yellow one, 1 January). Where they are is looked up twice in three seconds, and only while there is a label
+const PINB = { t: -9, L: [] };
+function pinOffButtons(X, Y, h) {
+  if (time - PINB.t > 1.5 || time < PINB.t) {
+    PINB.t = time;
+    PINB.L = [...document.querySelectorAll('body button')].map(b => b.getBoundingClientRect()).filter(r => r.width > 30 && r.width < innerWidth * 0.4 && r.height > 24 && r.height < 120 && (r.left > innerWidth * 0.6 || r.right < innerWidth * 0.4)).map(r => [r.left, r.right, r.top, r.bottom]);
+  }
+  for (const [l, r, t, b] of PINB.L) {
+    // (the label hangs from 12 above to 34 under its point)
+    if (Y + 34 < t || Y - 12 > b || X + h < l - 4 || X - h > r + 4) continue;
+    X = l > innerWidth / 2 ? Math.max(h + 4, l - 6 - h) : Math.min(innerWidth - h - 4, r + 6 + h);
+  }
+  return X;
 }
 // writes the label and keeps all of it on the screen (how wide it is, is only measured when its length changes)
 function pinClampX(P, tx, X) {
