@@ -51,6 +51,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node deep.js out/game near` | where the time of a frame goes, by function |
 | `node heap.js out/game near` | garbage made per frame |
 | `node px.js out/game` | what sea and sky cost to draw |
+| `node edge-seas.js <game> <dir> "Ninefold:100;Hush:60:.95:.7:fresh"` | any island from any distance, hour and weather, phone upright, without buttons; `MARK=1`: sharp edges of rock without a line in red; `FILM=9`: sailing in |
 | `node near.js <old> <new>` | an island from the harbour, 60 m and 200 m: cost and pictures in two builds |
 | `node clean.js` | the small faults of the big review stay fixed: labels, buttons, harbour card, sideways phone |
 | `A=1.45 node look.js <game> <tag> <sea> [names\|isles\|fars]` | the ordinary moments of a sea without buttons: far, arrive, bay, quay, open, gold, dusk, night; `A` is the side the main harbour is seen from |
