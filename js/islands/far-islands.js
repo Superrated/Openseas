@@ -191,6 +191,13 @@ function farBuild(o, sig) {
   let top = 0;
   for (let i = 1; i < V.length; i += 3) if (V[i] > top) top = V[i];
   const m0 = o.big && Q[8] ? nt - nl - Q[8] : 1e9; // (of a large island: from here on what was made in Blender. A normal half as long says so, and it gets the light it has close by: render/land.js)
+  const g1 = nt - nl - (Q[8] || 0), g0 = g1 - (Q[9] || 0); // (and just before that the ground itself: soft, so its corners share their light and their colour)
+  let SG = null;
+  if (g1 > g0) {
+    const c = new Float32Array((g1 - g0) * 3);
+    for (let t = g0; t < g1; t++) for (let k = 0, q = pal + U[ci + t] * 3; k < 3; k++) c[(t - g0) * 3 + k] = (U[q + k] * U[q + k]) / 255;
+    SG = groundSoft(V, I.subarray(g0 * 3, g1 * 3), g1 - g0, nv, c);
+  }
   const part = (t0, t1, mat) => {
     const n = t1 - t0;
     if (n < 1) return;
@@ -198,6 +205,10 @@ function farBuild(o, sig) {
     for (let t = 0; t < n; t++) {
       const p = t * 9;
       for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) P[p + j * 3 + k] = V[I[(t0 + t) * 3 + j] * 3 + k] / 100;
+      if (SG && t0 + t >= g0 && t0 + t < g1 && SG.S[t0 + t - g0]) {
+        for (let j = 0; j < 3; j++) { const v = I[(t0 + t) * 3 + j]; for (let k = 0; k < 3; k++) { N[p + j * 3 + k] = SG.N[v * 3 + k] * 90; C[p + j * 3 + k] = Math.round(SG.K[v * 4 + k]); } }
+        continue;
+      }
       const ax = P[p + 3] - P[p], ay = P[p + 4] - P[p + 1], az = P[p + 5] - P[p + 2], bx = P[p + 6] - P[p], by = P[p + 7] - P[p + 1], bz = P[p + 8] - P[p + 2];
       const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, l = (t0 + t >= m0 ? 60 : 127) / (Math.hypot(nx, ny, nz) || 1), c = pal + U[ci + t0 + t] * 3;
       for (let j = 0; j < 9; j += 3) {
@@ -212,7 +223,7 @@ function farBuild(o, sig) {
     h.setAttribute('normal', new THREE.BufferAttribute(N, 3, true));
     h.setAttribute('color', new THREE.BufferAttribute(C, 3, true));
     const m = new THREE.Mesh(h, mat);
-    if (m0 < t1 && LAND.edge(o)) m.userData.edge = m0 - t0; // (its rock gets its lines when it comes near: farEdges)
+    if (m0 < t1) m.userData.edge = m0 - t0; // (its rock gets its lines when it comes near: farEdges)
     g.add(m);
   };
   part(0, nt - nl, o.big ? LAND.big() : LAND.far());
@@ -241,7 +252,7 @@ function farEdges(g) {
         else A[v + j] = A[v + 4 + j] = A[v + 8 + j] = 255;
       }
     // (three times 255 is no edge at all: then nothing, so that the shader passes it by)
-    for (let t = 0; t < n; t++) { const v = t * 12; if (A[v] === 255 && A[v + 1] === 255 && A[v + 2] === 255) A[v] = A[v + 1] = A[v + 2] = A[v + 4] = A[v + 5] = A[v + 6] = A[v + 8] = A[v + 9] = A[v + 10] = 0; A[v + 3] = A[v + 7] = A[v + 11] = 255; }
+    for (let t = 0; t < n; t++) { const v = t * 12; if (A[v] === 255 && A[v + 1] === 255 && A[v + 2] === 255) A[v] = A[v + 1] = A[v + 2] = A[v + 4] = A[v + 5] = A[v + 6] = A[v + 8] = A[v + 9] = A[v + 10] = 0; }
     m.geometry.setAttribute('aE', new THREE.BufferAttribute(A, 4));
   }
 }

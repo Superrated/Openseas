@@ -16,7 +16,7 @@ struct Q{D a[10]={0};void plane(V n,D d,D w){D v[4]={n.x,n.y,n.z,d};int k=0;for(
  D at(V p)const{return a[0]*p.x*p.x+2*a[1]*p.x*p.y+2*a[2]*p.x*p.z+2*a[3]*p.x+a[4]*p.y*p.y+2*a[5]*p.y*p.z+2*a[6]*p.y+a[7]*p.z*p.z+2*a[8]*p.z+a[9];}
  bool best(V&p)const{D A=a[0],B=a[1],C=a[2],E=a[4],F=a[5],I=a[7];D d=A*(E*I-F*F)-B*(B*I-F*C)+C*(B*F-E*C);D t=A+E+I;if(fabs(d)<1e-4*t*t*t)return false;D x=-a[3],y=-a[6],z=-a[8];
  p.x=(x*(E*I-F*F)-B*(y*I-F*z)+C*(y*F-E*z))/d;p.y=(A*(y*I-z*F)-x*(B*I-F*C)+C*(B*z-y*C))/d;p.z=(A*(E*z-F*y)-B*(B*z-y*C)+x*(B*F-E*C))/d;return true;}};
-struct T{int v[3];float c[3];int k;int m;D w;bool dead=false;};
+struct T{int v[3];float c[3];int k;int m;int g;D w;bool dead=false;};
 int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;rewind(f);vector<float>d(N*13);if(fread(d.data(),52,N,f)!=(size_t)N)return 1;fclose(f);size_t target=atoi(a[3]);D KC=n>4?atof(a[4]):1; // (4th: how dearly a border between two colours is kept; 1 for the ordinary islands)
  // (kind 2: ground that is kept as it is, tools/far-bake/pack.py puts it back: here it only hides what lies in it)
  vector<char>gr(N,0);for(long i=0;i<N;i++)if(d[i*13+12]>1.5){gr[i]=1;d[i*13+12]=0;}
@@ -34,7 +34,7 @@ int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;
  for(long i=0;i<N;i++)if(d[i*13+12]>.5)seen[i]=0;
  for(long i=0;i<N;i++)if(gr[i])seen[i]=0;
  vector<V>P;vector<T>F;unordered_map<uint64_t,int>w;auto vid=[&](V p){auto h=[](D x){return(uint64_t)(int64_t)llround((x+1000)/.12)&0x1fffff;};uint64_t k=h(p.x)<<42|h(p.y)<<21|h(p.z);auto it=w.find(k);if(it!=w.end())return it->second;int i=P.size();P.push_back(p);w[k]=i;return i;};
- for(long i=0;i<N;i++){if(seen[i]<=0)continue;float*q=&d[i*13];if(q[1]<-2.5&&q[4]<-2.5&&q[7]<-2.5)continue;T t;for(int j=0;j<3;j++){V p{q[j*3],max(q[j*3+1],-2.5f),q[j*3+2]};t.v[j]=vid(p);t.c[j]=q[9+j];}t.k=q[12]>.5;t.m=q[12]>.1&&q[12]<.5; /* (0.25: made in Blender, it keeps its own light: render/land.js) */ t.w=seen[i];if(t.v[0]==t.v[1]||t.v[1]==t.v[2]||t.v[0]==t.v[2])continue;F.push_back(t);}
+ for(long i=0;i<N;i++){if(seen[i]<=0)continue;float*q=&d[i*13];if(q[1]<-2.5&&q[4]<-2.5&&q[7]<-2.5)continue;T t;for(int j=0;j<3;j++){V p{q[j*3],max(q[j*3+1],-2.5f),q[j*3+2]};t.v[j]=vid(p);t.c[j]=q[9+j];}t.k=q[12]>.5;t.g=q[12]>.1&&q[12]<.2;t.m=q[12]>.2&&q[12]<.5; /* (0.25: made in Blender, it keeps its own light: render/land.js) */ t.w=seen[i];if(t.v[0]==t.v[1]||t.v[1]==t.v[2]||t.v[0]==t.v[2])continue;F.push_back(t);}
  size_t start=F.size();vector<Q>q(P.size());vector<vector<int>>vf(P.size());
  auto fn=[&](const T&t){return cr(P[t.v[1]]-P[t.v[0]],P[t.v[2]]-P[t.v[0]]);};
  unordered_map<uint64_t,vector<int>>E;auto ek=[](int a,int b){if(a>b)swap(a,b);return(uint64_t)a<<32|(uint32_t)b;};
@@ -52,5 +52,5 @@ int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;
   vector<int>nb;vector<int>k2;for(int i:vf[h.u])if(!F[i].dead){k2.push_back(i);for(int j=0;j<3;j++)if(F[i].v[j]!=h.u)nb.push_back(F[i].v[j]);}sort(k2.begin(),k2.end());k2.erase(unique(k2.begin(),k2.end()),k2.end());vf[h.u]=k2;sort(nb.begin(),nb.end());nb.erase(unique(nb.begin(),nb.end()),nb.end());for(int x:nb)push(h.u,x);}
  // (large islands: what is left of a tuft or a crown, two or three triangles hanging in the air, goes)
  if(KC>1){vector<int>p(P.size());for(size_t i=0;i<p.size();i++)p[i]=i;auto root=[&](int x){while(p[x]!=x)x=p[x]=p[p[x]];return x;};for(auto&t:F)if(!t.dead){p[root(t.v[1])]=root(t.v[0]);p[root(t.v[2])]=root(t.v[0]);}vector<int>c(P.size(),0);for(auto&t:F)if(!t.dead)c[root(t.v[0])]++;for(auto&t:F)if(!t.dead&&c[root(t.v[0])]<4)t.dead=true;}
- f=fopen(a[2],"wb");size_t out=0;for(auto&t:F)if(!t.dead){float r[13];for(int j=0;j<3;j++){V p=P[t.v[j]];r[j*3]=p.x;r[j*3+1]=p.y;r[j*3+2]=p.z;r[9+j]=t.c[j];}r[12]=t.m?.25f:t.k;fwrite(r,52,1,f);out++;}for(auto&r:win){fwrite(r.data(),52,1,f);out++;}fclose(f);
+ f=fopen(a[2],"wb");size_t out=0;for(auto&t:F)if(!t.dead){float r[13];for(int j=0;j<3;j++){V p=P[t.v[j]];r[j*3]=p.x;r[j*3+1]=p.y;r[j*3+2]=p.z;r[9+j]=t.c[j];}r[12]=t.m?.25f:t.g?.125f:t.k;fwrite(r,52,1,f);out++;}for(auto&r:win){fwrite(r.data(),52,1,f);out++;}fclose(f);
  printf("%s R%.0f %ld -> seen %zu -> %zu  err %.3f\n",a[1],R,N,start,out,last);}

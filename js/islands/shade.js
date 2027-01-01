@@ -170,7 +170,7 @@ function* islandShade(root, L, o) {
     m.instanceColor.needsUpdate = true;
   });
 }
-// every triangle its own three corners, with the triangle's own normal: the land shader works per corner (render/land.js)
+// every triangle its own three corners, with the triangle's own normal (rock) or that of its corners (soft ground): the land shader works per corner (render/land.js)
 function* landLoose(m) {
   const g = m.geometry,
     I = g.index.array,
@@ -192,9 +192,15 @@ function* landLoose(m) {
     }
     h.setAttribute(k, new THREE.BufferAttribute(O, s, a.normalized));
   }
+  // (every net is ground. What is soft in it is lit over its shared corners, with a normal half as long: render/land.js)
   const p = h.attributes.position.array,
-    N = new Float32Array(p.length);
+    N = new Float32Array(p.length),
+    Q = groundSoft(g.attributes.position.array, I, n / 3, g.attributes.position.count);
   for (let i = 0; i < p.length; i += 9) {
+    if (Q.S[i / 9]) {
+      for (let j = 0; j < 3; j++) { const v = I[i / 3 + j] * 3; for (let k = 0; k < 3; k++) N[i + j * 3 + k] = Q.N[v + k] * 0.5; }
+      continue;
+    }
     const ux = p[i + 3] - p[i], uy = p[i + 4] - p[i + 1], uz = p[i + 5] - p[i + 2],
       vx = p[i + 6] - p[i], vy = p[i + 7] - p[i + 1], vz = p[i + 8] - p[i + 2],
       nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx,
@@ -214,6 +220,7 @@ function* landLoose(m) {
   h.boundingSphere = g.boundingSphere;
   g.dispose();
   m.geometry = h;
+  m.userData.ground = true; // (tools/far-bake marks it in the far models)
 }
 // how much each of the four counts, now
 function shadeWeights(tod, out) {

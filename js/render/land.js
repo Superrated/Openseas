@@ -10,6 +10,7 @@
 //    - a new look for a sea is a number or a colour here (POLYU, render/lowpoly.js), never another shader
 //  What was made in Blender (isle-parts.js) gets the light of the things at sea instead, so that a rock on the beach and a rock in the bay are the same rock:
 //  no steps in the light, no tint for each facet, no blocks painted over it, and its planed edges show. It is known by a normal that is two long.
+//  Ground that is soft (turf, sand, snow, ash) is the one thing that is not flat: its corners share their normal and their colour, near and far (groundSoft, islands/geo-kit.js).
 //  three.js does not light this material: the sun and the soft light are handed over just before each picture (landLight).
 //  What it costs: node tests/shaders.js. Rules: docs/GRAPHICS-RULES.md, 3b and 4.
 // =====================================================================
@@ -34,51 +35,54 @@ const LAND_VERT = (far, big) => `
 attribute vec3 color;
 uniform vec4 uMood; uniform vec3 uSunC, uSunP, uAmbC, uLmC, uSuD, uCaS, uCaK; uniform vec4 uLmp; uniform float uGo, uDa, uCsV, uCsT; uniform vec2 uCsD;
 varying vec3 vAlb, vPolyW; varying float vTi; uniform vec4 uTi; ${POLY_TI}
-${far ? (big ? 'attribute vec4 aE; varying vec3 vE; varying float vEf;' : '') : 'attribute vec4 aSh, aE; uniform vec4 uShW, uFl; varying vec3 vLit, vN, vE; varying vec2 vShI; varying float vEf;'}
+${far ? (big ? 'attribute vec4 aE; varying vec3 vE;' : '') : 'attribute vec4 aSh, aE; uniform vec4 uShW, uFl; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
 // five clean steps of light (POLY.gm in lowpoly.js: 62 108 150 196 240 255)
 float steps(float d){ float q=(d*0.5+0.5)*6.0; return (62.0+46.0*step(1.0,q)+42.0*step(2.0,q)+46.0*step(3.0,q)+44.0*step(4.0,q)+15.0*step(5.0,q))/255.0; }
+// the same light on soft ground (turf, sand, snow, ash): the five steps run into each other
+float slope(float d){ float q=(d*0.5+0.5)*6.0-0.5; return (62.0+46.0*clamp(q,0.0,1.0)+42.0*clamp(q-1.0,0.0,1.0)+46.0*clamp(q-2.0,0.0,1.0)+44.0*clamp(q-3.0,0.0,1.0)+15.0*clamp(q-4.0,0.0,1.0))/255.0; }
 // the light on the things at sea (CAPT.head in boat/captain.js, BLIGHT in boat/boat-build.js), worked out per corner. Change it there, change it here
 vec3 capShade(vec3 N){ float sky=0.5+0.5*N.y, back=max(dot(N,normalize(vec3(-uCaS.x,0.25,-uCaS.z))),0.0);
   return (mix(vec3(0.13,0.14,0.20),vec3(0.31,0.34,0.45),sky)+vec3(0.21,0.18,0.13)*back)*mix(1.5,1.0,uCaK.y)*mix(1.45,1.0,uCaK.x); }
 vec3 capTone(vec3 a,float lit){ float g=dot(a,vec3(0.3,0.59,0.11)); return mix(a*mix(vec3(1.0),a/max(g,0.05),0.22),a,smoothstep(0.0,0.5,lit)); }
 void main() {
-  vec3 transformed=position, n0=normal; bool made=${big ? 'dot(normal,normal)<0.5' : 'dot(normal,normal)>2.2'}; // (islands/geo-kit.js, geoMade)
+  vec3 transformed=position, n0=normal; float nn=dot(normal,normal); bool made=${far ? 'nn<0.3' : 'nn>2.2'}, soft=${far ? 'nn>0.3&&nn<0.75' : 'nn<0.5'}; // (geoMade and groundSoft, islands/geo-kit.js: how long a normal is says what it stands on)
   #ifdef USE_INSTANCING
   mat4 mI=modelMatrix*instanceMatrix; n0=mat3(instanceMatrix)*n0; vPolyW=mat3(modelMatrix)*(instanceMatrix*vec4(position,1.0)).xyz;
   #else
   mat4 mI=modelMatrix; vPolyW=mat3(modelMatrix)*position; { float h0=modelMatrix[3].y-max(tiAt(modelMatrix[3].xz),0.0); if(h0>3.0) vPolyW.y+=h0; } // (what turns high up, a mill's sails, is not in the surf)
   #endif
-  vec3 W=(mI*vec4(position,1.0)).xyz; vTi=tiAt(W.xz); vec3 n=normalize(mat3(modelMatrix)*n0); float eye=dot(n,cameraPosition-W); if(eye<0.0) n=-n;
+  vec3 W=(mI*vec4(position,1.0)).xyz; vTi=tiAt(W.xz); vec3 n=normalize(mat3(modelMatrix)*n0); float eye=dot(n,cameraPosition-W); if(eye<0.0&&!soft) n=-n;
   #include <project_vertex>
   #include <fog_vertex>
   float ph=fract(sin(dot(floor(n*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453);
-  vAlb=color*(made?${big ? '1.6' : '1.0'}:1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph);
+  vAlb=color*(made?${big ? '1.6' : '1.0'}:soft?1.0:1.0-${POLY.jitter.toFixed(3)}*0.5+${POLY.jitter.toFixed(3)}*ph);
   #ifdef USE_INSTANCING_COLOR
   vAlb*=instanceColor;
   #endif
   vAlb=mix(vAlb,dot(vAlb,vec3(0.3,0.59,0.11))*uMood.rgb,uMood.w); // (at dusk, at night and under a grey sky there is less colour to see)
-  vec3 L=uAmbC+uSunC*steps(dot(n,uSunP));
+  vec3 L=uAmbC+uSunC*(soft?slope(dot(n,uSunP)):steps(dot(n,uSunP)));
   if(made){ float lit=smoothstep(-0.05,0.72,dot(n,uCaS))*uCaK.x; vAlb=capTone(vAlb,lit); L=(capShade(n)+vec3(1.18,1.04,0.82)*1.08*lit)*uSunC*uCaK.z*(PI/2.2); }
   if(uLmp.w>0.0){ vec3 q=uLmp.xyz-W; float d=length(q), f=clamp(1.0-pow(d/uLmp.w,4.0),0.0,1.0); if(d<uLmp.w) L+=uLmC*steps(dot(n,q/d))*f*f/max(d*d,0.01); }
   L*=RECIPROCAL_PI;
   // the shadows of the clouds, and the warm and the cool side of things
   { vec2 cq=(W.xz-uCsD*uCsT*6.0)*0.0068; float cs=sin(cq.x*3.1+sin(cq.y*2.3)*1.7)*sin(cq.y*2.7+sin(cq.x*1.9)*1.5); L*=mix(vec3(1.0),vec3(0.52,0.60,0.80),smoothstep(0.20,0.46,cs)*uCsV); }
   if(uDa>0.01&&!made){ float gl=smoothstep(-0.15,0.55,dot(n,uSuD)); L*=mix(vec3(1.0),mix(mix(vec3(0.56,0.68,0.98),vec3(0.54,0.50,0.94),uGo),mix(vec3(1.40,1.19,0.88),vec3(1.66,1.10,0.60),uGo),gl),uDa); }
-  ${far && !big ? '' : 'vE=aE.xyz; vEf=aE.w>0.5?1.0:0.0;'}
+  ${far && !big ? '' : 'vE=aE.xyz;'}
   ${far ? `vAlb*=L; ${big ? 'if(!made) ' : ''}${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0); if(made) vShI.y+=2.0;
   // a back that nobody can see (islands/seen.js) goes no further than this: all three corners to one place off the screen
   if(eye<-0.03&&aSh.w<0.995&&mod(floor(aSh.w*255.0+0.5),2.0)>0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);`}
 }`;
-// THE LINE ALONG AN EDGE, one rule for every rock: thin and soft, by distance alone, gone before it is thinner than a dot on the screen. aE says where (islands/geo-kit.js, edgesOf):
-//   w 0     the islands as they were: gone from 110 to 170 m from the camera, and nothing at all in their far models
-//   w 255   the new rule (LAND.edge): also in the model one sees from 90 m on (farEdges, islands/far-islands.js, worked out when it comes near: nothing to bake), gone from 140 to 240 m,
-//           and also on the sea stacks and needles, which have no planed edges of their own (isleEdges, islands/isle-parts.js)
-const LAND_EDGE = `if(vE.x+vE.y+vE.z>0.5&&fd<(vEf>0.5?240.0:170.0)){ float ed=min(vE.x,min(vE.y,vE.z)), px=max(fwidth(ed),0.02); float ln=(1.0-smoothstep(1.0-0.6*px,1.0+0.6*px,ed))*clamp((vEf>0.5?2.0:1.5)/px,0.0,1.0)*(vEf>0.5?smoothstep(240.0,140.0,fd):smoothstep(170.0,110.0,fd)); outgoingLight+=(outgoingLight*0.26+vec3(0.013,0.0125,0.0145))*ln; }`;
+// THE LINE ALONG AN EDGE, one rule for every rock on every island: thin and soft, by distance alone, gone from 140 to 240 m from the camera, before it is thinner than a dot on the
+// screen. aE says where it runs (edgesOf, islands/geo-kit.js). It is worked out from the model itself, so a new rock has it without anybody doing anything:
+//   what has no planed edges of its own gets them all; what was planed in Blender (stone, cliffs) gets the few that were left sharp (isleGeo, islands/isle-parts.js)
+//   the model of a large island that one sees from 90 m on gets its own when it comes near (farEdges, islands/far-islands.js). An ordinary island has changed to its near model before
+//   a line could be seen (240 m: labTick), so its far one needs none
+const LAND_EDGE = `if(vE.x+vE.y+vE.z>0.5&&fd<240.0){ float ed=min(vE.x,min(vE.y,vE.z)), px=max(fwidth(ed),0.02); float ln=(1.0-smoothstep(1.0-0.6*px,1.0+0.6*px,ed))*clamp(2.0/px,0.0,1.0)*smoothstep(240.0,140.0,fd); outgoingLight+=(outgoingLight*0.26+vec3(0.013,0.0125,0.0145))*ln; }`;
 const LAND_FRAG = (far, rock, big, fade) => `
 #include <common>
 #include <fog_pars_fragment>
 uniform vec4 uSi; uniform float uPt, uMrk; varying vec3 vAlb, vPolyW; varying float vTi;
-${far ? (big ? 'varying vec3 vE; varying float vEf;' : '') : 'varying float vEf; uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
+${far ? (big ? 'varying vec3 vE;' : '') : 'uniform vec4 uPw, uFl; uniform vec2 uFq; uniform float uFine, uLow, uShK; uniform sampler2D uFr; varying vec3 vLit, vN, vE; varying vec2 vShI;'}
 ${fade ? 'uniform float uDis;' : ''}
 void main() {
   ${fade ? 'float dn=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715)))); if(uDis>=0.0?dn>=uDis:dn<-uDis) discard;' : ''}
@@ -100,8 +104,6 @@ void main() {
   #include <colorspace_fragment>
   ${big ? POLY_FOG.replace('vec3 fc=', 'ff*=1.0-0.42*smoothstep(0.15,0.75,ff); vec3 fc=') : POLY_FOG}
 }`;
-// which islands follow the new rule for edges. All of them: return true
-LAND.edge = o => !!(o.big && BIG[o.big] && BIG[o.big].edges);
 function landMake(far, rock, big, fade) {
   const m = new THREE.ShaderMaterial({
     name: far ? 'land far' : rock ? 'land rock' : 'land',
