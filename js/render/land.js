@@ -51,7 +51,7 @@ void main() {
   #else
   mat4 mI=modelMatrix; vPolyW=mat3(modelMatrix)*position; { float h0=modelMatrix[3].y-max(tiAt(modelMatrix[3].xz),0.0); if(h0>3.0) vPolyW.y+=h0; } // (what turns high up, a mill's sails, is not in the surf)
   #endif
-  vec3 W=(mI*vec4(position,1.0)).xyz; vTi=tiAt(W.xz); vec3 n=normalize(mat3(modelMatrix)*n0); float eye=dot(n,cameraPosition-W); if(eye<0.0&&!soft) n=-n;
+  vec3 W=(mI*vec4(position,1.0)).xyz; vTi=tiAt(W.xz); vec3 n=normalize(mat3(modelMatrix)*n0); float eye=dot(n,cameraPosition-W); if(soft?n.y<0.0:eye<0.0) n=-n;
   #include <project_vertex>
   #include <fog_vertex>
   float ph=fract(sin(dot(floor(n*5.0+0.5),vec3(12.9898,78.233,37.719)))*43758.5453);
@@ -70,7 +70,7 @@ void main() {
   ${far && !big ? '' : 'vE=aE.xyz;'}
   ${far ? `vAlb*=L; ${big ? 'if(!made) ' : ''}${POLY_KNEE.replace(/outgoingLight/g, 'vAlb')}` : `vLit=L; vN=n; vShI=vec2(aSh.w>0.995?0.0:min(1.0,dot(aSh,uShW)*1.03), uFl.w>0.0&&distance(modelMatrix[3].xz,uFl.xy)<3.0?1.0:0.0); if(made) vShI.y+=2.0;
   // a back that nobody can see (islands/seen.js) goes no further than this: all three corners to one place off the screen
-  if(eye<-0.03&&aSh.w<0.995&&mod(floor(aSh.w*255.0+0.5),2.0)>0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);`}
+  if(!soft&&eye<-0.03&&aSh.w<0.995&&mod(floor(aSh.w*255.0+0.5),2.0)>0.5) gl_Position=vec4(2.0,2.0,2.0,1.0);`}
 }`;
 // THE LINE ALONG AN EDGE, one rule for every rock on every island: thin and soft, by distance alone, gone from 140 to 240 m from the camera, before it is thinner than a dot on the
 // screen. aE says where it runs (edgesOf, islands/geo-kit.js). It is worked out from the model itself, so a new rock has it without anybody doing anything:
