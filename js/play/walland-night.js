@@ -725,6 +725,11 @@ HB_ARRIVE.push(e => {
   };
 }
 const wntHere = () => lndHere() && LND.g.visible && LND.far < 900;
+// (and while it lasts the sea has nothing else for him: no tow that comes back, no event)
+{
+  const _d = dirBusy;
+  dirBusy = function () { return (WNH.on || wntRun()) && wntHere() ? true : _d.apply(this, arguments); };
+}
 // (as long as he has it aboard the water does not shut the cove again, once it has let go of it)
 WTD.keep.push(() => (wntRun() && WTD.v > WTC.OPEN + 0.18 ? WTC.OPEN + 0.18 : null));
 function wntTick(dt) {
