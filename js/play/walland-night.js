@@ -195,7 +195,7 @@ const wntLoopAt = i => WNT.LOOP[((i % WNT.LOOP.length) + WNT.LOOP.length) % WNT.
 function wntPut(kind, i, dir) {
   const p = wntLoopAt(i), q = wntLoopAt(i + dir);
   if (WNH.on && WNH.g) WNH.g.visible = false;
-  Object.assign(WNH, { on: true, kind, g: wntShip(kind), x: p[0], z: p[1], h: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])), sp: WNT.ROUND, mode: 'round', i: i + dir, dir, t: 0, d: 0, clear: false, near: 0, lost: 0, glim: 0, stall: 0, la: 0, lk: 1, see: 0, blind: 0, lostT: 0, far: 0, min: 1e9, last: null, held: 0, throws: 0, heel: 0 });
+  Object.assign(WNH, { on: true, kind, g: wntShip(kind), x: p[0], z: p[1], h: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])), sp: WNT.ROUND, mode: 'round', i: i + dir, dir, t: 0, d: 0, clear: false, near: 0, lost: 0, done: 0, glim: 0, stall: 0, la: 0, lk: 1, see: 0, blind: 0, lostT: 0, far: 0, min: 1e9, last: null, held: 0, throws: 0, heel: 0 });
   WNH.g.visible = true;
   WNH.at = time;
 }
@@ -240,7 +240,7 @@ function wntShow() {
 const wntMode = m => { WNH.mode = m; WNH.t = 0; };
 function wntHunt(dt) {
   const H = WNH, S = WNT.S, X = B.x - S.x, Z = B.z - S.z, dx = X - H.x, dz = Z - H.z, d = Math.hypot(dx, dz) || 1, to = Math.atan2(-dx, -dz), pir = H.kind === 'pirate', clear = d < 330 && !(WTC.in > 0.3) && wntClear(H.x, H.z, X, Z),
-    v = pir ? 1 : wntShow(), G = WNT.SEE, off = Math.abs(wrapA(to - H.h - H.la)), prey = (pir || LND.s.n === 1) && LND.st === 'sail' && !(H.blind > 0);
+    v = pir ? 1 : wntShow(), G = WNT.SEE, off = Math.abs(wrapA(to - H.h - H.la)), prey = (pir ? !H.lost && !H.done : LND.s.n === 1) && LND.st === 'sail' && !(H.blind > 0);
   H.t += dt;
   H.d = d;
   H.clear = clear;
@@ -300,7 +300,7 @@ function wntHunt(dt) {
   } else if (H.mode === 'away') {
     const p = wntLoopAt(H.i);
     if (wntSail(p[0], p[1], 6, dt, 0.5) < 26) H.i += H.dir;
-    if (H.t > 26) wntMode(pir ? 'gone' : 'round');
+    if (pir ? H.t > 12 && (!H.clear || H.d > 300) : H.t > 26) wntMode(pir ? 'gone' : 'round'); // (nobody vanishes before his eyes)
   }
   H.la += clamp(wrapA(sweep - H.la) * k, -2.4, 2.4) * dt;
   // a close thing: she came by, and saw nothing
@@ -353,7 +353,7 @@ function wntBack() {
   // (whoever shook her off has earned it: she goes, and for a while nobody comes)
   H.blind = Math.max(H.blind, H.lost ? 16 : 5);
   wntMode(H.kind === 'pirate' || H.lost ? 'away' : 'round');
-  H.lost = 0;
+  if (H.kind !== 'pirate') H.lost = 0;
 }
 // caught: alongside, a few words, the cradle over the side. Three and a half seconds, and she goes
 function wntCatch() {
@@ -384,7 +384,7 @@ function wntHalt(dt) {
   // (away from him, the way that leaves him alone longest)
   let b = null;
   for (const dir of [1, -1]) { let j = 0, e = 1e9; WNT.LOOP.forEach((p, i) => { const q = Math.hypot(p[0] - H.x, p[1] - H.z); if (q < e) (e = q), (j = i); }); const p = wntLoopAt(j + dir * 2), q = Math.hypot(p[0] - B.x + WNT.S.x, p[1] - B.z + WNT.S.z); if (!b || q > b.q) b = { q, i: j + dir, dir }; }
-  Object.assign(H, { i: b.i, dir: b.dir, blind: 46, see: 0, last: null, lostT: 0 });
+  Object.assign(H, { done: 1, i: b.i, dir: b.dir, blind: 46, see: 0, last: null, lostT: 0 });
   wntMode('away');
 }
 // ---------- the cradle ----------

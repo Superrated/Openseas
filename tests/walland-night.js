@@ -16,6 +16,7 @@ const PLAN=pg=>pg.evaluate(()=>{R.brain=()=>{};const free=(x,z)=>LND.F.O[wrcCell
   return b?b.h:WIND.wf+NG*(wrapA(B.h-WIND.wf)>0?1:-1)};
  inX=()=>{if(!R.T||LND.st!=='sail')return 0;const M=R.hab;if(time>(R.pt||0)){R.pt=time+(M.slow||.5);R.ph=R.plan();if(M.wob)R.ph+=(Math.random()-.5)*M.wob}if(M.away&&time>(R.look||0)){R.look=time+6+9*Math.random();R.aw=time+1+1.5*Math.random()}if(M.away&&time<R.aw)return 0;
   const w=clamp(-wrapA(R.ph-B.h)*2.2,-1,1);R.hx=(R.hx||0)+(w-(R.hx||0))*.2;return Math.abs(R.hx)<.05?0:R.hx};inY=()=>0;});
+//   node walland-landings.js day [winds] [seeds]   the black sail by day: lost behind rocks, over the flats, or not minded at all
 module.exports=async(pg,what,args)=>{
 await pg.evaluate(()=>{R.ready=async()=>{for(let i=0;i<900&&!(WNG.P&&WNB.T&&WTC.made);i++){tick();await new Promise(r=>RealTimeout(r,1))}};
  R.night=async(k,w,tod)=>{R.tod=tod||.92;for(let i=0;tod&&i<400&&DARK>.2;i++)tick();wallandNight(k);for(let i=0;i<30;i++){tick();await new Promise(r=>RealTimeout(r,2))}windFrom(w);R.tod=tod||.92;await R.ready();for(let i=0;i<5;i++){tick();await new Promise(r=>RealTimeout(r,130))}};});
@@ -25,7 +26,7 @@ if(what==='dark'){const [list,w='200',out='out/nt']=args;await pg.evaluate(async
   const P=o.match(/p(\d+)(s?)(m?)/);if(P){const a=B.h+(P[3]?.25:-.12),d=+P[1];LND.s.n=1;wntPut('patrol',1,1);WNH.x=x-Math.sin(a)*d;WNH.z=z-Math.cos(a)*d;WNH.h=a+Math.PI+(P[2]?0:.5);if(P[2])WNH.mode='chase',WNH.last=[x,z],WNH.lk=1;for(let i=0;i<14;i++)tick();}
   const b=o.match(/b(-?[\d.]*)/);if(b){const dx=x-LND.LAMP[0],dz=z-LND.LAMP[2],a=Math.atan2(dz,dx)-(+(b[1]||0))*-.42*-1;let g=0;while(Math.abs(wrapA(WNB.ba-a))>.03&&g++<900)tick(1/50)}
   await SHOT(n);R.pin=null;return [x,z,o,'lit '+(WNB.lit||0).toFixed(2),'table '+(wntBeamIn(x,z)===null?'dark':'open'),WNH.on?'patrol '+WNH.mode+' '+(WNH.d|0)+' clear '+WNH.clear:'',R.said.splice(0).filter(t=>!/hint/.test(t)).join('/')].join(' ')},[+x,+z,+h,o,out+'_'+k++]);console.log(r)}}
-if(what==='night'||what==='film')await PLAN(pg);
+if(/night|film|day/.test(what))await PLAN(pg);
 if(what==='night'){const [winds='200',habits='careful,bold,clumsy,still,west,quits',seeds='1',tides='']=args;
 await pg.evaluate(()=>{ R.habs={careful:{care:1,flee:1},bold:{flee:1,margin:1},clumsy:{care:1,flee:1,slow:1.6,wob:.5,away:1},still:{care:0,flee:1,stop:1},west:{care:1,flee:1,west:1},quits:{care:1,flee:1,quit:90},none:{}};
  R.go1=async(hab,w,tide,seed)=>{R.hab=R.habs[hab];R.T=null;R.tod=0;await R.night('hut',w);R.tod=0;windFrom(w);{let s=seed*7919+13;Math.random=()=>{s=(s*16807)%2147483647;return s/2147483647}}
@@ -60,4 +61,8 @@ if(what==='film'){const o=await pg.evaluate(async out=>{const L=[];const hold=as
    if(m==='round')B.h+=clamp(wrapA(Math.atan2(-(WNH.x+LND.S.x-B.x),-(WNH.z+LND.S.z-B.z))-B.h),-.04,.04);else if(!R.T){R.T=R.way(300,230)}
    if(m==='chase'&&i%200===0)await SHOT(out+'_8q'+(n++));tick();if(i%10===0)await new Promise(r=>RealTimeout(r,1))}L.push((time-t0|0)+' end on '+WNH.on+' '+WNH.mode+' loot '+LOOT.list.length+say());R.T=null}
  return L},args[0]||'out/fc');console.log(o.join('\n'))}
+if(what==='day')for(const s of (args[1]||'1,2').split(','))for(const w of (args[0]||'225,0,90,180').split(','))for(const h of ['rocks','flats','sails on'])console.log(await pg.evaluate(async([w,h,s])=>{{let q=s*7919+13;Math.random=()=>{q=(q*16807)%2147483647;return q/2147483647}}
+ R.T=null;LOOT.list.length=0;await R.night('pirate',w,.45);await put(470,-262,1.57,5);wntPut('pirate',13,1);R.hab={care:0,flee:h!=='sails on'};R.goal=h==='flats'?[300,230]:[-170,-262];R.T=R.way(...(h==='flats'?[300,230]:[-170,-262]));
+ const c0=WNT.caught=0,t0=time;let m='',L=[],mx=0;for(let i=0;i<4400&&WNH.on;i++){if(WNH.mode!==m){m=WNH.mode;L.push((time-t0|0)+m[0]+(WNH.d|0))}tick();if(i%10===0)await new Promise(r=>RealTimeout(r,1))}R.T=null;
+ return ['wind '+w,h,'caught '+WNT.caught,'casks '+(WNT.casks||[]).filter(q=>LOOT.list.includes(q)).length,(time-t0|0)+' s',L.join(' ')].join(' | ')},[+w,h,+s]))
 };
