@@ -14,11 +14,14 @@ BIG.Walland = {
   deep: [[-169.5, -208, 7, 3], [-169, -198, 6, 3], [-164.5, -186, 6, 3], [-157, -176, 8, 3], [-146, -161, 13.5, 3], [-149.5, -147.5, 6, 3], [45, 113, 12], [47, 126, 12]],
   // (the last two: the knoll the church stands on, and the wooded back of the arm that closes the bay)
   hills: [[-30, -100, 30, 135], [85, -85, 20, 105], [-130, -50, 13, 110], [500, 45, 8, 70], [0, 36, 5.5, 52, 0], [128, 138, 7, 44, 0], [-150, 62, 7, 75], [-300, 62, 6, 70], [-268, 122, 7, 52, 0.1], [-128, 118, 6, 48, 0.1], [-440, 96, 5, 60, 0.2]],
+  // (the long basalt wall is broken: two peaks with a notch between them where a stream comes down, a third peak at its east end; and the low cliff of the wood has a head of its own)
+  rims: [[-34, -184, 46, 10], [6, -160, 24, -13, 0.3], [50, -172, 34, 7], [102, -192, 40, 11], [134, -202, 22, -6], [262, -184, 50, 8], [330, -136, 34, -4]],
+  stains: [[-48, -183, 15, 'white', 2, 17], [84, -178, 11, 'white', 2, 14], [-22, -168, 7, 'rust', 3, 22], [34, -169, 9, 'rust', 1, 16], [112, -192, 12, 'rust', 4, 24], [6, -160, 9, 'wet', 0, 40], [60, -171, 10, 'moss', 1, 14], [140, -203, 14, 'moss', 1, 15], [180, -209, 12, 'rust', 1, 12], [-100, -181, 14, 'white', 2, 15], [-76, -182, 7, 'rust', 2, 20], [-232, -181, 17, 'white', 2, 19], [-272, -158, 10, 'wet', 0, 40], [-300, -139, 12, 'rust', 1, 16], [-340, -119, 12, 'moss', 1, 14], [262, -182, 12, 'white', 2, 10], [300, -168, 12, 'rust', 1, 12], [400, -112, 12, 'moss', 1, 12], [352, -122, 7, 'wet', 0, 40]],
   // (from the jetty through the village up to the church; along the front to the houses on the arm; over the meadow to the mill)
   ways: [[[42, 88], [40, 70], [31, 60], [16, 55], [4, 48]], [[40, 70], [64, 66], [90, 72], [108, 96], [114, 124]], [[4, 48], [-40, 62], [-100, 88], [-160, 84], [-208, 102]], [[214, 172], [230, 120], [262, 70], [330, 40], [430, 46], [505, 52]]],
   parts: [
     {
-      name: 'De Duinen', pin: { canoe: [-521, 32] }, at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 6, rise: 45, kind: 'dunes', rough: 1.3,
+      name: 'De Duinen', pin: { canoe: [-521, 32] }, at: [-470, 30], shore: 'beach', wide: 17, edge: 1.7, high: 4.6, rise: 45, kind: 'dunes', rough: 1.3, crest: 9.5, net: 4.6,
       dials: { palette: 'Ochre & teal', tint: { grass: ['#cfca7e', '#e6d9a4', '#a9b660'], sand: '#f0dfae' }, dry: 0.9, green: 0.05, marks: 'bones pyre canoe' },
       things: [['tuft', 210, 5, 200, 1.5, 0.75], ['gorse', 12, 10, 200, 1, 0.7], ['wind', 1.6, 25, 200, 0.9, 0.6]]
     },

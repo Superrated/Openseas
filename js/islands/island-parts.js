@@ -12,7 +12,7 @@
 //             reach  how far (m) its height pushes into its neighbours: a beach takes 30 of them, so that the cliff next door comes down in time
 //             roll   how far (m) the ground swells and sinks behind a beach (2.6)     bank   how high the turf stands where it breaks off above the sand: in places only (2)
 //             steps  laid out in terraces, each so many metres high
-//             kind   'marsh' (creeks) or 'dunes', if the ground is not just ground
+//             kind   'marsh' (creeks) or 'dunes', if the ground is not just ground     crest  dunes in waves with a sharp edge, so many metres high     net  how fine the ground is in its middle level (m; 6.8)
 //             dials  what the generator should make of it (settingsFor)
 //             things what grows and stands there (partThings, below)
 // =====================================================================
@@ -40,7 +40,7 @@ function* bigMake(name) {
     T = S.tau || 20,
     C = bigNook(yield* shapeCoast(S.coast, S.seed, 3), S.nook),
     K = S.parts,
-    PT = K.map(p => ({ x: p.at[0], z: p.at[1], reach: p.reach === undefined ? (p.shore === 'beach' ? 46 : 0) : p.reach, soft: p.shore === 'beach' ? 1 : 0, wide: p.wide || 12, edge: p.edge === undefined ? (p.shore === 'beach' ? 1.7 : 14) : p.edge, high: p.high || 0, rise: p.rise || 60, rough: p.rough === undefined ? 1 : p.rough, kind: p.kind,
+    PT = K.map(p => ({ x: p.at[0], z: p.at[1], reach: p.reach === undefined ? (p.shore === 'beach' ? 46 : 0) : p.reach, soft: p.shore === 'beach' ? 1 : 0, wide: p.wide || 12, edge: p.edge === undefined ? (p.shore === 'beach' ? 1.7 : 14) : p.edge, high: p.high || 0, rise: p.rise || 60, rough: p.rough === undefined ? 1 : p.rough, kind: p.kind, crest: p.crest,
       steps: p.steps || 0, roll: p.roll === undefined ? 2.6 : p.roll, bank: p.bank === undefined ? 2 : p.bank }));
   // metres from the coast, on a grid
   const H = 4, X0 = C.x0 - 60, Z0 = C.z0 - 60, W = Math.ceil((C.x1 - C.x0 + 120) / H) + 2, V = Math.ceil((C.z1 - C.z0 + 120) / H) + 2, G = new Float32Array(W * V), near = shapeNear(C.O, C.NR);
@@ -83,6 +83,12 @@ function* bigMake(name) {
       return w;
     },
     sd = S.seed,
+    // dunes with a crest: [where on the wave (0 to 0.7 the long windward side, from there to 1 the steep lee), how high (0 to 1)]. The west wind made them, some were blown open
+    dune = (x, z) => {
+      const a = fbm(x * 0.011 + 5, z * 0.011, sd + 415), b = fbm(x * 0.03, z * 0.03 + 8, sd + 416), f = (x * 0.9 + z * 0.34) / 49 + 2.1 * a + 0.5 * b + 40, u = f - Math.floor(f),
+        k = clamp(0.62 + 1.9 * fbm(Math.floor(f) * 3.7 + x * 0.006, z * 0.02 + 3, sd + 417), 0.16, 1);
+      return [u, k * (u < 0.7 ? Math.pow(u / 0.7, 1.35) : Math.pow((1 - u) / 0.3, 1.15))];
+    },
     endOf = q => smooth(0.3, 0.44, q), // (how much of the shore is a beach: 0 where the cliff still stands, 1 where it is gone)
     y = (x, z) => {
       const e = d(x, z), W2 = weigh(x, z, true), n1 = fbm(x * 0.021 + 3, z * 0.021, sd + 401), n2 = fbm(x * 0.06, z * 0.06 + 5, sd + 402), n3 = fbm(x * 0.12, z * 0.12, sd + 403);
@@ -98,7 +104,8 @@ function* bigMake(name) {
           v += 0.35 * n2 - 2.1 * smooth(0.075, 0.02, c) * smooth(2, 9, e);
         } else if (p.kind === 'dunes') {
           const c = 1 - Math.abs(fbm(x * 0.03 + 0.4 * n1, z * 0.044, sd + 405)) * 3.2;
-          v += p.rough * 5.2 * Math.pow(Math.max(0, c), 1.25) * smooth(5, 26, e);
+          if (p.crest) { const q = dune(x, z); v += q[1] * p.crest * (0.2 + 0.8 * smooth(4, 24, e)) * smooth(1, 9, e) + 0.35 * n2; }
+          else v += p.rough * 5.2 * Math.pow(Math.max(0, c), 1.25) * smooth(5, 26, e);
         } else if (p.soft) {
           // (long swells of the ground, and stretches where the turf stands a step above the sand; between them the meadow runs out into the beach)
           const g1 = fbm(x * 0.0125 + 21, z * 0.0125, sd + 406), g2 = fbm(x * 0.015 + 4, z * 0.015 + 31, sd + 407);
@@ -116,6 +123,12 @@ function* bigMake(name) {
         const run = 36 * (1 - smooth(0.7, 0.985, q)), up = r > lo ? smooth(0, 1, clamp(e / Math.max(run, 0.01), 0, 1)) : 1;
         r += g * (1 - up) * (lo - r);
       }
+      // (rims: where the top of a cliff climbs to a peak or sinks into a notch. Up to the very edge, and not where there is a beach)
+      if (S.rims)
+        for (const q of S.rims) {
+          const h = Math.hypot(x - q[0], z - q[1]) / q[2];
+          if (h < 1) r += q[3] * smooth(1, q[4] || 0.1, h) * (1 - g);
+        }
       if (S.hills)
         for (const q of S.hills) {
           const h = Math.hypot(x - q[0], z - q[1]) / q[3];
@@ -221,7 +234,46 @@ function* bigMake(name) {
   yield 0;
   const at = (x, z) => { let b = 0, m = 1e9; for (let k = 0; k < PT.length; k++) { const q = Math.hypot(x - PT[k].x, z - PT[k].z); if (q < m) m = q, (b = k); } return b; },
     mixAt = (x, z, f) => { const W2 = weigh(x, z, true); let s = 0; for (let k = 0; k < W2.length; k++) s += W2[k] * PT[k][f]; return s; };
-  return (BIG_AT[name] = { S, C, d, y, yq, lie, way, parts, weigh, at, soft: (x, z) => smooth(0.36, 0.62, mixAt(x, z, 'soft')), end: (x, z) => mixAt(x, z, 'soft'), wide: (x, z) => mixAt(x, z, 'wide'), len: C.len });
+  return (BIG_AT[name] = { S, C, d, y, yq, lie, way, dune, parts, weigh, at, soft: (x, z) => smooth(0.36, 0.62, mixAt(x, z, 'soft')), end: (x, z) => mixAt(x, z, 'soft'), wide: (x, z) => mixAt(x, z, 'wide'), len: C.len });
+}
+// what rain, rust, moss and birds have done to a cliff: the colour of its stone, by place. (S.stains: [x, z, half as wide, 'white' | 'rust' | 'moss' | 'wet', from how far under the edge (m), to how far]; and in wide bands
+// along the whole coast a warmer and a cooler stone, darker to the foot.) G: a Geo of the part, ox, oz its place. It costs no triangle and is the same at every distance
+function* bigStain(big, G, ox, oz, edge) {
+  const S = big.S, P = G.p, C = G.c, L = S.stains || [], sd = S.seed, TO = { white: [1.5, 1.52, 1.5, 0.66], rust: [0.66, 0.36, 0.2, 0.62], moss: [0.28, 0.42, 0.13, 0.6], wet: [0.1, 0.12, 0.16, 0.62] };
+  let t0 = performance.now();
+  for (let i = 0; i < P.length; i += 9) {
+    if ((i & 2303) === 0 && performance.now() - t0 > 2) { yield 0; t0 = performance.now(); }
+    const x = (P[i] + P[i + 3] + P[i + 6]) / 3 + ox, y = (P[i + 1] + P[i + 4] + P[i + 7]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3 + oz;
+    if (y < 0.4) continue;
+    const d = big.d(x, z);
+    if (d > 2.6 || d < -4.5 || big.end(x, z) > 0.3) continue;
+    const top = big.yq(x + 0, z + 0), u = top - y;
+    if (u < 1.1) continue;
+    // (is it stone? what is greener than it is red is turf that hangs over)
+    const r0 = C[i] % GEO_MADE, g0 = C[i + 1] % 8;
+    if (g0 > r0 * 1.16 && g0 > C[i + 2] * 1.25) continue;
+    const n1 = fbm(x * 0.021 + 2, z * 0.021, sd + 451), n2 = fbm(x * 0.09 + 4, z * 0.09 + y * 0.02, sd + 452), n3 = fbm(x * 0.35, z * 0.35 + y * 0.05, sd + 453),
+      w = clamp(n1 * 3.4, -1, 1), low = smooth(0.55, 0.06, y / Math.max(4, top));
+    let m = [1 + 0.17 * w + 0.16 * n3, 1 + 0.05 * w + 0.16 * n3, 1 - 0.13 * w + 0.16 * n3];
+    m = m.map((v, k) => v * (1.1 - [0.34, 0.27, 0.22][k] * low));
+    let to = null, k = 0;
+    // (moss where water seeps, in tongues from the edge down)
+    const se = smooth(0.1, 0.3, n2) * smooth(16 + 20 * n3, 3, u);
+    if (se > 0.02) (to = TO.moss), (k = se * 0.55);
+    for (const q of L) {
+      const e = Math.hypot(x - q[0], z - q[1]) / q[2];
+      if (e > 1.2) continue;
+      const a = smooth(1.15, 0.5, e + 0.5 * n3) * smooth(q[4] - 1, q[4] + 1.5, u) * smooth((q[5] || 99) * (1 + 1.3 * n3), (q[5] || 99) * (0.55 + 1.3 * n3), u) * (q[3] === 'white' ? smooth(-0.16, 0.06, fbm(x * 0.5, z * 0.5, sd + 454)) : 1);
+      if (a > k) (to = TO[q[3]]), (k = a);
+    }
+    if (to) k *= to[3];
+    const lum = r0 * 0.3 + g0 * 0.59 + C[i + 2] * 0.11;
+    for (let j = i; j < i + 9; j += 3) {
+      const a = C[j] >= GEO_MADE ? GEO_MADE : 0, e = 8 * Math.floor(C[j + 1] / 8), V = [C[j] - a, C[j + 1] - e, C[j + 2]];
+      for (let q = 0; q < 3; q++) { V[q] *= m[q]; if (to) V[q] += (to[q] * (0.35 + 1.1 * lum) - V[q]) * k; V[q] = clamp(V[q], 0.004, 1.95); }
+      C[j] = a + V[0]; C[j + 1] = e + V[1]; C[j + 2] = V[2];
+    }
+  }
 }
 // all of it at once (the tests, and tools/far-bake)
 function bigFull(name) {
