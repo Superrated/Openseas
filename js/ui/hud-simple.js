@@ -30,19 +30,39 @@ coinEl.onclick = () => {
 // the button that changes, and the gauge that glows
 // 10 times a second, and the page is only touched when something changed (reading offsetWidth forces a
 // layout and every class or style write a restyle, which on a phone was a steady cost every frame)
+// WHENEVER THE GAME SAYS "LESS SAIL", THE BUTTON IS THERE. Any line on the screen with those words in it brings it up, and keeps it until well after the line has gone:
+// before the oars and a call across the water, and also if you never had that button before. (The warning for a squall came with the wind still light: no button.)
+const LESS = { t: 0 };
+const lessAsk = t => {
+  if (!/less sail/i.test(t || '')) return;
+  LESS.t = 12;
+  if (typeof OB !== 'undefined' && !OB.reefTold) (OB.reefTold = true), obApply();
+};
+for (const n of ['hint', 'seaPill', 'say', 'sayNow', 'evShow', 'crsHint', 'chaseSay']) {
+  const f = window[n];
+  if (typeof f !== 'function') continue;
+  window[n] = function () {
+    for (const a of arguments) if (typeof a === 'string') lessAsk(a);
+    // (already done, or the Dock button stands in that place: then he is not told to tap it)
+    if (n === 'seaPill' && arguments[0] && (B.reef || document.body.classList.contains('ctxDock'))) arguments[0] = arguments[0].replace(' · tap Less sail', B.reef ? ' · you are ready' : '');
+    return f.apply(this, arguments);
+  };
+}
 const HUDS = { t: 0, k: '', sh: null, bc: null };
 function hudSimpleTick(dt) {
   HUDS.t -= dt || 0.016;
   if (HUDS.t > 0) return;
   HUDS.t = 0.1;
+  LESS.t = typeof SQ !== 'undefined' && SQ.on && SQ.k > 0.1 ? Math.max(LESS.t, 3) : LESS.t - 0.1;
+  const less = LESS.t > 0;
   const dock = $('bShore'),
     row = $('bRow'),
     docked = typeof DOCK !== 'undefined' && DOCK.on;
   const dockOn = !!(dock && !docked && dock.offsetWidth > 0),
     // (somebody to hail: that comes before the oars and the sail)
-    hailOn = !dockOn && ($('bHail').style.display === 'flex' || $('bChat').style.display === 'flex'),
-    rowOn = !dockOn && !hailOn && !!row && row.style.display !== 'none';
-  const reefOn = !dockOn && !rowOn && !hailOn && !!((typeof CRS !== 'undefined' && CRS.on && CRS.i === 3) || B.reef || WIND.ws > 0.95 || B.over > 0.15 || (WX.stS || 0) > 0.4);
+    hailOn = !dockOn && !less && ($('bHail').style.display === 'flex' || $('bChat').style.display === 'flex'),
+    rowOn = !dockOn && !hailOn && !less && !!row && row.style.display !== 'none';
+  const reefOn = !dockOn && !rowOn && !hailOn && !!(less || (typeof CRS !== 'undefined' && CRS.on && CRS.i === 3) || B.reef || WIND.ws > 0.95 || B.over > 0.15 || (WX.stS || 0) > 0.4);
   const k = +dockOn + '' + +rowOn + +reefOn + +hailOn + +!!SET.dev;
   if (k !== HUDS.k) {
     HUDS.k = k;

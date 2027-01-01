@@ -1,6 +1,6 @@
 // an island that is short of something (the news, play/world-news.js) must say so everywhere: this sets the bad harvest at Veerhaven,
-// ties up there and lists what the market sells, what it says they want, what the harbourmaster says first, and whether the row for
-// the soup kitchen stands in front of "More here". Pictures: out/<tag>_harbour.png, out/<tag>_market.png.
+// ties up there and lists what the market sells, what it says they want, what the harbourmaster says first, and whether the
+// market's row in the harbour says it too. Pictures: out/<tag>_harbour.png, out/<tag>_market.png.
 //   node need.js [out/game] [tag]        (from tests/, after prep.sh)
 (async()=>{const [root='out/game',tag='need']=process.argv.slice(2);
 const k=await require('./kit.js')(root,{seed:5,dpr:1.25});const {pg}=k;await pg.setViewportSize({width:412,height:860});await k.go(2);await pg.evaluate(()=>menuAct('play'));await k.go(2);
@@ -17,6 +17,6 @@ const h=await pg.evaluate(()=>{for(let q=0;q<12&&typeof HBT!=='undefined'&&HBT.o
  const rows=[...document.querySelectorAll('#pnl .hbList > button, #pnl .hbRest > button')].map(b=>(b.closest('.hbRest')?'   (more) ':'')+b.textContent.trim().replace(/\s+/g,' ').slice(0,60));return {rows,txt:$('pnlB').innerText.slice(0,300)}});
 console.log('harbour menu:\n  '+h.rows.join('\n  '));await pg.screenshot({path:`out/${tag}_harbour.png`});
 await pg.evaluate(()=>{openTrade(__e);TEST.step(.05)});await pg.waitForTimeout(300);
-const m=await pg.evaluate(()=>[...document.querySelectorAll('#pnlB .th, #pnlB p.sub')].map(d=>d.textContent.trim()));console.log('market: '+m.join(' | '));await pg.screenshot({path:`out/${tag}_market.png`});
-const er=await pg.evaluate(()=>TEST.errors.splice(0));const bad=r.food.length||!/short of food|food we want/.test(r.tip||'')||h.rows.some(t=>/\(more\).*soup kitchen/i.test(t))||!/they want food/.test(m.join(' '))||er.length;
+const m=await pg.evaluate(()=>{openTrade(__e,'sell');const a=[...document.querySelectorAll('#pnlB .th, #pnlB p.sub')].map(d=>d.textContent.trim());openTrade(__e,'buy');return a.concat([...document.querySelectorAll('#pnlB .th, #pnlB p.sub')].map(d=>d.textContent.trim()))});console.log('market: '+m.join(' | '));await pg.screenshot({path:`out/${tag}_market.png`});
+const er=await pg.evaluate(()=>TEST.errors.splice(0));const bad=r.food.length||!/short of food|food we want/.test(r.tip||'')||!h.rows.some(t=>/market.*food/i.test(t))||!/[Tt]hey want food/.test(m.join(' '))||er.length;
 console.log(er.length?'ERRORS '+er.join(' | '):'',bad?'FAILED':'ok');await k.end();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -143,13 +143,13 @@ const WWR_STALL = (x, full) => {
   openTrade = function (e) {
     const r = _ot.apply(this, arguments),
       g = priceList(e).gone,
-      t = $('pnlB').querySelector('.th');
+      t = TRD.page === 'buy' && $('pnlB').querySelector('.tabs');
     if (!g || !t) return r;
     const n = 1 + (Math.abs(e.o.seed | 0) % 2),
       d = document.createElement('div');
     d.className = 'warStall';
     d.innerHTML = '<svg viewBox="0 0 300 66" width="100%">' + [0, 1, 2].map(i => WWR_STALL(6 + i * 100, i !== n && !(warGrey() > 2 && i === (n + 1) % 3))).join('') + '</svg><p class="sub">' + (lineFrom('war.stall', { good: g }, e.o.seed | 0) || g + ': gone to the King’s ships') + '</p>';
-    t.append(d); // (inside the heading: so it goes and comes with its page)
+    t.after(d);
     return r;
   };
 }

@@ -34,7 +34,7 @@ const COG_NAMES = [
   b.onclick = () => {
     if (!COG.e) return;
     LOG.spec.hails++;
-    openTrade(COG.e);
+    openTrade(COG.e, 'new');
     say(COG.name, lineFrom('cog.hail') || 'Come aboard, quick, we have a tide to catch.');
   };
 }

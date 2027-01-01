@@ -37,7 +37,7 @@ const OB_STEPS = [
     id: 'job',
     unlock: [],
     text: () =>
-      '<b>Earn a name.</b> At a harbour, open the <b>Jobs board</b> and take a cargo run or an islander’s errand. Admiral Vane only races sailors who’ve done some work.',
+      '<b>Earn a name.</b> At a harbour, open <b>Jobs</b> and take a cargo run or an islander’s errand. Admiral Vane only races sailors who’ve done some work.',
     done: () => !!(LOG.cargo || LOG.q) || (LOG.cargoStats && LOG.cargoStats.done > 0) || ((LOG.qdone && LOG.qdone.length) | 0) > 0
   },
   {

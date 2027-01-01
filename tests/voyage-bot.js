@@ -79,13 +79,13 @@ function harbour() {
   const e = HBR.e, S = V.S, first = !V.hb[e.o.name];
   V.hb[e.o.name] = (V.hb[e.o.name] || 0) + 1;
   vlog('DOCK', e.o.name + ' coins ' + LOG.coins + ' hull ' + Math.round(LOG.hull) + ' :: ' + [...document.querySelectorAll('#pnlB .hb b')].map(b => b.textContent).join(', '));
-  const re = r => { const b = btns('#pnlB .hb', r)[0]; if (b) b.click(); return !!b; };
+  const re = r => { let b = btns('#pnlB .hb', r)[0]; const m = $('pnlB').querySelector('.hbMore'); if (!b && m) { m.click(); b = btns('#pnlB .hb', r)[0]; if (!b) openHarbour(e); } if (b) b.click(); return !!b; }; // (the rest is a page further: "Around the harbour")
   for (let k = 0, b; k < 30 && (b = $('pnlB').querySelector('.hmOn')); k++) b.click(); // (through everything he has to say)
   if (LOG.hull < S.fix) re(/^.{0,3}Repair/);
   if (first) { re(/Search the island/); re(/Talk to the locals/); }
   re(/^.{0,3}Hand over/);
   // spend: refits, a better ship, sails
-  if (S.buy && re(/The market/)) {
+  if (S.buy && re(/Your boat/)) {
     for (let k = 0; k < 6; k++) {
       const L = [...document.querySelectorAll('#pnlB .tr')].map(r => ({ r, b: r.querySelector('button'), p: +(r.textContent.match(/(\d+)c/) || [0, 0])[1] })).filter(q => q.b && !q.b.disabled && /^(buy|fit|refit)/i.test(q.b.textContent) && q.p >= 50 && q.p < LOG.coins * .8 && !/spice|tea|silk|pearl/i.test(q.r.textContent));
       if (!L.length) break;
@@ -106,7 +106,7 @@ function harbour() {
   }
   // work: a cargo run (two are needed before Vane will race)
   const need = LOG.open === 1 && !LOG.vane.won && regMissions() < VANE_NEED;
-  if (!LOG.cargo && (need || Math.random() < S.jobs) && re(/Jobs board/)) {
+  if (!LOG.cargo && (need || Math.random() < S.jobs) && re(/^.{0,3}Jobs/)) {
     const L = [...document.querySelectorAll('#pnlB .tr')].map(r => ({ r, b: r.querySelector('button'), p: +(r.textContent.match(/(\d+)c/) || [0, 0])[1] })).filter(q => q.b && !q.b.disabled && q.b.textContent === 'Take').sort((a, b) => b.p - a.p);
     if (L.length) { vlog('JOB', L[0].r.textContent.slice(0, 110)); L[0].b.click(); if (!HBR.e) return; }
     else V.n.nojob = (V.n.nojob || 0) + 1;

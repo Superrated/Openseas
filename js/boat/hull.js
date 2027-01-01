@@ -231,37 +231,35 @@ for (const f of FISH.list)
 // ---------- repairs on the harbour card ----------
 const repairFree = () => HBR.e && HBR.e.o.name === 'Zoutmond' && blStep() >= 1; // (the old light's masons: play/big-light.js)
 const repairCost = () => (repairFree() ? 0 : Math.ceil((100 - LOG.hull) * 1.6));
-// repairs, on the harbour card of any inhabited island
+// what it costs here, and what he can pay for: { say, cost, can }
+function repairOffer() {
+  const need = 100 - LOG.hull,
+    n = repairFree() ? need : Math.min(need, Math.floor(LOG.coins / 1.6)),
+    can = n >= 1;
+  return { n, can, cost: repairFree() ? 0 : Math.ceil((can ? n : need) * 1.6), say: 'hull ' + Math.round(LOG.hull) + '%' + (repairFree() ? ' · the masons do it for nothing' : !can ? ' · you cannot pay for it' : n < need ? ' · you can pay for ' + Math.floor(n) + '%' : '') };
+}
+function repairDo() {
+  const R = repairOffer();
+  if (!R.can) return;
+  if (R.cost) coins(-R.cost, 'repairs');
+  LOG.hull = Math.min(100, LOG.hull + R.n);
+  LOG.hullStats.repaired += R.cost;
+  saveLog();
+  ping(620);
+  say('', again('repair', 'The carpenters go over her seams.') + ' Hull ' + Math.round(LOG.hull) + '%.');
+}
+// "Your boat" in the harbour: where there is a shipwright a page with everything about her (openYard, play/trade.js), elsewhere the repair itself
 hbAddRows(60, (e, L) => {
-  if (!(L && L.name && L.name.life === 'Inhabited' && LOG.hull < 99.5)) return null;
-  const c = repairCost(),
-    free = repairFree(),
-    can = free ? 100 - LOG.hull : Math.min(100 - LOG.hull, Math.floor(LOG.coins / 1.6));
-  const b = hbRow(
-    '&#9874;',
-    'Repair the hull',
-    'hull ' +
-      Math.round(LOG.hull) +
-      '% · ' +
-      (can >= 100 - LOG.hull
-        ? free ? 'the masons do it for nothing' : c + ' coins'
-        : can > 0
-          ? 'you can pay for ' + Math.floor(can) + '%'
-          : 'you cannot pay for it'),
-    () => {
-      const pay = free ? 0 : Math.ceil(can * 1.6);
-      if (pay) coins(-pay, 'repairs');
-      LOG.hull = Math.min(100, LOG.hull + can);
-      LOG.hullStats.repaired += pay;
-      saveLog();
-      ping(620);
-      say('', again('repair', 'The carpenters go over her seams.') + ' Hull ' + Math.round(LOG.hull) + '%.');
-      openHarbour(e);
-    },
-    can < 1
-  );
-  if (LOG.hull < 60) b.classList.add('gold');
-  return b;
+  if (!(L && L.name && L.name.life === 'Inhabited')) return null;
+  const R = repairOffer(),
+    hurt = LOG.hull < 99.5;
+  if (yardHere(e)) return hbRow('&#9874;', 'Your boat', hurt ? R.say : 'repairs and fittings', () => openYard(e));
+  return hurt
+    ? hbRow('&#9874;', 'Repair your boat', R.say + (R.can && R.cost ? ' · ' + R.cost + ' coins' : ''), () => {
+        repairDo();
+        openHarbour(e);
+      }, !R.can)
+    : null;
 });
 // ---------- refits at the shipwright ----------
 // (straight under what else the shipwright does, as one list: there were two, with two kinds of row and two words for the button)

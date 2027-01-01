@@ -114,7 +114,7 @@ HB_AFTER.push((e, box) => {
     box.append(b);
   }
 });
-hbAddRows(12, (e, L) =>
+hbAddRows(27, (e, L) =>
   hmLives(L)
     ? hbRow('&#9875;', 'Ask the harbourmaster', '', () => {
         // never the same line twice in a row

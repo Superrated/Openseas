@@ -136,3 +136,44 @@ const cloudMat = new THREE.MeshToonMaterial({
   opacity: 0.88
 });
 const CLOUDG = new THREE.IcosahedronGeometry(1, 1);
+
+// THROUGH THE SPYGLASS a thing at 800 m is as large in the picture as one at 200 m, so it must be made as well as one at 200 m: how much detail something gets goes by how large it
+// is seen, not by how far off it is. GLASS.k is what a distance counts for (1 without the glass, about a quarter with it); glassK() says so for one place, because only what the glass
+// points at gets it: the rest is not in the picture. Used by the islands (islands/lab-streaming.js, island-levels.js), the edge lines (render/land.js) and every two-level model (below).
+const GLASS = { k: 1, u: { value: 1 }, off: 99, ax: 0, az: -1 };
+const _gV = new THREE.Vector3();
+function glassTick(dt) {
+  const on = typeof SPY !== 'undefined' && SPY.k > 0.35;
+  GLASS.off = on ? 0 : GLASS.off + dt; // (seconds since the glass was last up)
+  const w = innerWidth < innerHeight ? 68 : 56;
+  GLASS.k = GLASS.u.value = on ? Math.min(1, Math.tan((camera.fov * Math.PI) / 360) / Math.tan((w * Math.PI) / 360)) : 1;
+  if (on) {
+    camera.getWorldDirection(_gV);
+    const l = Math.hypot(_gV.x, _gV.z) || 1;
+    GLASS.ax = _gV.x / l;
+    GLASS.az = _gV.z / l;
+  }
+}
+// r: how far the thing reaches to each side
+function glassK(x, z, r) {
+  if (GLASS.k >= 0.98) return 1;
+  const dx = x - camera.position.x,
+    dz = z - camera.position.z,
+    along = dx * GLASS.ax + dz * GLASS.az;
+  if (along < 0) return 1;
+  const side = Math.abs(dx * GLASS.az - dz * GLASS.ax) - (r || 0);
+  return side < along * Math.tan((camera.fov * Math.PI) / 360) * Math.max(1, camera.aspect) + 15 ? GLASS.k : 1;
+}
+{
+  const P = THREE.LOD.prototype,
+    _u = P.update;
+  P.update = function (cam) {
+    const z = cam.zoom;
+    cam.zoom = z / GLASS.k; // (what three.js itself asks how near something looks)
+    try {
+      return _u.call(this, cam);
+    } finally {
+      cam.zoom = z;
+    }
+  };
+}

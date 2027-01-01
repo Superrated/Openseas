@@ -264,13 +264,15 @@ function labTick(px, pz) {
   if (D.look.lab === false) return;
   farTick();
   let n = 0;
-  const order = ISL.slice().sort(
-    (a, b) => Math.hypot(a.o.x - px, a.o.z - pz) - Math.hypot(b.o.x - px, b.o.z - pz)
-  );
+  // (zk: what a distance to it counts for, seen through the spyglass: render/renderer.js, GLASS)
+  for (const e of ISL) (e.zk = glassK(e.o.x, e.o.z, e.o.r)), (e.zd = Math.hypot(e.o.x - px, e.o.z - pz) * e.zk);
+  const order = ISL.slice().sort((a, b) => a.zd - b.zd),
+    held = GLASS.off < 25; // (the glass has only just come down: what was built for it stays a while, he may look again)
   const farV = Math.max(1300, Math.min(2700, (MC.fogDist || 900) * 2.7)); // (clear air: the far ones stand there as blue outlines)
   for (const e of order) {
-    const d0 = Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r;
-    const vis = d0 < farV;
+    const dr = Math.hypot(e.o.x - px, e.o.z - pz) - e.o.r,
+      d0 = dr * (dr > 0 ? e.zk : 1);
+    const vis = dr < farV;
     if (e.g.visible !== vis) e.g.visible = vis;
     // up-close detail: each patch only within ~70 m of the camera
     if (e.lab && e.lab.near && d0 < 200) {
@@ -278,18 +280,18 @@ function labTick(px, pz) {
         cp = camera.position;
       for (const m of e.lab.near) {
         const w = m.userData.nw,
-          on = !!w && Math.hypot(w[0] - cp.x, w[1] - cp.z) < (MOBILE && m.userData.nearR ? m.userData.nearR : m.userData.nearR ? 200 : R);
+          on = !!w && Math.hypot(w[0] - cp.x, w[1] - cp.z) * e.zk < (MOBILE && m.userData.nearR ? m.userData.nearR : m.userData.nearR ? 200 : R);
         if (m.visible !== on) m.visible = on;
       }
     } else if (e.lab && e.lab.near && e.lab.nearOn !== false) for (const m of e.lab.near) m.visible = false;
     if (e.lab && e.lab.near) e.lab.nearOn = d0 < 200;
     if (e.lab && e.lab.cells && d0 < 420)
-      for (const m of e.lab.cells) cellFar(m, Math.hypot(m.userData.nw[0] - camera.position.x, m.userData.nw[1] - camera.position.z));
+      for (const m of e.lab.cells) cellFar(m, e.zk * Math.hypot(m.userData.nw[0] - camera.position.x, m.userData.nw[1] - camera.position.z));
     // a built island far off is drawn as its light stand-in (the far island); close again, the real thing
     if (e.o.big) partTick(e, px, pz); // (a part of a large island: islands/island-levels.js)
     else if (e.lab && !e.lab.fail && e.lab.root) {
       const lodD = MOBILE ? 280 : 480, // (the stand-in is the island itself, simplified: far-baked.js)
-        far = e.lab.lodFar ? d0 > lodD - 40 || (e.lab.up !== 0 && d0 > 40) : d0 > lodD;
+        far = e.lab.lodFar ? d0 > lodD - 40 || (e.lab.up !== 0 && dr > 40) : d0 > lodD;
       if (d0 < lodD + 220) upStart(e);
       if (e.lab.lodFar !== far) {
         e.lab.lodFar = far;
@@ -311,15 +313,15 @@ function labTick(px, pz) {
       if (!e.lab && e.gap < LEVEL.build && !LABQ.job) {
         if (labInit) labSwap(e, true);
         else labBegin(e);
-      } else if (e.lab && !e.lab.fail && e.gap > LEVEL.drop && e.lvl !== 2 && !LEVEL.f) labSwap(e, false);
+      } else if (e.lab && !e.lab.fail && e.gap > LEVEL.drop && !held && e.lvl !== 2 && !LEVEL.f) labSwap(e, false);
       continue;
     }
-    if (!e.lab && d < 650 && (!LABQ.job || LABQ.job.e !== e)) {
+    if (!e.lab && (d < 650 || (e.zk < 1 && d * e.zk < 320)) && (!LABQ.job || LABQ.job.e !== e)) {
       if (labInit) labSwap(e, true);
       else if (labBegin(e)) n++;
-    } else if (e.lab && !e.lab.fail && d > 1050) labSwap(e, false);
+    } else if (e.lab && !e.lab.fail && d > 1050 && !held) labSwap(e, false);
   }
   labInit = false;
-  if (LABQ.job && LABQ.job.e.o.big ? LABQ.job.e.gap > LEVEL.drop : LABQ.job && Math.hypot(LABQ.job.e.o.x - px, LABQ.job.e.o.z - pz) - LABQ.job.e.o.r > 1050)
+  if (LABQ.job && LABQ.job.e.o.big ? LABQ.job.e.gap > LEVEL.drop : LABQ.job && !held && Math.hypot(LABQ.job.e.o.x - px, LABQ.job.e.o.z - pz) - LABQ.job.e.o.r > 1050)
     LABQ.job = null;
 }

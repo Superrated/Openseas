@@ -339,7 +339,7 @@ SEA_TICKS.push(dt => {
   }
   const S = SEV.cur;
   S.t += dt;
-  if (ENC.cur && S.k !== 'trader') {
+  if (ENC.cur && S.k !== 'trader' && !S.busy) { // (busy: a boat on your line does not vanish because something else turns up)
     sevClear();
     return;
   }

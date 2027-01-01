@@ -7,10 +7,9 @@
 //    in the logbook  on top of the Story tab
 //  AND: IT IS DONE. jobDone() says so when a job is finished: what, for whom, what they say, what it paid. At sea on a card, in harbour on top of
 //  the menu; the jobs board keeps it (LOG.qlog).
-//  AND: A SHORT HARBOUR MENU. hbTidy() leaves out on the quay what you come for (the story, your job, the market, the jobs board, the harbourmaster)
-//  and puts the rest behind "More here".
+//  AND: A SHORT HARBOUR MENU, always the same: hbTidy(), below.
 // =====================================================================
-const NXT = { t: 0, S: null, key: '', show: 0, still: 0, more: false };
+const NXT = { t: 0, S: null, key: '', show: 0, still: 0 };
 const isleOf_ = n => ISL.find(e => e.o.name === n);
 const NEXT_HOW = {
   witch: 'A cold lantern stands there. Its flame runs off when you come: follow its rings.',
@@ -158,8 +157,14 @@ SEA_TICKS.push(() => {
   if (typeof chime === 'function') chime([72, 76, 79, 84], 0.11, 0.08);
 });
 // ---------- the harbour's menu ----------
+//  Always the same, in the same place, in every harbour:
+//    (gold, only when there is something)   what waits for YOU here: a step of your job, goods they need and you have, a chest, a guardian
+//    The market · Jobs · Your boat
+//    Around the harbour                     everything else, on a page of its own (hbAround)
+//  An island with no market and no jobs shows what there is, without that page.
 function hbTidy(e, box, rows) {
   const list = box.querySelector('.hbList'),
+    mine = [],
     main = [],
     more = [];
   let act = null;
@@ -168,14 +173,15 @@ function hbTidy(e, box, rows) {
       gold = b.classList.contains('gold');
     if (order === 22 && gold && !act) act = b; // (the race, the guardian: the story itself)
     else if (order === 40 || (order === 22 && b.disabled && !/notice/i.test(t))) b.remove(); // (the mapmaker, and what a race still wants: the gold frame says it)
-    else if (b.disabled && order !== 14 && order !== 13) more.push(b); // (what this island is short of stays in front, also when you have none: play/world-news.js)
-    else if (gold || [10, 12, 14, 20].includes(order) || (order === 25 && !/passage/i.test(t)) || (order === 25 && LOG.passage) || (order === 13) || (order === 60 && LOG.hull < 80)) main.push([order, b]);
+    else if (order === 14 || (!b.disabled && ([10, 12, 13].includes(order) || (order === 25 && /passage/i.test(t))))) mine.push(b);
+    else if (order === 13 && !(e.lab && e.lab.market)) main.push([-1, b]); // (what they are short of: with a market, the market says it)
+    else if (order === 20 || order === 25 || order === 60) main.push([{ 20: 0, 25: 1, 60: 2 }[order], b]);
     else more.push(b);
   }
-  // your own job first, then the market, the board, and somebody to talk to
-  const rank = o => ({ 10: 0, 14: 1, 13: 2, 60: 3, 20: 4, 25: 5, 12: 6 })[o] ?? 5;
-  main.sort((a, b) => rank(a[0]) - rank(b[0]));
-  for (const [, b] of main) list.append(b);
+  main.sort((a, b) => a[0] - b[0]);
+  for (const b of mine) b.classList.add('gold');
+  for (const [, b] of main) b.classList.remove('gold');
+  list.append(...mine, ...main.map(q => q[1]));
   // (the finished job stays on top until you leave)
   if (JOBD.card) {
     if (!JOBD.at) JOBD.at = e.o.name;
@@ -195,35 +201,28 @@ function hbTidy(e, box, rows) {
   }
   if (S || act) {
     const d = document.createElement('div'),
-      here = S && S.at === e.o.name,
-      dist = S && !here && isFinite(S.x) ? fmtM(Math.hypot(S.x - B.x, S.z - B.z)) + ' ' + dirWord(S.x, S.z) + '.' : '';
+      far = S && S.at !== e.o.name && isFinite(S.x);
     d.className = 'hbNext';
-    d.innerHTML = '<small>What to do next</small>' + (S ? '<b>' + S.t + '</b><p>' + S.s + (dist ? ' <i>' + dist + '</i>' : '') + '</p>' : '');
+    // (somewhere else: one line, where. Right here: how)
+    d.innerHTML = S ? '<small>Next</small><b>' + S.t + '</b><p>' + (far ? (S.at ? S.at + ', ' : '') + fmtM(Math.hypot(S.x - B.x, S.z - B.z)) + ' ' + dirWord(S.x, S.z) : S.s) + '</p>' : '<small>Next</small>';
     if (act) d.append(act);
     list.before(d);
   }
-  if (more.length > (main.length < 3 ? 3 : 1)) {
-    const fresh = more.filter(b => !b.disabled && b.querySelector('.badge')).length,
-      f = document.createElement('div'),
-      m = hbRow('&#8942;', 'More here', '', () => {
-        NXT.more = !NXT.more;
-        f.style.display = NXT.more ? '' : 'none';
-        m.classList.toggle('open', NXT.more);
-      });
-    m.classList.add('hbMore');
-    const names = more.map(b => b.querySelector('.ht b').firstChild.textContent.trim().replace(/^The /, '').replace(/^./, c => c.toLowerCase()));
-    m.querySelector('.ht').insertAdjacentHTML('beforeend', '<small>' + names.slice(0, 3).join(', ') + (names.length > 3 ? ' …' : '') + '</small>');
-    if (fresh) hbBadge(m, 'new');
-    m.classList.toggle('open', NXT.more);
-    f.className = 'hbList hbRest';
-    f.style.display = NXT.more ? '' : 'none';
-    f.append(...more);
-    list.append(m, f);
-  } else list.append(...more);
+  if (!more.length) return;
+  if (!main.length || more.length === 1) return void list.append(...more);
+  const names = more.map(b => b.querySelector('.ht b').firstChild.textContent.trim().replace(/^(The|Ask the) /, '').replace(/^./, c => c.toLowerCase())),
+    m = hbRow('&#8962;', 'Around the harbour', names.slice(0, 3).join(', ') + (names.length > 3 ? ' …' : ''), () => {
+      // (a page behind the harbour: the button at the foot goes back)
+      box.innerHTML = '<h3>Around the harbour</h3>';
+      const f = document.createElement('div');
+      f.className = 'hbList hbRest';
+      f.append(...more);
+      box.append(f);
+    });
+  m.classList.add('hbMore');
+  if (more.some(b => !b.disabled && /new/.test((b.querySelector('.badge') || {}).textContent))) hbBadge(m, 'new');
+  list.append(m);
 }
-HB_ARRIVE.push(e => {
-  if (HBR.e !== e) NXT.more = false; // (a new visit: folded)
-});
 {
   const _c = castOff;
   castOff = function () {
@@ -255,7 +254,6 @@ LOGBOOK_SECTIONS.push({
     '#pnlB .hbDone.find{border-color:#b8892c}#pnlB .hbDone>b{display:block;font:400 17px/1.25 var(--fsc,Georgia);color:#2f6a3a}#pnlB .hbDone.find>b{color:#8a6420}' +
     '#pnlB .hbDone .dl span{margin-right:12px;color:#2f6a3a;font-weight:700}.nx{display:block;margin-top:3px;font-style:italic}' +
     'html body #evCard .dl span.gf{white-space:normal}#pnlB .hbMain h3{margin-bottom:0}#pnlB .hbMain .sub{margin:5px 0 0}' +
-    '#pnl .hbMore.open small{display:none}#pnl .hbRest{margin:0 0 0 12px}#pnl .hbMore .hi{transition:transform .2s}#pnl .hbMore.open .hi{transform:rotate(90deg)}' +
     'html body #markPin.soft .a{color:var(--gold)}html body #markPin.soft .t{color:#6b4a12;border-color:#b8892c}';
   document.head.append(st);
 }

@@ -19,6 +19,8 @@ saveDefaults({ jobsSeen: {} });
   };
 }
 // what is waiting on this island (for badges)
+// one cargo at a time: one day against the clock, the next with a rule of its own
+const cargoToday = e => { const odd = !!(((LOG.food && LOG.food.day) | 0) % 2); return cargoOffer(e, odd) || cargoOffer(e, !odd); };
 function hbNews(e) {
   const L = e && e.lab && !e.lab.fail ? e.lab : null;
   if (!L) return { jobs: 0, search: false, map: false };
@@ -28,8 +30,8 @@ function hbNews(e) {
   if (L.quest && !LOG.qdone.includes(e.o.name) && !LOG.q && !seen) jobs++;
   if (L.market && !seen) {
     try {
-      jobs += bountyBoard(e).filter(q => !(LOG.bounty.taken || {})[q.id]).length;
-      if (!LOG.cargo) jobs += [cargoOffer(e), cargoOffer(e, true)].filter(Boolean).length;
+      jobs += bountyPick(e).filter(q => !(LOG.bounty.taken || {})[q.id]).length;
+      if (!LOG.cargo && cargoToday(e)) jobs++;
     } catch (err) {}
   }
   if (LOG.bounty.list.some(q => q.isl === e.o.name && bountyHave(q) >= q.n)) jobs++; // something ready to hand in
@@ -142,7 +144,7 @@ function openJobs(e) {
       JOBS.board = false;
     }
     if (!LOG.cargo) {
-      const two = [cargoOffer(e), cargoOffer(e, true)].filter(Boolean);
+      const two = [cargoToday(e)].filter(Boolean);
       if (two.length) head('Cargo' + (cargoFull(e.o.reg) ? ' · the warehouses here are filling up' : ''));
       for (const o of two)
         row(
@@ -168,7 +170,7 @@ hbAddRows(25, (e, L) => {
   const N = hbNews(e);
   const jb = hbRow(
     '&#9873;',
-    hmLives(L) ? 'Jobs board' : 'A job here',
+    hmLives(L) ? 'Jobs' : 'A job here',
     !hmLives(L) ? L.quest.title : N.jobs ? N.jobs + ' waiting for you' : '',
     () => openJobs(e)
   );

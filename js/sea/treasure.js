@@ -575,7 +575,22 @@ function troveCamp(e) {
     return done;
   };
 }
-// ---------- the relics: fitted at the shipwright, or sold to a collector ----------
+// ---------- a collector buys relics: on the market's Sell page (play/trade.js) ----------
+function relicSell(box, redo) {
+  const T = LOG.trove;
+  for (const s of Object.keys(T.relics).filter(s => !T.fitted[s])) {
+    const R = RELICS[s];
+    tradeRow(box, R.relic.replace(/^(a|an|the)\s+/i, '').replace(/^./, c => c.toUpperCase()) + '<br><span class="sub">for a collector</span>', R.sell + 'c', 'Sell', () => {
+      delete T.relics[s];
+      T.sold[s] = 1;
+      coins(R.sell, 'a relic sold to a collector');
+      saveLog();
+      ping(700);
+      redo();
+    });
+  }
+}
+// ---------- the relics: fitted at the shipwright ----------
 SHOP_SECTIONS.push(function (e, box, redo) {
   try {
     const T = LOG.trove,
@@ -620,21 +635,6 @@ SHOP_SECTIONS.push(function (e, box, redo) {
           LOG.coins < R.cost
         );
       }
-    }
-    head('A collector buys relics');
-    for (const s of mine) {
-      const R = RELICS[s];
-      row(
-        R.relic.replace(/^(a|an|the)\s+/i, '').replace(/^./, c => c.toUpperCase()),
-        R.sell + 'c',
-        'Sell',
-        () => {
-          delete T.relics[s];
-          T.sold[s] = 1;
-          coins(R.sell, 'a relic sold to a collector');
-          saveLog();
-        }
-      );
     }
   } catch (err) {
     console.error(err);
