@@ -499,7 +499,17 @@ function fstSpot(g, s, v) {
   return v.applyMatrix4(o.matrixWorld);
 }
 for (const k in FST.G) FST.G[k].k = k;
-const fstSay = k => { const g = FST.G[k.replace(/\d/, '')]; sayNow(g.who, LND_SAY[k]); };
+const fstSay = k => { const g = FST.G[k.replace(/\d/, '')]; FST.talks = g; sayNow(g.who, LND_SAY[k]); };
+// with guests aboard the captain stays awake, and looks at the one who speaks (play/hero-life.js)
+{
+  const _h = heroCompany;
+  heroCompany = function () {
+    const r = _h.apply(this, arguments);
+    if (!FST.st || !fstHere()) return r;
+    if (HB.talk > 0 && FST.talks && FST.talks.s === 1 && FST.talks.m) return FST.talks.m.position;
+    return r || fstAboard().length > 0;
+  };
+}
 // alongside. Gives the bar, or nothing when there is no feast
 function fstMeet() {
   if (FST.st !== 'up' && FST.st !== 'go' && FST.st !== 'end') return null;
@@ -822,7 +832,7 @@ function fstDraw(dt, X, Z) {
   for (const b of FST.boats) {
     if (!b.vis || Math.hypot(b.x - X, b.z - Z) > 380) continue;
     const dink = b.k !== 'raft';
-    if (dink && Z < 0 && nd[0] + nd[1] > 2) continue; // (round the north of the cape the island itself takes all there is: three of them there)
+    if (dink && Z < 0 && nd[0] + nd[1] > 1) continue; // (round the north of the cape the island itself takes all there is: two of them there)
     o.position.set(S.x + b.x, b.y + (dink ? 0.25 : 0), S.z + b.z);
     if (dink) o.rotation.set(0.03 * Math.sin(time * 1.5 + b.i), b.h, 0.05 * Math.sin(time * 1.1 + b.i) + (b.sp > 2 ? 0.1 * Math.sign(Math.sin(wf - b.h)) : 0));
     else o.rotation.set(0.05 * Math.sin(time * 1.1 + b.i), b.h + Math.PI / 2, 0.04 * Math.sin(time * 1.5 + b.i * 2));
@@ -996,6 +1006,7 @@ function fstTick(dt) {
   if (FST.st === 'go' || FST.st === 'end') {
     for (const m of CST.float) if (m.userData.F.man || m.userData.F.n) m.visible = false;
     for (const b of WTB.boats) b.m.visible = false;
+    if (Z < -60) for (const m of CST.sets) if (m.visible) { const c = m.geometry.boundingSphere.center; if (Math.hypot(c.x - X, c.z - Z) > 0.62 * m.userData.cut) m.visible = false; }
     for (const s of LNB.smoke) if (Math.hypot(s.x - B.x, s.z - B.z) > 420) for (const m of s.L) m.visible = false;
     for (const k of ['south', 'north']) LNB[k].userData.off.visible = LNB[k].userData.off.visible && Math.hypot(X - LND.at[k].x, Z - LND.at[k].z) < 120;
   }

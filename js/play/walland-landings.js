@@ -194,14 +194,16 @@ function lndSmoke(x, y, z, col, k) {
   return { L, x: LND.S.x + x, y, z: LND.S.z + z, k, on: true };
 }
 function lndSmokeTick(s) {
+  // (after sunset no smoke: against a lit cloud it stood there as hard dark balls)
+  const dim = 1 - smooth(0.12, 0.5, DARK);
   for (const m of s.L) {
-    m.visible = s.on;
-    if (!s.on) continue;
+    m.visible = s.on && dim > 0.02;
+    if (!m.visible) continue;
     const f = (time * 0.1 + m.userData.k) % 1;
     m.position.set(s.x + Math.sin(WIND.wf) * f * 9 * s.k, s.y + f * 8 * s.k, s.z + Math.cos(WIND.wf) * f * 9 * s.k);
     m.scale.setScalar((0.35 + f * 1.7) * s.k);
     m.rotation.set(f * 2, m.userData.k * 9, 0);
-    m.material.opacity = 0.75 * smooth(0, 0.1, f) * (1 - f);
+    m.material.opacity = 0.75 * smooth(0, 0.1, f) * (1 - f) * dim;
   }
 }
 const LNB = {};

@@ -36,6 +36,21 @@ function heroPickLook() {
   c.sort((a, b) => b.w - a.w);
   return c[Math.random() < 0.7 ? 0 : Math.min(c.length - 1, 1)];
 }
+// SOMEBODY TALKS TO HIM: then he sits up, and looks at whoever it is. (He lay back looking at the stars while Krijn stood beside him and spoke: "Why is the captain sleeping?")
+// At a landing of Walland it is the one who stands there; in a harbour, and for a while after any line with a name to it, he only sits up.
+HB.talk = 0;
+for (const n of ['say', 'sayNow']) {
+  const f = window[n];
+  window[n] = function (who) {
+    if (who) HB.talk = 9;
+    return f.apply(this, arguments);
+  };
+}
+function heroCompany(dt) {
+  HB.talk -= dt;
+  if (typeof LND !== 'undefined' && LND.st === 'lie' && LND.at && LND.at[LND.k]) { const p = LND.at[LND.k]; return lndW({ x: p.gx, z: p.gz }); } // (gx, gz: where that one stands; x, z is where she herself lies)
+  return HB.talk > 0 || !!HBR.e;
+}
 function heroBoatTick(dt) {
   const H = B.hero;
   if (!H) return;
@@ -66,13 +81,18 @@ function heroBoatTick(dt) {
     const a = Math.atan2(-(HB.look.x - B.x), -(HB.look.z - B.z));
     ly = clamp(wrapA(a - B.h), -1.7, 1.7);
   }
+  const who = heroCompany(dt);
+  if (who && who !== true) {
+    ly = clamp(wrapA(Math.atan2(-(who.x - B.x), -(who.z - B.z)) - B.h), -1.7, 1.7);
+    lx = 0.12;
+  }
   // night and calm: he leans back and looks at the stars. Drifting or at anchor in fair weather: out comes the logbook
   const calm = ST < 0.2 && dk < 0.2,
     slow = B.speed < 0.6 || B.anchor;
   HB.calmT = calm && slow ? HB.calmT + dt : 0;
   const night = smooth(0.45, 0.75, DARK),
-    writing = !CUT.on && HB.calmT > 6 && !(night > 0.5),
-    stars = calm && night > 0.5 && Math.sin(HB.t * 0.05) > -0.2 && !CUT.on; // (in a cut scene he looks where the scene looks)
+    writing = !CUT.on && !who && HB.calmT > 6 && !(night > 0.5),
+    stars = calm && night > 0.5 && Math.sin(HB.t * 0.05) > -0.2 && !CUT.on && !who; // (in a cut scene he looks where the scene looks)
   if (writing && P.write < 0.05) heroSay('calm', 0.3);
   if (stars && P.stars < 0.05) heroSay('night', 0.3);
   P.write = ez(P.write, writing ? 1 : 0, 2);
@@ -92,7 +112,7 @@ function heroBoatTick(dt) {
   }
   if (P.stars > 0.5) {
     ly = 0.3 * Math.sin(HB.t * 0.1);
-    lx = -0.75;
+    lx = -0.5; // (further back he looked asleep)
   }
   P.lookY = ez(P.lookY, ly * (1 - 0.7 * P.hunch), 2.5);
   P.lookX = ez(P.lookX, lx + 0.25 * P.hunch + 0.5 * P.duck, 3);
@@ -119,7 +139,7 @@ function heroBoatTick(dt) {
   H.head.rotation.y = P.lookY * 0.75;
   H.neck.rotation.y = P.lookY * 0.25;
   H.head.rotation.x = -P.lookX;
-  H.torso.rotation.x = -0.25 * P.hunch - 0.3 * P.write + 0.35 * P.stars - 0.95 * P.duck; // (duck: spray, or the boom coming over)
+  H.torso.rotation.x = -0.25 * P.hunch - 0.3 * P.write + 0.16 * P.stars - 0.95 * P.duck; // (duck: spray, or the boom coming over)
   H.torso.rotation.y = P.lookY * 0.15;
   H.body.position.y = -0.05 * P.hunch;
   H.capTip.rotation.z = 0.35 + 0.15 * Math.sin(HB.t * 1.3) * WIND.ws;
