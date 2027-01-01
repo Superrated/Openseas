@@ -300,7 +300,7 @@ function wntHunt(dt) {
   } else if (H.mode === 'away') {
     const p = wntLoopAt(H.i);
     if (wntSail(p[0], p[1], 6, dt, 0.5) < 26) H.i += H.dir;
-    if (pir ? H.t > 12 && (!H.clear || H.d > 300) : H.t > 26) wntMode(pir ? 'gone' : 'round'); // (nobody vanishes before his eyes)
+    if (pir ? H.t > 12 && (!H.clear || H.d > 300) : H.t > 26 && (!H.clear || H.d > 240 || H.t > 60)) wntMode(pir ? 'gone' : 'round'); // (nobody vanishes before his eyes)
   }
   H.la += clamp(wrapA(sweep - H.la) * k, -2.4, 2.4) * dt;
   // a close thing: she came by, and saw nothing
@@ -351,7 +351,7 @@ function wntBack() {
   H.see = 0;
   H.glim = 30; // (she has looked there: for a while nothing white draws her back)
   // (whoever shook her off has earned it: she goes, and for a while nobody comes)
-  H.blind = Math.max(H.blind, H.lost ? 16 : 5);
+  H.blind = Math.max(H.blind, H.lost ? 30 + 15 * Math.min(4, WNT.seen) : 5);
   wntMode(H.kind === 'pirate' || H.lost ? 'away' : 'round');
   if (H.kind !== 'pirate') H.lost = 0;
 }
@@ -415,7 +415,12 @@ function wntCradleTick(dt) {
     C.t += dt;
     const X = C.x - WNT.S.x, Z = C.z - WNT.S.z;
     if (C.k >= 1 && !C.wet) (C.wet = 1), splash(C.x, C.z, 1.3), thud(0.2);
-    if (C.k >= 1 && wntD(X, Z) > 20) (C.x += Math.sin(WIND.wf) * 0.35 * dt), (C.z += Math.cos(WIND.wf) * 0.35 * dt);
+    if (C.k >= 1) {
+      // (downwind, but never onto the land: there the swell carries it out again)
+      const off = smooth(50, 24, wntD(X, Z)), o = off > 0 ? cstOut(X, Z) : [0, 0];
+      C.x += (Math.sin(WIND.wf) * 0.35 * (1 - off) + o[0] * 0.9 * off) * dt;
+      C.z += (Math.cos(WIND.wf) * 0.35 * (1 - off) + o[1] * 0.9 * off) * dt;
+    }
     const e = C.k, x = lerp(C.fx, C.x, e), z = lerp(C.fz, C.z, e);
     m.position.set(x, e < 1 ? 1.2 + 3.2 * e * (1 - e) * 2 - 1.1 * e : seaY(x, z) + 0.02, z);
     m.rotation.set(0.14 * Math.sin(time * 1.2), C.a + time * 0.05 + (1 - e) * 3, 0.12 * Math.sin(time * 0.9 + 1) + (1 - e) * 2, 'YXZ');
@@ -443,6 +448,22 @@ function wntCradleTick(dt) {
     m.position.set(lerp(_wnV.x, L.x, k), _wnV.y + 1.9 * k + Math.sin(k * 3.1) * 0.8 + landUp() * k, lerp(_wnV.z, L.z, k));
     if (WNT.up >= 1.9) WNT.up = 0;
   }
+}
+// (in the dark, in a light wind, blown onto a shore or between its rocks: after a few seconds the backwash takes her off and turns her bow out)
+function wntShore(dt) {
+  const X = B.x - WNT.S.x, Z = B.z - WNT.S.z, W = WNT, o = W.stood;
+  if (W.off > 0) {
+    const q = cstOut(X, Z), h = Math.atan2(-q[0], -q[1]), up = wrapA(h - WIND.wf), m = D.sail.nogo + 0.3, to = Math.abs(up) < m ? WIND.wf + (up < 0 ? -m : m) : h;
+    W.off -= dt;
+    B.x += q[0] * 4 * dt;
+    B.z += q[1] * 4 * dt;
+    B.h += clamp(wrapA(to - B.h), -1, 1) * 1.4 * dt;
+    if (wntD(X, Z) > 42) W.off = 0;
+    return;
+  }
+  if (B.anchor || LND.st !== 'sail' || WTC.in > 0 || W.halt > 0 || wntD(X, Z) > 30) return (W.stood = null), undefined;
+  if (!o || Math.hypot(o[0] - X, o[1] - Z) > 6) return (W.stood = [X, Z]), (W.stoodT = 0), undefined;
+  if ((W.stoodT += dt) > 5 && Math.hypot(X - WTC.arch.x, Z - WTC.arch.z) > 24 && wtdMud(X, Z) < 0.1) (W.stoodT = 0), (W.off = 7), splash(B.x, B.z, 0.8);
 }
 // ---------- what is heard ----------
 function wntPan(x, z, range) { return SX.C ? sxWhere(x + WNT.S.x, z + WNT.S.z, range) : { v: 0, pan: 0 }; }
@@ -671,7 +692,7 @@ function wntMorning() {
   };
 }
 HB_ARRIVE.push(e => {
-  if (e.o.big === 'Walland' && HM.intro && !HM.said && LND.s.n === 3 && lndOnce('3')) HM.said = { t: LND_SAY.aQuay };
+  if (e.o.big === 'Walland' && HM.intro && !(HM.said && Object.values(LND_SAY).includes(HM.said.t)) && LND.s.n === 3 && lndOnce('3')) HM.said = { t: LND_SAY.aQuay };
 });
 // ---------- the night itself: clear, a steady breeze, and not over before he is there ----------
 {
@@ -703,7 +724,7 @@ function wntTick(dt) {
     if (LND.st === 'sail') WNT.t += dt;
     WRC.nope = Math.max(WRC.nope || 0, 2);
     TER.lamp = 0;
-    if (!CUT.on) wntKeep(dt);
+    if (!CUT.on) wntKeep(dt), wntShore(dt);
     DOCK.furl = LND.st !== 'sail' || B.anchor ? 1 : 0; // (at anchor her sail comes down: a mast is harder to see)
   } else if (WNH.on && WNH.kind === 'patrol') wntGone();
   if (!race && !run) wntDay(dt);

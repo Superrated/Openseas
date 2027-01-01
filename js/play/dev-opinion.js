@@ -17,6 +17,12 @@ function devShut() {
 }
 const OPINION = [
   [
+    'A thing for Krijn, by night (tryout)',
+    'v2.305. You tie up at the hut on the mud at nightfall; Krijn has something that must be somewhere before light. Your lantern is out. The lamp you lit for Ymke sweeps over the water, and a patrol boat goes round with a lantern: what it shines on, they see. Three to seven minutes.\nBehind a rock, close under a cliff, slowly or lying still they see you less; a fast boat leaves a bright wake. Seen is not lost: a big boat cannot go everywhere you can. By day, now and then, somebody waits behind a cape too (its own button is under "Shapes").\nYour word: tense, or a nuisance? Could you see enough on your phone by daylight? And did you find where it had to go?',
+    '',
+    () => wallandNight('hut')
+  ],
+  [
     'The tide round Walland (tryout)',
     'v2.301. The water round the island falls and rises, seven minutes each way. You start off the mud flats with the water high and falling: sail straight over them now, look at the hut, the beaches and the boats, go round the island, and come back in five minutes.\nAt low water something stands dry on the edge of the flats. And somewhere round the island there is a thing nobody will tell you about.\nYour word: did you see, without being told, that the water had fallen? Is running aground harmless enough? Did you find what nobody mentions, and was it worth finding?',
     '',

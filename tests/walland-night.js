@@ -7,7 +7,7 @@ const PLAN=pg=>pg.evaluate(()=>{R.brain=()=>{};const free=(x,z)=>LND.F.O[wrcCell
  R.plan=()=>{const S=LND.S,X=B.x-S.x,Z=B.z-S.z,H=WNH,M=R.hab,ch=H.on&&(H.mode==='chase'),see=H.on&&H.clear&&H.d<330,NG=D.sail.nogo+.1;let b=null;const G=R.T;
   const care=M.care&&see||ch&&M.flee,rng=WNT.SEE.far*wntShow()*(M.margin||1.05);
   if(Math.hypot(R.goal[0]-X,R.goal[1]-Z)<20)return Math.atan2(-(R.goal[0]-X),-(R.goal[1]-Z));
-  if(Math.abs(X)>860||Math.abs(Z)>440)return Math.atan2(X*1,Z*1);const now=tt(G,X,Z);
+  if(R.hab.quit&&R.q)return Math.atan2(-(R.goal[0]-X),-(R.goal[1]-Z));if(Math.abs(X)>860||Math.abs(Z)>440)return Math.atan2(X*1,Z*1);const now=tt(G,X,Z);
   for(let q=-12;q<=12;q++){const h=B.h+q*.25,r=Math.abs(wrapA(h-WIND.wf));if(r<NG)continue;const v=Math.max(3,D.sail.speed*WIND.ws*polar(r,D.sail.nogo)*.85);let c=Math.abs(q)*.12+(r<NG?9:0),ok=1;
    for(const s of [2,4,7,10]){const x=X-Math.sin(h)*v*s,z=Z-Math.cos(h)*v*s;if(!free(x,z)||wtdHold(x,z)>.3&&!ch){c+=s<5?40:14/s*2;ok=0;break}
     if(s>=7)c+=Math.max(-15,(tt(G,x,z)-now))*(ch?.12:.5);
@@ -65,4 +65,16 @@ if(what==='day')for(const s of (args[1]||'1,2').split(','))for(const w of (args[
  R.T=null;LOOT.list.length=0;await R.night('pirate',w,.45);await put(470,-262,1.57,5);wntPut('pirate',13,1);R.hab={care:0,flee:h!=='sails on'};R.goal=h==='flats'?[300,230]:[-170,-262];R.T=R.way(...(h==='flats'?[300,230]:[-170,-262]));
  const c0=WNT.caught=0,t0=time;let m='',L=[],mx=0;for(let i=0;i<4400&&WNH.on;i++){if(WNH.mode!==m){m=WNH.mode;L.push((time-t0|0)+m[0]+(WNH.d|0))}tick();if(i%10===0)await new Promise(r=>RealTimeout(r,1))}R.T=null;
  return ['wind '+w,h,'caught '+WNT.caught,'casks '+(WNT.casks||[]).filter(q=>LOOT.list.includes(q)).length,(time-t0|0)+' s',L.join(' ')].join(' | ')},[+w,h,+s]))
+if(what==='nightodd'){const o=await pg.evaluate(async()=>{const L=[],bar=()=>lndEl.innerText.replace(/\n+/g,'|'),btn=t=>[...document.querySelectorAll('#lndBar button')].find(q=>q.textContent.includes(t)),last=()=>R.said.filter(t=>/Krijn|Ymke|patrol|^:/.test(t)&&!/Zoutmond/.test(t)).splice(-1)[0],LS=()=>JSON.stringify(Object.entries(localStorage)),ls0=LS();
+ const lie=async k=>{const p=LND.at[k];B.x=LND.S.x+p.x+p.nx*14;B.z=LND.S.z+p.z+p.nz*14;B.speed=2;await run(1);lndCome(k);await run(16,()=>LND.st==='lie');await run(.5)};
+ await R.night('hut',200);R.tod=0;await run(16,()=>LND.st==='lie');await run(.5);L.push('offer: '+bar());btn('Not tonight').click();await run(.5);L.push('not tonight: '+bar()+' n '+LND.s.n);btn('Cast off').click();await run(7);
+ await lie('hut');btn('cradle').click();await run(4,()=>btn('Cast off'));L.push('taken by night: n '+LND.s.n+' tide '+WTD.v.toFixed(2)+' hour '+WX.tod.toFixed(2)+' '+last());btn('Cast off').click();await run(7);L.push('lantern '+TER.lamp+' patrol '+WNH.on);
+ await lie('hut');L.push('back at once: '+bar()+' '+last());btn('Cast off').click();await run(7);
+ await run(1);await lie(LND.side);L.push('Ymke with it: '+bar()+' '+last()+' cloth '+LND.s.cloth);btn('Cast off').click();await run(7);B.x=LND.S.x+560;B.z=LND.S.z-110;let mx=0;for(let i=0;i<420;i++){tick();mx=Math.max(mx,WNB.lit)}L.push('north side, one round of the lamp: lit '+mx.toFixed(2));
+ B.x=LND.S.x+2600;B.z=LND.S.z+900;await run(4);L.push('far away: patrol '+WNH.on+' lamp '+TER.lamp.toFixed(1)+' n '+LND.s.n);R.tod=.45;await run(30);B.x=LND.S.x-170;B.z=LND.S.z-250;await run(20,()=>LND.F&&LND.g.visible);await run(3);L.push('back by day: patrol '+WNH.on+' n '+LND.s.n+' hour '+WX.tod.toFixed(2));
+ wtdSet(.8,true);await run(2);await lie('cove');L.push('cove by day: '+bar()+' '+last()+' n '+LND.s.n);btn('morning').click();await run(12);L.push('after: st '+LND.st+' hour '+WX.tod.toFixed(2)+' body '+document.body.className);R.tod=0;
+ await lie('hut');L.push('Krijn after: '+bar()+' '+last());(btn('Cast off')).click();await run(7);await lie(LND.side);L.push('Ymke after: '+bar()+' '+last());btn('Cast off').click();await run(7);
+ const V=ISL.find(e=>e.o.big&&e.o.form.i===4);HBR.visit=null;await put(66,136,.6,20);R.pin=[B.x,B.z,.6,0];await run(90,()=>V.lvl===2);R.pin=null;openHarbour(V);L.push('village: '+(HM.said&&HM.said.t));HBT.on=false;HM.intro=false;castOff();await run(9,()=>!DOCK.out);
+ LND.s.n=1;await put(-60,300,1,20);WRC.nope=0;wrcGo('short',180);for(let i=0;i<300;i++){tick();if(i%20===0)await new Promise(r=>RealTimeout(r,0))}L.push('a race with it aboard: '+WRC.st+' patrol '+WNH.on);wrcOff();wrcClear();
+ D.objs=D.objs.filter(o=>!o.big);syncWorld();await run(4);L.push('without Walland: beam '+LAND.u.uBmA.value.w+' lantern '+LAND.u.uLaA.value.w+' patrol '+WNH.on+' lamp '+TER.lamp.toFixed(1)+' furl '+DOCK.furl);L.push('save untouched '+(ls0===LS())+' off '+SAVE.off+' errors '+TEST.errors.length);return L});console.log(o.join('\n'))}
 };
