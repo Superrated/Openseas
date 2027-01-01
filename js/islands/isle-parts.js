@@ -11,6 +11,8 @@
 const ISLE = {};
 const ISLE_GEO = {};
 // (each part once: its places, and its colours with the island's own colour still left out)
+// rock and ice planed in Blender, where some edges were left sharp: those get the line from the light, as wide as the planed ones. (Not turf, not buildings)
+const ISLE_ROCK = /^stone (stack|needle|gate)|^cliff (block|column|layer|face|fallen|back)|^great (pillow|jotun|ice(?!.*glow)|thera$|young$|smallone$|cailleach|hag|cairn$|holm|gate$)/;
 function isleGeo(name) {
   let q = ISLE_GEO[name];
   if (q !== undefined) return q;
@@ -25,22 +27,12 @@ function isleGeo(name) {
   let r = 0;
   for (let i = 0; i < P.length; i += 3) r = Math.max(r, Math.abs(P[i]), Math.abs(P[i + 1]), Math.abs(P[i + 2]));
   const leaf = /^leaf (?!tuft|posy)|tree|bloom|cypress|mangrove|thorn|toad/.test(name),
-    E = / glow$|^stone|^great|^cliff (?!flute)|tuft|posy/.test(name) ? null : edgesOf(P, Math.max(0.012, Math.min(leaf ? 0.026 : 0.042, r * (leaf ? 0.008 : 0.012))), leaf ? 0.5 : 0.56);
+    E = ISLE_ROCK.test(name) ? edgesOf(P, 0.08, /^stone/.test(name) ? 0.42 : 0.56, /^stone/.test(name) ? 0 : /^great/.test(name) ? 0.35 : 0.2) : / glow$|^stone|^great|^cliff (?!flute)|tuft|posy/.test(name) ? null : edgesOf(P, Math.max(0.012, Math.min(leaf ? 0.026 : 0.042, r * (leaf ? 0.008 : 0.012))), leaf ? 0.5 : 0.56);
   return (ISLE_GEO[name] = { P, C: g.attributes.color.array, K, E });
-}
-// the sea stacks were made without planed edges: for islands that follow the new rule (LAND.edge, render/land.js) they get theirs from the light, as wide as those planed into a cliff
-function isleEdges(name) {
-  const g = isleGeo(name);
-  if (g.E2 === undefined) g.E2 = /^stone (stack|needle|gate)|^cliff back|^great (?!.*glow)/.test(name) ? edgesOf(g.P, 0.08, 0.42) : null;
-  return g.E2;
-}
-// every mesh of an island that follows the new rule says so in the w of its aE
-function edgeRule(root, o) {
-  if (LAND.edge(o)) root.traverse(m => { const A = m.geometry && m.geometry.attributes.aE; if (A) for (let i = 3, a = A.array; i < a.length; i += 4) a[i] = 255; });
 }
 // a few rocks by themselves, in the light and with the lines of the rock of the island they lie at. list: [model, [colour, ..] or null, x, y, z, turn, size, over x, over z]
 function rockMesh(list) {
-  const G = { p: [], c: [], edges: true }, o = new THREE.Object3D(), e = o.matrix.elements, A = k => [e[k], e[k + 1], e[k + 2]], col = h => { const q = new THREE.Color(h); return [q.r, q.g, q.b]; };
+  const G = { p: [], c: [] }, o = new THREE.Object3D(), e = o.matrix.elements, A = k => [e[k], e[k + 1], e[k + 2]], col = h => { const q = new THREE.Color(h); return [q.r, q.g, q.b]; };
   for (const [n, cols, x, y, z, ry = 0, s = 1, rx = 0, rz = 0] of list) {
     o.rotation.set(rx, ry, rz, 'YXZ');
     o.scale.set(...(Array.isArray(s) ? s : [s, s, s]));
@@ -51,7 +43,7 @@ function rockMesh(list) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3));
   g.computeVertexNormals();
   const E = geoMade(C, g.attributes.normal.array);
-  for (let i = 0; i < n; i++) sh[i * 4 + 3] = E[i * 4 + 3] = 255;
+  for (let i = 0; i < n; i++) sh[i * 4 + 3] = 255;
   g.setAttribute('color', new THREE.BufferAttribute(C, 3));
   g.setAttribute('aSh', new THREE.BufferAttribute(sh, 4, true));
   g.setAttribute('aE', new THREE.BufferAttribute(E, 4));
@@ -63,7 +55,7 @@ function isleAxes(G, name, cols, x, y, z, X, Y, Z) {
   const g = isleGeo(name);
   if (!g) return false;
   const { P, C, K } = g,
-    E = g.E || (G.edges ? isleEdges(name) : null),
+    E = g.E,
     p = G.p,
     c = G.c,
     made = name.endsWith(' glow') ? 0 : GEO_MADE; // (it gets the light of the things at sea: render/land.js)

@@ -36,7 +36,7 @@ const OPINION = [
   ],
   [
     'Walland again: still bland? (tryout)',
-    'v2.303. You said: "Some areas look bland", with the basalt wall in the rain and the dunes. What is new, on the north side: the wall has peaks and a notch with a waterfall, steps of broken columns, a crane, a tower and birds; off the coast stand more rocks, one with a pine, and a great wreck lies off the west point; the dunes have crests, grass, bent pines and boats; the water has weed, banks and the dark of the cliff in it. And the thin lines along the edges of rock are now the same near and far.\nThis puts you off the village. Sail round it once, wherever you like.\nYour word: where is it still bland? Is there anywhere too much?',
+    'v2.303. You said: "Some areas look bland", with the basalt wall in the rain and the dunes. What is new, on the north side: the wall has peaks and a notch with a waterfall, steps of broken columns, a crane, a tower and birds; off the coast stand more rocks, one with a pine, and a great wreck lies off the west point; the dunes have crests, grass, bent pines and boats; the water has weed, banks and the dark of the cliff in it. And the thin lines along the edges of rock are now the same near and far, on every island in every sea (v2.304), and hills of grass and sand are smooth from afar as well as close by.\nThis puts you off the village. Sail round it once, wherever you like.\nYour word: where is it still bland? Is there anywhere too much?',
     () => shapesGo('Walland')
   ],
   [

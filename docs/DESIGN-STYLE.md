@@ -21,7 +21,8 @@ Five things that are always true:
 
 - **The outline first.** Seen as a black shape, from the distance you normally see it, you must know what it is.
 - **Three sizes of shape:** one big (the hull), a few middle (cabin, mast), a handful small (a lamp). Never small ones all over.
-- **On islands the light draws them** (v2.265, `edgesOf` in `islands/geo-kit.js`): a model for an island needs no planed edges of its own.
+- **On islands the light draws them** (v2.265, `edgesOf` in `islands/geo-kit.js`): a model for an island needs no planed edges of its own. One rule for all rock in all seas (v2.304): the same thin line by distance alone, gone by 240 m, fainter in the dark.
+- **Soft ground is smooth, everything else has facets** (v2.304; the player, 1 January: "Sometimes the land is flat polygons, sometimes not"). Turf, sand, snow, ash and bare earth: soft light, colours that run into each other. Rock, ice, trees and everything made: facets. By what it is, never by how far off it is. Where turf meets rock or earth the border stays crisp.
 - **Planed edges, thin and soft. For every asset in the game (the player, 26 December: "edge lines too thick").** Every edge that catches light is cut off a little, but it is never a line: narrow, and hardly lighter than its faces. The light finds it; it is not drawn. Nothing razor sharp, nothing round and smooth. The loose rocks and the ice show how it should be (approved); everything with corners has to look like that. What stands for something round (a lighthouse) has a soft rim, but no edges down its sides.
 - **Proportions of a toy, posture of the real thing.** Heads and hulls too big, ropes and rails too thick; but it stands, floats and leans as it would.
 - **One thing crooked.** A mast that leans, a door out of true. Two is a ruin, none is a factory.

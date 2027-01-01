@@ -8819,7 +8819,6 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
       A = i => (i / M) * TAU;
     const G = new Geo(),
       G0 = G;
-    if (SP && SP.big.S.edges) G.edges = true; // (isleEdges, isle-parts.js)
     MAING = G;
     if (window.LAB_TRIS) LAB_TRIS.G = G; // the triangle count test
 
@@ -14259,7 +14258,6 @@ return s;
     const root = build(),
       L = Object.assign({ root }, root.userData.lab);
     for (const _ of islandShade(root, L, o));
-    edgeRule(root, o);
     return L;
   }
   function* makeGen(o) {
@@ -14267,7 +14265,6 @@ return s;
     const root = yield* buildGen(),
       L = Object.assign({ root }, root.userData.lab);
     yield* islandShade(root, L, o);
-    edgeRule(root, o);
     return L;
   }
   function animate(anim, dt, time, dark) {
