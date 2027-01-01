@@ -558,9 +558,11 @@ function fstEnd() {
   return null;
 }
 FST.HER = [58, 226];
+// where those that go with him sail: metres ahead of him, metres to one side
+FST.FORM = [[34, 6.5], [44, -8], [56, 10.5], [66, -12], [78, 4]];
 // the boats in a wide ring round the raft
 function fstRound() {
-  FST.boats.forEach((b, i) => { const a = -0.9 + (i / FST.boats.length) * 5.2; b.ring = a; b.go = true; if (i > 3) (b.x = FST.RAFT[0] + Math.cos(a) * 24), (b.z = FST.RAFT[1] + Math.sin(a) * 19 + 2); });
+  FST.boats.forEach((b, i) => { const a = 2.15 + (i / (FST.boats.length - 1)) * 5.2; /* (not where he looks from) */ b.ring = a; b.go = true; if (i > 3) (b.x = FST.RAFT[0] + Math.cos(a) * 24), (b.z = FST.RAFT[1] + Math.sin(a) * 19 + 2); });
 }
 function fstMorning() {
   const dk = $('lndDark');
@@ -622,6 +624,7 @@ function fstFleet(dt) {
     const l = T[0];
     if (!l || Math.hypot(l[0] - X, l[1] - Z) > 2) T.unshift([X, Z]), T.length > 130 && T.pop();
   }
+  FST.gh = FST.gh === undefined ? B.h : FST.gh + wrapA(B.h - FST.gh) * Math.min(1, dt * 0.7); // (they do not follow every twitch of his helm)
   let n = 0, m = 0;
   for (const b of FST.boats) {
     b.vis = b.k === 'raft' ? !!FST.up.raft : b.k === 'cape' ? b.go : !!FST.up[b.k] && (b.k !== 'mill' || FST.mark.mill);
@@ -636,9 +639,9 @@ function fstFleet(dt) {
       want = clamp(Math.hypot(tx - b.x, tz - b.z) * 0.3, 0, 2);
     } else if (b.go && b.k !== 'raft' && FST.st === 'go') {
       // in his track, each behind the one before
-      // but where there is room they spread out to both sides of him and a little ahead, in the picture; never in his way
-      const k = Math.min(T.length - 1, 8 + n * 5), q = m++, sd = q % 2 ? -1 : 1, lat = sd * (15 + 6 * (q >> 1) + 2 * Math.sin(time * 0.13 + q * 2)), fw = 15 + 9 * (q >> 1) + 5 * Math.sin(time * 0.17 + q), fx = -Math.sin(B.h), fz = -Math.cos(B.h), ax = X + fx * fw - fz * lat, az = Z + fz * fw + fx * lat,
-        room = LND.st === 'sail' && B.speed > 2 && [[0, 0], [14, 0], [0, 6]].every(([f, l]) => fstFree(ax + fx * f - fz * l, az + fz * f + fx * l)) && wntClear(X, Z, ax, az);
+      // but where there is room most of them sail up, to both sides and a little ahead of him, in the picture (it is narrow); never in his way
+      const k = Math.min(T.length - 1, 8 + n * 5), q = m++, [fw0, lat0] = FST.FORM[q % 5], lat = lat0 + 1.5 * Math.sin(time * 0.13 + q * 2), fw = fw0 + 4 * Math.sin(time * 0.17 + q), fx = -Math.sin(FST.gh), fz = -Math.cos(FST.gh), ax = X + fx * fw - fz * lat, az = Z + fz * fw + fx * lat,
+        room = q < 5 && LND.st === 'sail' && B.speed > 2 && Math.abs(wrapA(B.h - FST.gh)) < 0.9 && [[0, 0], [14, 0], [0, 6]].every(([f, l]) => fstFree(ax + fx * f - fz * l, az + fz * f + fx * l)) && wntClear(X, Z, ax, az);
       b.room = clamp((b.room || 0) + (room ? dt : -2 * dt), 0, 2);
       const p = b.room > 1 ? [ax, az] : T[k];
       if (b.room <= 1) n++;
@@ -656,8 +659,8 @@ function fstFleet(dt) {
       const e = Math.min(1, dt * 1.1);
       b.x += (tx - b.x) * e * 0.5;
       b.z += (tz - b.z) * e * 0.5;
-      tx = b.x - Math.sin(B.h) * 20;
-      tz = b.z - Math.cos(B.h) * 20;
+      tx = b.x - Math.sin(FST.gh) * 20;
+      tz = b.z - Math.cos(FST.gh) * 20;
       want = B.speed;
     }
     const d = Math.hypot(tx - b.x, tz - b.z);
@@ -926,6 +929,11 @@ function fstTune(dt, X, Z) {
     else if (WX.tod < 0.5 ? WX.tod > 0.24 : false) void 0;
     else if (WX.tod > 0.93) WX.tod = 0.93; // (the night of it lasts until he stays, or goes)
   };
+}
+// (no start of a small race in the middle of it, with four people aboard: play/races.js asks here)
+{
+  const _l = lessonAhead;
+  lessonAhead = function () { return ((FST.st === 'go' || FST.st === 'end') && lndHere() && LND.far < 900) || _l.apply(this, arguments); };
 }
 function fstTick(dt) {
   if (!lndHere() || !LNB.hut || !WTD.done || !WTC.made || !LND.g.visible) {
