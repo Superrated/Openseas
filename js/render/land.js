@@ -77,7 +77,7 @@ void main() {
 //   what has no planed edges of its own gets them all; what was planed in Blender (stone, cliffs) gets the few that were left sharp (isleGeo, islands/isle-parts.js)
 //   the model of a large island that one sees from 90 m on gets its own when it comes near (farEdges, islands/far-islands.js). An ordinary island has changed to its near model before
 //   a line could be seen (240 m: labTick), so its far one needs none
-const LAND_EDGE = `if(vE.x+vE.y+vE.z>0.5&&fd<240.0){ float ed=min(vE.x,min(vE.y,vE.z)), px=max(fwidth(ed),0.02); float ln=(1.0-smoothstep(1.0-0.6*px,1.0+0.6*px,ed))*clamp(2.0/px,0.0,1.0)*smoothstep(240.0,140.0,fd); outgoingLight+=(outgoingLight*0.26+vec3(0.013,0.0125,0.0145))*ln; }`;
+const LAND_EDGE = `if(vE.x+vE.y+vE.z>0.5&&fd<240.0){ float ed=min(vE.x,min(vE.y,vE.z)), px=max(fwidth(ed),0.02); float ln=(1.0-smoothstep(1.0-0.6*px,1.0+0.6*px,ed))*clamp(2.0/px,0.0,1.0)*smoothstep(240.0,140.0,fd); outgoingLight+=(outgoingLight*0.26+vec3(0.013,0.0125,0.0145)*min(1.0,12.0*dot(outgoingLight,vec3(0.3,0.59,0.11))))*ln; }`; // (the last part: dark rock by day shows its edges too, but at night they do not glow)
 const LAND_FRAG = (far, rock, big, fade) => `
 #include <common>
 #include <fog_pars_fragment>
