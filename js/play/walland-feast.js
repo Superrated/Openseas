@@ -72,7 +72,9 @@ function fstUnseen(x, z, far) {
 // ---------- building: shared shapes ----------
 // a pennant to hang on a line: the cloth of the game's own flag, cut to a point. Its line at y 0, along x
 function fstFlagGeo() {
-  const g = bakedGeo('mark flagpole'), n0 = BAKED['mark flagpole'].dye[0] * 9, n1 = n0 + (BAKED['mark flagpole'].dye[1] + BAKED['mark flagpole'].dye[2]) * 9, A = g.attributes.position.array.slice(n0, n1);
+  const Q = bakedGeo('mark flagpole').attributes.position.array, L = [];
+  for (let i = 0; i < Q.length; i += 9) if (Math.min(Q[i], Q[i + 3], Q[i + 6]) > 0.08 && Math.min(Q[i + 1], Q[i + 4], Q[i + 7]) > 3.2 && Math.max(Q[i], Q[i + 3], Q[i + 6]) - Math.min(Q[i], Q[i + 3], Q[i + 6]) > 0.2) for (let j = 0; j < 9; j++) L.push(Q[i + j]);
+  const A = new Float32Array(L);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (let i = 0; i < A.length; i += 3) (x0 = Math.min(x0, A[i])), (x1 = Math.max(x1, A[i])), (y0 = Math.min(y0, A[i + 1])), (y1 = Math.max(y1, A[i + 1]));
   for (let i = 0; i < A.length; i += 3) {
@@ -104,7 +106,9 @@ function fstLine(P, place, A, B2, sag, every, lamp, s = 1) {
   const l = Math.hypot(B2[0] - A[0], B2[1] - A[1], B2[2] - A[2]), n = Math.max(3, Math.round(l / every)), at = t => [lerp(A[0], B2[0], t), lerp(A[1], B2[1], t) - Math.sin(t * Math.PI) * sag, lerp(A[2], B2[2], t)], ry = Math.atan2(-(B2[2] - A[2]), B2[0] - A[0]), q = Math.max(3, Math.min(8, Math.round(l / 3)));
   for (let i = 0; i < q; i++) {
     const a = at(i / q), b = at((i + 1) / q), d = Math.hypot(b[0] - a[0], b[2] - a[2]), e = Math.hypot(d, b[1] - a[1]);
-    P.push(['yard post1', ['#5a4632'], a[0], a[1], a[2], ry, [0.26, e / 1.28, 0.26], 0, -Math.PI / 2 + Math.atan2(b[1] - a[1], d)]);
+    // (the post it is made of begins 0.4 below its own zero)
+    const k = 0.24;
+    P.push(['yard post1', ['#5a4632'], lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k), ry, [0.24, e / 1.66, 0.24], 0, -Math.PI / 2 + Math.atan2(b[1] - a[1], d)]);
   }
   for (let i = 1; i < n; i++) {
     const p = at(i / n), L = lamp && i % lamp === 0;
@@ -122,7 +126,7 @@ function* fstMake() {
   // ---- the village: from pole to pole along the water, up to the tower of the church, out to the arm ----
   {
     const P = [], Q = [[-6, 92], [14, 86], [36, 79], [60, 79], [82, 90], [100, 110], [106, 132]].map(([x, z]) => { const y = cstY(x, z); fstPole(P, x, y - 0.4, z, 5.8); return [x, y + 5.3, z]; }), top = [-2, cstY(-2, 38) + 24, 38];
-    for (let i = 0; i + 1 < Q.length; i++) fstLine(P, 'village', Q[i], Q[i + 1], 1.5, 1.35, 4, 1.5);
+    for (let i = 0; i + 1 < Q.length; i++) fstLine(P, 'village', Q[i], Q[i + 1], 1.5, 1.7, 4, 2.1);
     for (const i of [0, 2, 4]) fstLine(P, 'village', top, Q[i], 5, 5, 1, 1.7);
     place('village', P);
     yield 0;
@@ -145,8 +149,8 @@ function* fstMake() {
   {
     const P = [], a = turn(hut, 3.4, 5.4), b = turn(hut, -4.4, 4.6), r = turn(hut, 0, 0.4), c = turn(hut, 7.6, -1.4);
     for (const q of [a, b, c]) fstPole(P, q[0], 0.8, q[1], 4.2);
-    fstLine(P, 'hut', [r[0], 7.4, r[1]], [a[0], 4.8, a[1]], 0.7, 1.5, 1, 1);
-    fstLine(P, 'hut', [r[0], 7.4, r[1]], [b[0], 4.8, b[1]], 0.7, 1.5, 1, 1);
+    fstLine(P, 'hut', [r[0], 6.2, r[1]], [a[0], 4.8, a[1]], 0.7, 1.5, 1, 1);
+    fstLine(P, 'hut', [r[0], 6.2, r[1]], [b[0], 4.8, b[1]], 0.7, 1.5, 1, 1);
     fstLine(P, 'hut', [a[0], 4.8, a[1]], [c[0], 4.8, c[1]], 0.7, 1.5, 1, 1);
     place('hut', P);
     yield 0;
@@ -185,7 +189,7 @@ function* fstMake() {
     g.scale.setScalar(1.5);
     g.add(m);
     WTD.g.add(g);
-    for (let k = 0; k < 4; k++) for (const r of [6.3, 3.6]) FSB.L.push({ place: 'mill', arm: k, r, s: 2.1, c: FST_COL[k], ph: 0, x: -212, y: 30, z: 115 });
+    for (let k = 0; k < 4; k++) for (const r of [6.7, 4.7, 2.7]) FSB.L.push({ place: 'mill', arm: k, r, s: 2.9, c: FST_COL[k], ph: 0, x: -212, y: 30, z: 115 });
     yield 0;
   }
   // ---- at Krijn's: the small washing, and whose boat is that? ----
@@ -194,7 +198,11 @@ function* fstMake() {
     g.position.set(S.x + p.gx, 0, S.z + p.gz);
     g.rotation.y = a;
     // (in front of the hut, so that it is seen from the water: everything on it far too small)
-    L.push(['yard wash1', ['#6b5a48', '#efe7da'], -6.6, 1.9, 2.6, 0.25, [0.8, 1, 0.8]], ['yard wash3', ['#6b5a48', '#d8b9a0'], 6.4, 1.9, 1.6, -0.3, [0.66, 0.8, 0.66]], ['yard bay2', [W[1]], -8.1, 1.55, 2.9, 0.25, [1.25, 1, 0.6]], ['yard pile2', [W[2]], -7.6, 1.5, 2.7, 0.25], ['yard pile2', [W[2]], -5.6, 1.5, 2.2, 0.25]);
+    for (const [n, c, x, z, a] of [['yard wash1', '#efe7da', -6.8, 2.6, 0.25], ['yard wash3', '#d8b9a0', 1.6, -5.4, 0.06]]) {
+      const C = Math.cos(a), N = Math.sin(a);
+      L.push([n, ['#6b5a48', c], x, 2.05, z, a, [0.86, 1.05, 0.86]], ['yard bay2', [W[1]], x - 2.6 * C, 1.62, z + 2.6 * N, a, [2.1, 1, 0.55]]);
+      for (const q of [-2.1, 2.1]) L.push(['yard pile2', [W[2]], x + q * C, 1.55, z - q * N, a, [1, 1, 0.52]]);
+    }
     const m = lndMesh(L);
     m.castShadow = false;
     g.add(m);
@@ -247,6 +255,9 @@ function* fstMake() {
     g.add(folkMesh(F));
     g.visible = false;
     scene.add(g);
+    // (by night the lanterns over them shine on all of this: play/walland-feast.js, fstWarm)
+    FSB.warm = [];
+    g.traverse(m => { if (m.isMesh) fstOwn(m); });
     const who = new THREE.Object3D();
     who.position.set(1.4, Y, 3.5);
     g.add(who);
@@ -257,6 +268,7 @@ function* fstMake() {
   // ---- the four he fetches ----
   for (const k in FST.G) {
     const q = FST.G[k], m = (q.m = lndWho(q.who));
+    fstOwn(m);
     m.visible = false;
     scene.add(m);
     q.s = 0;
@@ -283,7 +295,7 @@ function* fstMake() {
   // ---- the crowds: flags, lanterns, rafts of the lamps, small boats, the light on the water, the glow ----
   const unlit = new THREE.MeshBasicMaterial({ vertexColors: true });
   unlit.userData.noPoly = true;
-  FSB.flags = fstCrowd(fstFlagGeo(), BLIGHT.mat(false, false, false, true), FSB.F.length);
+  FSB.flags = fstCrowd(fstFlagGeo(), BLIGHT.mat(false, false, false, true), FSB.F.length + 5);
   FSB.lamps = fstCrowd(bakedGeo('lantern paper'), unlit, FSB.L.length + FST.LAMPS.length + 30);
   FSB.rafts = fstCrowd(bakedGeo('lantern frame'), BLIGHT.mat(false, false, false, true), FST.LAMPS.length);
   {
@@ -324,6 +336,12 @@ function* fstMake() {
   FSB.sea = FST.LAMPS.map(([x, z], i) => ({ x, z, i, on: 0, k: 0 }));
   FST.boats = FST.BOATS.map(([k, x, z], i) => ({ k, x, z, x0: x, z0: z, i, h: i * 1.7, sp: 0, go: false }));
   FSB.made = true;
+}
+// its own copy of a material, to be lit by the lanterns near it
+function fstOwn(m) {
+  const o = m.material, q = (fstOwn.M = fstOwn.M || new Map());
+  if (!q.has(o)) { const c = o.clone(); c.onBeforeCompile = o.onBeforeCompile; c.customProgramCacheKey = () => o.uuid; c.userData = o.userData; q.set(o, c); FSB.warm.push(c); }
+  m.material = q.get(o);
 }
 FST.YAW = -0.42; // (the way the mill looks: south, a little to the west)
 // her boat: a skiff with a dark sail. 1: with herself in it, and what she carries
@@ -664,7 +682,7 @@ function fstPeople(dt) {
   if (on && (G.krijn.s || G.krijn.hop)) LNB.hut.userData.who.visible = false;
 }
 function fstDraw(dt, X, Z) {
-  const S = FST.S, o = FSB.o, q = FSB.q, up = WTD.vis, near = (k, far) => FST.up[k] && Math.hypot(FST_PLACES[k][0] - X, FST_PLACES[k][1] - Z) < far, over = Math.abs(X) < 480 && Z < -90, dk = smooth(0.18, 0.6, DARK), wf = WIND.wf, gust = 0.5 + 0.5 * clamp(WIND.ws, 0, 1), P = FSB.glow.geometry.attributes;
+  const S = FST.S, o = FSB.o, q = FSB.q, up = WTD.vis, near = (k, far) => !!FST.up[k] && Math.hypot(FST_PLACES[k][0] - X, FST_PLACES[k][1] - Z) < far, over = Math.abs(X) < 480 && Z < -90, dk = smooth(0.18, 0.6, DARK), wf = WIND.wf, gust = 0.5 + 0.5 * clamp(WIND.ws, 0, 1), P = FSB.glow.geometry.attributes;
   let nf = 0, nl = 0, ng = 0, np = 0;
   const cx = camera.position.x - S.x, cz = camera.position.z - S.z;
   for (const k in FSB.P) FSB.P[k].visible = near(k, k === 'cape' || k === 'village' ? 700 : 420) && !(over && k !== 'cape' && k !== 'north');
@@ -679,7 +697,16 @@ function fstDraw(dt, X, Z) {
     FSB.flags.setColorAt(nf++, c);
   };
   for (const f of FSB.F) if (near(f.place, f.place === 'village' ? 420 : 300) && !(over && f.place !== 'north')) flag(f.x, f.y + (f.place === 'raft' ? FSB.raft.position.y : up), f.z, f.ry, f.s, f.c, f.ph);
-  // (on the mast of the races: large ones, out from the pole)
+  // (on the mast of the races: large ones, out from the pole, gold for a race he won)
+  if (FSB.mast.visible) for (let i = 0; i < Math.min(5, LND.s.r || 1); i++) {
+    const M = FSB.mast.userData, a = wf - Math.PI / 2 + 0.14 * Math.sin(time * 2.3 + i), l = 3.6;
+    o.position.set(S.x + M.x, M.top - 0.6 - i * 2.15 + up, S.z + M.z);
+    o.rotation.set(0.12 * Math.sin(time * 3.7 + i), a, Math.PI / 2 - 0.12 + 0.08 * Math.sin(time * 2.9 + i * 2));
+    o.scale.set(3.1, l, 3.1);
+    o.updateMatrix();
+    FSB.flags.setMatrixAt(nf, o.matrix);
+    FSB.flags.setColorAt(nf++, i < (LND.s.w || 0) ? FST_COL[2] : FST_COL[[0, 3, 1, 4, 5][i]]);
+  }
   const glow = (x, y, z, s, r, g, b, k) => {
     P.position.setXYZ(ng, S.x + x, y, S.z + z);
     P.color.setXYZ(ng, r * k, g * k, b * k);
@@ -769,6 +796,7 @@ function fstDraw(dt, X, Z) {
     m.count = n;
     if (n) (m.instanceMatrix.needsUpdate = true), m.instanceColor && (m.instanceColor.needsUpdate = true);
   }
+  for (const m of FSB.warm) m.color.setRGB(1 + 2.7 * dk, 1 + 1.7 * dk, 1 + 0.6 * dk);
   FSB.glow.visible = ng > 0;
   FSB.glow.geometry.setDrawRange(0, ng);
   if (ng) P.position.needsUpdate = P.color.needsUpdate = P.aS.needsUpdate = true;

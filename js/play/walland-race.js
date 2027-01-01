@@ -474,6 +474,8 @@ function wrcFinish() {
   WRC.st = 'done';
   WRC.doneT = 0;
   WRC.place = 1 + WRC.rivals.filter(r => r.done).length;
+  LND.s.r = (LND.s.r || 0) + 1; // (a flag on the mast of the village: play/walland-feast.js)
+  if (WRC.place === 1) LND.s.w = (LND.s.w || 0) + 1;
   const k = wrcKey(), b = WRC.best[k], T = WRC.t;
   WRC.was = b && b.T;
   if (!b || T < b.T) WRC.best[k] = { T: +T.toFixed(1), P: WRC.rec };

@@ -16,7 +16,10 @@ const LND_NEW = () => ({
   look: 0, // how often he looked out from the gallery
   fat: 0, // seconds of eel fat left on the keel
   n: 0, // the cradle: 0 at Krijn's   1 aboard   2 afloat   3 where it belongs (play/walland-night.js)
-  cloth: 0 // Ymke has hung a cloth in her lamp
+  cloth: 0, // Ymke has hung a cloth in her lamp
+  r: 0, // races he finished here, and how many of them he won
+  w: 0,
+  f: 0 // feasts (play/walland-feast.js)
 });
 const LND = {
   s: LND_NEW(),
@@ -376,6 +379,8 @@ function lndMeet() {
   const S = LND.s;
   let bar;
   if (LND.k === 'cove') return lndBar(wntCove() || wtcMeet());
+  const feast = fstMeet(); // (play/walland-feast.js)
+  if (feast) return lndBar(feast);
   // (the cradle, play/walland-night.js: who has something to say about it says that)
   const night = LND.k === 'hut' ? !S.not && wntHut() : wntCape();
   if (night) return lndBar(night);
@@ -561,6 +566,7 @@ function lndLampTick(dt) {
 }
 // ---------- where to go next: while there is a job, or something she showed him ----------
 function lndNext() {
+  if (FST.st === 'go') return fstNext();
   const j = LND.s.j, F = LND.find;
   if (F && F.t < F.T && !F.met) return { x: F.x, z: F.z, name: F.pin, r: 8 };
   if (j === 1 || j === 3) return LND.side ? Object.assign(lndW(LND.at[LND.side]), { name: 'The lighthouse', r: 20 }) : null;
@@ -586,7 +592,7 @@ function lndNext() {
   const _f = findLanding;
   findLanding = function () {
     _f.apply(this, arguments);
-    if (landing && lndHere() && (landing.x - LND.S.x > 150 || LND.st !== 'sail')) landing = null;
+    if (landing && lndHere() && (landing.x - LND.S.x > 150 || LND.st !== 'sail' || FST.st === 'go' || FST.st === 'end' || LND.near === 'raft')) landing = null;
   };
 }
 // ---------- the village: the glass on its quay, and what it has heard ----------
@@ -686,6 +692,8 @@ function lndTick(dt) {
     const c = LND.at[LND.side], dc = Math.hypot(X - c.x, Z - c.z);
     if (dc < 48) LND.near = LND.side;
     else if (dh < 34 && LND.home) LND.near = 'hut';
+    else if (fstOn() && FST.up.raft && Math.hypot(X - LND.at.raft.x, Z - LND.at.raft.z) < 30 && Z > 136) LND.near = 'raft';
+    else if (fstOn() && FST.up.mill && FST.mark.mill && Math.hypot(X - LND.at.mill.x, Z - LND.at.mill.z) < 34) LND.near = 'mill';
     else if (WTC.made && WTC.in > 0.95 && Math.hypot(X - LND.at.cove.x, Z - LND.at.cove.z) < 24) LND.near = 'cove';
   }
   if (LND.off > 0) LND.off -= dt;

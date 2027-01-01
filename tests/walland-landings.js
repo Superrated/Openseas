@@ -34,5 +34,6 @@ if(what==='look'){let k=0;for(const p of a1.split(',')){const [x,z,h,t]=p.split(
 if(what==='js'){const o=await pg.evaluate(async s=>{const A=Object.getPrototypeOf(async()=>{}).constructor;return new A(s)()},fs.readFileSync(a1,'utf8'));console.log(typeof o==='string'?o:JSON.stringify(o,null,1))}
 if(/^(mud|cove|shut|anchor|quay|wreck)$/.test(what))await require('./walland-tide.js')(pg,what,process.argv.slice(3));
 else if(/^(night|nightodd|film|dark|day)$/.test(what))await require('./walland-night.js')(pg,what,process.argv.slice(3));
+else if(/^feast/.test(what))await require('./walland-feast.js')(pg,what,process.argv.slice(3));
 else if(require.main===module&&fs.existsSync(path.join(__dirname,'walland-landings-robot.js'))&&!/^(look|js)$/.test(what))await require('./walland-landings-robot.js')(pg,what,process.argv.slice(3));
 console.log('page errors',er.slice(0,5),await pg.evaluate(()=>TEST.errors.slice(0,5)));await b.close();srv.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});
