@@ -250,14 +250,18 @@ function repairDo() {
   ping(620);
   say('', again('repair', 'The carpenters go over her seams.') + ' Hull ' + Math.round(LOG.hull) + '%.');
 }
+// in the first sea any carpenter of the Kingdoms sheathes a hull in copper, not only the yard of Zoutmond (v2.312): the first
+// money is earned two islands from Zoutmond, and the first thing to buy with it waited until just before the race
+const copperHere = e => LOG.open === 1 && e.o.reg === 'king' && !e.o.main && !!(e.lab && e.lab.name && e.lab.name.life === 'Inhabited');
 // "Your boat" in the harbour: where there is a shipwright a page with everything about her (openYard, play/trade.js), elsewhere the repair itself
 hbAddRows(60, (e, L) => {
   if (!(L && L.name && L.name.life === 'Inhabited')) return null;
   const R = repairOffer(),
     hurt = LOG.hull < 99.5;
   // (in the first sea, as long as she has none: the one thing the yard of Zoutmond has to want)
-  const want = !hurt && !refitLv('copper') && LOG.open === 1 && e.o.main ? 'a copper bottom: she sails faster · ' + REFIT_COST[0] + ' coins' : '';
-  if (yardHere(e)) return hbRow('&#9874;', 'Your boat', hurt ? R.say : want || 'repairs and fittings', () => openYard(e));
+  const small = copperHere(e) && refitLv('copper') < 3,
+    want = !hurt && !refitLv('copper') && LOG.open === 1 && (e.o.main || small) ? 'a copper bottom: she sails faster · ' + REFIT_COST[0] + ' coins' : '';
+  if (yardHere(e) || small) return hbRow('&#9874;', 'Your boat', hurt ? R.say : want || 'repairs and fittings', () => openYard(e));
   return hurt
     ? hbRow('&#9874;', 'Repair your boat', R.say + (R.can && R.cost ? ' · ' + R.cost + ' coins' : ''), () => {
         repairDo();
@@ -271,7 +275,7 @@ SHOP_SECTIONS.unshift(function (e, box, redo) {
   try {
     // before the shipwright opens (the first sea), the yard at Zoutmond already sheathes hulls in copper:
     // something worth saving for in the Kingdoms. The other refits wait for the shipwright in the next sea.
-    const early = !shipwrightOpen() && e.o.main && e.o.reg === 'king';
+    const early = !shipwrightOpen() && e.o.reg === 'king' && (e.o.main || copperHere(e));
     // the Frozen Reach's harbours all fit ice sheathing (it's what they know best)
     const icy = e.o.reg === 'frost' && !e.o.main;
     if (!(shipwrightOpen() && e.o.main) && !early && !icy) return;
@@ -309,7 +313,7 @@ SHOP_SECTIONS.unshift(function (e, box, redo) {
         LOG.refit[F.id] = l + 1;
         saveLog();
         ping(700);
-        say('The shipwright', F.name + (l ? ' (better still)' : '') + '. ' + again('refit', 'She will feel it.'));
+        say(e.o.main ? 'The shipwright' : 'The carpenter', F.name + (l ? ' (better still)' : '') + '. ' + again('refit', 'She will feel it.'));
         redo();
       };
       row.append(b);

@@ -74,6 +74,7 @@ Before a test: `bash prep.sh` (copies the game to `out/game` and `out/robot`). R
 | `node opinion.js [game] [tag] [pics]` | DEV > "Your opinion": taps every entry in turn; page errors, where each put the boat, pictures of the menu and of each place (5 minutes) |
 | `node tow.js [game]` | **a tow from start to quay**: she stays on the line, comes back after a reload, is handed over when you dock; and the Less sail button is there when a squall is announced |
 | `node glass.js <game> <tag>` | pictures through the spyglass at four islands, near model or far, and its cost; run it on two builds |
+| `node before-vane.js [game]` | **minutes 15 to 30 of a new voyage**: one line for what is left, copper at the carpenter of Drieschouw, Admiral Vane going by (astern, alongside, eased, gone), hanging on and falling behind, an older save, his one tap under DEV (`out/bv-*.png`) |
 | `node first-job.js [game]` | **the first job, from the quay of Zoutmond to Lantaarnduin**: the gold frame, the crate, the knock, the sheep in the water and on the deck, the pay, the spyglass after it, the toll cutter next, the copper bottom, and an older save that keeps everything (`out/fj-*.png`) |
 | `node lod-look.js <game> <tag> mid\|near [island]` | a large island from the water in its middle model, or in full: do landmarks, trees and houses hold? |
 | `node simple.js [game] [tag] [start,mid,late,end] [nopics]` | **how much is there to read and to tap**: opens every working screen in four saves, a picture of each, and counts words, rows and buttons; run it on two builds |

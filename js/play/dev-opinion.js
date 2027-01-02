@@ -17,6 +17,12 @@ function devShut() {
 }
 const OPINION = [
   [
+    'Vane goes by',
+    'v2.312, minutes 15 to 30 of a new game. Before you have raced her, Admiral Vane passes you once at sea: her blue cutter comes up from astern, goes by to windward, and eases her sheet a little way ahead. Hang on in her wake for 20 seconds and she looks round.\nYou start north of Zoutmond on a broad reach; she comes within a few seconds.\nYour word: do you want to beat her now? Is hanging on too easy, or too hard?',
+    '',
+    () => vpsDev()
+  ],
+  [
     'The first job: Bertel’s crate',
     'v2.311. What a new player does after the quay of Zoutmond. It was a list (dock at two islands, do two jobs). Now Old Bertel hands over a sealed crate for the three posts, a kilometre off. Sail there and see what is in it; then bring it home to Lantaarnduin. Five to eight minutes. After it the King’s cutter comes for her toll: pay, or outsail her.\nYou start off Zoutmond with the crate aboard. (A new game shows it as a new player gets it: on the first harbour card, with no jobs board and no spyglass yet.)\nYour word: did it make you smile? Is the way to the posts too long? Is she easy enough to catch?',
     '',
