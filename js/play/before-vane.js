@@ -13,7 +13,7 @@
 //  LOG.firstVane: 0 not yet · 1 she went by · 2 you held her wake.   DEV, Your opinion, "Vane goes by".   Test: tests/before-vane.js
 // =====================================================================
 saveDefaults({ firstVane: 0 });
-const VPS = { cd: 0 };
+const VPS = { cd: 0, p: new THREE.Vector3() };
 SEV_KINDS.vanePass = {
   w: 0,
   ok: () => false,
@@ -22,11 +22,13 @@ SEV_KINDS.vanePass = {
     const h = B.h,
       fx = -Math.sin(h),
       fz = -Math.cos(h),
-      // on the side the camera hangs on, so that your own sail is not in front of her (straight behind you: to windward.
-      // WIND.wf is the heading straight into the wind)
-      cp = camera.getWorldPosition(new THREE.Vector3()),
-      cs = -fz * (cp.x - B.x) + fx * (cp.z - B.z),
-      side = (Math.abs(cs) > 1.2 ? Math.sign(cs) : Math.sign(-fz * -Math.sin(WIND.wf) + fx * -Math.cos(WIND.wf))) || 1,
+      wind = Math.sign(-fz * -Math.sin(WIND.wf) + fx * -Math.cos(WIND.wf)) || 1, // (windward: WIND.wf is the heading straight into the wind)
+      // the side on which you will see her: under sail the camera leans, your boat stands to one side of the picture and the
+      // other side is open water. She comes up on the open side (straight behind you: to windward)
+      P = VPS.p,
+      bx = P.set(B.x, 3.2, B.z).project(camera).x,
+      rx0 = P.set(B.x - fz * 5, 3.2, B.z + fx * 5).project(camera).x - bx, // (which way your right-hand side lies in the picture)
+      side = Math.abs(bx) > 0.08 && Math.abs(rx0) > 1e-4 ? Math.sign(rx0) * (bx < 0 ? 1 : -1) : wind,
       // (close: on a phone held upright the picture is narrow, and 24 m off she was past before she was seen)
       ox = -fz * side * 11,
       oz = fx * side * 11;
@@ -41,7 +43,7 @@ SEV_KINDS.vanePass = {
     SEV.g.add(m);
     LOG.firstVane = LOG.firstVane || 1;
     saveLogSoon();
-    return { M: { m, sail, pen, jib, fig }, x: B.x - fx * 150 + ox, z: B.z - fz * 150 + oz, h, fx, fz, ph: 0, hold: 0, life: 120, v: 0 };
+    return { M: { m, sail, pen, jib, fig }, x: B.x - fx * 150 + ox, z: B.z - fz * 150 + oz, h, fx, fz, side, ph: 0, hold: 0, life: 120, v: 0 };
   },
   tick(S, dt) {
     const along = (S.x - B.x) * S.fx + (S.z - B.z) * S.fz, // (how far she is ahead of you, on her course)
@@ -86,6 +88,30 @@ SEV_KINDS.vanePass = {
     S.v += (v - S.v) * Math.min(1, dt * (!S.v ? 99 : S.ph === 1 ? 3 : 1.2));
     S.x += S.fx * S.v * dt;
     S.z += S.fz * S.v * dt;
+    // she keeps station where you can see her. Coming up: 11 m off your side (a current or your leeway set you sideways, and she
+    // was 24 m off when she came past). Once she is level: beside your boat IN THE PICTURE, not off its edge and not behind your
+    // sail, wherever the camera happens to hang (it leans to one side under sail, and on a phone held upright the picture is narrow).
+    // She only slides sideways for it, 2.5 m/s at the most, between 6 and 22 m off; with your thumb on the picture she leaves it be.
+    if (S.ph < 2) {
+      const rx = -S.fz,
+        rz = S.fx,
+        lat = (S.x - B.x) * rx + (S.z - B.z) * rz;
+      let go = Math.max(-2.2, Math.min(2.2, (S.side * 11 - lat) * 0.8));
+      if (along > -4 && cam.idle > 2) {
+        const q = VPS.p.set(S.x, 3.2, S.z).project(camera),
+          qx = q.x,
+          bx = VPS.p.set(B.x, 3.2, B.z).project(camera).x,
+          dx = VPS.p.set(S.x + rx, 3.2, S.z + rz).project(camera).x - qx, // (which way a metre to her right moves her in the picture)
+          sg = Math.abs(bx) > 0.08 ? (bx < 0 ? 1 : -1) : Math.sign(qx - bx) || 1, // (the open side of the picture; she may cross ahead of your bow for it)
+          want = Math.abs(qx) > 0.72 ? -Math.sign(qx) : Math.abs(qx - bx) < 0.38 || Math.sign(qx - bx) !== sg ? sg : 0;
+        go = q.z < 1 && Math.abs(dx) > 1e-4 ? want * Math.sign(dx) * 2.5 : 0;
+        // (never into you, never out of reach; well ahead of you she may cross your bow)
+        const al = Math.abs(lat + go * dt);
+        if ((al < 6 && along < 12 && al < Math.abs(lat)) || (al > 22 && al > Math.abs(lat))) go = 0;
+      }
+      S.x += rx * go * dt;
+      S.z += rz * go * dt;
+    }
     // her cutter on the water, as in the regatta: heel with the wind, the sails on the lee side
     const rel = wrapA(S.h - WIND.wf),
       ls = -Math.sign(rel) || 1,
@@ -115,16 +141,31 @@ SEA_TICKS.push(dt => {
   sevForce('vanePass');
 });
 // ---------- DEV: she goes by now (play/dev-opinion.js) ----------
+// open water in the Kingdoms with 700 m of room ahead on heading h (for the one tap, and for the test)
+function vpsRoom(h) {
+  const fx = -Math.sin(h),
+    fz = -Math.cos(h);
+  for (const r of [650, 850, 500, 1050])
+    for (let a = 0; a < 12; a++) {
+      const x = Math.sin((a * TAU) / 12) * r,
+        z = Math.cos((a * TAU) / 12) * r;
+      let ok = true;
+      for (let d = -200; d <= 700 && ok; d += 40) ok = groundH(x + fx * d, z + fz * d) < -4 && !ISL.some(e => islNear(e, x + fx * d, z + fz * d, 150));
+      if (ok) return { x, z };
+    }
+  return { x: 0, z: -620 };
+}
 function vpsDev() {
   devShut();
   $('pnl').style.display = 'none';
   HBR.e = null;
   sevClear();
-  B.x = 0;
-  B.z = -620;
   B.h = WIND.wf + 1.9; // (a broad reach)
+  const p = vpsRoom(B.h);
+  B.x = p.x;
+  B.z = p.z;
   B.speed = 5;
   setTimeout(() => {
     if (!sevForce('vanePass')) hint('no room for her here · sail on a little and try again');
-  }, 1200);
+  }, 2500); // (the camera has to come round first: she picks her side by it)
 }

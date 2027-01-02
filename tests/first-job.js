@@ -50,4 +50,4 @@ await shot('zoutmond-after');
 // a save from before: everything stays, and the job is not pressed on somebody who has worked
 r=await pg.evaluate(()=>{const keep=JSON.stringify(LOG);LOG.first=0;LOG.firstOld=1;LOG.firstSpy=1;LOG.qdone=[];LOG.cargoStats.done=0;LOG.cargoStats.late=0;LOG.stats.bounties=0;const a={can:fjCan(),isNew:fjNew(),toll:SEV_KINDS.toll.ok()};LOG.cargoStats.done=1;a.worked=fjCan();LOG.cargoStats.done=0;LOG.open=2;a.far=fjCan();TEST.step(.1);a.spy=getComputedStyle($('bSpy')).display;return a});console.log(r);
 ok('an older save: offered only with no work done in the first sea, nothing held back',r.can&&!r.isNew&&!r.worked&&!r.far&&r.spy!=='none');
-const er=await pg.evaluate(()=>TEST.errors.splice(0));ok('no errors',!er.length||er);await k.end();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});
+const er=await pg.evaluate(()=>TEST.errors.splice(0));if(er.length)console.log(er);ok('no errors',!er.length);await k.end();process.exit(bad?1:0)})().catch(e=>{console.error(e);process.exit(1)});

@@ -74,6 +74,9 @@ const PAGE_GAP = 150;
 SEA_TICKS.push(() => {
   if (!SPG.tales.length || SPG.on || storyMoment() || lessonAhead() || // (not while the guide brings you in: the first tale is for when you sail out again)
      (typeof HBR !== 'undefined' && HBR.e) || DOCK.on || DOCK.out || landing || LQ.length || lineEl.style.opacity === '1') return; // (well clear of the harbour, and when nobody is talking)
+  // (and not across something that is happening out there: a page over the whole picture came up while Admiral Vane was going by.
+  //  v2.312: it waits for the event, the encounter, and the sheep of the first job)
+  if ((typeof SEV !== 'undefined' && SEV.cur) || (typeof ENC !== 'undefined' && ENC.cur) || (typeof fjOn === 'function' && fjOn() && LOG.q.i < 2)) return;
   if (SPG.last !== undefined && time - SPG.last < PAGE_GAP) return;
   storyPage(SPG.tales.shift());
 });
