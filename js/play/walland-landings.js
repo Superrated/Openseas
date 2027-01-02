@@ -203,7 +203,7 @@ function lndSmokeTick(s) {
     m.position.set(s.x + Math.sin(WIND.wf) * f * 9 * s.k, s.y + f * 8 * s.k, s.z + Math.cos(WIND.wf) * f * 9 * s.k);
     m.scale.setScalar((0.35 + f * 1.7) * s.k);
     m.rotation.set(f * 2, m.userData.k * 9, 0);
-    m.material.opacity = 0.42 * smooth(0, 0.25, f) * (1 - f) * dim; // (thin and pale: darker they were a row of balls)
+    m.material.opacity = 0.3 * smooth(0, 0.25, f) * (1 - f) * dim; // (thin and pale: darker they were a row of balls)
   }
 }
 const LNB = {};

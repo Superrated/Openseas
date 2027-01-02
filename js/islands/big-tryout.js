@@ -5,7 +5,7 @@
 BIG.Walland = {
   x: 0, z: -1000, seed: 733,
   title: 'Walland', from: [60, 260, 0.1],
-  next: 60, // (its capes and hills are seen across the bays: a part stays in full to 60 m, also when another is nearer. 80 until the middle model became good enough, v2.310)
+  next: 45, // (its capes and hills are seen across the bays: a part stays in full to 45 m, also when another is nearer. 80 until the middle model became good enough, v2.310)
   look: '1.2 km long, eight parts: dunes, a high wall, meadows, a rocky comb, a village in a bay, a dark wood, mud flats, a lighthouse cape. Two landings.',
   coast: { spine: [[-520, 30, 70], [-400, 10, 120], [-220, 0, 185], [0, -20, 165], [230, 0, 190], [430, 20, 120], [545, 50, 62]], bites: [[60, 290, 70], [50, 165, 62], [45, 118, 46]], rough: 1.6, swell: 16 },
   // (it has a tide: play/walland-tide.js. And a nook in the high cliff, open to the sea at low water: play/walland-cove.js)
