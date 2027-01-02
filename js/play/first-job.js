@@ -111,8 +111,11 @@ function fjDone() {
       if (best) (s.x = best.x), (s.z = best.z);
       else (s.x = B.x + 30), (s.z = B.z);
       delete s.x0;
-      sayNow('', 'Nobody at the posts. The lid lifts. A sheep looks at you, then at the sea, and jumps.');
-      thud(0.5);
+      // (a short cut, play/first-cuts.js; without it, the line)
+      if (!(typeof fcuSheep === 'function' && fcuSheep())) {
+        sayNow('', 'Nobody at the posts. The lid lifts. A sheep looks at you, then at the sea, and jumps.');
+        thud(0.5);
+      }
     } else say('', 'Aboard. She drips, and looks at you as if you had pushed her.');
     saveLog();
   };

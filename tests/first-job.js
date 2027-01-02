@@ -23,7 +23,7 @@ ok('it knocks',await pg.evaluate(()=>/knocks/.test(SAID_.join())&&SAID_.splice(0
 // at the posts
 await pg.evaluate(()=>{const s=LOG.q.steps[0];B.x=s.x-90;B.z=s.z-20;B.h=Math.atan2(-(s.x-B.x),-(s.z-B.z));B.speed=5});await go(80);
 r=await pg.evaluate(()=>({i:LOG.q.i,said:SAID_.splice(0),d:Math.round(dist2(LOG.q.steps[1].x,LOG.q.steps[1].z)),prop:QP.kind,gh:+groundH(LOG.q.steps[1].x,LOG.q.steps[1].z).toFixed(1),hud:$('qhud').textContent,rope:!!document.querySelector('#bRope')&&getComputedStyle(document.querySelector('#bRope')).display}));console.log(r);
-ok('the sheep jumps',r.i===1&&/sheep/.test(r.said.join())&&r.prop==='fsheep'&&r.gh<-3);
+ok('the sheep jumps (in a short cut: tests/first-cuts.js)',r.i===1&&r.prop==='fsheep'&&r.gh<-3);
 await pg.evaluate(()=>{const s=LOG.q.steps[1];B.x=s.x-Math.sin(B.h+2.2)*-14;B.z=s.z-Math.cos(B.h+2.2)*-14;B.speed=0;B.anchor||toggleAnchor();cam.yo=2.2;cam.idle=0;TEST.noRender=false;s.v=0.01});await go(25);await shot('swim');
 // too fast past her: easier each time; then slowly
 await pg.evaluate(()=>{B.anchor&&toggleAnchor();LOG.q.steps[1].v=1.3});
