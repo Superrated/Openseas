@@ -22,7 +22,7 @@ int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;
  vector<char>gr(N,0);for(long i=0;i<N;i++)if(d[i*13+12]>1.5){gr[i]=1;d[i*13+12]=0;}
  // --- what shows: 24 bearings at sea level, 12 from higher up (a pass near by, the chart, a story picture)
  D R=0;for(long i=0;i<N;i++)for(int j=0;j<3;j++)if(d[i*13+j*3+1]>0)R=max(R,(D)hypot(d[i*13+j*3],d[i*13+j*3+2]));R=min(R,260.0);
- const int S=1100;vector<float>zb(S*S);vector<int>id(S*S);vector<D>seen(N,0);vector<V>from(N,V{0,0,0});
+ const int S=KC>1?2600:1100; /* (a large island is looked at from 90 m on: trunks, railings and thin rock must count) */vector<float>zb(S*S);vector<int>id(S*S);vector<D>seen(N,0);vector<V>from(N,V{0,0,0});
  for(int q=0;q<36;q++){D az=q*2*M_PI/24*(q<24?1:2)+0.07,el=q<24?0.03:0.4,ca=cos(az),sa=sin(az),ce=cos(el),se=sin(el);fill(zb.begin(),zb.end(),-1e9f);fill(id.begin(),id.end(),-1);D sc=S/(2.05*R);
   for(long i=0;i<N;i++){D X[3],Y[3],Z[3];for(int j=0;j<3;j++){D x=d[i*13+j*3],y=d[i*13+j*3+1],z=d[i*13+j*3+2];D r=x*ca+z*sa,u=-x*sa+z*ca;X[j]=(u+R)*sc;Y[j]=(y*ce-r*se)*sc+S*.35;Z[j]=r*ce+y*se;}
    int x0=max(0,(int)floor(min({X[0],X[1],X[2]}))),x1=min(S-1,(int)ceil(max({X[0],X[1],X[2]}))),y0=max(0,(int)floor(min({Y[0],Y[1],Y[2]}))),y1=min(S-1,(int)ceil(max({Y[0],Y[1],Y[2]})));D A=(X[1]-X[0])*(Y[2]-Y[0])-(X[2]-X[0])*(Y[1]-Y[0]);if(fabs(A)<1e-9)continue;
@@ -33,6 +33,8 @@ int main(int n,char**a){FILE*f=fopen(a[1],"rb");fseek(f,0,2);long N=ftell(f)/52;
   sort(L.rbegin(),L.rend());if(L.size()>90)L.resize(90);for(auto&l:L){V c{0,0,0};for(int j=0;j<6;j++){float*p=&d[(l.second+j/3)*13+(j%3)*3];c=c+V{p[0],p[1],p[2]}*(1/6.);}V o=from[l.second]+from[l.second+1];o=o*(.3/(len(o)+1e-9));for(int t=0;t<2;t++){array<float,13>r;float*p=&d[(l.second+t)*13];copy(p,p+13,r.begin());for(int j=0;j<3;j++){V v{p[j*3],p[j*3+1],p[j*3+2]};v=c+(v-c)*1.9+o;r[j*3]=v.x;r[j*3+1]=v.y;r[j*3+2]=v.z;}win.push_back(r);}}}
  for(long i=0;i<N;i++)if(d[i*13+12]>.5)seen[i]=0;
  for(long i=0;i<N;i++)if(gr[i])seen[i]=0;
+ // (kind 0.35: a landmark, the lighthouse, the mill. Everybody looks at it: what shows of it is kept as it was made)
+ for(long i=0;i<N;i++)if(d[i*13+12]>.3&&d[i*13+12]<.4){if(seen[i]>0){array<float,13>r;copy(&d[i*13],&d[i*13]+13,r.begin());r[12]=.25f;win.push_back(r);}seen[i]=0;}
  vector<V>P;vector<T>F;unordered_map<uint64_t,int>w;auto vid=[&](V p){auto h=[](D x){return(uint64_t)(int64_t)llround((x+1000)/.12)&0x1fffff;};uint64_t k=h(p.x)<<42|h(p.y)<<21|h(p.z);auto it=w.find(k);if(it!=w.end())return it->second;int i=P.size();P.push_back(p);w[k]=i;return i;};
  for(long i=0;i<N;i++){if(seen[i]<=0)continue;float*q=&d[i*13];if(q[1]<-2.5&&q[4]<-2.5&&q[7]<-2.5)continue;T t;for(int j=0;j<3;j++){V p{q[j*3],max(q[j*3+1],-2.5f),q[j*3+2]};t.v[j]=vid(p);t.c[j]=q[9+j];}t.k=q[12]>.5;t.g=q[12]>.1&&q[12]<.2;t.m=q[12]>.2&&q[12]<.5; /* (0.25: made in Blender, it keeps its own light: render/land.js) */ t.w=seen[i];if(t.v[0]==t.v[1]||t.v[1]==t.v[2]||t.v[0]==t.v[2])continue;F.push_back(t);}
  size_t start=F.size();vector<Q>q(P.size());vector<vector<int>>vf(P.size());

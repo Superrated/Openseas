@@ -1,14 +1,14 @@
 // =====================================================================
 //  A LARGE ISLAND, NEAR AND FAR (islands/island-parts.js makes it). Each of its parts goes by the distance to its own land:
-//    near    under 90 m (50 for any but the nearest part, or what the island's recipe says: next)    the part itself, as the generator builds it. Built from 180 m on, thrown away beyond 260: only what is near by lies in memory
-//    middle  to 430 m      cliffs, woods, houses and landmarks as one mesh, on the same ground in a coarser net (islands/shapes-baked.js)
+//    near    under 90 m (50 for any but the nearest part, or what the island's recipe says: next)    the part itself, as the generator builds it. Built from 240 m on (a phone needs half a minute for it), thrown away beyond 320: only what is near by lies in memory
+//    middle  to 430 m      cliffs, woods, houses as one mesh, on the same ground in a coarser net (islands/shapes-baked.js); landmarks (lighthouse, mill, church) whole, as they were made
 //    far     beyond        its outline and its colours
 //  One level takes over from the next in half a second, in a pattern of dots: each shows a share of them, together always all (LAND.fade, render/land.js).
 //  A border is crossed 20 m later than it was crossed back, so nothing flickers.
 //  BIG_BAKED[name] (big-baked.js, made by tools/far-bake/shapes.sh): what the game wants to know about an island nobody has built yet, on a grid of 8 m:
 //    how far the coast is, how high the land stands; and its coastline, for the chart. So nothing has to be worked out when it appears.
 // =====================================================================
-const LEVEL = { near: 90, next: 50, far: 430, back: 20, build: 180, drop: 260, T: 0.5, f: null };
+const LEVEL = { near: 90, next: 50, far: 430, back: 20, build: 240, drop: 320, T: 0.5, f: null };
 const BIG_Q = {};
 function bigQuick(name) {
   if (BIG_Q[name]) return BIG_Q[name];

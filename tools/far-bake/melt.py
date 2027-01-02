@@ -8,9 +8,7 @@ def one(m):
     i=str(m['i']); t=i[-1]; m['net']=t in 'mf'
     if t=='f': n=560; e=run(i,n)
     elif t=='m':
-        n=3300; e=run(i,n)
-        if e>2: n=3900 if e<6 else 5000; e=run(i,n)
-        elif e<1.2: n=2300; e=run(i,n)
+        n=14000; e=run(i,n) # (seen from 90 m on, and from nearer as long as the real one is not built: trees keep their trunks, houses their windows)
     else: n=round(1500*max(1,m['len']/330)*(1.25 if m['len']>700 else 1)); e=run(i,n)
     print(i,m['name'],n,'err',e)
 with ThreadPoolExecutor(2) as X: list(X.map(one,M))

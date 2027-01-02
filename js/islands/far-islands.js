@@ -196,7 +196,7 @@ function farBuild(o, sig) {
   if (g1 > g0) {
     const c = new Float32Array((g1 - g0) * 3);
     for (let t = g0; t < g1; t++) for (let k = 0, q = pal + U[ci + t] * 3; k < 3; k++) c[(t - g0) * 3 + k] = (U[q + k] * U[q + k]) / 255;
-    SG = groundSoft(V, I.subarray(g0 * 3, g1 * 3), g1 - g0, nv, SOFT_NY(o), c);
+    SG = groundSoft(V, I.subarray(g0 * 3, g1 * 3), g1 - g0, nv, o.big ? 0.3 : SOFT_NY(o), c, !!o.big); // (a large island's rock is made, not ground: here the steepest bank is earth)
   }
   const part = (t0, t1, mat) => {
     const n = t1 - t0;

@@ -5571,7 +5571,7 @@ const GM = (() => {
       oX = Math.cos(tha),
       oZ = Math.sin(tha),
       // (stage 8: hero-parts.js draws it. What is below then runs on nothing: for the island's dice, the people, the smoke and the beam of the light)
-      NW = typeof ISLE !== 'undefined' && ISLE.hero && !BAKE.off ? ISLE.hero(heroName, { P, tha, da, WILD, DECAY, Geo, col, mul, mix, name: S && S.isle }) : null,
+      NW = typeof ISLE !== 'undefined' && ISLE.hero && !BAKE.off ? ISLE.hero(heroName, { P, tha, da, WILD, DECAY, Geo, col, mul, mix, name: S && S.isle, part: !!(S && S.form && S.form.kind === 'part') }) : null,
       T = NW ? Object.assign(Object.create(NUL), { nul: true, p: [], c: [], mesh: () => NW.body }) : new Geo();
     const ring = (G, x, y, z, r, ax, col_, n) => {
       n = n || 8;
@@ -10294,6 +10294,7 @@ const v = 0.62 * Math.sin(a * 2 + rs1) + 0.5 * Math.sin(a * 5 + rs1 * 2.3) + 0.3
         const p0 = PPL;
         PPL = null;
         const r = heroName === 'None' ? { HG: new THREE.Group(), heroR: 0.1, smoke: [], people: [] } : buildHero(heroName, P, tha, hr);
+        r.HG.userData.hero = 1; // (tools/far-bake/export.js: on a large island it is not melted down)
         PPL = p0;
         return r;
       })(),

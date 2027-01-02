@@ -203,7 +203,7 @@ function lndSmokeTick(s) {
     m.position.set(s.x + Math.sin(WIND.wf) * f * 9 * s.k, s.y + f * 8 * s.k, s.z + Math.cos(WIND.wf) * f * 9 * s.k);
     m.scale.setScalar((0.35 + f * 1.7) * s.k);
     m.rotation.set(f * 2, m.userData.k * 9, 0);
-    m.material.opacity = 0.75 * smooth(0, 0.1, f) * (1 - f) * dim;
+    m.material.opacity = 0.42 * smooth(0, 0.25, f) * (1 - f) * dim; // (thin and pale: darker they were a row of balls)
   }
 }
 const LNB = {};
@@ -223,7 +223,7 @@ function lndBuild() {
     LND.g.add((LNB.pane = m));
   }
   LNB.up = new THREE.Vector3(0, 1, 0);
-  LNB.smoke = [lndSmoke(320, 6, 237, 0x4a4540, 0.8), lndSmoke(535, 63.5, 66, 0x35322e, 2.3)];
+  LNB.smoke = [lndSmoke(320, 6, 237, 0x9a948c, 0.8), lndSmoke(535, 63.5, 66, 0x8d8780, 2.3)];
   // the beam: long, slow, and a little green of the eel oil. Once round in fifteen seconds
   navLight((LNB.nav = { x: LND.S.x + LND.LAMP[0], z: LND.S.z + LND.LAMP[2], q: { name: '', id: 'light' }, e: { o: { name: '' } } }));
   const g = LNB.nav.g;

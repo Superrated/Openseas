@@ -5,7 +5,7 @@
 BIG.Walland = {
   x: 0, z: -1000, seed: 733,
   title: 'Walland', from: [60, 260, 0.1],
-  next: 80, // (its capes and hills are seen across the bays: a part stays in full to 80 m, also when another is nearer)
+  next: 60, // (its capes and hills are seen across the bays: a part stays in full to 60 m, also when another is nearer. 80 until the middle model became good enough, v2.310)
   look: '1.2 km long, eight parts: dunes, a high wall, meadows, a rocky comb, a village in a bay, a dark wood, mud flats, a lighthouse cape. Two landings.',
   coast: { spine: [[-520, 30, 70], [-400, 10, 120], [-220, 0, 185], [0, -20, 165], [230, 0, 190], [430, 20, 120], [545, 50, 62]], bites: [[60, 290, 70], [50, 165, 62], [45, 118, 46]], rough: 1.6, swell: 16 },
   // (it has a tide: play/walland-tide.js. And a nook in the high cliff, open to the sea at low water: play/walland-cove.js)
@@ -49,7 +49,7 @@ BIG.Walland = {
         { set: 'cliff block3', at: [-173.5, -196.2], y: 22.6, turn: -0.02, size: [1.08, 1.08, 1.7], cols: ['rock', 'grass'], r: 0 }, { set: 'cliff block4', at: [-179.1, -195.7], y: 22.5, turn: -0.09, size: [1.09, 1.08, 1.7], cols: ['rock', 'grass'], r: 0 }]
     },
     {
-      name: 'Zuidermeed', at: [-225, 125], shore: 'beach', wide: 11, edge: 1.7, high: 9, rise: 110, rough: 1.2, hero: [-212, 108], roll: 3.4, bank: 4,
+      name: 'Zuidermeed', net: 4.6, at: [-225, 125], shore: 'beach', wide: 11, edge: 1.7, high: 9, rise: 110, rough: 1.2, hero: [-212, 108], roll: 3.4, bank: 4,
       dials: { palette: 'Meadow', life: 'Inhabited', hero: 'Windmill', settle: 'Farm', green: 0.3, market: 'Off', marks: 'fold rowboat orchard' },
       things: [
         { fields: 6, at: [-262, 92], across: 3, turn: 0.12 }, { fields: 4, at: [-152, 104], across: 2, turn: -0.2 }, { homes: 3, at: [-236, 128], per: 3, gap: [9, 10] },

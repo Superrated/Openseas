@@ -31,12 +31,12 @@ ISLE.hero = (name, o) => {
     seed = isleDie(tha * 7.3, P.wall[0] * 31, (o.name || '').length);
   if (name === 'Lighthouse') {
     set('hero light', 0, 0, 0, in_);
-    // the keeper's cottage, his washing, the fog bell towards the sea, lamps down the path
+    // the keeper's cottage, his washing, the fog bell towards the sea, lamps down the path (not on a large island: there the hill falls away under them)
     const ka = 1.15, a = da + ka, x = Math.cos(a) * 7.7, z = Math.sin(a) * 7.7;
     set('home gable', x, 0, z, a + Math.PI / 2, 0.92, [white(P.wall), P.roof, mul(P.wood, 0.62), P.accent, stone]);
     by('yard wash1', ka + 0.75, 8.2, 0.4, 1, wood);
     by('mark bell', Math.PI, 5.6, Math.PI / 2, 0.8, C.map((c, i) => (i === 0 ? stone : i === 1 ? P.grass[1] : P.roof)));
-    for (let k = 1; k < 4; k++) by('yard lamp1', 0.22 / k, 5.5 + k * 3.4, k * 1.3, 0.9, wood);
+    for (let k = 1; k < 4 && !o.part; k++) by('yard lamp1', 0.22 / k, 5.5 + k * 3.4, k * 1.3, 0.9, wood);
     by('yard barrel1', -0.6, 4.4, 0, 1, wood);
     by('yard crates1', -0.85, 4.9, 0.6, 1, wood);
     Q.smoke = [[x + Math.cos(a) * 0.4, 7.2, z + Math.sin(a) * 0.4]];

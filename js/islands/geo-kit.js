@@ -259,7 +259,7 @@ function edgesOf(P, wide, turn, gap = 0) {
 // turf can is rock. I: three corners to each triangle; P: places; n: triangles. Gives back which triangles are soft (1 level, 2 steep: its corners are counted from nv on), and for each corner of the net the normal and, if there
 // are colours for each triangle (C, three each), the colour of the soft ones that meet there
 const SOFT_NY = o => (o && o.big ? 0.6 : 0.35); // (how level it must lie. A large island: to 53 degrees, where its paint has turned to rock. An ordinary one is a fine net all over, whose steep earth never showed a facet: to 70)
-function groundSoft(P, I, n, nv, ny, C) {
+function groundSoft(P, I, n, nv, ny, C, one) {
   const S = new Uint8Array(n), N = new Float32Array(nv * 6), K = C && new Float32Array(nv * 8);
   for (let t = 0; t < n; t++) {
     const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3,
@@ -267,7 +267,7 @@ function groundSoft(P, I, n, nv, ny, C) {
     let x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
     const l = Math.sqrt(x * x + y * y + z * z);
     if (l < 1e-9 || Math.abs(y) < l * ny) continue;
-    const g = Math.abs(y) < l * 0.6 ? nv : 0; // (turf and the bare earth of a bank are each smooth, but the one does not run into the other)
+    const g = !one && Math.abs(y) < l * 0.6 ? nv : 0; // (turf and the bare earth of a bank are each smooth, but the one does not run into the other. one: it does: in the coarse net of a large island a bank on a hill was a dark patch with straight sides)
     S[t] = g ? 2 : 1;
     if (y < 0) (x = -x), (y = -y), (z = -z);
     for (let v of [a, b, c]) {
