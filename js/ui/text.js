@@ -3,7 +3,7 @@ const lineEl = $('line'),
   placeEl = $('place');
 const LQ = [];
 let lineT = 0;
-const SAID = { t: -9 };
+const SAID = { t: -9, L: {} };
 // what is going on when a line is said: once that is over, the line is old news
 const lineAbout = () => (typeof ENC !== 'undefined' && ENC.cur) || (typeof SEV !== 'undefined' && SEV.cur) || (typeof SIGHT !== 'undefined' && SIGHT.cur) || null;
 function lineStale(q) {
@@ -14,6 +14,11 @@ function lineStale(q) {
 // lines wait their turn; the same line is never queued twice, and no more than four wait at once (the oldest go)
 function say(who, text) {
   if (!text || LQ.some(q => q[1] === text) || lineEl.textContent.endsWith(text)) return;
+  // what somebody says is not heard twice within five minutes, whoever says it the second time (the knee and the rain, from a merchant and then from the quay)
+  if (who && text.length > 24 && !(typeof storyMoment === 'function' && storyMoment())) {
+    if (time - SAID.L[text] < 300) return;
+    SAID.L[text] = time;
+  }
   LQ.push([who, text, 0, time, lineAbout()]);
   SAID.t = time;
   while (LQ.length > 4) LQ.shift();

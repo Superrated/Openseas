@@ -20,7 +20,7 @@ The story can already be sailed to its end (by robots). So this road is about ch
 | The seven seas, the story, the ending | there |
 | The four fights that can be lost, Vane's seven letters, the toy boat's memory, the rope as a toy, the new racing | built, not judged by him: each stays, is mended once or twice, or goes |
 | **Walland**, the one large island, in the Kingdoms, with its race and two landings (the lighthouse keeper, the stilt huts) and one job that links them | race nearly done; the rest to build |
-| A better first half hour after Zoutmond | to do |
+| A better first half hour after Zoutmond | first pass in v2.311 (a first job, fewer words, the toll cutter); minutes 15 to 30 and his verdict to come |
 | Smooth on his A56, a shorter wait at the start (29 MB now) | to measure, then do |
 | A version for strangers, with a way to say what is wrong | exists, old |
 

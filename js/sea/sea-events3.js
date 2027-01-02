@@ -71,7 +71,7 @@ SEV_KINDS.toll = {
     const m = boatMesh('#e9eef0', 0x2f5f8a);
     SEV.g.add(m);
     const toll = Math.min(40, Math.max(15, Math.round(LOG.coins * 0.08)));
-    const S = { m, x: p.x, z: p.z, toll, state: 'ask', busy: 1, life: 200 };
+    const S = { m, x: p.x, z: p.z, toll, state: 'ask', busy: 1, life: 200, soft: LOG.open === 1 && !LOG.vane.won }; // (soft: before you have beaten Vane the fine for running is smaller)
     seaChoice('A royal cutter', 'Her captain hails you: “Toll for the King’s waters. ' + toll + ' coins.”', [
       [
         'Pay ' + toll + 'c',
@@ -102,7 +102,7 @@ SEV_KINDS.toll = {
       S.z += Math.cos(h) * v * dt;
       seaPill('&#9876; <b>The royal cutter</b> · ' + Math.round(d) + ' m behind · get away (300 m)');
       if (d < 12) {
-        const f = Math.min(LOG.coins, Math.round(S.toll * 2.5));
+        const f = Math.min(LOG.coins, Math.round(S.toll * (S.soft ? 1.5 : 2.5)));
         coins(-f, 'a fine for running');
         say('', 'She runs you down. Toll and a fine for running: ' + f + ' coins.');
         return true;

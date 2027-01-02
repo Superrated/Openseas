@@ -10,7 +10,7 @@
 // =====================================================================
 saveDefaults({ hull: 100, refit: { copper: 0, rudder: 0, crew: 0, bow: 0 }, hullStats: { repaired: 0 } });
 const REFITS = [
-  { id: 'copper', name: 'Copper bottom', does: '+2.5% speed a level' },
+  { id: 'copper', name: 'Copper bottom', does: '+5% speed, then +2% a level' },
   { id: 'rudder', name: 'A bigger rudder', does: 'she turns quicker' },
   { id: 'crew', name: 'Longer oars', does: 'you row 40% longer a level' },
   { id: 'bow', name: 'A reinforced bow', does: 'the hull wears 20% less a level' },
@@ -48,8 +48,10 @@ function hullK() {
   if (hullEmpty() && !GD.on && !END.ph) return 0.45;
   return h >= 60 ? 1 : 0.72 + (0.28 * Math.max(0, h - 5)) / 55;
 }
+// the copper bottom: the first sheet is the one you feel (it was 2.5% a level: nobody noticed the first)
+const COPPER = [0, 0.05, 0.07, 0.09];
 function boatSpeedK() {
-  return (hasFit('ember') ? 1.04 : 1) * (1 + 0.025 * refitLv('copper')) * hullK();
+  return (hasFit('ember') ? 1.04 : 1) * (1 + COPPER[refitLv('copper')]) * hullK();
 }
 // ---------- what wears her ----------
 {
@@ -253,7 +255,9 @@ hbAddRows(60, (e, L) => {
   if (!(L && L.name && L.name.life === 'Inhabited')) return null;
   const R = repairOffer(),
     hurt = LOG.hull < 99.5;
-  if (yardHere(e)) return hbRow('&#9874;', 'Your boat', hurt ? R.say : 'repairs and fittings', () => openYard(e));
+  // (in the first sea, as long as she has none: the one thing the yard of Zoutmond has to want)
+  const want = !hurt && !refitLv('copper') && LOG.open === 1 && e.o.main ? 'a copper bottom: she sails faster · ' + REFIT_COST[0] + ' coins' : '';
+  if (yardHere(e)) return hbRow('&#9874;', 'Your boat', hurt ? R.say : want || 'repairs and fittings', () => openYard(e));
   return hurt
     ? hbRow('&#9874;', 'Repair your boat', R.say + (R.can && R.cost ? ' · ' + R.cost + ' coins' : ''), () => {
         repairDo();

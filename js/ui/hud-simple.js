@@ -120,7 +120,7 @@ SEA_TICKS.push(hudSimpleTick);
 }
 // ---------- the guide, for the simpler screen ----------
 OB_HIDE.length = 0;
-OB_HIDE.push('#qhud', '#bSpy', '#bSnap'); // (the rod has its own unlock: play/unlocks.js)
+OB_HIDE.push('#qhud', '#bSpy', '#bSnap'); // (all out once you have tied up. The rod has its own unlock, play/unlocks.js; the spyglass waits for the first job, play/first-job.js)
 OB_STEPS.splice(
   0,
   OB_STEPS.length,
@@ -145,42 +145,9 @@ OB_STEPS.splice(
         ? '<b>Bring her in.</b> Sail to the quay of Zoutmond and tap <b>Dock</b>.'
         : '<b>Find an island.</b> Sail close, tap <b>Dock</b>.',
     done: () => Object.keys(LOG.visited || {}).length >= 1
-  },
-  {
-    id: 'log',
-    unlock: ['#qhud'],
-    text: () =>
-      '<b>Logbook:</b> tap your coins.',
-    done: () => OB.logOpened
-  },
-  {
-    id: 'job',
-    unlock: [],
-    text: () =>
-      '<b>Take a job</b> from a harbour’s jobs board.',
-    done: () => !!(LOG.cargo || LOG.q) || (LOG.cargoStats && LOG.cargoStats.done > 0) || ((LOG.qdone && LOG.qdone.length) | 0) > 0
-  },
-  {
-    id: 'spy',
-    unlock: ['#bSpy', '#bSnap'],
-    text: () =>
-      '<b>Spyglass:</b> take a picture of an island.',
-    done: () => Object.keys(LOG.photos || {}).length > 0
-  },
-  {
-    id: 'chart',
-    unlock: [],
-    text: () =>
-      '<b>Chart:</b> tap it, top right.',
-    done: () => OB.chartSeen || (typeof WC !== 'undefined' && WC.open)
-  },
-  {
-    id: 'free',
-    unlock: [],
-    text: () =>
-      '<b>The sea is yours.</b> Two islands, two jobs, then race Vane.',
-    done: () => OB.doneT > 12
   }
+  // (that is all of it. After the quay the first job takes over, play/first-job.js: the logbook, the chart and the spyglass are
+  //  found without a card each. There were five more: logbook, a job, the spyglass, the chart, 'the sea is yours')
 );
 if (LOG.ob > OB_STEPS.length) LOG.ob = OB_STEPS.length;
 OB.shown = -1;

@@ -17,6 +17,12 @@ function devShut() {
 }
 const OPINION = [
   [
+    'The first job: Bertel’s crate',
+    'v2.311. What a new player does after the quay of Zoutmond. It was a list (dock at two islands, do two jobs). Now Old Bertel hands over a sealed crate for the three posts, a kilometre off. Sail there and see what is in it; then bring it home to Lantaarnduin. Five to eight minutes. After it the King’s cutter comes for her toll: pay, or outsail her.\nYou start off Zoutmond with the crate aboard. (A new game shows it as a new player gets it: on the first harbour card, with no jobs board and no spyglass yet.)\nYour word: did it make you smile? Is the way to the posts too long? Is she easy enough to catch?',
+    '',
+    () => fjDev()
+  ],
+  [
     'The feast of Walland (tryout)',
     'v2.309. What you did on the island now shows from the water: the mill turns, a ship lies off it, there is washing at the hut, a mast with a flag for every race. And once two of these are there, now and then it is a feast day.\nYou tie up at a raft in the bay and somebody comes aboard. Three people are waiting, each where a tall flag flies; who first is up to you, the wind and the tide. Lamps float round the island: pass one close by and it is lit. Five to eight minutes, and it cannot go wrong.\nEach time from here the wind blows from another side.\nYour word: was it sailing, or ferrying? Did you go out of your way for the lamps? And the last picture: did you know who that was?',
     '',

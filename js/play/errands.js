@@ -167,7 +167,7 @@ SEA_TICKS.push(dt => {
     v = 0.9;
   } else if (s.move === 'swim') {
     want = 0.13 * ERR.t * TAU * 0.35 + Math.sin(ERR.t * 0.3);
-    v = d < 90 ? 3 : 1.2;
+    v = s.v || (d < 90 ? 3 : 1.2); // (v: one that only paddles, play/first-job.js)
   } else if (s.move === 'lead') {
     want = Math.atan2(-(s.x - B.x), -(s.z - B.z)) + 0.6 * Math.sin(ERR.t * 0.23);
     const up = wrapA(want - WIND.wf);

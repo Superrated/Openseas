@@ -96,6 +96,7 @@ function harbour() {
     openHarbour(e);
   }
   if (S.buy && LOG.open >= 3 && LOG.coins > 700 && re(/The old light/)) { const b = btns('#pnlB button', /give|pay|build/i)[0]; if (b) { if (!LOG.light.fifth) { const t = btns('#pnlB button', /Send a fifth/)[0]; if (t) t.click(); } vlog('LIGHT', b.textContent); b.click(); } if (!CUT.on) openHarbour(e); }
+  if (re(/Take the crate/)) vlog('JOB', 'Bertel’s crate'); // (the first job: play/first-job.js)
   // the story's own rows
   if (re(/^.{0,4}A passage to/)) return;
   if (/^(Zoutmond)$/.test(e.o.name) && !LOG.vane.won && re(/Royal Regatta: race/)) { vlog('REG', 'race ' + (LOG.vane.races + 1)); V.races = (V.races || 0) + 1; return; }
@@ -143,6 +144,8 @@ function goal() {
   if (ENC.cur && ENC.cur.k === 'cargo' && ENC.cur.items && S.jobs >= .3) { const I = nearest(ENC.cur.items.filter(i => i.m && i.m.visible !== false && !i.got).map(i => ({ x: i.m.position.x, z: i.m.position.z }))); if (I && dTo(I) < 260) return Object.assign(I, { name: 'crates' }); }
   if (ENC.cur && ENC.cur.k === 'pirates' && ENC.cur.m) { const P = ENC.cur.m.position; if (dTo(P) < 200 && !LOG.cross) return { x: B.x + (B.x - P.x) * 3, z: B.z + (B.z - P.z) * 3, name: 'run from pirates' }; }
   if (!LOG.visited.Zoutmond) return dockT(isl('Zoutmond'));
+  // a job with a place to be (the only one he takes is the first: play/first-job.js)
+  { const s = LOG.q && LOG.q.steps[LOG.q.i]; if (s && s.kind === 'dock' && s.isl && isl(s.isl)) return dockT(isl(s.isl)); if (s && s.kind === 'sea' && isFinite(s.x)) { if (s.slow && dTo(s) < 50) V.slow = Math.max(1.2, s.slow - .8); return { x: s.x, z: s.z, name: 'job', r: s.r }; } if (typeof fjCan === 'function' && fjCan()) return dockT(isl('Zoutmond')); }
   if (LOG.story.end) return LOG.story.book ? null : dockT(isl('Zoutmond'));
   if (LOG.hull < 25) { const e = ISL.filter(e => e.o.land !== false && seaOpen(e.o.reg) && e.lab && e.lab.name && e.lab.name.life === 'Inhabited').sort((a, b) => dTo(a.o) - dTo(b.o))[0]; if (e && LOG.coins > 15) return dockT(e); }
   if (LOG.passage && LOG.passage.from) return dockT(isl(LOG.passage.from));

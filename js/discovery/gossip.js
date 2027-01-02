@@ -27,7 +27,11 @@ function gossipLine(e) {
   if (isleLives(q) && !(LOG.qdone || []).includes(q.o.name)) kinds.push('gossip.help');
   if (!F[0]) kinds.push('gossip.find');
   if (isleBar(q) && !F[3]) kinds.push('gossip.chest');
-  const t = lineFrom(kinds[Math.floor(r() * kinds.length)], V) || lineFrom('gossip.strange', V);
+  // (not the same kind of news as the last quay: "strange things wash up on..." three harbours running)
+  const K = kinds.length > 1 ? kinds.filter(k => k !== gossipLine.last) : kinds,
+    kind = K[Math.floor(r() * K.length)];
+  gossipLine.last = kind;
+  const t = lineFrom(kind, V) || lineFrom('gossip.strange', V);
   if (!t) return null;
   LOG.rumor[q.o.name] = 1;
   LOG.seen[q.o.name] = 1;
